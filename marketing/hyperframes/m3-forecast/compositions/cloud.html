@@ -1,0 +1,565 @@
+<template>
+  <style>
+    /* M3 cloud cameo (Хуки v2, 16.11): 2D-мультик на SVG; шари приховані до CUT, тож у кадрі лише кінець історії (CUT..D). Коли з'явиться кліп Higgsfield, він стає на місце цієї сцени. */
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #h-camA, #h-camC, #h-camF, #h-inside { opacity: 0; }
+    #root .hl { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    #h-camA { z-index: 1; }
+    #h-camC { z-index: 2; }
+    #h-camF { z-index: 3; }
+    #h-inside { z-index: 10; overflow: hidden; }
+    #h-cloud { position: absolute; left: 180px; top: 710px; width: 360px; height: 540px; }
+    #h-cloud > div, #h-cloud svg { position: absolute; left: 0; top: 0; width: 360px; height: 540px; overflow: visible; }
+  </style>
+  <div id="root" data-composition-id="cloud" data-width="1080" data-height="1920" data-layout-allow-overflow>
+    <!-- street: sky, houses, road, lights -->
+    <div id="h-camA" class="hl">
+      <svg id="h-street" viewBox="0 0 1080 1920" width="1080" height="1920" aria-hidden="true">
+        <defs>
+          <linearGradient id="h-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1d1938" />
+            <stop offset="0.4" stop-color="#3d2f5c" />
+            <stop offset="0.62" stop-color="#7d4a6c" />
+            <stop offset="0.75" stop-color="#c47a68" />
+          </linearGradient>
+          <linearGradient id="h-roadg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2b2542" />
+            <stop offset="1" stop-color="#15121f" />
+          </linearGradient>
+          <radialGradient id="h-glowg">
+            <stop offset="0" stop-color="#ffe3a0" stop-opacity="0.95" />
+            <stop offset="0.45" stop-color="#ffc56b" stop-opacity="0.35" />
+            <stop offset="1" stop-color="#ffc56b" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="h-coneg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffe0a0" stop-opacity="0.55" />
+            <stop offset="1" stop-color="#ffe0a0" stop-opacity="0.04" />
+          </linearGradient>
+          <linearGradient id="h-wedgeg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffd27a" stop-opacity="0.95" />
+            <stop offset="1" stop-color="#f2a04a" stop-opacity="0.1" />
+          </linearGradient>
+          <linearGradient id="h-doorg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff2c8" />
+            <stop offset="1" stop-color="#f5b24e" />
+          </linearGradient>
+          <linearGradient id="h-reflg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffd27a" stop-opacity="0.7" />
+            <stop offset="1" stop-color="#ffd27a" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+
+        <rect width="1080" height="1500" fill="url(#h-sky)" />
+        <!-- slow sky clouds -->
+        <g id="h-bgclouds" fill="#2c2648" stroke="#241f3f" stroke-width="4">
+          <path id="h-bc1" d="M-80 470C-90 410 0 380 40 410C70 350 190 350 210 420C260 400 320 430 300 480Z" />
+          <path id="h-bc2" d="M560 300C550 240 650 220 690 250C720 190 850 190 870 260C930 240 990 280 960 330Z" />
+          <path id="h-bc3" d="M300 720C290 670 380 650 410 680C440 630 540 640 550 700C600 690 640 720 610 760Z" fill="#4a3866" stroke="#3d2f5c" />
+        </g>
+
+        <!-- far skyline: roofs, an onion-domed church, a spire -->
+        <g fill="#3b2f58" stroke="#2a2142" stroke-width="3" stroke-linejoin="round">
+          <rect x="-10" y="990" width="150" height="320" />
+          <rect x="20" y="950" width="40" height="50" />
+          <path d="M130 1030L190 985L250 1030V1300H130Z" />
+          <rect x="300" y="960" width="170" height="340" />
+          <rect x="355" y="900" width="60" height="62" />
+          <path d="M350 905C335 880 365 860 385 828C405 860 435 880 420 905Z" />
+          <path d="M385 828V786" fill="none" stroke-width="5" />
+          <rect x="305" y="930" width="36" height="40" />
+          <path d="M300 935C295 920 315 912 323 895C331 912 351 920 346 935Z" />
+          <rect x="429" y="930" width="36" height="40" />
+          <path d="M424 935C419 920 439 912 447 895C455 912 475 920 470 935Z" />
+          <rect x="470" y="1010" width="160" height="290" />
+          <rect x="560" y="880" width="90" height="420" />
+          <rect x="580" y="840" width="50" height="42" />
+          <path d="M595 842L605 762L615 842Z" />
+        </g>
+
+        <!-- mid row of houses -->
+        <g stroke="#110e1b" stroke-width="6" stroke-linejoin="round">
+          <rect x="168" y="905" width="32" height="70" fill="#2a2340" />
+          <path d="M-20 1450V985L115 895L250 985V1450Z" fill="#2c2443" />
+          <path d="M-30 990L115 888L260 990" fill="none" stroke-width="10" stroke-linecap="round" />
+          <path d="M262 1036L292 990H488L518 1036Z" fill="#322948" />
+          <rect x="250" y="1045" width="280" height="405" fill="#2a2340" />
+          <rect x="240" y="1032" width="300" height="18" fill="#3a3052" />
+          <rect x="530" y="1120" width="80" height="330" fill="#262039" />
+          <rect x="600" y="870" width="500" height="580" fill="#30284a" />
+          <rect x="590" y="858" width="510" height="22" fill="#3d3357" />
+          <path d="M700 858L830 800L960 858Z" fill="#3d3357" />
+          <circle cx="830" cy="836" r="12" fill="#2a2340" />
+        </g>
+        <!-- windows (unlit), filled by script -->
+        <g id="h-wins" fill="#1b1628" stroke="#110e1b" stroke-width="5"></g>
+        <!-- venue facade details -->
+        <g stroke="#110e1b" stroke-width="5" stroke-linejoin="round">
+          <rect x="628" y="1228" width="104" height="124" rx="8" fill="#1b1628" />
+          <rect x="928" y="1228" width="104" height="124" rx="8" fill="#1b1628" />
+          <rect x="600" y="1400" width="500" height="50" fill="#2a2240" />
+        </g>
+
+        <!-- sidewalk, road, puddles -->
+        <rect x="0" y="1440" width="1080" height="40" fill="#342a40" />
+        <rect x="0" y="1478" width="1080" height="442" fill="url(#h-roadg)" />
+        <line x1="0" y1="1479" x2="1080" y2="1479" stroke="#110e1b" stroke-width="6" />
+        <g id="h-puddles" fill="#3b4a78" stroke="#1d1a33" stroke-width="4" opacity="0.9">
+          <ellipse cx="330" cy="1590" rx="150" ry="24" />
+          <ellipse cx="760" cy="1720" rx="200" ry="30" />
+          <ellipse cx="170" cy="1830" rx="130" ry="22" />
+          <ellipse cx="960" cy="1600" rx="100" ry="18" />
+          <ellipse cx="520" cy="1870" rx="160" ry="26" />
+        </g>
+
+        <!-- dusk falls -->
+        <rect id="h-dark" x="0" y="0" width="1080" height="1920" fill="#0d0a19" opacity="0" />
+
+        <!-- lights above the dusk -->
+        <g id="h-winlit" fill="#f2b65a" stroke="#110e1b" stroke-width="5"></g>
+        <g id="h-shops">
+          <clipPath id="h-shopclip"><rect x="628" y="1228" width="104" height="124" rx="8" /><rect x="928" y="1228" width="104" height="124" rx="8" /></clipPath>
+          <g id="h-shoplit" opacity="0">
+            <rect x="628" y="1228" width="104" height="124" rx="8" fill="#f5b24e" />
+            <rect x="928" y="1228" width="104" height="124" rx="8" fill="#f5b24e" />
+            <g clip-path="url(#h-shopclip)" fill="#4a2230">
+              <g class="h-shopbob" data-p="0"><circle cx="660" cy="1300" r="17" /><path d="M630 1360C630 1330 645 1318 660 1318C675 1318 690 1330 690 1360Z" /></g>
+              <g class="h-shopbob" data-p="1"><circle cx="708" cy="1308" r="15" /><path d="M682 1360C682 1334 694 1324 708 1324C722 1324 734 1334 734 1360Z" /></g>
+              <g class="h-shopbob" data-p="1"><circle cx="958" cy="1304" r="16" /><path d="M930 1360C930 1332 944 1321 958 1321C972 1321 986 1332 986 1360Z" /></g>
+              <g class="h-shopbob" data-p="0"><circle cx="1004" cy="1298" r="17" /><path d="M975 1360C975 1330 990 1317 1004 1317C1018 1317 1033 1330 1033 1360Z" /></g>
+            </g>
+            <rect x="628" y="1228" width="104" height="124" rx="8" fill="none" stroke="#110e1b" stroke-width="5" />
+            <rect x="928" y="1228" width="104" height="124" rx="8" fill="none" stroke="#110e1b" stroke-width="5" />
+          </g>
+        </g>
+        <ellipse id="h-doorglow" cx="830" cy="1320" rx="330" ry="290" fill="url(#h-glowg)" opacity="0" />
+        <path id="h-wedge" d="M762 1440H898L1240 1920H420Z" fill="url(#h-wedgeg)" opacity="0" />
+        <!-- awning + door -->
+        <g stroke="#110e1b" stroke-width="5" stroke-linejoin="round">
+          <path d="M748 1176V1240H912V1176" fill="#2a2240" />
+          <path id="h-doorway" d="M762 1440V1246A68 68 0 0 1 898 1246V1440Z" fill="url(#h-doorg)" />
+          <g id="h-doorpanel">
+            <path d="M762 1440V1246A68 68 0 0 1 898 1246V1440Z" fill="#4a2c2a" />
+            <rect x="782" y="1280" width="44" height="64" rx="6" fill="none" stroke-width="4" />
+            <rect x="834" y="1280" width="44" height="64" rx="6" fill="none" stroke-width="4" />
+            <rect x="782" y="1360" width="44" height="64" rx="6" fill="none" stroke-width="4" />
+            <rect x="834" y="1360" width="44" height="64" rx="6" fill="none" stroke-width="4" />
+            <circle cx="882" cy="1350" r="6" fill="#d9a441" stroke-width="3" />
+          </g>
+          <path d="M734 1176H926V1206Q910 1222 894 1206Q878 1222 862 1206Q846 1222 830 1206Q814 1222 798 1206Q782 1222 766 1206Q750 1222 734 1206Z" fill="#6b3a4f" />
+          <path d="M766 1176V1206M798 1176V1206M830 1176V1206M862 1176V1206M894 1176V1206" fill="none" stroke="#8a5068" stroke-width="10" />
+          <path d="M734 1176H926V1206Q910 1222 894 1206Q878 1222 862 1206Q846 1222 830 1206Q814 1222 798 1206Q782 1222 766 1206Q750 1222 734 1206Z" fill="none" />
+          <!-- hanging sign: a note on a disc -->
+          <path d="M926 1150H990V1160" fill="none" stroke-width="6" />
+          <circle id="h-sign" cx="990" cy="1196" r="34" fill="#4a3a48" />
+          <g id="h-signnote" fill="#2a2240" stroke="none"><ellipse cx="982" cy="1210" rx="10" ry="8" transform="rotate(-20 982 1210)" /><rect x="989" y="1176" width="5" height="34" /><path d="M989 1176C1000 1180 1006 1188 1002 1198C1000 1190 996 1186 989 1186Z" /></g>
+        </g>
+        <circle id="h-pop" cx="830" cy="1330" r="70" fill="#fff4d6" opacity="0" />
+
+        <!-- lamp post: glow, cone and reflection -->
+        <circle id="h-lampglow" cx="205" cy="1040" r="190" fill="url(#h-glowg)" opacity="0" />
+        <path id="h-lampcone" d="M186 1070H224L340 1450H70Z" fill="url(#h-coneg)" opacity="0" />
+        <g id="h-refl" opacity="0">
+          <rect x="172" y="1484" width="66" height="330" fill="url(#h-reflg)" />
+          <rect x="745" y="1484" width="170" height="380" fill="url(#h-reflg)" />
+        </g>
+        <g id="h-winrefl" opacity="0" fill="url(#h-reflg)">
+          <rect x="22" y="1484" width="46" height="180" /><rect x="282" y="1484" width="46" height="200" /><rect x="452" y="1484" width="46" height="160" /><rect x="638" y="1484" width="80" height="240" /><rect x="938" y="1484" width="80" height="240" />
+        </g>
+        <g id="h-ripples" fill="none" stroke="#c3d0f2" stroke-width="3"></g>
+
+        <!-- far rain (behind the cloud) -->
+        <g id="h-rainFar" stroke="#a9b8de" stroke-width="2.5" stroke-linecap="round" opacity="0.4"></g>
+
+        <!-- walker A (faceless, umbrella) -->
+        <g id="h-walkA">
+          <g transform="translate(0 1474)">
+            <g class="h-wbody">
+              <line class="h-legL" x1="-7" y1="-46" x2="-7" y2="0" stroke="#15121e" stroke-width="10" stroke-linecap="round" />
+              <line class="h-legR" x1="7" y1="-46" x2="7" y2="0" stroke="#15121e" stroke-width="10" stroke-linecap="round" />
+              <path d="M-20 -46C-22 -80 -16 -100 0 -102C16 -100 22 -80 20 -46Z" fill="#15121e" />
+              <circle cx="0" cy="-112" r="13" fill="#15121e" />
+              <line x1="0" y1="-176" x2="0" y2="-84" stroke="#15121e" stroke-width="4" />
+              <path d="M-62 -140Q0 -205 62 -140Q47 -150 31 -140Q16 -150 0 -140Q-16 -150 -31 -140Q-47 -150 -62 -140Z" fill="#b8902f" stroke="#110e1b" stroke-width="4" stroke-linejoin="round" />
+            </g>
+          </g>
+        </g>
+
+        <!-- lamp post -->
+        <g stroke="#110e1b" stroke-linejoin="round">
+          <rect x="198" y="1060" width="14" height="390" fill="#1a1626" stroke-width="4" />
+          <path d="M184 1452L190 1400H220L226 1452Z" fill="#1a1626" stroke-width="5" />
+          <path d="M178 1012H232L222 1072H188Z" fill="#3b3550" stroke-width="5" />
+          <path id="h-lamplit" d="M178 1012H232L222 1072H188Z" fill="#ffe6a8" stroke-width="5" opacity="0" />
+          <path d="M172 1014L205 986L238 1014Z" fill="#1a1626" stroke-width="5" />
+          <circle cx="205" cy="978" r="7" fill="#1a1626" stroke-width="4" />
+        </g>
+
+        <!-- music notes out of the door -->
+        <defs>
+          <g id="h-n8"><ellipse cx="-9" cy="16" rx="13" ry="10" transform="rotate(-20 -9 16)" /><path d="M2 14V-30C14 -24 26 -14 18 2" fill="none" stroke-width="7" stroke-linecap="round" /></g>
+          <g id="h-n16"><ellipse cx="-16" cy="18" rx="12" ry="9" transform="rotate(-20 -16 18)" /><ellipse cx="18" cy="12" rx="12" ry="9" transform="rotate(-20 18 12)" /><path d="M-6 16V-24L28 -30V10" fill="none" stroke-width="7" stroke-linejoin="round" /><path d="M-6 -24L28 -30" stroke-width="12" /></g>
+        </defs>
+        <g id="h-notes" fill="#ffd27a" stroke="#ffd27a"></g>
+      </svg>
+    </div>
+
+    <!-- the cloud character (eyes, no mouth) -->
+    <div id="h-camC" class="hl">
+      <div id="h-cclip" class="hl">
+        <div id="h-cloud">
+          <div id="h-cbob">
+            <div id="h-csq">
+              <svg viewBox="0 0 360 540" width="360" height="540" aria-hidden="true">
+                <defs>
+                  <clipPath id="h-drizclip"><rect x="60" y="246" width="240" height="190" /></clipPath>
+                  <clipPath id="h-confclip"><rect x="-40" y="236" width="440" height="304" /></clipPath>
+                  <clipPath id="h-eyeclipL"><ellipse cx="140" cy="180" rx="32" ry="40" /></clipPath>
+                  <clipPath id="h-eyeclipR"><ellipse cx="218" cy="180" rx="32" ry="40" /></clipPath>
+                </defs>
+                <g id="h-driz" clip-path="url(#h-drizclip)"><g id="h-drizA" stroke="#a9c0ea" stroke-width="5" stroke-linecap="round"></g></g>
+                <g id="h-driz2" clip-path="url(#h-drizclip)" opacity="0"><g id="h-drizB" stroke="#a9c0ea" stroke-width="4" stroke-linecap="round"></g></g>
+                <g id="h-conf" clip-path="url(#h-confclip)" opacity="0"><g id="h-confA"></g></g>
+                <g id="h-speed" stroke="#231e2b" stroke-width="8" stroke-linecap="round" opacity="0">
+                  <line x1="-30" y1="150" x2="40" y2="150" /><line x1="-50" y1="188" x2="30" y2="188" /><line x1="-26" y1="226" x2="40" y2="226" />
+                </g>
+                <path id="h-cbody" d="M70 245C30 245 20 200 50 185C35 145 75 115 110 132C120 90 185 80 205 120C230 95 290 110 285 150C325 155 335 210 300 235C295 250 280 252 265 250L95 252C85 252 75 250 70 245Z" fill="#9aa1b2" stroke="#231e2b" stroke-width="9" stroke-linejoin="round" />
+                <ellipse id="h-chi" cx="116" cy="150" rx="26" ry="12" transform="rotate(-28 116 150)" fill="#ffffff" opacity="0.35" />
+                <g id="h-blush" fill="#f08aa0" opacity="0"><ellipse cx="98" cy="226" rx="20" ry="11" /><ellipse cx="262" cy="226" rx="20" ry="11" /></g>
+                <g id="h-eyes">
+                  <g id="h-eyeL">
+                    <ellipse cx="140" cy="180" rx="32" ry="40" fill="#ffffff" />
+                    <g class="h-pupil"><ellipse cx="144" cy="186" rx="14" ry="18" fill="#231e2b" /><circle cx="149" cy="178" r="5" fill="#ffffff" /></g>
+                    <g clip-path="url(#h-eyeclipL)"><rect class="h-lid" id="h-lidL" x="96" y="88" width="88" height="80" fill="#9aa1b2" stroke="#231e2b" stroke-width="7" /></g>
+                    <ellipse cx="140" cy="180" rx="32" ry="40" fill="none" stroke="#231e2b" stroke-width="7" />
+                  </g>
+                  <g id="h-eyeR">
+                    <ellipse cx="218" cy="180" rx="32" ry="40" fill="#ffffff" />
+                    <g class="h-pupil"><ellipse cx="214" cy="186" rx="14" ry="18" fill="#231e2b" /><circle cx="219" cy="178" r="5" fill="#ffffff" /></g>
+                    <g clip-path="url(#h-eyeclipR)"><rect class="h-lid" id="h-lidR" x="174" y="88" width="88" height="80" fill="#9aa1b2" stroke="#231e2b" stroke-width="7" /></g>
+                    <ellipse cx="218" cy="180" rx="32" ry="40" fill="none" stroke="#231e2b" stroke-width="7" />
+                  </g>
+                </g>
+                <g id="h-happy" fill="none" stroke="#231e2b" stroke-width="9" stroke-linecap="round" opacity="0">
+                  <path d="M112 192Q140 156 168 192" /><path d="M190 192Q218 156 246 192" />
+                </g>
+                <g stroke="#231e2b" stroke-width="10" stroke-linecap="round">
+                  <line id="h-browL" x1="108" y1="128" x2="164" y2="146" />
+                  <line id="h-browR" x1="194" y1="146" x2="250" y2="128" />
+                </g>
+                <g id="h-ema" stroke="#ffe6a8" stroke-width="8" stroke-linecap="round" opacity="0">
+                  <line x1="118" y1="74" x2="104" y2="46" /><line x1="180" y1="62" x2="180" y2="30" /><line x1="242" y1="74" x2="256" y2="46" />
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- near layer: big rain + a near walker -->
+    <div id="h-camF" class="hl">
+      <svg viewBox="0 0 1080 1920" width="1080" height="1920" aria-hidden="true">
+        <g id="h-walkB">
+          <g transform="translate(0 1960) scale(2.1)">
+            <g class="h-wbody">
+              <line class="h-legL" x1="-7" y1="-46" x2="-7" y2="0" stroke="#120f1a" stroke-width="10" stroke-linecap="round" />
+              <line class="h-legR" x1="7" y1="-46" x2="7" y2="0" stroke="#120f1a" stroke-width="10" stroke-linecap="round" />
+              <path d="M-20 -46C-22 -80 -16 -100 0 -102C16 -100 22 -80 20 -46Z" fill="#120f1a" />
+              <circle cx="0" cy="-112" r="13" fill="#120f1a" />
+              <line x1="0" y1="-176" x2="0" y2="-84" stroke="#120f1a" stroke-width="4" />
+              <path d="M-62 -140Q0 -205 62 -140Q47 -150 31 -140Q16 -150 0 -140Q-16 -150 -31 -140Q-47 -150 -62 -140Z" fill="#3a6f7a" stroke="#0f0c17" stroke-width="3.5" stroke-linejoin="round" />
+            </g>
+          </g>
+        </g>
+        <g id="h-rainNear" stroke="#cdd8f4" stroke-width="4.5" stroke-linecap="round" opacity="0.55"></g>
+      </svg>
+    </div>
+
+    <!-- inside the venue: warm stage, faceless crowd, confetti -->
+    <div id="h-inside" class="hl">
+      <div id="h-incam" class="hl">
+        <svg viewBox="0 0 1080 1920" width="1080" height="1920" aria-hidden="true">
+          <defs>
+            <linearGradient id="h-inbg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2a1531" />
+              <stop offset="0.45" stop-color="#5b2747" />
+              <stop offset="0.72" stop-color="#9a4a3e" />
+              <stop offset="0.86" stop-color="#e09a48" />
+            </linearGradient>
+            <linearGradient id="h-beamg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff1c9" stop-opacity="0.7" />
+              <stop offset="1" stop-color="#fff1c9" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <rect x="-200" y="-200" width="1480" height="2320" fill="url(#h-inbg)" />
+          <circle cx="540" cy="1020" r="460" fill="url(#h-glowg)" opacity="0.75" />
+          <g id="h-beams">
+            <path id="h-beam1" d="M170 260H200L460 1560H-90Z" fill="url(#h-beamg)" />
+            <path id="h-beam2" d="M525 230H555L800 1560H280Z" fill="url(#h-beamg)" />
+            <path id="h-beam3" d="M880 260H910L1170 1560H620Z" fill="url(#h-beamg)" />
+          </g>
+          <g id="h-garland" fill="none" stroke="#1e0f1c" stroke-width="5">
+            <path d="M-40 520Q540 760 1120 520" /><path d="M-40 650Q540 900 1120 650" />
+          </g>
+          <g id="h-bulbs" stroke="#1e0f1c" stroke-width="4"></g>
+          <rect x="-100" y="1350" width="1280" height="90" fill="#3a1a2c" />
+          <line x1="-100" y1="1352" x2="1180" y2="1352" stroke="#f2b04a" stroke-width="6" />
+          <g id="h-crowdBack" fill="#341629"></g>
+          <g id="h-crowd" fill="#1e0f1c" stroke="#f2a65a" stroke-width="4"></g>
+          <g id="h-confField" opacity="0"></g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var NS = "http://www.w3.org/2000/svg";
+      var D = 4.8;
+      var CUT = 2.2;   // the layers show from CUT: dusk already fallen, the door opens 0.3 s in
+      function mulberry32(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+      var rnd = mulberry32(316);
+      function R(a, b) { return a + (b - a) * rnd(); }
+      function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
+      var CONF = ["#ffd27a", "#f6a6b8", "#9fe0c8", "#b9a3f0", "#f7c3a6", "#8fc2f2"];
+
+      // rain as a seamless tile: every drop also lives one tile up-right, the group slides one tile per period
+      function rainTile(g, n, len, s, H, x0, x1, y0) {
+        for (var i = 0; i < n; i++) {
+          var x = R(x0 - s * H, x1 + s * H), y = R(y0, y0 + H), l = len * R(0.75, 1.2);
+          el("line", { x1: x, y1: y, x2: x - s * l, y2: y + l }, g);
+          el("line", { x1: x + s * H, y1: y - H, x2: x + s * H - s * l, y2: y - H + l }, g);
+        }
+      }
+      function confTile(g, n, s, H, x0, x1, y0, w0, w1) {
+        for (var i = 0; i < n; i++) {
+          var x = R(x0 - s * H, x1 + s * H), y = R(y0, y0 + H), w = R(w0, w1), h = w * R(0.45, 0.7), r = R(0, 180), c = CONF[i % CONF.length];
+          el("rect", { x: x, y: y, width: w, height: h, fill: c, transform: "rotate(" + r + " " + x + " " + y + ")" }, g);
+          el("rect", { x: x + s * H, y: y - H, width: w, height: h, fill: c, transform: "rotate(" + r + " " + (x + s * H) + " " + (y - H) + ")" }, g);
+        }
+      }
+      var S = 0.2;
+      rainTile(document.getElementById("h-rainFar"), 120, 34, S, 1920, 0, 1080, 0);
+      rainTile(document.getElementById("h-rainNear"), 34, 70, S, 1920, 0, 1080, 0);
+      rainTile(document.getElementById("h-drizA"), 16, 24, 0.15, 190, 60, 300, 246);
+      rainTile(document.getElementById("h-drizB"), 16, 20, 0.15, 190, 60, 300, 246);
+      confTile(document.getElementById("h-confA"), 26, 0.1, 304, -40, 400, 236, 12, 20);
+      confTile(document.getElementById("h-confField"), 110, 0.12, 1920, 0, 1080, 0, 16, 28);
+
+      // windows of the two left houses and the venue's upper floors
+      var wins = [], winsG = document.getElementById("h-wins"), litG = document.getElementById("h-winlit");
+      [[22, 1040], [22, 1150], [100, 1150], [22, 1260], [100, 1260], [176, 1040], [176, 1260]].forEach(function (p) { wins.push([p[0], p[1], 48, 68]); });
+      [[282, 1090], [367, 1090], [452, 1090], [282, 1210], [452, 1210], [367, 1210]].forEach(function (p) { wins.push([p[0], p[1], 50, 72]); });
+      [[668, 920], [798, 920], [928, 920], [668, 1040], [798, 1040], [928, 1040]].forEach(function (p) { wins.push([p[0], p[1], 64, 92]); });
+      var lits = wins.map(function (w) {
+        el("rect", { x: w[0], y: w[1], width: w[2], height: w[3], rx: 7 }, winsG);
+        return el("rect", { x: w[0], y: w[1], width: w[2], height: w[3], rx: 7, opacity: 0 }, litG);
+      });
+
+      // ripples in the puddles
+      var rip = document.getElementById("h-ripples"), ripples = [];
+      [[330, 1590, 150, 24], [760, 1720, 200, 30], [170, 1830, 130, 22], [960, 1600, 100, 18], [520, 1870, 160, 26]].forEach(function (p) {
+        for (var k = 0; k < 3; k++) {
+          var cx = p[0] + R(-0.55, 0.55) * p[2], cy = p[1] + R(-0.3, 0.3) * p[3], rx = R(34, 56);
+          ripples.push(el("ellipse", { cx: cx, cy: cy, rx: rx, ry: rx * (p[3] / p[2]) * 1.6 }, rip));
+        }
+      });
+
+      // notes
+      var notesG = document.getElementById("h-notes"), notes = [];
+      for (var n = 0; n < 7; n++) {
+        var u = el("use", { href: n % 3 === 1 ? "#h-n16" : "#h-n8", x: 830, y: 1320, opacity: 0 }, notesG);
+        notes.push(u);
+      }
+
+      // garland bulbs and the crowd
+      var bulbs = [], bG = document.getElementById("h-bulbs");
+      [[520, 760], [650, 900]].forEach(function (c, ci) {
+        for (var i = 0; i <= 13; i++) {
+          var t = (i + 0.5 * ci) / 13, x = (1 - t) * (1 - t) * -40 + 2 * (1 - t) * t * 540 + t * t * 1120, y = (1 - t) * (1 - t) * c[0] + 2 * (1 - t) * t * c[1] + t * t * c[0];
+          bulbs.push(el("circle", { cx: x, cy: y + 14, r: 13, fill: CONF[(i + ci * 2) % 4] }, bG));
+        }
+      });
+      function person(g, x, y, s, armUp) {
+        var o = el("g", { transform: "translate(" + x + " " + y + ") scale(" + s + ")" }, g), b = el("g", {}, o);
+        if (armUp) el("path", { d: armUp > 0 ? "M40 40C60 -10 70 -60 64 -110" : "M-40 40C-60 -10 -70 -60 -64 -110", fill: "none", "stroke-width": 30, "stroke-linecap": "round", stroke: g.getAttribute("fill") }, b);
+        el("path", { d: "M-88 400C-88 120 -60 60 0 60C60 60 88 120 88 400Z" }, b);
+        el("circle", { cx: 0, cy: 6, r: 46 }, b);
+        return b;
+      }
+      var crowd = [];
+      [[100, 1520, 0.8], [330, 1500, 0.78], [560, 1530, 0.82], [790, 1505, 0.78], [1000, 1525, 0.8]].forEach(function (p, i) { crowd.push(person(document.getElementById("h-crowdBack"), p[0], p[1], p[2], i % 2 ? 1 : 0)); });
+      [[-10, 1640, 1], [200, 1610, 1.05, -1], [420, 1660, 1], [650, 1620, 1.08, 1], [880, 1650, 1], [1090, 1615, 1.04, -1]].forEach(function (p) { crowd.push(person(document.getElementById("h-crowd"), p[0], p[1], p[2], p[3] || 0)); });
+
+      // ---------------- timeline ----------------
+      var tl = gsap.timeline({ paused: true });
+      var CAM = "830px 1330px";   // the camera always pushes toward the venue door
+      var cams = ["#h-camA", "#h-camC", "#h-camF"];
+
+      // world loops, all running from frame 0
+      tl.fromTo("#h-rainFar", { x: 0, y: 0 }, { x: -S * 1920, y: 1920, duration: 1.7, ease: "none", repeat: 2 }, 0);
+      tl.fromTo("#h-rainNear", { x: 0, y: 0 }, { x: -S * 1920, y: 1920, duration: 0.85, ease: "none", repeat: 5 }, 0);
+      tl.fromTo("#h-drizA", { x: 0, y: 0 }, { x: -0.15 * 190, y: 190, duration: 0.42, ease: "none", repeat: 11 }, 0);
+      tl.fromTo("#h-drizB", { x: 0, y: 0 }, { x: -0.15 * 190, y: 190, duration: 0.33, ease: "none", repeat: 14 }, 0);
+      tl.fromTo("#h-confA", { x: 0, y: 0 }, { x: -0.1 * 304, y: 304, duration: 0.9, ease: "none", repeat: 5 }, 0);
+      tl.fromTo("#h-confField", { x: 0, y: 0 }, { x: -0.12 * 1920, y: 1920, duration: 2.6, ease: "none" }, 2.2);
+      tl.fromTo("#h-bc1", { x: -30 }, { x: 90, duration: D, ease: "none" }, 0);
+      tl.fromTo("#h-bc2", { x: 20 }, { x: -70, duration: D, ease: "none" }, 0);
+      tl.fromTo("#h-bc3", { x: 0 }, { x: 60, duration: D, ease: "none" }, 0);
+      ripples.forEach(function (r, i) {
+        var d = R(0.55, 0.85);
+        tl.fromTo(r, { scale: 0.12, opacity: 0.95, transformOrigin: "50% 50%" }, { scale: 1, opacity: 0, duration: d, ease: "power1.out", repeat: Math.ceil(D / d) }, R(0, d * 0.8));
+      });
+      // walkers
+      tl.fromTo("#h-walkA", { x: -90 }, { x: 520, duration: D, ease: "none" }, 0);
+      tl.fromTo("#h-walkB", { x: 1190 }, { x: 660, duration: D, ease: "none" }, 0);
+      ["#h-walkA", "#h-walkB"].forEach(function (w, i) {
+        tl.fromTo(w + " .h-wbody", { y: 0 }, { y: -5, duration: 0.24, ease: "sine.inOut", yoyo: true, repeat: 19 }, 0);
+        tl.fromTo(w + " .h-legL", { rotation: -22 + i * 44, transformOrigin: "50% 0%" }, { rotation: 22 - i * 44, duration: 0.48, ease: "sine.inOut", yoyo: true, repeat: 9 }, 0);
+        tl.fromTo(w + " .h-legR", { rotation: 22 - i * 44, transformOrigin: "50% 0%" }, { rotation: -22 + i * 44, duration: 0.48, ease: "sine.inOut", yoyo: true, repeat: 9 }, 0);
+      });
+
+      // camera: slow drift, a punch on each caption, then a push into the door
+      tl.fromTo(cams, { scale: 1, transformOrigin: CAM }, { scale: 1.03, duration: 1.6, ease: "sine.inOut" }, 0);
+      tl.to(cams, { scale: 1.07, duration: 0.2, ease: "power2.out" }, 1.6);
+      tl.to(cams, { scale: 1.09, duration: 1.2, ease: "sine.inOut" }, 1.8);
+      tl.to(cams, { scale: 1.13, duration: 0.2, ease: "power2.out" }, 3.0);
+      tl.to(cams, { scale: 1.7, duration: 0.5, ease: "power2.in" }, 3.3);
+
+      // ---- cloud: idle, sulk, droop
+      tl.set("#h-cloud", { x: 0, y: 0, scale: 1, transformOrigin: "180px 170px" }, 0);
+      tl.set("#h-csq", { transformOrigin: "180px 170px" }, 0);
+      tl.fromTo("#h-cbob", { y: 0, rotation: -2, transformOrigin: "180px 170px" }, { y: 12, rotation: 2, duration: 0.3, ease: "sine.out" }, 0);
+      tl.to("#h-cbob", { y: -12, rotation: -3, duration: 0.6, ease: "sine.inOut", yoyo: true, repeat: 3 }, 0.3);
+      tl.to("#h-cbob", { y: 0, rotation: 0, duration: 0.3, ease: "sine.inOut" }, 2.7);
+      tl.to("#h-cloud", { x: 70, duration: 2.6, ease: "sine.inOut" }, 0);
+      tl.set(".h-lid", { y: 22 }, 0);
+      tl.set("#h-lidL", { rotation: 14, transformOrigin: "50% 100%" }, 0);
+      tl.set("#h-lidR", { rotation: -14, transformOrigin: "50% 100%" }, 0);
+      tl.set("#h-browL", { rotation: 0, y: 0, transformOrigin: "50% 50%" }, 0);
+      tl.set("#h-browR", { rotation: 0, y: 0, transformOrigin: "50% 50%" }, 0);
+      tl.set(".h-pupil", { x: -4, y: 4 }, 0);
+      // grumpy little huff
+      tl.to("#h-csq", { scaleX: 1.08, scaleY: 0.93, duration: 0.14, ease: "power2.out" }, 0.45);
+      tl.to("#h-csq", { scaleX: 1, scaleY: 1, duration: 0.4, ease: "elastic.out(1, 0.45)" }, 0.59);
+      // blink
+      tl.to(".h-lid", { y: 84, duration: 0.07, ease: "power2.in" }, 1.02);
+      tl.to(".h-lid", { y: 22, duration: 0.1, ease: "power2.out" }, 1.11);
+      // 1.6: dusk — sinks, droops, sad eyes, heavier rain
+      tl.to("#h-csq", { scaleX: 1.14, scaleY: 0.84, duration: 0.4, ease: "power2.out" }, 1.66);
+      tl.to("#h-cloud", { y: 46, duration: 0.5, ease: "power2.out" }, 1.66);
+      tl.to(".h-lid", { y: 36, duration: 0.3, ease: "power2.out" }, 1.7);
+      tl.to("#h-lidL", { rotation: -12, duration: 0.3, ease: "power2.out" }, 1.7);
+      tl.to("#h-lidR", { rotation: 12, duration: 0.3, ease: "power2.out" }, 1.7);
+      tl.to("#h-browL", { rotation: -30, y: -4, duration: 0.3, ease: "power2.out" }, 1.7);
+      tl.to("#h-browR", { rotation: 30, y: -4, duration: 0.3, ease: "power2.out" }, 1.7);
+      tl.to(".h-pupil", { x: -6, y: 12, duration: 0.3, ease: "power2.out" }, 1.72);
+      tl.to("#h-cbody", { attr: { fill: "#8a90a2" }, duration: 0.5 }, 1.7);
+      tl.to(".h-lid", { attr: { fill: "#8a90a2" }, duration: 0.5 }, 1.7);
+      tl.fromTo("#h-driz2", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.9);
+      // shiver
+      [[2.2, 5], [2.26, -5], [2.32, 4], [2.38, -4], [2.44, 2], [2.5, 0]].forEach(function (k) { tl.to("#h-csq", { x: k[1], duration: 0.06, ease: "none" }, k[0]); });
+
+      // ---- the street gets dark, lights come on
+      tl.fromTo("#h-dark", { opacity: 0 }, { opacity: 0.55, duration: 1.0, ease: "power1.inOut" }, 1.6);
+      [[1.86, 1], [1.92, 0.15], [1.98, 1], [2.03, 0.4], [2.08, 1]].forEach(function (k) {
+        tl.set(["#h-lamplit", "#h-lampglow", "#h-lampcone"], { opacity: k[1] }, k[0]);
+      });
+      tl.fromTo("#h-refl", { opacity: 0 }, { opacity: 0.55, duration: 0.3 }, 1.9);
+      lits.forEach(function (l, i) {
+        var t = 1.95 + ((i * 7) % lits.length) * 0.045;
+        tl.fromTo(l, { opacity: 0 }, { opacity: 1, duration: 0.08 }, t);
+      });
+      tl.fromTo("#h-winrefl", { opacity: 0 }, { opacity: 0.4, duration: 0.5 }, 2.1);
+
+      // ---- 2.5: the venue door swings open, warm light and notes spill out
+      tl.fromTo("#h-doorpanel", { scaleX: 1, skewY: 0, transformOrigin: "0% 50%" }, { scaleX: 0.12, skewY: -10, duration: 0.3, ease: "back.out(1.6)" }, 2.5);
+      tl.fromTo("#h-doorglow", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 2.52);
+      tl.fromTo("#h-wedge", { opacity: 0 }, { opacity: 0.85, duration: 0.3, ease: "power2.out" }, 2.55);
+      tl.fromTo("#h-shoplit", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 2.55);
+      tl.set("#h-sign", { attr: { fill: "#ffd27a" } }, 2.62);
+      tl.set("#h-sign", { attr: { fill: "#4a3a48" } }, 2.68);
+      tl.set("#h-sign", { attr: { fill: "#ffd27a" } }, 2.74);
+      gsap.utils.toArray("#h-shops .h-shopbob").forEach(function (b, i) {
+        tl.fromTo(b, { y: 0 }, { y: -10, duration: 0.24, ease: "power1.inOut", yoyo: true, repeat: 8 }, 2.55 + (b.getAttribute("data-p") === "1" ? 0.12 : 0));
+      });
+      notes.forEach(function (u, i) {
+        var t = 2.6 + i * 0.13, tx = 830 - R(140, 520), ty = 1320 - R(240, 520);
+        tl.fromTo(u, { x: 0, y: 0, scale: 0.4, rotation: 0, transformOrigin: "50% 50%" }, { x: tx - 830, y: ty - 1320, scale: R(0.9, 1.3), rotation: R(-25, 25), duration: 1.5, ease: "power1.out" }, t);
+        tl.fromTo(u, { opacity: 0 }, { opacity: 1, duration: 0.12 }, t);
+        tl.to(u, { opacity: 0, duration: 0.2 }, Math.min(t + 1.2, 3.74));
+      });
+
+      // ---- 2.75: the cloud notices, perks up
+      tl.to(".h-pupil", { x: 9, y: 9, duration: 0.08, ease: "power2.out" }, 2.72);
+      tl.to(".h-lid", { y: -12, duration: 0.1, ease: "power3.out" }, 2.82);
+      tl.to(["#h-lidL", "#h-lidR"], { rotation: 0, duration: 0.1, ease: "power3.out" }, 2.82);
+      tl.to("#h-browL", { rotation: -14, y: -16, duration: 0.12, ease: "back.out(3)" }, 2.82);
+      tl.to("#h-browR", { rotation: 14, y: -16, duration: 0.12, ease: "back.out(3)" }, 2.82);
+      tl.fromTo(["#h-eyeL", "#h-eyeR"], { scale: 1, transformOrigin: "50% 50%" }, { scale: 1.16, duration: 0.12, ease: "back.out(3)" }, 2.82);
+      tl.fromTo("#h-ema", { opacity: 1, scale: 0.4, transformOrigin: "50% 100%" }, { scale: 1.1, duration: 0.14, ease: "back.out(3)", immediateRender: false }, 2.84);
+      tl.to("#h-ema", { opacity: 0, duration: 0.12 }, 3.1);
+      tl.to("#h-csq", { scaleX: 0.86, scaleY: 1.2, duration: 0.12, ease: "power2.out" }, 2.82);
+      tl.to("#h-cloud", { y: -10, duration: 0.18, ease: "power2.out" }, 2.82);
+      tl.to("#h-cbody", { attr: { fill: "#9aa1b2" }, duration: 0.2 }, 2.82);
+      tl.to(".h-lid", { attr: { fill: "#9aa1b2" }, duration: 0.2 }, 2.82);
+
+      // ---- 3.0: anticipation, dash to the door, jelly squeeze through it
+      tl.to("#h-csq", { scaleX: 1.2, scaleY: 0.82, rotation: -8, duration: 0.1, ease: "power2.out" }, 2.96);
+      tl.to("#h-cloud", { x: 44, duration: 0.1, ease: "power2.out" }, 2.96);
+      tl.to("#h-csq", { scaleX: 1.38, scaleY: 0.72, rotation: 40, duration: 0.14, ease: "power2.out" }, 3.06);
+      tl.fromTo("#h-speed", { opacity: 0 }, { opacity: 1, duration: 0.05 }, 3.06);
+      tl.to("#h-cloud", { x: 470, y: 470, scale: 0.6, duration: 0.36, ease: "power2.in" }, 3.06);
+      tl.to("#h-speed", { opacity: 0, duration: 0.06 }, 3.4);
+      tl.to("#h-csq", { scaleX: 0.5, scaleY: 1.36, rotation: 0, duration: 0.1, ease: "power3.out" }, 3.42);
+      tl.to("#h-csq", { scaleX: 0.6, scaleY: 1.2, duration: 0.05, ease: "sine.inOut" }, 3.52);
+      tl.to("#h-csq", { scaleX: 0.46, scaleY: 1.4, duration: 0.05, ease: "sine.inOut" }, 3.57);
+      tl.set("#h-cclip", { clipPath: "inset(1176px 182px 480px 762px round 68px 68px 0px 0px)" }, 3.56);
+      tl.to("#h-cloud", { y: 430, scale: 0.18, duration: 0.18, ease: "power2.in" }, 3.6);
+      tl.fromTo("#h-pop", { opacity: 1, scale: 0.2, transformOrigin: "50% 50%" }, { scale: 1.6, opacity: 0, duration: 0.2, ease: "power2.out", immediateRender: false }, 3.74);
+
+      // ---- 3.76: iris from the door into the hall
+      tl.fromTo("#h-inside", { clipPath: "circle(0px at 830px 1330px)" }, { clipPath: "circle(2300px at 830px 1330px)", duration: 0.26, ease: "power2.in" }, 3.76);
+      tl.fromTo("#h-incam", { scale: 1.12, rotation: -3, transformOrigin: "540px 1020px" }, { scale: 1.02, rotation: 3, duration: 1.04, ease: "sine.out" }, 3.76);
+      ["#h-beam1", "#h-beam2", "#h-beam3"].forEach(function (b, i) {
+        var o = [[185, 260], [540, 230], [895, 260]][i];
+        tl.fromTo(b, { rotation: i === 1 ? 14 : -16, svgOrigin: o[0] + " " + o[1] }, { rotation: i === 1 ? -14 : 16, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: 3 }, 2.8);
+      });
+      bulbs.forEach(function (b, i) {
+        tl.fromTo(b, { opacity: 1 }, { opacity: 0.35, duration: 0.18, ease: "none", yoyo: true, repeat: 5 }, 2.8 + (i % 4) * 0.09);
+      });
+      crowd.forEach(function (c, i) {
+        tl.fromTo(c, { y: 0 }, { y: -26 - (i % 3) * 8, duration: 0.24, ease: "power1.out", yoyo: true, repeat: 7 }, 2.9 + (i % 2) * 0.24);
+      });
+
+      // ---- 4.0: pop inside, warm up to pink-gold, rain becomes confetti, bounce to the music
+      tl.set("#h-camC", { scale: 1 }, 3.98);
+      tl.set("#h-cclip", { clipPath: "none" }, 3.98);
+      tl.set("#h-camC", { zIndex: 20 }, 3.98);
+      tl.set("#h-cloud", { x: 180, y: 120 }, 3.98);
+      tl.fromTo("#h-cloud", { scale: 0.25 }, { scale: 1.05, duration: 0.24, ease: "back.out(2.4)", immediateRender: false }, 3.98);
+      tl.fromTo("#h-csq", { scaleX: 0.7, scaleY: 1.34, rotation: 0 }, { scaleX: 1, scaleY: 1, duration: 0.5, ease: "elastic.out(1, 0.4)", immediateRender: false }, 3.98);
+      tl.fromTo("#h-cbody", { attr: { fill: "#9aa1b2" } }, { attr: { fill: "#f7c0a8" }, duration: 0.36, ease: "power1.out", immediateRender: false }, 4.02);
+      tl.fromTo(".h-lid", { attr: { fill: "#9aa1b2" } }, { attr: { fill: "#f7c0a8" }, duration: 0.36, immediateRender: false }, 4.02);
+      tl.fromTo("#h-chi", { attr: { fill: "#ffffff" } }, { attr: { fill: "#ffe08a" }, opacity: 0.9, duration: 0.36, immediateRender: false }, 4.02);
+      tl.fromTo("#h-blush", { opacity: 0 }, { opacity: 0.9, duration: 0.3 }, 4.1);
+      tl.set(["#h-eyes"], { opacity: 0 }, 4.1);
+      tl.set("#h-happy", { opacity: 1 }, 4.1);
+      tl.to("#h-browL", { rotation: -8, y: -22, duration: 0.15, ease: "power2.out" }, 4.1);
+      tl.to("#h-browR", { rotation: 8, y: -22, duration: 0.15, ease: "power2.out" }, 4.1);
+      tl.set(["#h-driz", "#h-driz2"], { opacity: 0 }, 4.06);
+      tl.set("#h-conf", { opacity: 1 }, 4.06);
+      tl.fromTo("#h-confField", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 4.06);
+      [4.3, 4.56].forEach(function (t) {
+        tl.to("#h-cbob", { y: -34, rotation: 4, duration: 0.13, ease: "power2.out" }, t);
+        tl.to("#h-cbob", { y: 0, rotation: -3, duration: 0.11, ease: "power2.in" }, t + 0.13);
+        tl.to("#h-csq", { scaleX: 1.12, scaleY: 0.9, duration: 0.05, ease: "power1.out" }, t + 0.22);
+        tl.to("#h-csq", { scaleX: 1, scaleY: 1, duration: 0.08, ease: "power1.out" }, t + 0.27);
+      });
+
+      tl.set(["#h-camA", "#h-camC", "#h-camF", "#h-inside"], { opacity: 1 }, CUT);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["cloud"] = tl;
+    })();
+  </script>
+</template>

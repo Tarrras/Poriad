@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 800" width="320" height="800">
+  <!-- Tarot back = a «Корінець» ticket stood upright: stub at the bottom, notches on the tear line, night perforation.
+       Thin warm-gold line drawing: moon, stars, moon phases on the stub. No letters. -->
+  <path d="M42 0H278A42 42 0 0 1 320 42V543.7A16.3 16.3 0 0 0 320 576.3V758A42 42 0 0 1 278 800H42A42 42 0 0 1 0 758V576.3A16.3 16.3 0 0 0 0 543.7V42A42 42 0 0 1 42 0Z" fill="#221E19"/>
+  <g fill="none" stroke="#D9B26A" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="16" y="16" width="288" height="528" rx="28" stroke-width="2.4" opacity="0.85"/>
+    <rect x="26" y="26" width="268" height="508" rx="20" stroke-width="1.2" opacity="0.4"/>
+    <rect x="16" y="576" width="288" height="208" rx="28" stroke-width="2.4" opacity="0.85"/>
+    <circle cx="160" cy="270" r="96" stroke-width="1.6" opacity="0.55"/>
+    <circle cx="160" cy="270" r="106" stroke-width="1" opacity="0.3" stroke-dasharray="1 9"/>
+    <path d="M160 208A62 62 0 1 0 160 332A80 80 0 0 1 160 208Z" stroke-width="2.6"/>
+    <path d="M60 492H140M180 492H260" stroke-width="1.6" opacity="0.7"/>
+    <path d="M160 480L172 492L160 504L148 492Z" stroke-width="1.6" opacity="0.9"/>
+    <path d="M160 58L172 70L160 82L148 70Z" stroke-width="1.6" opacity="0.9"/>
+    <path d="M60 70H140M180 70H260" stroke-width="1.6" opacity="0.7"/>
+  </g>
+  <g fill="#D9B26A">
+    <path d="M222 188Q222 206 240 206Q222 206 222 224Q222 206 204 206Q222 206 222 188Z"/>
+    <path d="M246 288Q246 298 256 298Q246 298 246 308Q246 298 236 298Q246 298 246 288Z"/>
+    <path d="M206 344Q206 352 214 352Q206 352 206 360Q206 352 198 352Q206 352 206 344Z"/>
+    <path d="M86 134Q86 144 96 144Q86 144 86 154Q86 144 76 144Q86 144 86 134Z"/>
+    <path d="M250 112Q250 119 257 119Q250 119 250 126Q250 119 243 119Q250 119 250 112Z"/>
+    <path d="M66 382Q66 394 78 394Q66 394 66 406Q66 394 54 394Q66 394 66 382Z"/>
+    <path d="M160 404Q160 420 176 420Q160 420 160 436Q160 420 144 420Q160 420 160 404Z"/>
+    <path d="M104 446Q104 452 110 452Q104 452 104 458Q104 452 98 452Q104 452 104 446Z"/>
+    <path d="M232 436Q232 443 239 443Q232 443 232 450Q232 443 225 443Q232 443 232 436Z"/>
+    <circle cx="120" cy="110" r="2.2"/><circle cx="210" cy="140" r="1.8"/><circle cx="58" cy="240" r="2"/>
+    <circle cx="270" cy="236" r="2.2"/><circle cx="96" cy="330" r="1.6"/><circle cx="268" cy="380" r="1.8"/>
+    <circle cx="130" cy="388" r="1.6"/><circle cx="196" cy="466" r="1.8"/>
+  </g>
+  <!-- stub: moon phases, empty → half → full → half → empty -->
+  <g stroke="#D9B26A" stroke-width="2" fill="none" opacity="0.95">
+    <circle cx="64" cy="680" r="14"/><circle cx="112" cy="680" r="14"/><circle cx="160" cy="680" r="17"/>
+    <circle cx="208" cy="680" r="14"/><circle cx="256" cy="680" r="14"/>
+  </g>
+  <g fill="#D9B26A">
+    <path d="M112 666A14 14 0 0 1 112 694Z"/><circle cx="160" cy="680" r="17"/><path d="M208 666A14 14 0 0 0 208 694Z"/>
+  </g>
+  <path d="M60 628H260M60 732H260" stroke="#D9B26A" stroke-width="1.2" stroke-dasharray="1 7" stroke-linecap="round" opacity="0.6"/>
+  <line x1="42" x2="278" y1="560" y2="560" stroke="#14110D" stroke-width="5.8" stroke-linecap="round" stroke-dasharray="0 14"/>
+  <path d="M42 0H278A42 42 0 0 1 320 42V543.7A16.3 16.3 0 0 0 320 576.3V758A42 42 0 0 1 278 800H42A42 42 0 0 1 0 758V576.3A16.3 16.3 0 0 0 0 543.7V42A42 42 0 0 1 42 0Z" fill="none" stroke="#363029" stroke-width="2.3"/>
+</svg>

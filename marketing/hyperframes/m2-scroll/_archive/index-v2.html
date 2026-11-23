@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>M2 · якщо вже скролиш — TikTok, 12.4 с, 9:16</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: block; }
+      @font-face { font-family: "Sofia Sans Extra Condensed"; src: url("assets/fonts/SofiaSansExtraCondensed-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: block; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+      /* M2 «якщо вже скролиш», hooks v2 (16.11, brief: _material/m-mix/BUILD-M.md + «Хуки v2» in the script). Frame 0: a stream of
+         real Kyiv tickets for 20–22.11 (prod) already pours down under «а кажуть, у києві / нема куди піти» (compositions/hook.html,
+         replaceable by an AI clip); it brakes into a reel of five tickets, one per beat with a 1/5…5/5 counter, the last one saved
+         with the stub's bookmark; the reel squeezes into a phone with the real weekend map; splash end card as in g20-tote.
+         Night «Папір» tokens; «Поряд» is paper; no coral (nothing urgent here); no «Буде з ким». */
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #14110d; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; color: #f6f0e4; font-family: "Sofia Sans Condensed", sans-serif; background: #14110d; }
+      #hook { position: absolute; inset: 0; z-index: 1; }
+
+      #stage { position: absolute; inset: 0; z-index: 2; }
+      #phone { position: absolute; inset: 0; }
+      #feedView { position: absolute; inset: 0; filter: url(#fb); }
+      #feedZoom { position: absolute; inset: 0; }
+      #feedMask { position: absolute; inset: 0; opacity: 0; -webkit-mask-image: linear-gradient(180deg, transparent 620px, #000 700px, #000 1440px, transparent 1580px); mask-image: linear-gradient(180deg, transparent 620px, #000 700px, #000 1440px, transparent 1580px); }
+      #feed { position: absolute; left: 120px; top: 720px; width: 800px; height: 2000px; }
+
+      .tk { position: absolute; left: 0; width: 800px; height: 320px; }
+      .tk svg { position: absolute; left: 0; top: 0; overflow: visible; }
+      .tk .main { position: absolute; left: 0; top: 0; width: 560px; height: 320px; padding: 0 30px 0 44px; display: flex; flex-direction: column; justify-content: center; }
+      .tk .title { font-weight: 700; font-size: 50px; line-height: 53px; color: #f6f0e4; }
+      .tk .place { margin-top: 18px; font-family: "Inter", sans-serif; font-weight: 400; font-size: 29px; line-height: 34px; color: #aea698; }
+      .tk .stub { position: absolute; left: 560px; top: 0; width: 240px; height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #f6f0e4; }
+      .tk .bm { position: relative; width: 58px; height: 58px; margin-bottom: 14px; border-radius: 50%; background: rgba(20, 17, 13, 0.8); display: flex; align-items: center; justify-content: center; }
+      .tk .bm svg { position: static; }
+      .tk .veil { opacity: 0; }
+      .spk { position: absolute; left: 23px; top: 23px; width: 12px; height: 12px; border-radius: 3px; opacity: 0; }
+      
+      .tk .genre { font-weight: 800; font-size: 32px; line-height: 32px; letter-spacing: 0.06em; text-transform: uppercase; }
+      .tk .time { margin: 6px 0 8px; font-family: "Sofia Sans Extra Condensed", sans-serif; font-weight: 800; font-size: 88px; line-height: 82px; font-variant-numeric: tabular-nums; }
+      .tk .day { font-family: "Inter", sans-serif; font-weight: 600; font-size: 28px; line-height: 32px; white-space: nowrap; }
+      #ring { position: absolute; left: -11px; top: -11px; width: 80px; height: 80px; border-radius: 50%; border: 4px solid #f6f0e4; opacity: 0; }
+      #touch { position: absolute; left: 3px; top: 3px; width: 52px; height: 52px; border-radius: 50%; background: #f6f0e4; opacity: 0; }
+
+      #shot { position: absolute; left: 300px; top: 614px; width: 480px; height: 1044px; border-radius: 52px; opacity: 0; }
+      #bezel { position: absolute; left: 290px; top: 604px; width: 500px; height: 1064px; border: 10px solid #2c2721; border-radius: 60px; box-shadow: 0 0 0 2px #363029, 0 50px 90px rgba(0, 0, 0, 0.6); opacity: 0; }
+
+      .cap { position: absolute; left: 160px; top: 310px; width: 760px; display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: 0; z-index: 5; }
+      .cap .arr { display: inline-block; vertical-align: -8px; margin-left: 4px; }
+      .cap span { display: block; padding: 10px 30px 16px; border-radius: 22px; background: #14110d; font-weight: 800; font-size: 92px; line-height: 96px; letter-spacing: -1px; white-space: nowrap; color: #f6f0e4; }
+
+      #card { position: absolute; inset: 0; z-index: 6; }
+      #bait { position: absolute; left: 160px; top: 300px; width: 760px; text-align: center; font-weight: 700; font-size: 60px; line-height: 66px; opacity: 0; }
+      #icon { position: absolute; left: 452px; top: 560px; width: 176px; height: 176px; border-radius: 40px; opacity: 0; }
+      #word { position: absolute; left: 0; top: 770px; width: 1080px; text-align: center; font-weight: 800; font-size: 128px; line-height: 128px; letter-spacing: -1px; color: #f6f0e4; opacity: 0; }
+      #line { position: absolute; left: 0; top: 936px; width: 1080px; text-align: center; font-weight: 700; font-size: 44px; line-height: 50px; color: #aea698; opacity: 0; }
+      #store { position: absolute; left: 0; top: 1096px; width: 1080px; display: flex; flex-direction: column; align-items: center; visibility: hidden; }
+      #free { font-family: "Inter", sans-serif; font-weight: 600; font-size: 34px; line-height: 40px; color: #f6f0e4; margin-bottom: 40px; }
+      #badges { display: flex; gap: 32px; }
+      /* official badges: untouched files, both 104 px tall, hard cut in, still to the end */
+      #badges img { display: block; height: 104px; width: auto; }
+      #store .tm { margin-top: 30px; text-align: center; font-family: "Inter", sans-serif; font-weight: 400; font-size: 20px; line-height: 28px; color: #9e9688; white-space: nowrap; }
+
+      #grain { position: absolute; inset: 0; z-index: 10; pointer-events: none; opacity: 0.1; mix-blend-mode: overlay; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="11.6" data-fps="30" data-width="1080" data-height="1920">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <filter id="fb" x="0" y="-5%" width="100%" height="110%" color-interpolation-filters="sRGB"><feGaussianBlur id="fbn" stdDeviation="0 0" /></filter>
+      </svg>
+
+      <div id="hook" data-composition-id="hook" data-composition-src="compositions/hook.html" data-start="0" data-duration="3.0" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+
+      <div id="stage">
+        <div id="phone">
+          <div id="feedView">
+            <div id="feedZoom">
+              <div id="feedMask" data-layout-allow-overflow>
+                <!-- real Kyiv events for the weekend 20–22.11 (prod 16.11); venue = places.name (the app's placeLabel); stub = genre, hour, «EEE, d MMM» as the app's stubParts -->
+                <div id="feed" data-layout-allow-overflow>
+                  <!-- the last ticket of the hook's stream, left below the focus at the hand-off -->
+                  <div class="tk" id="tb" style="top:420px">
+                    <svg viewBox="0 0 800 320" width="800" height="320"><clipPath id="kb"><path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" /></clipPath>
+                      <path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="#221e19" />
+                      <rect x="560" y="0" width="240" height="320" fill="#ac345e" clip-path="url(#kb)" />
+                      <line x1="560" x2="560" y1="42" y2="278" stroke="#14110d" stroke-width="5.8" stroke-linecap="round" stroke-dasharray="0 14" />
+                      <path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="none" stroke="#363029" stroke-width="2.3" /></svg>
+                    <div class="main"><div class="title">Карнавал</div><div class="place">Театральна зала Київської фортеці</div></div>
+                    <div class="stub"><div class="bm"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M7 3.5h10A1.5 1.5 0 0 1 18.5 5v15.2L12 16.1l-6.5 4.1V5A1.5 1.5 0 0 1 7 3.5Z" fill="none" stroke="#f6f0e4" stroke-width="2" stroke-linejoin="round" /></svg></div><div class="genre">Мистецтво</div><div class="time">17:00</div><div class="day">СБ, 21 ЛИСТ.</div></div>
+                    <svg class="veil" viewBox="0 0 800 320" width="800" height="320"><path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="#14110d" /></svg>
+                  </div>
+                  <div class="tk" id="t0" style="top:0px">
+                    <svg viewBox="0 0 800 320" width="800" height="320"><clipPath id="k0"><path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" /></clipPath>
+                      <path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="#221e19" />
+                      <rect x="560" y="0" width="240" height="320" fill="#8d6a11" clip-path="url(#k0)" />
+                      <line x1="560" x2="560" y1="42" y2="278" stroke="#14110d" stroke-width="5.8" stroke-linecap="round" stroke-dasharray="0 14" />
+                      <path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="none" stroke="#363029" stroke-width="2.3" /></svg>
+                    <div class="main"><div class="title">Підпільний стендап</div><div class="place">Underground Standup Club</div></div>
+                    <div class="stub"><div class="bm"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M7 3.5h10A1.5 1.5 0 0 1 18.5 5v15.2L12 16.1l-6.5 4.1V5A1.5 1.5 0 0 1 7 3.5Z" fill="none" stroke="#f6f0e4" stroke-width="2" stroke-linejoin="round" /></svg></div><div class="genre">Стендап</div><div class="time">19:00</div><div class="day">ПТ, 20 ЛИСТ.</div></div>
+                    <svg class="veil" viewBox="0 0 800 320" width="800" height="320"><path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="#14110d" /></svg>
+                  </div>
+
+                  <div class="tk" id="t1" style="top:-420px">
+                    <svg viewBox="0 0 800 320" width="800" height="320"><clipPath id="k1"><path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" /></clipPath>
+                      <path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="#221e19" />
+                      <rect x="560" y="0" width="240" height="320" fill="#6041b1" clip-path="url(#k1)" />
+                      <line x1="560" x2="560" y1="42" y2="278" stroke="#14110d" stroke-width="5.8" stroke-linecap="round" stroke-dasharray="0 14" />
+                      <path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="none" stroke="#363029" stroke-width="2.3" /></svg>
+                    <div class="main"><div class="title">ТНМК: Симфо хіп-хоп</div><div class="place">Міжнародний центр культури і мистецтв</div></div>
+                    <div class="stub"><div class="bm"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M7 3.5h10A1.5 1.5 0 0 1 18.5 5v15.2L12 16.1l-6.5 4.1V5A1.5 1.5 0 0 1 7 3.5Z" fill="none" stroke="#f6f0e4" stroke-width="2" stroke-linejoin="round" /></svg></div><div class="genre">Музика</div><div class="time">19:00</div><div class="day">СБ, 21 ЛИСТ.</div></div>
+                    <svg class="veil" viewBox="0 0 800 320" width="800" height="320"><path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="#14110d" /></svg>
+                  </div>
+
+                  <div class="tk" id="t2" style="top:-840px">
+                    <svg viewBox="0 0 800 320" width="800" height="320"><clipPath id="k2"><path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" /></clipPath>
+                      <path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="#221e19" />
+                      <rect x="560" y="0" width="240" height="320" fill="#ac345e" clip-path="url(#k2)" />
+                      <line x1="560" x2="560" y1="42" y2="278" stroke="#14110d" stroke-width="5.8" stroke-linecap="round" stroke-dasharray="0 14" />
+                      <path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="none" stroke="#363029" stroke-width="2.3" /></svg>
+                    <div class="main"><div class="title">Театр тіней Teulis</div><div class="place">Київська Консерваторія</div></div>
+                    <div class="stub"><div class="bm"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M7 3.5h10A1.5 1.5 0 0 1 18.5 5v15.2L12 16.1l-6.5 4.1V5A1.5 1.5 0 0 1 7 3.5Z" fill="none" stroke="#f6f0e4" stroke-width="2" stroke-linejoin="round" /></svg></div><div class="genre">Мистецтво</div><div class="time">16:00</div><div class="day">СБ, 21 ЛИСТ.</div></div>
+                    <svg class="veil" viewBox="0 0 800 320" width="800" height="320"><path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="#14110d" /></svg>
+                  </div>
+
+                  <div class="tk" id="t3" style="top:-1260px">
+                    <svg viewBox="0 0 800 320" width="800" height="320"><clipPath id="k3"><path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" /></clipPath>
+                      <path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="#221e19" />
+                      <rect x="560" y="0" width="240" height="320" fill="#8d6a11" clip-path="url(#k3)" />
+                      <line x1="560" x2="560" y1="42" y2="278" stroke="#14110d" stroke-width="5.8" stroke-linecap="round" stroke-dasharray="0 14" />
+                      <path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="none" stroke="#363029" stroke-width="2.3" /></svg>
+                    <div class="main"><div class="title">Ladies first — стендап</div><div class="place">Doskabar</div></div>
+                    <div class="stub"><div class="bm"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M7 3.5h10A1.5 1.5 0 0 1 18.5 5v15.2L12 16.1l-6.5 4.1V5A1.5 1.5 0 0 1 7 3.5Z" fill="none" stroke="#f6f0e4" stroke-width="2" stroke-linejoin="round" /></svg></div><div class="genre">Стендап</div><div class="time">19:00</div><div class="day">СБ, 21 ЛИСТ.</div></div>
+                    <svg class="veil" viewBox="0 0 800 320" width="800" height="320"><path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="#14110d" /></svg>
+                  </div>
+
+                  <div class="tk" id="t4" style="top:-1680px">
+                    <svg viewBox="0 0 800 320" width="800" height="320"><clipPath id="k4"><path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" /></clipPath>
+                      <path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="#221e19" />
+                      <rect x="560" y="0" width="240" height="320" fill="#6041b1" clip-path="url(#k4)" />
+                      <line x1="560" x2="560" y1="42" y2="278" stroke="#14110d" stroke-width="5.8" stroke-linecap="round" stroke-dasharray="0 14" />
+                      <path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="none" stroke="#363029" stroke-width="2.3" /></svg>
+                    <div class="main"><div class="title">Джаз-клуб. Русанівка</div><div class="place">Київський культурний кластер "Краків"</div></div>
+                    <!-- the save: the stub's bookmark fills on a tap, as on the home card -->
+                    <div class="stub"><div class="bm" id="bm4"><i class="spk" style="background:#f6f0e4"></i><i class="spk" style="background:#ffc978"></i><i class="spk" style="background:#f6f0e4"></i><i class="spk" style="background:#ffc978"></i><i class="spk" style="background:#f6f0e4"></i><i class="spk" style="background:#ffc978"></i><div id="touch"></div><div id="ring"></div><svg viewBox="0 0 24 24" width="30" height="30"><path id="bmFill" d="M7 3.5h10A1.5 1.5 0 0 1 18.5 5v15.2L12 16.1l-6.5 4.1V5A1.5 1.5 0 0 1 7 3.5Z" fill="#f6f0e4" opacity="0" /><path d="M7 3.5h10A1.5 1.5 0 0 1 18.5 5v15.2L12 16.1l-6.5 4.1V5A1.5 1.5 0 0 1 7 3.5Z" fill="none" stroke="#f6f0e4" stroke-width="2" stroke-linejoin="round" /></svg></div><div class="genre">Музика</div><div class="time">18:00</div><div class="day">НД, 22 ЛИСТ.</div></div>
+                    <svg class="veil" viewBox="0 0 800 320" width="800" height="320"><path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="#14110d" /></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- real prod 1.5.0 screen: Kyiv map, «Вихідні» on, «Знайдено подій: 143» -->
+            <img id="shot" src="assets/ui/map-kyiv-weekend.png" alt="" />
+          </div>
+          <div id="bezel"></div>
+        </div>
+      </div>
+
+      <div class="cap" id="capA"><span>а кажуть, у києві</span><span>нема куди піти</span></div>
+      <div class="cap" id="capB"><span>лише ці вихідні <svg id="arrow" class="arr" viewBox="0 0 28 40" width="42" height="60" aria-hidden="true"><path d="M14 3V35M3 24 14 36 25 24" fill="none" stroke="#f6f0e4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg></span></div>
+      <div class="cap" id="capN1"><span>1/5</span></div>
+      <div class="cap" id="capN2"><span>2/5</span></div>
+      <div class="cap" id="capN3"><span>3/5</span></div>
+      <div class="cap" id="capN4"><span>4/5</span></div>
+      <div class="cap" id="capN5"><span>5/5</span></div>
+      <div class="cap" id="cap4"><span>твої вихідні —</span><span>на одній мапі</span></div>
+
+      <div id="card">
+        <div id="bait">що збережеш першим? 👇</div>
+        <img id="icon" src="assets/icon.png" alt="" />
+        <div id="word">Поряд</div>
+        <div id="line">Афіша міста на одній мапі</div>
+        <div id="store">
+          <div id="free">безкоштовно</div>
+          <div id="badges">
+            <img src="assets/appstore-badge-uk.svg" alt="Завантажте в App Store" />
+            <img src="assets/googleplay-badge-uk.svg" alt="Завантажте з Google Play" />
+          </div>
+          <div class="tm" data-layout-ignore>
+            <div>Apple, логотип Apple і App Store є торговельними марками Apple Inc.</div>
+            <div>Google Play і логотип Google Play є торговельними марками Google LLC.</div>
+          </div>
+        </div>
+      </div>
+
+      <svg id="grain" width="1080" height="1920" aria-hidden="true" data-layout-ignore>
+        <filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="48" /><feColorMatrix type="saturate" values="0" /></filter>
+        <rect width="1080" height="1920" filter="url(#noise)" />
+      </svg>
+    </div>
+
+    <script>
+      (function () {
+        window.__timelines = window.__timelines || {};
+        var tl = gsap.timeline({ paused: true });
+
+        // captions: hard cuts from frame 0 (no pop on frame 0), each later one pops (G style)
+        tl.set(".cap", { opacity: 0, scale: 1 }, 0);
+        function cap(sel, on, off) {
+          tl.set(sel, { opacity: 1 }, on);
+          if (on > 0) tl.fromTo(sel, { scale: 0.82 }, { scale: 1, duration: 0.16, ease: "back.out(2.2)", immediateRender: false }, on);
+          tl.set(sel, { opacity: 0 }, off);
+        }
+        cap("#capA", 0, 1.8);
+        cap("#capB", 1.8, 3.0);
+        var BEAT = [3.0, 3.65, 4.3, 4.95, 5.6];
+        cap("#capN1", BEAT[0], BEAT[1]);
+        cap("#capN2", BEAT[1], BEAT[2]);
+        cap("#capN3", BEAT[2], BEAT[3]);
+        cap("#capN4", BEAT[3], BEAT[4]);
+        cap("#capN5", BEAT[4], 6.7);
+        cap("#cap4", 6.7, 8.75);
+        // the arrow keeps pointing down at the reel
+        tl.set("#arrow", { y: 0 }, 0);
+        tl.to("#arrow", { y: 10, duration: 0.2, ease: "sine.inOut", yoyo: true, repeat: 5 }, 1.85);
+
+        // ---- 2.5–6.4: the reel picks up where the hook's stream snapped (same layout), one ticket per beat
+        var P = 420;
+        tl.set("#fbn", { attr: { stdDeviation: "0 0" } }, 0);
+        tl.set("#feed", { y: 0 }, 0);
+        tl.set("#feed .tk", { scale: 0.93, rotation: 0, transformOrigin: "50% 50%" }, 0);
+        tl.set("#feed .tk .veil", { opacity: 0.62 }, 0);
+        tl.set("#t0", { scale: 1 }, 0);
+        tl.set("#t0 .veil", { opacity: 0 }, 0);
+        tl.set("#feedMask", { opacity: 1 }, 2.5);
+        tl.set("#feedMask", { opacity: 0 }, 6.95);
+        function blur(t, dur, amp) {
+          tl.to("#fbn", { attr: { stdDeviation: "0 " + amp }, duration: dur * 0.3, ease: "power2.out" }, t);
+          tl.to("#fbn", { attr: { stdDeviation: "0 0" }, duration: dur * 0.7, ease: "power2.out" }, t + dur * 0.3);
+        }
+        // 1/5 lands on the ticket already in focus: it punches with the counter
+        tl.fromTo("#t0", { scale: 1.05 }, { scale: 1, duration: 0.3, ease: "back.out(2.5)", immediateRender: false }, BEAT[0]);
+        BEAT.slice(1).forEach(function (t, i) {
+          var k = i + 1, prev = k === 1 ? "#t0" : "#t" + (k - 1);
+          tl.to("#feed", { y: k * P, duration: 0.3, ease: "back.out(1.5)" }, t);
+          blur(t, 0.26, 26);
+          tl.to(prev, { scale: 0.93, duration: 0.22, ease: "power2.out" }, t);
+          tl.to(prev + " .veil", { opacity: 0.62, duration: 0.22, ease: "power2.out" }, t);
+          tl.to("#t" + k, { scale: 1, duration: 0.22, ease: "power2.out" }, t);
+          tl.to("#t" + k + " .veil", { opacity: 0, duration: 0.22, ease: "power2.out" }, t);
+          tl.fromTo("#t" + k, { rotation: k % 2 ? -2.5 : 2.5 }, { rotation: 0, duration: 0.42, ease: "back.out(2.5)", immediateRender: false }, t + 0.08);
+        });
+
+        // the save: a tap on the last stub's bookmark, it fills
+        var TAP = 5.95;
+        tl.set("#touch", { opacity: 0, scale: 0.6 }, 0);
+        tl.set("#ring", { opacity: 0, scale: 0.4 }, 0);
+        tl.set("#bmFill", { opacity: 0 }, 0);
+        tl.set("#bm4", { scale: 1 }, 0);
+        tl.to("#touch", { opacity: 0.45, scale: 1, duration: 0.08, ease: "power2.out" }, TAP);
+        tl.to("#touch", { opacity: 0, duration: 0.14 }, TAP + 0.1);
+        tl.set("#ring", { opacity: 0.9 }, TAP + 0.06);
+        tl.to("#ring", { scale: 1.9, opacity: 0, duration: 0.4, ease: "power2.out" }, TAP + 0.06);
+        tl.set("#bmFill", { opacity: 1 }, TAP + 0.08);
+        tl.fromTo("#bm4", { scale: 1.3 }, { scale: 1, duration: 0.32, ease: "back.out(3)", immediateRender: false }, TAP + 0.08);
+        gsap.utils.toArray(".spk").forEach(function (k, i) {
+          var a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+          tl.set(k, { x: 0, y: 0, scale: 1, rotation: 45, opacity: 0 }, 0);
+          tl.set(k, { opacity: 1 }, TAP + 0.08);
+          tl.to(k, { x: Math.cos(a) * 64, y: Math.sin(a) * 64, scale: 0.2, rotation: 225, duration: 0.42, ease: "power3.out" }, TAP + 0.08);
+          tl.to(k, { opacity: 0, duration: 0.16 }, TAP + 0.36);
+        });
+
+        // ---- 6.4–6.9: the reel squeezes into a phone; the real weekend map drops in from above as the next item
+        var SQ = 6.4;
+        tl.set("#feedView", { clipPath: "inset(0px 0px 0px 0px round 0px)" }, 0);
+        tl.set("#feedZoom", { scale: 1, y: 0, transformOrigin: "540px 1136px" }, 0);
+        tl.set("#bezel", { opacity: 0, scale: 1.12, transformOrigin: "540px 1136px" }, 0);
+        tl.set("#shot", { opacity: 0, y: -1044 }, 0);
+        tl.to("#feedView", { clipPath: "inset(614px 300px 262px 300px round 52px)", duration: 0.36, ease: "power3.inOut" }, SQ);
+        tl.to("#feedZoom", { scale: 0.58, duration: 0.36, ease: "power3.inOut" }, SQ);
+        tl.to("#bezel", { opacity: 1, duration: 0.14, ease: "power1.out" }, SQ + 0.12);
+        tl.to("#bezel", { scale: 1, duration: 0.3, ease: "power3.out" }, SQ + 0.06);
+        tl.set("#shot", { opacity: 1 }, SQ + 0.2);
+        tl.to("#shot", { y: 0, duration: 0.32, ease: "power3.out" }, SQ + 0.2);
+        tl.to("#feedZoom", { y: 1100, duration: 0.32, ease: "power3.out" }, SQ + 0.2);
+        blur(SQ + 0.2, 0.3, 28);
+
+        // the phone floats (down only); push-in after the caption is read, anchored at the phone's top edge (y 604,
+        // 40 px under the caption plates) so the top never rises; «143» stays above y 1450
+        tl.set("#phone", { y: 0, scale: 1, transformOrigin: "540px 604px" }, 0);
+        tl.to("#phone", { y: 8, duration: 0.9, ease: "sine.inOut", yoyo: true, repeat: 2 }, 6.9);
+        tl.to("#phone", { scale: 1.1, duration: 1.0, ease: "sine.inOut" }, 7.75);
+        tl.to("#phone", { scale: 1.12, duration: 0.7, ease: "sine.out" }, 8.75);
+
+        // ---- 8.75: splash in reverse (g20-tote): the still-moving scene closes into the icon tile, the card builds on night
+        tl.set("#stage", { clipPath: "inset(0px 0px 0px 0px round 0px)", opacity: 1 }, 0);
+        tl.set(["#icon", "#word", "#line", "#bait"], { opacity: 0 }, 0);
+        tl.set("#store", { visibility: "hidden" }, 0);
+        var B = 8.75;
+        tl.to("#stage", { clipPath: "inset(560px 452px 1184px 452px round 40px)", duration: 0.7, ease: "power3.inOut" }, B);
+        tl.fromTo("#icon", { opacity: 0, scale: 1 }, { opacity: 1, duration: 0.14, ease: "power1.out", immediateRender: false }, B + 0.62);
+        tl.to("#icon", { scale: 1.14, duration: 0.12, ease: "power2.out" }, B + 0.7);
+        tl.to("#icon", { scale: 1, duration: 0.3, ease: "back.out(2.4)" }, B + 0.82);
+        tl.set("#stage", { opacity: 0 }, B + 0.78);
+        tl.fromTo("#word", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.26, ease: "power3.out", immediateRender: false }, B + 0.86);
+        tl.fromTo("#line", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out", immediateRender: false }, B + 1.02);
+        tl.fromTo("#bait", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out", immediateRender: false }, B + 1.12);
+        tl.set("#store", { visibility: "visible" }, B + 1.3);
+        // still from ~10.1 to 11.6
+
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

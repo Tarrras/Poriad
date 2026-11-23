@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>M6 груповий чат — TikTok, 14.1 с, 9:16</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "TikTok Sans"; src: url("assets/fonts/tiktoksans-700-cyrillic.woff2") format("woff2"); font-weight: 700; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "TikTok Sans"; src: url("assets/fonts/tiktoksans-700-latin.woff2") format("woff2"); font-weight: 700; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: block; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+      /* M6 v5 «груповий чат» (17.11): TikTok-native — looks like a screen recording of a friends' group chat. The
+         history shows the same Friday every week («ну шо, куди в суботу?» → «давай якось»); you drop a Поряд screenshot,
+         it opens into a real recording of prod 1.5.0 (genres, «Вихідні»), and the chat wakes up. A neutral messenger,
+         no real app's look; unisex names. Text is TikTok's own «background» style. «Поряд» only in the night splash. */
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0b0b0d; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; color: #f6f0e4; font-family: "Sofia Sans Condensed", sans-serif; background: #14110d; }
+      #stage { position: absolute; inset: 0; overflow: hidden; background: #0b0b0d; }
+
+      /* ---- the chat */
+      #chat { position: absolute; inset: 0; background: #0b0b0d; font-family: "Inter", sans-serif; color: #ffffff; }
+      #msgs { position: absolute; left: 0; top: 0; width: 1080px; }
+      .msg { position: absolute; left: 0; width: 1080px; }
+      .o { height: 124px; }
+      .m { height: 90px; }
+      .av { position: absolute; left: 32px; bottom: 0; width: 64px; height: 64px; border-radius: 50%; font-weight: 600; font-size: 30px; line-height: 64px; text-align: center; color: #ffffff; }
+      .b { position: absolute; top: 0; padding: 14px 30px 0; border-radius: 34px; white-space: nowrap; }
+      .o .b { left: 112px; height: 124px; background: #262629; border-bottom-left-radius: 10px; }
+      .m .b { right: 32px; height: 90px; background: #2e7cf6; border-bottom-right-radius: 10px; }
+      .n { font-weight: 600; font-size: 30px; line-height: 38px; }
+      .t { font-weight: 400; font-size: 44px; line-height: 56px; }
+      .pill { position: absolute; left: 0; width: 1080px; height: 56px; text-align: center; }
+      .pill span { display: inline-block; padding: 0 22px; border-radius: 28px; background: #1d1d20; font-weight: 600; font-size: 28px; line-height: 52px; color: #a7a7ad; }
+      .img { position: absolute; right: 32px; top: 0; width: 340px; height: 739px; border-radius: 30px; overflow: hidden; background: #14110d; }
+      .img img { display: block; width: 340px; height: 739px; }
+
+      #head { position: absolute; left: 0; top: 0; width: 1080px; height: 250px; background: #141416; border-bottom: 2px solid #232326; }
+      #clock { position: absolute; left: 96px; top: 34px; font-weight: 600; font-size: 44px; line-height: 52px; }
+      #bars { position: absolute; right: 64px; top: 44px; }
+      #back { position: absolute; left: 30px; top: 136px; font-weight: 400; font-size: 76px; line-height: 76px; color: #4f8ff7; }
+      #title { position: absolute; left: 0; top: 128px; width: 1080px; text-align: center; font-weight: 600; font-size: 42px; line-height: 50px; }
+      #sub { position: absolute; left: 0; top: 182px; width: 1080px; text-align: center; font-weight: 400; font-size: 30px; line-height: 38px; color: #8e8e95; }
+      #gav { position: absolute; right: 36px; top: 132px; width: 88px; height: 88px; border-radius: 50%; background: #3a2f22; font-size: 48px; line-height: 88px; text-align: center; }
+
+      #dock { position: absolute; left: 0; top: 1446px; width: 1080px; height: 474px; background: #141416; border-top: 2px solid #232326; }
+      #plus { position: absolute; left: 32px; top: 22px; width: 76px; height: 76px; border-radius: 50%; background: #262629; font-weight: 400; font-size: 56px; line-height: 72px; text-align: center; color: #a7a7ad; }
+      #field { position: absolute; left: 128px; top: 22px; width: 920px; height: 76px; border-radius: 38px; border: 2px solid #2c2c30; padding-left: 30px; font-weight: 400; font-size: 38px; line-height: 72px; color: #6a6a70; }
+      .kb { position: absolute; left: 0; width: 1080px; display: flex; justify-content: center; gap: 12px; }
+      .kb span { display: block; width: 76px; height: 96px; border-radius: 12px; background: #4a4a4f; font-weight: 400; font-size: 44px; line-height: 96px; text-align: center; color: #ffffff; }
+      #kb1 { top: 138px; }
+      #kb2 { top: 250px; }
+      #kb3 { top: 362px; }
+      #kb3 .w { width: 118px; background: #2f2f33; }
+
+      /* the screenshot growing out of its bubble, then the real recording (1206×2622 → 1080×2348, 214 px off top and bottom) */
+      #zoom { position: absolute; left: 0; top: -214px; width: 1080px; height: 2348px; transform-origin: 0 0; overflow: hidden; visibility: hidden; }
+      #zoom img { display: block; width: 1080px; height: 2348px; }
+      #vcam { position: absolute; inset: 0; }
+      #screen { position: absolute; left: 0; top: -214px; width: 1080px; height: 2348px; }
+
+      /* TikTok «background» text: white plates, black TikTok Sans, block centred in the safe zone (x 60–920) */
+      .cap { position: absolute; left: 60px; top: 300px; width: 860px; display: flex; flex-direction: column; align-items: center; opacity: 0; }
+      .cap span { display: block; padding: 2px 24px 6px; border-radius: 16px; background: #ffffff; color: #141417; white-space: nowrap;
+        font-family: "TikTok Sans", sans-serif; font-weight: 700; font-size: 64px; line-height: 76px; letter-spacing: -0.5px; }
+
+      /* end card: positions as g20-tote and _material/END-CARD.md */
+      #card { position: absolute; inset: 0; }
+      #bait { position: absolute; left: 160px; top: 320px; width: 760px; text-align: center; font-weight: 700; font-size: 60px; line-height: 66px; opacity: 0; }
+      #icon { position: absolute; left: 452px; top: 560px; width: 176px; height: 176px; border-radius: 40px; opacity: 0; }
+      #word { position: absolute; left: 0; top: 770px; width: 1080px; text-align: center; font-weight: 800; font-size: 128px; line-height: 128px; letter-spacing: -1px; color: #f6f0e4; opacity: 0; }
+      #line { position: absolute; left: 0; top: 936px; width: 1080px; text-align: center; font-weight: 700; font-size: 44px; line-height: 50px; color: #aea698; opacity: 0; }
+      #store { position: absolute; left: 0; top: 1096px; width: 1080px; display: flex; flex-direction: column; align-items: center; visibility: hidden; }
+      #free { font-family: "Inter", sans-serif; font-weight: 600; font-size: 34px; line-height: 40px; color: #f6f0e4; margin-bottom: 40px; }
+      #badges { display: flex; gap: 32px; }
+      /* official badges: untouched files, both 104 px tall, hard cut in, still to the end */
+      #badges img { display: block; height: 104px; width: auto; }
+      #store .tm { margin-top: 30px; text-align: center; font-family: "Inter", sans-serif; font-weight: 400; font-size: 20px; line-height: 28px; color: #9e9688; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="14.1" data-fps="30" data-width="1080" data-height="1920">
+      <div id="stage" data-layout-allow-overflow data-layout-ignore>
+        <div id="chat">
+          <!-- one column; #msgs slides up so the newest message sits on y 1430 -->
+          <div id="msgs">
+            <div class="pill" style="top:0px"><span>пт, 7 листопада</span></div>
+            <div class="msg o" style="top:72px"><div class="av" style="background:#c9733a">С</div><div class="b"><div class="n" style="color:#f2a65a">Саша</div><div class="t">ну шо, куди в суботу?</div></div></div>
+            <div class="msg o" style="top:212px"><div class="av" style="background:#3f8f62">Ж</div><div class="b"><div class="n" style="color:#6fcf97">Женя</div><div class="t">давай якось</div></div></div>
+            <div class="pill" style="top:352px"><span>пт, 14 листопада</span></div>
+            <div class="msg o" style="top:424px"><div class="av" style="background:#c9733a">С</div><div class="b"><div class="n" style="color:#f2a65a">Саша</div><div class="t">ну шо, куди в суботу?</div></div></div>
+            <div class="msg o" style="top:564px"><div class="av" style="background:#3f8f62">Ж</div><div class="b"><div class="n" style="color:#6fcf97">Женя</div><div class="t">давай якось 🙃</div></div></div>
+            <div class="pill" style="top:704px"><span>сьогодні</span></div>
+            <div class="msg o" style="top:776px"><div class="av" style="background:#c9733a">С</div><div class="b"><div class="n" style="color:#f2a65a">Саша</div><div class="t">ну шо, куди в суботу? 👀</div></div></div>
+            <div class="msg o" style="top:916px"><div class="av" style="background:#3f8f62">Ж</div><div class="b"><div class="n" style="color:#6fcf97">Женя</div><div class="t">хз</div></div></div>
+            <div class="msg o" id="m9" style="top:1056px"><div class="av" style="background:#c9733a">С</div><div class="b"><div class="n" style="color:#f2a65a">Саша</div><div class="t">може кудись сходимо?</div></div></div>
+            <div class="msg o" id="m10" style="top:1196px"><div class="av" style="background:#3f8f62">Ж</div><div class="b"><div class="n" style="color:#6fcf97">Женя</div><div class="t">давай якось 🙃</div></div></div>
+            <div class="msg m" id="m11" style="top:1336px"><div class="b"><div class="t">стоп. дивіться 👇</div></div></div>
+            <div class="msg m" id="m12" style="top:1442px;height:739px"><div class="img"><img src="assets/shot.png" alt="" /></div></div>
+            <div class="msg o" id="m13" style="top:2197px"><div class="av" style="background:#c9733a">С</div><div class="b"><div class="n" style="color:#f2a65a">Саша</div><div class="t">о, стендап у суботу?</div></div></div>
+            <div class="msg o" id="m14" style="top:2337px"><div class="av" style="background:#3f8f62">Ж</div><div class="b"><div class="n" style="color:#6fcf97">Женя</div><div class="t">я за 🙋</div></div></div>
+            <div class="msg o" id="m15" style="top:2477px"><div class="av" style="background:#c9733a">С</div><div class="b"><div class="n" style="color:#f2a65a">Саша</div><div class="t">беру квитки 🎟</div></div></div>
+            <div class="msg o" id="m16" style="top:2617px"><div class="av" style="background:#3f8f62">Ж</div><div class="b"><div class="n" style="color:#6fcf97">Женя</div><div class="t">нарешті 😭</div></div></div>
+          </div>
+
+          <div id="head">
+            <div id="clock">18:42</div>
+            <svg id="bars" width="170" height="34" viewBox="0 0 170 34" aria-hidden="true">
+              <rect x="0" y="22" width="9" height="12" rx="2" fill="#fff" /><rect x="14" y="16" width="9" height="18" rx="2" fill="#fff" /><rect x="28" y="9" width="9" height="25" rx="2" fill="#fff" /><rect x="42" y="2" width="9" height="32" rx="2" fill="#fff" />
+              <path d="M80 26 a6 6 0 0 1 8 0 l-4 5 z M73 19 a16 16 0 0 1 22 0 l-3 3.5 a11 11 0 0 0 -16 0 z M66 12 a26 26 0 0 1 36 0 l-3 3.5 a21 21 0 0 0 -30 0 z" fill="#fff" />
+              <rect x="114" y="4" width="48" height="26" rx="8" fill="none" stroke="#fff" stroke-opacity="0.5" stroke-width="2.5" /><rect x="118" y="8" width="34" height="18" rx="4.5" fill="#fff" /><rect x="164" y="13" width="4" height="9" rx="2" fill="#fff" fill-opacity="0.5" />
+            </svg>
+            <div id="back">‹</div>
+            <div id="title">субота?? 🍕</div>
+            <div id="sub">Саша, Женя, ви</div>
+            <div id="gav">🍕</div>
+          </div>
+
+          <div id="dock">
+            <div id="plus">+</div>
+            <div id="field">Повідомлення</div>
+            <div class="kb" id="kb1"><span>й</span><span>ц</span><span>у</span><span>к</span><span>е</span><span>н</span><span>г</span><span>ш</span><span>щ</span><span>з</span><span>х</span></div>
+            <div class="kb" id="kb2"><span>ф</span><span>і</span><span>в</span><span>а</span><span>п</span><span>р</span><span>о</span><span>л</span><span>д</span><span>ж</span><span>є</span></div>
+            <div class="kb" id="kb3"><span class="w">⇧</span><span>я</span><span>ч</span><span>с</span><span>м</span><span>и</span><span>т</span><span>ь</span><span>б</span><span>ю</span><span class="w">⌫</span></div>
+          </div>
+        </div>
+
+        <div id="zoom"><img src="assets/shot-full.png" alt="" /></div>
+        <div id="vcam">
+          <video id="screen" class="clip" src="assets/screen.mp4" muted playsinline data-start="4.45" data-duration="3.9"></video>
+        </div>
+      </div>
+
+      <div class="cap" id="cap1"><span>кожна п'ятниця</span><span>у чаті з друзями:</span></div>
+      <div class="cap" id="cap2"><span>поки не скинеш оце 👀</span></div>
+      <div class="cap" id="cap3"><span>стендап, концерти,</span><span>виставки, дітям…</span></div>
+      <div class="cap" id="cap4"><span>тиснеш „вихідні“ 👆</span></div>
+      <div class="cap" id="cap5"><span>і чат нарешті ожив 🔥</span></div>
+
+      <div id="card">
+        <div id="bait">скинь у чат, де всі<br />„давай якось“ 👇</div>
+        <img id="icon" src="assets/icon.png" alt="" />
+        <div id="word">Поряд</div>
+        <div id="line">Афіша міста на одній мапі</div>
+        <div id="store">
+          <div id="free">безкоштовно</div>
+          <div id="badges">
+            <img src="assets/appstore-badge-uk.svg" alt="Завантажте в App Store" />
+            <img src="assets/googleplay-badge-uk.svg" alt="Завантажте з Google Play" />
+          </div>
+          <div class="tm" data-layout-ignore>
+            <div>Apple, логотип Apple і App Store є торговельними марками Apple Inc.</div>
+            <div>Google Play і логотип Google Play є торговельними марками Google LLC.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        window.__timelines = window.__timelines || {};
+        var tl = gsap.timeline({ paused: true });
+        // render workers jump straight to a frame: every pop states opacity 1 in its end state (BUILD-M «Пастка рендеру»)
+        function pop(id, at, off) {
+          tl.fromTo(id, { opacity: 1, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.14, ease: "back.out(2.2)", immediateRender: false }, at);
+          tl.set(id, { opacity: 0 }, off);
+        }
+
+        // ---- captions: hard cuts; frame 0 already carries the hook
+        tl.set("#cap1", { opacity: 1 }, 0);
+        tl.set("#cap1", { opacity: 0 }, 2.4);
+        pop("#cap2", 2.4, 5.35);
+        pop("#cap3", 5.35, 6.75);
+        pop("#cap4", 6.75, 8.35);
+        pop("#cap5", 8.35, 11.1);
+
+        // ---- the chat column: newest bottom on y 1430. [id, appears at, column y after it lands, mine?]
+        var IN = [
+          ["#m9", 0.8, 250, false], ["#m10", 1.5, 110, false], ["#m11", 2.4, 4, true], ["#m12", 2.8, -751, true],
+          ["#m13", 8.6, -891, false], ["#m14", 9.1, -1031, false], ["#m15", 9.55, -1171, false], ["#m16", 10.0, -1311, false]
+        ];
+        tl.set("#msgs", { y: 390 }, 0);
+        IN.forEach(function (m) {
+          tl.set(m[0], { opacity: 0 }, 0);
+          tl.to("#msgs", { y: m[2], duration: 0.2, ease: "power2.out" }, m[1]);
+          tl.fromTo(m[0], { opacity: 1, scale: 0.7, transformOrigin: m[3] ? "1048px 100%" : "112px 100%" },
+            { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(1.8)", immediateRender: false }, m[1]);
+        });
+
+        // ---- 3.85: tap on the screenshot, it grows out of its bubble (x 708, y 691, 340×739) into the full screen
+        tl.to("#m12 .img", { scale: 0.96, duration: 0.1, ease: "power2.out" }, 3.85);
+        tl.set("#zoom", { visibility: "visible", x: 708, y: 905, scale: 340 / 1080, borderRadius: 95 }, 3.95);
+        tl.set("#m12", { opacity: 0 }, 3.95);
+        tl.to("#zoom", { x: 0, y: 0, scale: 1, borderRadius: 0, duration: 0.42, ease: "power3.inOut" }, 3.97);
+        tl.set("#zoom", { visibility: "hidden" }, 4.45);   // the recording takes over on the same frame (4.45–8.35)
+        // recording: map 4.45–5.35, filters sheet 5.35–6.75, «Вихідні» 6.75–8.35; keep the chips under the text
+        tl.set("#vcam", { transformOrigin: "540px 1100px", y: 0, scale: 1 }, 4.45);
+        tl.set("#vcam", { y: 150 }, 5.35);
+        tl.to("#vcam", { scale: 1.07, duration: 1.0, ease: "sine.inOut" }, 5.7);
+        tl.to("#vcam", { scale: 1.12, duration: 1.4, ease: "sine.inOut" }, 6.9);
+        // 8.35: hard cut back to the chat, the screenshot back in its bubble
+        tl.set("#m12", { opacity: 1 }, 8.35);
+        tl.set("#m12 .img", { scale: 1 }, 8.35);
+
+        // ---- 11.1: splash — the still-moving chat closes into the icon tile, then the card builds on solid night
+        tl.fromTo("#stage", { clipPath: "inset(0px 0px 0px 0px round 0px)" }, { clipPath: "inset(560px 452px 1184px 452px round 40px)", duration: 0.56, ease: "power3.inOut", immediateRender: false }, 11.1);
+        tl.fromTo("#icon", { opacity: 0, scale: 1 }, { opacity: 1, duration: 0.12, ease: "power1.out", immediateRender: false }, 11.58);
+        tl.to("#icon", { scale: 1.14, duration: 0.12, ease: "power2.out" }, 11.64);
+        tl.to("#icon", { scale: 1, duration: 0.3, ease: "back.out(2.4)" }, 11.76);
+        tl.set("#stage", { opacity: 0 }, 11.72);
+        tl.fromTo("#word", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.26, ease: "power3.out", immediateRender: false }, 11.78);
+        tl.fromTo("#bait", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out", immediateRender: false }, 11.84);
+        tl.fromTo("#line", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out", immediateRender: false }, 11.9);
+        tl.set("#store", { visibility: "visible" }, 12.1);
+        // still from 12.2 to the end (14.1)
+
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

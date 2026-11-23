@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>M2 · вулиця — TikTok, 11.5 с, 9:16</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: block; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+      /* M2 v4 «вулиця» (17.11): hand-built flat cartoon by the bang-motion laws (BANG-CARTOON.md, kartun-panggung),
+         same engine as m1-sofa: joint rigs written by hand from proxies (J), one paint(t) drives everything.
+         Two stages: a grey drizzly street (pigeon pecks) → from the lamp the facades across swing open like
+         dollhouses, then the one special move: a dolly-zoom pull-back (the pigeon on the lamp keeps its size,
+         the whole street opens up behind it). Native white caption plates, day splash. Silent. */
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #f3eee4; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; color: #1b1712; font-family: "Sofia Sans Condensed", sans-serif; background: #f3eee4; }
+      .clip { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      #world { background: #aeb3c1; overflow: hidden; }
+      #scene { position: absolute; left: 0; top: 0; display: block; }
+
+      /* native TikTok text: white rounded plate per line, black text */
+      .cap { position: absolute; display: flex; flex-direction: column; opacity: 0; }
+      .cap span { display: block; background: #ffffff; color: #141417; border-radius: 20px; font-weight: 700; letter-spacing: -0.5px; white-space: nowrap; }
+      #cap1 { left: 160px; top: 300px; width: 760px; align-items: center; opacity: 1; }
+      #cap1 span { font-size: 72px; line-height: 80px; padding: 2px 26px 6px; }
+      #cap2 { left: 96px; top: 318px; align-items: flex-start; transform-origin: 0% 50%; }
+      #cap2 span { font-size: 68px; line-height: 76px; padding: 2px 24px 6px; }
+      #cap3 { left: 140px; top: 296px; width: 760px; align-items: flex-end; transform-origin: 100% 0%; }
+      #cap3 span { font-size: 78px; line-height: 86px; padding: 2px 28px 6px; }
+
+      /* day splash end card */
+      #card { position: absolute; inset: 0; }
+      #bait { position: absolute; left: 160px; top: 300px; width: 760px; text-align: center; font-weight: 700; font-size: 60px; line-height: 66px; color: #1b1712; opacity: 0; }
+      #icon { position: absolute; left: 452px; top: 560px; width: 176px; height: 176px; border-radius: 40px; opacity: 0; }
+      #word { position: absolute; left: 0; top: 770px; width: 1080px; text-align: center; font-weight: 800; font-size: 128px; line-height: 128px; letter-spacing: -1px; color: #1b1712; opacity: 0; }
+      #line { position: absolute; left: 0; top: 936px; width: 1080px; text-align: center; font-weight: 700; font-size: 44px; line-height: 50px; color: #625b50; opacity: 0; }
+      #store { position: absolute; left: 0; top: 1096px; width: 1080px; display: flex; flex-direction: column; align-items: center; visibility: hidden; }
+      #free { font-family: "Inter", sans-serif; font-weight: 600; font-size: 34px; line-height: 40px; color: #1b1712; margin-bottom: 40px; }
+      #badges { display: flex; gap: 32px; }
+      /* official badges: untouched files, both 104 px tall, hard cut in, still to the end */
+      #badges img { display: block; height: 104px; width: auto; }
+      #store .tm { margin-top: 30px; text-align: center; font-family: "Inter", sans-serif; font-weight: 400; font-size: 20px; line-height: 28px; color: #6b6458; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="11.5" data-fps="30" data-width="1080" data-height="1920">
+      <div id="world" class="clip" data-start="0" data-duration="11.5" data-layout-allow-overflow><svg id="scene" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg></div>
+
+      <div class="cap" id="cap1"><span>а кажуть, у києві</span><span>нема куди піти</span></div>
+      <div class="cap" id="cap2"><span>а ти просто не туди</span><span>дивишся</span></div>
+      <div class="cap" id="cap3"><span>тут щовечора щось є</span></div>
+
+      <div id="card">
+        <div id="bait">а що в твоєму районі? 👇</div>
+        <img id="icon" src="assets/icon.png" alt="" />
+        <div id="word">Поряд</div>
+        <div id="line">Афіша міста на одній мапі</div>
+        <div id="store">
+          <div id="free">безкоштовно</div>
+          <div id="badges">
+            <img src="assets/appstore-badge-uk.svg" alt="Завантажте в App Store" />
+            <img src="assets/googleplay-badge-uk.svg" alt="Завантажте з Google Play" />
+          </div>
+          <div class="tm" data-layout-ignore>
+            <div>Apple, логотип Apple і App Store є торговельними марками Apple Inc.</div>
+            <div>Google Play і логотип Google Play є торговельними марками Google LLC.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        // ===== helpers (same as m1-sofa, ported from bang-motion starter-explainer-panggung)
+        var NS = "http://www.w3.org/2000/svg";
+        var S = document.getElementById("scene");
+        var DUR = 11.5;
+        function N(tag, a, p) { var n = document.createElementNS(NS, tag); for (var k in a) n.setAttribute(k, a[k]); (p || S).appendChild(n); return n; }
+        function G(a, p) { return N("g", a || {}, p); }
+        function R(x, y, w, h, fl, rx, p, a) { return N("rect", Object.assign({ x: x, y: y, width: w, height: h, rx: rx || 0, fill: fl }, a || {}), p); }
+        function CI(cx, cy, r, fl, p, a) { return N("circle", Object.assign({ cx: cx, cy: cy, r: r, fill: fl }, a || {}), p); }
+        function EL(cx, cy, rx, ry, fl, p, a) { return N("ellipse", Object.assign({ cx: cx, cy: cy, rx: rx, ry: ry, fill: fl }, a || {}), p); }
+        function PA(d, fl, p, a) { return N("path", Object.assign({ d: d, fill: fl || "none" }, a || {}), p); }
+        function LN(d, st, w, p, a) { return N("path", Object.assign({ d: d, fill: "none", stroke: st, "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round" }, a || {}), p); }
+        function sh(hex, k) { var n = parseInt(hex.slice(1), 16); var r = Math.round(((n >> 16) & 255) * k), g = Math.round(((n >> 8) & 255) * k), b = Math.round((n & 255) * k); return "#" + ((1 << 24) + (Math.min(255, r) << 16) + (Math.min(255, g) << 8) + Math.min(255, b)).toString(16).slice(1); }
+        function f(v) { return Math.round(v * 100) / 100; }
+        function J(el, tx, ty) {
+          var j = { el: el, tx: tx || 0, ty: ty || 0, x: 0, y: 0, r: 0, sx: 1, sy: 1,
+            apply: function () { el.setAttribute("transform", "translate(" + f(j.tx + j.x) + " " + f(j.ty + j.y) + ") rotate(" + f(j.r) + ") scale(" + f(Math.abs(j.sx) < 0.001 ? 0.001 : j.sx) + " " + f(Math.abs(j.sy) < 0.001 ? 0.001 : j.sy) + ")"); } };
+          j.apply(); return j;
+        }
+        function op(el, v) { el.setAttribute("opacity", f(Math.max(0, Math.min(1, v)))); }
+        function lerp(a, b, q) { return a + (b - a) * q; }
+        function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+        function frac(v) { return v - Math.floor(v); }
+        function smooth(q) { q = clamp(q, 0, 1); return q * q * (3 - 2 * q); }
+        var EZc = {};
+        function EZ(n) { return EZc[n] || (EZc[n] = gsap.parseEase(n)); }
+        function K(t, k) {
+          if (t <= k[0][0]) return k[0][1];
+          for (var i = 1; i < k.length; i++) if (t < k[i][0]) { var a = k[i - 1], b = k[i], p = (t - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * (b[2] ? EZ(b[2])(p) : p); }
+          return k[k.length - 1][1];
+        }
+        function KZ(t, k) { return Math.exp(K(t, k.map(function (e) { return [e[0], Math.log(e[1]), e[2]]; }))); }
+        function osc(t, t0, amp, hz, decay) { if (t < t0) return 0; var d = t - t0; return amp * Math.exp(-decay * d) * Math.sin(2 * Math.PI * hz * d); }
+        function puffQ(q) { return q < 0.15 ? q / 0.15 : q > 0.72 ? Math.max(0, (1 - q) / 0.28) : 1; }
+        function mulberry32(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+        var rnd = mulberry32(20261118);
+        var NOISE = []; for (var ni = 0; ni < 400; ni++) NOISE.push(rnd());
+        function noise(x) { var i = Math.floor(x), q = x - i, s = q * q * (3 - 2 * q); return lerp(NOISE[((i % 400) + 400) % 400], NOISE[(((i + 1) % 400) + 400) % 400], s); }
+        function mix(a, b, q) {
+          var x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16); q = clamp(q, 0, 1);
+          var r = Math.round(lerp((x >> 16) & 255, (y >> 16) & 255, q)), g = Math.round(lerp((x >> 8) & 255, (y >> 8) & 255, q)), bl = Math.round(lerp(x & 255, y & 255, q));
+          return "#" + ((1 << 24) + (r << 16) + (g << 8) + bl).toString(16).slice(1);
+        }
+
+        var C = { ink: "#1B1712", white: "#FFFDF8",
+          pg: "#B0B6C4", pgL: "#CDD2DC", pgD: "#9097A7", pgDD: "#737A8C", pgHead: "#A0A7B7", bar: "#4C5365",
+          neckG: "#6DAE93", neckP: "#9A7CC2", leg: "#E8837B", legD: "#CB6760", beak: "#4A4F5C", beakD: "#393D48", cere: "#F2EDE6", blush: "#F4A9A2",
+          violet: "#6D4AC9", rasp: "#C43B6B", ochre: "#A07813", teal: "#1F8A8A",
+          sky1: "#F6C9A8", sky2: "#DDA2B8", sky3: "#9C7BC9", lit: "#FFE7A8", gold: "#E9B44C", post: "#3B4656", postL: "#56637A" };
+
+        var defs = N("defs", {});
+        var mb = N("filter", { id: "mb", filterUnits: "userSpaceOnUse", x: -80, y: -80, width: 1240, height: 2080 }, defs);
+        var mbBlur = N("feGaussianBlur", { stdDeviation: "0 0" }, mb);
+        var carF = N("filter", { id: "cb", x: "-70%", y: "-70%", width: "240%", height: "240%" }, defs);
+        var carBlur = N("feGaussianBlur", { stdDeviation: "0 0" }, carF);
+
+        // ===== stages: own camera each; 72 px vertical slide between them (law 5) — the pigeon flies up
+        var scenes = [];
+        function scene(name) {
+          var outer = G({ "data-name": name, display: "none" }), g = G({}, outer);
+          var sc = { name: name, outer: outer, g: g, cam: { x: 540, y: 960, z: 1.12 }, offY: 0, blur: 0,
+            apply: function () {
+              var c = sc.cam;
+              g.setAttribute("transform", "translate(" + f(540 - c.x * c.z) + " " + f(960 - c.y * c.z) + ") scale(" + f(c.z) + ")");
+              outer.setAttribute("transform", "translate(0 " + f(sc.offY) + ")");
+              if (sc.blur > 0.05) { mbBlur.setAttribute("stdDeviation", f(sc.blur * 0.08) + " " + f(sc.blur)); outer.setAttribute("filter", "url(#mb)"); }
+              else outer.removeAttribute("filter");
+            } };
+          scenes.push(sc); return sc;
+        }
+        function slideOut(t, t0) { if (t < t0) return [0, 0]; var q = (t - t0) / 0.28; return [72 * q * q, 10 * q * q]; }
+        function slideIn(t, t0) { var q = clamp((t - t0) / 0.42, 0, 1), e = Math.pow(1 - q, 3); return [-72 * e, 10 * e]; }
+        function showScene(sc) { scenes.forEach(function (s) { s.outer.setAttribute("display", s === sc ? "inline" : "none"); }); }
+
+        // little things that fly out (crumbs, water)
+        function burst(par, n, col, r, a0, spread) {
+          var arr = [];
+          for (var i = 0; i < n; i++) { var g = G({ opacity: 0 }, par), j = J(g); CI(0, 0, r * (0.65 + 0.07 * ((i * 7) % 6)), col, g);
+            arr.push({ g: g, j: j, a: a0 + spread * (n > 1 ? i / (n - 1) - 0.5 : 0), v: 0.75 + 0.1 * ((i * 5) % 6) }); }
+          return arr;
+        }
+        function paintBurst(arr, t, t0, x, y, speed, grav, life) {
+          arr.forEach(function (d) { var dt = t - t0; if (dt < 0 || dt > life) { op(d.g, 0); return; }
+            d.j.tx = x + Math.cos(d.a) * speed * d.v * dt; d.j.ty = y - Math.sin(d.a) * speed * d.v * dt + 0.5 * grav * dt * dt; d.j.apply(); op(d.g, 1 - Math.pow(dt / life, 2)); });
+        }
+
+        // faceless silhouette, designed 100 tall, feet at 0 (people only as small silhouettes)
+        function person(par, x, y, hgt, col) {
+          var g = G({}, par), j = J(g, x, y); j.sx = j.sy = hgt / 100;
+          var lL = G({}, g), lj = J(lL, -7, -40); R(-5.5, 0, 11, 40, col, 5.5, lL);
+          var lR = G({}, g), rj = J(lR, 7, -40); R(-5.5, 0, 11, 40, col, 5.5, lR);
+          var bG = G({}, g), bj = J(bG, 0, -36);
+          var aL = G({}, bG), ajL = J(aL, -13, -38); LN("M 0 0 L 0 32", col, 10, aL);
+          var aR = G({}, bG), ajR = J(aR, 13, -38); LN("M 0 0 L 0 32", col, 10, aR);
+          R(-18, -48, 36, 54, col, 16, bG);
+          var hd = G({}, bG), hj = J(hd, 0, -61); CI(0, 0, 14, col, hd);
+          j.apply();
+          return { j: j, b: bj, aL: ajL, aR: ajR, h: hj, lL: lj, lR: rj };
+        }
+        function ap(p) { p.j.apply(); p.b.apply(); p.aL.apply(); p.aR.apply(); p.h.apply(); p.lL.apply(); p.lR.apply(); }
+        function dance(p, t, ph, amp, up) {
+          var s = Math.sin(t * 8.5 + ph);
+          p.j.y = -amp * Math.abs(s); p.b.r = 8 * Math.sin(t * 4.25 + ph); p.h.r = 6 * Math.sin(t * 8.5 + ph + 1);
+          p.aL.r = up ? 150 + 26 * s : 34 + 30 * s; p.aR.r = up ? -150 + 26 * Math.sin(t * 8.5 + ph + 1.6) : -34 + 30 * s; ap(p);
+        }
+        function walkP(p, t, ph) { var s = Math.sin(t * 9 + ph); p.lL.r = 22 * s; p.lR.r = -22 * s; p.aL.r = -18 * s; p.aR.r = 18 * s; p.j.y = -3 * Math.abs(Math.cos(t * 9 + ph)); ap(p); }
+
+        // =====================================================================================
+        // RIG: the pigeon (profile, facing right), feet on y=0. place → air(hop, pitch, squash)
+        //   → legs + body(tilt about the hip, puff) → tail, wings, neck, head(bob, look, blink)
+        // =====================================================================================
+        var P = {};
+        P.place = G({}, defs);
+        P.shadow = EL(4, 2, 98, 14, C.ink, P.place, { opacity: 0.13 });
+        var airEl = G({}, P.place); P.air = J(airEl);
+        function wingOpenArt(par, col, tip) {
+          PA("M 16 4 C 34 -56 40 -138 30 -212 L 10 -200 L 12 -176 L -8 -184 L -4 -156 L -26 -162 L -18 -134 L -42 -136 L -30 -108 L -56 -106 L -42 -80 L -66 -74 C -52 -40 -32 -10 -16 6 Z", tip, par);
+          PA("M 16 4 C 32 -46 36 -100 32 -140 C 10 -134 -12 -120 -38 -96 C -46 -60 -32 -20 -16 6 Z", col, par);
+          LN("M 22 -40 C 6 -50 -14 -48 -32 -40", C.bar, 9, par); LN("M 26 -76 C 10 -86 -8 -86 -26 -76", C.bar, 9, par);
+        }
+        var wfEl = G({ opacity: 0 }, airEl); P.wingF = J(wfEl, 2, -142); P.wingFel = wfEl; wingOpenArt(wfEl, C.pgD, C.pgDD);
+        function pLeg(x, col, colD) {
+          var g = G({}, airEl), j = J(g, x, -52);
+          R(-7, -12, 14, 52, col, 7, g);
+          var tg = G({}, g), tj = J(tg, 0, 44);
+          LN("M 0 2 L 18 9", colD, 6, tg); LN("M 0 0 L -14 6", colD, 6, tg); LN("M -2 0 L 27 6", col, 8, tg);
+          return { j: j, toes: tj };
+        }
+        P.legF = pLeg(-12, C.legD, sh(C.legD, 0.85));
+        P.legN = pLeg(14, C.leg, C.legD);
+        var bEl = G({}, airEl); P.body = J(bEl, 0, -62);
+        var tEl = G({}, bEl); P.tail = J(tEl, -100, -40);
+        PA("M 6 -20 L -100 -30 C -120 -24 -122 34 -100 40 L 6 18 Z", C.pgD, tEl);
+        PA("M -80 -28 L -100 -30 C -120 -24 -122 34 -100 40 L -80 37 Z", C.bar, tEl);
+        // iridescent neck behind the body: only the collar between body and head shows
+        P.neckG = LN("M 58 -78 L 98 -136", C.neckG, 64, bEl);
+        P.neckP = LN("M 70 -74 L 86 -104", C.neckP, 46, bEl);
+        PA("M 100 -76 C 130 -44 118 2 70 16 C 30 28 -40 24 -86 4 C -112 -8 -122 -30 -112 -48 C -70 -98 0 -118 60 -108 C 82 -104 96 -94 100 -76 Z", C.pg, bEl);
+        PA("M -112 -48 C -70 -98 0 -118 60 -108 C 20 -96 -40 -78 -96 -26 C -110 -30 -116 -38 -112 -48 Z", C.pgD, bEl);
+        EL(50, -22, 60, 34, C.pgL, bEl, { transform: "rotate(-14 50 -22)" });
+        PA("M 52 -104 C 84 -104 104 -90 110 -66 C 112 -56 108 -46 102 -40 C 96 -62 78 -82 46 -92 Z", C.neckP, bEl);
+        PA("M 52 -104 C 78 -106 96 -96 104 -80 C 90 -88 72 -94 50 -96 Z", C.neckG, bEl);
+        // folded wing with the two dark bars (a pigeon's signature)
+        var WING = "M 0 0 C 34 -6 46 34 14 52 C -40 70 -112 58 -176 40 C -122 22 -60 -4 0 0 Z";
+        var cW = N("clipPath", { id: "cWing" }, defs); PA(WING, "#000", cW);
+        var wnEl = G({}, bEl); P.wingN = J(wnEl, 20, -84);
+        var wfold = G({}, wnEl); P.wfold = wfold;
+        PA(WING, C.pgL, wfold);
+        var wcl = G({ "clip-path": "url(#cWing)" }, wfold);
+        PA("M -124 -30 L -200 -30 L -200 90 L -136 90 Z", C.pgDD, wcl);
+        LN("M -48 4 C -34 22 -32 42 -40 62", C.bar, 12, wcl); LN("M -84 8 C -70 24 -68 44 -76 64", C.bar, 12, wcl);
+        var wopen = G({ opacity: 0 }, wnEl); P.wopen = wopen; wingOpenArt(wopen, C.pgL, C.pgD);
+        var hEl = G({}, bEl); P.head = J(hEl, 106, -152);
+        CI(0, 0, 42, C.pgHead, hEl);
+        var lbEl = G({}, hEl); P.jaw = J(lbEl, 30, 3);
+        PA("M 0 -2 L 34 -1 C 28 7 12 10 0 8 Z", C.beakD, lbEl);
+        PA("M 28 -10 C 46 -12 64 -4 72 4 C 60 6 44 5 30 4 Z", C.beak, hEl);
+        EL(36, -9, 10, 6.5, C.cere, hEl);
+        EL(2, 16, 11, 6.5, C.blush, hEl, { opacity: 0.75 });
+        var eyeEl = G({}, hEl); P.eye = J(eyeEl, 12, -10); P.eyeEl = eyeEl;
+        CI(0, 0, 8.5, C.ink, eyeEl); CI(2.6, -2.8, 2.8, "#FFFFFF", eyeEl);
+        var ewEl = G({ opacity: 0 }, hEl); P.eyeW = J(ewEl, 12, -11); P.eyeWel = ewEl;
+        CI(0, 0, 15, "#FFFFFF", ewEl);
+        var pupEl = G({}, ewEl); P.pup = J(pupEl); CI(0, 0, 7.5, C.ink, pupEl); CI(2, -2.4, 2.2, "#FFFFFF", pupEl);
+        P.eyeH = LN("M 2 -6 Q 12 -18 22 -6", C.ink, 5, hEl, { opacity: 0 });
+        var brEl = G({ opacity: 0 }, hEl); P.brow = J(brEl, 10, -30); P.browEl = brEl; LN("M -13 0 L 11 5", C.ink, 5, brEl);
+
+        var PD = { x: 0, y: 0, s: 1, hop: 0, pitch: 0, sqx: 1, sqy: 1, walk: 0, step: 0, peck: 0, puff: 0, fly: 0, flapPh: 0, tuck: 0, wingR: 0,
+          hx: 0, hy: 0, hr: 0, bodyR: 0, tailR: 0, tailFan: 0, blink: 0, wide: 0, happy: 0, brow: 0, browR: 0, lx: 0, ly: 0, beak: 0, shakeR: 0, idle: 1, ground: 1, shR: 98 };
+        function poseP(t, o) {
+          o = Object.assign({}, PD, o);
+          P.place.setAttribute("transform", "translate(" + f(o.x) + " " + f(o.y) + ") scale(" + f(o.s) + ")");
+          var st = o.walk ? Math.sin(o.step) : 0;
+          P.air.y = o.hop - Math.abs(st) * 4 * o.walk; P.air.r = o.pitch; P.air.sx = o.sqx; P.air.sy = o.sqy; P.air.apply();
+          var air = Math.max(0, -o.hop);
+          P.shadow.setAttribute("rx", f(o.shR * o.sqx * (1 - Math.min(0.6, air / 300))));
+          op(P.shadow, o.ground * 0.13 * (1 - Math.min(1, air / 220)));
+          [[P.legN, 0], [P.legF, Math.PI]].forEach(function (L) {
+            var s = Math.sin(o.step + L[1]), c = Math.cos(o.step + L[1]), w = o.walk;
+            L[0].j.r = -24 * s * w + 62 * o.tuck; L[0].j.y = -9 * Math.max(0, c) * w - 8 * o.tuck; L[0].j.sy = 1 - 0.32 * o.tuck; L[0].j.apply();
+            L[0].toes.r = 22 * Math.max(0, c) * w + 46 * o.tuck; L[0].toes.apply();
+          });
+          var idleB = o.idle * 1.1 * Math.sin((2 * Math.PI * t) / 1.7), idleH = o.idle * 1.7 * Math.sin((2 * Math.PI * t) / 2.3 + 1.1);
+          P.body.r = o.bodyR + 30 * o.peck + idleB + o.shakeR * 0.35;
+          P.body.sx = 1 + 0.12 * o.puff; P.body.sy = 1 + 0.18 * o.puff; P.body.apply();
+          P.tail.r = o.tailR - 16 * o.peck - 14 * o.puff + 2.5 * Math.sin(t * 3.1); P.tail.sy = 1 + 0.16 * o.puff + o.tailFan; P.tail.apply();
+          // walking head-bob: thrust forward, then hold still in the world while the body catches up
+          var bob = 0;
+          if (o.walk > 0) { var p = frac(o.step / Math.PI); bob = (p < 0.22 ? lerp(-20, 20, EZ("power2.out")(p / 0.22)) : lerp(20, -20, (p - 0.22) / 0.78)) * o.walk; }
+          var hx = 106 + bob + 40 * o.peck + o.hx + 8 * o.puff, hy = -152 + 58 * o.peck + o.hy - 16 * o.puff;
+          P.head.tx = hx; P.head.ty = hy; P.head.r = o.hr + 52 * o.peck + idleH + o.shakeR; P.head.apply();
+          var nw = 1 + 0.32 * o.puff;
+          P.neckG.setAttribute("d", "M 58 -78 L " + f(hx - 10) + " " + f(hy + 16)); P.neckG.setAttribute("stroke-width", f(62 * nw));
+          P.neckP.setAttribute("d", "M 66 -68 L " + f(lerp(66, hx - 10, 0.5)) + " " + f(lerp(-68, hy + 16, 0.5))); P.neckP.setAttribute("stroke-width", f(42 * nw));
+          var fl = o.fly > 0.5;
+          op(P.wfold, fl ? 0 : 1); op(P.wopen, fl ? 1 : 0); op(P.wingFel, fl ? 1 : 0);
+          if (fl) {
+            P.wingN.tx = 20; P.wingN.ty = -84; P.wingN.r = -6 + 18 * Math.sin(o.flapPh); P.wingN.sy = 1.2 * (0.1 + 0.95 * Math.cos(o.flapPh)); P.wingN.sx = 1.2;
+            P.wingF.r = 4 + 16 * Math.sin(o.flapPh - 0.35); P.wingF.sy = 1.1 * (0.1 + 0.85 * Math.cos(o.flapPh - 0.35)); P.wingF.sx = 1.1; P.wingF.apply();
+          } else { P.wingN.r = o.wingR + 1.2 * Math.sin(t * 2.2); P.wingN.sy = 1 + 0.1 * o.puff; P.wingN.sx = 1; }
+          P.wingN.apply();
+          op(P.eyeEl, (1 - o.wide) * (1 - o.happy)); op(P.eyeWel, o.wide * (1 - o.happy)); op(P.eyeH, o.happy);
+          var bl = Math.max(0.08, 1 - clamp(o.blink, 0, 1));
+          P.eye.tx = 12 + o.lx; P.eye.ty = -10 + o.ly; P.eye.sy = bl; P.eye.apply();
+          P.eyeW.sy = bl; P.eyeW.apply(); P.pup.tx = o.lx * 0.8; P.pup.ty = o.ly * 0.8; P.pup.apply();
+          op(P.browEl, o.brow); P.brow.r = o.browR; P.brow.apply();
+          P.jaw.r = 26 * o.beak; P.jaw.apply();
+        }
+        function mount(slot) { if (P.place.parentNode !== slot) slot.appendChild(P.place); }
+
+        // =====================================================================================
+        // STAGE 1 — grey drizzly street at the bus stop, pavement level
+        // =====================================================================================
+        var sA = scene("rain"), pA = sA.g, A = {};
+        R(-500, -300, 2200, 1000, "#A9AFBF", 0, pA); R(-500, 640, 2200, 400, "#BCC0CB", 0, pA);
+        A.clouds = [[120, 650, 1.1], [620, 610, 1.3], [1000, 680, 0.9]].map(function (c, i) {
+          var g = G({}, pA), j = J(g, c[0], c[1]); j.sx = j.sy = c[2]; j.bx = c[0]; j.ph = i * 2.2;
+          CI(-60, 0, 40, "#9AA0B1", g); CI(0, -22, 52, "#9AA0B1", g); CI(62, 0, 38, "#9AA0B1", g); R(-100, 0, 200, 40, "#9AA0B1", 20, g); return j; });
+        // panel block (left), dim windows, a few go dark
+        R(-320, 700, 820, 600, "#8E95A6", 0, pA);
+        for (var ps = -280; ps < 500; ps += 172) R(ps, 700, 4, 600, "#848B9C", 0, pA);
+        A.winsA = [];
+        for (var wy = 740; wy < 1180; wy += 104) for (var wx = -280; wx < 470; wx += 86) {
+          R(wx, wy, 50, 62, "#6F7688", 3, pA);
+          if (rnd() < 0.42) { var lw = R(wx + 4, wy + 4, 42, 54, "#D8CB9B", 2, pA, { opacity: 0.55 }); A.winsA.push({ el: lw, off: rnd() < 0.3 ? 0.5 + rnd() * 1.9 : 99 }); }
+          R(wx - 8, wy + 64, 66, 9, "#7F8698", 2, pA);
+        }
+        // old building (right) with closed shop shutters
+        R(490, 760, 820, 520, "#9A98A7", 0, pA); R(478, 744, 844, 26, "#8A8897", 6, pA);
+        for (var ow = 0; ow < 5; ow++) { R(540 + ow * 150, 800, 72, 108, "#D3D4DB", 4, pA); R(546 + ow * 150, 806, 60, 96, "#6E7385", 3, pA); R(574 + ow * 150, 806, 4, 96, "#D3D4DB", 0, pA); }
+        R(500, 1060, 800, 220, "#8B8E9B", 0, pA);
+        for (var sl = 1072; sl < 1270; sl += 14) R(500, sl, 800, 4, "#7D808E", 0, pA);
+        R(540, 1010, 360, 36, "#5E6476", 6, pA);
+        // bare wet chestnut tree on the far pavement
+        var trA = G({}, pA); A.tree = J(trA, 150, 1262);
+        PA("M -14 0 L -8 -290 L 8 -290 L 14 0 Z", "#5E5550", trA);
+        LN("M -2 -200 L -60 -270", "#5E5550", 10, trA); LN("M 2 -230 L 56 -300", "#5E5550", 9, trA); LN("M 0 -280 L -20 -340", "#5E5550", 7, trA);
+        var crA = G({}, trA); A.crown = J(crA, 0, -290);
+        [[-62, 10, 34], [50, -10, 38], [-10, -50, 44], [30, 30, 26]].forEach(function (b) { CI(b[0], b[1], b[2], "#A39A78", crA); });
+        // umbrella walker, far pavement (faceless silhouette, walking away)
+        var uwEl = G({}, pA); A.uw = J(uwEl, 330, 1268);
+        A.uwP = person(uwEl, 0, 0, 120, "#565C6C");
+        LN("M 6 -100 L 6 -150", "#3E4351", 4, uwEl); PA("M -46 -146 C -40 -186 52 -186 58 -146 Z", "#4D5364", uwEl);
+        // ground: far pavement, road, curb, near pavement
+        R(-500, 1250, 2200, 40, "#8A8E9A", 0, pA);
+        R(-500, 1290, 2200, 150, "#646979", 0, pA);
+        for (var ld = -480; ld < 1700; ld += 150) R(ld, 1362, 80, 7, "#9EA3B0", 3, pA);
+        A.refl = [[250, 1300], [690, 1310], [1020, 1306]].map(function (r) { return R(r[0], r[1], 26, 110, "#B5B0A0", 8, pA, { opacity: 0.25 }); });
+        R(-500, 1440, 2200, 20, "#949AA7", 0, pA);
+        R(-500, 1460, 2200, 900, "#7A7E8B", 0, pA);
+        for (var ty = 1540; ty < 2300; ty += 110) R(-500, ty, 2200, 4, "#717582", 0, pA);
+        for (var tx = -420; tx < 1700; tx += 170) R(tx, 1460, 4, 900, "#717582", 0, pA);
+        // car (passes as a wipe on the road, sprays the gutter)
+        var cWrap = G({}, pA), cEl = G({}, cWrap); A.car = J(cEl, 1500, 1432); A.cWrap = cWrap;
+        A.beam = PA("M 0 -44 L -260 -76 L -260 4 Z", "#FFF1C4", cEl, { opacity: 0.35 });
+        PA("M 20 -40 C 30 -96 90 -112 150 -112 L 220 -112 C 270 -112 300 -84 320 -50 L 330 -20 L 10 -20 Z", "#6F7D94", cEl);
+        R(0, -56, 340, 44, "#6F7D94", 18, cEl); R(0, -40, 340, 10, "#5D6A80", 0, cEl);
+        PA("M 64 -60 C 76 -96 104 -104 140 -104 L 150 -104 L 150 -60 Z", "#4A5468", cEl); PA("M 162 -104 L 214 -104 C 240 -104 262 -86 276 -60 L 162 -60 Z", "#4A5468", cEl);
+        EL(8, -42, 10, 8, "#FFF1C4", cEl); R(326, -46, 12, 12, "#E0582F", 3, cEl, { opacity: 0.8 });
+        [62, 270].forEach(function (x) { CI(x, -12, 26, "#2E323C", cEl); CI(x, -12, 10, "#7A8090", cEl); });
+        A.spray = [0, 1, 2, 3, 4, 5].map(function (i) { var g = G({}, cEl), j = J(g, 300, -8); CI(0, 0, 9 - i, "#C9D3E2", g); return { g: g, j: j, k: i }; });
+        // bus stop (empty)
+        A.stopLight = R(660, 1088, 420, 10, "#EEF3F8", 3, pA);
+        R(652, 1090, 12, 400, "#4A5163", 4, pA); R(1096, 1090, 12, 400, "#4A5163", 4, pA);
+        R(664, 1100, 432, 330, "#B3C3D3", 4, pA, { opacity: 0.45 });
+        A.box = R(944, 1112, 132, 296, "#E2E8F0", 8, pA); R(956, 1124, 108, 272, "#C9D2DE", 4, pA);
+        R(700, 1440, 230, 16, "#5A6274", 6, pA); R(716, 1454, 10, 42, "#5A6274", 3, pA); R(904, 1454, 10, 42, "#5A6274", 3, pA);
+        R(640, 1056, 480, 34, "#4A5163", 10, pA); R(640, 1082, 480, 8, "#3C4252", 4, pA);
+        // lamp post (its head is above the frame; it switches on and the pigeon flies to it)
+        R(349, 560, 22, 900, C.post, 8, pA); R(338, 1404, 44, 58, C.post, 10, pA); R(342, 1180, 36, 16, C.postL, 6, pA); R(340, 590, 40, 18, C.postL, 6, pA);
+        PA("M 326 548 L 394 548 L 376 584 L 344 584 Z", C.post, pA);
+        A.glassA = PA("M 310 456 L 410 456 L 398 550 L 322 550 Z", "#8C8F99", pA); A.bulbA = CI(360, 502, 18, "#FFF8E2", pA, { opacity: 0 });
+        LN("M 360 456 L 360 550 M 316 502 L 404 502", C.post, 5, pA); LN("M 310 456 L 322 550 M 410 456 L 398 550", C.post, 6, pA);
+        PA("M 300 460 L 420 460 L 408 436 L 312 436 Z", C.post, pA); R(308, 428, 104, 10, C.postL, 5, pA);
+        A.beamL = PA("M 324 556 L 396 556 L 800 1730 L -60 1730 Z", "#FFE7A8", pA, { opacity: 0 });
+        A.poolL = EL(380, 1712, 420, 60, "#FFE7A8", pA, { opacity: 0 });
+        // puddles with rings
+        A.puddles = [[270, 1810, 150, 24], [880, 1598, 120, 18]].map(function (p) {
+          EL(p[0], p[1], p[2], p[3], "#9AA2B4", pA); EL(p[0] - 10, p[1] - 2, p[2] * 0.8, p[3] * 0.62, "#ABB4C6", pA);
+          var lr = EL(p[0], p[1], p[2] * 0.6, p[3] * 0.5, "#FFE7A8", pA, { opacity: 0 });
+          var rings = [0, 1, 2].map(function () { return EL(p[0], p[1], 10, 2, "none", pA, { stroke: "#D4DAE6", "stroke-width": 3, opacity: 0 }); });
+          return { x: p[0], y: p[1], rx: p[2], ry: p[3], rings: rings, lit: lr };
+        });
+        R(640, 1830, 150, 56, "#5E6270", 8, pA); for (var dg = 0; dg < 6; dg++) R(652 + dg * 23, 1840, 12, 36, "#454957", 4, pA);
+        [[150, 1700, 30], [930, 1880, -50], [560, 1910, 70], [1000, 1560, 15]].forEach(function (l) { PA("M 0 -14 C 11 -7 11 7 0 14 C -11 7 -11 -7 0 -14 Z", "#9C8A5C", pA, { transform: "translate(" + l[0] + " " + l[1] + ") rotate(" + l[2] + ") scale(1 0.6)" }); });
+        // crumbs the pigeon is pecking
+        A.crumbs = [[606, 1658, 1.0], [626, 1664, 0.6], [596, 1666, 0.95], [640, 1660, 1.0]].map(function (c, i) {
+          var g = G({}, pA), j = J(g, c[0], c[1]); EL(0, 0, 9, 6, "#E2B07A", g); EL(-2, -2, 5, 3, "#F0CB9C", g); return { j: j, g: g, eat: c[2], k: i }; });
+        A.flick = burst(pA, 4, "#E2B07A", 5, Math.PI * 0.5, Math.PI * 0.9);
+        sA.slot = G({}, pA);
+        // drips from the bus-stop roof; the big one lands on the pigeon's head
+        A.drips = [760, 870, 990, 1070].map(function (x, i) { var g = G({}, pA), j = J(g, x, 1092); PA("M 0 -12 C 5 -4 8 2 8 6 C 8 11 4 14 0 14 C -4 14 -8 11 -8 6 C -8 2 -5 -4 0 -12 Z", "#D9E3F0", g); return { j: j, g: g, ph: i * 0.37, p: 0.9 + i * 0.13 }; });
+        var bdEl = G({}, pA); A.bigDrop = J(bdEl, 671, 1094); A.bigDropEl = bdEl;
+        PA("M 0 -18 C 7 -6 11 2 11 8 C 11 16 6 20 0 20 C -6 20 -11 16 -11 8 C -11 2 -7 -6 0 -18 Z", "#DCE7F4", bdEl); CI(-3, 8, 3.5, "#FFFFFF", bdEl);
+        A.splash = burst(pA, 7, "#DCE7F4", 8, Math.PI * 0.5, Math.PI * 1.15);
+        // tumbling leaf on the near pavement
+        var lfEl = G({}, pA); A.leaf = J(lfEl, 0, 1760); PA("M 0 -16 C 12 -8 12 8 0 16 C -12 8 -12 -8 0 -16 Z", "#B59A5A", lfEl); LN("M 0 -14 L 0 14", "#8E7640", 2.5, lfEl);
+        A.fallLeaves = [0, 1, 2].map(function (i) { var g = G({}, pA), j = J(g); PA("M 0 -10 C 8 -5 8 5 0 10 C -8 5 -8 -5 0 -10 Z", "#A39A78", g); return { j: j, k: i }; });
+        // rain, in screen space (falls in front of everything)
+        var rainA = G({}, sA.outer); A.rain = [];
+        for (var ri = 0; ri < 46; ri++) A.rain.push({ el: LN("M 0 0 L -12 62", "#E9EDF5", 3, rainA, { opacity: 0.45 + rnd() * 0.25 }), x: rnd() * 1300, v: 1.05 + rnd() * 0.5, ph: rnd() });
+        A.splats = [];
+        for (var si = 0; si < 14; si++) { var sg = G({ opacity: 0 }, pA), sj = J(sg, -100 + rnd() * 1300, 1480 + rnd() * 520);
+          LN("M -12 0 Q -8 -10 -4 -2 M 4 -2 Q 8 -10 12 0 M -2 -4 L 0 -14 L 2 -4", "#D4DAE6", 3, sg); A.splats.push({ g: sg, j: sj, p: 0.5 + rnd() * 0.4, ph: rnd() }); }
+
+        // =====================================================================================
+        // STAGE 2 — on the lamp: the facades across swing open; then the dolly-zoom pull-back
+        // =====================================================================================
+        var sB = scene("lights"), pB = sB.g, B = {};
+        B.skyCool = ["#8E93A8", "#A9ADBE", "#C3C5CF"]; B.skyWarm = [C.sky3, C.sky2, C.sky1];
+        B.sky = [R(-500, -600, 2200, 760, "#8E93A8", 0, pB), R(-500, 160, 2200, 220, "#A9ADBE", 0, pB), R(-500, 380, 2200, 900, "#C3C5CF", 0, pB)];
+        B.moon = G({ opacity: 0 }, pB); CI(180, 140, 34, "#FFF3DC", B.moon); CI(170, 130, 7, "#F2E2C2", B.moon); CI(192, 152, 5, "#F2E2C2", B.moon);
+        B.stars = [];
+        for (var st = 0; st < 16; st++) B.stars.push({ el: CI(-40 + rnd() * 1150, -10 + rnd() * 290, 2.5 + rnd() * 2.5, "#FFF6E0", pB, { opacity: 0 }), ph: rnd() * 6.3, w: 2 + rnd() * 3 });
+        B.clouds = [[100, 140, 1.0], [520, 60, 1.2], [900, 190, 0.9], [300, -90, 0.8]].map(function (c, i) {
+          var g = G({}, pB), j = J(g, c[0], c[1]); j.sx = j.sy = c[2]; j.bx = c[0]; j.ph = i * 1.9; j.parts = [];
+          [[-56, 0, 36], [0, -18, 46], [56, 0, 32]].forEach(function (q) { j.parts.push(CI(q[0], q[1], q[2], "#9EA2B4", g)); }); j.parts.push(R(-90, 0, 180, 34, "#9EA2B4", 17, g)); return j; });
+        B.birds = [[-120, 120, 1], [1180, 40, -1], [-260, 60, 1]].map(function (b, i) {
+          var g = G({}, pB), j = J(g, b[0], b[1]), w = G({}, g), wj = J(w);
+          LN("M -16 0 Q -8 -10 0 0 Q 8 -10 16 0", "#5A4C7A", 4, w); j.bx = b[0]; j.by = b[1]; j.dir = b[2]; j.k = i; return { j: j, wj: wj }; });
+        // far skyline (no windows) + panel blocks whose windows light up in a wave
+        B.farEls = [];
+        [[-200, 560, 240], [60, 600, 200], [240, 520, 180], [460, 580, 220], [700, 530, 200], [920, 580, 260]].forEach(function (b) { B.farEls.push(R(b[0], b[1], b[2], 800, "#A3A6B6", 0, pB)); });
+        B.blockEls = []; B.bwins = [];
+        [[-120, 430, 230], [130, 500, 190], [300, 400, 210], [520, 470, 170], [690, 380, 220], [900, 450, 230]].forEach(function (b) {
+          B.blockEls.push(R(b[0], b[1], b[2], 900, "#9599AA", 0, pB));
+          for (var yy = b[1] + 26; yy < 1100; yy += 48) for (var xx = b[0] + 20; xx < b[0] + b[2] - 26; xx += 38) {
+            var dk = R(xx, yy, 18, 24, "#7D8193", 2, pB);
+            var lt = R(xx, yy, 18, 24, C.lit, 2, pB, { opacity: 0 });
+            var d = Math.hypot(xx - 540, yy - 1250);
+            B.bwins.push({ dk: dk, el: lt, base: rnd() < 0.16 ? 0.5 : 0, on: rnd() < 0.8 ? 6.3 + d / 900 + rnd() * 0.25 : 99, ph: rnd() * 6.3, w: 1.5 + rnd() * 3 });
+          }
+        });
+        // chimney smoke + antenna on the dollhouse roof
+        R(920, 470, 36, 100, "#8C8D99", 4, pB); R(912, 462, 52, 14, "#7C7D89", 4, pB);
+        LN("M 640 560 L 640 470 M 616 488 L 664 488 M 622 506 L 658 506", "#5E6070", 5, pB);
+        B.smoke = [0, 1, 2].map(function (i) { var g = G({ opacity: 0 }, pB), j = J(g, 938, 456); CI(0, 0, 18, "#D7D4DC", g); CI(14, -6, 13, "#D7D4DC", g); return { j: j, g: g, k: i }; });
+
+        // ---- buildings: structure (cool → warm), rooms behind facade leaves
+        B.struct = [];
+        function sR(x, y, w, h, cool, warm, rx) { var el = R(x, y, w, h, cool, rx || 0, pB); B.struct.push({ el: el, c: cool, w: warm }); return el; }
+        // B0: old terracotta brick house (left), 3 floors × 2
+        sR(70, 650, 350, 500, "#A49FA6", "#D2896A"); sR(60, 636, 370, 26, "#918C94", "#B9714F", 6);
+        sR(70, 800, 350, 14, "#918C94", "#B9714F"); sR(70, 924, 350, 14, "#918C94", "#B9714F"); sR(66, 1110, 358, 40, "#8B8790", "#A9634A");
+        // B1: the dollhouse (cream classic house), gallery on top, 2 × 2 below
+        sR(560, 560, 440, 590, "#B2B3BE", "#F0DEC2"); sR(548, 544, 464, 30, "#9C9DAA", "#D9C2A2", 8);
+        sR(560, 745, 440, 17, "#9C9DAA", "#D9C2A2"); sR(560, 912, 440, 18, "#9C9DAA", "#D9C2A2"); sR(556, 1110, 448, 40, "#94959F", "#CDB28F");
+        sR(773, 762, 14, 150, "#A6A7B3", "#E4CFAF"); sR(773, 930, 14, 180, "#A6A7B3", "#E4CFAF");
+        // chestnut in the gap
+        var trB = G({}, pB); B.tree = J(trB, 490, 1150);
+        PA("M -12 0 L -8 -230 L 8 -230 L 12 0 Z", "#6E4E3A", trB); LN("M -2 -160 L -40 -214", "#6E4E3A", 8, trB); LN("M 2 -140 L 40 -196", "#6E4E3A", 8, trB);
+        var crB = G({}, trB); B.crown = J(crB, 0, -230); B.crownEls = [];
+        [[-50, -10, 64], [46, -16, 66], [0, -70, 70], [-54, -40, 54], [52, -46, 56], [0, -14, 56]].forEach(function (b, i) { B.crownEls.push({ el: CI(b[0], b[1], b[2], "#8F9189", crB), c: i % 2 ? "#8F9189" : "#9EA095", w: i % 2 ? "#CC8A33" : "#E3A443" }); });
+        // street
+        sR(-500, 1150, 2200, 40, "#9A9DA8", "#CDBBA6"); sR(-500, 1190, 2200, 150, "#6F7383", "#9B90A8");
+        B.rails = [R(-500, 1232, 2200, 5, "#5E6272", 0, pB), R(-500, 1268, 2200, 5, "#5E6272", 0, pB)];
+        sR(-500, 1340, 2200, 14, "#8E919D", "#C7B39C"); sR(-500, 1354, 2200, 700, "#8A8D99", "#DCCBB6");
+        B.spills = [];
+        function spill(x0, x1, col) { var el = PA("M " + x0 + " 1150 L " + x1 + " 1150 L " + (x1 + 60) + " 1340 L " + (x0 - 60) + " 1340 Z", col, pB, { opacity: 0 }); B.spills.push(el); return el; }
+
+        // ---- facade leaves (dollhouse fronts): L = hinge left, R = hinge right, T = hinge on top (lifts into an awning)
+        var leafLayer = null, LEAVES = [];
+        function leaf(type, x, y, w, h, cool, warm, deco, inner) {
+          var g = G({}, leafLayer), jig = J(g, x + w / 2, y + h / 2), gi = G({ transform: "translate(" + f(-(x + w / 2)) + " " + f(-(y + h / 2)) + ")" }, g);
+          var L = { type: type, x: x, y: y, w: w, h: h, cool: cool, warm: warm, jig: jig, th: 0 };
+          L.face = PA("", cool, gi); L.deco = G({}, gi); L.inner = G({ opacity: 0 }, gi); L.edge = PA("", sh(cool, 0.75), gi);
+          deco(L.deco, w, h); if (inner) inner(L.inner, w, h);
+          LEAVES.push(L); return L;
+        }
+        function setLeaf(L, th, W) {
+          var c = Math.cos((th * Math.PI) / 180), s = Math.sin((th * Math.PI) / 180), x = L.x, y = L.y, w = L.w, h = L.h, d, m, ed, e, k = 0.13;
+          if (L.type === "T") {
+            e = w * k * s; var yf = y + h * c, t8 = 9 * s;
+            d = "M " + x + " " + y + " L " + (x + w) + " " + y + " L " + f(x + w + e) + " " + f(yf) + " L " + f(x - e) + " " + f(yf) + " Z";
+            m = "matrix(" + f(1 + e / w) + " 0 0 " + f(c) + " " + f(x - e / 2) + " " + y + ")";
+            ed = "M " + f(x - e) + " " + f(yf) + " L " + f(x + w + e) + " " + f(yf) + " L " + f(x + w + e) + " " + f(yf + t8) + " L " + f(x - e) + " " + f(yf + t8) + " Z";
+          } else {
+            e = h * k * s; var hx = L.type === "L" ? x : x + w, xf = L.type === "L" ? x + w * c : x + w - w * c, t9 = (L.type === "L" ? 9 : -9) * s;
+            d = "M " + hx + " " + y + " L " + f(xf) + " " + f(y - e) + " L " + f(xf) + " " + f(y + h + e) + " L " + hx + " " + (y + h) + " Z";
+            m = "matrix(" + f(c) + " 0 0 " + f(1 + e / h) + " " + f(L.type === "L" ? x : x + w - w * c) + " " + f(y - e / 2) + ")";
+            ed = "M " + f(xf) + " " + f(y - e) + " L " + f(xf + t9) + " " + f(y - e) + " L " + f(xf + t9) + " " + f(y + h + e) + " L " + f(xf) + " " + f(y + h + e) + " Z";
+          }
+          var front = c > 0;
+          L.face.setAttribute("d", d); L.face.setAttribute("fill", front ? mix(L.cool, L.warm, W) : mix(sh(L.cool, 0.82), sh(L.warm, 0.8), W));
+          L.edge.setAttribute("d", ed); L.edge.setAttribute("fill", mix(sh(L.cool, 0.7), sh(L.warm, 0.66), W)); op(L.edge, s > 0.05 ? 1 : 0);
+          L.deco.setAttribute("transform", m); L.inner.setAttribute("transform", m);
+          op(L.deco, front && c > 0.04 ? 1 : 0); op(L.inner, front ? 0 : 1);
+        }
+        // closed-front looks: dark windows / roll-down shutter / striped awning underside
+        function decoWins(n, tall) { return function (g, w, h) { var cell = w / n, ww = cell * 0.46, wh = h * (tall ? 0.6 : 0.52), wy = h * 0.2;
+          for (var i = 0; i < n; i++) { var wx = cell * (i + 0.5) - ww / 2; R(wx - 5, wy - 5, ww + 10, wh + 10, "#D6D8E0", 3, g); R(wx, wy, ww, wh, "#5F6577", 2, g); R(wx + ww / 2 - 2, wy, 4, wh, "#D6D8E0", 0, g); R(wx - 9, wy + wh + 4, ww + 18, 7, "#C6C8D1", 3, g); } }; }
+        function decoShutter(g, w, h) { R(8, 10, w - 16, h - 18, "#8E929F", 4, g); for (var yy = 18; yy < h - 12; yy += 13) R(10, yy, w - 20, 4, "#7B7F8C", 2, g); R(w / 2 - 14, h - 26, 28, 8, "#5E6272", 3, g); }
+        function innerPanel(g, w, h) { R(12, 12, w - 24, h - 24, "none", 4, g, { stroke: "rgba(0,0,0,0.12)", "stroke-width": 5 }); }
+        function innerAwning(g, w, h) { for (var i = 0; i < 7; i++) R((w / 7) * i, 0, w / 14, h, "#FFF1DE", 0, g); R(0, h - 10, w, 10, "#167070", 0, g); }
+
+        // ---- rooms (interiors). Each returns an updater u(t, tOpen); drawn in room-local coords
+        var ROOMS = [];
+        function room(x, y, w, h, build) {
+          var cp = N("clipPath", { id: "rm" + ROOMS.length }, defs); R(x, y, w, h, "#000", 0, cp);
+          var g = G({ "clip-path": "url(#rm" + ROOMS.length + ")" }, pB), inner = G({ transform: "translate(" + x + " " + y + ")" }, g);
+          var r = { x: x, y: y, w: w, h: h, u: build(inner, w, h) }; ROOMS.push(r); return r;
+        }
+        // concert: spotlights, a guitarist on the platform, a dancing crowd
+        function roomConcert(g, w, h) {
+          R(0, 0, w, h, "#3B2472", 0, g);
+          var dots = []; for (var i = 0; i < 12; i++) dots.push({ el: CI(0, 0, 4 + (i % 3), "#B9A2FF", g, { opacity: 0.7 }), x0: rnd() * w, y0: 14 + rnd() * (h - 90), v: 30 + rnd() * 30 });
+          R(22, h - 80, w - 44, 16, "#7A5ED6", 4, g); R(22, h - 66, w - 44, 7, "#5B40B0", 0, g);
+          var perf = person(g, w / 2 + 6, h - 80, 72, "#1E1240");
+          var gt = G({}, g), gj = J(gt, w / 2 + 6, h - 80 - 36 * 0.72); PA("M -16 -2 C -24 4 -22 18 -10 18 C -2 18 2 12 6 8 L 30 -10 L 26 -14 L 2 2 C -2 -4 -8 -6 -16 -2 Z", "#C9B6FF", gt);
+          var cones = [[30, 1], [w - 30, -1]].map(function (c) { var cg = G({}, g), j = J(cg, c[0], 2); PA("M -7 0 L 7 0 L 46 150 L -46 150 Z", "#D5C7FF", cg, { opacity: 0.32 }); R(-11, -6, 22, 14, "#1C123A", 4, cg); j.dir = c[1]; return j; });
+          var bulbs = []; for (var b = 0; b < 9; b++) bulbs.push(CI(12 + b * ((w - 24) / 8), 8, 4, "#FFE08A", g));
+          var crowd = [[22, 74], [64, 80], [112, 72], [156, 82], [192, 70]].map(function (c) { return person(g, c[0], h + 4, c[1], "#150C2E"); });
+          return function (t) {
+            dots.forEach(function (d) { d.el.setAttribute("cx", f(((d.x0 + t * d.v) % (w + 20)) - 10)); d.el.setAttribute("cy", f(d.y0 + 6 * Math.sin(t * 2 + d.x0))); });
+            perf.j.y = -3 * Math.abs(Math.sin(t * 8.5)); perf.b.r = 5 * Math.sin(t * 4.25); perf.aR.r = -40 + 22 * Math.sin(t * 17); perf.aL.r = -70; ap(perf);
+            gj.y = perf.j.y; gj.r = perf.b.r * 0.6; gj.apply();
+            cones.forEach(function (c, i) { c.r = c.dir * (14 + 18 * Math.sin(t * 2.3 + i * 2)); c.apply(); });
+            bulbs.forEach(function (bb, i) { op(bb, (Math.floor(t * 8) + i) % 3 === 0 ? 1 : 0.45); });
+            crowd.forEach(function (p, i) { dance(p, t, i * 1.3, 8, i % 2 === 0); });
+          };
+        }
+        // theatre: curtains part after the front opens, the actor bows, heads in the stalls
+        function roomTheatre(g, w, h) {
+          R(0, 0, w, h, "#3D1428", 0, g); R(0, h - 36, w, 36, "#8E4A33", 0, g); R(0, h - 36, w, 6, "#6E3424", 0, g);
+          var spot = EL(w / 2, h - 30, 50, 10, "#FFE9B0", g, { opacity: 0.8 }); var cone = PA("M " + (w / 2 - 18) + " 20 L " + (w / 2 + 18) + " 20 L " + (w / 2 + 54) + " " + (h - 30) + " L " + (w / 2 - 54) + " " + (h - 30) + " Z", "#FFE9B0", g, { opacity: 0.2 });
+          var actor = person(g, w / 2, h - 30, 66, "#2A0E1C");
+          var curt = [[12, 1], [w - 12, -1]].map(function (c) { var cg = G({}, g), j = J(cg, c[0], 22); var cw = (w - 24) / 2 + 2;
+            PA(c[1] > 0 ? "M 0 0 L " + cw + " 0 L " + cw + " " + (h - 56) + " L 0 " + (h - 50) + " Z" : "M 0 0 L " + -cw + " 0 L " + -cw + " " + (h - 56) + " L 0 " + (h - 50) + " Z", C.rasp, cg);
+            for (var k = 1; k < 5; k++) LN("M " + c[1] * k * (cw / 5) + " 4 L " + c[1] * k * (cw / 5) + " " + (h - 58), "#A22D57", 5, cg); return j; });
+          R(0, 0, w, 14, C.gold, 0, g); R(0, 0, 12, h, C.gold, 0, g); R(w - 12, 0, 12, h, C.gold, 0, g);
+          R(12, 12, w - 24, 16, "#A22D57", 0, g); for (var sc = 0; sc < 9; sc++) CI(22 + sc * ((w - 44) / 8), 28, 9, "#A22D57", g);
+          var heads = [0, 1, 2, 3, 4, 5].map(function (i) { var hg = G({}, g), j = J(hg, 18 + i * 33, h + 6); CI(0, -24, 13, "#1C0A14", hg); R(-20, -14, 40, 30, "#1C0A14", 12, hg); return j; });
+          return function (t, t0) {
+            curt.forEach(function (c) { c.sx = K(t, [[t0 + 0.22, 1], [t0 + 0.72, 0.18, "power3.out"]]) + osc(t, t0 + 0.72, 0.04, 2.5, 4); c.apply(); });
+            var bow = Math.max(0, Math.sin(Math.PI * frac((t - t0 - 0.6) / 1.3))) * (t > t0 + 0.6 ? 1 : 0);
+            actor.b.r = 34 * bow; actor.aL.r = 30 - 40 * bow; actor.aR.r = -30 + 40 * bow; actor.h.r = 10 * bow; ap(actor);
+            op(spot, 0.75 + 0.1 * Math.sin(t * 6)); op(cone, 0.18 + 0.05 * Math.sin(t * 6));
+            heads.forEach(function (j, i) { j.y = -3 * Math.abs(Math.sin(t * 7 + i * 1.1)) * (t > t0 + 0.6 ? 1 : 0.3); j.r = 3 * Math.sin(t * 2 + i); j.apply(); });
+          };
+        }
+        // stand-up: a mic in a spotlight against brick, a comedian gestures, the audience laughs
+        function roomStandup(g, w, h) {
+          R(0, 0, w, h, "#7E3A2A", 0, g);
+          for (var by = 4, row = 0; by < h - 26; by += 14, row++) for (var bx = (row % 2) * -16; bx < w; bx += 32) R(bx + 2, by, 28, 10, "#8E4733", 2, g);
+          var glow = EL(w * 0.52, h * 0.5, 74, 62, "#F2C14E", g, { opacity: 0 });
+          var cone = PA("M " + (w * 0.52 - 12) + " 0 L " + (w * 0.52 + 12) + " 0 L " + (w * 0.52 + 58) + " " + (h - 24) + " L " + (w * 0.52 - 58) + " " + (h - 24) + " Z", "#FFD97A", g, { opacity: 0 });
+          R(0, h - 26, w, 26, "#4A2A20", 0, g); var pool = EL(w * 0.52, h - 22, 60, 9, "#FFE29A", g, { opacity: 0 });
+          R(w * 0.76, h - 60, 26, 6, "#2A1610", 3, g); R(w * 0.76 + 4, h - 56, 4, 32, "#2A1610", 0, g); R(w * 0.76 + 18, h - 56, 4, 32, "#2A1610", 0, g);
+          var com = person(g, w * 0.4, h - 24, 72, "#24120C");
+          LN("M " + w * 0.56 + " " + (h - 24) + " L " + w * 0.56 + " " + (h - 86), "#2A2A33", 4, g); EL(w * 0.56, h - 24, 14, 4, "#2A2A33", g);
+          var mic = G({}, g), mj = J(mic, w * 0.56, h - 86); R(-3, -18, 6, 18, "#2A2A33", 3, mic); CI(0, -22, 8, "#3A3A46", mic); CI(-2, -24, 3, "#8C8CA0", mic);
+          var heads = [0, 1, 2, 3].map(function (i) { var hg = G({}, g), j = J(hg, 24 + i * 50, h + 8); CI(0, -24, 13, "#1E0F0A", hg); R(-20, -14, 40, 30, "#1E0F0A", 12, hg); return j; });
+          return function (t, t0) {
+            var on = K(t, [[t0 + 0.12, 0], [t0 + 0.16, 1], [t0 + 0.2, 0.3], [t0 + 0.26, 1]]);
+            op(glow, 0.36 * on); op(cone, 0.3 * on); op(pool, 0.85 * on);
+            com.b.r = 4 * Math.sin(t * 3); com.aR.r = -70 + 46 * Math.sin(t * 5.2); com.aL.r = 24 + 10 * Math.sin(t * 2.6); com.h.r = 8 * Math.sin(t * 2.6); com.j.y = -2 * Math.abs(Math.sin(t * 5.2)); ap(com);
+            mj.r = 3 * Math.sin(t * 1.7); mj.apply();
+            var laugh = t > t0 + 0.5 ? 1 : 0;
+            heads.forEach(function (j, i) { j.y = -5 * Math.abs(Math.sin(t * 15 + i * 0.9)) * laugh; j.r = (8 * Math.sin(t * 7 + i)) * laugh; j.apply(); });
+          };
+        }
+        // board games: a swinging pendant, dice thrown in the air, pawns hopping, a cheering player
+        function roomGames(g, w, h) {
+          R(0, 0, w, h, "#2E9E98", 0, g); R(0, h - 20, w, 20, "#1F7A76", 0, g);
+          R(14, 40, 86, 6, "#176A66", 2, g); [["#F2C14E", 26], [C.rasp, 18], [C.violet, 30], ["#FFF1DE", 22]].reduce(function (x, b) { R(x, 40 - b[1], 18, b[1], b[0], 2, g); return x + 21; }, 18);
+          R(w - 70, 26, 56, 6, "#176A66", 2, g); R(w - 64, 6, 20, 20, "#F2C14E", 3, g); R(w - 40, 12, 20, 14, "#FFF1DE", 3, g);
+          var pend = G({}, g), pj = J(pend, w / 2 + 6, 0);
+          var pcone = PA("M -20 56 L 20 56 L 70 " + (h - 70) + " L -70 " + (h - 70) + " Z", "#FFF1C4", pend, { opacity: 0.28 });
+          LN("M 0 0 L 0 44", "#123E3C", 2.5, pend); PA("M -22 58 L 22 58 L 12 42 L -12 42 Z", "#F2C14E", pend); EL(0, 58, 22, 4, "#FFF6D6", pend);
+          var players = [person(g, 26, h - 18, 76, "#0F3E3E"), person(g, w - 24, h - 18, 80, "#0F3E3E"), person(g, w / 2 - 40, h - 58, 58, "#124A48")];
+          R(34, h - 70, w - 68, 10, "#8C5A3C", 3, g); R(46, h - 60, 8, 42, "#7A4C30", 2, g); R(w - 54, h - 60, 8, 42, "#7A4C30", 2, g);
+          PA("M 52 " + (h - 70) + " L " + (w - 52) + " " + (h - 70) + " L " + (w - 64) + " " + (h - 84) + " L 64 " + (h - 84) + " Z", "#FFF1DE", g);
+          for (var cq = 0; cq < 8; cq++) PA("M " + (60 + cq * 11) + " " + (h - 71) + " l 10 0 l -1.5 -6 l -10 0 Z", cq % 2 ? C.rasp : C.violet, g, { opacity: 0.7 });
+          var pawns = [[80, C.rasp], [110, "#F2C14E"], [140, C.violet]].map(function (p) { var pg = G({}, g), j = J(pg, p[0], h - 76); PA("M -7 0 L 7 0 L 3 -12 L -3 -12 Z", p[1], pg); CI(0, -15, 5, p[1], pg); return j; });
+          var dice = [0, 1].map(function (i) { var dg = G({}, g), j = J(dg); R(-10, -10, 20, 20, "#FFFDF8", 5, dg); CI(-4.5, -4.5, 2.4, C.ink, dg); CI(4.5, 4.5, 2.4, C.ink, dg); if (i) CI(0, 0, 2.4, C.ink, dg); return j; });
+          return function (t, t0) {
+            pj.r = 7 * Math.sin(t * 2.4); pj.apply(); op(pcone, 0.24 + 0.05 * Math.sin(t * 9));
+            pawns.forEach(function (j, i) { j.y = -10 * Math.abs(Math.sin(t * 5 + i * 1.2)); j.apply(); });
+            var q = frac((t - t0 + 0.2) / 1.15), land = q > 0.42 && q < 0.75;
+            dice.forEach(function (j, i) {
+              if (q < 0.42) { var u = q / 0.42; j.tx = lerp(w - 46, w / 2 - 12 + i * 22, u); j.ty = lerp(h - 104, h - 90, u) - 62 * Math.sin(Math.PI * u); j.r = 760 * u + i * 40; }
+              else { j.tx = w / 2 - 12 + i * 22; j.ty = h - 90 - Math.abs(osc(t, t0 - 0.2 + (Math.floor((t - t0 + 0.2) / 1.15) + 0.42) * 1.15, 8, 4, 7)); j.r = i * 40 + 20; }
+              j.apply(); });
+            var p0 = players[0], p1 = players[1], p2 = players[2];
+            p1.aL.r = q < 0.12 ? lerp(40, 120, q / 0.12) : q < 0.42 ? lerp(120, 30, (q - 0.12) / 0.3) : 30; p1.aR.r = -20; p1.b.r = -6; ap(p1);
+            p0.b.r = 8 + 4 * Math.sin(t * 3); p0.aR.r = -40 + 10 * Math.sin(t * 4); ap(p0);
+            p2.j.y = land ? -10 * Math.sin(Math.PI * (q - 0.42) / 0.33) : 0; p2.aL.r = land ? 160 : 20; p2.aR.r = land ? -160 : -20; ap(p2);
+          };
+        }
+        // gallery: three paintings light up one by one under track spots, visitors stroll and point
+        function roomGallery(g, w, h) {
+          R(0, 0, w, h, "#F7F1E7", 0, g); R(0, h - 22, w, 22, "#D8C3A5", 0, g); R(0, h - 25, w, 4, "#C9B08E", 0, g);
+          R(10, 5, w - 20, 5, "#3B3552", 2, g);
+          var P3 = [[34, 30, 104, 66], [178, 22, 70, 92], [290, 30, 100, 66]], arts = [];
+          P3.forEach(function (p, i) {
+            var cx = p[0] + p[2] / 2, cone = PA("M " + (cx - 8) + " 12 L " + (cx + 8) + " 12 L " + (cx + p[2] / 2 + 12) + " " + (p[1] + p[3] + 16) + " L " + (cx - p[2] / 2 - 12) + " " + (p[1] + p[3] + 16) + " Z", "#FFF3C8", g, { opacity: 0 });
+            R(cx - 7, 9, 14, 10, "#3B3552", 3, g);
+            R(p[0] - 6, p[1] - 6, p[2] + 12, p[3] + 12, i === 1 ? "#3B3552" : C.gold, 3, g);
+            R(p[0], p[1], p[2], p[3], "#CFCAC0", 0, g);
+            var dim = G({ opacity: 0.35 }, g), lit = G({ opacity: 0 }, g), cp = N("clipPath", { id: "art" + i }, defs); R(p[0], p[1], p[2], p[3], "#000", 0, cp);
+            [dim, lit].forEach(function (L, k) { var gg = G({ "clip-path": "url(#art" + i + ")" }, L), on = k === 1;
+              if (i === 0) { R(p[0], p[1], p[2], p[3], on ? C.sky1 : "#BDB8AE", 0, gg); CI(p[0] + 70, p[1] + 26, 14, on ? "#F2C14E" : "#A8A39A", gg); EL(p[0] + 30, p[1] + p[3] + 8, 60, 34, on ? "#56A372" : "#9E998F", gg); EL(p[0] + 86, p[1] + p[3] + 12, 50, 30, on ? "#3F8A5B" : "#8E897F", gg); }
+              if (i === 1) { R(p[0], p[1], p[2], p[3], on ? C.violet : "#B3AEA4", 0, gg); CI(p[0] + 24, p[1] + 30, 16, on ? "#F2C14E" : "#9E998F", gg); CI(p[0] + 46, p[1] + 62, 12, on ? C.rasp : "#8E897F", gg); R(p[0] + 10, p[1] + 74, 50, 6, on ? "#FFF1DE" : "#C9C4BA", 3, gg); }
+              if (i === 2) { R(p[0], p[1], p[2], p[3], on ? C.teal : "#ABA69C", 0, gg); LN("M " + (p[0] - 4) + " " + (p[1] + 30) + " q 14 -12 26 0 t 26 0 t 26 0 t 26 0", on ? "#FFF1DE" : "#C9C4BA", 6, gg); LN("M " + (p[0] - 4) + " " + (p[1] + 48) + " q 14 -12 26 0 t 26 0 t 26 0 t 26 0", on ? "#9CC8FF" : "#BDB8AE", 6, gg); CI(p[0] + 78, p[1] + 16, 8, on ? "#F2C14E" : "#9E998F", gg); }
+            });
+            arts.push({ lit: lit, cone: cone, k: i });
+          });
+          R(150, h - 44, 90, 8, "#8C5A3C", 3, g); R(158, h - 36, 6, 14, "#7A4C30", 0, g); R(226, h - 36, 6, 14, "#7A4C30", 0, g);
+          var v1 = person(g, 120, h - 20, 74, "#2B2440"), v2 = person(g, 262, h - 20, 70, "#3A2F52"), v3 = person(g, 360, h - 20, 66, "#2B2440");
+          return function (t, t0) {
+            arts.forEach(function (a) { var ta = t0 + 0.28 + a.k * 0.16, q = K(t, [[ta, 0], [ta + 0.04, 1], [ta + 0.08, 0.35], [ta + 0.12, 1]]);
+              op(a.lit, q); op(a.cone, 0.42 * q * (0.92 + 0.08 * Math.sin(t * 5 + a.k))); });
+            v1.j.tx = 120 + 10 * Math.sin(t * 0.9); walkP(v1, t, 0); v1.aR.r = -8;
+            v2.aR.r = t > t0 + 0.5 ? -118 + 8 * Math.sin(t * 3) : -10; v2.b.r = -4; v2.h.r = -12; ap(v2);
+            v3.h.r = 6 * Math.sin(t * 1.4); v3.b.r = 3 * Math.sin(t * 1.4); ap(v3);
+          };
+        }
+        // B0 rooms (seen in the pull-back): small, one idea each
+        function roomSimple(kind) {
+          return function (g, w, h) {
+            var wall = { party: "#5B3BAA", kids: "#2A9A93", cafe: "#E19A48", music: "#B83A66", dance: "#D9A23E", book: "#4472B4" }[kind];
+            var ink = { party: "#24154D", kids: "#0F4A46", cafe: "#5A2E12", music: "#3A0F22", dance: "#5A3A12", book: "#15284A" }[kind];
+            R(0, 0, w, h, wall, 0, g); R(0, h - 16, w, 16, sh(wall, 0.72), 0, g);
+            var lamp = G({}, g), lj = J(lamp, w / 2, 0); LN("M 0 0 L 0 26", ink, 2, lamp); PA("M -14 36 L 14 36 L 8 24 L -8 24 Z", "#FFE7A8", lamp);
+            var ppl = [], extra = [];
+            if (kind === "party" || kind === "dance") { ppl = [person(g, w * 0.22, h - 10, 56, ink), person(g, w * 0.5, h - 10, 62, ink), person(g, w * 0.78, h - 10, 54, ink)];
+              if (kind === "party") { extra.push(CI(w / 2, 44, 10, "#E8E3FF", g)); for (var i = 0; i < 6; i++) extra.push(CI(0, 0, 3, "#E8E3FF", g, { opacity: 0.8 })); } }
+            if (kind === "kids") { ppl = [person(g, w * 0.25, h - 10, 40, ink), person(g, w * 0.5, h - 10, 36, ink), person(g, w * 0.75, h - 10, 42, ink)];
+              [["#F2C14E", 0.3], [C.rasp, 0.66]].forEach(function (b) { var bg = G({}, g), bj = J(bg, w * b[1], 40); LN("M 0 12 L 0 40", "#FFF1DE", 2, bg); EL(0, 0, 11, 13, b[0], bg); extra.push(bj); }); }
+            if (kind === "cafe" || kind === "book") { R(w * 0.2, h - 52, w * 0.6, 8, sh(wall, 0.55), 3, g); ppl = [person(g, w * 0.24, h - 8, 58, ink), person(g, w * 0.76, h - 8, 56, ink)];
+              if (kind === "cafe") [0, 1].forEach(function (i) { var sg = G({ opacity: 0 }, g), sj = J(sg, w * (0.42 + i * 0.16), h - 60); CI(0, 0, 6, "#FFFFFF", sg); extra.push({ j: sj, g: sg, k: i }); });
+              else for (var bk = 0; bk < 6; bk++) R(10 + bk * 9, 18, 7, 24, ["#F2C14E", "#FFF1DE", C.rasp][bk % 3], 1, g); }
+            if (kind === "music") { R(w * 0.12, h - 60, 70, 30, "#2A0A18", 6, g); R(w * 0.12 + 6, h - 30, 6, 20, "#2A0A18", 0, g); R(w * 0.12 + 58, h - 30, 6, 20, "#2A0A18", 0, g);
+              ppl = [person(g, w * 0.12 + 86, h - 10, 52, ink), person(g, w * 0.7, h - 10, 58, ink), person(g, w * 0.88, h - 10, 54, ink)]; }
+            return function (t) {
+              lj.r = 6 * Math.sin(t * 2 + w); lj.apply();
+              ppl.forEach(function (p, i) {
+                if (kind === "party" || kind === "dance" || kind === "kids") dance(p, t, i * 1.7 + (kind === "kids" ? 0.5 : 0), kind === "kids" ? 12 : 6, kind !== "dance" || i === 1);
+                else { p.b.r = (i ? -1 : 1) * (6 + 4 * Math.sin(t * 2.2 + i)); p.aR.r = -60 + 30 * Math.sin(t * 3 + i * 2); p.aL.r = 60 - 30 * Math.sin(t * 3 + i * 2); p.h.r = 6 * Math.sin(t * 2.6 + i); ap(p); }
+              });
+              if (kind === "party") extra.forEach(function (e, i) { if (i === 0) return; var a = t * 1.6 + i; e.setAttribute("cx", f(w / 2 + Math.cos(a) * (40 + i * 6))); e.setAttribute("cy", f(60 + Math.sin(a) * 30)); });
+              if (kind === "kids") extra.forEach(function (j, i) { j.y = -8 * Math.sin(t * 2 + i * 2); j.r = 8 * Math.sin(t * 1.6 + i); j.apply(); });
+              if (kind === "cafe") extra.forEach(function (s) { var q = frac(t / 1.3 + s.k * 0.5); s.j.y = -q * 30; s.j.x = 4 * Math.sin(q * 6); s.j.sx = s.j.sy = 0.6 + q; s.j.apply(); op(s.g, 0.8 * puffQ(q)); });
+            };
+          };
+        }
+
+        // B0 rooms: 2 columns (x 84 / 252, w 154), floors at 690 / 814+14 / 938
+        var B0R = [
+          { x: 84, y: 676, h: 124, kind: "party", type: "L", open: 6.86 }, { x: 252, y: 676, h: 124, kind: "dance", type: "R", open: 6.66 },
+          { x: 84, y: 814, h: 110, kind: "book", type: "R", open: 6.94 }, { x: 252, y: 814, h: 110, kind: "kids", type: "T", open: 6.58 },
+          { x: 84, y: 938, h: 172, kind: "cafe", type: "L", open: 6.78 }, { x: 252, y: 938, h: 172, kind: "music", type: "R", open: 6.5 } ];
+        B0R.forEach(function (r) { r.room = room(r.x, r.y, 154, r.h, roomSimple(r.kind)); });
+        // B1 rooms (the dollhouse), opened by the pigeon's look
+        var B1R = [
+          { name: "concert", x: 574, y: 930, w: 199, h: 180, open: 3.86, build: roomConcert, spill: C.violet },
+          { name: "theatre", x: 574, y: 762, w: 199, h: 150, open: 4.3, build: roomTheatre },
+          { name: "standup", x: 787, y: 762, w: 199, h: 150, open: 4.72, build: roomStandup },
+          { name: "games", x: 787, y: 930, w: 199, h: 180, open: 5.12, build: roomGames, spill: C.teal },
+          { name: "gallery", x: 574, y: 590, w: 412, h: 155, open: 5.54, build: roomGallery } ];
+        B1R.forEach(function (r) { r.room = room(r.x, r.y, r.w, r.h, r.build); if (r.spill) r.spillEl = spill(r.x, r.x + r.w, r.spill); });
+        B.spillB0 = [spill(84, 238, "#E19A48"), spill(252, 406, "#B83A66")];
+        // cornice garland on the dollhouse (lights up after the gallery)
+        B.garland = [];
+        LN("M 560 578 Q 780 600 1000 578", "#5B4E46", 2.5, pB);
+        for (var gi = 0; gi < 15; gi++) { var gq = gi / 14, gx = 560 + 440 * gq, gy = 578 + 22 * 4 * gq * (1 - gq) + 6;
+          B.garland.push({ dim: CI(gx, gy, 5.5, "#8E8076", pB), on: CI(gx, gy, 5.5, "#FFE08A", pB, { opacity: 0 }), t: 5.9 + gi * 0.03, ph: rnd() * 6.3 }); }
+
+        // leaves on top of the rooms
+        leafLayer = G({}, pB);
+        B0R.forEach(function (r) { r.leaf = leaf(r.type, r.x, r.y, 154, r.h, "#9C98A0", "#C77E5F", r.h > 150 ? decoShutter : decoWins(2), r.type === "T" ? innerAwning : innerPanel); });
+        B1R[0].leaves = [leaf("L", 574, 930, 99.5, 180, "#A3A7B5", "#E2CDB0", decoShutter, innerPanel), leaf("R", 673.5, 930, 99.5, 180, "#A3A7B5", "#E2CDB0", decoShutter, innerPanel)];
+        B1R[1].leaves = [leaf("L", 574, 762, 199, 150, "#A3A7B5", "#E2CDB0", decoWins(2), innerPanel)];
+        B1R[2].leaves = [leaf("R", 787, 762, 199, 150, "#A3A7B5", "#E2CDB0", decoWins(2), innerPanel)];
+        B1R[3].leaves = [leaf("T", 787, 930, 199, 180, "#A3A7B5", "#E2CDB0", decoShutter, innerAwning)];
+        B1R[4].leaves = [leaf("L", 574, 590, 206, 155, "#A3A7B5", "#E2CDB0", decoWins(2, true), innerPanel), leaf("R", 780, 590, 206, 155, "#A3A7B5", "#E2CDB0", decoWins(2, true), innerPanel)];
+        B.puffs = B1R.map(function (r) { return burst(pB, 5, "#F4EEE4", 10, Math.PI * 0.5, Math.PI * 1.6); });
+
+        // string lights across the gap + walkers on the far pavement (appear in the pull-back)
+        B.bulbs = [];
+        function strand(x0, y0, x1, y1, sag, t0, n) {
+          var mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + sag * 2;
+          LN("M " + x0 + " " + y0 + " Q " + mx + " " + my + " " + x1 + " " + y1, "#5B4E46", 2.5, pB);
+          for (var i = 1; i < n; i++) { var q = i / n, x = (1 - q) * (1 - q) * x0 + 2 * (1 - q) * q * mx + q * q * x1, y = (1 - q) * (1 - q) * y0 + 2 * (1 - q) * q * my + q * q * y1;
+            var gl = CI(x, y + 7, 12, "#FFE9A0", pB, { opacity: 0 }); CI(x, y + 7, 5.5, "#8E8076", pB); var on = CI(x, y + 7, 5.5, "#FFE08A", pB, { opacity: 0 });
+            B.bulbs.push({ on: on, gl: gl, t: t0 + i * 0.03, ph: rnd() * 6.3 }); }
+        }
+        strand(300, 664, 600, 580, 50, 6.8, 11);
+        strand(400, 820, 590, 790, 36, 6.95, 7);
+        B.walkers = [[1090, -62, 4.3, "#3B2F55"], [1120, -52, 5.1, "#2F2648"], [-40, 48, 4.0, "#3B2F55"], [220, 34, 3.0, "#2F2648"], [1140, -58, 6.2, "#3B2F55"]].map(function (w, i) {
+          var p = person(pB, w[0], 1182, 64, w[3]); p.x0 = w[0]; p.v = w[1]; p.ts = w[2]; p.k = i; return p; });
+        // an empty tram rushes past in the grey (nobody's going anywhere)
+        var tbF = N("filter", { id: "tb", x: "-70%", y: "-70%", width: "240%", height: "240%" }, defs); B.tramBlur = N("feGaussianBlur", { stdDeviation: "0 0" }, tbF);
+        var trW = G({}, pB), trEl = G({}, trW); B.tram = J(trEl, 1200, 1292); B.trW = trW;
+        R(0, -196, 620, 176, "#7F93AE", 30, trEl); R(0, -96, 620, 34, "#C9D0DA", 0, trEl); R(30, -214, 560, 22, "#6D7F99", 10, trEl);
+        for (var tw = 0; tw < 6; tw++) R(30 + tw * 94, -176, 70, 54, "#A8B3C3", 8, trEl);
+        LN("M 310 -214 L 282 -268 L 338 -312", "#4E5568", 4, trEl);
+        [80, 160, 460, 540].forEach(function (x) { CI(x, -16, 20, "#3B4252", trEl); });
+
+        // ---- foreground: the lantern (screen space) with the pigeon on its cap; rain overlay below it
+        var rainB = G({}, sB.outer); B.rain = []; B.rainG = rainB;
+        for (var rb = 0; rb < 40; rb++) B.rain.push({ el: LN("M 0 0 L -12 62", "#E9EDF5", 3, rainB, { opacity: 0.4 + rnd() * 0.25 }), x: rnd() * 1300, v: 1.05 + rnd() * 0.5, ph: rnd() });
+        var fgEl = G({}, sB.outer); B.fg = J(fgEl, 200, 1300);
+        var gLan = N("radialGradient", { id: "gLan", gradientUnits: "userSpaceOnUse", cx: 0, cy: 72, r: 260 }, defs);
+        N("stop", { offset: 0, "stop-color": "#FFE9B0", "stop-opacity": 0.75 }, gLan); N("stop", { offset: 1, "stop-color": "#FFE9B0", "stop-opacity": 0 }, gLan);
+        B.halo = CI(0, 72, 260, "url(#gLan)", fgEl);
+        R(-14, 150, 28, 1400, C.post, 6, fgEl); R(-22, 150, 44, 20, C.postL, 6, fgEl); R(-20, 300, 40, 14, C.postL, 5, fgEl);
+        PA("M -34 116 L 34 116 L 16 152 L -16 152 Z", C.post, fgEl);
+        B.glass = PA("M -50 24 L 50 24 L 38 118 L -38 118 Z", "#FFE6A0", fgEl);
+        B.bulbL = CI(0, 70, 18, "#FFF8E2", fgEl);
+        LN("M 0 24 L 0 118 M -44 70 L 44 70", C.post, 5, fgEl); LN("M -50 24 L -38 118 M 50 24 L 38 118", C.post, 6, fgEl);
+        PA("M -60 28 L 60 28 L 48 4 L -48 4 Z", C.post, fgEl); R(-52, -4, 104, 10, C.postL, 5, fgEl);
+        B.moths = [0, 1, 2].map(function (i) { var g = G({}, fgEl), j = J(g); EL(0, 0, 4, 3, "#F4EEE4", g); return { j: j, k: i }; });
+        sB.slot = G({}, fgEl);
+        B.drops = burst(fgEl, 8, "#DCE7F4", 6, Math.PI * 0.5, Math.PI * 1.3);
+
+        // =====================================================================================
+        // CHOREOGRAPHY — every value is a function of t
+        // =====================================================================================
+        var T2 = 2.92;
+
+        function paintA(t) {
+          showScene(sA); mount(sA.slot);
+          A.rain.forEach(function (r) { var q = frac(t * r.v + r.ph), y = -120 + q * 2160; r.el.setAttribute("transform", "translate(" + f(r.x - 0.2 * (y + 120)) + " " + f(y) + ")"); });
+          A.splats.forEach(function (s) { var q = frac(t / s.p + s.ph); op(s.g, q < 0.22 ? 1 - q / 0.22 : 0); s.j.sx = s.j.sy = 0.6 + q * 2; s.j.apply(); });
+          A.puddles.forEach(function (p, i) { p.rings.forEach(function (rg, k) { var q = frac(t / 0.9 + k / 3 + i * 0.4), ox = (k - 1) * p.rx * 0.4;
+            rg.setAttribute("cx", f(p.x + ox)); rg.setAttribute("rx", f(6 + q * p.rx * 0.45)); rg.setAttribute("ry", f(1.5 + q * p.ry * 0.45)); op(rg, 0.8 * (1 - q)); }); });
+          A.clouds.forEach(function (c) { c.x = 40 * Math.sin((2 * Math.PI * t) / 5 + c.ph); c.apply(); });
+          A.tree.r = 1.2 * Math.sin(1.4 * t); A.tree.apply(); A.crown.r = 2.2 * Math.sin(1.9 * t + 0.5); A.crown.apply();
+          A.fallLeaves.forEach(function (lf) { var q = frac(t / 2.4 + lf.k / 3); lf.j.tx = 150 + 60 * Math.sin(q * 7 + lf.k) + q * 80; lf.j.ty = 960 + q * 300; lf.j.r = q * 400; lf.j.sy = 0.4 + 0.6 * Math.abs(Math.cos(q * 9)); lf.j.apply(); });
+          A.winsA.forEach(function (w) { op(w.el, t < w.off ? 0.55 : t < w.off + 0.05 ? 0.2 : t < w.off + 0.09 ? 0.45 : 0); });
+          op(A.box, 0.55 + 0.45 * (noise(t * 14) > 0.32 ? 1 : 0.15)); op(A.stopLight, noise(t * 11 + 40) > 0.3 ? 1 : 0.25);
+          A.refl.forEach(function (r, i) { op(r, 0.18 + 0.08 * Math.sin(t * 3 + i)); });
+          // car sweeps right → left with spray
+          var cq = clamp((t - 0.3) / 1.25, 0, 1); A.car.tx = lerp(1500, -700, cq); A.car.ty = 1432 + 2 * Math.sin(t * 30); A.car.apply();
+          var moving = cq > 0 && cq < 1; carBlur.setAttribute("stdDeviation", moving ? "8 0.6" : "0 0");
+          if (moving) A.cWrap.setAttribute("filter", "url(#cb)"); else A.cWrap.removeAttribute("filter");
+          A.spray.forEach(function (s) { var q = frac(t * 3 + s.k / 6); s.j.x = 30 + q * 90; s.j.y = -q * 70 + q * q * 90; s.j.apply(); op(s.g, moving ? 0.8 * (1 - q) : 0); });
+          A.uw.x = -t * 26; A.uw.apply(); walkP(A.uwP, t * 0.7, 0);
+          A.drips.forEach(function (d) { var q = frac(t / d.p + d.ph); d.j.y = q < 0.5 ? 0 : 420 * Math.pow((q - 0.5) / 0.5, 2); d.j.sx = d.j.sy = q < 0.5 ? 0.3 + 1.4 * q : 1; d.j.apply(); op(d.g, q < 0.96 ? 1 : 0); });
+          A.leaf.tx = lerp(-80, 1200, clamp((t - 0.1) / 2.8, 0, 1)); A.leaf.ty = 1770 - 26 * Math.abs(Math.sin(t * 4.2)); A.leaf.r = t * 300; A.leaf.sy = 0.5 + 0.5 * Math.abs(Math.cos(t * 5)); A.leaf.apply();
+          // the lamp above switches on
+          var lamp = K(t, [[2.12, 0], [2.15, 0.8], [2.19, 0.1], [2.23, 0.9], [2.26, 0.35], [2.31, 1]]);
+          op(A.beamL, 0.17 * lamp); op(A.poolL, 0.3 * lamp); op(A.bulbA, lamp); A.glassA.setAttribute("fill", mix("#8C8F99", "#FFE6A0", lamp)); A.puddles.forEach(function (p) { op(p.lit, 0.35 * lamp); });
+
+          // --- the pigeon: pecks, walks under the roof edge, gets a drip on the head, looks up, takes off
+          var o = { s: 1.05, y: 1660 };
+          o.x = lerp(440, 558, EZ("power1.inOut")(clamp((t - 1.14) / 0.7, 0, 1)));
+          o.walk = K(t, [[1.1, 0], [1.16, 1], [1.8, 1], [1.86, 0]]); o.step = (t - 1.12) * 12;
+          o.peck = K(t, [[0.1, 0], [0.22, 1, "power2.in"], [0.36, 0, "power2.out"], [0.5, 0], [0.6, 1, "power2.in"], [0.74, 0, "power2.out"], [0.86, 0], [0.95, 1, "power2.in"], [1.08, 0, "power2.out"]]);
+          o.blink = K(t, [[1.42, 0], [1.47, 1], [1.55, 0]]) + (t >= 1.86 && t < 2.02 ? 1 : 0);
+          o.sqy = K(t, [[1.84, 1], [1.88, 0.86, "power2.out"], [1.98, 1.05], [2.08, 1, "sine.out"], [2.36, 1], [2.5, 0.8, "power2.out"], [2.56, 1.22, "power2.out"], [2.78, 1.04, "sine.out"]]);
+          o.sqx = 1 / Math.sqrt(o.sqy);
+          o.hy = K(t, [[1.84, 0], [1.88, 12, "power2.out"], [1.98, 0]]);
+          o.brow = t >= 1.86 && t < 2.24 ? 1 : 0; o.browR = 16;
+          o.shakeR = t >= 1.98 && t < 2.3 ? 18 * Math.sin(2 * Math.PI * 8 * (t - 1.98)) * Math.exp(-5 * (t - 1.98)) : 0;
+          o.puff = K(t, [[1.96, 0], [2.02, 0.38, "power2.out"], [2.3, 0, "sine.out"]]);
+          o.hr = K(t, [[2.18, 0], [2.26, -38, "power3.out"], [2.4, -38], [2.5, -16]]) + (t > 2.52 ? 6 : 0);
+          o.ly = K(t, [[2.18, 0], [2.26, -4]]); o.lx = K(t, [[2.18, 0], [2.26, 2]]);
+          o.wide = t >= 2.24 && t < 2.46 ? 1 : 0;
+          o.wingR = K(t, [[2.36, 0], [2.5, -26, "power2.out"]]);
+          if (t >= 2.52) {
+            o.fly = 1; o.flapPh = (t - 2.52) * 2 * Math.PI * 7;
+            o.hop = K(t, [[2.52, 0], [2.66, -130, "power2.out"], [2.95, -560, "power1.in"]]);
+            o.tuck = K(t, [[2.55, 0], [2.7, 1]]); o.pitch = K(t, [[2.52, 0], [2.62, -14]]);
+            o.x -= K(t, [[2.56, 0], [2.95, 110, "power1.in"]]); // veers toward the lantern
+          }
+          poseP(t, o);
+          // pecking eats the crumbs, the big drip lands on the head
+          A.crumbs.forEach(function (c, i) { var te = [0.22, 0.6, 0.95, 99][i]; c.j.sx = c.j.sy = t < te ? 1 : 0; c.j.y = 0; c.j.apply(); });
+          paintBurst(A.flick, t, [0.22, 0.6, 0.95].filter(function (v) { return v <= t; }).pop() || -9, 612, 1652, 260, 1400, 0.35);
+          var dq = clamp((t - 1.3) / 0.28, 0, 1), fq = clamp((t - 1.58) / 0.27, 0, 1);
+          A.bigDrop.ty = 1094 + 296 * fq * fq; A.bigDrop.sx = A.bigDrop.sy = 0.3 + 0.7 * dq; A.bigDrop.sy *= fq > 0 ? 1.15 : 1; A.bigDrop.apply(); op(A.bigDropEl, t > 1.3 && t < 1.85 ? 1 : 0);
+          paintBurst(A.splash, t, 1.85, 671, 1394, 340, 1500, 0.45);
+          // camera: hold, gentle push, bump on the drip; tilts up after the pigeon (law 9)
+          sA.cam.z = KZ(t, [[0, 1.36], [0.5, 1.36], [1.9, 1.44, "sine.inOut"], [2.52, 1.44], [2.92, 1.36, "sine.inOut"]]);
+          sA.cam.x = 560 + K(t, [[1.1, 0], [1.9, 40, "sine.inOut"]]);
+          sA.cam.y = 1300 + K(t, [[1.84, 0], [1.88, 9], [2.0, 0, "sine.out"]]) + (o.hop || 0) * 1.05 * 0.78;
+          var so = slideOut(t, T2 - 0.28); sA.offY = so[0]; sA.blur = so[1]; sA.apply();
+        }
+
+        function paintB(t) {
+          showScene(sB); mount(sB.slot);
+          // warmth: each opened room warms the street a little; the pull-back finishes it
+          var W1 = 0; B1R.forEach(function (r) { W1 += smooth((t - r.open) / 0.6) / 5; });
+          var W2 = smooth((t - 6.2) / 1.1), W = clamp(0.82 * W1 + 0.18 * W2, 0, 1);
+          B.sky.forEach(function (el, i) { el.setAttribute("fill", mix(B.skyCool[i], B.skyWarm[i], W)); });
+          B.struct.forEach(function (s) { s.el.setAttribute("fill", mix(s.c, s.w, W)); });
+          B.farEls.forEach(function (el) { el.setAttribute("fill", mix("#A3A6B6", "#C7AEDB", W)); });
+          B.blockEls.forEach(function (el) { el.setAttribute("fill", mix("#9599AA", "#B08DC8", W)); });
+          B.rails.forEach(function (el) { el.setAttribute("fill", mix("#5E6272", "#847996", W)); });
+          B.crownEls.forEach(function (c) { c.el.setAttribute("fill", mix(c.c, c.w, W)); });
+          B.clouds.forEach(function (c) { c.x = 50 * Math.sin((2 * Math.PI * t) / 5.6 + c.ph); c.apply(); c.parts.forEach(function (p) { p.setAttribute("fill", mix("#9EA2B4", c.ph > 2 ? "#EBBBD3" : "#F7D6D0", W)); }); });
+          op(B.moon, W2); B.stars.forEach(function (s) { op(s.el, W2 * (0.6 + 0.4 * Math.sin(t * s.w + s.ph))); });
+          B.birds.forEach(function (b) { b.j.x = b.j.dir * (t - 5.6) * 150; b.j.y = 12 * Math.sin(t * 2 + b.j.k); b.j.apply(); b.wj.sy = 0.3 + 0.7 * Math.abs(Math.cos(t * 10 + b.j.k)); b.wj.apply(); });
+          B.bwins.forEach(function (w) { var on = clamp((t - w.on) / 0.08, 0, 1); op(w.el, Math.max(w.base * (0.75 + 0.25 * Math.sin(t * w.w + w.ph)), on * (0.85 + 0.15 * Math.sin(t * w.w + w.ph)))); });
+          B.smoke.forEach(function (s) { var q = frac(t / 1.8 + s.k / 3); s.j.y = -q * 120; s.j.x = 30 * q + 6 * Math.sin(q * 5); s.j.sx = s.j.sy = 0.6 + q; s.j.apply(); op(s.g, 0.7 * puffQ(q)); });
+          B.tree.r = 1.2 * Math.sin(1.3 * t); B.tree.apply(); B.crown.r = 2 * Math.sin(1.8 * t + 1); B.crown.apply();
+          // rooms: interiors live; leaves swing open with an anticipation squash and a back.out overshoot
+          B1R.forEach(function (r, ri) {
+            r.room.u(t, r.open);
+            var th = K(t, [[r.open, 0], [r.open + 0.42, ri === 3 ? 112 : 106, "back.out(1.5)"]]) + osc(t, r.open + 0.42, 5, 2.4, 4);
+            var jg = K(t, [[r.open - 0.12, 0], [r.open - 0.05, 1, "power2.out"], [r.open, 0, "power2.in"]]);
+            r.leaves.forEach(function (L) { L.jig.sx = 1 + 0.04 * jg; L.jig.sy = 1 - 0.05 * jg; L.jig.x = 2.5 * Math.sin(t * 70) * jg; L.jig.apply(); setLeaf(L, th, W); });
+            if (r.spillEl) op(r.spillEl, 0.3 * smooth((t - r.open - 0.1) / 0.3));
+            var px = r.leaves[0].type === "T" ? r.x + r.w / 2 : r.x + r.w / 2, py = r.leaves[0].type === "T" ? r.y + 8 : r.y + r.h - 10;
+            paintBurst(B.puffs[ri], t, r.open + 0.04, px, py, 260, 300, 0.5);
+          });
+          B0R.forEach(function (r) { r.room.u(t, r.open); setLeaf(r.leaf, K(t, [[r.open, 0], [r.open + 0.36, r.type === "T" ? 112 : 104, "back.out(1.6)"]]) + osc(t, r.open + 0.36, 4, 2.6, 4), W); });
+          B.spillB0.forEach(function (el, i) { op(el, 0.28 * smooth((t - [6.78, 6.5][i]) / 0.3)); });
+          B.garland.forEach(function (b) { var q = clamp((t - b.t) / 0.05, 0, 1); op(b.on, q * (0.85 + 0.15 * Math.sin(t * 9 + b.ph))); });
+          B.bulbs.forEach(function (b) { var q = clamp((t - b.t) / 0.05, 0, 1), tw = 0.85 + 0.15 * Math.sin(t * 9 + b.ph); op(b.on, q * tw); op(b.gl, q * 0.4 * tw); });
+          B.walkers.forEach(function (p) { p.j.tx = p.x0 + p.v * Math.max(0, t - p.ts); walkP(p, t, p.k * 1.3); });
+          var trq = clamp((t - 3.0) / 1.0, 0, 1); B.tram.tx = lerp(1250, -900, trq); B.tram.apply();
+          var trm = trq > 0 && trq < 1; B.tramBlur.setAttribute("stdDeviation", trm ? "9 0.7" : "0 0");
+          if (trm) B.trW.setAttribute("filter", "url(#tb)"); else B.trW.removeAttribute("filter");
+          // rain stops as the street lights up
+          var rainOp = 1 - smooth((t - 3.9) / 1.2);
+          B.rainG.setAttribute("opacity", f(rainOp));
+          if (rainOp > 0) B.rain.forEach(function (r) { var q = frac(t * r.v + r.ph), y = -120 + q * 2160; r.el.setAttribute("transform", "translate(" + f(r.x - 0.2 * (y + 120)) + " " + f(y) + ")"); });
+          // lantern
+          op(B.halo, 0.85 + 0.1 * Math.sin(t * 7) + 0.05 * Math.sin(t * 23)); op(B.bulbL, 0.9 + 0.1 * Math.sin(t * 13));
+          B.moths.forEach(function (m) { var a = t * (3.2 + m.k * 0.7) + m.k * 2.1; m.j.tx = Math.cos(a) * (70 + m.k * 14); m.j.ty = 72 + Math.sin(a * 1.3) * (40 + m.k * 8); m.j.sx = 0.6 + 0.4 * Math.abs(Math.sin(t * 30 + m.k)); m.j.apply(); });
+
+          // --- the pigeon: flies in, lands, shakes off the rain, looks at each facade → it opens; then puffs up
+          var o = { s: 0.72, x: 6, y: -4, shR: 64, ground: 0.8 };
+          if (t < 3.3) {
+            o.fly = 1; o.flapPh = (t - 2.52) * 2 * Math.PI * 7;
+            o.hop = K(t, [[2.92, 820], [3.18, -70, "power2.out"], [3.3, 0, "power2.in"]]);
+            o.pitch = K(t, [[2.92, -14], [3.18, 6], [3.3, 0]]); o.tuck = K(t, [[2.92, 1], [3.08, 1], [3.24, 0]]); o.hr = -6;
+          } else {
+            o.sqy = K(t, [[3.3, 0.76], [3.42, 1.1, "power2.out"], [3.56, 1, "sine.inOut"]]); o.sqx = 1 / Math.sqrt(o.sqy);
+            o.wingR = osc(t, 3.3, -16, 3, 5);
+            o.shakeR = t >= 3.5 && t < 3.82 ? 14 * Math.sin(2 * Math.PI * 9 * (t - 3.5)) * Math.exp(-5 * (t - 3.5)) : 0;
+            var fluff = K(t, [[3.48, 0], [3.54, 0.42, "power2.out"], [3.8, 0, "sine.out"]]);
+            // looks: concert (down-right), theatre (up), stand-up (right), games (down-right), gallery (way up)
+            var LOOK = [[3.76, -26, 4, -2], [4.2, -50, 2, -5], [4.62, -38, 4, -3], [5.02, -14, 4, 0], [5.44, -58, 2, -5], [5.98, -16, 0, 0]];
+            var hr = 0, lx = 0, ly = 0;
+            LOOK.forEach(function (l) { if (t >= l[0]) { var q = EZ("power3.out")(clamp((t - l[0]) / 0.08, 0, 1)); hr = lerp(hr, l[1], q); lx = lerp(lx, l[2], q); ly = lerp(ly, l[3], q); } });
+            o.hr = hr * 0.72; o.bodyR = hr * 0.28; o.lx = lx; o.ly = ly;
+            // a happy little bob after each opening
+            o.hy = B1R.reduce(function (a, r) { return a + K(t, [[r.open + 0.06, 0], [r.open + 0.14, 8, "power2.out"], [r.open + 0.3, 0, "power2.inOut"]]); }, 0);
+            o.wide = (t > 3.94 && t < 4.24) || (t > 5.6 && t < 5.9) ? 1 : 0;
+            o.blink = (t > 4.48 && t < 4.6) || (t > 7.8 && t < 7.92) ? 1 : 0;
+            // the proud puff (with the pull-back)
+            var puff = K(t, [[6.12, 0], [6.62, 1, "back.out(1.6)"]]);
+            o.puff = fluff + puff; o.happy = t > 6.42 ? 1 : 0;
+            o.hr += K(t, [[6.12, 0], [6.5, -14, "power2.out"]]);
+            o.beak = K(t, [[6.72, 0], [6.78, 1], [6.92, 0], [7.02, 0], [7.08, 1], [7.2, 0]]);
+            // coo-bows in the hold
+            var bow = K(t, [[7.5, 0], [7.64, 1, "power2.out"], [7.82, 0, "power2.inOut"], [8.0, 0], [8.14, 1, "power2.out"], [8.32, 0, "power2.inOut"]]);
+            o.bodyR += 14 * bow; o.hy += 20 * bow; o.tailFan = 0.14 * bow + 0.06 * puff;
+            o.sqy *= 1 + 0.03 * Math.sin(t * 5) * puff;
+          }
+          poseP(t, o);
+          paintBurst(B.drops, t, 3.52, 6, -110, 380, 1300, 0.5);
+
+          // camera: hold with a slow push while the facades open → the one special move:
+          // dolly-zoom pull-back (the street zooms out 1.78 → 1.1, the lamp + pigeon keep their size)
+          var e = EZ("power2.inOut")(clamp((t - 6.12) / 1.24, 0, 1));
+          // the street recedes while the lamp + pigeon come closer (a reverse dolly-zoom), then a slow drift
+          sB.cam.z = t < 6.12 ? KZ(t, [[2.92, 1.62], [3.4, 1.62], [6.12, 1.68, "sine.inOut"]]) : Math.exp(lerp(Math.log(1.68), Math.log(1.1), e)) * (1 - 0.012 * smooth((t - 7.4) / 1.1));
+          sB.cam.x = lerp(690, 540, e) + 8 * smooth((t - 7.4) / 1.1);
+          sB.cam.y = lerp(900, 860, e);
+          B.fg.tx = lerp(250, 540, e); B.fg.ty = lerp(1560, 1600, e) - 6 * smooth((t - 7.4) / 1.1); B.fg.sx = B.fg.sy = lerp(1.55, 1.7, e) * (1 + 0.012 * smooth((t - 7.4) / 1.1)); B.fg.apply();
+          var si = slideIn(t, T2); sB.offY = si[0]; sB.blur = si[1]; sB.apply();
+        }
+
+        // captions: hard cuts, explicit opacity every frame (render trap in BUILD-M.md)
+        var cap1 = document.getElementById("cap1"), cap2 = document.getElementById("cap2"), cap3 = document.getElementById("cap3");
+        function paintCaps(t) {
+          cap1.style.opacity = t < 2.7 ? 1 : 0;
+          var on2 = t >= 3.06 && t < 5.96, on3 = t >= 6.28 && t < 8.5;
+          cap2.style.opacity = on2 ? 1 : 0; cap3.style.opacity = on3 ? 1 : 0;
+          var q2 = EZ("back.out(2.2)")(clamp((t - 3.06) / 0.16, 0, 1)), q3 = EZ("back.out(1.9)")(clamp((t - 6.28) / 0.2, 0, 1));
+          cap2.style.transform = "scale(" + f(0.86 + 0.14 * q2) + ")";
+          cap3.style.transform = "translateY(" + f(-28 * (1 - q3)) + "px) scale(" + f(0.92 + 0.08 * q3) + ")";
+        }
+
+        function paint(t) {
+          if (t < T2) paintA(t); else paintB(Math.min(t, 9.2));
+          paintCaps(t);
+        }
+
+        // ===== timeline: the clock for paint(t) + the day splash (as m1-sofa)
+        window.__timelines = window.__timelines || {};
+        var clock = { t: 0 };
+        var tl = gsap.timeline({ paused: true, onUpdate: function () { paint(tl.time()); } });
+        tl.to(clock, { t: DUR, duration: DUR, ease: "none" }, 0);
+        // 8.5: the glowing street closes down into the icon tile, the icon lands, the card builds on the day ground
+        tl.fromTo("#world", { clipPath: "inset(0px 0px 0px 0px round 0px)" }, { clipPath: "inset(560px 452px 1184px 452px round 40px)", duration: 0.64, ease: "power3.inOut", immediateRender: false }, 8.5);
+        tl.fromTo("#icon", { opacity: 0, scale: 1 }, { opacity: 1, duration: 0.12, ease: "power1.out", immediateRender: false }, 9.06);
+        tl.to("#icon", { scale: 1.14, duration: 0.1, ease: "power2.out" }, 9.12);
+        tl.to("#icon", { scale: 1, duration: 0.3, ease: "back.out(2.4)" }, 9.22);
+        tl.set("#world", { opacity: 0 }, 9.2);
+        tl.fromTo("#word", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.26, ease: "power3.out", immediateRender: false }, 9.24);
+        tl.fromTo("#line", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out", immediateRender: false }, 9.34);
+        tl.fromTo("#bait", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out", immediateRender: false }, 9.4);
+        tl.set("#store", { visibility: "visible" }, 9.46);
+        // still from 9.62 to the end
+        paint(0);
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

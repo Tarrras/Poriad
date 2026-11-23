@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>M6 · бульбашки — TikTok, 12 с, 9:16</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: block; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+      /* M6 v4 «бульбашки» (17.11): hand-built flat cartoon by the bang-motion laws, same build as m1-sofa.
+         Two stages: the evening room (three beats: lazy chat bubbles pop out of the phone → the clock spins to night
+         and they deflate → the ticket bubble pops, they reinflate, chain up and fly out of the window, the one
+         push-through) and the rooftops at night (the chain flies to the courtyard concert). One paint(t) drives
+         every joint. Captions are native white TikTok plates. Day splash as m1-sofa. Silent. */
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #f3eee4; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; color: #1b1712; font-family: "Sofia Sans Condensed", sans-serif; background: #f3eee4; }
+      .clip { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      #world { background: #f2be6a; overflow: hidden; }
+      #scene { position: absolute; left: 0; top: 0; display: block; }
+
+      /* native TikTok text: white rounded plate per line, black text */
+      .cap { position: absolute; display: flex; flex-direction: column; opacity: 0; }
+      .cap span { display: block; background: #ffffff; color: #141417; border-radius: 20px; font-weight: 700; letter-spacing: -0.5px; white-space: nowrap; }
+      #cap1 { left: 160px; top: 300px; width: 760px; align-items: center; opacity: 1; }
+      #cap1 span { font-size: 72px; line-height: 80px; padding: 2px 26px 6px; }
+      #cap2 { left: 96px; top: 300px; align-items: flex-start; transform-origin: 0% 50%; }
+      #cap2 span { font-size: 66px; line-height: 74px; padding: 2px 24px 6px; }
+      #cap3 { left: 160px; top: 340px; width: 760px; align-items: center; }
+      #cap3 span { font-size: 76px; line-height: 84px; padding: 2px 28px 6px; }
+
+      /* day splash end card (as m1-sofa) */
+      #card { position: absolute; inset: 0; }
+      #bait { position: absolute; left: 140px; top: 300px; width: 800px; text-align: center; font-weight: 700; font-size: 60px; line-height: 66px; color: #1b1712; opacity: 0; }
+      #icon { position: absolute; left: 452px; top: 560px; width: 176px; height: 176px; border-radius: 40px; opacity: 0; }
+      #word { position: absolute; left: 0; top: 770px; width: 1080px; text-align: center; font-weight: 800; font-size: 128px; line-height: 128px; letter-spacing: -1px; color: #1b1712; opacity: 0; }
+      #line { position: absolute; left: 0; top: 936px; width: 1080px; text-align: center; font-weight: 700; font-size: 44px; line-height: 50px; color: #625b50; opacity: 0; }
+      #store { position: absolute; left: 0; top: 1096px; width: 1080px; display: flex; flex-direction: column; align-items: center; visibility: hidden; }
+      #free { font-family: "Inter", sans-serif; font-weight: 600; font-size: 34px; line-height: 40px; color: #1b1712; margin-bottom: 40px; }
+      #badges { display: flex; gap: 32px; }
+      /* official badges: untouched files, both 104 px tall, hard cut in, still to the end */
+      #badges img { display: block; height: 104px; width: auto; }
+      #store .tm { margin-top: 30px; text-align: center; font-family: "Inter", sans-serif; font-weight: 400; font-size: 20px; line-height: 28px; color: #6b6458; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="12" data-fps="30" data-width="1080" data-height="1920">
+      <div id="world" class="clip" data-start="0" data-duration="12" data-layout-allow-overflow><svg id="scene" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg></div>
+
+      <div class="cap" id="cap1"><span>кожна пʼятниця</span><span>в чаті друзів:</span></div>
+      <div class="cap" id="cap2"><span>„давай якось“</span><span>і всі вдома</span></div>
+      <div class="cap" id="cap3"><span>хтось скидає план —</span><span>і всі летять</span></div>
+
+      <div id="card">
+        <div id="bait">хто у вашому чаті пише<br />«давай якось»? 👇</div>
+        <img id="icon" src="assets/icon.png" alt="" />
+        <div id="word">Поряд</div>
+        <div id="line">Афіша міста на одній мапі</div>
+        <div id="store">
+          <div id="free">безкоштовно</div>
+          <div id="badges">
+            <img src="assets/appstore-badge-uk.svg" alt="Завантажте в App Store" />
+            <img src="assets/googleplay-badge-uk.svg" alt="Завантажте з Google Play" />
+          </div>
+          <div class="tm" data-layout-ignore>
+            <div>Apple, логотип Apple і App Store є торговельними марками Apple Inc.</div>
+            <div>Google Play і логотип Google Play є торговельними марками Google LLC.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        // ===== helpers as in m1-sofa (ported from bang-motion starter-explainer-panggung)
+        var NS = "http://www.w3.org/2000/svg";
+        var S = document.getElementById("scene");
+        var DUR = 12;
+        function N(tag, a, p) { var n = document.createElementNS(NS, tag); for (var k in a) n.setAttribute(k, a[k]); (p || S).appendChild(n); return n; }
+        function G(a, p) { return N("g", a || {}, p); }
+        function R(x, y, w, h, fl, rx, p, a) { return N("rect", Object.assign({ x: x, y: y, width: w, height: h, rx: rx || 0, fill: fl }, a || {}), p); }
+        function CI(cx, cy, r, fl, p, a) { return N("circle", Object.assign({ cx: cx, cy: cy, r: r, fill: fl }, a || {}), p); }
+        function EL(cx, cy, rx, ry, fl, p, a) { return N("ellipse", Object.assign({ cx: cx, cy: cy, rx: rx, ry: ry, fill: fl }, a || {}), p); }
+        function PA(d, fl, p, a) { return N("path", Object.assign({ d: d, fill: fl || "none" }, a || {}), p); }
+        function LN(d, st, w, p, a) { return N("path", Object.assign({ d: d, fill: "none", stroke: st, "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round" }, a || {}), p); }
+        function sh(hex, k) { var n = parseInt(hex.slice(1), 16); var r = Math.round(((n >> 16) & 255) * k), g = Math.round(((n >> 8) & 255) * k), b = Math.round((n & 255) * k); return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1); }
+        function f(v) { return Math.round(v * 100) / 100; }
+        // joint: the pivot is the local origin; placement translate and animated values are written by hand (law 6)
+        function J(el, tx, ty) {
+          var j = { el: el, tx: tx || 0, ty: ty || 0, x: 0, y: 0, r: 0, sx: 1, sy: 1,
+            apply: function () { el.setAttribute("transform", "translate(" + f(j.tx + j.x) + " " + f(j.ty + j.y) + ") rotate(" + f(j.r) + ") scale(" + f(Math.abs(j.sx) < 0.001 ? 0.001 : j.sx) + " " + f(Math.abs(j.sy) < 0.001 ? 0.001 : j.sy) + ")"); } };
+          j.apply(); return j;
+        }
+        function op(el, v) { el.setAttribute("opacity", f(Math.max(0, Math.min(1, v)))); }
+        function lerp(a, b, q) { return a + (b - a) * q; }
+        function clamp(v, a, b) { return Math.max(a === undefined ? 0 : a, Math.min(b === undefined ? 1 : b, v)); }
+        function frac(v) { return v - Math.floor(v); }
+        var EZc = {};
+        function EZ(n) { return EZc[n] || (EZc[n] = gsap.parseEase(n)); }
+        // keyed value: [[t, v], [t, v, ease], …] — ease belongs to the segment that ends at that key
+        function K(t, k) {
+          if (t <= k[0][0]) return k[0][1];
+          for (var i = 1; i < k.length; i++) if (t < k[i][0]) { var a = k[i - 1], b = k[i], p = (t - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * (b[2] ? EZ(b[2])(p) : p); }
+          return k[k.length - 1][1];
+        }
+        function KZ(t, k) { return Math.exp(K(t, k.map(function (e) { return [e[0], Math.log(e[1]), e[2]]; }))); } // log zoom (law 9)
+        function osc(t, t0, amp, hz, decay) { if (t < t0) return 0; var d = t - t0; return amp * Math.exp(-decay * d) * Math.sin(2 * Math.PI * hz * d); }
+        function puffQ(q) { return q < 0.15 ? q / 0.15 : q > 0.72 ? Math.max(0, (1 - q) / 0.28) : 1; }
+        function mulberry32(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+        var rnd = mulberry32(20261118);
+        function hsh(a, b) { return frac(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453); }
+        var HX = {};
+        function hx(h) { return HX[h] || (HX[h] = (function (n) { return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; })(parseInt(h.slice(1), 16))); }
+        function mix(a, b, q) { if (q <= 0) return a; if (q >= 1) return b; var A = hx(a), B = hx(b);
+          return "#" + ((1 << 24) + (Math.round(lerp(A[0], B[0], q)) << 16) + (Math.round(lerp(A[1], B[1], q)) << 8) + Math.round(lerp(A[2], B[2], q))).toString(16).slice(1); }
+        // Catmull-Rom path with an arc-length table: at(s) → {x, y, a}
+        function makePath(pts, n) {
+          var P = [pts[0]].concat(pts, [pts[pts.length - 1]]), sm = [];
+          for (var i = 0; i < pts.length - 1; i++) for (var k = 0; k < n; k++) {
+            var u = k / n, u2 = u * u, u3 = u2 * u, p0 = P[i], p1 = P[i + 1], p2 = P[i + 2], p3 = P[i + 3], q = [];
+            for (var c = 0; c < 2; c++) q.push(0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * u + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * u2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * u3));
+            sm.push(q);
+          }
+          sm.push(pts[pts.length - 1].slice());
+          var L = [0]; for (var j = 1; j < sm.length; j++) L.push(L[j - 1] + Math.hypot(sm[j][0] - sm[j - 1][0], sm[j][1] - sm[j - 1][1]));
+          var len = L[L.length - 1];
+          return { len: len, sOf: function (idx) { return L[idx * n]; },
+            at: function (s) { s = clamp(s, 0, len); var lo = 0, hi = L.length - 1; while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (L[mid] <= s) lo = mid; else hi = mid; }
+              var q = (s - L[lo]) / Math.max(1e-6, L[hi] - L[lo]), a = sm[lo], b = sm[hi];
+              return { x: lerp(a[0], b[0], q), y: lerp(a[1], b[1], q), a: Math.atan2(b[1] - a[1], b[0] - a[0]) }; } };
+        }
+        var STAR = "M 0 -18 C 3 -4 4 -3 18 0 C 4 3 3 4 0 18 C -3 4 -4 3 -18 0 C -4 -3 -3 -4 0 -18 Z";
+
+        var C = { ink: "#1B1712", white: "#FFFDF8",
+          wall: "#F2BE6A", wallS: "#EDB65E", wallLit: "#FCDDA2", base: "#D8974A", floor: "#B9774A", floorL: "#A86A40",
+          rug: "#4FA39A", rug2: "#6CBCB1", top: "#FBEBD3", edge: "#E5CCA6", leg: "#9A6238", frame: "#FFF6EA", frameD: "#E8D5BF",
+          sky1: "#F6C9A8", sky2: "#DDA2B8", sky3: "#9C7BC9", n1: "#6A4F8E", n2: "#45397A", n3: "#2E2A5E",
+          city: "#8668B4", cityN: "#3A3266", lit: "#FFD98A", phone: "#2E2A3D", teal: "#2F8F8A", violet: "#6D4AC9", rasp: "#C43B6B",
+          yellow: "#FFD34D", yellowS: "#E2AE2A", stub: "#6D4AC9", stubS: "#57399F", gray: "#BBB5C8", grayS: "#A59FB3" };
+
+        var defs = N("defs", {});
+        // night: one colour matrix on the room (wall and furniture), the window sky changes on its own
+        var nightF = N("filter", { id: "night", filterUnits: "userSpaceOnUse", x: -500, y: -500, width: 2300, height: 3000, "color-interpolation-filters": "sRGB" }, defs);
+        var nightM = N("feColorMatrix", { type: "matrix", values: "1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0" }, nightF);
+        function radial(id, stops) { var g = N("radialGradient", { id: id }, defs); stops.forEach(function (s) { N("stop", { offset: s[0], "stop-color": s[1], "stop-opacity": s[2] }, g); }); return g; }
+        radial("gTk", [[0, "#FFF1B8", 0.95], [0.5, "#FFE38A", 0.35], [1, "#FFE38A", 0]]);
+        radial("gWarm", [[0, "#FFD98A", 0.75], [0.45, "#FFD98A", 0.25], [1, "#FFD98A", 0]]);
+        radial("gPh", [[0, "#D9E6FF", 0.95], [1, "#D9E6FF", 0]]);
+        radial("gScr", [[0, "#FFFFFF", 1], [1, "#DCE4FF", 1]]);
+        radial("gHalo", [[0, "#FFF1C9", 0.5], [1, "#FFF1C9", 0]]);
+
+        // ===== stages: one stage per scene, own camera (law 5)
+        var scenes = [];
+        function scene(name) {
+          var outer = G({ "data-name": name, display: "none" }), g = G({}, outer);
+          var sc = { name: name, outer: outer, g: g, cam: { x: 540, y: 960, z: 1.12 },
+            apply: function () { var c = sc.cam; g.setAttribute("transform", "translate(" + f(540 - c.x * c.z) + " " + f(960 - c.y * c.z) + ") scale(" + f(c.z) + ")"); } };
+          scenes.push(sc); return sc;
+        }
+        function showScene(sc) { scenes.forEach(function (s) { s.outer.setAttribute("display", s === sc ? "inline" : "none"); }); }
+
+        // =====================================================================================
+        // RIG: a blank chat bubble with dot eyes. place → root(hop, tilt) → body(squash) → shade, main, tail, face
+        // the body outline is rebuilt from (w, h, sag, bulge) every frame, so it can deflate like a tired balloon
+        // =====================================================================================
+        function bodyD(w, h, sag, bulge, oy) {
+          var r = Math.min(w, h) * 0.46, k = r * 0.45, x0 = -w / 2, x1 = w / 2, y0 = oy - h, y1 = oy, a = y0 + r, b = y1 - r;
+          var p = ["M", x0, a, "C", x0, y0 + k, x0 + k, y0, x0 + r, y0, "C", -w / 6, y0 + sag, w / 6, y0 + sag, x1 - r, y0,
+            "C", x1 - k, y0, x1, y0 + k, x1, a, "C", x1 + bulge, lerp(a, b, 1 / 3), x1 + bulge, lerp(a, b, 2 / 3), x1, b,
+            "C", x1, y1 - k, x1 - k, y1, x1 - r, y1, "L", x0 + r, y1, "C", x0 + k, y1, x0, y1 - k, x0, b,
+            "C", x0 - bulge, lerp(a, b, 2 / 3), x0 - bulge, lerp(a, b, 1 / 3), x0, a, "Z"];
+          return p.map(function (v) { return typeof v === "number" ? f(v) : v; }).join(" ");
+        }
+        function makeBubble(col, W, H) {
+          var b = { col: col, shc: sh(col, 0.86), W: W, H: H, w: W, h: H };
+          b.place = G({}, defs);
+          b.shadow = EL(0, 3, 70, 11, C.ink, b.place, { opacity: 0 });
+          var rootEl = G({}, b.place); b.root = J(rootEl);
+          b.puffs = [0, 1].map(function () { var g = G({ opacity: 0 }, rootEl), j = J(g); CI(0, 0, 13, "#FFFFFF", g); CI(12, 5, 9, "#FFFFFF", g); return { g: g, j: j }; });
+          var bodyEl = G({}, rootEl); b.body = J(bodyEl);
+          var tailEl = G({}, bodyEl); b.tail = J(tailEl);
+          b.tailP = PA("M -14 -18 C -10 2 -18 14 -36 24 C -8 22 12 10 18 -12 Z", b.shc, tailEl);
+          b.shade = PA("", b.shc, bodyEl); b.main = PA("", col, bodyEl);
+          b.hi = LN("", "#FFFFFF", 8, bodyEl, { opacity: 0.55 });
+          b.wr = LN("", b.shc, 4, bodyEl, { opacity: 0 });
+          var faceEl = G({}, bodyEl); b.face = J(faceEl);
+          b.blushL = EL(-46, 12, 11, 6, "#F48FA0", faceEl, { opacity: 0.45 }); b.blushR = EL(46, 12, 11, 6, "#F48FA0", faceEl, { opacity: 0.45 });
+          function eye() { var g = G({}, faceEl), j = J(g); EL(0, 0, 10, 12.5, C.ink, g); CI(-3.2, -4.6, 3.3, "#FFFFFF", g); return j; }
+          b.eyeL = eye(); b.eyeR = eye();
+          function brow() { var g = G({ opacity: 0 }, faceEl), j = J(g); LN("M -10 0 L 10 0", C.ink, 4.5, g); j.g = g; return j; }
+          b.browL = brow(); b.browR = brow();
+          b.mouths = [LN("M -8 17 L 8 17", C.ink, 4, faceEl), LN("M -9 21 C -5 13 5 13 9 21", C.ink, 4, faceEl),
+            PA("M -12 12 C -11 28 11 28 12 12 Z", "#6B2A2A", faceEl), EL(0, 18, 7, 9, "#6B2A2A", faceEl)];
+          return b;
+        }
+        var BD = { x: 0, y: 0, s: 1, r: 0, hop: 0, sx: 1, sy: 1, d: 1, open: 1, lx: 0, ly: 0, mouth: 0, brow: 0, tailR: 0, gray: 0, shadow: 0, blink: 0, hide: 0, pf: -1 };
+        function poseB(b, o) {
+          o = Object.assign({}, BD, o); b.o = o;
+          op(b.place, o.hide ? 0 : 1);
+          b.place.setAttribute("transform", "translate(" + f(o.x) + " " + f(o.y) + ") scale(" + f(o.s) + ")");
+          var d = o.d, dd = Math.min(1, d), w = b.W * (0.78 + 0.22 * d), h = b.H * (0.3 + 0.7 * d);
+          var sag = (1 - d) * b.H * 0.2, bulge = d >= 1 ? 4 + (d - 1) * 30 : lerp(-9, 4, d);
+          b.w = w; b.h = h;
+          b.root.y = o.hop; b.root.r = o.r; b.root.apply();
+          b.body.sx = o.sx; b.body.sy = o.sy; b.body.apply();
+          var col = mix(b.col, C.gray, o.gray), shc = mix(b.shc, C.grayS, o.gray); b.cur = shc;
+          b.shade.setAttribute("d", bodyD(w, h, sag, bulge, 0)); b.shade.setAttribute("fill", shc);
+          b.main.setAttribute("d", bodyD(w, h - 12, sag, bulge, -12)); b.main.setAttribute("fill", col);
+          b.tailP.setAttribute("fill", shc);
+          b.tail.tx = -w * 0.25; b.tail.ty = -4; b.tail.r = o.tailR; b.tail.sx = b.tail.sy = 0.75 + 0.25 * dd; b.tail.apply();
+          var x0 = -w / 2, y0 = -h;
+          b.hi.setAttribute("d", "M " + f(x0 + w * 0.13) + " " + f(y0 + h * 0.5) + " Q " + f(x0 + w * 0.13) + " " + f(y0 + h * 0.17) + " " + f(x0 + w * 0.36) + " " + f(y0 + h * 0.14));
+          op(b.hi, 0.55 * (0.3 + 0.7 * dd));
+          b.wr.setAttribute("d", "M " + f(-w * 0.1) + " " + f(y0 + sag * 0.8 + 4) + " Q " + f(-w * 0.04) + " " + f(y0 + h * 0.3) + " " + f(-w * 0.15) + " " + f(y0 + h * 0.46) +
+            " M " + f(w * 0.12) + " " + f(y0 + sag * 0.7 + 4) + " Q " + f(w * 0.19) + " " + f(y0 + h * 0.28) + " " + f(w * 0.1) + " " + f(y0 + h * 0.44));
+          b.wr.setAttribute("stroke", shc); op(b.wr, clamp((1 - d) * 1.6, 0, 0.9));
+          var fs = 0.62 + 0.38 * dd, ex = (w * 0.17) / fs, eo = Math.max(0.08, o.open * (1 - o.blink));
+          b.face.ty = -(h + 12) / 2 - 2; b.face.sx = b.face.sy = fs; b.face.apply();
+          [[b.eyeL, -1], [b.eyeR, 1]].forEach(function (e) { e[0].tx = e[1] * ex + o.lx; e[0].ty = -6 + o.ly; e[0].sy = eo; e[0].sx = 1 + 0.12 * Math.max(0, o.open - 1); e[0].apply(); });
+          [[b.browL, -1], [b.browR, 1]].forEach(function (e) { e[0].tx = e[1] * ex; e[0].ty = -26 + 6 * (1 - Math.min(1, o.open)); e[0].r = e[1] * 20 * o.brow; e[0].apply(); op(e[0].g, o.brow); });
+          b.mouths.forEach(function (m, k) { op(m, o.mouth === k ? 1 : 0); });
+          b.blushL.setAttribute("cx", f(-ex - 17)); b.blushR.setAttribute("cx", f(ex + 17));
+          op(b.blushL, 0.45 * (1 - o.gray)); op(b.blushR, 0.45 * (1 - o.gray));
+          b.shadow.setAttribute("rx", f(w * 0.46)); op(b.shadow, 0.13 * o.shadow);
+          b.puffs.forEach(function (p, k) { var age = o.pf - (k ? 0.5 : 0.12);
+            if (age > 0 && age < 0.55) { var q = age / 0.55; p.j.tx = -w * 0.25 - 36 - 46 * q; p.j.ty = 18 + 16 * q; p.j.sx = p.j.sy = 0.5 + 0.9 * q; p.j.apply(); op(p.g, 0.85 * (1 - q)); }
+            else op(p.g, 0); });
+        }
+
+        // ---- RIG: the ticket bubble (bright, a violet stub, no words), origin at the bottom centre
+        function ticketD(oy) { var t = -140, r = 44;
+          return "M -96 " + t + " L 47 " + t + " A 15 15 0 0 0 77 " + t + " L 96 " + t + " Q 140 " + t + " 140 " + (t + r) + " L 140 " + (oy - r) + " Q 140 " + oy + " 96 " + oy +
+            " L 77 " + oy + " A 15 15 0 0 0 47 " + oy + " L -96 " + oy + " Q -140 " + oy + " -140 " + (oy - r) + " L -140 " + (t + r) + " Q -140 " + t + " -96 " + t + " Z"; }
+        function stubD(oy) { var t = -140, r = 44;
+          return "M 77 " + t + " L 96 " + t + " Q 140 " + t + " 140 " + (t + r) + " L 140 " + (oy - r) + " Q 140 " + oy + " 96 " + oy + " L 77 " + oy +
+            " A 15 15 0 0 0 62 " + (oy - 15) + " L 62 " + (t + 15) + " A 15 15 0 0 0 77 " + t + " Z"; }
+        var TK = { w: 272, h: 140 };
+        TK.place = G({}, defs);
+        TK.glow = CI(-10, -70, 260, "url(#gTk)", TK.place, { opacity: 0 });
+        var tkRoot = G({}, TK.place); TK.root = J(tkRoot);
+        var tkBody = G({}, tkRoot); TK.body = J(tkBody);
+        var tkTail = G({}, tkBody); TK.tail = J(tkTail, -96, -6);
+        PA("M -16 -16 C -12 4 -22 18 -42 28 C -10 26 14 12 20 -12 Z", C.yellowS, tkTail);
+        PA(ticketD(0), C.yellowS, tkBody); PA(stubD(0), C.stubS, tkBody);
+        PA(ticketD(-10), C.yellow, tkBody); PA(stubD(-10), C.stub, tkBody);
+        LN("M 62 -114 L 62 -36", "#FFF3C4", 5, tkBody, { "stroke-dasharray": "8 11" });
+        PA(STAR, "#FFE9A0", tkBody, { transform: "translate(102 -76) scale(1.05)" });
+        CI(90, -112, 4, "#B9A3F2", tkBody); CI(116, -44, 4, "#B9A3F2", tkBody);
+        LN("M -122 -66 Q -122 -116 -84 -122", "#FFFFFF", 9, tkBody, { opacity: 0.6 });
+        var tkFace = G({}, tkBody); TK.face = J(tkFace, -40, -80);
+        EL(-52, 20, 13, 7, "#F48F7A", tkFace, { opacity: 0.55 }); EL(52, 20, 13, 7, "#F48F7A", tkFace, { opacity: 0.55 });
+        TK.eyes = [-26, 26].map(function (x) { var g = G({}, tkFace), j = J(g, x, -6); EL(0, 0, 11, 13.5, C.ink, g); CI(-3.5, -5, 3.6, "#FFFFFF", g); j.bx = x; return j; });
+        PA("M -16 8 C -14 31 14 31 16 8 Z", "#6B2A2A", tkFace); EL(0, 22, 7, 4, "#E8737A", tkFace);
+        function poseT(o) {
+          o = Object.assign({ x: 0, y: 0, s: 1, r: 0, hop: 0, sx: 1, sy: 1, glow: 0, blink: 0, lx: 0, ly: 0, tailR: 0, hide: 0, t: 0 }, o); TK.o = o; TK.w = 272; TK.h = 140; TK.cur = C.yellowS;
+          op(TK.place, o.hide ? 0 : 1);
+          TK.place.setAttribute("transform", "translate(" + f(o.x) + " " + f(o.y) + ") scale(" + f(o.s) + ")");
+          TK.root.y = o.hop; TK.root.r = o.r; TK.root.apply();
+          TK.body.sx = o.sx; TK.body.sy = o.sy; TK.body.apply();
+          TK.tail.r = o.tailR; TK.tail.apply();
+          op(TK.glow, o.glow * (0.8 + 0.2 * Math.sin(o.t * 9)));
+          TK.eyes.forEach(function (e) { e.tx = e.bx + o.lx; e.ty = -6 + o.ly; e.sy = Math.max(0.08, 1 - o.blink); e.apply(); });
+        }
+        // world point of a rig's local point (place ∘ root ∘ body), for the arms of the chain
+        function wpt(o, lx, ly) {
+          var px = lx * o.sx, py = ly * o.sy, a = (o.r * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+          return [o.x + (px * c - py * s) * o.s, o.y + (px * s + py * c + o.hop) * o.s];
+        }
+
+        // the five friends: white, blue, mint, lilac, pink
+        var BB = ["#FFFDF8", "#8EC5FF", "#8FD9B6", "#C3AEF5", "#F9A9B4"].map(function (c) { return makeBubble(c, 205, 140); });
+        var LINKS = [0, 1, 2, 3, 4].map(function () { var g = G({}, defs);
+          return { g: g, a: LN("", "#000", 9, g), b: LN("", "#000", 9, g), ha: CI(0, 0, 9, "#000", g), hb: CI(0, 0, 9, "#000", g) }; });
+        function paintLink(L, cur, pred, g) {
+          if (g <= 0.01) { op(L.g, 0); return; }
+          op(L.g, 1);
+          var co = cur.o, po = pred.o, side = po.x >= co.x ? 1 : -1;
+          var A = wpt(co, side * cur.w * 0.46, -(cur.h + 12) / 2), B = wpt(po, -side * pred.w * 0.46, -(pred.h + 12) / 2);
+          var M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2 + 8], Ea = [lerp(A[0], M[0], g), lerp(A[1], M[1], g)], Eb = [lerp(B[0], M[0], g), lerp(B[1], M[1], g)];
+          var wd = 12 * (co.s + po.s) / 2;
+          L.a.setAttribute("d", "M " + f(A[0]) + " " + f(A[1]) + " Q " + f((A[0] + Ea[0]) / 2) + " " + f((A[1] + Ea[1]) / 2 + 10 * g) + " " + f(Ea[0]) + " " + f(Ea[1]));
+          L.b.setAttribute("d", "M " + f(B[0]) + " " + f(B[1]) + " Q " + f((B[0] + Eb[0]) / 2) + " " + f((B[1] + Eb[1]) / 2 + 10 * g) + " " + f(Eb[0]) + " " + f(Eb[1]));
+          L.a.setAttribute("stroke", cur.cur); L.b.setAttribute("stroke", pred.cur); L.a.setAttribute("stroke-width", f(wd)); L.b.setAttribute("stroke-width", f(wd));
+          L.ha.setAttribute("cx", f(Ea[0])); L.ha.setAttribute("cy", f(Ea[1])); L.ha.setAttribute("r", f(wd * 1.15)); L.ha.setAttribute("fill", cur.cur);
+          L.hb.setAttribute("cx", f(Eb[0])); L.hb.setAttribute("cy", f(Eb[1])); L.hb.setAttribute("r", f(wd * 1.15)); L.hb.setAttribute("fill", pred.cur);
+        }
+        function sparkles(par, n, col) { return Array.from({ length: n }, function () { var g = G({ opacity: 0 }, par), j = J(g); PA(STAR, col, g); return { g: g, j: j }; }); }
+
+        // =====================================================================================
+        // STAGE 1 — the evening room: a phone on the coffee table, the window on the right, the wall clock on the left
+        // =====================================================================================
+        var s1 = scene("room"), p1 = s1.g, A1 = {};
+        var LB = G({}, p1);
+        R(-300, -300, 1700, 1780, C.wall, 0, LB);
+        for (var sx0 = -270; sx0 < 1400; sx0 += 124) R(sx0, -300, 46, 1770, C.wallS, 0, LB);
+        // low sun on the wall, slanting from the right window, creeps and fades with the night
+        var patchEl = G({}, LB); A1.patch = J(patchEl, 330, 1010);
+        var patchK = G({ transform: "skewY(14)" }, patchEl);
+        [[-96, -210], [4, -210], [-96, -16], [4, -16]].forEach(function (q) { R(q[0], q[1], 88, 180, C.wallLit, 6, patchK); });
+        var WX = 600, WY = 380, WW = 400, WH = 560;
+        R(WX - 24, WY - 24, WW + 48, WH + 48, C.frameD, 16, LB); R(WX - 24, WY - 24, WW + 48, WH + 40, C.frame, 16, LB);
+        // the view: dusk sky → night, the city, a chestnut; the chain flies away inside it
+        var cWin = N("clipPath", { id: "cWin" }, defs); R(WX, WY, WW, WH, "#000", 4, cWin);
+        var view = G({ "clip-path": "url(#cWin)" }, p1);
+        A1.sky = [R(WX, WY, WW, 240, C.sky3, 0, view), R(WX, WY + 240, WW, 170, C.sky2, 0, view), R(WX, WY + 410, WW, 150, C.sky1, 0, view)];
+        A1.sun = CI(WX + 300, WY + 440, 46, "#FFE3B0", view);
+        A1.stars = [[60, 70], [160, 40], [250, 110], [340, 60], [110, 190], [300, 200], [210, 260]].map(function (p, i) {
+          var g = G({ opacity: 0 }, view), j = J(g, WX + p[0], WY + p[1]); j.sx = j.sy = 0.3 + (i % 3) * 0.08; j.apply(); PA(STAR, "#FFF3C4", g); return { g: g, j: j, ph: i * 1.7 }; });
+        var moonEl = G({ opacity: 0 }, view); A1.moon = J(moonEl, WX + 112, WY + 230); A1.moonEl = moonEl;
+        CI(0, 0, 70, "url(#gHalo)", moonEl); PA("M 0 -34 A 34 34 0 0 0 0 34 A 40 40 0 0 1 0 -34 Z", "#FFF1C9", moonEl);
+        A1.clouds = [[WX + 90, WY + 120, 1], [WX + 300, WY + 300, 0.8]].map(function (c, i) {
+          var g = G({}, view), j = J(g, c[0], c[1]); j.sx = j.sy = c[2]; j.bx = c[0]; j.ph = i * 2.3;
+          var parts = [CI(-30, 0, 22, "#F7D6D0", g), CI(0, -10, 28, "#F7D6D0", g), CI(30, 2, 20, "#F7D6D0", g), R(-52, 0, 104, 22, "#F7D6D0", 11, g)]; j.parts = parts; return j; });
+        A1.birds = [0, 1].map(function (i) { var g = G({}, view), j = J(g, WX - 40, WY + 150 + i * 40), w = G({}, g), wj = J(w);
+          LN("M -14 0 Q -7 -9 0 0 Q 7 -9 14 0", C.ink, 3.5, w); return { j: j, wj: wj, k: i }; });
+        A1.city = []; A1.cityLights = [];
+        [[-10, 70, 230], [64, 90, 170], [160, 60, 260], [224, 96, 190], [326, 84, 240]].forEach(function (bd) {
+          A1.city.push(R(WX + bd[0], WY + WH - bd[2], bd[1], bd[2], C.city, 0, view));
+          for (var yy = WY + WH - bd[2] + 16; yy < WY + WH - 20; yy += 26) for (var xx = WX + bd[0] + 10; xx < WX + bd[0] + bd[1] - 12; xx += 20)
+            if (rnd() < 0.55) A1.cityLights.push({ el: R(xx, yy, 8, 11, C.lit, 1, view), ph: rnd() * 6.3, w: 2 + rnd() * 4, night: rnd() < 0.6 });
+        });
+        A1.outSlot = G({}, view);
+        // window front: casement sashes (bars only), sill, radiator
+        var LF = G({}, p1);
+        function sash(hx, dir) { var g = G({}, LF), j = J(g, hx, WY);
+          var x0 = dir > 0 ? 0 : -200; R(x0, 0, 200, 14, C.frame, 0, g); R(x0, 546, 200, 14, C.frame, 0, g); R(x0, 0, 14, 560, C.frame, 0, g); R(x0 + 186, 0, 14, 560, C.frame, 0, g); R(x0, 268, 200, 12, C.frame, 0, g);
+          return j; }
+        A1.sashL = sash(WX, 1); A1.sashR = sash(WX + WW, -1);
+        R(WX - 44, WY + WH + 12, WW + 88, 26, C.frame, 8, LF); R(WX - 38, WY + WH + 36, WW + 76, 8, C.frameD, 4, LF);
+        R(650, 1012, 300, 168, "#EFE9DF", 16, LF);
+        for (var ri = 0; ri < 8; ri++) R(664 + ri * 35, 1024, 20, 144, "#DCD4C6", 10, LF);
+        // the wall clock, hung on a nail; ticks only
+        var CX = 200, CY = 790;
+        CI(CX, CY - 112, 6, "#7A5238", LF);
+        var ckEl = G({}, LF); A1.clock = J(ckEl, CX, CY - 112);
+        CI(0, 112, 104, C.teal, ckEl); CI(0, 112, 88, "#FFFBF2", ckEl);
+        for (var tk = 0; tk < 12; tk++) { var ta = (tk * 30 * Math.PI) / 180, l0 = tk % 3 ? 70 : 62;
+          LN("M " + f(Math.sin(ta) * l0) + " " + f(112 - Math.cos(ta) * l0) + " L " + f(Math.sin(ta) * 78) + " " + f(112 - Math.cos(ta) * 78), C.ink, tk % 3 ? 4 : 7, ckEl); }
+        var hhEl = G({}, ckEl); A1.hourH = J(hhEl, 0, 112); R(-5, -46, 10, 54, C.ink, 5, hhEl);
+        var mhEl = G({}, ckEl); A1.minH = J(mhEl, 0, 112); R(-3.5, -70, 7, 78, C.ink, 4, mhEl);
+        var shEl = G({}, ckEl); A1.secH = J(shEl, 0, 112); R(-1.8, -76, 3.6, 92, C.rasp, 2, shEl); CI(0, 0, 9, C.rasp, shEl);
+        CI(0, 112, 4, "#FFFBF2", ckEl);
+        A1.lines = [-1, 1].map(function (s) { return LN("M " + (s * 128) + " 60 Q " + (s * 142) + " 112 " + (s * 128) + " 164", C.ink, 5, ckEl, { opacity: 0 }); });
+        // hanging plant by the window (sways; the wind blows it when the window opens)
+        var PX = 1012;
+        var plEl = G({}, LF); A1.plant = J(plEl, PX, -260);
+        LN("M -40 548 L 0 0 L 40 548", "#C8A57A", 4, plEl); LN("M -20 548 L 0 0 L 20 548", "#C8A57A", 3, plEl);
+        A1.vines = [[-34, 250, 8], [-12, 380, -4], [12, 300, 6], [32, 210, -6]].map(function (v, i) {
+          var g = G({}, plEl), j = J(g, v[0], 610); j.base = v[2]; j.ph = i * 1.4;
+          LN("M 0 0 C 10 " + v[1] * 0.35 + " -10 " + v[1] * 0.7 + " 0 " + v[1], "#4E8F5C", 4, g);
+          for (var lv = 30; lv < v[1]; lv += 44) EL((lv / 44) % 2 ? 11 : -11, lv, 13, 8, lv % 88 ? "#5FAE6E" : "#4E9B60", g, { transform: "rotate(" + ((lv / 44) % 2 ? 30 : -30) + " " + ((lv / 44) % 2 ? 11 : -11) + " " + lv + ")" });
+          return j; });
+        PA("M -50 540 L 50 540 L 40 620 L -40 620 Z", "#D9785A", plEl); R(-56, 532, 112, 18, "#C2664A", 7, plEl);
+        // floor, rug, coffee table
+        R(-300, 1466, 1700, 18, C.base, 0, LF); R(-300, 1482, 1700, 800, C.floor, 0, LF);
+        [1540, 1612, 1704, 1820, 1966].forEach(function (y) { R(-300, y, 1700, 5, C.floorL, 0, LF); });
+        EL(540, 1600, 500, 92, C.rug, LF); EL(540, 1600, 430, 72, C.rug2, LF); EL(540, 1600, 370, 56, C.rug, LF);
+        EL(540, 1548, 400, 18, C.ink, LF, { opacity: 0.13 });
+        [[200, 1, 1532], [880, -1, 1532], [290, 1, 1514], [790, -1, 1514]].forEach(function (lg, i) {
+          var x = lg[0], d = lg[1] * 8; PA("M " + (x - 14) + " 1328 L " + (x + 14) + " 1328 L " + (x + 6 + d) + " " + lg[2] + " L " + (x - 6 + d) + " " + lg[2] + " Z", i < 2 ? C.leg : sh(C.leg, 0.82), LF);
+          EL(x + d, lg[2] + 2, 18, 5, C.ink, LF, { opacity: 0.13 }); });
+        R(130, 1288, 820, 30, C.top, 12, LF); R(130, 1310, 820, 24, C.edge, 10, LF);
+        // fish bowl (the fish swims, air bubbles rise)
+        var FX = 240, FY = 1222;
+        EL(FX, 1290, 56, 7, C.ink, LF, { opacity: 0.13 });
+        CI(FX, FY, 68, "#D6F0F4", LF);
+        var cBowl = N("clipPath", { id: "cBowl" }, defs); CI(FX, FY, 62, "#000", cBowl);
+        var bowl = G({ "clip-path": "url(#cBowl)" }, LF);
+        R(FX - 70, FY - 26, 140, 100, "#86CFE2", 0, bowl); EL(FX, FY + 56, 60, 14, "#F2D49B", bowl);
+        A1.weeds = [-26, 18].map(function (x, i) { var g = G({}, bowl), j = J(g, FX + x, FY + 52); PA("M -5 0 C -9 -26 4 -40 0 -62 C 8 -40 6 -20 5 0 Z", i ? "#4E9B60" : "#5FAE6E", g); j.ph = i * 2; return j; });
+        var fishEl = G({}, bowl); A1.fish = J(fishEl, FX, FY + 10);
+        var fishTail = G({}, fishEl); A1.fishTail = J(fishTail, -16, 0); PA("M 0 0 L -16 -11 L -16 11 Z", "#E9732F", fishTail);
+        EL(0, 0, 19, 12, "#F08A3C", fishEl); CI(8, -3, 2.6, C.ink, fishEl);
+        A1.air = [0, 1, 2].map(function (i) { return CI(FX, FY, 4 + i, "#FFFFFF", bowl, { opacity: 0 }); });
+        EL(FX, FY - 62, 34, 8, "#BFE6EC", LF); LN("M " + (FX - 40) + " " + (FY - 30) + " Q " + (FX - 48) + " " + FY + " " + (FX - 34) + " " + (FY + 30), "#FFFFFF", 6, LF, { opacity: 0.7 });
+        // tea mug (steam stops as the evening goes)
+        var MX = 858;
+        EL(MX, 1291, 36, 6, C.ink, LF, { opacity: 0.13 });
+        LN("M " + (MX + 26) + " 1248 C " + (MX + 50) + " 1248 " + (MX + 50) + " 1278 " + (MX + 26) + " 1278", "#FFFDF8", 8, LF);
+        R(MX - 30, 1232, 60, 58, "#FFFDF8", 12, LF); R(MX - 30, 1248, 60, 12, C.teal, 0, LF);
+        A1.steam = [0, 1, 2].map(function (i) { var g = G({}, LF), j = J(g, MX - 12 + i * 12, 1222); LN("M 0 0 C -8 -14 8 -26 0 -40 C -8 -54 6 -64 0 -76", "#FFFFFF", 5, g); return { j: j, g: g }; });
+        // the phone on its stand: blank glowing screen, no app on it
+        var phEl = G({}, p1); A1.phone = J(phEl, 540, 1290);
+        A1.phGlow = CI(0, -250, 300, "url(#gPh)", phEl, { opacity: 0.4 });
+        R(-86, -26, 172, 26, "#3B3552", 10, phEl); R(-104, -42, 208, 20, "#4A4363", 8, phEl);
+        R(-115, -472, 230, 446, C.phone, 40, phEl); R(115, -392, 6, 54, "#4A4363", 3, phEl);
+        R(-101, -458, 202, 418, "url(#gScr)", 28, phEl);
+        A1.flash = R(-101, -458, 202, 418, "#FFFFFF", 28, phEl, { opacity: 0 });
+        A1.flashY = R(-101, -458, 202, 418, "#FFE9A0", 28, phEl, { opacity: 0 });
+        var cScr = N("clipPath", { id: "cScr" }, defs); R(-101, -458, 202, 418, "#000", 28, cScr);
+        var rip = G({ "clip-path": "url(#cScr)" }, phEl);
+        A1.rips = [0.15, 0.45, 5.05].map(function (t0, i) { return { el: CI(0, -248, 20, "none", rip, { stroke: i === 2 ? "#FFC93C" : "#B9CCFF", "stroke-width": 8, opacity: 0 }), t0: t0 }; });
+        R(-28, -448, 56, 12, C.phone, 6, phEl);
+        A1.buzz = G({ opacity: 0 }, phEl);
+        [-1, 1].forEach(function (s) { LN("M " + s * 142 + " -330 Q " + s * 158 + " -290 " + s * 142 + " -250", C.ink, 6, A1.buzz); LN("M " + s * 170 + " -346 Q " + s * 192 + " -290 " + s * 170 + " -234", C.ink, 6, A1.buzz); });
+        // warm light of the plan, then the heroes
+        A1.warm = CI(0, 0, 1, "url(#gWarm)", p1, { opacity: 0, style: "mix-blend-mode:screen" });
+        A1.inSlot = G({}, p1);
+        A1.rays = Array.from({ length: 10 }, function () { return LN("M 0 0 L 0 0", "#FFFFFF", 8, p1, { opacity: 0 }); });
+        A1.burst = sparkles(p1, 8, "#FFF3C4");
+        A1.trail = sparkles(p1, 8, "#FFF3C4");
+
+        // =====================================================================================
+        // STAGE 2 — over the rooftops at night, to the courtyard concert (the special moment)
+        // =====================================================================================
+        var s2 = scene("roofs"), p2 = s2.g, A2 = {};
+        R(-500, -500, 2200, 1300, "#3F3478", 0, p2); R(-500, 800, 2200, 280, "#4F3F8C", 0, p2); R(-500, 1080, 2200, 170, "#6E55A6", 0, p2);
+        R(-500, 1250, 2200, 130, "#A276B6", 0, p2); R(-500, 1380, 2200, 900, "#D99AAE", 0, p2);
+        var mnEl = G({}, p2); A2.moon = J(mnEl, 905, 690);
+        A2.halo = CI(0, 0, 150, "url(#gHalo)", mnEl); PA("M 0 -52 A 52 52 0 0 0 0 52 A 62 62 0 0 1 0 -52 Z", "#FFF1C9", mnEl);
+        A2.stars = [[300, 640, 9], [420, 760, 6], [560, 600, 8], [700, 700, 6], [800, 590, 10], [1000, 820, 7], [260, 900, 6], [380, 1010, 8], [620, 880, 7], [840, 960, 6], [990, 1060, 8], [520, 1090, 6], [140, 1040, 7], [760, 1080, 6], [90, 720, 8], [1040, 640, 7]].map(function (s, i) {
+          var g = G({}, p2), j = J(g, s[0], s[1]); j.base = s[2] / 18; PA(STAR, "#FFF3C4", g); return { g: g, j: j, ph: i * 1.31 }; });
+        A2.clouds = [[330, 800, "#5A489A", 1.0], [760, 990, "#6450A3", 0.85], [1010, 760, "#5A489A", 0.75]].map(function (c, i) {
+          var g = G({}, p2), j = J(g, c[0], c[1]); j.sx = j.sy = c[3]; j.ph = i * 2.1;
+          CI(-50, 0, 34, c[2], g); CI(0, -18, 44, c[2], g); CI(50, 0, 30, c[2], g); R(-84, 0, 168, 32, c[2], 16, g); return j; });
+        // far skyline
+        A2.far = [];
+        [[-320, 1250, 140], [-170, 1290, 110], [-60, 1232, 92], [40, 1270, 130], [180, 1242, 80], [270, 1300, 120], [400, 1262, 100], [510, 1222, 90], [610, 1282, 120], [740, 1246, 100], [850, 1292, 90], [950, 1236, 120], [1080, 1276, 100], [1190, 1250, 130]].forEach(function (b) {
+          R(b[0], b[1], b[2], 1000, "#6A589E", 0, p2);
+          for (var yy = b[1] + 16; yy < 1500; yy += 30) for (var xx = b[0] + 12; xx < b[0] + b[2] - 12; xx += 22)
+            if (rnd() < 0.32) A2.far.push({ el: R(xx, yy, 9, 12, "#FFE7A8", 1, p2), ph: rnd() * 6.3, w: 2 + rnd() * 4 });
+        });
+        A2.wins = [];
+        function win2(x, y, w, h, on) { R(x - 5, y - 5, w + 10, h + 10, "rgba(255,255,255,0.12)", 4, p2); R(x, y, w, h, "#584A8A", 3, p2);
+          A2.wins.push({ el: R(x, y, w, h, C.lit, 3, p2, { opacity: 0 }), on: on, ph: rnd() * 6.3 }); }
+        function onAt(x) { return rnd() < 0.3 ? 0 : 6.95 + clamp((x + 120) / 1150, 0, 1) * 1.1 + rnd() * 0.25; }
+        // L: panel block with TV antennas and the lift room
+        R(-280, 1360, 580, 900, "#8A7CB4", 0, p2); R(-290, 1346, 600, 18, "#76679F", 4, p2);
+        for (var py = 1480; py < 2200; py += 130) R(-280, py, 580, 4, "#7C6EA6", 0, p2);
+        for (var pr = 0; pr < 6; pr++) for (var pc = 0; pc < 4; pc++) win2(-230 + pc * 130, 1404 + pr * 130, 70, 84, onAt(-230 + pc * 130));
+        R(60, 1294, 130, 56, "#76679F", 4, p2);
+        A2.ants = [[-130, 1346, 1], [126, 1294, 0.8]].map(function (a, i) { var g = G({}, p2), j = J(g, a[0], a[1]); j.sx = j.sy = a[2]; j.ph = i * 1.6;
+          LN("M 0 0 L 0 -150", "#4E4570", 5, g); LN("M -46 -120 L 46 -120", "#4E4570", 4, g); LN("M -34 -96 L 34 -96", "#4E4570", 4, g); LN("M -24 -74 L 24 -74", "#4E4570", 4, g); return j; });
+        // M: old brick house with a tin roof, two chimneys, a dormer and two pigeons
+        R(298, 1440, 296, 820, "#B0665A", 0, p2);
+        PA("M 284 1448 L 608 1448 L 568 1338 L 324 1338 Z", "#7C4A57", p2);
+        for (var sx2 = 334; sx2 < 570; sx2 += 26) LN("M " + sx2 + " 1342 L " + (sx2 + (sx2 - 446) * 0.18) + " 1446", "#6A3E4A", 3, p2);
+        R(318, 1330, 256, 12, "#6A3E4A", 5, p2);
+        R(350, 1282, 36, 56, "#9C5848", 0, p2); R(344, 1274, 48, 12, "#7F4438", 3, p2); R(518, 1268, 36, 70, "#9C5848", 0, p2); R(512, 1260, 48, 12, "#7F4438", 3, p2);
+        A2.smoke = [];
+        [[368, 1270], [536, 1256]].forEach(function (c, ci) { for (var si = 0; si < 3; si++) { var g = G({ opacity: 0 }, p2), j = J(g, c[0], c[1]); CI(0, 0, 16, "#9D8BBF", g); CI(12, -6, 12, "#9D8BBF", g); A2.smoke.push({ g: g, j: j, k: si, c: ci }); } });
+        PA("M 412 1404 L 412 1372 L 446 1346 L 480 1372 L 480 1404 Z", "#8E5562", p2);
+        win2(426, 1372, 40, 30, 0);
+        for (var mr = 0; mr < 5; mr++) for (var mc = 0; mc < 2; mc++) win2(340 + mc * 140, 1480 + mr * 124, 74, 88, onAt(340 + mc * 140));
+        A2.pigeons = [[392, 1330, 1], [478, 1330, -1]].map(function (pg, i) { var g = G({}, p2), j = J(g, pg[0], pg[1]); j.sx = pg[2]; j.ph = i * 2.2;
+          EL(0, -16, 20, 14, "#9893B4", g); var hg = G({}, g), hj = J(hg, 14, -26); CI(0, 0, 9, "#A7A2C2", hg); CI(3, -2, 2, C.ink, hg); PA("M 8 0 L 15 2 L 8 4 Z", "#E9B44C", hg);
+          var wg = G({}, g), wj = J(wg, -2, -20); PA("M 0 0 C -10 -6 -26 -2 -30 6 C -20 8 -8 6 0 4 Z", "#827CA2", wg);
+          LN("M -4 -3 L -4 0", "#E9B44C", 2, g); LN("M 4 -3 L 4 0", "#E9B44C", 2, g); return { j: j, head: hj, wing: wj }; });
+        // spotlight beams from the rooftop stage
+        A2.beams = [["#9C83E3", -22, 0], ["#E0628F", 4, 1.9], ["#5EC4C4", 26, 3.4]].map(function (bm) {
+          var g = G({ opacity: 0 }, p2), j = J(g, 790, 1436); j.base = bm[1]; j.ph = bm[2]; PA("M -12 0 L 12 0 L 160 -1400 L -160 -1400 Z", bm[0], g); return { g: g, j: j }; });
+        // C: the courtyard venue with a rooftop stage, string lights and a small crowd
+        R(592, 1452, 344, 820, "#4F7F86", 0, p2); R(582, 1440, 364, 16, "#3F6B72", 4, p2);
+        A2.venueWins = [[618, 1520], [790, 1520], [618, 1730], [790, 1730]].map(function (w) { R(w[0], w[1], 112, 150, "#3D5F68", 56, p2); return R(w[0], w[1], 112, 150, "#B79CF0", 56, p2, { opacity: 0 }); });
+        R(735, 1930, 70, 120, "#2E4A50", 6, p2); A2.door = R(735, 1930, 70, 120, "#FFD98A", 6, p2, { opacity: 0 });
+        PA("M 698 1442 L 698 1378 A 92 92 0 0 1 882 1378 L 882 1442 Z", "#3B3552", p2);
+        A2.shell = PA("M 714 1442 L 714 1382 A 76 76 0 0 1 866 1382 L 866 1442 Z", C.violet, p2, { opacity: 0 });
+        A2.cans = [720, 790, 860].map(function (x) { R(x - 9, 1290, 18, 10, "#2E2A45", 3, p2); return CI(x, 1302, 7, "#FFF3C4", p2, { opacity: 0 }); });
+        LN("M 708 1296 L 872 1296", "#2E2A45", 5, p2);
+        LN("M 604 1442 L 604 1300", "#3B3552", 6, p2); LN("M 926 1442 L 926 1306", "#3B3552", 6, p2);
+        A2.bulbs = [];
+        function strand(x0, y0, x1, y1, sag, t0, n) { var mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + sag * 2;
+          LN("M " + x0 + " " + y0 + " Q " + mx + " " + my + " " + x1 + " " + y1, "#2E2A45", 3, p2);
+          for (var i = 1; i < n; i++) { var q = i / n, x = (1 - q) * (1 - q) * x0 + 2 * (1 - q) * q * mx + q * q * x1, y = (1 - q) * (1 - q) * y0 + 2 * (1 - q) * q * my + q * q * y1;
+            var gl = CI(x, y + 7, 12, "#FFE9A0", p2, { opacity: 0 }); CI(x, y + 7, 5.5, "#7E7290", p2); var on = CI(x, y + 7, 5.5, "#FFE08A", p2, { opacity: 0 });
+            A2.bulbs.push({ on: on, gl: gl, t: t0 + i * 0.03, ph: rnd() * 6.3 }); } }
+        strand(604, 1304, 926, 1312, 30, 7.62, 14);
+        strand(604, 1344, 926, 1352, 18, 7.78, 13);
+        A2.crowd = [[640, 1], [668, 0.92], [700, 1.05], [736, 0.9], [770, 1], [806, 0.95], [842, 1.04], [876, 0.9], [906, 1]].map(function (c, i) {
+          var g = G({}, p2), j = J(g, c[0], 1446); j.sx = j.sy = c[1]; j.ph = i * 0.77; R(-11, -40, 22, 42, "#2C2742", 10, g); CI(0, -50, 10.5, "#2C2742", g);
+          var arm = G({}, g), aj = J(arm, i % 2 ? 8 : -8, -34); LN("M 0 0 L " + (i % 2 ? 12 : -12) + " -22", "#2C2742", 6, arm); j.arm = aj; j.side = i % 2 ? 1 : -1; return j; });
+        // R: panel block with balconies, washing on the roof
+        R(936, 1340, 420, 900, "#9486BE", 0, p2); R(928, 1328, 436, 16, "#7F71AA", 4, p2);
+        for (var rr = 0; rr < 6; rr++) { for (var rc = 0; rc < 3; rc++) win2(964 + rc * 120, 1392 + rr * 128, 66, 80, onAt(964 + rc * 120)); R(950, 1478 + rr * 128, 140, 14, "#7F71AA", 3, p2); }
+        LN("M 958 1328 L 958 1236", "#5B4E7A", 5, p2); LN("M 1190 1328 L 1190 1244", "#5B4E7A", 5, p2); LN("M 958 1244 Q 1074 1270 1190 1252", "#EDE6FF", 2.5, p2);
+        A2.wash = [[992, 1256, "#F9A9B4", 0], [1048, 1264, "#8EC5FF", 1], [1110, 1262, "#FFFDF8", 2]].map(function (w) { var g = G({}, p2), j = J(g, w[0], w[1]); j.ph = w[3] * 1.3;
+          if (w[3] === 0) PA("M -22 0 L 22 0 L 26 14 L 16 16 L 16 50 L -16 50 L -16 16 L -26 14 Z", w[2], g);
+          else if (w[3] === 1) PA("M -8 0 L 8 0 L 8 30 L 22 40 L 18 48 L -8 36 Z", w[2], g);
+          else R(-20, 0, 40, 46, w[2], 3, g);
+          return j; });
+        // chestnut crowns between the houses
+        A2.trees = [[230, 2250, 1.3], [1010, 2290, 1.2]].map(function (tr, i) { var g = G({}, p2), j = J(g, tr[0], tr[1]); j.sx = j.sy = tr[2]; j.ph = i * 1.7;
+          R(-10, -190, 20, 190, "#5B4466", 4, g); var cr = G({}, g), cj = J(cr, 0, -190);
+          CI(-56, -16, 76, "#B2753A", cr); CI(52, -22, 80, "#B2753A", cr); CI(0, -86, 84, "#C98A42", cr); CI(-60, -44, 62, "#C98A42", cr); CI(58, -54, 64, "#D69B4E", cr); CI(0, -20, 66, "#C98A42", cr);
+          j.crown = cj; return j; });
+        A2.slot = G({}, p2);
+        A2.trail = sparkles(p2, 10, "#FFF3C4");
+
+        // =====================================================================================
+        // CHOREOGRAPHY — every value is a function of t
+        // =====================================================================================
+        var T2 = 6.8;
+        var ID = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0];
+        var NIGHT = [0.341, 0.277, 0.052, 0, 0, 0.135, 0.466, 0.05, 0, 0, 0.18, 0.354, 0.266, 0, 0.118, 0, 0, 0, 1, 0];
+        var BS = [0.82, 0.9, 0.88, 0.84, 0.86], PH = [0, 1.3, 2.6, 3.9, 5.2];
+        var FLOAT = [[545, 884], [318, 1040], [774, 1016], [350, 880], [742, 872]];
+        var REST = [[598, 884, 16], [366, 1292, -4], [800, 1600, 10], [398, 1236, 9], [724, 1292, -6]];
+        var FREE3 = [[120, -70], [0, -100], [-40, -150], [0, -100], [20, -100]];
+        var POP = [-1, -1, -1, 0.15, 0.45];
+        var DEF = [3.85, 2.85, 3.6, 3.1, 3.35];
+        var INF = [5.3, 5.62, 5.46, 5.54, 5.38];
+        var CH = [2, 4, 0, 3, 1]; // chain order behind the ticket
+        var BUMPS = [{ a: 3, b: 1, t0: 1.05, dx: -6, dy: 40 }, { a: 4, b: 0, t0: 1.5, dx: -34, dy: 4 }, { a: 2, b: 4, t0: 1.95, dx: -8, dy: -26 }];
+        function jt(j) { return 5.72 + 0.06 * j; }
+        function chainW(j, t) { return K(t, [[jt(j), 0], [jt(j) + 0.32, 1, "power2.inOut"]]); }
+        function blinkAt(t, ph) { return frac((t + ph) / 3.5) < 0.13 / 3.5 ? 1 : 0; }
+
+        // stage-1 path: the garland hangs from the hovering ticket down to the table, then loops and goes out of the window
+        var P1 = makePath([[40, 1540], [170, 1440], [290, 1340], [380, 1210], [470, 1090], [560, 960], [540, 840], [450, 740], [520, 630], [680, 640], [800, 690], [880, 640], [960, 580], [1050, 510]], 24);
+        var SH1 = P1.sOf(6), SX1 = P1.sOf(10);
+        function sc1(s) { return s <= SX1 ? 1 : lerp(1, 0.5, clamp((s - SX1) / 220)); }
+        function lead1S(t) { return K(t, [[5.85, SH1], [6.8, P1.len, "power2.in"]]); }
+        // stage-2 path: up from the lower left over the roofs, then a loop through the beams above the stage
+        var P2 = makePath([[-460, 2240], [-300, 2020], [-120, 1780], [40, 1560], [200, 1380], [400, 1230], [580, 1150], [760, 1150], [920, 1250], [760, 1345], [600, 1250], [760, 1150], [910, 1220]], 24);
+        var S2A = P2.sOf(4);
+        function sc2(s) { return lerp(1, 0.74, clamp((s - S2A) / (P2.len - S2A))); }
+        function lead2S(t) { return t < T2 ? Math.max(0, S2A - (T2 - t) * 1050) : K(t, [[T2, S2A], [9.6, P2.len - 4, "power1.out"]]); }
+        function chainS(sLead, scf) { var out = [], s = sLead - 228 * scf(sLead); for (var j = 0; j < 5; j++) { out.push(s); s -= 178 * scf(Math.max(0, s)); } return out; }
+        function lead1Pos(t) { // ticket in stage 1: null before it pops
+          if (t < 5.05) return null;
+          if (t < 5.4) { var q = (t - 5.05) / 0.35, e = EZ("power3.out")(q); return { x: 540, y: lerp(1077, 840, e), s: 0.9 * lerp(0.1, 1, EZ("back.out(1.7)")(q)), a: -Math.PI / 2, route: 0 }; }
+          if (t < 5.85) return { x: 540, y: 840 - 12 * Math.sin((Math.PI * (t - 5.4)) / 0.45), s: 0.9, a: 0, route: 0 };
+          var s = lead1S(t), p = P1.at(s); return { x: p.x, y: p.y, s: 0.9 * sc1(s), a: p.a, route: 1, sp: s };
+        }
+        function lead2Pos(t) { var s = lead2S(t), p = P2.at(s); return { x: p.x, y: p.y, s: 0.9 * sc2(s), a: p.a, sp: s }; }
+        function paintTrail(pool, t, posAt, t0) {
+          var Lf = 0.6, n = pool.length;
+          pool.forEach(function (sp, k) {
+            var c = Math.floor((t - (k * Lf) / n) / Lf), tb = c * Lf + (k * Lf) / n, age = t - tb, p = tb >= t0 ? posAt(tb) : null;
+            if (!p) { op(sp.g, 0); return; }
+            var q = age / Lf, jx = (hsh(c, k) - 0.5) * 70 * p.s, jy = (hsh(k, c) - 0.5) * 70 * p.s;
+            sp.j.tx = p.x + jx; sp.j.ty = p.y - 70 * p.s + jy + 30 * q; sp.j.r = age * 260; sp.j.sx = sp.j.sy = (1 - q) * 0.9 * p.s + 0.1; sp.j.apply(); op(sp.g, (1 - q) * 0.95);
+          });
+        }
+        // order the rigs inside their slots the same way every frame (renders seek frames out of order)
+        function slotAll(slots) { LINKS.forEach(function (L, j) { slots[j + 1].appendChild(L.g); }); BB.forEach(function (b, i) { slots[CHPOS[i] + 1].appendChild(b.place); }); slots[0].appendChild(TK.place); }
+        var CHPOS = []; CH.forEach(function (bi, j) { CHPOS[bi] = j; });
+
+        function chainPose(i, p, s, ang, t) { // a bubble flying in the chain
+          var lean = 9 * Math.cos(ang) + 4 * Math.sin(t * 6 + PH[i]);
+          return { x: p.x, y: p.y + 6 * Math.sin(t * 7 + PH[i]), s: BS[i] * 0.85 * s, r: lean, sx: 1.05, sy: 0.96, open: 1.15, mouth: 2, tailR: 12 * Math.sin(t * 10 + PH[i]), ly: -2, lx: 3 * Math.cos(ang) };
+        }
+
+        function paintRoom(t) {
+          showScene(s1);
+          var nv = K(t, [[2.75, 0], [4.4, 1, "sine.inOut"]]);
+          var n = K(t, [[2.75, 0], [4.4, 1, "sine.inOut"], [5.1, 1], [5.5, 0.8, "power2.out"]]);
+          nightM.setAttribute("values", NIGHT.map(function (v, k) { return f(lerp(ID[k], v, n)); }).join(" "));
+          [LB, LF].forEach(function (g) { if (n > 0.005) g.setAttribute("filter", "url(#night)"); else g.removeAttribute("filter"); });
+          // --- the window: dusk → night
+          A1.sky[0].setAttribute("fill", mix(C.sky3, C.n3, nv)); A1.sky[1].setAttribute("fill", mix(C.sky2, C.n2, nv)); A1.sky[2].setAttribute("fill", mix(C.sky1, C.n1, nv));
+          A1.sun.setAttribute("cy", f(WY + 440 + 170 * nv)); op(A1.sun, 1 - nv);
+          A1.moon.ty = WY + 230 - 90 * nv; A1.moon.apply(); op(A1.moonEl, nv);
+          A1.stars.forEach(function (s) { op(s.g, nv * (0.55 + 0.45 * Math.sin(t * 5 + s.ph))); });
+          A1.clouds.forEach(function (c) { c.x = 30 * Math.sin((2 * Math.PI * t) / 5 + c.ph); c.apply(); var col = mix("#F7D6D0", "#5A4A8C", nv); c.parts.forEach(function (p) { p.setAttribute("fill", col); }); });
+          A1.birds.forEach(function (b) { var q = clamp((t - 0.2 - b.k * 0.25) / 2.6); b.j.tx = lerp(WX - 40, WX + WW + 40, q); b.j.ty = WY + 150 + b.k * 40 + 10 * Math.sin(t * 3 + b.k); b.j.apply(); b.wj.sy = 0.3 + 0.7 * Math.abs(Math.cos(t * 11 + b.k)); b.wj.apply(); });
+          A1.city.forEach(function (c) { c.setAttribute("fill", mix(C.city, C.cityN, nv)); });
+          A1.cityLights.forEach(function (l) { op(l.el, (l.night ? 0.25 + 0.75 * nv : 0.8) * (0.7 + 0.3 * Math.sin(t * l.w + l.ph))); });
+          // --- the room
+          A1.patch.x = -t * 7; A1.patch.y = t * 4; A1.patch.apply(); op(patchEl, 0.6 * (1 - nv));
+          var spin = K(t, [[2.75, 0], [4.45, 1, "power2.inOut"]]);
+          A1.minH.r = 60 + t * 2 + spin * 2520; A1.minH.apply(); A1.hourH.r = 150 + spin * 210; A1.hourH.apply();
+          A1.secH.r = Math.floor(t * 2) * 15 + spin * 3600; A1.secH.apply();
+          var shake = K(t, [[2.75, 0], [3.0, 1], [4.3, 1], [4.6, 0]]);
+          A1.clock.r = 4.5 * Math.sin(t * 21) * shake + osc(t, 4.45, 5, 2.4, 3.5); A1.clock.apply();
+          A1.lines.forEach(function (l, i) { op(l, shake * (Math.floor(t * 12 + i) % 2 ? 1 : 0.35)); });
+          var wind = K(t, [[5.95, 0], [6.15, 1, "power2.out"], [6.8, 0.7]]);
+          A1.plant.r = 1.2 * Math.sin(t * 1.5) + 4 * wind; A1.plant.apply();
+          A1.vines.forEach(function (v) { v.r = v.base + 3 * Math.sin(1.4 * t + v.ph) + wind * (14 + 8 * Math.sin(t * 13 + v.ph)); v.apply(); });
+          var open = K(t, [[5.95, 1], [6.18, 0.1, "power2.out"]]) + osc(t, 6.18, 0.05, 4, 6);
+          A1.sashL.sx = open; A1.sashL.apply(); A1.sashR.sx = open; A1.sashR.apply();
+          var fdir = Math.cos(t * 1.3);
+          A1.fish.tx = FX + 30 * Math.sin(t * 1.3); A1.fish.ty = FY + 10 + 6 * Math.sin(t * 2.1); A1.fish.sx = fdir >= 0 ? 1 : -1; A1.fish.apply();
+          A1.fishTail.r = 18 * Math.sin(t * 14); A1.fishTail.apply();
+          A1.air.forEach(function (a, i) { var q = frac(t / 1.4 + i / 3); a.setAttribute("cx", f(FX + 30 * Math.sin((t - q * 1.4) * 1.3) + 22 * (fdir >= 0 ? 1 : -1) + 5 * Math.sin(q * 9))); a.setAttribute("cy", f(FY + 6 - q * 30)); op(a, 0.8 * puffQ(q)); });
+          A1.weeds.forEach(function (w) { w.r = 9 * Math.sin(t * 1.8 + w.ph); w.apply(); });
+          A1.steam.forEach(function (s, i) { var q = frac(t / 1.6 + i / 3); s.j.y = -q * 70; s.j.x = 6 * Math.sin(q * 6 + i); s.j.sx = 0.8 + q * 0.5; s.j.sy = 0.6 + q * 0.5; s.j.apply(); op(s.g, 0.75 * puffQ(q) * (1 - nv)); });
+          // --- the phone: ripples at each pop, the buzz, the yellow flash of the plan
+          A1.phone.sx = A1.phone.sy = 0.86;
+          var buzz = t >= 4.75 && t < 5.12 ? 1 : 0;
+          A1.phone.x = buzz * 6 * Math.sin(t * 190); A1.phone.r = buzz * 2.2 * Math.sin(t * 150 + 1); A1.phone.apply();
+          op(A1.buzz, buzz * (Math.floor(t * 20) % 2 ? 1 : 0.3));
+          op(A1.phGlow, 0.22 + 0.22 * n);
+          A1.rips.forEach(function (rp) { var q = (t - rp.t0) / 0.45; if (q > 0 && q < 1) { rp.el.setAttribute("r", f(20 + 150 * EZ("power2.out")(q))); op(rp.el, 1 - q); } else op(rp.el, 0); });
+          op(A1.flash, Math.max(K(t, [[0.13, 0], [0.17, 0.5], [0.43, 0]]), K(t, [[0.43, 0], [0.47, 0.5], [0.73, 0]])));
+          op(A1.flashY, K(t, [[4.8, 0], [4.86, 0.9], [4.96, 0.3], [5.02, 1], [5.4, 0.25, "power2.out"], [6.2, 0.15]]));
+
+          // --- the heroes
+          var tkp = lead1Pos(t);
+          var sLead = tkp && tkp.route ? tkp.sp : SH1, cs = chainS(sLead, sc1);
+          for (var i = 0; i < 5; i++) {
+            var b = BB[i], fx = FLOAT[i][0], fy = FLOAT[i][1], o = { s: BS[i], open: 0.55, mouth: 0, ph: PH[i] };
+            var bob = i === 0 ? 0 : 12 * Math.sin((2 * Math.PI * t) / 1.6 + PH[i]);
+            o.x = fx; o.y = fy + bob; o.r = (i === 0 ? -5 : 0) + 2.5 * Math.sin((2 * Math.PI * t) / 1.9 + PH[i]);
+            if (i === 0) { o.shadow = 1; o.sy = 1 + 0.03 * Math.sin(t * 2.6); o.sx = 2 - o.sy; o.lx = -3; }
+            o.blink = blinkAt(t, PH[i]);
+            o.mouth = i === 0 && t > 0.85 && t < 1.35 ? 3 : 0; // b0 yawns
+            if (POP[i] >= 0) {
+              var tp = POP[i];
+              if (t < tp) o.hide = 1;
+              var q = clamp((t - tp) / 0.42), e = EZ("power2.out")(q);
+              o.x = lerp(540, fx, e); o.y = lerp(1077, fy, e) - 120 * Math.sin(Math.PI * q) + bob * e;
+              o.s = BS[i] * lerp(0.15, 1, EZ("back.out(1.6)")(q));
+              var sy = K(t, [[tp, 0.7], [tp + 0.1, 1.28, "power2.out"], [tp + 0.4, 1.06], [tp + 0.48, 0.8, "power2.out"], [tp + 0.74, 1, "back.out(2)"]]);
+              o.sy = sy; o.sx = 1 + (1 - sy) * 0.6; o.r += (1 - q) * (fx < 540 ? -14 : 14);
+              if (q < 1) { o.open = 1.1; o.mouth = 3; }
+            }
+            // lazy bumps
+            BUMPS.forEach(function (bp) {
+              var app = K(t, [[bp.t0, 0], [bp.t0 + 0.42, 1, "sine.in"], [bp.t0 + 1.0, 0, "power2.out"]]), c = K(t, [[bp.t0 + 0.36, 0], [bp.t0 + 0.44, 1, "power2.out"], [bp.t0 + 0.8, 0, "sine.inOut"]]);
+              var horiz = Math.abs(bp.dx) > Math.abs(bp.dy);
+              if (bp.a === i) { o.x += bp.dx * app; o.y += bp.dy * app; o.lx = Math.sign(bp.dx) * 4 * app; o.ly = Math.sign(bp.dy) * 4 * app; }
+              if (bp.b === i) { o.x += bp.dx * 0.25 * c; o.y += bp.dy * 0.25 * c; o.r += (horiz ? -1 : 1) * 6 * c; o.lx = -Math.sign(bp.dx) * 4 * c; o.ly = -Math.sign(bp.dy) * 3 * c; if (c > 0.2) { o.open = 0.95; o.mouth = 1; } }
+              if (bp.a === i || bp.b === i) { if (horiz) { o.sx = (o.sx || 1) * (1 - 0.14 * c); o.sy = (o.sy || 1) * (1 + 0.1 * c); } else { o.sy = (o.sy || 1) * (1 - 0.14 * c); o.sx = (o.sx || 1) * (1 + 0.1 * c); } }
+            });
+            // beat 2: night falls, they deflate and drop like tired balloons
+            var td = DEF[i];
+            if (t >= td) {
+              var d = K(t, [[td, 1], [td + 0.16, 1.06, "sine.out"], [td + 1.05, 0.3, "sine.inOut"]]);
+              var qf = K(t, [[td + 0.2, 0], [td + 1.15, 1, "power2.in"]]);
+              o.x = lerp(o.x, REST[i][0], qf) + 30 * Math.sin(qf * Math.PI * 2.2 + i) * (1 - qf) * Math.min(1, qf * 4);
+              o.y = lerp(o.y, REST[i][1], qf);
+              o.r = lerp(o.r, REST[i][2], qf) + 12 * Math.sin(qf * Math.PI * 2 + i) * (1 - qf);
+              var land = K(t, [[td + 1.15, 0], [td + 1.22, 1, "power2.out"], [td + 1.45, 0, "back.out(1.5)"]]);
+              var sigh = qf >= 1 ? 0.025 * Math.sin(t * 2.2 + i) : 0;
+              o.sy = 1 - 0.28 * land + sigh; o.sx = 1 + 0.2 * land - sigh;
+              o.d = d; o.gray = K(t, [[td, 0], [td + 1.1, 0.75]]); o.pf = t - td;
+              o.open = lerp(0.55, 0.3, clamp((t - td) / 0.8)); o.mouth = d < 0.85 ? 1 : 0; o.brow = clamp((1 - d) * 1.5); o.lx = 0; o.ly = 3;
+              o.shadow = qf > 0.9 ? 1 : 0; o.hide = 0;
+              if (i === 0) { o.lx = 2; }
+            }
+            // beat 3: the plan pops out, they puff back up, hold hands and fly
+            var tr = INF[i];
+            if (t >= tr) {
+              o.d = K(t, [[tr, 0.3], [tr + 0.14, 1.22, "power2.out"], [tr + 0.4, 1, "back.out(2)"]]); o.gray = K(t, [[tr, 0.75], [tr + 0.16, 0]]); o.pf = -1;
+              var lift = K(t, [[tr, 0], [tr + 0.2, FREE3[i][1] * 1.25, "power2.out"], [tr + 0.5, FREE3[i][1], "sine.inOut"]]);
+              o.x = REST[i][0] + FREE3[i][0] * K(t, [[tr, 0], [tr + 0.3, 1, "power2.out"]]); o.y = REST[i][1] + lift + 8 * Math.sin(t * 5 + i); o.r = REST[i][2] * (1 - clamp((t - tr) / 0.2)) + 4 * Math.sin(t * 6 + i);
+              o.sy = K(t, [[tr, 1], [tr + 0.08, 1.24, "power2.out"], [tr + 0.32, 1, "back.out(2)"]]); o.sx = 1 + (1 - o.sy) * 0.6;
+              o.open = 1.15; o.mouth = 2; o.brow = 0; o.lx = (tkp ? Math.sign(tkp.x - o.x) : 0) * 3; o.ly = -3; o.shadow = clamp(1 + lift / 30);
+              var j = CHPOS[i], w = chainW(j, t);
+              if (w > 0) {
+                var cp = P1.at(cs[j]), cpo = chainPose(i, cp, sc1(cs[j]), cp.a, t);
+                o.x = lerp(o.x, cpo.x, w); o.y = lerp(o.y, cpo.y, w); o.s = lerp(o.s, cpo.s, w); o.r = lerp(o.r, cpo.r, w);
+                o.sx = lerp(o.sx, cpo.sx, w); o.sy = lerp(o.sy, cpo.sy, w); o.tailR = cpo.tailR * w; o.lx = lerp(o.lx, cpo.lx, w); o.shadow *= 1 - w;
+              }
+              o.chain = w;
+            }
+            poseB(b, o);
+          }
+          // the ticket bubble
+          if (tkp) {
+            var popq = clamp((t - 5.05) / 0.35);
+            var tsy = t < 5.4 ? lerp(1.35, 1, popq) : K(t, [[5.4, 1.14], [5.5, 0.86, "power2.out"], [5.72, 1, "back.out(2)"]]);
+            poseT({ x: tkp.x, y: tkp.y, s: tkp.s, r: tkp.route ? 8 * Math.cos(tkp.a) + 3 * Math.sin(t * 7) : 4 * Math.sin(t * 5), sx: tkp.route ? 1.05 : 2 - tsy, sy: tkp.route ? 0.96 : tsy,
+              glow: clamp((t - 5.1) / 0.3), blink: t > 6.05 && t < 6.18 ? 1 : 0, ly: tkp.route ? 0 : 4, lx: tkp.route ? 4 * Math.cos(tkp.a) : 0, tailR: 10 * Math.sin(t * 9), t: t });
+          } else poseT({ hide: 1 });
+          // slots: inside the room, or beyond the window glass once past it
+          var inS = A1.inSlot, outS = A1.outSlot, slots = [tkp && tkp.route && tkp.sp > SX1 ? outS : inS];
+          for (var jj = 0; jj < 5; jj++) slots.push(BB[CH[jj]].o.chain >= 1 && cs[jj] > SX1 ? outS : inS);
+          slotAll(slots);
+          for (var lj = 0; lj < 5; lj++) paintLink(LINKS[lj], BB[CH[lj]], lj === 0 ? TK : BB[CH[lj - 1]], clamp(((BB[CH[lj]].o.chain || 0) - 0.75) / 0.25));
+          // the plan's warm light, the pop burst, the trail
+          var warm = tkp ? clamp((t - 5.1) / 0.3) : 0;
+          if (tkp) { A1.warm.setAttribute("cx", f(tkp.x)); A1.warm.setAttribute("cy", f(tkp.y - 70 * tkp.s)); }
+          A1.warm.setAttribute("r", f(620 * (0.9 + 0.1 * Math.sin(t * 8)))); op(A1.warm, 0.9 * warm * (tkp && tkp.route ? 1 - clamp((tkp.sp - SX1) / 150) : 1));
+          A1.rays.forEach(function (ry, k) { var q = (t - 5.12) / 0.3; if (q > 0 && q < 1) { var a = (k / 10) * Math.PI * 2 + 0.3, r0 = 150 + 90 * q, r1 = r0 + 60 * (1 - q);
+              ry.setAttribute("d", "M " + f(540 + Math.cos(a) * r0) + " " + f(777 + Math.sin(a) * r0 * 0.55) + " L " + f(540 + Math.cos(a) * r1) + " " + f(777 + Math.sin(a) * r1 * 0.55)); op(ry, 1 - q); } else op(ry, 0); });
+          A1.burst.forEach(function (sp, k) { var q = (t - 5.14 - k * 0.012) / 0.55; if (q > 0 && q < 1) { var a = (k / 8) * Math.PI * 2 + 0.2, e = EZ("power2.out")(q);
+              sp.j.tx = 540 + Math.cos(a) * 260 * e; sp.j.ty = 777 + Math.sin(a) * 150 * e; sp.j.r = q * 180; sp.j.sx = sp.j.sy = 1.3 * (1 - q) + 0.2; sp.j.apply(); op(sp.g, puffQ(q)); } else op(sp.g, 0); });
+          paintTrail(A1.trail, t, function (tb) { var p = lead1Pos(tb); return p && p.route ? p : null; }, 5.85);
+          // camera: tight on the phone → pull back for the clock and the window → push to the plan → follow to the window → push-through (law 9)
+          s1.cam.z = KZ(t, [[0, 1.4], [0.5, 1.4], [2.4, 1.46, "sine.inOut"], [2.6, 1.46], [3.35, 1.13, "power2.inOut"], [4.1, 1.13], [4.6, 1.19, "sine.inOut"], [4.75, 1.19], [5.15, 1.34, "power3.out"], [5.62, 1.34], [6.05, 1.18, "power2.inOut"], [6.3, 1.18], [6.8, 2.36, "power2.in"]]);
+          s1.cam.x = K(t, [[2.6, 540], [3.35, 560, "power2.inOut"], [4.75, 560], [5.15, 540, "power3.out"], [5.62, 540], [6.05, 700, "power2.inOut"], [6.3, 720], [6.8, 800, "power2.in"]]);
+          s1.cam.y = K(t, [[2.6, 1050], [3.35, 960, "power2.inOut"], [4.1, 960], [4.6, 1010, "sine.inOut"], [4.75, 1010], [5.15, 975, "power3.out"], [5.62, 975], [6.05, 840, "power2.inOut"], [6.3, 810], [6.8, 670, "power2.in"]]);
+          s1.apply();
+        }
+
+        function paintRoofs(t) {
+          showScene(s2);
+          A2.stars.forEach(function (s) { var tw = 0.55 + 0.45 * Math.sin(t * 4 + s.ph); s.j.sx = s.j.sy = s.j.base * (0.8 + 0.3 * tw); s.j.apply(); op(s.g, tw); });
+          op(A2.halo, 0.7 + 0.3 * Math.sin(t * 2.3));
+          A2.clouds.forEach(function (c) { c.x = 60 * Math.sin((2 * Math.PI * t) / 5.5 + c.ph); c.apply(); });
+          var bOn = K(t, [[7.45, 0], [7.5, 1], [7.55, 0.3], [7.6, 1]]);
+          A2.beams.forEach(function (bm, i) { bm.j.r = bm.j.base + 16 * Math.sin(t * 1.6 + bm.j.ph); bm.j.apply(); op(bm.g, bOn * (0.3 + 0.06 * Math.sin(t * 7 + i))); });
+          A2.far.forEach(function (l) { op(l.el, 0.5 + 0.5 * Math.sin(t * l.w + l.ph)); });
+          A2.wins.forEach(function (w) { var q = clamp((t - w.on) / 0.08), flick = t - w.on > 0.08 && t - w.on < 0.16 ? 0.5 : 1; op(w.el, q * flick * (0.88 + 0.12 * Math.sin(t * 3 + w.ph))); });
+          A2.ants.forEach(function (a) { a.r = 3 * Math.sin(t * 2.2 + a.ph); a.apply(); });
+          A2.smoke.forEach(function (s) { var q = frac(t / 1.5 + s.k / 3 + s.c * 0.17); s.j.y = -q * 150; s.j.x = 26 * q + 8 * Math.sin(q * 6 + s.k); s.j.sx = s.j.sy = 0.6 + q; s.j.apply(); op(s.g, 0.7 * puffQ(q)); });
+          A2.pigeons.forEach(function (pg, i) { var st = K(t, [[7.18 + i * 0.1, 0], [7.24 + i * 0.1, 1], [7.7 + i * 0.1, 1], [7.9 + i * 0.1, 0]]);
+            pg.head.r = st > 0 ? -20 : 14 * Math.max(0, Math.sin(t * 4 + pg.j.ph)); pg.head.apply();
+            pg.wing.r = st * (40 + 30 * Math.sin(t * 40)); pg.wing.apply(); pg.j.y = -st * (14 + 6 * Math.sin(t * 40)); pg.j.apply(); });
+          var on = K(t, [[7.5, 0], [7.56, 1]]);
+          op(A2.shell, on * (0.85 + 0.15 * Math.sin(t * 6))); A2.cans.forEach(function (c, i) { op(c, on * ((Math.floor(t * 8) + i) % 3 ? 1 : 0.4)); });
+          A2.venueWins.forEach(function (v, i) { op(v, K(t, [[7.6 + i * 0.05, 0], [7.66 + i * 0.05, 0.9]]) * (0.85 + 0.15 * Math.sin(t * 6 + i))); });
+          op(A2.door, K(t, [[7.8, 0], [7.86, 1]]));
+          A2.bulbs.forEach(function (b) { var q = clamp((t - b.t) / 0.05), tw = 0.85 + 0.15 * Math.sin(t * 9 + b.ph); op(b.on, q * tw); op(b.gl, q * 0.45 * tw); });
+          var dance = K(t, [[7.6, 0], [7.8, 1]]);
+          A2.crowd.forEach(function (c) { c.y = -dance * 9 * Math.abs(Math.sin(t * 6.5 + c.ph)); c.apply(); c.arm.r = c.side * dance * (20 + 30 * Math.abs(Math.sin(t * 6.5 + c.ph))); c.arm.apply(); });
+          A2.wash.forEach(function (w) { w.r = 9 * Math.sin(t * 3.4 + w.ph); w.sx = 1 + 0.06 * Math.sin(t * 7 + w.ph); w.apply(); });
+          A2.trees.forEach(function (tr) { tr.r = 1.3 * Math.sin(1.3 * t + tr.ph); tr.apply(); tr.crown.r = 2 * Math.sin(1.9 * t + tr.ph); tr.crown.apply(); });
+          // the chain flies over the roofs into the beams
+          var lp = lead2Pos(t), cs = chainS(lp.sp, sc2);
+          poseT({ x: lp.x, y: lp.y + 6 * Math.sin(t * 6), s: lp.s, r: 8 * Math.cos(lp.a) + 3 * Math.sin(t * 7), sx: 1.05, sy: 0.96, glow: 1, lx: 4 * Math.cos(lp.a), tailR: 10 * Math.sin(t * 9), blink: t > 8.2 && t < 8.33 ? 1 : 0, t: t });
+          for (var j = 0; j < 5; j++) { var i = CH[j], p = P2.at(cs[j]), o = chainPose(i, p, sc2(cs[j]), p.a, t); o.chain = 1; o.blink = blinkAt(t, PH[i]); poseB(BB[i], o); }
+          slotAll([A2.slot, A2.slot, A2.slot, A2.slot, A2.slot, A2.slot]);
+          for (var lj = 0; lj < 5; lj++) paintLink(LINKS[lj], BB[CH[lj]], lj === 0 ? TK : BB[CH[lj - 1]], 1);
+          paintTrail(A2.trail, t, lead2Pos, 6.2);
+          // camera: enters at 1.5× after the push-through and settles on the lit courtyard (law 9)
+          s2.cam.z = KZ(t, [[T2, 2.07], [7.75, 1.38, "power3.out"]]);
+          s2.cam.x = K(t, [[T2, 210], [7.75, 640, "power3.out"], [9.6, 670]]);
+          s2.cam.y = K(t, [[T2, 1380], [7.75, 1270, "power3.out"], [9.6, 1250]]);
+          s2.apply();
+        }
+
+        // captions: hard cuts, explicit opacity every frame (render trap in BUILD-M.md)
+        var cap1 = document.getElementById("cap1"), cap2 = document.getElementById("cap2"), cap3 = document.getElementById("cap3");
+        function paintCaps(t) {
+          cap1.style.opacity = t < 2.6 ? 1 : 0;
+          var on2 = t >= 2.6 && t < 4.75, on3 = t >= 4.75 && t < 8.9;
+          cap2.style.opacity = on2 ? 1 : 0; cap3.style.opacity = on3 ? 1 : 0;
+          var q2 = EZ("back.out(2.2)")(clamp((t - 2.6) / 0.16)), q3 = EZ("back.out(2.2)")(clamp((t - 4.75) / 0.18));
+          cap2.style.transform = "scale(" + f(0.86 + 0.14 * q2) + ")";
+          cap3.style.transform = "translateY(" + f(26 * (1 - q3)) + "px) scale(" + f(0.92 + 0.08 * q3) + ")";
+        }
+
+        function paint(t) {
+          if (t < T2) paintRoom(t); else paintRoofs(Math.min(t, 9.6));
+          paintCaps(t);
+        }
+
+        // ===== timeline: the clock for paint(t) + the day splash (as m1-sofa, 0.3 s later)
+        window.__timelines = window.__timelines || {};
+        var clock = { t: 0 };
+        var tl = gsap.timeline({ paused: true, onUpdate: function () { paint(tl.time()); } });
+        tl.to(clock, { t: DUR, duration: DUR, ease: "none" }, 0);
+        // 8.9: the still-flying chain closes down into the icon tile, the icon lands, the card builds on the day ground
+        tl.fromTo("#world", { clipPath: "inset(0px 0px 0px 0px round 0px)" }, { clipPath: "inset(560px 452px 1184px 452px round 40px)", duration: 0.64, ease: "power3.inOut", immediateRender: false }, 8.9);
+        tl.fromTo("#icon", { opacity: 0, scale: 1 }, { opacity: 1, duration: 0.12, ease: "power1.out", immediateRender: false }, 9.46);
+        tl.to("#icon", { scale: 1.14, duration: 0.1, ease: "power2.out" }, 9.52);
+        tl.to("#icon", { scale: 1, duration: 0.3, ease: "back.out(2.4)" }, 9.62);
+        tl.set("#world", { opacity: 0 }, 9.6);
+        tl.fromTo("#word", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.26, ease: "power3.out", immediateRender: false }, 9.64);
+        tl.fromTo("#line", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out", immediateRender: false }, 9.74);
+        tl.fromTo("#bait", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out", immediateRender: false }, 9.8);
+        tl.set("#store", { visibility: "visible" }, 9.86);
+        // still from 10.02 to the end
+        paint(0);
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

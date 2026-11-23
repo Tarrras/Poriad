@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>M7 · банка — TikTok, 11.7 с, 9:16</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: block; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+      /* M7 v4 «банка» (17.11): hand-built flat cartoon by the bang-motion laws (BANG-CARTOON.md, kartun-panggung), same
+         machinery as the approved m1-sofa: joint proxies (J), one paint(t) from the paused timeline, so every frame is a
+         pure function of time. Two sets: the bedroom (jar → pop → flock) and the rooftops (landing), joined by the one
+         push-through of the film, through the open window. Captions are native white TikTok plates. Day splash. Silent. */
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #f3eee4; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; color: #1b1712; font-family: "Sofia Sans Condensed", sans-serif; background: #f3eee4; }
+      .clip { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      #world { background: #c9b9de; overflow: hidden; }
+      #scene { position: absolute; left: 0; top: 0; display: block; }
+
+      /* native TikTok text: white rounded plate per line, black text */
+      .cap { position: absolute; display: flex; flex-direction: column; opacity: 0; }
+      .cap span { display: block; background: #ffffff; color: #141417; border-radius: 20px; font-weight: 700; letter-spacing: -0.5px; white-space: nowrap; }
+      #cap1 { left: 160px; top: 300px; width: 760px; align-items: center; opacity: 1; }
+      #cap1 span { font-size: 74px; line-height: 82px; padding: 2px 26px 6px; }
+      #cap2 { left: 160px; top: 318px; width: 760px; align-items: flex-end; transform-origin: 100% 50%; }
+      #cap2 span { font-size: 66px; line-height: 74px; padding: 2px 24px 6px; }
+      #cap3 { left: 160px; top: 296px; width: 760px; align-items: center; }
+      #cap3 span { font-size: 76px; line-height: 84px; padding: 2px 28px 6px; }
+
+      /* day splash end card (as m1-sofa) */
+      #card { position: absolute; inset: 0; }
+      #bait { position: absolute; left: 160px; top: 300px; width: 760px; text-align: center; font-weight: 700; font-size: 60px; line-height: 66px; color: #1b1712; opacity: 0; }
+      #icon { position: absolute; left: 452px; top: 560px; width: 176px; height: 176px; border-radius: 40px; opacity: 0; }
+      #word { position: absolute; left: 0; top: 770px; width: 1080px; text-align: center; font-weight: 800; font-size: 128px; line-height: 128px; letter-spacing: -1px; color: #1b1712; opacity: 0; }
+      #line { position: absolute; left: 0; top: 936px; width: 1080px; text-align: center; font-weight: 700; font-size: 44px; line-height: 50px; color: #625b50; opacity: 0; }
+      #store { position: absolute; left: 0; top: 1096px; width: 1080px; display: flex; flex-direction: column; align-items: center; visibility: hidden; }
+      #free { font-family: "Inter", sans-serif; font-weight: 600; font-size: 34px; line-height: 40px; color: #1b1712; margin-bottom: 40px; }
+      #badges { display: flex; gap: 32px; }
+      /* official badges: untouched files, both 104 px tall, hard cut in, still to the end */
+      #badges img { display: block; height: 104px; width: auto; }
+      #store .tm { margin-top: 30px; text-align: center; font-family: "Inter", sans-serif; font-weight: 400; font-size: 20px; line-height: 28px; color: #6b6458; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="11.7" data-fps="30" data-width="1080" data-height="1920">
+      <div id="world" class="clip" data-start="0" data-duration="11.7" data-layout-allow-overflow><svg id="scene" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg></div>
+
+      <div class="cap" id="cap1"><span>у тебе 52 вихідні</span><span>на рік</span></div>
+      <div class="cap" id="cap2"><span>скільки з них</span><span>ти памʼятаєш?</span></div>
+      <div class="cap" id="cap3"><span>наступні можуть</span><span>бути такими</span></div>
+
+      <div id="card">
+        <div id="bait">скільки вихідних цього року памʼятаєш? 👇</div>
+        <img id="icon" src="assets/icon.png" alt="" />
+        <div id="word">Поряд</div>
+        <div id="line">Афіша міста на одній мапі</div>
+        <div id="store">
+          <div id="free">безкоштовно</div>
+          <div id="badges">
+            <img src="assets/appstore-badge-uk.svg" alt="Завантажте в App Store" />
+            <img src="assets/googleplay-badge-uk.svg" alt="Завантажте з Google Play" />
+          </div>
+          <div class="tm" data-layout-ignore>
+            <div>Apple, логотип Apple і App Store є торговельними марками Apple Inc.</div>
+            <div>Google Play і логотип Google Play є торговельними марками Google LLC.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        // ===== helpers (as m1-sofa, ported from bang-motion starter-explainer-panggung)
+        var NS = "http://www.w3.org/2000/svg";
+        var S = document.getElementById("scene");
+        var DUR = 11.7;
+        function N(tag, a, p) { var n = document.createElementNS(NS, tag); for (var k in a) n.setAttribute(k, a[k]); if (p !== null) (p || S).appendChild(n); return n; }
+        function G(a, p) { return N("g", a || {}, p); }
+        function R(x, y, w, h, fl, rx, p, a) { return N("rect", Object.assign({ x: x, y: y, width: w, height: h, rx: rx || 0, fill: fl }, a || {}), p); }
+        function CI(cx, cy, r, fl, p, a) { return N("circle", Object.assign({ cx: cx, cy: cy, r: r, fill: fl }, a || {}), p); }
+        function EL(cx, cy, rx, ry, fl, p, a) { return N("ellipse", Object.assign({ cx: cx, cy: cy, rx: rx, ry: ry, fill: fl }, a || {}), p); }
+        function PA(d, fl, p, a) { return N("path", Object.assign({ d: d, fill: fl || "none" }, a || {}), p); }
+        function LN(d, st, w, p, a) { return N("path", Object.assign({ d: d, fill: "none", stroke: st, "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round" }, a || {}), p); }
+        function sh(hex, k) { var n = parseInt(hex.slice(1), 16); var r = Math.round(((n >> 16) & 255) * k), g = Math.round(((n >> 8) & 255) * k), b = Math.round((n & 255) * k); return "#" + ((1 << 24) + (Math.min(255, r) << 16) + (Math.min(255, g) << 8) + Math.min(255, b)).toString(16).slice(1); }
+        function mix(a, b, q) { var x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16); function c(s) { return Math.round(((x >> s) & 255) * (1 - q) + ((y >> s) & 255) * q); }
+          return "#" + ((1 << 24) + (c(16) << 16) + (c(8) << 8) + c(0)).toString(16).slice(1); }
+        function f(v) { return Math.round(v * 100) / 100; }
+        // joint: the pivot is the local origin; placement translate and animated values are written by hand (law 6)
+        function J(el, tx, ty) {
+          var j = { el: el, tx: tx || 0, ty: ty || 0, x: 0, y: 0, r: 0, sx: 1, sy: 1,
+            apply: function () { el.setAttribute("transform", "translate(" + f(j.tx + j.x) + " " + f(j.ty + j.y) + ") rotate(" + f(j.r) + ") scale(" + f(Math.abs(j.sx) < 0.001 ? 0.001 : j.sx) + " " + f(Math.abs(j.sy) < 0.001 ? 0.001 : j.sy) + ")"); } };
+          j.apply(); return j;
+        }
+        function op(el, v) { el.setAttribute("opacity", f(Math.max(0, Math.min(1, v)))); }
+        function lerp(a, b, q) { return a + (b - a) * q; }
+        function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+        function frac(v) { return v - Math.floor(v); }
+        function sm(q) { q = clamp(q, 0, 1); return q * q * (3 - 2 * q); }
+        var EZc = {};
+        function EZ(n) { return EZc[n] || (EZc[n] = gsap.parseEase(n)); }
+        // keyed value: [[t, v], [t, v, ease], …] — ease belongs to the segment that ends at that key
+        function K(t, k) {
+          if (t <= k[0][0]) return k[0][1];
+          for (var i = 1; i < k.length; i++) if (t < k[i][0]) { var a = k[i - 1], b = k[i], p = (t - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * (b[2] ? EZ(b[2])(p) : p); }
+          return k[k.length - 1][1];
+        }
+        function KZ(t, k) { return Math.exp(K(t, k.map(function (e) { return [e[0], Math.log(e[1]), e[2]]; }))); } // log zoom (law 9)
+        function osc(t, t0, amp, hz, decay) { if (t < t0) return 0; var d = t - t0; return amp * Math.exp(-decay * d) * Math.sin(2 * Math.PI * hz * d); }
+        function puffQ(q) { return q < 0.15 ? q / 0.15 : q > 0.72 ? Math.max(0, (1 - q) / 0.28) : 1; }
+        function bump(t, t0, d) { var q = (t - t0) / d; return q <= 0 || q >= 1 ? 0 : Math.sin(Math.PI * q); }
+        function mulberry32(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+        var rnd = mulberry32(20261177);
+        // Catmull-Rom through timed keys [t, x, y, s]
+        function CR(P, t) {
+          var n = P.length;
+          if (t <= P[0][0]) return { x: P[0][1], y: P[0][2], s: P[0][3] };
+          if (t >= P[n - 1][0]) return { x: P[n - 1][1], y: P[n - 1][2], s: P[n - 1][3] };
+          var i = 0; while (t >= P[i + 1][0]) i++;
+          var a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(n - 1, i + 2)], q = (t - b[0]) / (c[0] - b[0]);
+          function v(k) { return 0.5 * (2 * b[k] + (-a[k] + c[k]) * q + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * q * q + (-a[k] + 3 * b[k] - 3 * c[k] + d[k]) * q * q * q); }
+          return { x: v(1), y: v(2), s: v(3) };
+        }
+        function lerpAng(a, b, q) { var d = ((b - a + 540) % 360) - 180; return a + d * q; }
+
+        var C = { ink: "#1B1712", white: "#FFFDF8", cream: "#FFF6EA",
+          wall: "#C9B9DE", wallD: "#BBA9D3", wallLit: "#DCCFEB",
+          skyA: "#7B65B5", skyB: "#9C7BC9", skyC: "#DDA2B8", skyD: "#F6C9A8", cityF: "#8E77BE", city: "#7A63B0", lit: "#FFD98A",
+          wood: "#B9814F", woodD: "#97633A", frame: "#FFF6EA", frameD: "#E1D2EA", curtain: "#8CC7BD", curtainD: "#74B3A8",
+          quilt: "#F2A79B", quiltL: "#F7C3B9", quiltD: "#E3907F", pillow: "#FFF6EA", head: "#8E6FB8", headD: "#7C5EA5",
+          glass: "#D9E9F0", glassD: "#B7D0DB", lid: "#E9B44C", lidD: "#C9922F", lidL: "#F4CB6C", label: "#FFF6EA", labelD: "#EFE1CC",
+          slip: "#B3ADA6", blush: "#F2A9A0", plant: "#56A372", plantD: "#3F8A5B", bulb: "#FFD98A", wire: "#5B4E66", lamp: "#FFDDA0" };
+        // genre colours from DESIGN.md (cat-*, -stub, -wash): ticket body = wash, stub = stub
+        var GEN = [ { c: "#6D4AC9", s: "#6041B1", w: "#EBE4FB" }, { c: "#C43B6B", s: "#AC345E", w: "#FBE1EA" }, { c: "#C96A1E", s: "#B15D1A", w: "#FBEBD9" },
+          { c: "#A07813", s: "#8D6A11", w: "#F7ECD2" }, { c: "#1F8A8A", s: "#1B7979", w: "#D9EFEF" }, { c: "#2F63C4", s: "#2957AC", w: "#E1EAFB" },
+          { c: "#3E7D3A", s: "#376E33", w: "#E4F1E2" } ];
+
+        var defs = N("defs", {});
+        function radial(id, col, a0, cx, cy, r) {
+          var g = N("radialGradient", cx === undefined ? { id: id } : { id: id, gradientUnits: "userSpaceOnUse", cx: cx, cy: cy, r: r }, defs);
+          N("stop", { offset: 0, "stop-color": col, "stop-opacity": a0 }, g); N("stop", { offset: 1, "stop-color": col, "stop-opacity": 0 }, g); return "url(#" + id + ")";
+        }
+
+        // ===== stages: one stage per set, own camera; zoom never under 1.08 (law 5)
+        var scenes = [];
+        function scene(name) {
+          var outer = G({ "data-name": name, display: "none" }), g = G({}, outer);
+          var sc = { name: name, outer: outer, g: g, cam: { x: 540, y: 960, z: 1.12 },
+            apply: function () { var c = sc.cam; g.setAttribute("transform", "translate(" + f(540 - c.x * c.z) + " " + f(960 - c.y * c.z) + ") scale(" + f(c.z) + ")"); } };
+          scenes.push(sc); return sc;
+        }
+        function showScene(sc) { scenes.forEach(function (s) { s.outer.setAttribute("display", s === sc ? "inline" : "none"); }); }
+
+        // =====================================================================================
+        // THE SLIP / TICKET: one folded paper that opens into a ticket and flaps its halves like wings.
+        // local: ticket 110×48, fold line x = 0, stub on the right; nose of the bird = local −y
+        // =====================================================================================
+        var T_L = "M 0 -24 L -47 -24 Q -55 -24 -55 -16 L -55 16 Q -55 24 -47 24 L 0 24 Z";
+        var T_RB = "M 0 -24 L 19 -24 A 6 6 0 0 0 25 -18 L 25 18 A 6 6 0 0 0 19 24 L 0 24 Z";
+        var T_RS = "M 25 -18 A 6 6 0 0 0 31 -24 L 47 -24 Q 55 -24 55 -16 L 55 16 Q 55 24 47 24 L 31 24 A 6 6 0 0 0 25 18 Z";
+        var T_RF = "M 0 -24 L 19 -24 A 6 6 0 0 0 31 -24 L 47 -24 Q 55 -24 55 -16 L 55 16 Q 55 24 47 24 L 31 24 A 6 6 0 0 0 19 24 L 0 24 Z";
+        var HG = {};
+        function haloGrad(c) { return HG[c] || (HG[c] = radial("gh" + c.slice(1), c, 0.75)); }
+        function makeTicket(g, back) {
+          var pl = G({}, null), P = J(pl);
+          var halo = CI(0, 0, 50, haloGrad(g.c), pl, { opacity: 0 });
+          var inn = G({}, pl), I = J(inn);
+          var lw = G({}, inn), Lw = J(lw);
+          PA(T_L, g.w, lw); R(-55, 13, 55, 11, sh(g.w, 0.95), 0, lw, { opacity: 0.7 });
+          var lSh = PA(T_L, C.ink, lw, { opacity: 0 });
+          var rw = G({}, inn), Rw = J(rw);
+          var rF = G({}, rw); PA(T_RB, g.w, rF); PA(T_RS, g.s, rF);
+          [-12, -4, 4, 12].forEach(function (y) { CI(25, y, 2.1, g.w, rF); });
+          R(33, -15, 14, 30, sh(g.s, 1.16), 7, rF, { opacity: 0.55 });
+          var rB = G({ opacity: 0 }, rw); PA(T_RF, back, rB); R(0, -24, 6, 48, sh(back, 0.88), 0, rB); R(10, 14, 40, 10, sh(back, 0.93), 4, rB);
+          var rSh = PA(T_RF, C.ink, rw, { opacity: 0 });
+          var ridge = R(-1.5, -22, 3, 44, sh(g.w, 0.86), 1.5, inn);
+          var ey = G({}, inn), E = J(ey), ei = G({}, ey), EI = J(ei);
+          CI(-7, 0, 3.6, C.ink, ei); CI(7, 0, 3.6, C.ink, ei); CI(-5.8, -1.3, 1.2, "#FFFFFF", ei); CI(8.2, -1.3, 1.2, "#FFFFFF", ei);
+          return { pl: pl, P: P, halo: halo, I: I, lw: lw, Lw: Lw, lSh: lSh, Rw: Rw, rF: rF, rB: rB, rSh: rSh, ridge: ridge, E: E, EI: EI, g: g };
+        }
+        // u: unfold 0 (folded slip) → 1 (open ticket); raise: wing lift 0 (flat) → 1 (wings up)
+        function poseTk(k, x, y, sx, sy, r, u, raise, eye, glow) {
+          k.P.tx = x; k.P.ty = y; k.P.r = r; k.P.sx = sx; k.P.sy = sy; k.P.apply();
+          var su = sm(u);
+          k.I.tx = 27.5 * (1 - su); k.I.apply();
+          var open = 1 - 0.86 * raise;
+          var rsx = u < 1 ? -Math.cos(Math.PI * u) : open, lsx = u < 1 ? 1 : open;
+          if (Math.abs(rsx) < 0.03) rsx = rsx < 0 ? -0.03 : 0.03;
+          k.Rw.sx = rsx; k.Rw.apply(); k.Lw.sx = lsx; k.Lw.apply();
+          op(k.rF, rsx > 0 ? 1 : 0); op(k.rB, rsx > 0 ? 0 : 1); op(k.lw, u > 0.03 ? 1 : 0);
+          op(k.rSh, (1 - Math.abs(rsx)) * 0.26); op(k.lSh, (1 - lsx) * 0.26); op(k.ridge, su > 0.5 ? 1 : 0);
+          k.E.tx = -27.5 * (1 - su); k.E.ty = lerp(-1, -12, su); k.E.apply();
+          k.EI.sy = Math.max(0.07, eye); k.EI.apply();
+          op(k.halo, glow);
+        }
+        function put(k, w) { if (k.pl.parentNode !== w) w.appendChild(k.pl); }
+
+        // =====================================================================================
+        // STAGE 1 — the bedroom at night
+        // =====================================================================================
+        var s1 = scene("bedroom"), p1 = s1.g, A1 = {};
+        R(-300, -300, 1700, 2400, C.wall, 0, p1);
+        R(-300, 1180, 1700, 1000, C.wallD, 0, p1);
+        // moonlight patch on the wall, creeping slowly (background language of the series)
+        var mpEl = G({}, p1); A1.patch = J(mpEl, 120, 720);
+        var mpK = G({ transform: "skewX(-16)" }, mpEl);
+        [[-88, -150], [2, -150], [-88, 8], [2, 8]].forEach(function (q) { R(q[0], q[1], 80, 148, C.wallLit, 8, mpK); });
+        // nightstand lamp glow on the wall
+        A1.lampGlow = R(-300, -300, 1700, 2400, radial("gLamp", "#FFE2B0", 0.8, 960, 1200, 470), 0, p1);
+        // memory light spots (the glowing slips throw their colour onto the wall) — filled in after the slips exist
+        var spotsL = G({}, p1);
+
+        // ---- window with the night city
+        var WX = 640, WY = 330, WW = 360, WH = 600;
+        R(WX - 22, WY - 22, WW + 44, WH + 44, C.frameD, 16, p1); R(WX - 22, WY - 22, WW + 44, WH + 36, C.frame, 16, p1);
+        var cWin = N("clipPath", { id: "cWin" }, defs); R(WX, WY, WW, WH, "#000", 4, cWin);
+        var view = G({ "clip-path": "url(#cWin)" }, p1);
+        R(WX, WY, WW, 240, C.skyA, 0, view); R(WX, WY + 240, WW, 160, C.skyB, 0, view); R(WX, WY + 400, WW, 110, C.skyC, 0, view); R(WX, WY + 510, WW, 90, C.skyD, 0, view);
+        A1.stars = [];
+        for (var si = 0; si < 11; si++) A1.stars.push({ el: CI(WX + 20 + rnd() * (WW - 40), WY + 20 + rnd() * 300, 2 + rnd() * 2.2, "#FFF4DA", view), ph: rnd() * 6.3, w: 2 + rnd() * 3 });
+        A1.moonGlow = CI(WX + 92, WY + 112, 60, "#FFF1C4", view, { opacity: 0.2 }); CI(WX + 92, WY + 112, 32, "#FFF1C4", view); CI(WX + 106, WY + 102, 28, C.skyA, view);
+        A1.clouds = [[WX + 230, WY + 190, "#9E86CF", 1], [WX + 80, WY + 330, "#B996CD", 0.8]].map(function (c, i) {
+          var g = G({}, view), j = J(g, c[0], c[1]); j.sx = j.sy = c[3]; j.ph = i * 2.2;
+          CI(-30, 0, 22, c[2], g); CI(0, -10, 28, c[2], g); CI(30, 2, 20, c[2], g); R(-52, 0, 104, 22, c[2], 11, g); return j; });
+        var plEl = G({}, view); A1.plane = J(plEl, WX, WY + 150); A1.planeL = CI(0, 0, 4, "#FFF4DA", plEl); CI(-9, 1, 2.5, "#E9DDF5", plEl);
+        A1.lights = [];
+        [[-10, 70, 130], [56, 52, 96], [104, 80, 150], [180, 60, 110], [236, 74, 140], [306, 70, 118]].forEach(function (b) { R(WX + b[0], WY + WH - b[2], b[1], b[2], C.cityF, 0, view); });
+        [[-16, 64, 84], [44, 90, 112], [148, 58, 74], [200, 96, 124], [292, 80, 90]].forEach(function (b) {
+          R(WX + b[0], WY + WH - b[2], b[1], b[2], C.city, 0, view);
+          for (var yy = WY + WH - b[2] + 14; yy < WY + WH - 18; yy += 24) for (var xx = WX + b[0] + 10; xx < WX + b[0] + b[1] - 12; xx += 18)
+            if (rnd() < 0.5) A1.lights.push({ el: R(xx, yy, 8, 11, C.lit, 1, view), w: 2 + rnd() * 5, ph: rnd() * 6.3, base: 0.5 + rnd() * 0.5 });
+        });
+        A1.outL = G({}, view); // tickets that are already beyond the window
+        // frame bars: left half fixed, right sash swings open on its hinge (right jamb)
+        R(WX + WW / 2 - 8, WY, 8, WH, C.frame, 0, p1); R(WX, WY + 200, WW / 2, 12, C.frame, 0, p1);
+        var sashEl = G({}, p1); A1.sash = J(sashEl, WX + WW, WY);
+        R(-WW / 2, 0, WW / 2, 8, C.frame, 0, sashEl); R(-WW / 2, WH - 8, WW / 2, 8, C.frame, 0, sashEl); R(-WW / 2, 0, 9, WH, C.frame, 0, sashEl);
+        R(-WW / 2, 200, WW / 2, 12, C.frame, 0, sashEl); CI(-WW / 2 + 22, WH / 2 + 20, 7, C.lid, sashEl);
+        A1.sashShade = R(-WW / 2, 0, WW / 2, WH, C.frameD, 0, sashEl, { opacity: 0 });
+        R(WX - 44, WY + WH + 12, WW + 88, 24, C.frame, 8, p1); R(WX - 38, WY + WH + 34, WW + 76, 8, C.frameD, 4, p1);
+        // curtains
+        LN("M " + (WX - 140) + " " + (WY - 52) + " L " + (WX + WW + 160) + " " + (WY - 52), C.wood, 10, p1);
+        CI(WX - 146, WY - 52, 12, C.wood, p1);
+        function curtain(x) { var g = G({}, p1), j = J(g, x, WY - 52);
+          PA("M -52 0 L 52 0 L 60 560 C 34 576 10 566 -14 578 C -38 568 -50 576 -62 562 Z", C.curtain, g);
+          LN("M -20 8 L -26 560", C.curtainD, 10, g); LN("M 18 8 L 24 564", C.curtainD, 10, g); return j; }
+        A1.curtL = curtain(WX - 60); A1.curtR = curtain(WX + WW + 62);
+
+        // ---- fairy lights across the wall
+        A1.bulbs = [];
+        function garland(x0, y0, x1, y1, sag, n, ph) {
+          var mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + sag * 2;
+          LN("M " + x0 + " " + y0 + " Q " + mx + " " + my + " " + x1 + " " + y1, C.wire, 3, p1);
+          for (var i = 1; i < n; i++) { var q = i / n, x = (1 - q) * (1 - q) * x0 + 2 * (1 - q) * q * mx + q * q * x1, y = (1 - q) * (1 - q) * y0 + 2 * (1 - q) * q * my + q * q * y1;
+            var g = G({}, p1), j = J(g, x, y); R(-4, 0, 8, 8, C.wire, 2, g);
+            var gl = CI(0, 16, 20, C.bulb, g, { opacity: 0.3 }); var on = EL(0, 16, 7, 9, C.bulb, g);
+            A1.bulbs.push({ j: j, gl: gl, on: on, ph: rnd() * 6.3 + ph, w: 2 + rnd() * 3, x: x, y: y }); }
+        }
+        garland(-140, 230, 600, 300, 95, 15, 0);
+        garland(1020, 290, 1400, 250, 60, 6, 2);
+
+        // ---- paper-bird mobile (foreshadows the flock)
+        LN("M 200 -300 L 200 468", "#8C7B9E", 2.5, p1);
+        var mbEl = G({}, p1); A1.mobile = J(mbEl, 200, 470);
+        R(-96, -3, 192, 7, C.wood, 3, mbEl);
+        A1.cranes = [[-82, 96], [0, 146], [82, 112]].map(function (b, i) {
+          LN("M " + b[0] + " 0 L " + b[0] + " " + (b[1] - 12), "#8C7B9E", 2, mbEl);
+          var g = G({}, mbEl), j = J(g, b[0], b[1]); j.ph = i * 1.7;
+          PA("M -30 4 L 0 -6 L 30 4 L 0 12 Z", C.white, g); PA("M 0 -6 L 30 4 L 0 12 Z", "#E8DEF2", g);
+          PA("M 20 2 L 40 -20 L 34 -1 Z", C.white, g); PA("M -20 3 L -40 -12 L -32 2 Z", "#E8DEF2", g);
+          var w = G({}, g), wj = J(w, 0, -2); PA("M -15 0 L -2 -30 L 13 0 Z", C.white, w); PA("M -2 -30 L 13 0 L -2 0 Z", "#E8DEF2", w);
+          j.wing = wj; return j; });
+
+        // ---- the shelf and its things
+        R(30, 1060, 640, 24, C.wood, 6, p1); R(30, 1078, 640, 12, C.woodD, 5, p1);
+        [110, 590].forEach(function (x) { PA("M " + (x - 6) + " 1088 L " + (x + 6) + " 1088 L " + (x + 6) + " 1150 L " + (x - 6) + " 1150 Z", C.wire, p1); });
+        // books (blank spines)
+        [[52, 884, 26, 176, "#E9B44C"], [80, 904, 24, 156, "#7FB38A"], [106, 874, 28, 186, "#6E8FD6"]].forEach(function (b) {
+          R(b[0], b[1], b[2], b[3], b[4], 4, p1); R(b[0], b[1] + 22, b[2], 10, sh(b[4], 1.14), 0, p1); R(b[0], b[1] + b[3] - 34, b[2], 8, sh(b[4], 0.86), 0, p1); });
+        // succulent in a pot
+        A1.leaves = [];
+        [[-30, 0.8], [-12, 1], [6, 1.05], [24, 0.85]].forEach(function (lf, i) {
+          var g = G({}, p1), j = J(g, 180 + (i - 1.5) * 6, 1000); j.base = lf[0]; j.sx = j.sy = lf[1];
+          PA("M 0 0 C -16 -22 -18 -64 0 -90 C 18 -64 16 -22 0 0 Z", i % 2 ? C.plantD : C.plant, g); A1.leaves.push(j); });
+        PA("M 150 996 L 210 996 L 202 1060 L 158 1060 Z", "#E58C86", p1); R(146, 990, 68, 14, "#D6766F", 5, p1);
+        // candle in a glass
+        R(554, 994, 54, 66, "#F2E6DA", 12, p1, { opacity: 0.85 }); R(562, 1006, 38, 54, C.cream, 6, p1);
+        LN("M 581 1006 L 581 996", C.ink, 2.5, p1);
+        A1.candleGlow = CI(581, 980, 46, radial("gCand", "#FFD27A", 0.8), p1, { opacity: 0.8 });
+        var flEl = G({}, p1); A1.flame = J(flEl, 581, 998);
+        PA("M 0 0 C -9 -6 -8 -18 0 -30 C 8 -18 9 -6 0 0 Z", "#FFC24A", flEl); PA("M 0 -2 C -4 -6 -4 -12 0 -18 C 4 -12 4 -6 0 -2 Z", "#FFF1C4", flEl);
+
+        // ---- the jar rig (back glass) | slips in the jar | (front glass, label face, lid)
+        var JX = 380, JY = 1060;
+        var JAR = "M -150 -40 Q -150 0 -110 0 L 110 0 Q 150 0 150 -40 L 150 -326 Q 150 -356 118 -370 L 118 -404 L -118 -404 L -118 -370 Q -150 -356 -150 -326 Z";
+        var jb = G({}, p1); jb.setAttribute("transform", "translate(" + JX + " " + JY + ")");
+        EL(0, 4, 168, 14, C.ink, jb, { opacity: 0.13 });
+        var jbR = G({}, jb), jbRoot = J(jbR), jbB = G({}, jbR), jbBody = J(jbB);
+        PA(JAR, C.glass, jbB, { opacity: 0.6 }); PA("M -118 -404 L 118 -404 L 118 -380 L -118 -380 Z", C.glassD, jbB, { opacity: 0.5 });
+        var inJarL = G({}, p1);
+        var puffL = G({}, p1);
+        var jf = G({}, p1); jf.setAttribute("transform", "translate(" + JX + " " + JY + ")");
+        var jfR = G({}, jf), jfRoot = J(jfR), jfB = G({}, jfR), jfBody = J(jfB);
+        PA(JAR, "#F4FAFC", jfB, { opacity: 0.2 });
+        R(-150, -326, 7, 286, C.glassD, 3, jfB, { opacity: 0.8 }); R(143, -326, 7, 286, C.glassD, 3, jfB, { opacity: 0.8 });
+        R(-134, -312, 18, 250, "#FFFFFF", 9, jfB, { opacity: 0.55 }); R(-106, -292, 8, 110, "#FFFFFF", 4, jfB, { opacity: 0.4 }); R(118, -300, 10, 170, "#FFFFFF", 5, jfB, { opacity: 0.3 });
+        R(-140, -16, 280, 16, "#C9DEE7", 8, jfB, { opacity: 0.85 });
+        LN("M -118 -394 L 118 -390", C.glassD, 4, jfB); LN("M -118 -384 L 118 -380", C.glassD, 4, jfB);
+        A1.fog = EL(0, 0, 34, 24, "#FFFFFF", jfB, { opacity: 0 });
+        // twine with a bow round the neck
+        LN("M -120 -366 C -40 -358 40 -358 120 -366", "#C9A27A", 6, jfB);
+        var bowEl = G({}, jfB), bow = J(bowEl, 70, -362);
+        LN("M 0 0 C -18 -26 -40 -14 -26 4 C -18 12 -8 6 0 0", "#C9A27A", 6, bowEl); LN("M 0 0 C 18 -26 40 -14 26 4 C 18 12 8 6 0 0", "#C9A27A", 6, bowEl);
+        var tlEl = G({}, bowEl), tails = J(tlEl); LN("M 0 2 L -12 34", "#C9A27A", 5, tlEl); LN("M 0 2 L 14 32", "#C9A27A", 5, tlEl);
+        // label face
+        R(-80, -150, 160, 96, C.label, 16, jfB); R(-80, -70, 160, 16, C.labelD, 8, jfB); R(-80, -78, 160, 10, C.labelD, 0, jfB);
+        var face = {};
+        var feEl = G({}, jfB); face.eyes = J(feEl, 0, -112);
+        CI(-28, 0, 9, C.ink, feEl); CI(28, 0, 9, C.ink, feEl); CI(-25, -3, 2.8, "#FFFFFF", feEl); CI(31, -3, 2.8, "#FFFFFF", feEl);
+        face.eyesEl = feEl;
+        var fhEl = G({ opacity: 0 }, jfB); face.happy = fhEl;
+        LN("M -38 -108 C -34 -120 -22 -120 -18 -108", C.ink, 5, fhEl); LN("M 18 -108 C 22 -120 34 -120 38 -108", C.ink, 5, fhEl);
+        face.brows = [-1, 1].map(function (s) { var g = G({ opacity: 0 }, jfB), j = J(g, s * 28, -132); LN("M -12 0 L 12 0", C.ink, 5, g); j.g = g; j.s = s; return j; });
+        EL(-54, -92, 11, 6, C.blush, jfB, { opacity: 0.75 }); EL(54, -92, 11, 6, C.blush, jfB, { opacity: 0.75 });
+        face.mouthN = LN("M -9 -88 C -4 -83 4 -83 9 -88", C.ink, 4, jfB);
+        face.mouthO = EL(0, -86, 7, 9, "#6B2A2A", jfB, { opacity: 0 });
+        // lid on the rig (pivot at its bottom centre); after the pop a world copy flies
+        var lidR = G({}, jfR), lidJ = J(lidR, 0, -404);
+        function lidArt(par) { R(-128, -36, 256, 36, C.lid, 10, par); R(-128, -36, 256, 10, C.lidL, 6, par); R(-128, -8, 256, 8, C.lidD, 4, par);
+          for (var i = 0; i < 9; i++) R(-112 + i * 28, -30, 5, 22, C.lidD, 2, par, { opacity: 0.7 }); }
+        lidArt(lidR);
+        A1.ring = CI(0, 0, 10, "none", p1, { stroke: "#FFFFFF", "stroke-width": 8, opacity: 0 });
+        A1.popPuffs = [0, 1, 2, 3, 4, 5].map(function (i) { var g = G({ opacity: 0 }, p1), j = J(g, 0, 0); CI(0, 0, 16, "#FFFFFF", g); CI(12, 4, 11, "#FFFFFF", g); return { g: g, j: j, a: -150 + i * 24 }; });
+
+        // ---- bed, nightstand, lamp
+        R(-260, 1190, 1080, 320, C.head, 52, p1); R(-220, 1232, 1000, 230, sh(C.head, 1.07), 36, p1);
+        EL(170, 1416, 136, 50, sh(C.pillow, 0.95), p1); EL(170, 1406, 130, 46, C.pillow, p1);
+        EL(470, 1412, 126, 46, sh(C.pillow, 0.95), p1); EL(470, 1402, 120, 42, C.pillow, p1);
+        PA("M -300 1460 C -100 1446 200 1440 420 1448 C 600 1454 760 1444 850 1452 L 850 2200 L -300 2200 Z", C.quilt, p1);
+        PA("M -300 1460 C -100 1446 200 1440 420 1448 C 600 1454 760 1444 850 1452 L 850 1486 C 600 1480 300 1474 -300 1490 Z", C.quiltL, p1);
+        [1560, 1660, 1760, 1860].forEach(function (y) { LN("M -300 " + y + " C 0 " + (y - 12) + " 400 " + (y - 6) + " 850 " + (y - 14), C.quiltD, 8, p1); });
+        [-120, 140, 400, 660].forEach(function (x) { LN("M " + x + " 1490 L " + (x + 30) + " 2200", C.quiltD, 6, p1, { opacity: 0.7 }); });
+        var lidW = G({ opacity: 0 }, p1); A1.wlid = J(lidW); A1.wlidEl = lidW; lidArt(lidW);
+        EL(960, 1920, 150, 14, C.ink, p1, { opacity: 0.13 });
+        R(838, 1312, 250, 620, C.wood, 14, p1); R(838, 1312, 250, 22, sh(C.wood, 1.1), 10, p1); R(860, 1400, 206, 6, C.woodD, 3, p1); CI(963, 1460, 9, C.lid, p1);
+        EL(960, 1312, 48, 9, C.ink, p1, { opacity: 0.13 }); R(940, 1300, 40, 14, "#6E8FD6", 6, p1); R(955, 1240, 10, 62, "#6E8FD6", 4, p1);
+        var shEl = G({}, p1); A1.shade = J(shEl, 960, 1160);
+        PA("M -50 0 L 50 0 L 80 80 L -80 80 Z", C.lamp, shEl); EL(0, 80, 80, 9, "#FFF3D2", shEl);
+        A1.motes = [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return { el: CI(0, 0, 3 + rnd() * 2.5, "#FFF1C4", p1, { opacity: 0 }), x: 860 + rnd() * 200, k: i, sp: 0.18 + rnd() * 0.12, ph: rnd() * 6 }; });
+
+        var flyL = G({}, p1); // tickets in flight are above the whole room
+
+        // ---- the 52 slips: a pile in jar-local coordinates (bottom centre of the jar = 0,0)
+        var rp = mulberry32(5252), slips = [];
+        var rowsY = [-40, -78, -116, -154, -192, -230, -266];
+        var glowAt = { "6,1": 0, "5,5": 1, "4,0": 2, "3,3": 3, "2,7": 4, "1,0": 5 };
+        var greyCols = []; for (var gc = 0; gc < 46; gc++) greyCols.push(gc % 7);
+        for (var sw = greyCols.length - 1; sw > 0; sw--) { var sj = Math.floor(rp() * (sw + 1)), tmp = greyCols[sw]; greyCols[sw] = greyCols[sj]; greyCols[sj] = tmp; }
+        var gi = 0;
+        rowsY.forEach(function (ry, r) {
+          var cols = r === 6 ? [1, 3, 5, 7] : [0, 1, 2, 3, 4, 5, 6, 7];
+          var order = cols.slice().sort(function (a, b) { return rp() - 0.5; });
+          order.sort(function (a, b) { return (glowAt[r + "," + a] !== undefined ? 1 : 0) - (glowAt[r + "," + b] !== undefined ? 1 : 0); });
+          order.forEach(function (j) {
+            var gk = glowAt[r + "," + j], glow = gk !== undefined;
+            var col = glow ? GEN[gk] : GEN[greyCols[gi++]];
+            slips.push({ x: -105 + 30 * j + (rp() - 0.5) * 12, y: ry + (rp() - 0.5) * 8, rot: (rp() - 0.5) * 52, sc: 0.8 + rp() * 0.1, glow: glow, gk: gk, g: col,
+              ph: rp() * 6.3, row: r });
+          });
+        });
+        slips.forEach(function (b, i) { b.i = i; b.tk = makeTicket(b.g, b.glow ? b.g.c : C.slip);
+          b.wJar = G({}, inJarL); b.wFly = G({}, flyL); b.wOut = G({}, A1.outL); });
+        // exit order: top of the pile first
+        slips.slice().sort(function (a, b) { return a.y - b.y || a.x - b.x; }).forEach(function (b, k) { b.k = k; });
+        slips.forEach(function (b) {
+          b.te = 4.1 + 0.0082 * b.k;
+          b.mx = (rp() - 0.5) * 92;
+          b.dx = b.x * 1.7 + (rp() - 0.5) * 380; b.dy = 200 + rp() * 300;
+          b.d = 0.0115 * b.k; b.R = 18 + rp() * 110; b.om = 1.4 + rp() * 1.6; b.phi = rp() * 6.3; b.m = 0.82 + rp() * 0.36;
+          b.fhz = 6 + rp() * 2.4; b.fph = rp() * 6.3; b.gph = rp() * 6.3;
+        });
+        // sighs (grey slips near the top) and the puffs they breathe out
+        var sighEv = [[0.45, 6, 3], [1.25, 5, 2], [1.85, 4, 6], [2.45, 5, 0], [2.7, 6, 7], [2.95, 4, 3], [3.2, 5, 7], [3.42, 3, 1]];
+        var sighs = [];
+        sighEv.forEach(function (e, n) {
+          var cand = slips.filter(function (b) { return !b.glow && b.row === e[1]; }).sort(function (a, b) { return Math.abs(a.x - (-105 + 30 * e[2])) - Math.abs(b.x - (-105 + 30 * e[2])); })[0];
+          if (!cand) return;
+          (cand.sighs = cand.sighs || []).push(e[0]);
+          var g = G({ opacity: 0 }, puffL), j = J(g); CI(-8, 0, 9, "#F2EEF6", g); CI(5, -5, 11, "#F2EEF6", g); CI(14, 2, 7, "#F2EEF6", g);
+          sighs.push({ t0: e[0], b: cand, g: g, j: j, n: n });
+        });
+        var fogSlip = sighs[5] ? sighs[5].b : null;
+        // wall spots for the glowing slips
+        slips.filter(function (b) { return b.glow; }).forEach(function (b) {
+          b.spot = CI(JX + b.x * 1.25 - 20, JY + b.y - 30, 110, radial("gs" + b.gk, b.g.c, 0.55), spotsL, { opacity: 0.4 });
+        });
+
+        // ---- jar body pose (pure function of t)
+        function jarPose(t) {
+          var p = { hop: 0, r: 0, sx: 1, sy: 1 };
+          p.sy = 1 + 0.012 * Math.sin((2 * Math.PI * t) / 2.4);
+          // memories ping: tiny shivers when the glowing slips hop
+          p.r = 0.8 * (bump(t, 2.36, 0.2) - bump(t, 2.66, 0.2) + bump(t, 2.96, 0.2));
+          if (t >= 3.5 && t < 3.9) { var d = t - 3.5, env = Math.min(1, d / 0.12) * (1 - d / 0.4); p.r += 6 * env * Math.sin(2 * Math.PI * 5 * d); }
+          p.sy *= K(t, [[3.86, 1], [4.0, 0.76, "power2.out"], [4.12, 1.22, "power2.out"], [4.3, 1.02, "sine.inOut"], [4.36, 1.0], [4.42, 0.84, "power2.out"], [4.7, 1, "back.out(1.6)"]]);
+          p.hop = K(t, [[4.02, 0], [4.2, -118, "power2.out"], [4.36, 0, "power2.in"]]);
+          // happy little hops while the flock is in the room
+          p.hop += K(t, [[5.5, 0], [5.62, -30, "power2.out"], [5.74, 0, "power2.in"]]) + K(t, [[6.18, 0], [6.28, -22, "power2.out"], [6.38, 0, "power2.in"]]);
+          p.sy *= K(t, [[5.44, 1], [5.5, 0.88], [5.62, 1.08], [5.74, 1], [5.8, 0.9], [5.95, 1, "back.out(2)"], [6.12, 1], [6.18, 0.9], [6.28, 1.06], [6.38, 1], [6.44, 0.92], [6.56, 1, "back.out(2)"]]);
+          p.sx = 1 + (1 - p.sy) * 0.6;
+          return p;
+        }
+        function jarToWorld(lx, ly, p) {
+          var x = lx * p.sx, y = ly * p.sy, a = (p.r * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+          return { x: JX + x * c - y * s, y: JY + p.hop + x * s + y * c };
+        }
+        slips.forEach(function (b) { b.M = jarToWorld(b.mx, -392, jarPose(b.te)); });
+
+        // ---- the flock path through the room (stage coordinates) [t, x, y, depth]
+        var FP = [[4.5, 400, 300, 1.0], [4.85, 170, 410, 1.05], [5.2, 150, 820, 1.2], [5.55, 440, 1230, 1.6], [5.9, 820, 1110, 1.35],
+          [6.2, 905, 760, 1.05], [6.45, 740, 520, 0.85], [6.72, 800, 640, 0.55], [7.1, 820, 600, 0.28]];
+        var settleEnd = 5;
+        function slipLocal(b, t) {
+          var y = b.y, sx = 1, sy = 1 + 0.03 * Math.sin((2 * Math.PI * t) / 2.4 + b.ph), rot = 0, eye = b.glow ? 1 : 0.42;
+          if (!b.glow) {
+            y += settleEnd * sm((t - 2.4) / 1.1); sy *= 1 - 0.035 * sm((t - 2.4) / 1.1);
+            (b.sighs || []).forEach(function (s0) {
+              var d = t - s0; if (d < 0 || d > 1.15) return;
+              var inh = d < 0.42 ? EZ("sine.inOut")(d / 0.42) : 1 - EZ("power2.out")(clamp((d - 0.42) / 0.5, 0, 1));
+              var exh = d < 0.42 ? 0 : bump(d, 0.42, 0.73);
+              sy *= 1 + 0.14 * inh - 0.12 * exh; sx *= 1 + 0.04 * inh + 0.05 * exh; y += -6 * inh + 3 * exh; rot += 7 * exh;
+              eye = d > 0.4 && d < 0.95 ? 0.08 : eye;
+            });
+          } else {
+            var hopT = 2.34 + b.gk * 0.15;
+            y += K(t, [[hopT, 0], [hopT + 0.12, -18, "power2.out"], [hopT + 0.26, 0, "power2.in"]]);
+            sy *= K(t, [[hopT - 0.06, 1], [hopT, 0.82], [hopT + 0.1, 1.14], [hopT + 0.26, 1], [hopT + 0.32, 0.88], [hopT + 0.46, 1, "back.out(2)"]]);
+            if ((t > 1.6 + b.gk * 0.3 && t < 1.73 + b.gk * 0.3)) eye = 0.08;
+          }
+          return { x: b.x, y: y, sx: sx, sy: sy, rot: rot, eye: eye };
+        }
+        function slipPos(b, t) {
+          if (t < b.te - 0.12) {
+            var L = slipLocal(b, t), p = jarToWorld(L.x, L.y, jarPose(t));
+            return { x: p.x, y: p.y, sx: b.sc * L.sx * jarPose(t).sx, sy: b.sc * L.sy * jarPose(t).sy, r: b.rot + L.rot + jarPose(t).r, eye: L.eye, layer: 0, u: 0 };
+          }
+          if (t < b.te) {
+            var q = EZ("power2.in")((t - (b.te - 0.12)) / 0.12), jp = jarPose(t), y0 = b.y + (b.glow ? 0 : settleEnd);
+            var w = jarToWorld(lerp(b.x, b.mx, q), lerp(y0, -392, q), jp);
+            return { x: w.x, y: w.y, sx: b.sc, sy: b.sc * (1 + 0.15 * q), r: b.rot * (1 - q) + jp.r, eye: 1, layer: 0, u: 0 };
+          }
+          var qa = EZ("power2.out")(clamp((t - b.te) / 0.34, 0, 1));
+          var ax = b.M.x + b.dx * qa, ay = b.M.y - b.dy * qa;
+          var bl = sm((t - b.te - 0.16) / 0.62);
+          var F = CR(FP, t - b.d), spread = (1 + 0.25 * Math.sin(2.1 * t + 0.5)) * F.s;
+          var fx = F.x + b.R * Math.cos(b.om * t + b.phi) * spread, fy = F.y + 0.62 * b.R * Math.sin(b.om * t + b.phi) * spread;
+          var u = EZ("power2.inOut")(clamp((t - b.te) / 0.22, 0, 1));
+          var sc = lerp(b.sc, 0.6 * F.s * b.m, bl);
+          return { x: lerp(ax, fx, bl), y: lerp(ay, fy, bl), sx: sc, sy: sc, r: null, eye: 1, layer: t - b.d > 6.66 ? 2 : 1, u: u };
+        }
+
+        // =====================================================================================
+        // STAGE 2 — the street front at dusk; the flock lands, one ticket per building (the special moment)
+        // =====================================================================================
+        var s3 = scene("rooftops"), p3 = s3.g, A3 = {};
+        R(-400, -400, 1900, 920, C.skyA, 0, p3); R(-400, 520, 1900, 180, C.skyB, 0, p3); R(-400, 700, 1900, 120, C.skyC, 0, p3); R(-400, 820, 1900, 900, C.skyD, 0, p3);
+        A3.stars = [];
+        for (var st = 0; st < 36; st++) { var sx0 = -60 + rnd() * 1200, sy0 = 60 + rnd() * 600; if (Math.abs(sx0 - 870) < 80 && Math.abs(sy0 - 610) < 80) continue;
+          A3.stars.push({ el: CI(sx0, sy0, 2 + rnd() * 2.6, "#FFF4DA", p3), ph: rnd() * 6.3, w: 1.5 + rnd() * 3 }); }
+        A3.moonGlow = CI(870, 610, 110, radial("gMoon", "#FFF1C4", 0.5), p3); CI(870, 610, 42, "#FFF1C4", p3); CI(888, 597, 37, C.skyB, p3);
+        A3.clouds = [[160, 560, "#B092D3", 1.0], [700, 740, "#EBBBD3", 0.85], [420, 860, "#FBE0D2", 0.9]].map(function (c, i) {
+          var g = G({}, p3), j = J(g, c[0], c[1]); j.sx = j.sy = c[3]; j.ph = i * 2.1;
+          CI(-50, 0, 34, c[2], g); CI(0, -18, 44, c[2], g); CI(50, 0, 30, c[2], g); R(-84, 0, 168, 32, c[2], 16, g); return j; });
+        // far skyline, two rows; a landing ticket lights its building in its own colour
+        var farB = [];
+        function farRow(n, x0, span, top0, top1, bot, col, winCol, sc, rr) {
+          for (var i = 0; i < n; i++) {
+            var w = (span / n) * (0.9 + rr() * 0.3), x = x0 + (span / n) * i + (rr() - 0.5) * 14, top = top0 + rr() * (top1 - top0);
+            R(x, top, w, bot - top, col, 0, p3); R(x + w - 10, top, 10, bot - top, sh(col, 0.94), 0, p3);
+            if (rr() < 0.4) R(x + w * 0.3, top - 16, w * 0.4, 18, col, 2, p3);
+            var cells = [];
+            for (var yy = top + 16; yy < bot - 10; yy += 26) for (var xx = x + 12; xx < x + w - 18; xx += 20) { R(xx, yy, 10, 14, winCol, 2, p3); if (rr() < 0.7) cells.push([xx, yy]); }
+            var lit = G({ opacity: 0 }, p3); // after the dark windows, so it paints over them
+            cells.forEach(function (c) { R(c[0], c[1], 10, 14, "#FFFFFF", 2, lit); });
+            farB.push({ x: x, w: w, top: top, lit: lit, sc: sc, tx: x + w / 2 - 5, ty: top - 24 * sc + 2 });
+          }
+        }
+        var rf = mulberry32(4848);
+        farRow(10, -40, 1160, 770, 830, 1150, "#C2ABD9", "#B39CCD", 0.3, rf);
+        farRow(9, -10, 1120, 850, 905, 1170, "#AD93CC", "#9C83BE", 0.38, rf);
+        // the four venues, tall street fronts
+        var V = [];
+        function vWin(v, x, y, w, h, litCol, dl) { R(x - 4, y - 4, w + 8, h + 8, "#F7E6D2", 4, p3); R(x, y, w, h, "#6E5A86", 3, p3); var l = R(x, y, w, h, litCol, 3, p3, { opacity: 0 }); v.wins.push({ el: l, ph: rnd() * 6.3, dl: dl === undefined ? rnd() * 0.25 : dl }); }
+        // concert hall (music)
+        var V1 = { wins: [], tx: 160, ty: 1357 }; V.push(V1);
+        R(50, 1000, 240, 570, "#D98F6B", 0, p3); R(268, 1000, 22, 570, "#C78059", 0, p3); R(40, 984, 260, 26, "#C27753", 6, p3); R(50, 1296, 240, 12, "#C78059", 0, p3);
+        for (var cr = 0; cr < 3; cr++) for (var cc = 0; cc < 3; cc++) vWin(V1, 74 + cc * 74, 1040 + cr * 84, 46, 56, "#D9CCFA");
+        R(103, 1330, 114, 54, "#3B3552", 9, p3);
+        var D1 = "M 116 1570 L 116 1484 A 44 44 0 0 1 204 1484 L 204 1570 Z";
+        PA(D1, "#4A3A5C", p3); V1.door = PA(D1, "#6D4AC9", p3, { opacity: 0 });
+        V1.core = PA("M 134 1570 L 134 1490 A 26 26 0 0 1 186 1490 L 186 1570 Z", "#B9A6F2", p3, { opacity: 0 });
+        V1.notes = [0, 1, 2, 3].map(function (i) { var g = G({ opacity: 0 }, p3), j = J(g, 160, 1450);
+          if (i % 2) { PA("M -8 0 L -8 -30 L 14 -36 L 14 -6", "none", g, { stroke: "#EDE6FF", "stroke-width": 4.5, "stroke-linejoin": "round" }); EL(-12, 0, 7, 5.5, "#EDE6FF", g); EL(10, -6, 7, 5.5, "#EDE6FF", g); }
+          else { R(3, -32, 4.5, 32, "#EDE6FF", 2, g); EL(0, 0, 8, 6, "#EDE6FF", g); PA("M 7 -32 C 14 -27 17 -21 12 -13", "none", g, { stroke: "#EDE6FF", "stroke-width": 4.5, "stroke-linecap": "round" }); }
+          return { g: g, j: j, k: i }; });
+        // theatre (art)
+        var V2 = { wins: [], tx: 420, ty: 1342 }; V.push(V2);
+        V2.beams = [[318, 978, -1], [522, 978, 1]].map(function (b) { var g = G({ opacity: 0 }, p3), j = J(g, b[0], b[1]); PA("M -5 0 L 5 0 L 44 -420 L -44 -420 Z", "#F7B9CF", g, { opacity: 0.3 }); j.s = b[2]; j.g = g; return j; });
+        R(300, 980, 240, 590, "#EFC77B", 0, p3); R(518, 980, 22, 590, "#D9AC5C", 0, p3);
+        PA("M 288 984 L 420 925 L 552 984 Z", "#E3B562", p3); R(288, 976, 264, 14, "#D9AC5C", 4, p3); CI(420, 960, 12, "#D9AC5C", p3);
+        V2.curt = [];
+        [318, 396, 474].forEach(function (x, i) {
+          var W = "M " + x + " 1180 L " + x + " 1054 A 24 24 0 0 1 " + (x + 48) + " 1054 L " + (x + 48) + " 1180 Z";
+          PA(W, "#6E5A86", p3); V2.wins.push({ el: PA(W, "#FFE2B0", p3, { opacity: 0 }), ph: rnd() * 6.3, dl: i * 0.06 });
+          var cl = G({}, p3), cj = J(cl, x, 1030); R(0, 0, 24, 150, "#C43B6B", 0, cl); R(16, 0, 8, 150, "#AC345E", 0, cl);
+          var cr2 = G({}, p3), cj2 = J(cr2, x + 48, 1030); R(-24, 0, 24, 150, "#C43B6B", 0, cr2); R(-24, 0, 8, 150, "#AC345E", 0, cr2);
+          V2.curt.push(cj, cj2); R(x - 4, 1180, 56, 8, "#D9AC5C", 3, p3);
+        });
+        for (var tw2 = 0; tw2 < 3; tw2++) vWin(V2, 324 + tw2 * 78, 1220, 36, 44, "#FFE2B0");
+        R(320, 1310, 200, 64, "#8E2A4E", 12, p3);
+        V2.bulbs = []; for (var mb = 0; mb < 14; mb++) V2.bulbs.push(CI(334 + (mb % 7) * 28.7, mb < 7 ? 1317 : 1367, 4.5, "#FFE7A3", p3, { opacity: 0.25 }));
+        R(380, 1450, 80, 120, "#4E2638", 4, p3); V2.door = R(380, 1450, 80, 120, "#E0628F", 4, p3, { opacity: 0 }); R(418, 1450, 4, 120, "#4E2638", 0, p3);
+        // cafe (food)
+        var V3 = { wins: [], tx: 665, ty: 1303 }; V.push(V3);
+        R(550, 1060, 230, 510, "#8CC7B0", 0, p3); R(758, 1060, 22, 510, "#78B39C", 0, p3); R(542, 1046, 246, 20, "#6FA892", 5, p3);
+        R(733, 1018, 14, 42, "#6FA892", 3, p3);
+        [[574, 1100], [676, 1100], [574, 1186], [676, 1186]].forEach(function (q) { vWin(V3, q[0], q[1], 56, 52, "#FFE2B0"); });
+        R(608, 1278, 114, 50, "#3B3552", 9, p3);
+        R(572, 1400, 186, 170, "#6E5A86", 6, p3); V3.wins.push({ el: R(572, 1400, 186, 170, "#FFE2B0", 6, p3, { opacity: 0 }), ph: 1, dl: 0 });
+        V3.inside = G({ opacity: 0 }, p3);
+        [610, 665, 720].forEach(function (x) { LN("M " + x + " 1400 L " + x + " 1430", "#8D6A11", 2, V3.inside); PA("M " + (x - 14) + " 1446 L " + (x + 14) + " 1446 L " + (x + 8) + " 1430 L " + (x - 8) + " 1430 Z", "#C96A1E", V3.inside);
+          EL(x, 1530, 22, 6, "#B15D1A", V3.inside); R(x - 3, 1530, 6, 40, "#B15D1A", 2, V3.inside); R(x - 8, 1514, 12, 14, "#FFF6EA", 3, V3.inside); });
+        var awEl = G({}, p3); V3.awning = J(awEl, 665, 1346);
+        R(-104, 0, 208, 30, "#FBEBD9", 5, awEl); for (var aw = 0; aw < 6; aw++) { R(-104 + aw * 34.7, 0, 17.3, 30, "#C96A1E", 0, awEl); CI(-95 + aw * 34.7, 30, 8.7, "#C96A1E", awEl); CI(-78 + aw * 34.7, 30, 8.7, "#FBEBD9", awEl); }
+        V3.steam = [0, 1, 2].map(function (i) { var g = G({ opacity: 0 }, p3), j = J(g, 740, 1014); CI(0, 0, 14, "#FFF6EA", g); CI(11, -5, 10, "#FFF6EA", g); return { g: g, j: j, k: i }; });
+        // gallery (teal light)
+        var V4 = { wins: [], tx: 910, ty: 1056 }; V.push(V4);
+        V4.glow = CI(910, 1250, 260, radial("gGal", "#1F8A8A", 0.35), p3, { opacity: 0 });
+        R(790, 1000, 240, 570, "#EDE3D6", 0, p3); R(1008, 1000, 22, 570, "#D9CDBE", 0, p3); R(782, 986, 256, 20, "#D3C6B4", 5, p3);
+        R(853, 1030, 114, 52, "#3B3552", 9, p3);
+        V4.pics = [];
+        [808, 880, 952].forEach(function (x, i) {
+          R(x - 6, 1104, 72, 232, "#D3C6B4", 6, p3); R(x, 1110, 60, 220, "#6E5A86", 3, p3);
+          V4.wins.push({ el: R(x, 1110, 60, 220, "#D9EFEF", 3, p3, { opacity: 0 }), ph: rnd() * 6, dl: i * 0.12 });
+          var pic = G({ opacity: 0 }, p3); R(x + 8, 1170, 44, 62, "#FFF6EA", 2, pic); R(x + 12, 1174, 36, 54, ["#F6C9A8", "#BFE0D6", "#EBE4FB"][i], 1, pic);
+          if (i === 0) { CI(x + 30, 1192, 8, "#C96A1E", pic); PA("M " + (x + 12) + " 1228 L " + (x + 25) + " 1206 L " + (x + 33) + " 1218 L " + (x + 40) + " 1210 L " + (x + 48) + " 1228 Z", "#3E7D3A", pic); }
+          if (i === 1) { CI(x + 24, 1196, 10, "#1F8A8A", pic); R(x + 30, 1206, 13, 16, "#C43B6B", 2, pic); }
+          if (i === 2) { PA("M " + (x + 12) + " 1228 C " + (x + 20) + " 1190 " + (x + 40) + " 1190 " + (x + 48) + " 1228 Z", "#6D4AC9", pic); CI(x + 38, 1192, 5, "#A07813", pic); }
+          V4.pics.push({ g: pic, dl: i * 0.12 });
+        });
+        for (var gw = 0; gw < 2; gw++) vWin(V4, 812 + gw * 140, 1380, 56, 40, "#D9EFEF");
+        R(870, 1440, 80, 130, "#6E5A86", 4, p3); V4.door = R(870, 1440, 80, 130, "#9FD3C0", 4, p3, { opacity: 0 }); R(908, 1440, 4, 130, "#D3C6B4", 0, p3);
+        // street with light spills and a string of bulbs across the fronts
+        R(-400, 1570, 1900, 100, "#CDBBA6", 0, p3); R(-400, 1570, 1900, 8, "#BCA992", 0, p3);
+        V1.spill = PA("M 116 1578 L 204 1578 L 250 1670 L 70 1670 Z", "#6D4AC9", p3, { opacity: 0 });
+        V2.spill = PA("M 380 1578 L 460 1578 L 500 1670 L 340 1670 Z", "#C43B6B", p3, { opacity: 0 });
+        V3.spill = PA("M 572 1578 L 758 1578 L 790 1670 L 540 1670 Z", "#FFD98A", p3, { opacity: 0 });
+        V4.spill = PA("M 870 1578 L 950 1578 L 990 1670 L 830 1670 Z", "#1F8A8A", p3, { opacity: 0 });
+        A3.sbulbs = [];
+        (function () { var x0 = -60, y0 = 1404, x1 = 1140, y1 = 1414, mx = 540, my = 1480;
+          LN("M " + x0 + " " + y0 + " Q " + mx + " " + my + " " + x1 + " " + y1, "#5B4E46", 3, p3);
+          for (var i = 1; i < 22; i++) { var q = i / 22, x = (1 - q) * (1 - q) * x0 + 2 * (1 - q) * q * mx + q * q * x1, y = (1 - q) * (1 - q) * y0 + 2 * (1 - q) * q * my + q * q * y1;
+            var gl = CI(x, y + 8, 14, "#FFE9A0", p3, { opacity: 0 }); CI(x, y + 8, 6, "#8E8076", p3); var on = CI(x, y + 8, 6, "#FFE08A", p3, { opacity: 0 });
+            A3.sbulbs.push({ on: on, gl: gl, x: x, ph: rnd() * 6.3 }); } })();
+        // near roofs (we are above them): a tin roof with a chimney, a flat roof with an antenna and laundry
+        var chEl = G({}, p3); A3.chimney = J(chEl, 40, 1735);
+        R(-32, -120, 64, 130, "#C27753", 4, chEl); R(-40, -132, 80, 18, "#A9623F", 5, chEl); R(-32, -88, 64, 6, "#B06A47", 0, chEl);
+        A3.smoke = [0, 1, 2, 3].map(function (i) { var g = G({ opacity: 0 }, p3), j = J(g, 40, 1600); CI(0, 0, 18, "#E9DDF0", g); CI(14, -6, 13, "#E9DDF0", g); return { g: g, j: j, k: i }; });
+        PA("M -300 2000 L -300 1790 L 120 1700 L 470 1800 L 470 2000 Z", "#8F7BB0", p3);
+        PA("M 120 1700 L 470 1800 L 470 2000 L 120 2000 Z", "#7F6BA2", p3);
+        for (var sm2 = 0; sm2 < 8; sm2++) { var xa = -230 + sm2 * 92; LN("M " + xa + " " + (xa < 120 ? 1790 - (xa + 300) * 0.214 : 1700 + (xa - 120) * 0.286) + " L " + (xa - 30) + " 2000", "#A08DC0", 5, p3, { opacity: 0.7 }); }
+        LN("M -300 1790 L 120 1700 L 470 1800", "#A897C8", 12, p3);
+        R(470, 1800, 900, 300, "#9D8FB8", 0, p3); R(466, 1788, 904, 24, "#B3A6CB", 5, p3); R(466, 1810, 904, 8, "#8C7EA8", 0, p3);
+        var anEl = G({}, p3); A3.antenna = J(anEl, 600, 1790);
+        LN("M 0 0 L 0 -200", "#4E4560", 6, anEl); [[-180, 44], [-142, 34], [-106, 24]].forEach(function (a) { LN("M " + (-a[1]) + " " + a[0] + " L " + a[1] + " " + a[0], "#4E4560", 5, anEl); });
+        A3.antLight = CI(0, -204, 7, "#FFD27A", anEl); A3.antGlow = CI(0, -204, 18, "#FFD27A", anEl, { opacity: 0.3 });
+        LN("M 760 1790 L 760 1690", "#4E4560", 6, p3); LN("M 1040 1790 L 1040 1700", "#4E4560", 6, p3);
+        LN("M 760 1696 Q 900 1736 1040 1706", "#6B6080", 3, p3);
+        A3.laundry = [[820, 1712, "#F7C3B9", 44, 58], [900, 1720, "#FFF6EA", 54, 70], [980, 1714, "#9FD3C0", 40, 54]].map(function (l, i) {
+          var g = G({}, p3), j = J(g, l[0], l[1]); R(-l[3] / 2, 0, l[3], l[4], l[2], 6, g); R(-l[3] / 2, l[4] - 10, l[3], 10, sh(l[2], 0.9), 4, g);
+          R(-l[3] / 2 + 4, -5, 6, 12, "#C9A27A", 2, g); R(l[3] / 2 - 10, -5, 6, 12, "#C9A27A", 2, g); j.ph = i * 1.3; return j; });
+        var cityL = G({}, p3);
+
+        // ---- every ticket gets a fate: four venue heroes, nineteen skyline roofs, the rest fly on over the horizon
+        var heroes = [0, 1, 2, 4].map(function (gk, vi) {
+          var b = slips.filter(function (s) { return !s.glow && s.g === GEN[gk]; })[0]; b.venue = V[vi]; return b; });
+        var rs = mulberry32(777);
+        slips.forEach(function (b) { b.wCity = G({}, cityL);
+          b.S = { x: 540 + (rs() - 0.5) * 760, y: 1650 + (rs() - 0.5) * 340 }; b.s0 = 1.2 + rs() * 0.8; b.q0 = 0.05 + rs() * 0.07; b.wob = rs() * 6.3; });
+        var rest = slips.filter(function (b) { return !b.venue; }).sort(function (a, b) { return a.S.x - b.S.x; });
+        var farSorted = farB.slice().sort(function (a, b) { return a.tx - b.tx; }), nf = farSorted.length, landers = {};
+        for (var li = 0; li < nf; li++) landers[Math.round((li * (rest.length - 1)) / (nf - 1))] = farSorted[li];
+        rest.forEach(function (b, i) {
+          var fb = landers[i];
+          if (fb) { b.far = fb; b.T = { x: fb.tx, y: fb.ty }; b.sT = fb.sc; b.L = 7.3 + (0.6 * Math.abs(fb.tx - 540)) / 560 + rs() * 0.35;
+            fb.lit.querySelectorAll("rect").forEach(function (r) { r.setAttribute("fill", mix(b.g.c, "#FFE9B8", 0.3)); }); }
+          else { b.away = true; b.T = { x: 280 + rs() * 520, y: 735 + rs() * 50 }; b.sT = 0.05; b.L = 7.75 + rs() * 0.6; }
+        });
+        heroes.forEach(function (b, vi) { b.T = { x: b.venue.tx, y: b.venue.ty }; b.sT = 0.85; b.L = [7.45, 7.62, 7.8, 7.98][vi]; b.S.x = lerp(b.S.x, b.T.x, 0.5); b.s0 = 1.9; });
+        slips.forEach(function (b) { b.Cp = { x: (b.S.x + b.T.x) / 2 + (rs() - 0.5) * (b.away ? 360 : 200), y: Math.min(b.S.y, b.T.y) - (b.away ? 60 : 140) - rs() * 220 }; });
+        function cityPos(b, t) {
+          var q = clamp((t - 6.9) / (b.L - 6.9), 0, 1), e = b.q0 + (1 - b.q0) * EZ(b.away ? "power1.inOut" : "power2.out")(q), n = 1 - e;
+          var x = n * n * b.S.x + 2 * n * e * b.Cp.x + e * e * b.T.x, y = n * n * b.S.y + 2 * n * e * b.Cp.y + e * e * b.T.y;
+          var w = 30 * n * Math.sin(t * 5 + b.wob);
+          return { x: x + w, y: y + 0.4 * w, s: Math.exp(lerp(Math.log(b.s0), Math.log(b.sT), e)) };
+        }
+
+        // =====================================================================================
+        // CHOREOGRAPHY — every value is a function of t
+        // =====================================================================================
+        var TC = 6.9, SP = 8.7;
+        function zsort(layer, list, key) { list.slice().sort(function (a, b) { return key(a) - key(b) || a.i - b.i; }).forEach(function (b) { layer.appendChild(b.w); }); }
+
+        function paintBedroom(t) {
+          showScene(s1);
+          // --- room life
+          A1.patch.x = t * 5; A1.patch.y = -t * 3; A1.patch.apply();
+          op(A1.lampGlow, 0.75 + 0.06 * Math.sin(t * 2.7));
+          A1.stars.forEach(function (s) { op(s.el, 0.45 + 0.55 * Math.abs(Math.sin(t * s.w + s.ph))); });
+          op(A1.moonGlow, 0.18 + 0.06 * Math.sin(t * 2));
+          A1.clouds.forEach(function (c, i) { c.x = 26 * Math.sin((2 * Math.PI * t) / 5 + c.ph); c.apply(); });
+          A1.plane.tx = WX - 20 + t * 42; A1.plane.ty = WY + 150 - t * 6; A1.plane.apply(); op(A1.planeL, Math.floor(t * 2.5) % 2 ? 1 : 0.25);
+          A1.lights.forEach(function (l) { op(l.el, l.base * (0.65 + 0.35 * Math.sin(t * l.w + l.ph))); });
+          var gust = osc(t, 6.05, 1, 1.4, 1.2);
+          A1.curtL.r = 1.3 * Math.sin(t * 1.8) - 6 * Math.max(0, gust) - 4 * bump(t, 4.1, 0.6); A1.curtL.sx = 1 + 0.03 * Math.sin(t * 1.8 + 0.8) + 0.1 * bump(t, 6.0, 0.9); A1.curtL.apply();
+          A1.curtR.r = -1.1 * Math.sin(t * 1.6 + 1.2) + 7 * Math.max(0, gust); A1.curtR.sx = 1 + 0.03 * Math.sin(t * 1.6 + 2) + 0.12 * bump(t, 6.0, 0.9); A1.curtR.apply();
+          A1.sash.sx = K(t, [[6.05, 1], [6.38, 0.16, "power2.inOut"]]) + osc(t, 6.38, 0.05, 3, 5); A1.sash.apply(); op(A1.sashShade, 0.6 * (1 - A1.sash.sx));
+          A1.bulbs.forEach(function (b, i) {
+            var near = Math.exp(-Math.pow((t - (b.x < 600 ? 4.85 + (b.x + 140) / 1600 : 6.2)) / 0.25, 2));
+            var tw = 0.72 + 0.28 * Math.sin(t * b.w + b.ph) + 0.3 * near;
+            op(b.on, Math.min(1, tw)); op(b.gl, 0.22 + 0.25 * tw);
+            b.j.r = 3 * Math.sin(t * 1.4 + i * 0.5) + 16 * near * Math.sin(t * 9 + i); b.j.apply(); });
+          A1.mobile.r = 3 * Math.sin(t * 0.9) + osc(t, 4.8, 9, 0.9, 1.1); A1.mobile.apply();
+          A1.cranes.forEach(function (c, i) { c.r = 6 * Math.sin(t * 1.3 + c.ph) + osc(t, 4.85 + i * 0.05, 18, 1.6, 1.6); c.apply();
+            c.wing.sy = 0.75 + 0.25 * Math.sin(t * 2.2 + c.ph) + 0.4 * Math.max(0, osc(t, 4.85, 1, 4, 2.5)); c.wing.apply(); });
+          A1.leaves.forEach(function (l, i) { l.r = l.base + 2.4 * Math.sin(1.6 * t + i) + osc(t, 4.1, 8 * (i % 2 ? 1 : -1), 3, 3) + osc(t, 5.15, 10 * (i % 2 ? -1 : 1), 2.5, 2.5); l.apply(); });
+          A1.flame.r = 5 * Math.sin(t * 11) + 3 * Math.sin(t * 17) - 28 * Math.max(0, osc(t, 4.1, 1, 2, 3)); A1.flame.sy = 1 + 0.12 * Math.sin(t * 13) - 0.3 * bump(t, 4.1, 0.4); A1.flame.apply();
+          op(A1.candleGlow, 0.7 + 0.15 * Math.sin(t * 13) + 0.1 * Math.sin(t * 7));
+          A1.shade.r = 1.5 * Math.sin(t * 1.2) + osc(t, 5.85, 7, 1.6, 1.8); A1.shade.apply();
+          A1.motes.forEach(function (m) { var q = frac(t * m.sp + m.k * 0.13); m.el.setAttribute("cx", f(m.x + 18 * Math.sin(t * 0.8 + m.ph))); m.el.setAttribute("cy", f(1300 - q * 340)); op(m.el, 0.7 * puffQ(q)); });
+          bow.r = 3 * Math.sin(t * 2.1) + osc(t, 4.0, 14, 3, 3); bow.apply(); tails.r = 5 * Math.sin(t * 2.6 + 1) + osc(t, 4.05, 20, 3, 3); tails.apply();
+
+          // --- the jar
+          var jp = jarPose(t);
+          [jbRoot, jfRoot].forEach(function (j) { j.y = jp.hop; j.r = jp.r; j.apply(); });
+          [jbBody, jfBody].forEach(function (j) { j.sx = jp.sx; j.sy = jp.sy; j.apply(); });
+          lidJ.ty = -404 * jp.sy; lidJ.sx = jp.sx; lidJ.y = K(t, [[3.86, 0], [3.96, -3], [4.0, 0]]) + 3 * Math.sin(t * 60) * (t > 3.6 && t < 3.88 ? 1 : 0); lidJ.apply();
+          op(lidR, t < 4.1 ? 1 : 0);
+          // world lid: flies off, lands on the quilt, spins down like a coin
+          op(A1.wlidEl, t >= 4.1 ? 1 : 0);
+          if (t >= 4.1) {
+            var L0 = jarToWorld(0, -404, jarPose(4.1)), q = clamp((t - 4.1) / 0.85, 0, 1);
+            var wl = A1.wlid; wl.tx = lerp(L0.x, 700, q); wl.ty = lerp(L0.y, 1454, q) - 4 * 640 * q * (1 - q) * (1 - 0.35 * q);
+            wl.r = -1080 * EZ("power1.out")(q) + osc(t, 4.95, 16, 3.2, 3.2); wl.y = Math.min(0, osc(t, 4.95, -40, 2.6, 4.5));
+            var sc0 = lerp(1, 0.86, q); wl.sx = sc0 * (t > 4.95 ? 1 - 0.25 * Math.abs(osc(t, 4.95, 1, 2.2, 2.4)) : 1); wl.sy = sc0; wl.apply();
+          }
+          // pop ring + puffs at the mouth
+          var MO = jarToWorld(0, -404, jarPose(4.1)), rq = clamp((t - 4.1) / 0.32, 0, 1);
+          A1.ring.setAttribute("cx", f(MO.x)); A1.ring.setAttribute("cy", f(MO.y)); A1.ring.setAttribute("r", f(30 + 160 * EZ("power2.out")(rq))); op(A1.ring, t > 4.1 && rq < 1 ? 0.8 * (1 - rq) : 0);
+          A1.ring.setAttribute("stroke-width", f(10 * (1 - rq) + 1));
+          A1.popPuffs.forEach(function (p) { var q2 = clamp((t - 4.1) / 0.5, 0, 1), a = (p.a * Math.PI) / 180; op(p.g, t > 4.1 && q2 < 1 ? 0.9 * (1 - q2) : 0);
+            p.j.tx = MO.x + Math.cos(a) * 140 * EZ("power2.out")(q2); p.j.ty = MO.y + Math.sin(a) * 90 * EZ("power2.out")(q2); p.j.sx = p.j.sy = 0.5 + 0.9 * q2; p.j.apply(); });
+          // face: wistful → looks at the window → determined → pop → delighted, watches the flock
+          var F = CR(FP, t - 0.2), look = t > 4.6;
+          face.eyes.tx = look ? clamp((F.x - JX) / 40, -8, 8) : K(t, [[2.3, 0], [2.45, -6, "power2.out"], [2.75, -6], [2.9, 6, "power2.out"], [3.15, 6], [3.3, 8, "power2.out"], [3.5, 8], [3.6, 0]]);
+          face.eyes.ty = -112 + (look ? clamp((F.y - (JY - 200)) / 60, -7, 5) : K(t, [[0, 4], [2.3, 4], [2.45, 0], [3.3, -7, "power2.out"], [3.5, -7], [3.6, 0]]));
+          var open = K(t, [[0, 0.62], [2.3, 0.62], [2.4, 1], [3.3, 1], [3.38, 1.15, "back.out(2)"], [3.86, 1.15], [3.92, 0.25], [4.02, 0.25], [4.06, 1.25, "power2.out"], [4.4, 1.1]]);
+          if ((t > 1.05 && t < 1.18) || (t > 6.0 && t < 6.13)) open = 0.06;
+          face.eyes.sy = open; face.eyes.apply();
+          var happy = t > 4.62 && t < 5.36;
+          op(face.eyesEl, happy ? 0 : 1); op(face.happy, happy ? 1 : 0);
+          face.brows.forEach(function (b) { var on = t > 3.36 && t < 4.5; op(b.g, on ? 1 : 0); b.ty = -132 - (t < 3.56 ? 6 : 0); b.r = t < 3.56 ? -b.s * 8 : b.s * 16; b.apply(); });
+          var mo = t > 4.04 && t < 4.5; op(face.mouthO, mo ? 1 : 0); op(face.mouthN, mo ? 0 : 1);
+          face.mouthN.setAttribute("d", t > 4.5 ? "M -14 -90 C -6 -78 6 -78 14 -90" : t > 3.56 ? "M -9 -86 L 9 -86" : t > 3.3 ? "M -8 -88 C -3 -82 3 -82 8 -88" : "M -9 -86 C -4 -83 4 -83 9 -86");
+
+          // --- the slips
+          var flying = [];
+          slips.forEach(function (b) {
+            var p = slipPos(b, t), k = b.tk;
+            put(k, p.layer === 0 ? b.wJar : p.layer === 1 ? b.wFly : b.wOut);
+            if (p.layer === 0) {
+              var gl = b.glow ? 0.62 + 0.18 * Math.sin(t * 3 + b.ph) + 0.4 * bump(t, 2.34 + b.gk * 0.15, 0.5) : 0;
+              poseTk(k, p.x, p.y, p.sx, p.sy, p.r, 0, 0, p.eye, gl); k.halo.setAttribute("r", b.glow ? 70 : 50);
+            } else {
+              var a = slipPos(b, t - 0.017), c = slipPos(b, t + 0.017), vx = c.x - a.x, vy = c.y - a.y;
+              var head = (Math.atan2(vy, vx) * 180) / Math.PI + 90 + 10 * Math.sin(t * 3 + b.fph);
+              var r = lerpAng(b.rot, head, sm((t - b.te) / 0.3));
+              var amp = 0.75 + 0.25 * Math.sin(1.3 * t + b.gph), raise = p.u >= 1 ? amp * (0.5 + 0.5 * Math.sin(2 * Math.PI * b.fhz * t + b.fph)) : 0;
+              var bl2 = (Math.floor(t * 3 + b.fph) % 9 === 0 && frac(t * 3 + b.fph) < 0.4) ? 0.08 : 1;
+              poseTk(k, p.x, p.y, p.sx, p.sy, r, p.u, raise, bl2, b.glow ? 0.4 * (1 - p.u) : 0);
+              if (p.layer === 1) flying.push({ w: b.wFly, i: b.i, s: p.sx });
+            }
+          });
+          zsort(flyL, flying, function (o) { return o.s; });
+          // sigh puffs rise inside the glass and flatten under the lid
+          sighs.forEach(function (s) { var d = t - s.t0 - 0.42; if (d < 0 || d > 1.1) { op(s.g, 0); return; }
+            var q = d / 1.1, L = slipLocal(s.b, s.t0 + 0.42), w = jarToWorld(L.x + 6, L.y - 18 - q * 120, jarPose(t));
+            s.j.tx = w.x + 8 * Math.sin(q * 5 + s.n); s.j.ty = w.y; s.j.sx = 0.5 + 0.7 * q; s.j.sy = (0.5 + 0.7 * q) * (q > 0.7 ? 1 - (q - 0.7) * 1.2 : 1); s.j.apply(); op(s.g, 0.85 * puffQ(q)); });
+          // the fog patch where a slip sighs against the glass
+          if (fogSlip) { var fd = t - 2.95 - 0.42; A1.fog.setAttribute("cx", f(fogSlip.x)); A1.fog.setAttribute("cy", f(fogSlip.y - 6)); op(A1.fog, fd > 0 && fd < 1.4 ? 0.45 * Math.min(1, fd / 0.15) * (1 - fd / 1.4) : 0); }
+          // memory spots on the wall follow their slips while they are in the jar
+          slips.forEach(function (b) { if (!b.spot) return; var on = t < b.te ? 1 : Math.max(0, 1 - (t - b.te) / 0.3);
+            op(b.spot, on * (0.32 + 0.1 * Math.sin(t * 2 + b.ph) + 0.4 * bump(t, 2.34 + b.gk * 0.15, 0.6))); });
+
+          // --- camera: hold close on the jar → push on the question → follow the hop → pull back for the flock → push through the window
+          s1.cam.z = KZ(t, [[0, 1.55], [0.5, 1.55], [2.2, 1.6, "sine.inOut"], [2.62, 1.76, "power2.inOut"], [4.14, 1.76], [4.96, 1.12, "power3.inOut"], [6.4, 1.12], [TC, 2.0, "power2.in"]]);
+          s1.cam.x = K(t, [[0, 452], [2.2, 452], [2.62, 440, "power2.inOut"], [4.14, 440], [4.96, 540, "power3.inOut"], [5.7, 570, "sine.inOut"], [6.4, 560, "sine.inOut"], [TC, 800, "power2.in"]]);
+          s1.cam.y = K(t, [[0, 800], [2.2, 800], [2.62, 820, "power2.inOut"], [4.14, 820], [4.96, 930, "power3.inOut"], [6.4, 930], [TC, 640, "power2.in"]]) + 0.45 * K(t, [[4.02, 0], [4.2, -118, "power2.out"], [4.36, 0, "power2.in"]]);
+          s1.apply();
+        }
+
+        function paintRooftops(t) {
+          showScene(s3);
+          A3.stars.forEach(function (s) { op(s.el, 0.4 + 0.6 * Math.abs(Math.sin(t * s.w + s.ph))); });
+          op(A3.moonGlow, 0.85 + 0.15 * Math.sin(t * 2.2));
+          A3.clouds.forEach(function (c) { c.x = 40 * Math.sin((2 * Math.PI * t) / 5.4 + c.ph); c.apply(); });
+          A3.smoke.forEach(function (s) { var q = frac(t / 1.6 + s.k * 0.25); s.j.ty = 1600 - q * 220; s.j.tx = 40 + 30 * q + 10 * Math.sin(q * 5 + s.k); s.j.sx = s.j.sy = 0.5 + q * 1.1; s.j.apply(); op(s.g, 0.8 * puffQ(q)); });
+          op(A3.antLight, Math.floor(t * 2) % 2 ? 1 : 0.35); op(A3.antGlow, Math.floor(t * 2) % 2 ? 0.45 : 0.1);
+          A3.antenna.r = 1.2 * Math.sin(t * 1.7); A3.antenna.apply();
+          A3.laundry.forEach(function (l) { l.r = 7 * Math.sin(t * 2.2 + l.ph); l.sx = 1 + 0.05 * Math.sin(t * 3 + l.ph); l.apply(); });
+
+          // --- the tickets
+          var order = [];
+          slips.forEach(function (b) {
+            var k = b.tk; put(k, b.wCity);
+            var p = cityPos(b, t), landed = !b.away && t >= b.L, dL = t - b.L;
+            var a = cityPos(b, t - 0.017), c = cityPos(b, t + 0.017);
+            var head = (Math.atan2(c.y - a.y, c.x - a.x) * 180) / Math.PI + 90 + 8 * Math.sin(t * 3 + b.fph);
+            var near = b.away ? 0 : sm((t - (b.L - 0.22)) / 0.22), r = lerpAng(head, 0, near);
+            var raise = landed ? 0 : (1 - near) * (0.5 + 0.5 * Math.sin(2 * Math.PI * b.fhz * t + b.fph));
+            var sy = landed ? K(dL, [[0, 0.7], [0.1, 1.12, "power2.out"], [0.26, 1, "back.out(2)"]]) : 1, sxx = landed ? 1 + (1 - sy) * 0.5 : 1;
+            var glow = landed ? Math.min(1, dL / 0.08) * (b.venue ? 0.55 + 0.12 * Math.sin(t * 4 + b.ph) : 0.8) : 0;
+            poseTk(k, p.x, p.y, p.s * sxx, p.s * sy, r, 1, raise, 1, glow);
+            k.halo.setAttribute("r", f(landed ? 50 * (1 + 1.4 * (1 - EZ("power2.out")(clamp(dL / 0.45, 0, 1)))) : 50));
+            op(k.pl, b.away ? 1 - sm((t - (b.L - 0.35)) / 0.35) : 1);
+            order.push({ w: b.wCity, i: b.i, s: landed ? -1 : p.s });
+            if (b.far) op(b.far.lit, landed ? Math.min(1, dL / 0.06) * (dL < 0.12 && dL > 0.06 ? 0.5 : 1) * 0.9 : 0);
+          });
+          zsort(cityL, order, function (o) { return o.s; });
+
+          // --- venues light up when their ticket lands
+          V.forEach(function (v, vi) {
+            var b = heroes[vi], on = clamp((t - b.L) / 0.1, 0, 1); v.on = on;
+            v.wins.forEach(function (w) { var q = clamp((t - b.L - w.dl) / 0.08, 0, 1); op(w.el, q * (0.88 + 0.12 * Math.sin(t * 3 + w.ph))); });
+            op(v.spill, on * (0.28 + 0.05 * Math.sin(t * 6)));
+          });
+          op(V1.door, V1.on * (0.88 + 0.12 * Math.sin(t * 7))); op(V1.core, V1.on * (0.6 + 0.4 * Math.sin(t * 7 + 1)));
+          V1.notes.forEach(function (n) { var ph = (t - heroes[0].L - 0.1 - n.k * 0.3) / 1.2; if (ph < 0) { op(n.g, 0); return; }
+            var q = frac(ph); n.j.ty = 1450 - q * 220; n.j.tx = 160 + 22 * Math.sin(q * 6 + n.k * 1.7) + (n.k - 1.5) * 14; n.j.r = 14 * Math.sin(q * 5 + n.k); n.j.sx = n.j.sy = 0.9 + 0.3 * q; n.j.apply(); op(n.g, puffQ(q)); });
+          var o2 = sm((t - heroes[1].L - 0.05) / 0.4);
+          V2.curt.forEach(function (c, i) { c.sx = 1 - 0.66 * o2 + 0.04 * Math.sin(t * 3 + i); c.apply(); });
+          V2.bulbs.forEach(function (bb, i) { op(bb, V2.on > 0 ? ((Math.floor(t * 10) + i) % 3 === 0 ? 1 : 0.45) : 0.25); });
+          op(V2.door, V2.on * (0.85 + 0.15 * Math.sin(t * 5 + 2)));
+          V2.beams.forEach(function (bm, i) { op(bm.g, V2.on); bm.r = bm.s * (6 + 12 * Math.sin(t * 1.6 + i * 2)); bm.apply(); });
+          V3.awning.sy = 1 + 0.04 * Math.sin(t * 7); V3.awning.apply(); op(V3.inside, V3.on);
+          V3.steam.forEach(function (s) { var q = frac(t / 1.3 + s.k * 0.33); s.j.ty = 1014 - q * 120; s.j.tx = 740 + 8 * Math.sin(q * 5 + s.k); s.j.sx = s.j.sy = 0.5 + q; s.j.apply(); op(s.g, V3.on * 0.8 * puffQ(q)); });
+          V4.pics.forEach(function (pc) { op(pc.g, clamp((t - heroes[3].L - pc.dl) / 0.1, 0, 1)); });
+          op(V4.glow, V4.on * (0.7 + 0.2 * Math.sin(t * 3))); op(V4.door, V4.on * (0.85 + 0.15 * Math.sin(t * 4)));
+          A3.sbulbs.forEach(function (bb, i) { var q = clamp((t - 8.05 - i * 0.016) / 0.05, 0, 1), tw = 0.85 + 0.15 * Math.sin(t * 9 + bb.ph); op(bb.on, q * tw); op(bb.gl, q * 0.4 * tw); });
+
+          // --- camera: in from the push-through at 1.5 → settle → one slow push as the street lights up
+          s3.cam.z = KZ(t, [[TC, 1.5], [TC + 0.95, 1.12, "power3.out"], [7.95, 1.12], [SP + 0.6, 1.18, "sine.inOut"]]);
+          s3.cam.x = K(t, [[TC, 540], [7.95, 540], [SP + 0.6, 552, "sine.inOut"]]);
+          s3.cam.y = K(t, [[TC, 1300], [TC + 0.95, 1000, "power3.out"], [7.95, 1000], [SP + 0.6, 1040, "sine.inOut"]]);
+          s3.apply();
+        }
+
+        // captions: hard cuts, explicit opacity every frame (render trap in BUILD-M.md)
+        var cap1 = document.getElementById("cap1"), cap2 = document.getElementById("cap2"), cap3 = document.getElementById("cap3");
+        function paintCaps(t) {
+          cap1.style.opacity = t < 2.2 ? 1 : 0;
+          var on2 = t >= 2.2 && t < 4.3, on3 = t >= 5.0 && t < SP;
+          cap2.style.opacity = on2 ? 1 : 0; cap3.style.opacity = on3 ? 1 : 0;
+          var q2 = EZ("back.out(2.2)")(clamp((t - 2.2) / 0.16, 0, 1)), q3 = EZ("back.out(1.9)")(clamp((t - 5.0) / 0.2, 0, 1));
+          cap2.style.transform = "scale(" + f(0.84 + 0.16 * q2) + ")";
+          cap3.style.transform = "translateY(" + f(30 * (1 - q3)) + "px) scale(" + f(0.9 + 0.1 * q3) + ")";
+        }
+
+        function paint(t) {
+          if (t < TC) paintBedroom(t); else paintRooftops(Math.min(t, 9.5));
+          paintCaps(t);
+        }
+
+        // ===== timeline: the clock for paint(t) + the day splash (as m1-sofa)
+        window.__timelines = window.__timelines || {};
+        var clock = { t: 0 };
+        var tl = gsap.timeline({ paused: true, onUpdate: function () { paint(tl.time()); } });
+        tl.to(clock, { t: DUR, duration: DUR, ease: "none" }, 0);
+        // 8.7: the still-moving city closes down into the icon tile, the icon lands, the card builds on the day ground
+        tl.fromTo("#world", { clipPath: "inset(0px 0px 0px 0px round 0px)" }, { clipPath: "inset(560px 452px 1184px 452px round 40px)", duration: 0.64, ease: "power3.inOut", immediateRender: false }, SP);
+        tl.fromTo("#icon", { opacity: 0, scale: 1 }, { opacity: 1, duration: 0.12, ease: "power1.out", immediateRender: false }, SP + 0.56);
+        tl.to("#icon", { scale: 1.14, duration: 0.1, ease: "power2.out" }, SP + 0.62);
+        tl.to("#icon", { scale: 1, duration: 0.3, ease: "back.out(2.4)" }, SP + 0.72);
+        tl.set("#world", { opacity: 0 }, SP + 0.7);
+        tl.fromTo("#word", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.26, ease: "power3.out", immediateRender: false }, SP + 0.74);
+        tl.fromTo("#line", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out", immediateRender: false }, SP + 0.84);
+        tl.fromTo("#bait", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out", immediateRender: false }, SP + 0.9);
+        tl.set("#store", { visibility: "visible" }, SP + 0.96);
+        // still from 9.82 to the end
+        paint(0);
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,86 @@
+<template>
+  <style>
+    /* Hook (0–1.8, «Хуки v3» in marketing/scripts/m-series-2026-11.md): from frame 0 a stream of real Kyiv tickets for
+       20–22.11 (prod 16.11) pours down the frame as texture under the caption; at 1.75 it bursts sideways and the
+       genre tiles in index.html take over. Self-contained: an AI clip can replace this scene. */
+    #root { position: absolute; inset: 0; overflow: hidden; background: #14110d; }
+    #s-view { position: absolute; inset: 0; filter: url(#s-mb); }
+    #s-mask { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(180deg, transparent 250px, #000 430px, #000 1450px, transparent 1560px); mask-image: linear-gradient(180deg, transparent 250px, #000 430px, #000 1450px, transparent 1560px); }
+    #s-col { position: absolute; inset: 0; }
+    .stk { position: absolute; left: 0; top: 0; width: 800px; height: 320px; }
+    .stk svg { position: absolute; left: 0; top: 0; overflow: visible; }
+    .stk .main { position: absolute; left: 0; top: 0; width: 560px; height: 320px; padding: 0 30px 0 44px; display: flex; flex-direction: column; justify-content: center; }
+    .stk .title { font-family: "Sofia Sans Condensed", sans-serif; font-weight: 700; font-size: 50px; line-height: 53px; color: #f6f0e4; }
+    .stk .place { margin-top: 18px; font-family: "Inter", sans-serif; font-weight: 400; font-size: 29px; line-height: 34px; color: #aea698; }
+    .stk .stub { position: absolute; left: 560px; top: 0; width: 240px; height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #f6f0e4; font-family: "Sofia Sans Condensed", sans-serif; }
+    .stk .bm { width: 58px; height: 58px; margin-bottom: 14px; border-radius: 50%; background: rgba(20, 17, 13, 0.8); display: flex; align-items: center; justify-content: center; }
+    .stk .bm svg { position: static; }
+    .stk .genre { font-weight: 800; font-size: 32px; line-height: 32px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .stk .time { margin: 6px 0 8px; font-family: "Sofia Sans Extra Condensed", sans-serif; font-weight: 800; font-size: 88px; line-height: 82px; font-variant-numeric: tabular-nums; }
+    .stk .day { font-family: "Inter", sans-serif; font-weight: 600; font-size: 28px; line-height: 32px; white-space: nowrap; }
+  </style>
+
+  <div id="root" data-composition-id="hook" data-width="1080" data-height="1920">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <filter id="s-mb" x="0" y="-5%" width="100%" height="110%" color-interpolation-filters="sRGB"><feGaussianBlur id="s-mbn" stdDeviation="0 0" /></filter>
+    </svg>
+    <div id="s-view"><div id="s-mask" data-layout-allow-overflow><div id="s-col" data-layout-allow-overflow></div></div></div>
+  </div>
+
+  <script>
+    (function () {
+      // m = slot below the final focus (0 = focus). Real Kyiv events 20–22.11, prod 16.11; venue = places.name, as the app's
+      // Event.placeLabel shows it; category → app label and stub colour.
+      var T = [
+        ["Підпільний стендап", "Underground Standup Club", "Стендап", "19:00", "ПТ, 20 ЛИСТ.", "#8d6a11"],
+        ["Карнавал", "Театральна зала Київської фортеці", "Мистецтво", "17:00", "СБ, 21 ЛИСТ.", "#ac345e"],
+        ["Цвях", "ORIGIN STAGE", "Музика", "18:30", "НД, 22 ЛИСТ.", "#6041b1"],
+        ["Кримінальне танго", "Київський драматичний театр \"Браво\"", "Мистецтво", "18:30", "СБ, 21 ЛИСТ.", "#ac345e"],
+        ["Суботній стендап", "Бочка пивна", "Стендап", "16:00", "СБ, 21 ЛИСТ.", "#8d6a11"],
+        ["Доімення", "Центр сучасного мистецтва М17", "Мистецтво", "19:30", "СБ, 21 ЛИСТ.", "#ac345e"],
+        ["ТНМК: Симфо хіп-хоп", "Міжнародний центр культури і мистецтв", "Музика", "19:00", "СБ, 21 ЛИСТ.", "#6041b1"],
+        ["Фрайдейс стендап", "Бочка пивна", "Стендап", "18:30", "ПТ, 20 ЛИСТ.", "#8d6a11"],
+        ["ДК Енергетик. Краще", "ORIGIN STAGE", "Музика", "19:00", "ПТ, 20 ЛИСТ.", "#6041b1"],
+        ["Інстинкт", "Театр на Троєщині", "Мистецтво", "18:30", "ПТ, 20 ЛИСТ.", "#ac345e"],
+        ["Собачий вальс", "Новий український театр", "Мистецтво", "18:30", "ПТ, 20 ЛИСТ.", "#ac345e"],
+      ];
+      var SHAPE = "M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z";
+      var BM = "M7 3.5h10A1.5 1.5 0 0 1 18.5 5v15.2L12 16.1l-6.5 4.1V5A1.5 1.5 0 0 1 7 3.5Z";
+      var P = 420, col = document.getElementById("s-col"), tks = [];
+      T.forEach(function (t, m) {
+        var d = document.createElement("div");
+        d.className = "stk";
+        d.innerHTML =
+          '<svg viewBox="0 0 800 320" width="800" height="320"><clipPath id="sk' + m + '"><path d="' + SHAPE + '"/></clipPath>' +
+          '<path d="' + SHAPE + '" fill="#221e19"/><rect x="560" y="0" width="240" height="320" fill="' + t[5] + '" clip-path="url(#sk' + m + ')"/>' +
+          '<line x1="560" x2="560" y1="42" y2="278" stroke="#14110d" stroke-width="5.8" stroke-linecap="round" stroke-dasharray="0 14"/>' +
+          '<path d="' + SHAPE + '" fill="none" stroke="#363029" stroke-width="2.3"/></svg>' +
+          '<div class="main"><div class="title">' + t[0] + '</div><div class="place">' + t[1] + "</div></div>" +
+          '<div class="stub"><div class="bm"><svg viewBox="0 0 24 24" width="30" height="30"><path d="' + BM + '" fill="none" stroke="#f6f0e4" stroke-width="2" stroke-linejoin="round"/></svg></div>' +
+          '<div class="genre">' + t[2] + '</div><div class="time">' + t[3] + '</div><div class="day">' + t[4] + "</div></div>";
+        col.appendChild(d); tks.push(d);
+      });
+
+      var tl = gsap.timeline({ paused: true });
+      // the stream: tickets at 80 % (titles 40 px, times 70 px), staggered left/right and tilted, 236 px apart so five
+      // fill y 300–1450 on frame 0 (the upper one overlaps only the next one's top margin); it pours down at ~900 px/s.
+      // Boxes are 800×320 scaled about their centre, so a visual top/left T/L is y = T − 32, x = L − 80.
+      // At 1.75 it bursts: every ticket flies out sideways and fades; the genre tiles take over in index.html.
+      var S = 0.8, PS = 236, K = 5, V = (100 + PS * K) / 1.45, B0 = 300 - PS * K, BURST = 1.75;
+      var LEFT = [140, 270], R = [2.2, -2.4];
+      tl.set("#s-mbn", { attr: { stdDeviation: "0 0" } }, 0);
+      tl.to("#s-mbn", { attr: { stdDeviation: "0 3" }, duration: 0.1, ease: "none" }, 0.03);
+      tks.forEach(function (k, m) {
+        var top0 = B0 + m * PS, side = (m + 1) % 2, x0 = LEFT[side] - 80, r = R[side];
+        var yB = top0 - 32 + V * BURST;
+        tl.set(k, { x: x0, y: top0 - 32, scale: S, rotation: r, opacity: 1, transformOrigin: "50% 50%", zIndex: 20 - m }, 0);
+        tl.to(k, { y: yB, duration: BURST, ease: "none" }, 0);
+        tl.to(k, { rotation: -r * 0.5, duration: 0.36, ease: "sine.inOut", yoyo: true, repeat: 3 }, 0.02);
+        tl.to(k, { x: x0 + (side ? 1 : -1) * (520 + (m % 3) * 90), y: yB + 160 + (m % 4) * 40, rotation: (side ? 1 : -1) * (28 + (m % 3) * 14), scale: 0.55, duration: 0.5, ease: "power3.out" }, BURST + (m % 5) * 0.02);
+        tl.to(k, { opacity: 0, duration: 0.3, ease: "power1.in" }, BURST + 0.12);
+      });
+
+      window.__timelines["hook"] = tl;
+    })();
+  </script>
+</template>

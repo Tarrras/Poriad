@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>M8 · «треба якось сходити» — TikTok, 11 с, 9:16</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: block; }
+      @font-face { font-family: "Sofia Sans Extra Condensed"; src: url("assets/fonts/SofiaSansExtraCondensed-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: block; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+      /* M8 (Хуки v3, 16.11): the plan everyone has had for half a year. Frame 0: a fridge door at night (the door is
+         ajar, warm light leaks out), the note «сходити кудись» under a magnet, the tear-off calendar already shedding
+         months (травень → листопад). The note ages, gets crumpled, a «Корінець» stub magnet (СТЕНДАП · СБ, no name, no
+         time) snaps into its place, zoom through it into the real Kyiv map (982). Night «Папір» tokens for everything
+         that is ours; the kitchen is the metaphor's own world. No coral, no faces, no «Буде з ким». Silent. */
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #14110d; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; color: #f6f0e4; font-family: "Sofia Sans Condensed", sans-serif; background: #14110d; }
+      .clip { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      #stage { z-index: 2; }
+      #scene { position: absolute; inset: 0; background: #14110d; overflow: hidden; }
+      #kitchen { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      #room, #motes, #streaks { position: absolute; left: 0; top: 0; }
+
+      /* ---- tear-off calendar on the door */
+      #cal { position: absolute; left: 565px; top: 676px; width: 260px; height: 380px; }
+      #cal .bind { position: absolute; left: 0; top: 0; width: 260px; height: 48px; border-radius: 12px; background: #363029; z-index: 20; box-shadow: 0 6px 12px rgba(0, 0, 0, 0.35); }
+      #cal .bind i { position: absolute; top: 15px; width: 18px; height: 18px; border-radius: 50%; background: #221e19; }
+      #cal .stack { position: absolute; left: 6px; top: 44px; width: 248px; height: 322px; border-radius: 0 0 10px 10px; background: #b9b0a0; box-shadow: 0 10px 18px rgba(0, 0, 0, 0.35); }
+      .pg { position: absolute; left: 0; top: 40px; width: 260px; height: 316px; border-radius: 0 0 10px 10px; background: #f6f0e4; border-top: 3px dashed #cfc6b5; color: #221e19; text-align: center; }
+      .pg .m { position: absolute; left: 0; top: 22px; width: 260px; font-weight: 800; font-size: 54px; line-height: 54px; letter-spacing: 0.02em; }
+      .pg .y { position: absolute; left: 0; top: 82px; width: 260px; font-family: "Inter", sans-serif; font-weight: 600; font-size: 20px; line-height: 24px; color: #6e675c; }
+      .pg svg { position: absolute; left: 18px; top: 124px; }
+      #p0 { z-index: 7; } #p1 { z-index: 6; } #p2 { z-index: 5; } #p3 { z-index: 4; } #p4 { z-index: 3; } #p5 { z-index: 2; } #p6 { z-index: 1; }
+
+      /* ---- the note «сходити кудись», its magnet, the crumpled ball */
+      #noteHang { position: absolute; left: 95px; top: 700px; width: 420px; height: 420px; perspective: 1000px; }
+      #note { position: absolute; left: 0; top: 0; width: 420px; height: 420px; }
+      #note svg { position: absolute; left: 0; top: 0; overflow: visible; }
+      #mag { position: absolute; left: 269px; top: 698px; width: 72px; height: 72px; }
+      #ball { position: absolute; left: 205px; top: 810px; width: 200px; height: 200px; opacity: 0; }
+
+      /* ---- the stub magnet (TicketShape stub: perforation edge, quarter notches, 42 corners), ×1.3 */
+      #stubW { position: absolute; left: 149px; top: 702px; width: 312px; height: 416px; }
+      #stubW svg { position: absolute; left: 0; top: 0; overflow: visible; }
+      #stubSh { opacity: 0.5; }
+      #stubW .txt { position: absolute; left: 10px; top: 0; width: 302px; height: 416px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #f6f0e4; }
+      #stubW .g { font-weight: 800; font-size: 44px; line-height: 44px; letter-spacing: 0.06em; }
+      #stubW .d { margin-top: 10px; font-family: "Sofia Sans Extra Condensed", sans-serif; font-weight: 800; font-size: 156px; line-height: 140px; }
+      #burst { position: absolute; left: 25px; top: 580px; opacity: 0; }
+
+      /* ---- phone with the real screen (geometry as m3: top 615+ under the plates, «Знайдено подій: 982» above 1450) */
+      #pglow { position: absolute; left: 40px; top: 560px; width: 1000px; height: 1200px; background: radial-gradient(closest-side, rgba(242, 194, 126, 0.16), rgba(242, 194, 126, 0)); opacity: 0; }
+      #pcam { position: absolute; inset: 0; }
+      #phone { position: absolute; left: 228px; top: 569px; width: 624px; height: 1329px; padding: 12px; border-radius: 76px; background: #2c2721; box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6); }
+      #screen { position: relative; width: 600px; height: 1305px; border-radius: 64px; overflow: hidden; }
+      #screen img { display: block; width: 600px; height: 1305px; }
+      #ring { position: absolute; left: 262px; top: 862px; width: 320px; height: 72px; border-radius: 36px; border: 5px solid #f6f0e4; opacity: 0; }
+
+      /* ---- captions (G style) */
+      .cap { position: absolute; left: 160px; top: 316px; width: 760px; display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: 0; z-index: 8; }
+      /* the first lines of cap1 and cap4 are ~820–830 px wide: centre those blocks on x 490 so they stay inside 60–920 */
+      #cap1, #cap4 { left: 110px; }
+      .cap span { display: block; padding: 10px 30px 16px; border-radius: 22px; background: #14110d; color: #f6f0e4; font-weight: 800; font-size: 92px; line-height: 96px; letter-spacing: -1px; white-space: nowrap; }
+
+      /* ---- end card (splash, as g20 / m3) */
+      #end { position: absolute; inset: 0; z-index: 4; }
+      #bait { position: absolute; left: 160px; top: 300px; width: 760px; text-align: center; font-weight: 700; font-size: 60px; line-height: 66px; opacity: 0; }
+      #icon { position: absolute; left: 452px; top: 560px; width: 176px; height: 176px; border-radius: 40px; opacity: 0; }
+      #word { position: absolute; left: 0; top: 770px; width: 1080px; text-align: center; font-weight: 800; font-size: 128px; line-height: 128px; letter-spacing: -1px; color: #f6f0e4; opacity: 0; }
+      #line { position: absolute; left: 0; top: 936px; width: 1080px; text-align: center; font-weight: 700; font-size: 44px; line-height: 50px; color: #aea698; opacity: 0; }
+      #store { position: absolute; left: 0; top: 1096px; width: 1080px; display: flex; flex-direction: column; align-items: center; visibility: hidden; }
+      #free { font-family: "Inter", sans-serif; font-weight: 600; font-size: 34px; line-height: 40px; color: #f6f0e4; margin-bottom: 40px; }
+      #badges { display: flex; gap: 32px; }
+      /* official badges: untouched files, both 104 px tall, hard cut in, still to the end */
+      #badges img { display: block; height: 104px; width: auto; }
+      #store .tm { margin-top: 30px; text-align: center; font-family: "Inter", sans-serif; font-weight: 400; font-size: 20px; line-height: 28px; color: #9e9688; white-space: nowrap; }
+
+      #grain { position: absolute; inset: 0; z-index: 10; pointer-events: none; opacity: 0.1; mix-blend-mode: overlay; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="11" data-fps="30" data-width="1080" data-height="1920">
+      <!-- 0–8.4: the fridge at night → zoom through the stub into the phone; the splash closes it down into the icon -->
+      <div id="stage" class="clip" data-start="0" data-duration="8.4" data-track-index="1" data-track-kind="graphics" data-layout-allow-overflow>
+        <div id="scene">
+          <div id="kitchen" data-layout-allow-overlap data-layout-allow-occlusion>
+            <svg id="room" width="1080" height="1920" viewBox="0 0 1080 1920" aria-hidden="true" data-layout-ignore>
+              <defs>
+                <linearGradient id="doorG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2b2621" /><stop offset="0.18" stop-color="#36302a" /><stop offset="1" stop-color="#312b25" /></linearGradient>
+                <linearGradient id="rimG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f2c27e" stop-opacity="0" /><stop offset="1" stop-color="#f2c27e" stop-opacity="0.16" /></linearGradient>
+                <linearGradient id="coneG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f2c27e" stop-opacity="0.5" /><stop offset="1" stop-color="#f2c27e" stop-opacity="0" /></linearGradient>
+                <clipPath id="fridgeClip"><rect x="60" y="150" width="820" height="1650" rx="50" /></clipPath>
+                <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12" /></filter>
+                <filter id="softer" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="26" /></filter>
+                <pattern id="days" width="32" height="30" patternUnits="userSpaceOnUse"><rect width="22" height="18" rx="3" fill="#ddd4c4" /></pattern>
+              </defs>
+              <!-- wall, cabinet above, counter with tiles to the right, floor -->
+              <rect width="1080" height="1920" fill="#1b1712" />
+              <rect x="40" y="-40" width="840" height="150" rx="20" fill="#1f1a15" stroke="#29221b" stroke-width="3" />
+              <rect x="440" y="70" width="60" height="10" rx="5" fill="#2e2720" />
+              <g stroke="#231d17" stroke-width="3">
+                <line x1="896" y1="760" x2="1080" y2="760" /><line x1="896" y1="850" x2="1080" y2="850" /><line x1="896" y1="940" x2="1080" y2="940" /><line x1="896" y1="1030" x2="1080" y2="1030" /><line x1="896" y1="1120" x2="1080" y2="1120" />
+                <line x1="960" y1="700" x2="960" y2="1230" /><line x1="1040" y1="700" x2="1040" y2="1230" />
+              </g>
+              <rect x="892" y="1228" width="200" height="34" rx="6" fill="#3a3129" />
+              <rect x="896" y="1262" width="190" height="540" fill="#1e1914" />
+              <line x1="896" y1="1350" x2="1080" y2="1350" stroke="#15110d" stroke-width="4" />
+              <rect x="986" y="1300" width="44" height="8" rx="4" fill="#2c251e" />
+              <path d="M962 1168H1028V1220Q1028 1228 1020 1228H970Q962 1228 962 1220Z" fill="#2c2620" />
+              <path d="M1028 1182Q1048 1182 1048 1198Q1048 1212 1028 1212" fill="none" stroke="#2c2620" stroke-width="7" />
+              <rect x="0" y="1800" width="1080" height="120" fill="#110e0b" />
+              <!-- the warm light that leaks out of the door left ajar -->
+              <g id="glow">
+                <polygon points="884,612 1080,360 1080,1920 884,1792" fill="url(#coneG)" />
+                <ellipse cx="990" cy="1846" rx="330" ry="58" fill="#f2c27e" opacity="0.3" filter="url(#softer)" />
+              </g>
+              <!-- fridge -->
+              <rect x="60" y="150" width="820" height="1650" rx="50" fill="url(#doorG)" stroke="#3f3830" stroke-width="3" />
+              <rect x="60" y="597" width="820" height="9" fill="#14110d" />
+              <rect x="760" y="606" width="120" height="1194" fill="url(#rimG)" clip-path="url(#fridgeClip)" />
+              <rect x="96" y="176" width="10" height="400" rx="5" fill="#3e372f" opacity="0.7" />
+              <rect x="96" y="632" width="10" height="1130" rx="5" fill="#3e372f" opacity="0.7" />
+              <rect x="840" y="420" width="18" height="150" rx="9" fill="#4a4239" />
+              <rect x="840" y="650" width="18" height="430" rx="9" fill="#4a4239" />
+              <rect x="120" y="1796" width="60" height="12" rx="4" fill="#0c0a08" /><rect x="760" y="1796" width="60" height="12" rx="4" fill="#0c0a08" />
+              <g id="leak">
+                <rect x="870" y="612" width="26" height="1180" fill="#ffd38c" opacity="0.75" filter="url(#soft)" />
+                <rect x="878" y="612" width="7" height="1180" rx="3" fill="#fff1cf" />
+              </g>
+              <!-- what else lives on this door: a delivery menu, a lemon magnet -->
+              <g transform="translate(122 1300) rotate(-3)">
+                <rect width="230" height="300" rx="4" fill="#b7ad9c" />
+                <rect width="230" height="58" rx="4" fill="#b15d1a" />
+                <g fill="#8f8676"><rect x="22" y="84" width="150" height="12" rx="6" /><rect x="22" y="112" width="186" height="12" rx="6" /><rect x="22" y="140" width="120" height="12" rx="6" /><rect x="22" y="180" width="168" height="12" rx="6" /><rect x="22" y="208" width="140" height="12" rx="6" /><rect x="22" y="236" width="180" height="12" rx="6" /></g>
+                <rect x="100" y="-12" width="30" height="30" rx="7" fill="#363029" />
+              </g>
+              <g transform="translate(700 1210) rotate(-18)">
+                <ellipse cx="0" cy="0" rx="44" ry="32" fill="#c9a43a" /><ellipse cx="-12" cy="-10" rx="14" ry="8" fill="#ddc06a" />
+                <ellipse cx="36" cy="-26" rx="16" ry="8" fill="#5e7a3a" transform="rotate(-30 36 -26)" />
+              </g>
+            </svg>
+
+            <div id="cal" data-layout-allow-overlap data-layout-allow-occlusion>
+              <div class="stack"></div>
+              <div class="pg" id="p6" data-layout-ignore><div class="m">ЛИСТОПАД</div><div class="y">2026</div><svg width="224" height="150" viewBox="0 0 224 150"><rect width="224" height="150" fill="url(#days)" /><rect id="satFill" x="160" y="60" width="22" height="18" rx="3" fill="#8d6a11" opacity="0" /><circle id="satRing" cx="171" cy="69" r="19" fill="none" stroke="#8d6a11" stroke-width="4" stroke-linecap="round" stroke-dasharray="120" stroke-dashoffset="120" transform="rotate(-90 171 69)" /></svg></div>
+              <div class="pg" id="p5" data-layout-ignore><div class="m">ЖОВТЕНЬ</div><div class="y">2026</div><svg width="224" height="150" viewBox="0 0 224 150"><rect width="224" height="150" fill="url(#days)" /></svg></div>
+              <div class="pg" id="p4" data-layout-ignore><div class="m">ВЕРЕСЕНЬ</div><div class="y">2026</div><svg width="224" height="150" viewBox="0 0 224 150"><rect width="224" height="150" fill="url(#days)" /></svg></div>
+              <div class="pg" id="p3" data-layout-ignore><div class="m">СЕРПЕНЬ</div><div class="y">2026</div><svg width="224" height="150" viewBox="0 0 224 150"><rect width="224" height="150" fill="url(#days)" /></svg></div>
+              <div class="pg" id="p2" data-layout-ignore><div class="m">ЛИПЕНЬ</div><div class="y">2026</div><svg width="224" height="150" viewBox="0 0 224 150"><rect width="224" height="150" fill="url(#days)" /></svg></div>
+              <div class="pg" id="p1" data-layout-ignore><div class="m">ЧЕРВЕНЬ</div><div class="y">2026</div><svg width="224" height="150" viewBox="0 0 224 150"><rect width="224" height="150" fill="url(#days)" /></svg></div>
+              <div class="pg" id="p0" data-layout-ignore><div class="m">ТРАВЕНЬ</div><div class="y">2026</div><svg width="224" height="150" viewBox="0 0 224 150"><rect width="224" height="150" fill="url(#days)" /></svg></div>
+              <div class="bind"><i style="left: 64px"></i><i style="left: 178px"></i></div>
+            </div>
+
+            <div id="noteHang" data-layout-allow-overlap data-layout-allow-occlusion>
+              <div id="note">
+                <svg width="420" height="420" viewBox="0 0 420 420" aria-hidden="true">
+                  <defs>
+                    <clipPath id="nclip"><path id="nclipP" d="M0 0 L420 0 L420 420 L420 420 L0 420 Z" /></clipPath>
+                    <radialGradient id="agedG" cx="0.45" cy="0.4" r="0.75"><stop offset="0" stop-color="#e9d597" /><stop offset="0.68" stop-color="#d9bc72" /><stop offset="1" stop-color="#b48c46" /></radialGradient>
+                    <linearGradient id="curlG" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#9c7f45" /><stop offset="0.45" stop-color="#ead9a6" /><stop offset="1" stop-color="#c3a565" /></linearGradient>
+                    <filter id="nblur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9" /></filter>
+                  </defs>
+                  <path id="nshadow" d="M0 0 L420 0 L420 420 L420 420 L0 420 Z" fill="#000" opacity="0.4" filter="url(#nblur)" />
+                  <g clip-path="url(#nclip)">
+                    <rect width="420" height="420" fill="#f6f0e4" />
+                    <rect width="420" height="46" fill="#000" opacity="0.05" />
+                    <rect id="aged" width="420" height="420" fill="url(#agedG)" opacity="0" />
+                    <g id="stains" opacity="0"><ellipse cx="338" cy="122" rx="46" ry="38" fill="#b48c46" opacity="0.12" /><ellipse cx="338" cy="122" rx="46" ry="38" fill="none" stroke="#9c7f45" stroke-width="5" opacity="0.4" /></g>
+                    <g id="ink" transform="translate(206 0) rotate(-5) skewX(-8)" fill="#2957ac" font-family="Sofia Sans Condensed" font-weight="700" font-size="106">
+                      <text x="-4" y="196" text-anchor="middle" rotate="-4 3 -2 4 -3 2 -2">сходити</text>
+                      <text x="14" y="300" text-anchor="middle" rotate="3 -3 2 -4 3 -2">кудись</text>
+                      <path d="M-118 330q30-16 62 0t62 0t62 0t62 0" fill="none" stroke="#2957ac" stroke-width="7" stroke-linecap="round" />
+                    </g>
+                    <g id="specks" opacity="0" fill="#6e6252"></g>
+                  </g>
+                  <path id="curlSh" d="M420 420 L420 420 L420 420 Z" fill="#000" opacity="0.35" filter="url(#nblur)" />
+                  <path id="curl" d="M420 420 L420 420 L420 420 Z" fill="url(#curlG)" />
+                </svg>
+              </div>
+            </div>
+
+            <svg id="mag" width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
+              <defs><radialGradient id="magG" cx="0.38" cy="0.32" r="0.7"><stop offset="0" stop-color="#9a9184" /><stop offset="1" stop-color="#5b544b" /></radialGradient></defs>
+              <circle cx="38" cy="40" r="30" fill="#000" opacity="0.35" />
+              <circle cx="36" cy="36" r="30" fill="url(#magG)" />
+              <ellipse cx="26" cy="24" rx="10" ry="6" fill="#d8d0c2" opacity="0.6" transform="rotate(-30 26 24)" />
+            </svg>
+
+            <svg id="ball" width="200" height="200" viewBox="0 0 200 200" aria-hidden="true">
+              <polygon points="28,92 40,48 78,22 118,30 160,40 178,82 170,126 150,166 104,180 60,168 30,140" fill="#d7bc78" />
+              <polygon points="78,22 118,30 104,78 62,66" fill="#e6d196" />
+              <polygon points="104,78 160,40 178,82 132,110" fill="#c9ac67" />
+              <polygon points="30,140 62,110 104,128 104,180 60,168" fill="#c2a462" />
+              <polygon points="104,128 132,110 170,126 150,166 104,180" fill="#d2b672" />
+              <g fill="none" stroke="#9c7f45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+                <polyline points="40,48 62,66 104,78 132,110 170,126" /><polyline points="62,66 62,110 104,128 132,110" /><polyline points="104,78 118,30" /><polyline points="28,92 62,110" />
+                <polygon points="28,92 40,48 78,22 118,30 160,40 178,82 170,126 150,166 104,180 60,168 30,140" />
+              </g>
+              <path d="M70 140q14-10 26 0t24 2" fill="none" stroke="#2957ac" stroke-width="5" stroke-linecap="round" opacity="0.75" />
+            </svg>
+
+            <div id="stubW" data-layout-allow-overlap>
+              <svg id="stubSh" width="312" height="416" viewBox="0 0 240 320" aria-hidden="true">
+                <defs><filter id="sblur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8" /></filter></defs>
+                <path d="M16.3 0H198A42 42 0 0 1 240 42V278A42 42 0 0 1 198 320H16.3A16.3 16.3 0 0 0 0 303.7V16.3A16.3 16.3 0 0 0 16.3 0Z" fill="#000" filter="url(#sblur)" transform="translate(5 10)" />
+              </svg>
+              <svg width="312" height="416" viewBox="0 0 240 320" aria-hidden="true">
+                <defs><clipPath id="sclip"><path d="M16.3 0H198A42 42 0 0 1 240 42V278A42 42 0 0 1 198 320H16.3A16.3 16.3 0 0 0 0 303.7V16.3A16.3 16.3 0 0 0 16.3 0Z" /></clipPath></defs>
+                <path d="M16.3 0H198A42 42 0 0 1 240 42V278A42 42 0 0 1 198 320H16.3A16.3 16.3 0 0 0 0 303.7V16.3A16.3 16.3 0 0 0 16.3 0Z" fill="#8d6a11" />
+                <g clip-path="url(#sclip)">
+                  <line x1="0" x2="0" y1="34" y2="286" stroke="#14110d" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 15" />
+                  <rect id="shine" x="-60" y="-60" width="34" height="440" fill="#f6f0e4" opacity="0.22" transform="rotate(16)" />
+                </g>
+                <path d="M16.3 0H198A42 42 0 0 1 240 42V278A42 42 0 0 1 198 320H16.3A16.3 16.3 0 0 0 0 303.7V16.3A16.3 16.3 0 0 0 16.3 0Z" fill="none" stroke="#6b500c" stroke-width="2" />
+              </svg>
+              <div class="txt"><div class="g">СТЕНДАП</div><div class="d">СБ</div></div>
+            </div>
+
+            <svg id="burst" width="560" height="660" viewBox="0 0 560 660" aria-hidden="true" data-layout-ignore>
+              <g stroke="#f6f0e4" stroke-width="7" stroke-linecap="round">
+                <line x1="480" y1="330" x2="530" y2="330" /><line x1="421" y1="150" x2="457" y2="111" /><line x1="280" y1="75" x2="280" y2="20" /><line x1="139" y1="150" x2="103" y2="111" />
+                <line x1="80" y1="330" x2="30" y2="330" /><line x1="139" y1="510" x2="103" y2="549" /><line x1="280" y1="585" x2="280" y2="640" /><line x1="421" y1="510" x2="457" y2="549" />
+              </g>
+            </svg>
+
+            <svg id="motes" width="1080" height="1920" viewBox="0 0 1080 1920" aria-hidden="true" data-layout-ignore>
+              <g id="moteG" fill="#ffe2a6"></g>
+              <g id="fall" fill="#8e8270"></g>
+            </svg>
+          </div>
+
+          <svg id="streaks" width="1080" height="1920" viewBox="0 0 1080 1920" aria-hidden="true" data-layout-ignore>
+            <g id="streakG" stroke="#f6f0e4" stroke-width="6" stroke-linecap="round" opacity="0"></g>
+          </svg>
+
+          <div id="pglow"></div>
+          <div id="pcam">
+            <div id="phone"><div id="screen"><img src="assets/ui/map-kyiv-all.png" alt="" /><div id="ring"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="end">
+        <div id="bait">що у тебе вже пів року<br />в «треба якось»? 👇</div>
+        <img id="icon" src="assets/icon.png" alt="" />
+        <div id="word">Поряд</div>
+        <div id="line">Афіша міста на одній мапі</div>
+        <div id="store">
+          <div id="free">безкоштовно</div>
+          <div id="badges">
+            <img src="assets/appstore-badge-uk.svg" alt="Завантажте в App Store" />
+            <img src="assets/googleplay-badge-uk.svg" alt="Завантажте з Google Play" />
+          </div>
+          <div class="tm" data-layout-ignore>
+            <div>Apple, логотип Apple і App Store є торговельними марками Apple Inc.</div>
+            <div>Google Play і логотип Google Play є торговельними марками Google LLC.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cap" id="cap1" data-layout-allow-overflow><span>„треба якось сходити“</span><span>— уже пів року</span></div>
+      <div class="cap" id="cap2"><span>знайомо?</span></div>
+      <div class="cap" id="cap3"><span>„якось“ → субота</span></div>
+      <div class="cap" id="cap4" data-layout-allow-overflow><span>відкриваєш „Поряд“ —</span><span>і план уже є</span></div>
+
+      <svg id="grain" width="1080" height="1920" aria-hidden="true">
+        <filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="48" /><feColorMatrix type="saturate" values="0" /></filter>
+        <rect width="1080" height="1920" filter="url(#noise)" />
+      </svg>
+    </div>
+
+    <script>
+      (function () {
+        var NS = "http://www.w3.org/2000/svg";
+        function mulberry32(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+        var rnd = mulberry32(808);
+        function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
+
+        // dust on the aging note, motes in the fridge light, crumbs that fall off the note, zoom streaks (seeded)
+        var specks = document.getElementById("specks");
+        for (var i = 0; i < 30; i++) el("circle", { cx: 20 + rnd() * 380, cy: 50 + rnd() * 350, r: 1.2 + rnd() * 2.4, opacity: 0.35 + rnd() * 0.4 }, specks);
+        var moteG = document.getElementById("moteG"), motes = [];
+        for (var j = 0; j < 26; j++) motes.push(el("circle", { cx: 840 + rnd() * 240, cy: 520 + rnd() * 1300, r: 1.6 + rnd() * 2.6, opacity: 0.25 + rnd() * 0.45 }, moteG));
+        var fallG = document.getElementById("fall"), crumbs = [];
+        for (var c = 0; c < 7; c++) crumbs.push(el("circle", { cx: 200 + c * 46 + rnd() * 20, cy: 1110 + rnd() * 30, r: 2 + rnd() * 2.5 }, fallG));
+        var streakG = document.getElementById("streakG");
+        for (var s = 0; s < 18; s++) {
+          var a = (s / 18) * Math.PI * 2 + rnd() * 0.2, r1 = 280 + rnd() * 120, r2 = r1 + 260 + rnd() * 240;
+          el("line", { x1: 305 + Math.cos(a) * r1, y1: 910 + Math.sin(a) * r1, x2: 305 + Math.cos(a) * r2, y2: 910 + Math.sin(a) * r2, opacity: 0.35 + rnd() * 0.5 }, streakG);
+        }
+
+        window.__timelines = window.__timelines || {};
+        var tl = gsap.timeline({ paused: true });
+
+        // ---- captions: hard cuts with a pop (G series)
+        function cap(id, t0, t1) {
+          if (t0 === 0) tl.set(id, { opacity: 1 }, 0);
+          else tl.fromTo(id, { opacity: 1, scale: 0.82 }, { opacity: 1, scale: 1, duration: 0.16, ease: "back.out(2.2)", immediateRender: false }, t0);   // opacity 1 in the end state: render workers jump straight to a frame
+          tl.set(id, { opacity: 0 }, t1);
+        }
+        cap("#cap1", 0, 2.3);
+        cap("#cap2", 2.3, 3.6);
+        cap("#cap3", 3.6, 5.4);
+        cap("#cap4", 5.4, 7.7);
+
+        // ---- ambient from frame 0: the leak breathes, motes drift up in the light
+        tl.fromTo("#glow", { opacity: 0.82 }, { opacity: 1, duration: 0.7, ease: "sine.inOut", yoyo: true, repeat: 7 }, 0);
+        tl.fromTo("#leak", { opacity: 0.9 }, { opacity: 1, duration: 0.35, ease: "sine.inOut", yoyo: true, repeat: 15 }, 0);
+        motes.forEach(function (m, k) {
+          var r = mulberry32(100 + k);
+          tl.fromTo(m, { x: 0, y: 0 }, { x: -30 + r() * 60, y: -(120 + r() * 160), duration: 5.6, ease: "none" }, 0);
+          var d = 0.5 + r() * 0.5;
+          tl.fromTo(m, { opacity: 0.2 }, { opacity: 0.8, duration: d, ease: "sine.inOut", yoyo: true, repeat: Math.max(0, Math.floor(5.6 / d) - 1) }, 0);
+        });
+
+        // ---- 0–2.0: months tear off and fly to the floor (травень is already mid-air on frame 0)
+        var land = [[330, 960, -196], [250, 975, 168], [385, 950, -150], [205, 985, 205], [300, 965, -172], [228, 980, 140]];
+        tl.set("#p0", { zIndex: 10 }, 0);
+        tl.fromTo("#p0", { x: 150 }, { x: land[0][0], duration: 0.56, ease: "power1.out" }, 0);
+        tl.fromTo("#p0", { y: -140 }, { y: land[0][1], duration: 0.56, ease: "power2.in" }, 0);
+        tl.fromTo("#p0", { rotation: -38 }, { rotation: land[0][2], duration: 0.56, ease: "power1.in" }, 0);
+        tl.fromTo("#p0", { scaleX: 0.55 }, { scaleX: 1, duration: 0.16, ease: "sine.out" }, 0);
+        tl.to("#p0", { scaleX: 0.3, duration: 0.14, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0.16);
+        tl.to("#p0", { scaleY: 0.42, duration: 0.12, ease: "power2.out" }, 0.5);
+        [0.18, 0.42, 0.66, 0.92, 1.24].forEach(function (t, k) {
+          var id = "#p" + (k + 1), L = land[k + 1], D = 0.82;
+          tl.set(id, { zIndex: 11 + k }, t);
+          tl.to(id, { x: L[0], duration: D, ease: "power1.out" }, t);
+          tl.to(id, { keyframes: [{ y: -150, duration: D * 0.32, ease: "power2.out" }, { y: L[1], duration: D * 0.68, ease: "power2.in" }] }, t);
+          tl.to(id, { rotation: L[2], duration: D, ease: "power1.inOut" }, t);
+          tl.to(id, { scaleX: 0.3, duration: D / 6, ease: "sine.inOut", yoyo: true, repeat: 3 }, t);
+          tl.to(id, { scaleY: 0.42, duration: 0.12, ease: "power2.out" }, t + D - 0.06);
+        });
+
+        // ---- 0–2.3: the note flutters in the draft from the open door and already starts to yellow
+        tl.set("#noteHang", { transformOrigin: "210px 34px" }, 0);
+        tl.set("#note", { transformOrigin: "50% 0%" }, 0);
+        tl.set("#nshadow", { x: 5, y: 9 }, 0);
+        tl.fromTo("#note", { rotationX: 2 }, { rotationX: 14, duration: 0.38, ease: "sine.inOut", yoyo: true, repeat: 5 }, 0);
+        tl.fromTo("#noteHang", { rotation: -1.5 }, { rotation: 1.5, duration: 0.57, ease: "sine.inOut", yoyo: true, repeat: 3 }, 0);
+        tl.fromTo("#aged", { opacity: 0 }, { opacity: 0.3, duration: 2.2, ease: "none" }, 0);
+
+        // ---- 2.3–3.6: it yellows, the corner curls, the edges lift, dust; one corner drops
+        tl.to("#aged", { opacity: 1, duration: 0.8, ease: "power1.inOut" }, 2.3);
+        tl.to("#stains", { opacity: 1, duration: 0.7, ease: "power1.out" }, 2.4);
+        tl.to("#specks", { opacity: 1, duration: 0.6, ease: "power1.out" }, 2.5);
+        tl.to("#ink", { opacity: 0.72, duration: 0.8, ease: "power1.inOut" }, 2.4);
+        tl.to("#nclipP", { attr: { d: "M0 0 L420 0 L420 292 L292 420 L0 420 Z" }, duration: 0.55, ease: "power2.out" }, 2.45);
+        tl.to("#nshadow", { attr: { d: "M0 0 L420 0 L420 292 L292 420 L0 420 Z" }, x: 14, y: 22, opacity: 0.55, duration: 0.55, ease: "power2.out" }, 2.45);
+        tl.to("#curl", { attr: { d: "M420 292 L330 330 L292 420 Z" }, duration: 0.55, ease: "power2.out" }, 2.45);
+        tl.to("#curlSh", { attr: { d: "M416 292 L322 326 L292 416 Z" }, duration: 0.55, ease: "power2.out" }, 2.45);
+        tl.to("#note", { rotationX: 9, duration: 0.4, ease: "power2.out" }, 2.45);
+        tl.to("#noteHang", { keyframes: [{ rotation: 19, duration: 0.22, ease: "power2.in" }, { rotation: 12.5, duration: 0.18, ease: "sine.inOut" }, { rotation: 16, duration: 0.2, ease: "sine.inOut" }] }, 2.85);
+        crumbs.forEach(function (cr, k) {
+          tl.fromTo(cr, { x: 0, y: 0, opacity: 0 }, { keyframes: [{ opacity: 0.85, duration: 0.05 }, { x: -20 + k * 6, y: 300, opacity: 0, duration: 0.85, ease: "power1.in" }] }, 2.95 + k * 0.07);
+        });
+
+        // ---- 3.6: the note is yanked and crumpled, its magnet drops; the stub magnet snaps into its place
+        tl.to("#mag", { keyframes: [{ x: -20, y: -70, rotation: -40, duration: 0.16, ease: "power2.out" }, { x: -90, y: 1080, rotation: -320, duration: 0.6, ease: "power2.in" }, { y: 1020, duration: 0.12, ease: "power2.out" }, { y: 1080, duration: 0.12, ease: "power2.in" }] }, 3.6);
+        tl.to("#note", { rotationX: 55, duration: 0.16, ease: "power2.in" }, 3.62);
+        tl.to("#noteHang", { scale: 0.62, rotation: -14, x: 20, duration: 0.18, ease: "power2.in" }, 3.62);
+        tl.set("#noteHang", { opacity: 0 }, 3.8);
+        tl.fromTo("#ball", { opacity: 1, scale: 0.55, rotation: 0 }, { opacity: 1, scale: 1, rotation: 40, duration: 0.1, ease: "back.out(3)", immediateRender: false }, 3.8);
+        tl.to("#ball", { keyframes: [{ x: -110, y: 860, rotation: -260, duration: 0.5, ease: "power2.in" }, { x: -150, y: 790, rotation: -300, duration: 0.14, ease: "power2.out" }, { x: -190, y: 860, rotation: -340, duration: 0.14, ease: "power2.in" }] }, 3.9);
+
+        tl.fromTo("#stubW", { opacity: 0 }, { opacity: 1, duration: 0.06, ease: "none" }, 4.0);
+        tl.fromTo("#stubW", { scale: 2.3, rotation: -16 }, { scale: 1, rotation: 0, duration: 0.24, ease: "power3.in" }, 4.0);
+        tl.fromTo("#stubSh", { x: 40, y: 90, scale: 1.25, opacity: 0.2 }, { x: 0, y: 0, scale: 1, opacity: 0.5, duration: 0.24, ease: "power3.in" }, 4.0);
+        tl.fromTo("#stubW", { scaleX: 1.08, scaleY: 0.92 }, { scaleX: 1, scaleY: 1, duration: 0.45, ease: "elastic.out(1, 0.45)", immediateRender: false }, 4.24);
+        tl.fromTo("#burst", { scale: 0.75, opacity: 1 }, { scale: 1.25, opacity: 0, duration: 0.36, ease: "power2.out", immediateRender: false }, 4.24);
+        tl.to("#kitchen", { keyframes: [{ x: 7, duration: 0.04 }, { x: -6, duration: 0.05 }, { x: 3, duration: 0.05 }, { x: 0, duration: 0.05 }] }, 4.24);
+        tl.to("#cal", { keyframes: [{ rotation: 3, duration: 0.06 }, { rotation: -2, duration: 0.08 }, { rotation: 1, duration: 0.08 }, { rotation: 0, duration: 0.08 }], transformOrigin: "50% 0%" }, 4.24);
+        // the calendar agrees: Saturday gets circled in the stub's colour
+        tl.to("#satFill", { opacity: 1, duration: 0.12, ease: "power1.out" }, 4.4);
+        tl.to("#satRing", { strokeDashoffset: 0, duration: 0.32, ease: "power2.out" }, 4.4);
+        tl.fromTo("#shine", { x: -60 }, { x: 330, duration: 0.55, ease: "power2.inOut" }, 4.55);
+
+        // ---- 5.4: zoom through the stub, the phone comes out of it with the real map
+        tl.to("#kitchen", { scale: 2.6, rotation: -5, duration: 0.34, ease: "power3.in", transformOrigin: "305px 910px" }, 5.4);
+        tl.to("#kitchen", { opacity: 0, duration: 0.12, ease: "none" }, 5.62);
+        tl.fromTo("#streakG", { opacity: 0, scale: 0.7, transformOrigin: "305px 910px" }, { keyframes: [{ opacity: 0.9, scale: 1.05, duration: 0.12, ease: "power2.in" }, { opacity: 0, scale: 1.5, duration: 0.18, ease: "power2.out" }] }, 5.46);
+        tl.fromTo("#phone", { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none" }, 5.5);
+        tl.fromTo("#phone", { x: -280, y: -346, scale: 0.3, rotation: -14 }, { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.5, ease: "power3.out" }, 5.5);
+        tl.fromTo("#pglow", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 5.55);
+        tl.fromTo("#ring", { opacity: 0.9, scale: 0.92 }, { opacity: 0, scale: 1.14, duration: 0.6, ease: "power2.out", immediateRender: false }, 6.45);
+        // push in once the caption has been read; the phone stays 40+ px under the plates (bottom 570) and «982» above y 1450
+        tl.fromTo("#pcam", { scale: 0.84, transformOrigin: "540px 1029px" }, { scale: 0.9, duration: 0.9, ease: "sine.inOut" }, 6.75);
+
+        // ---- 7.7: splash in reverse — the moving scene closes down into the icon tile, then the card builds on solid night
+        tl.fromTo("#scene", { clipPath: "inset(0px 0px 0px 0px round 0px)" }, { clipPath: "inset(560px 452px 1184px 452px round 40px)", duration: 0.6, ease: "power3.inOut", immediateRender: false }, 7.7);
+        tl.fromTo("#icon", { opacity: 0, scale: 1 }, { opacity: 1, duration: 0.14, ease: "power1.out" }, 8.2);
+        tl.to("#icon", { scale: 1.14, duration: 0.12, ease: "power2.out" }, 8.26);
+        tl.to("#icon", { scale: 1, duration: 0.3, ease: "back.out(2.4)" }, 8.38);
+        tl.set("#scene", { opacity: 0 }, 8.34);
+        tl.fromTo("#word", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.26, ease: "power3.out" }, 8.4);
+        tl.fromTo("#line", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }, 8.52);
+        tl.fromTo("#bait", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out" }, 8.5);
+        tl.set("#store", { visibility: "visible" }, 8.7);
+        // still from ~8.74 to 11.0
+
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

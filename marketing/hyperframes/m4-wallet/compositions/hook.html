@@ -1,0 +1,381 @@
+<template>
+  <style>
+    /* Hook (0–6.2 s): a 3D paper tornado of the places a ticket gets lost (envelope, chat bubble, gallery grid, PDF,
+       polaroid; no text anywhere). Tickets peek out, tear free at ~2.85 s, fold into cranes (polygon morph),
+       form a V and dive one by one into the phone lying at the bottom (the phone itself lives in index.html).
+       Swappable for the AI clip later: index.html only needs PHONE (540, 1700) and the arrival times ARR. */
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #h-glow { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 38% at 50% 47%, rgba(246, 240, 228, 0.07) 0%, rgba(246, 240, 228, 0) 70%); }
+    #h-world { position: absolute; inset: 0; transform-origin: 540px 980px; }
+    #h-wind { position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; }
+    #h-wind ellipse { fill: none; stroke: #F6F0E4; stroke-linecap: round; }
+    .h-obj { position: absolute; left: 0; top: 0; will-change: transform, filter; }
+    .h-obj .h-pp { position: absolute; left: 0; top: 0; overflow: visible; }
+    .h-obj .h-tk { position: absolute; overflow: visible; }
+    .h-bit { position: absolute; left: -6px; top: -4px; width: 12px; height: 8px; border-radius: 2px; }
+    #h-top { position: absolute; inset: 0; }
+    .h-free { position: absolute; left: -130px; top: -110px; width: 260px; height: 220px; opacity: 0; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45)); }
+    .h-free svg { overflow: visible; }
+    .h-ring { position: absolute; left: 420px; top: 1610px; width: 240px; height: 100px; border-radius: 50%; border: 5px solid #F6F0E4; opacity: 0; }
+    #h-flash { position: absolute; left: 330px; top: 1540px; width: 420px; height: 240px; border-radius: 50%; background: radial-gradient(closest-side, rgba(246, 240, 228, 0.95), rgba(246, 240, 228, 0.35) 45%, rgba(246, 240, 228, 0) 100%); opacity: 0; }
+  </style>
+
+  <div id="root" data-composition-id="hook" data-width="1080" data-height="1920" data-layout-allow-overflow>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="h-polg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A765C" /><stop offset="1" stop-color="#40362B" /></linearGradient>
+        <symbol id="h-env" viewBox="0 0 240 160">
+          <rect x="1" y="1" width="238" height="158" rx="10" fill="#EFE7D8" stroke="#CDBFA8" stroke-width="2" />
+          <path d="M8 152 L104 80 M232 152 L136 80" stroke="#D3C8B4" stroke-width="3" fill="none" stroke-linecap="round" />
+          <path d="M4 6 L120 96 L236 6 Z" fill="#E2D8C5" stroke="#C4B79F" stroke-width="2.5" stroke-linejoin="round" />
+        </symbol>
+        <symbol id="h-chat" viewBox="0 0 230 172">
+          <path d="M30 2 H200 A28 28 0 0 1 228 30 V112 A28 28 0 0 1 200 140 H72 L30 170 L38 140 H30 A28 28 0 0 1 2 112 V30 A28 28 0 0 1 30 2 Z" fill="#F6F0E4" stroke="#CDBFA8" stroke-width="2.5" stroke-linejoin="round" />
+          <circle cx="88" cy="71" r="9" fill="#CDBFA8" /><circle cx="115" cy="71" r="9" fill="#B9AB93" /><circle cx="142" cy="71" r="9" fill="#CDBFA8" />
+        </symbol>
+        <symbol id="h-gal" viewBox="0 0 210 210">
+          <rect x="1" y="1" width="208" height="208" rx="18" fill="#F6F0E4" stroke="#CDBFA8" stroke-width="2" />
+          <rect x="12" y="12" width="58" height="58" rx="8" fill="#CDBFA8" /><rect x="76" y="12" width="58" height="58" rx="8" fill="#A99BC0" /><rect x="140" y="12" width="58" height="58" rx="8" fill="#DCCFB9" />
+          <rect x="12" y="76" width="58" height="58" rx="8" fill="#B7A68A" /><rect x="76" y="76" width="58" height="58" rx="8" fill="#D3C4AA" /><rect x="140" y="76" width="58" height="58" rx="8" fill="#C49A86" />
+          <rect x="12" y="140" width="58" height="58" rx="8" fill="#E1D6C2" /><rect x="76" y="140" width="58" height="58" rx="8" fill="#B1A085" /><rect x="140" y="140" width="58" height="58" rx="8" fill="#C9B99E" />
+        </symbol>
+        <symbol id="h-pdf" viewBox="0 0 170 220">
+          <path d="M10 1 H128 L169 42 V210 A9 9 0 0 1 160 219 H10 A9 9 0 0 1 1 210 V10 A9 9 0 0 1 10 1 Z" fill="#F6F0E4" stroke="#CDBFA8" stroke-width="2" />
+          <path d="M128 1 V34 A8 8 0 0 0 136 42 H169 Z" fill="#DDD2BF" stroke="#CDBFA8" stroke-width="2" stroke-linejoin="round" />
+          <rect x="18" y="24" width="78" height="12" rx="6" fill="#B9AB93" />
+          <rect x="18" y="62" width="132" height="8" rx="4" fill="#D5CAB6" /><rect x="18" y="82" width="118" height="8" rx="4" fill="#D5CAB6" /><rect x="18" y="102" width="134" height="8" rx="4" fill="#D5CAB6" />
+          <rect x="18" y="122" width="96" height="8" rx="4" fill="#D5CAB6" /><rect x="18" y="142" width="128" height="8" rx="4" fill="#D5CAB6" /><rect x="18" y="162" width="110" height="8" rx="4" fill="#D5CAB6" /><rect x="18" y="182" width="70" height="8" rx="4" fill="#D5CAB6" />
+        </symbol>
+        <symbol id="h-pol" viewBox="0 0 180 214">
+          <rect x="1" y="1" width="178" height="212" rx="6" fill="#F6F0E4" stroke="#CDBFA8" stroke-width="2" />
+          <rect x="14" y="14" width="152" height="150" fill="url(#h-polg)" />
+          <circle cx="120" cy="58" r="17" fill="#E2C597" />
+          <path d="M14 164 V128 L58 92 L92 122 L118 104 L166 140 V164 Z" fill="#2E2720" />
+        </symbol>
+        <!-- «Корінець» mini ticket, TicketShape 800×320 (ad8-poster), blank bars instead of words -->
+        <clipPath id="h-tkclip"><path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" /></clipPath>
+        <symbol id="h-tkt" viewBox="0 0 800 320" overflow="visible">
+          <path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="#221E19" />
+          <rect x="560" y="0" width="240" height="320" fill="var(--stub)" clip-path="url(#h-tkclip)" />
+          <line x1="560" x2="560" y1="42" y2="278" stroke="#14110D" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 30" />
+          <rect x="48" y="92" width="400" height="46" rx="23" fill="#AEA698" />
+          <rect x="48" y="176" width="260" height="34" rx="17" fill="#6B6358" />
+          <rect x="612" y="112" width="140" height="62" rx="22" fill="#F6F0E4" opacity="0.92" />
+          <rect x="632" y="200" width="100" height="26" rx="13" fill="#F6F0E4" opacity="0.6" />
+          <path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="none" stroke="#363029" stroke-width="10" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <div id="h-glow"></div>
+
+    <div id="h-world">
+      <svg id="h-wind" width="1080" height="1920" viewBox="0 0 1080 1920" aria-hidden="true">
+        <ellipse class="h-w" /><ellipse class="h-w" /><ellipse class="h-w" /><ellipse class="h-w" /><ellipse class="h-w" /><ellipse class="h-w" /><ellipse class="h-w" />
+      </svg>
+      <!-- paper objects; a ticket (.h-tk, behind the paper) peeks out of five of them -->
+      <div class="h-obj" id="h-o0" style="width: 240px; height: 160px"><svg class="h-tk" style="--stub: #6041B1; left: 40px; top: -39px; transform: rotate(-5deg)" width="176" height="70"><use href="#h-tkt" /></svg><svg class="h-pp" width="240" height="160"><use href="#h-env" /></svg></div>
+      <div class="h-obj" id="h-o1" style="width: 210px; height: 210px"><svg class="h-pp" width="210" height="210"><use href="#h-gal" /></svg></div>
+      <div class="h-obj" id="h-o2" style="width: 170px; height: 220px"><svg class="h-tk" style="--stub: #2957AC; left: -94px; top: 93px; transform: rotate(-8deg)" width="176" height="70"><use href="#h-tkt" /></svg><svg class="h-pp" width="170" height="220"><use href="#h-pdf" /></svg></div>
+      <div class="h-obj" id="h-o3" style="width: 180px; height: 214px"><svg class="h-pp" width="180" height="214"><use href="#h-pol" /></svg></div>
+      <div class="h-obj" id="h-o4" style="width: 230px; height: 172px"><svg class="h-tk" style="--stub: #8D6A11; left: 138px; top: 29px; transform: rotate(14deg)" width="176" height="70"><use href="#h-tkt" /></svg><svg class="h-pp" width="230" height="172"><use href="#h-chat" /></svg></div>
+      <div class="h-obj" id="h-o5" style="width: 240px; height: 160px"><svg class="h-pp" width="240" height="160"><use href="#h-env" /></svg></div>
+      <div class="h-obj" id="h-o6" style="width: 170px; height: 220px"><svg class="h-pp" width="170" height="220"><use href="#h-pdf" /></svg></div>
+      <div class="h-obj" id="h-o7" style="width: 210px; height: 210px"><svg class="h-tk" style="--stub: #AC345E; left: 102px; top: 161px; transform: rotate(-16deg)" width="176" height="70"><use href="#h-tkt" /></svg><svg class="h-pp" width="210" height="210"><use href="#h-gal" /></svg></div>
+      <div class="h-obj" id="h-o8" style="width: 180px; height: 214px"><svg class="h-tk" style="--stub: #B15D1A; left: -56px; top: -41px; transform: rotate(-22deg)" width="176" height="70"><use href="#h-tkt" /></svg><svg class="h-pp" width="180" height="214"><use href="#h-pol" /></svg></div>
+      <div class="h-obj" id="h-o9" style="width: 230px; height: 172px"><svg class="h-pp" width="230" height="172"><use href="#h-chat" /></svg></div>
+      <div class="h-obj" id="h-o10" style="width: 170px; height: 220px"><svg class="h-pp" width="170" height="220"><use href="#h-pdf" /></svg></div>
+      <div class="h-obj" id="h-o11" style="width: 180px; height: 214px"><svg class="h-pp" width="180" height="214"><use href="#h-pol" /></svg></div>
+      <div class="h-obj" id="h-o12" style="width: 240px; height: 160px"><svg class="h-pp" width="240" height="160"><use href="#h-env" /></svg></div>
+      <div class="h-obj" id="h-o13" style="width: 230px; height: 172px"><svg class="h-pp" width="230" height="172"><use href="#h-chat" /></svg></div>
+      <div class="h-obj" id="h-o14" style="width: 210px; height: 210px"><svg class="h-pp" width="210" height="210"><use href="#h-gal" /></svg></div>
+    </div>
+
+    <div id="h-top">
+      <div id="h-flash"></div>
+      <div class="h-ring" id="h-r0"></div><div class="h-ring" id="h-r1"></div><div class="h-ring" id="h-r2"></div><div class="h-ring" id="h-r3"></div><div class="h-ring" id="h-r4"></div>
+      <!-- the five torn tickets → cranes: .tkv is the ticket, the five polygons are its facets folding into a crane -->
+      <div class="h-free" id="h-c0" style="--stub: #6041B1"><svg viewBox="-130 -110 260 220" width="260" height="220"><g class="tkv"><svg x="-88" y="-35" width="176" height="70" overflow="visible"><use href="#h-tkt" /></svg></g><g class="crv" stroke="rgba(20,17,13,0.55)" stroke-width="1.2" stroke-linejoin="round"><polygon /><polygon /><polygon /><polygon /><polygon /></g></svg></div>
+      <div class="h-free" id="h-c1" style="--stub: #8D6A11"><svg viewBox="-130 -110 260 220" width="260" height="220"><g class="tkv"><svg x="-88" y="-35" width="176" height="70" overflow="visible"><use href="#h-tkt" /></svg></g><g class="crv" stroke="rgba(20,17,13,0.55)" stroke-width="1.2" stroke-linejoin="round"><polygon /><polygon /><polygon /><polygon /><polygon /></g></svg></div>
+      <div class="h-free" id="h-c2" style="--stub: #AC345E"><svg viewBox="-130 -110 260 220" width="260" height="220"><g class="tkv"><svg x="-88" y="-35" width="176" height="70" overflow="visible"><use href="#h-tkt" /></svg></g><g class="crv" stroke="rgba(20,17,13,0.55)" stroke-width="1.2" stroke-linejoin="round"><polygon /><polygon /><polygon /><polygon /><polygon /></g></svg></div>
+      <div class="h-free" id="h-c3" style="--stub: #2957AC"><svg viewBox="-130 -110 260 220" width="260" height="220"><g class="tkv"><svg x="-88" y="-35" width="176" height="70" overflow="visible"><use href="#h-tkt" /></svg></g><g class="crv" stroke="rgba(20,17,13,0.55)" stroke-width="1.2" stroke-linejoin="round"><polygon /><polygon /><polygon /><polygon /><polygon /></g></svg></div>
+      <div class="h-free" id="h-c4" style="--stub: #B15D1A"><svg viewBox="-130 -110 260 220" width="260" height="220"><g class="tkv"><svg x="-88" y="-35" width="176" height="70" overflow="visible"><use href="#h-tkt" /></svg></g><g class="crv" stroke="rgba(20,17,13,0.55)" stroke-width="1.2" stroke-linejoin="round"><polygon /><polygon /><polygon /><polygon /><polygon /></g></svg></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // кожен кадр — чиста функція часу t (сік у будь-яку мить дає той самий кадр); жодних накопичень між кадрами
+      var CX = 540, CY = 980, D = 1500, TILT = 0.2;
+      var Y_TOP = 600, Y_BOT = 1400, R_TOP = 400, R_BOT = 70;
+      var PHONE = { x: 540, y: 1660 };                 // centre of the lying phone's screen (index.html)
+      var ARR = [4.3, 4.46, 4.62, 4.78, 4.94];          // crane j lands in the phone (index.html pulses the screen)
+      var STUB = ["#6041B1", "#8D6A11", "#AC345E", "#2957AC", "#B15D1A"];
+      var FORM = [[540, 1080], [392, 960], [688, 960], [244, 840], [836, 840]];   // V pointing down at the phone
+      var END = 6.2;
+
+      function mulberry32(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+      var rnd = mulberry32(4416);
+      function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+      function lerp(a, b, u) { return a + (b - a) * u; }
+      function eOut(u) { u = clamp(u, 0, 1); return 1 - Math.pow(1 - u, 3); }
+      function eInOut(u) { u = clamp(u, 0, 1); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
+      function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+      function mix(a, b, u) { var x = hex(a), y = hex(b); return "rgb(" + Math.round(lerp(x[0], y[0], u)) + "," + Math.round(lerp(x[1], y[1], u)) + "," + Math.round(lerp(x[2], y[2], u)) + ")"; }
+      function rgb(v) { return "rgb(" + Math.round(v[0]) + "," + Math.round(v[1]) + "," + Math.round(v[2]) + ")"; }
+
+      // spin speed ramps up as the second caption lands («на повну»); closed-form integral, so phase(t) is exact
+      var RA = 1.3, RB = 1.9;
+      function speed(t) { var x = clamp((t - RA) / (RB - RA), 0, 1); return 0.85 + 0.45 * (3 * x * x - 2 * x * x * x); }
+      function phase(t) {
+        var extra;
+        if (t <= RA) extra = 0;
+        else if (t >= RB) extra = (RB - RA) * 0.5 + (t - RB);
+        else { var x = (t - RA) / (RB - RA); extra = (RB - RA) * (x * x * x - (x * x * x * x) / 2); }
+        return 0.85 * t + 0.45 * extra;
+      }
+      function camAt(t) {
+        var c = 1 + 0.022 * Math.min(t, 4);
+        [1.6, 2.8].forEach(function (k) { if (t >= k) c += 0.05 * Math.exp(-6 * (t - k)); });
+        return c;
+      }
+
+      // ---- objects: id, kind size, level h (0 top … 1 bottom), start angle, scale; tk = crane index of the ticket inside
+      var KIND = { env: [240, 160], chat: [230, 172], gal: [210, 210], pdf: [170, 220], pol: [180, 214] };
+      var TKOFF = { env: [128, -4, -5], chat: [226, 64, 14], gal: [190, 196, -16], pdf: [-6, 128, -8], pol: [32, -6, -22] };
+      var DEF = [
+        ["env", 0.05, 10, -1, 0], ["gal", 0.16, 150, -1, -1], ["pdf", 0.27, 290, -1, 3], ["pol", 0.36, 60, -1, -1], ["chat", 0.45, 200, -1, 1],
+        ["env", 0.53, 330, -1, -1], ["pdf", 0.61, 115, -1, -1], ["gal", 0.69, 250, -1, 2], ["pol", 0.77, 30, -1, 4], ["chat", 0.86, 170, -1, -1],
+        ["pdf", 0.93, 300, -1, -1], ["pol", 0.11, 235, -1, -1], ["env", 0.32, 175, -1, -1], ["chat", 0.21, 75, -1, -1], ["gal", 0.57, 20, -1, -1],
+      ];
+      var OBJ = DEF.map(function (d, i) {
+        var el = document.getElementById("h-o" + i);
+        return {
+          el: el, tkEl: el.querySelector(".h-tk"), kind: d[0], h: d[1], a0: (d[2] * Math.PI) / 180,
+          s: (1.06 - 0.42 * d[1]) * (0.92 + 0.16 * rnd()), ph: rnd() * 6.283, rz: (rnd() - 0.5) * 50,
+          tk: d[4], c: 3.95 + 0.55 * d[1],
+        };
+      });
+      var TK_OBJ = [];
+      OBJ.forEach(function (o, i) { if (o.tk >= 0) TK_OBJ[o.tk] = i; });
+
+      function orbit(o, t) {
+        return {
+          r: R_TOP + (R_BOT - R_TOP) * o.h + 18 * Math.sin(2.1 * t + o.ph),
+          om: 2 * Math.PI * (0.4 + 0.38 * o.h),
+          y3: Y_TOP + (Y_BOT - Y_TOP) * o.h + 26 * Math.sin(1.7 * t + o.ph * 1.3),
+        };
+      }
+      // 3D state of anything on the funnel (objects and bits share it); collapse after o.c: spin bleeds off, papers fall and sway
+      function funnel(o, t) {
+        var r, th, y3, sway = 0, swayRot = 0, tau = 0;
+        var b;
+        if (t <= o.c) { b = orbit(o, t); r = b.r; th = o.a0 + b.om * phase(t) * (o.spd || 1); y3 = b.y3; }
+        else {
+          b = orbit(o, o.c); tau = t - o.c;
+          var th0 = o.a0 + b.om * phase(o.c) * (o.spd || 1), w = b.om * speed(o.c) * (o.spd || 1);
+          th = th0 + (w * (1 - Math.exp(-1.6 * tau))) / 1.6;
+          r = b.r * (1 + 0.5 * tau);
+          y3 = b.y3 + 0.5 * 460 * tau * tau;
+          var ramp = Math.min(1, tau * 1.4);
+          sway = 40 * Math.sin(3.1 * tau + o.ph) * ramp;
+          swayRot = 28 * Math.sin(3.1 * tau + o.ph + 0.8) * ramp;
+        }
+        var ax = 30 * Math.sin(1.3 * t + 2 * o.h) * (0.4 + o.h);
+        var x3 = r * Math.sin(th), z = r * Math.cos(th), k = D / (D - z);
+        return { x: CX + ax + x3 * k + sway, y: CY + (y3 - CY + z * TILT) * k, z: z, k: k, zn: z / Math.max(r, 1), th: th, tau: tau, swayRot: swayRot };
+      }
+      function objPose(o, t) {
+        var f = funnel(o, t);
+        f.rotY = 55 * Math.sin(f.th + o.ph);
+        f.rotX = 22 * Math.sin(1.9 * t + o.ph);
+        f.rotZ = o.rz + 30 * Math.sin(1.25 * t + 2 * o.ph) + f.swayRot;
+        f.sc = f.k * o.s;
+        return f;
+      }
+      // where a ticket sits on screen while still in its object (for the tear's first frame)
+      function attach(j, t) {
+        var o = OBJ[TK_OBJ[j]], p = objPose(o, t), sz = KIND[o.kind], off = TKOFF[o.kind];
+        var lx = (off[0] - sz[0] / 2) * Math.cos((p.rotY * Math.PI) / 180), ly = off[1] - sz[1] / 2;
+        var a = (p.rotZ * Math.PI) / 180;
+        var wx = p.x + (lx * Math.cos(a) - ly * Math.sin(a)) * p.sc, wy = p.y + (lx * Math.sin(a) + ly * Math.cos(a)) * p.sc;
+        var cam = camAt(t);
+        return { x: 540 + (wx - 540) * cam, y: 980 + (wy - 980) * cam, sc: p.sc * cam, rot: p.rotZ + off[2] };
+      }
+
+      // ---- orbiting paper bits (dust of the tornado)
+      var world = document.getElementById("h-world");
+      var BITCOL = ["#F6F0E4", "#E6DCCA", "#CDBFA8", "#F6F0E4", "#D9CDB8", "#6041B1", "#AC345E", "#2957AC"];
+      var BITS = [];
+      for (var i = 0; i < 46; i++) {
+        var el = document.createElement("div");
+        el.className = "h-bit";
+        el.style.background = BITCOL[i % BITCOL.length];
+        var sx = 0.7 + rnd() * 0.9;
+        world.appendChild(el);
+        var hb = rnd();
+        BITS.push({ el: el, h: hb, a0: rnd() * 6.283, ph: rnd() * 6.283, spd: 1.15 + rnd() * 0.45, sx: sx, spin: (rnd() - 0.5) * 900, c: 3.95 + 0.55 * hb });
+      }
+      // ---- tear bits: five scraps per ticket, ballistic
+      var top = document.getElementById("h-top");
+      var TEAR = [];
+      for (var j = 0; j < 5; j++) {
+        for (var q = 0; q < 5; q++) {
+          var tb = document.createElement("div");
+          tb.className = "h-bit";
+          tb.style.background = q % 2 ? STUB[j] : "#F6F0E4";
+          tb.style.opacity = 0;
+          top.appendChild(tb);
+          TEAR.push({ el: tb, j: j, vx: (rnd() - 0.5) * 520, vy: -120 - rnd() * 260, spin: (rnd() - 0.5) * 1400 });
+        }
+      }
+      var WIND = Array.prototype.slice.call(document.querySelectorAll("#h-wind .h-w"));
+      var CRANES = [0, 1, 2, 3, 4].map(function (j) {
+        var el = document.getElementById("h-c" + j);
+        return { el: el, tkv: el.querySelector(".tkv"), crv: el.querySelector(".crv"), polys: el.querySelectorAll(".crv polygon") };
+      });
+      var RINGS = [0, 1, 2, 3, 4].map(function (j) { return document.getElementById("h-r" + j); });
+      var FLASH = document.getElementById("h-flash");
+
+      // ticket facets (150×60, stub on the right) → crane seen from above, head down; draw order tail, neck, wings, body
+      var TKF = [
+        [[8, -30], [30, -30], [30, 0], [8, 0]],
+        [[8, 0], [30, 0], [30, 30], [8, 30]],
+        [[-75, -30], [-22, -30], [-22, 30], [-75, 30]],
+        [[30, -30], [75, -30], [75, 30], [30, 30]],
+        [[-22, -30], [8, -30], [8, 30], [-22, 30]],
+      ];
+      TKF = TKF.map(function (f) { return f.map(function (q) { return [q[0] * 1.173, q[1] * 1.173]; }); });
+      var CRF = [
+        [[-2, -63], [2, -63], [5, -18], [-5, -18]],
+        [[-3, 21], [4, 21], [10, 75], [0, 66]],
+        [[-93, -39], [-8, -9], [-8, 12], [-51, 12]],
+        [[8, -9], [93, -39], [51, 12], [8, 12]],
+        [[0, -24], [10, 0], [0, 30], [-10, 0]],
+      ].map(function (f) { return f.map(function (q) { return [q[0] * 1.25, q[1] * 1.25]; }); });
+
+      function craneAt(j, t) {
+        var T1 = 2.85 + j * 0.07, TF = 3.78 + 0.03 * j, DS = ARR[j] - 0.34;
+        if (t < T1 || t >= ARR[j]) return null;
+        var a = attach(j, T1), dir = a.x < 540 ? -1 : 1;
+        var P1 = { x: clamp(a.x + dir * (110 + 30 * (j % 3)), 170, 910), y: Math.max(560, a.y - 150) };
+        var F = { x: FORM[j][0], y: FORM[j][1] };
+        var r0 = a.rot + 300 * dir, r1 = Math.round(r0 / 360) * 360;
+        function glide(tt) { var w = Math.min(1, (tt - TF) * 3); return { x: F.x + 7 * Math.sin(4.2 * tt + j) * w, y: F.y + 55 * (tt - TF), rot: r1 + 5 * Math.sin(3.3 * tt + j) * w }; }
+        var x, y, rot, sc;
+        if (t < T1 + 0.3) { var u = eOut((t - T1) / 0.3); x = lerp(a.x, P1.x, u); y = lerp(a.y, P1.y, u); rot = a.rot + 300 * dir * u; sc = lerp(a.sc, 1.15, u); }
+        else if (t < TF) { var v = eInOut((t - T1 - 0.3) / (TF - T1 - 0.3)); x = lerp(P1.x, F.x, v) + Math.sin(Math.PI * v) * dir * 70; y = lerp(P1.y, F.y, v) - Math.sin(Math.PI * v) * 40; rot = lerp(r0, r1, v); sc = lerp(1.15, 1, v); }
+        else if (t < DS) { var g = glide(t); x = g.x; y = g.y; rot = g.rot; sc = 1; }
+        else {
+          var s = glide(DS), d = (t - DS) / 0.34, e = d * d;
+          x = lerp(s.x, PHONE.x, e) + Math.sin(Math.PI * d) * 22 * (s.x < 540 ? -1 : 1);
+          y = lerp(s.y, PHONE.y, e);
+          var aim = r1 + (Math.atan2(-(PHONE.x - s.x), PHONE.y - s.y) * 180) / Math.PI;
+          rot = lerp(s.rot, aim, Math.min(1, d * 3));
+          sc = 1 - 0.85 * e;
+        }
+        var p = eInOut((t - (T1 + 0.14)) / 0.4);
+        return { x: x, y: y, rot: rot, sc: sc, p: p };
+      }
+
+      function render(t) {
+        var cam = camAt(t);
+        world.style.transform = "scale(" + cam.toFixed(4) + ")";
+        world.style.opacity = t < 5.6 ? 1 : Math.max(0, 1 - (t - 5.6) / 0.5);
+
+        // wind streaks: tilted ellipses of the funnel, dashes running with the spin
+        WIND.forEach(function (w, i) {
+          var hh = 0.06 + i * 0.145, b = orbit({ h: hh, ph: i * 1.7 }, t);
+          var rx = b.r * 1.02, ry = rx * TILT * 1.05, circ = 2 * Math.PI * rx;
+          var ax = 30 * Math.sin(1.3 * t + 2 * hh) * (0.4 + hh);
+          var fade = t < 3.95 ? 1 : Math.max(0, 1 - (t - 3.95) / 0.6);
+          w.setAttribute("cx", (CX + ax).toFixed(1));
+          w.setAttribute("cy", (CY + (b.y3 - CY)).toFixed(1));
+          w.setAttribute("rx", rx.toFixed(1));
+          w.setAttribute("ry", ry.toFixed(1));
+          w.setAttribute("stroke-width", (2.5 + (i % 3)).toString());
+          w.setAttribute("stroke-dasharray", (circ * 0.2).toFixed(1) + " " + (circ * 0.3).toFixed(1));
+          w.setAttribute("stroke-dashoffset", (-(b.om * phase(t) * rx) * 1.1 + i * 90).toFixed(1));
+          w.style.opacity = ((0.15 + 0.07 * (i % 2)) * fade).toFixed(3);
+        });
+
+        OBJ.forEach(function (o) {
+          var p = objPose(o, t);
+          var blur = (p.zn < 0 ? -p.zn * 3.4 : 0) + (p.z > 330 ? (p.z - 330) / 110 : 0) + p.tau * 2.4;
+          var br = 0.6 + 0.4 * ((p.zn + 1) / 2);
+          var op = p.tau > 0.9 ? Math.max(0, 1 - (p.tau - 0.9) / 0.9) : 1;
+          o.el.style.transform = "translate(" + p.x.toFixed(1) + "px," + p.y.toFixed(1) + "px) translate(-50%,-50%) scale(" + p.sc.toFixed(3) + ") perspective(800px) rotateY(" + p.rotY.toFixed(1) + "deg) rotateX(" + p.rotX.toFixed(1) + "deg) rotateZ(" + p.rotZ.toFixed(1) + "deg)";
+          o.el.style.filter = "blur(" + blur.toFixed(2) + "px) brightness(" + br.toFixed(3) + ")";
+          o.el.style.opacity = op.toFixed(3);
+          o.el.style.zIndex = Math.round(2000 + p.z);
+          if (o.tkEl) o.tkEl.style.opacity = t < 2.85 + o.tk * 0.07 ? 1 : 0;
+        });
+
+        BITS.forEach(function (b) {
+          var f = funnel(b, t);
+          var op = (0.55 + 0.45 * ((f.zn + 1) / 2)) * (f.tau > 0.7 ? Math.max(0, 1 - (f.tau - 0.7) / 0.8) : 1);
+          var flick = Math.abs(Math.cos(2.3 * t + b.ph));
+          b.el.style.transform = "translate(" + f.x.toFixed(1) + "px," + f.y.toFixed(1) + "px) rotate(" + (b.spin * t).toFixed(1) + "deg) scale(" + (f.k * b.sx).toFixed(3) + "," + (f.k * b.sx * (0.25 + 0.75 * flick)).toFixed(3) + ")";
+          b.el.style.opacity = op.toFixed(3);
+          b.el.style.zIndex = Math.round(2000 + f.z);
+        });
+
+        TEAR.forEach(function (b) {
+          var T1 = 2.85 + b.j * 0.07, dt = t - T1;
+          if (dt < 0 || dt > 0.5) { b.el.style.opacity = 0; return; }
+          var a = attach(b.j, T1);
+          b.el.style.transform = "translate(" + (a.x + b.vx * dt).toFixed(1) + "px," + (a.y + b.vy * dt + 550 * dt * dt).toFixed(1) + "px) rotate(" + (b.spin * dt).toFixed(1) + "deg)";
+          b.el.style.opacity = (1 - dt / 0.5).toFixed(3);
+        });
+
+        CRANES.forEach(function (c, j) {
+          var s = craneAt(j, t);
+          if (!s) { c.el.style.opacity = 0; return; }
+          c.el.style.opacity = 1;
+          c.el.style.transform = "translate(" + s.x.toFixed(1) + "px," + s.y.toFixed(1) + "px) rotate(" + s.rot.toFixed(1) + "deg) scale(" + s.sc.toFixed(3) + ")";
+          var folding = s.p > 0;
+          c.tkv.style.display = folding ? "none" : "";
+          c.crv.style.display = folding ? "" : "none";
+          if (!folding) return;
+          var fl = 2 * Math.PI * 4.5 * t + j * 1.3, A = s.p * s.p;
+          var night = "#221E19", st = STUB[j];
+          var target = [mix(st, "#14110D", 0.28), mix(st, "#14110D", 0.28), mix(st, "#F6F0E4", 0.32), mix(st, "#F6F0E4", 0.16), st];
+          var from = [night, night, night, st, night];
+          for (var f = 0; f < 5; f++) {
+            var pts = [];
+            for (var k = 0; k < 4; k++) {
+              var px = lerp(TKF[f][k][0], CRF[f][k][0], s.p), py = lerp(TKF[f][k][1], CRF[f][k][1], s.p);
+              if ((f === 2 && k === 0) || (f === 3 && k === 1)) { py += -20 * A * Math.sin(fl); px *= 1 - 0.2 * A * (1 + Math.sin(fl)) / 2; }
+              if ((f === 2 && k === 3) || (f === 3 && k === 2)) { py += -8 * A * Math.sin(fl); }
+              pts.push(px.toFixed(1) + "," + py.toFixed(1));
+            }
+            c.polys[f].setAttribute("points", pts.join(" "));
+            c.polys[f].setAttribute("fill", lerpCol(from[f], target[f], Math.sqrt(s.p)));
+          }
+        });
+
+        var glow = 0;
+        RINGS.forEach(function (r, j) {
+          var dt = t - ARR[j];
+          if (dt < 0 || dt > 0.42) { r.style.opacity = 0; return; }
+          var u = dt / 0.42;
+          r.style.transform = "scale(" + (0.35 + 1.5 * eOut(u)).toFixed(3) + ")";
+          r.style.opacity = (0.9 * (1 - u)).toFixed(3);
+          glow = Math.max(glow, 1 - dt / 0.3);
+        });
+        FLASH.style.opacity = clamp(glow, 0, 1).toFixed(3);
+        FLASH.style.transform = "scale(" + (0.7 + 0.5 * clamp(glow, 0, 1)).toFixed(3) + ")";
+      }
+      function lerpCol(a, b, u) {
+        var x = /^#/.test(a) ? hex(a) : a.match(/\d+/g).map(Number), y = /^#/.test(b) ? hex(b) : b.match(/\d+/g).map(Number);
+        return rgb([lerp(x[0], y[0], u), lerp(x[1], y[1], u), lerp(x[2], y[2], u)]);
+      }
+
+      var tl = gsap.timeline({ paused: true });
+      var drive = { t: 0 };
+      tl.fromTo(drive, { t: 0 }, { t: END, duration: END, ease: "none", onUpdate: function () { render(drive.t); } }, 0);
+      render(0);
+      window.__timelines["hook"] = tl;
+    })();
+  </script>
+</template>

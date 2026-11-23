@@ -1,0 +1,191 @@
+<template>
+  <style>
+    /* «before» burst (3.3–5.1 s in index.html): the same paper tornado as hook.html (kept for a later AI clip), swirling
+       above the lying phone; at the end it is sucked into the phone's screen («більше не шукаєш»). No text anywhere. */
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #b-glow { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 38% at 50% 47%, rgba(246, 240, 228, 0.07) 0%, rgba(246, 240, 228, 0) 70%); }
+    #b-world { position: absolute; inset: 0; transform-origin: 540px 980px; }
+    #b-wind { position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; }
+    #b-wind ellipse { fill: none; stroke: #F6F0E4; stroke-linecap: round; }
+    .b-obj { position: absolute; left: 0; top: 0; will-change: transform, filter; }
+    .b-obj .b-pp { position: absolute; left: 0; top: 0; overflow: visible; }
+    .b-obj .b-tk { position: absolute; overflow: visible; }
+    .b-bit { position: absolute; left: -6px; top: -4px; width: 12px; height: 8px; border-radius: 2px; }
+  </style>
+
+  <div id="root" data-composition-id="before" data-width="1080" data-height="1920" data-layout-allow-overflow>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="b-polg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A765C" /><stop offset="1" stop-color="#40362B" /></linearGradient>
+        <symbol id="b-env" viewBox="0 0 240 160">
+          <rect x="1" y="1" width="238" height="158" rx="10" fill="#EFE7D8" stroke="#CDBFA8" stroke-width="2" />
+          <path d="M8 152 L104 80 M232 152 L136 80" stroke="#D3C8B4" stroke-width="3" fill="none" stroke-linecap="round" />
+          <path d="M4 6 L120 96 L236 6 Z" fill="#E2D8C5" stroke="#C4B79F" stroke-width="2.5" stroke-linejoin="round" />
+        </symbol>
+        <symbol id="b-chat" viewBox="0 0 230 172">
+          <path d="M30 2 H200 A28 28 0 0 1 228 30 V112 A28 28 0 0 1 200 140 H72 L30 170 L38 140 H30 A28 28 0 0 1 2 112 V30 A28 28 0 0 1 30 2 Z" fill="#F6F0E4" stroke="#CDBFA8" stroke-width="2.5" stroke-linejoin="round" />
+          <circle cx="88" cy="71" r="9" fill="#CDBFA8" /><circle cx="115" cy="71" r="9" fill="#B9AB93" /><circle cx="142" cy="71" r="9" fill="#CDBFA8" />
+        </symbol>
+        <symbol id="b-gal" viewBox="0 0 210 210">
+          <rect x="1" y="1" width="208" height="208" rx="18" fill="#F6F0E4" stroke="#CDBFA8" stroke-width="2" />
+          <rect x="12" y="12" width="58" height="58" rx="8" fill="#CDBFA8" /><rect x="76" y="12" width="58" height="58" rx="8" fill="#A99BC0" /><rect x="140" y="12" width="58" height="58" rx="8" fill="#DCCFB9" />
+          <rect x="12" y="76" width="58" height="58" rx="8" fill="#B7A68A" /><rect x="76" y="76" width="58" height="58" rx="8" fill="#D3C4AA" /><rect x="140" y="76" width="58" height="58" rx="8" fill="#C49A86" />
+          <rect x="12" y="140" width="58" height="58" rx="8" fill="#E1D6C2" /><rect x="76" y="140" width="58" height="58" rx="8" fill="#B1A085" /><rect x="140" y="140" width="58" height="58" rx="8" fill="#C9B99E" />
+        </symbol>
+        <symbol id="b-pdf" viewBox="0 0 170 220">
+          <path d="M10 1 H128 L169 42 V210 A9 9 0 0 1 160 219 H10 A9 9 0 0 1 1 210 V10 A9 9 0 0 1 10 1 Z" fill="#F6F0E4" stroke="#CDBFA8" stroke-width="2" />
+          <path d="M128 1 V34 A8 8 0 0 0 136 42 H169 Z" fill="#DDD2BF" stroke="#CDBFA8" stroke-width="2" stroke-linejoin="round" />
+          <rect x="18" y="24" width="78" height="12" rx="6" fill="#B9AB93" />
+          <rect x="18" y="62" width="132" height="8" rx="4" fill="#D5CAB6" /><rect x="18" y="82" width="118" height="8" rx="4" fill="#D5CAB6" /><rect x="18" y="102" width="134" height="8" rx="4" fill="#D5CAB6" />
+          <rect x="18" y="122" width="96" height="8" rx="4" fill="#D5CAB6" /><rect x="18" y="142" width="128" height="8" rx="4" fill="#D5CAB6" /><rect x="18" y="162" width="110" height="8" rx="4" fill="#D5CAB6" /><rect x="18" y="182" width="70" height="8" rx="4" fill="#D5CAB6" />
+        </symbol>
+        <symbol id="b-pol" viewBox="0 0 180 214">
+          <rect x="1" y="1" width="178" height="212" rx="6" fill="#F6F0E4" stroke="#CDBFA8" stroke-width="2" />
+          <rect x="14" y="14" width="152" height="150" fill="url(#b-polg)" />
+          <circle cx="120" cy="58" r="17" fill="#E2C597" />
+          <path d="M14 164 V128 L58 92 L92 122 L118 104 L166 140 V164 Z" fill="#2E2720" />
+        </symbol>
+        <!-- «Корінець» mini ticket, TicketShape 800×320 (ad8-poster), blank bars instead of words -->
+        <clipPath id="b-tkclip"><path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" /></clipPath>
+        <symbol id="b-tkt" viewBox="0 0 800 320" overflow="visible">
+          <path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="#221E19" />
+          <rect x="560" y="0" width="240" height="320" fill="var(--stub)" clip-path="url(#b-tkclip)" />
+          <line x1="560" x2="560" y1="42" y2="278" stroke="#14110D" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 30" />
+          <rect x="48" y="92" width="400" height="46" rx="23" fill="#AEA698" />
+          <rect x="48" y="176" width="260" height="34" rx="17" fill="#6B6358" />
+          <rect x="612" y="112" width="140" height="62" rx="22" fill="#F6F0E4" opacity="0.92" />
+          <rect x="632" y="200" width="100" height="26" rx="13" fill="#F6F0E4" opacity="0.6" />
+          <path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="none" stroke="#363029" stroke-width="10" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <div id="b-glow"></div>
+
+    <div id="b-world">
+      <svg id="b-wind" width="1080" height="1920" viewBox="0 0 1080 1920" aria-hidden="true">
+        <ellipse class="b-w" /><ellipse class="b-w" /><ellipse class="b-w" /><ellipse class="b-w" /><ellipse class="b-w" /><ellipse class="b-w" /><ellipse class="b-w" />
+      </svg>
+      <!-- paper objects; a ticket (.b-tk, behind the paper) peeks out of five of them -->
+      <div class="b-obj" id="b-o0" style="width: 240px; height: 160px"><svg class="b-tk" style="--stub: #6041B1; left: 40px; top: -39px; transform: rotate(-5deg)" width="176" height="70"><use href="#b-tkt" /></svg><svg class="b-pp" width="240" height="160"><use href="#b-env" /></svg></div>
+      <div class="b-obj" id="b-o1" style="width: 210px; height: 210px"><svg class="b-pp" width="210" height="210"><use href="#b-gal" /></svg></div>
+      <div class="b-obj" id="b-o2" style="width: 170px; height: 220px"><svg class="b-tk" style="--stub: #2957AC; left: -94px; top: 93px; transform: rotate(-8deg)" width="176" height="70"><use href="#b-tkt" /></svg><svg class="b-pp" width="170" height="220"><use href="#b-pdf" /></svg></div>
+      <div class="b-obj" id="b-o3" style="width: 180px; height: 214px"><svg class="b-pp" width="180" height="214"><use href="#b-pol" /></svg></div>
+      <div class="b-obj" id="b-o4" style="width: 230px; height: 172px"><svg class="b-tk" style="--stub: #8D6A11; left: 138px; top: 29px; transform: rotate(14deg)" width="176" height="70"><use href="#b-tkt" /></svg><svg class="b-pp" width="230" height="172"><use href="#b-chat" /></svg></div>
+      <div class="b-obj" id="b-o5" style="width: 240px; height: 160px"><svg class="b-pp" width="240" height="160"><use href="#b-env" /></svg></div>
+      <div class="b-obj" id="b-o6" style="width: 170px; height: 220px"><svg class="b-pp" width="170" height="220"><use href="#b-pdf" /></svg></div>
+      <div class="b-obj" id="b-o7" style="width: 210px; height: 210px"><svg class="b-tk" style="--stub: #AC345E; left: 102px; top: 161px; transform: rotate(-16deg)" width="176" height="70"><use href="#b-tkt" /></svg><svg class="b-pp" width="210" height="210"><use href="#b-gal" /></svg></div>
+      <div class="b-obj" id="b-o8" style="width: 180px; height: 214px"><svg class="b-tk" style="--stub: #B15D1A; left: -56px; top: -41px; transform: rotate(-22deg)" width="176" height="70"><use href="#b-tkt" /></svg><svg class="b-pp" width="180" height="214"><use href="#b-pol" /></svg></div>
+      <div class="b-obj" id="b-o9" style="width: 230px; height: 172px"><svg class="b-pp" width="230" height="172"><use href="#b-chat" /></svg></div>
+      <div class="b-obj" id="b-o10" style="width: 170px; height: 220px"><svg class="b-pp" width="170" height="220"><use href="#b-pdf" /></svg></div>
+      <div class="b-obj" id="b-o11" style="width: 180px; height: 214px"><svg class="b-pp" width="180" height="214"><use href="#b-pol" /></svg></div>
+      <div class="b-obj" id="b-o12" style="width: 240px; height: 160px"><svg class="b-pp" width="240" height="160"><use href="#b-env" /></svg></div>
+      <div class="b-obj" id="b-o13" style="width: 230px; height: 172px"><svg class="b-pp" width="230" height="172"><use href="#b-chat" /></svg></div>
+      <div class="b-obj" id="b-o14" style="width: 210px; height: 210px"><svg class="b-pp" width="210" height="210"><use href="#b-gal" /></svg></div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      // кожен кадр — чиста функція часу t; жодних накопичень між кадрами
+      var CX = 540, CY = 980, D = 1500, TILT = 0.2;
+      var Y_TOP = 640, Y_BOT = 1380, R_TOP = 400, R_BOT = 70;
+      var PHONE = { x: 540, y: 1660 };   // centre of the lying phone's screen (index.html)
+      var END = 1.8;
+
+      function mulberry32(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+      var rnd = mulberry32(4416);
+      function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+      function lerp(a, b, u) { return a + (b - a) * u; }
+      function camAt(t) { return 1.04 - 0.02 * t; }
+
+      var DEF = [
+        ["env", 0.05, 10, 0], ["gal", 0.16, 150, -1], ["pdf", 0.27, 290, 3], ["pol", 0.36, 60, -1], ["chat", 0.45, 200, 1],
+        ["env", 0.53, 330, -1], ["pdf", 0.61, 115, -1], ["gal", 0.69, 250, 2], ["pol", 0.77, 30, 4], ["chat", 0.86, 170, -1],
+        ["pdf", 0.93, 300, -1], ["pol", 0.11, 235, -1], ["env", 0.32, 175, -1], ["chat", 0.21, 75, -1], ["gal", 0.57, 20, -1],
+      ];
+      // suck-in starts with the bottom of the funnel (nearest the phone) and climbs
+      var OBJ = DEF.map(function (d, i) {
+        return { el: document.getElementById("b-o" + i), h: d[1], a0: (d[2] * Math.PI) / 180, s: (1.06 - 0.42 * d[1]) * (0.92 + 0.16 * rnd()), ph: rnd() * 6.283, rz: (rnd() - 0.5) * 50, };
+      });
+      OBJ.forEach(function (o) { o.sk = 1.0 + 0.36 * (1 - o.h); });   // bottom (h≈1) first at ~1.0 s, top last at ~1.36 s
+
+      function orbit(o, t) {
+        var r = R_TOP + (R_BOT - R_TOP) * o.h + 18 * Math.sin(2.1 * t + o.ph);
+        var om = 2 * Math.PI * (0.48 + 0.4 * o.h) * (o.spd || 1);
+        return { r: r, th: o.a0 + om * t, y3: Y_TOP + (Y_BOT - Y_TOP) * o.h + 26 * Math.sin(1.7 * t + o.ph * 1.3) };
+      }
+      function project(o, t) {
+        var b = orbit(o, t);
+        var ax = 30 * Math.sin(1.3 * t + 2 * o.h) * (0.4 + o.h);
+        var x3 = b.r * Math.sin(b.th), z = b.r * Math.cos(b.th), k = D / (D - z);
+        return { x: CX + ax + x3 * k, y: CY + (b.y3 - CY + z * TILT) * k, z: z, k: k, zn: z / Math.max(b.r, 1), th: b.th };
+      }
+      // pull toward the phone: accelerating, spiralling (the orbit keeps turning), shrinking into the screen
+      function suck(o, p, t, cam) {
+        var q = clamp((t - o.sk) / 0.42, 0, 1), e = q * q;
+        var px = 540 + (PHONE.x - 540) / cam, py = 980 + (PHONE.y - 980) / cam;
+        return { x: lerp(p.x, px, e), y: lerp(p.y, py, e), sc: 1 - 0.9 * e, op: q < 0.8 ? 1 : 1 - (q - 0.8) / 0.2, q: q };
+      }
+
+      var world = document.getElementById("b-world");
+      var BITCOL = ["#F6F0E4", "#E6DCCA", "#CDBFA8", "#F6F0E4", "#D9CDB8", "#6041B1", "#AC345E", "#2957AC"];
+      var BITS = [];
+      for (var i = 0; i < 46; i++) {
+        var el = document.createElement("div");
+        el.className = "b-bit";
+        el.style.background = BITCOL[i % BITCOL.length];
+        world.appendChild(el);
+        var hb = rnd();
+        BITS.push({ el: el, h: hb, a0: rnd() * 6.283, ph: rnd() * 6.283, spd: 1.15 + rnd() * 0.45, sx: 0.7 + rnd() * 0.9, spin: (rnd() - 0.5) * 900, sk: 0.95 + 0.4 * (1 - hb) });
+      }
+      var WIND = Array.prototype.slice.call(document.querySelectorAll("#b-wind .b-w"));
+
+      function render(t) {
+        var cam = camAt(t);
+        world.style.transform = "scale(" + cam.toFixed(4) + ")";
+
+        WIND.forEach(function (w, i) {
+          var hh = 0.06 + i * 0.145, b = orbit({ h: hh, ph: i * 1.7, a0: 0 }, t);
+          var rx = b.r * 1.02, circ = 2 * Math.PI * rx;
+          var ax = 30 * Math.sin(1.3 * t + 2 * hh) * (0.4 + hh);
+          var fade = t < 1.0 ? 1 : Math.max(0, 1 - (t - 1.0) / 0.4);
+          w.setAttribute("cx", (CX + ax).toFixed(1));
+          w.setAttribute("cy", b.y3.toFixed(1));
+          w.setAttribute("rx", rx.toFixed(1));
+          w.setAttribute("ry", (rx * TILT * 1.05).toFixed(1));
+          w.setAttribute("stroke-width", (2.5 + (i % 3)).toString());
+          w.setAttribute("stroke-dasharray", (circ * 0.2).toFixed(1) + " " + (circ * 0.3).toFixed(1));
+          w.setAttribute("stroke-dashoffset", (-(b.th * rx) * 1.1 + i * 90).toFixed(1));
+          w.style.opacity = ((0.15 + 0.07 * (i % 2)) * fade).toFixed(3);
+        });
+
+        OBJ.forEach(function (o) {
+          var p = project(o, t), s = suck(o, p, t, cam);
+          var blur = (p.zn < 0 ? -p.zn * 3.4 : 0) + (p.z > 330 ? (p.z - 330) / 110 : 0);
+          var br = 0.6 + 0.4 * ((p.zn + 1) / 2) + 0.3 * s.q;
+          var rotY = 55 * Math.sin(p.th + o.ph) * (1 - s.q), rotX = 22 * Math.sin(1.9 * t + o.ph), rotZ = o.rz + 30 * Math.sin(1.25 * t + 2 * o.ph) + 140 * s.q;
+          o.el.style.transform = "translate(" + s.x.toFixed(1) + "px," + s.y.toFixed(1) + "px) translate(-50%,-50%) scale(" + (p.k * o.s * s.sc).toFixed(3) + ") perspective(800px) rotateY(" + rotY.toFixed(1) + "deg) rotateX(" + rotX.toFixed(1) + "deg) rotateZ(" + rotZ.toFixed(1) + "deg)";
+          o.el.style.filter = "blur(" + (blur * (1 - s.q)).toFixed(2) + "px) brightness(" + Math.min(1.1, br).toFixed(3) + ")";
+          o.el.style.opacity = Math.max(0, s.op).toFixed(3);
+          o.el.style.zIndex = Math.round(2000 + p.z + 3000 * s.q);
+        });
+
+        BITS.forEach(function (b) {
+          var p = project(b, t), s = suck(b, p, t, cam);
+          var flick = Math.abs(Math.cos(2.3 * t + b.ph));
+          b.el.style.transform = "translate(" + s.x.toFixed(1) + "px," + s.y.toFixed(1) + "px) rotate(" + (b.spin * t).toFixed(1) + "deg) scale(" + (p.k * b.sx * s.sc).toFixed(3) + "," + (p.k * b.sx * s.sc * (0.25 + 0.75 * flick)).toFixed(3) + ")";
+          b.el.style.opacity = ((0.55 + 0.45 * ((p.zn + 1) / 2)) * Math.max(0, s.op)).toFixed(3);
+          b.el.style.zIndex = Math.round(2000 + p.z);
+        });
+      }
+
+      var tl = gsap.timeline({ paused: true });
+      var drive = { t: 0 };
+      tl.fromTo(drive, { t: 0 }, { t: END, duration: END, ease: "none", onUpdate: function () { render(drive.t); } }, 0);
+      render(0);
+      window.__timelines["before"] = tl;
+    })();
+  </script>
+</template>

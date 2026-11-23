@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>M5 · шість вихідних — TikTok, 11.4 с, 9:16</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: block; }
+      @font-face { font-family: "Sofia Sans Extra Condensed"; src: url("assets/fonts/SofiaSansExtraCondensed-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: block; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+      /* M5 (Хуки v3, 16.11): a winter evening under string lights; a tear-off strip of six weekend slots until the
+         new year, the first already being stamped on frame 0. Genre stubs (no event names, no times) stamp in one per
+         beat, then tear off into their tiles on the real filters screen, the sheet closes onto the map (982).
+         Night «Папір» tokens, «Поряд» paper, no coral (nothing urgent here), no «Буде з ким». Silent. */
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #14110d; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; color: #f6f0e4; font-family: "Sofia Sans Condensed", sans-serif; background: #14110d; }
+      .clip { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      #stage { z-index: 2; }
+      #scene { position: absolute; inset: 0; overflow: hidden; background: #14110d; }
+      /* winter evening: a cold hint up top, warm light pooling round the strip */
+      #sky { position: absolute; inset: 0; background: radial-gradient(ellipse 760px 900px at 540px 1060px, rgba(242, 200, 121, 0.10), rgba(242, 200, 121, 0) 70%), linear-gradient(180deg, #11131a 0%, #14110d 42%, #1b1712 100%); }
+      .layer { position: absolute; left: 0; top: 0; overflow: visible; }
+
+      /* ---- the strip: six weekend slots (TicketShape scaled to 760×122, stub 250, notches r 12, corners 20) */
+      #strip, #stubs { position: absolute; left: 150px; top: 630px; width: 760px; height: 792px; }
+      .slot { position: absolute; left: 0; width: 760px; height: 122px; }
+      .slot svg { position: absolute; left: 0; top: 0; overflow: visible; }
+      .slot .fill { fill: #221e19; opacity: 0; }
+      .slot .line { fill: none; stroke: #363029; stroke-width: 2; opacity: 0; }
+      .slot .dash { fill: none; stroke: #aea698; stroke-width: 3; stroke-dasharray: 14 10; opacity: 0.5; }
+      .slot .perf { stroke: #aea698; stroke-width: 3; stroke-dasharray: 6 8; opacity: 0.45; }
+      .slot .plus { fill: none; stroke: #aea698; stroke-width: 4; stroke-linecap: round; opacity: 0.4; }
+      .slot .date { position: absolute; left: 44px; top: 0; height: 122px; display: flex; align-items: center; gap: 18px; font-family: "Sofia Sans Extra Condensed", sans-serif; font-weight: 800; font-size: 70px; line-height: 70px; color: #aea698; white-space: nowrap; }
+      .slot .date b { margin-top: 8px; font-family: "Inter", sans-serif; font-weight: 600; font-size: 28px; line-height: 28px; letter-spacing: 0.08em; color: #9e9688; }
+      .stub { position: absolute; left: 510px; width: 250px; height: 122px; opacity: 0; }
+      .stub svg.shape { position: absolute; left: 0; top: 0; overflow: visible; }
+      .stub .ic { position: absolute; left: 103px; top: 16px; width: 44px; height: 44px; fill: none; stroke: #f6f0e4; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+      .stub .g { position: absolute; left: 20px; top: 70px; width: 210px; text-align: center; font-weight: 800; font-size: 30px; line-height: 32px; letter-spacing: 0.06em; text-transform: uppercase; color: #f6f0e4; }
+
+      /* ---- phone with the real screens */
+      #pcam { position: absolute; inset: 0; }
+      #phone { position: absolute; left: 258px; top: 612px; width: 564px; height: 1198px; padding: 12px; border-radius: 68px; background: #2c2721; box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6); opacity: 0; }
+      #screen { position: relative; width: 540px; height: 1174px; border-radius: 56px; overflow: hidden; background: #14110d; }
+      #screen img { position: absolute; left: 0; top: 0; display: block; width: 540px; height: 1174px; }
+      .rg { position: absolute; width: 96px; height: 96px; border-radius: 28px; border: 4px solid #f6f0e4; opacity: 0; }
+      #tap { position: absolute; left: 220px; top: 1021px; width: 100px; height: 100px; border-radius: 50%; border: 5px solid #14110d; opacity: 0; }
+      #press { position: absolute; left: 22px; top: 1037px; width: 496px; height: 70px; border-radius: 35px; background: #14110d; opacity: 0; }
+      #pill { position: absolute; left: 236px; top: 776px; width: 287px; height: 64px; border-radius: 32px; border: 4px solid #f6f0e4; opacity: 0; }
+
+      /* ---- captions (G style) */
+      .cap { position: absolute; left: 160px; top: 316px; width: 760px; display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: 0; z-index: 8; }
+      /* «лишилось 6 вихідних» is ~764 px: shift the block 10 px left so the plate stays inside x 920 */
+      #cap1 { left: 150px; }
+      /* filters beat: plates end at 554 so the phone (top 594) can be ~522 px wide */
+      #cap3 { top: 300px; }
+      .cap span { display: block; padding: 10px 30px 16px; border-radius: 22px; background: #14110d; color: #f6f0e4; font-weight: 800; font-size: 92px; line-height: 96px; letter-spacing: -1px; white-space: nowrap; }
+
+      /* ---- end card (splash, as g20) */
+      #end { position: absolute; inset: 0; z-index: 4; }
+      #bait { position: absolute; left: 160px; top: 300px; width: 760px; text-align: center; font-weight: 700; font-size: 60px; line-height: 66px; opacity: 0; }
+      #icon { position: absolute; left: 452px; top: 560px; width: 176px; height: 176px; border-radius: 40px; opacity: 0; }
+      #word { position: absolute; left: 0; top: 770px; width: 1080px; text-align: center; font-weight: 800; font-size: 128px; line-height: 128px; letter-spacing: -1px; color: #f6f0e4; opacity: 0; }
+      #line { position: absolute; left: 0; top: 936px; width: 1080px; text-align: center; font-weight: 700; font-size: 44px; line-height: 50px; color: #aea698; opacity: 0; }
+      #store { position: absolute; left: 0; top: 1096px; width: 1080px; display: flex; flex-direction: column; align-items: center; visibility: hidden; }
+      #free { font-family: "Inter", sans-serif; font-weight: 600; font-size: 34px; line-height: 40px; color: #f6f0e4; margin-bottom: 40px; }
+      #badges { display: flex; gap: 32px; }
+      /* official badges: untouched files, both 104 px tall, hard cut in, still to the end */
+      #badges img { display: block; height: 104px; width: auto; }
+      #store .tm { margin-top: 30px; text-align: center; font-family: "Inter", sans-serif; font-weight: 400; font-size: 20px; line-height: 28px; color: #9e9688; white-space: nowrap; }
+
+      #grain { position: absolute; inset: 0; z-index: 10; pointer-events: none; opacity: 0.1; mix-blend-mode: overlay; }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="sheen" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity="0" /><stop offset="0.5" stop-color="#ffffff" stop-opacity="0.32" /><stop offset="1" stop-color="#ffffff" stop-opacity="0" /></linearGradient>
+      </defs>
+    </svg>
+
+    <div id="root" data-composition-id="main" data-start="0" data-duration="11.4" data-fps="30" data-width="1080" data-height="1920">
+      <!-- 0–9.1: the winter evening, the strip, the phone; the splash closes it down into the icon -->
+      <div id="stage" class="clip" data-start="0" data-duration="9.1" data-track-index="1" data-track-kind="graphics" data-layout-allow-overflow>
+        <div id="scene" data-layout-allow-overlap data-layout-allow-occlusion>
+          <div id="sky"></div>
+          <svg id="frost" class="layer" width="1080" height="1920" aria-hidden="true" data-layout-ignore></svg>
+          <svg id="garland" class="layer" width="1080" height="1920" aria-hidden="true" data-layout-ignore></svg>
+          <svg id="snowFar" class="layer" width="1080" height="1920" aria-hidden="true" data-layout-ignore><g id="sfA"></g><g id="sfB"></g></svg>
+
+          <!-- the six weekends until the new year: empty dashed slots, dates on the body; text sits inside the project zone
+               (x 60–920, y 250–1450, marketing/scripts/README.md), stricter platform guesses are allowed here -->
+          <div id="strip" data-layout-allow-safe-zone data-layout-allow-overlap data-layout-allow-occlusion>
+            <div class="slot" id="s1" style="top: 0px"><svg viewBox="0 0 760 122" width="760" height="122"><path class="fill" d="M20 0H498A12 12 0 0 0 522 0H740A20 20 0 0 1 760 20V102A20 20 0 0 1 740 122H522A12 12 0 0 0 498 122H20A20 20 0 0 1 0 102V20A20 20 0 0 1 20 0Z" /><path class="line" d="M20 0H498A12 12 0 0 0 522 0H740A20 20 0 0 1 760 20V102A20 20 0 0 1 740 122H522A12 12 0 0 0 498 122H20A20 20 0 0 1 0 102V20A20 20 0 0 1 20 0Z" /><path class="dash" d="M20 0H498A12 12 0 0 0 522 0H740A20 20 0 0 1 760 20V102A20 20 0 0 1 740 122H522A12 12 0 0 0 498 122H20A20 20 0 0 1 0 102V20A20 20 0 0 1 20 0Z" /><line class="perf" x1="510" x2="510" y1="22" y2="100" /><path class="plus" d="M621 61H649M635 47V75" /></svg><div class="date">21–22 ЛИСТ.<b>СБ–НД</b></div></div>
+            <div class="slot" id="s2" style="top: 134px"><svg viewBox="0 0 760 122" width="760" height="122"><path class="fill" d="M20 0H498A12 12 0 0 0 522 0H740A20 20 0 0 1 760 20V102A20 20 0 0 1 740 122H522A12 12 0 0 0 498 122H20A20 20 0 0 1 0 102V20A20 20 0 0 1 20 0Z" /><path class="line" d="M20 0H498A12 12 0 0 0 522 0H740A20 20 0 0 1 760 20V102A20 20 0 0 1 740 122H522A12 12 0 0 0 498 122H20A20 20 0 0 1 0 102V20A20 20 0 0 1 20 0Z" /><path class="dash" d="M20 0H498A12 12 0 0 0 522 0H740A20 20 0 0 1 760 20V102A20 20 0 0 1 740 122H522A12 12 0 0 0 498 122H20A20 20 0 0 1 0 102V20A20 20 0 0 1 20 0Z" /><line class="perf" x1="510" x2="510" y1="22" y2="100" /><path class="plus" d="M621 61H649M635 47V75" /></svg><div class="date">28–29 ЛИСТ.<b>СБ–НД</b></div></div>
+            <div class="slot" id="s3" style="top: 268px"><svg viewBox="0 0 760 122" width="760" height="122"><path class="fill" d="M20 0H498A12 12 0 0 0 522 0H740A20 20 0 0 1 760 20V102A20 20 0 0 1 740 122H522A12 12 0 0 0 498 122H20A20 20 0 0 1 0 102V20A20 20 0 0 1 20 0Z" /><path class="line" d="M20 0H498A12 12 0 0 0 522 0H740A20 20 0 0 1 760 20V102A20 20 0 0 1 740 122H522A12 12 0 0 0 498 122H20A20 20 0 0 1 0 102V20A20 20 0 0 1 20 0Z" /><path class="dash" d="M20 0H498A12 12 0 0 0 522 0H740A20 20 0 0 1 760 20V102A20 20 0 0 1 740 122H522A12 12 0 0 0 498 122H20A20 20 0 0 1 0 102V20A20 20 0 0 1 20 0Z" /><line class="perf" x1="510" x2="510" y1="22" y2="100" /><path class="plus" d="M621 61H649M635 47V75" /></svg><div class="date">5–6 ГРУД.<b>СБ–НД</b></div></div>
+            <div class="slot" id="s4" style="top: 402px"><svg viewBox="0 0 760 122" width="760" height="122"><path class="fill" d="M20 0H498A12 12 0 0 0 522 0H740A20 20 0 0 1 760 20V102A20 20 0 0 1 740 122H522A12 12 0 0 0 498 122H20A20 20 0 0 1 0 102V20A20 20 0 0 1 20 0Z" /><path class="line" d="M20 0H498A12 12 0 0 0 522 0H740A20 20 0 0 1 760 20V102A20 20 0 0 1 740 122H522A12 12 0 0 0 498 122H20A20 20 0 0 1 0 102V20A20 20 0 0 1 20 0Z" /><path class="dash" d="M20 0H498A12 12 0 0 0 522 0H740A20 20 0 0 1 760 20V102A20 20 0 0 1 740 122H522A12 12 0 0 0 498 122H20A20 20 0 0 1 0 102V20A20 20 0 0 1 20 0Z" /><line class="perf" x1="510" x2="510" y1="22" y2="100" /><path class="plus" d="M621 61H649M635 47V75" /></svg><div class="date">12–13 ГРУД.<b>СБ–НД</b></div></div>
+            <div class="slot" id="s5" style="top: 536px"><svg viewBox="0 0 760 122" width="760" height="122"><path class="fill" d="M20 0H498A12 12 0 0 0 522 0H740A20 20 0 0 1 760 20V102A20 20 0 0 1 740 122H522A12 12 0 0 0 498 122H20A20 20 0 0 1 0 102V20A20 20 0 0 1 20 0Z" /><path class="line" d="M20 0H498A12 12 0 0 0 522 0H740A20 20 0 0 1 760 20V102A20 20 0 0 1 740 122H522A12 12 0 0 0 498 122H20A20 20 0 0 1 0 102V20A20 20 0 0 1 20 0Z" /><path class="dash" d="M20 0H498A12 12 0 0 0 522 0H740A20 20 0 0 1 760 20V102A20 20 0 0 1 740 122H522A12 12 0 0 0 498 122H20A20 20 0 0 1 0 102V20A20 20 0 0 1 20 0Z" /><line class="perf" x1="510" x2="510" y1="22" y2="100" /><path class="plus" d="M621 61H649M635 47V75" /></svg><div class="date">19–20 ГРУД.<b>СБ–НД</b></div></div>
+            <div class="slot" id="s6" style="top: 670px"><svg viewBox="0 0 760 122" width="760" height="122"><path class="fill" d="M20 0H498A12 12 0 0 0 522 0H740A20 20 0 0 1 760 20V102A20 20 0 0 1 740 122H522A12 12 0 0 0 498 122H20A20 20 0 0 1 0 102V20A20 20 0 0 1 20 0Z" /><path class="line" d="M20 0H498A12 12 0 0 0 522 0H740A20 20 0 0 1 760 20V102A20 20 0 0 1 740 122H522A12 12 0 0 0 498 122H20A20 20 0 0 1 0 102V20A20 20 0 0 1 20 0Z" /><path class="dash" d="M20 0H498A12 12 0 0 0 522 0H740A20 20 0 0 1 760 20V102A20 20 0 0 1 740 122H522A12 12 0 0 0 498 122H20A20 20 0 0 1 0 102V20A20 20 0 0 1 20 0Z" /><line class="perf" x1="510" x2="510" y1="22" y2="100" /><path class="plus" d="M621 61H649M635 47V75" /></svg><div class="date">26–27 ГРУД.<b>СБ–НД</b></div></div>
+          </div>
+
+          <!-- the phone rises under the strip; filters sheet over the map, as in the app -->
+          <div id="pcam">
+            <div id="phone">
+              <div id="screen">
+                <img id="mimg" src="assets/ui/map-kyiv-all.png" alt="" />
+                <img id="fimg" src="assets/ui/filters-kyiv.png" alt="" />
+                <div class="rg" id="rg1" style="left: 32px; top: 457px"></div>
+                <div class="rg" id="rg2" style="left: 412px; top: 609px"></div>
+                <div class="rg" id="rg3" style="left: 285px; top: 457px"></div>
+                <div class="rg" id="rg4" style="left: 32px; top: 762px"></div>
+                <div class="rg" id="rg5" style="left: 159px; top: 762px"></div>
+                <div class="rg" id="rg6" style="left: 285px; top: 457px"></div>
+                <div id="press"></div>
+                <div id="tap"></div>
+                <div id="pill"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- genre stubs (no event names, no times): stamped into the slots, later torn off into their tiles -->
+          <div id="stubs" data-layout-allow-safe-zone data-layout-allow-overlap data-layout-allow-occlusion>
+            <div class="stub" id="t1" style="top: 0px"><svg class="shape" viewBox="0 0 250 122" width="250" height="122"><clipPath id="c1"><path d="M12 0H230A20 20 0 0 1 250 20V102A20 20 0 0 1 230 122H12A12 12 0 0 0 0 110V12A12 12 0 0 0 12 0Z" /></clipPath><path d="M12 0H230A20 20 0 0 1 250 20V102A20 20 0 0 1 230 122H12A12 12 0 0 0 0 110V12A12 12 0 0 0 12 0Z" fill="#6041b1" /><g clip-path="url(#c1)"><path class="sheen" d="M-70 0H-20L-60 122H-110Z" fill="url(#sheen)" /></g><line x1="3" x2="3" y1="20" y2="104" stroke="#14110d" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 12" /></svg><svg class="ic" viewBox="0 0 48 48"><path d="M19 35V12L36 8V30" /><circle cx="14" cy="35" r="5" /><circle cx="31" cy="30" r="5" /></svg><div class="g">Концерт</div></div>
+            <div class="stub" id="t2" style="top: 134px"><svg class="shape" viewBox="0 0 250 122" width="250" height="122"><clipPath id="c2"><path d="M12 0H230A20 20 0 0 1 250 20V102A20 20 0 0 1 230 122H12A12 12 0 0 0 0 110V12A12 12 0 0 0 12 0Z" /></clipPath><path d="M12 0H230A20 20 0 0 1 250 20V102A20 20 0 0 1 230 122H12A12 12 0 0 0 0 110V12A12 12 0 0 0 12 0Z" fill="#8d6a11" /><g clip-path="url(#c2)"><path class="sheen" d="M-70 0H-20L-60 122H-110Z" fill="url(#sheen)" /></g><line x1="3" x2="3" y1="20" y2="104" stroke="#14110d" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 12" /></svg><svg class="ic" viewBox="0 0 48 48"><rect x="18" y="5" width="12" height="21" rx="6" /><path d="M12 21A12 12 0 0 0 36 21M24 33V42M17 42H31" /></svg><div class="g">Стендап</div></div>
+            <div class="stub" id="t3" style="top: 268px"><svg class="shape" viewBox="0 0 250 122" width="250" height="122"><clipPath id="c3"><path d="M12 0H230A20 20 0 0 1 250 20V102A20 20 0 0 1 230 122H12A12 12 0 0 0 0 110V12A12 12 0 0 0 12 0Z" /></clipPath><path d="M12 0H230A20 20 0 0 1 250 20V102A20 20 0 0 1 230 122H12A12 12 0 0 0 0 110V12A12 12 0 0 0 12 0Z" fill="#ac345e" /><g clip-path="url(#c3)"><path class="sheen" d="M-70 0H-20L-60 122H-110Z" fill="url(#sheen)" /></g><line x1="3" x2="3" y1="20" y2="104" stroke="#14110d" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 12" /></svg><svg class="ic" viewBox="0 0 48 48"><path d="M11 9H37V22A13 13 0 0 1 11 22Z" /><path d="M16.5 17.5H21.5M26.5 17.5H31.5M18 27Q24 32 30 27" /></svg><div class="g">Вистава</div></div>
+            <div class="stub" id="t4" style="top: 402px"><svg class="shape" viewBox="0 0 250 122" width="250" height="122"><clipPath id="c4"><path d="M12 0H230A20 20 0 0 1 250 20V102A20 20 0 0 1 230 122H12A12 12 0 0 0 0 110V12A12 12 0 0 0 12 0Z" /></clipPath><path d="M12 0H230A20 20 0 0 1 250 20V102A20 20 0 0 1 230 122H12A12 12 0 0 0 0 110V12A12 12 0 0 0 12 0Z" fill="#1b7979" /><g clip-path="url(#c4)"><path class="sheen" d="M-70 0H-20L-60 122H-110Z" fill="url(#sheen)" /></g><line x1="3" x2="3" y1="20" y2="104" stroke="#14110d" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 12" /></svg><svg class="ic" viewBox="0 0 48 48"><ellipse cx="24" cy="17" rx="10" ry="12" /><path d="M21.5 32L24 29L26.5 32ZM24 32Q19 37 25 44" /></svg><div class="g">Дітям</div></div>
+            <div class="stub" id="t5" style="top: 536px"><svg class="shape" viewBox="0 0 250 122" width="250" height="122"><clipPath id="c5"><path d="M12 0H230A20 20 0 0 1 250 20V102A20 20 0 0 1 230 122H12A12 12 0 0 0 0 110V12A12 12 0 0 0 12 0Z" /></clipPath><path d="M12 0H230A20 20 0 0 1 250 20V102A20 20 0 0 1 230 122H12A12 12 0 0 0 0 110V12A12 12 0 0 0 12 0Z" fill="#54701b" /><g clip-path="url(#c5)"><path class="sheen" d="M-70 0H-20L-60 122H-110Z" fill="url(#sheen)" /></g><line x1="3" x2="3" y1="20" y2="104" stroke="#14110d" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 12" /></svg><svg class="ic" viewBox="0 0 48 48"><path d="M8 41H40M12 41V22A12 12 0 0 1 36 22V41M19 41V23A5 5 0 0 1 29 23V41" /></svg><div class="g">Екскурсія</div></div>
+            <div class="stub" id="t6" style="top: 670px"><svg class="shape" viewBox="0 0 250 122" width="250" height="122"><clipPath id="c6"><path d="M12 0H230A20 20 0 0 1 250 20V102A20 20 0 0 1 230 122H12A12 12 0 0 0 0 110V12A12 12 0 0 0 12 0Z" /></clipPath><path d="M12 0H230A20 20 0 0 1 250 20V102A20 20 0 0 1 230 122H12A12 12 0 0 0 0 110V12A12 12 0 0 0 12 0Z" fill="#ac345e" /><g clip-path="url(#c6)"><path class="sheen" d="M-70 0H-20L-60 122H-110Z" fill="url(#sheen)" /></g><line x1="3" x2="3" y1="20" y2="104" stroke="#14110d" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 12" /></svg><svg class="ic" viewBox="0 0 48 48"><rect x="7" y="9" width="34" height="30" rx="3" /><path d="M12 34L21 24L27 30L31 26L37 34" /><circle cx="31" cy="17" r="3" /></svg><div class="g">Виставка</div></div>
+          </div>
+
+          <svg id="puffs" class="layer" width="1080" height="1920" aria-hidden="true" data-layout-ignore></svg>
+          <svg id="snowNear" class="layer" width="1080" height="1920" aria-hidden="true" data-layout-ignore><g id="snA"></g><g id="snB"></g></svg>
+        </div>
+      </div>
+
+      <div id="end">
+        <div id="bait">що буде в першому слоті? 👇</div>
+        <img id="icon" src="assets/icon.png" alt="" />
+        <div id="word">Поряд</div>
+        <div id="line">Афіша міста на одній мапі</div>
+        <div id="store">
+          <div id="free">безкоштовно</div>
+          <div id="badges">
+            <img src="assets/appstore-badge-uk.svg" alt="Завантажте в App Store" />
+            <img src="assets/googleplay-badge-uk.svg" alt="Завантажте з Google Play" />
+          </div>
+          <div class="tm" data-layout-ignore>
+            <div>Apple, логотип Apple і App Store є торговельними марками Apple Inc.</div>
+            <div>Google Play і логотип Google Play є торговельними марками Google LLC.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cap" id="cap1"><span>до нового року</span><span>лишилось 6 вихідних</span></div>
+      <div class="cap" id="cap2"><span>заповни їх 👇</span></div>
+      <div class="cap" id="cap3"><span>концерти, стендап —</span><span>обираєш у „Поряд“</span></div>
+      <div class="cap" id="cap4"><span>сотні подій</span><span>щомісяця</span></div>
+
+      <svg id="grain" width="1080" height="1920" aria-hidden="true">
+        <filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="48" /><feColorMatrix type="saturate" values="0" /></filter>
+        <rect width="1080" height="1920" filter="url(#noise)" />
+      </svg>
+    </div>
+
+    <script>
+      (function () {
+        var NS = "http://www.w3.org/2000/svg";
+        function el(parent, tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
+        function mulberry32(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+        var rnd = mulberry32(2112);
+
+        // ---- string lights: two sagging strands, bulbs in warm white, gold and the genre tints (seeded, no Math.random)
+        var COLORS = ["#f6e7c4", "#f2c879", "#9c83e6", "#f6e7c4", "#e0739b", "#f2c879", "#5fc2c2"];
+        var gsvg = document.getElementById("garland"), defs = el(gsvg, "defs", {});
+        COLORS.forEach(function (c, i) {
+          var g = el(defs, "radialGradient", { id: "gl" + i });
+          el(g, "stop", { offset: "0", "stop-color": c, "stop-opacity": "0.85" });
+          el(g, "stop", { offset: "0.35", "stop-color": c, "stop-opacity": "0.3" });
+          el(g, "stop", { offset: "1", "stop-color": c, "stop-opacity": "0" });
+        });
+        var BULBS = [];
+        function strand(p0, c, p1, n, phase) {
+          el(gsvg, "path", { d: "M" + p0 + "Q" + c + " " + p1, fill: "none", stroke: "#3a332b", "stroke-width": 3 });
+          for (var i = 0; i < n; i++) {
+            var t = 0.04 + (0.92 * i) / (n - 1), u = 1 - t;
+            var x = u * u * p0[0] + 2 * u * t * c[0] + t * t * p1[0], y = u * u * p0[1] + 2 * u * t * c[1] + t * t * p1[1];
+            var ci = (i + phase) % COLORS.length;
+            var glow = el(gsvg, "circle", { cx: x, cy: y + 22, r: 40, fill: "url(#gl" + ci + ")", class: "glow" });
+            el(gsvg, "line", { x1: x, y1: y, x2: x, y2: y + 8, stroke: "#3a332b", "stroke-width": 3 });
+            el(gsvg, "rect", { x: x - 5, y: y + 6, width: 10, height: 7, rx: 2, fill: "#4a4238" });
+            var body = el(gsvg, "ellipse", { cx: x, cy: y + 23, rx: 7.5, ry: 10.5, fill: COLORS[ci] });
+            BULBS.push({ glow: glow, body: body });
+          }
+        }
+        strand([-40, 96], [540, 330], [1120, 70], 15, 0);
+        strand([-40, 1560], [540, 1820], [1120, 1600], 15, 3);
+
+        // ---- window frost: big thin snowflakes in the corners
+        var fsvg = document.getElementById("frost"), FLAKES = [];
+        [[70, 470, 76, 0.1], [1010, 560, 96, 0.08], [40, 1500, 120, 0.09], [1030, 1400, 64, 0.11], [960, 1830, 104, 0.08]].forEach(function (f) {
+          var cx = f[0], cy = f[1], r = f[2], d = "";
+          for (var a = 0; a < 6; a++) {
+            var ang = (a * Math.PI) / 3, ex = cx + r * Math.cos(ang), ey = cy + r * Math.sin(ang);
+            d += "M" + cx + " " + cy + "L" + ex + " " + ey;
+            [0.45, 0.72].forEach(function (k) {
+              var bx = cx + r * k * Math.cos(ang), by = cy + r * k * Math.sin(ang), bl = r * (k === 0.45 ? 0.26 : 0.17);
+              [-0.75, 0.75].forEach(function (s) { d += "M" + bx + " " + by + "L" + (bx + bl * Math.cos(ang + s)) + " " + (by + bl * Math.sin(ang + s)); });
+            });
+          }
+          FLAKES.push({ el: el(fsvg, "path", { d: d, fill: "none", stroke: "#aea698", "stroke-width": 3, "stroke-linecap": "round", opacity: f[3] }), cx: cx, cy: cy });
+        });
+
+        // ---- snow: two depths, each split in two groups that sway against each other
+        function snow(id, n, rMin, rMax, op, fall) {
+          var g = document.getElementById(id);
+          for (var i = 0; i < n; i++) el(g, "circle", { cx: rnd() * 1120 - 20, cy: rnd() * (1920 + fall) - fall, r: rMin + rnd() * (rMax - rMin), fill: "#f6f0e4", opacity: op * (0.6 + rnd() * 0.4) });
+        }
+        snow("sfA", 70, 1.6, 3.2, 0.5, 900); snow("sfB", 70, 1.6, 3.2, 0.5, 900);
+        snow("snA", 20, 3.5, 6.5, 0.7, 1500); snow("snB", 20, 3.5, 6.5, 0.7, 1500);
+
+        // ---- stamp puffs round each stub (stage coords: stub k centre is 785, 691 + 134k)
+        var psvg = document.getElementById("puffs");
+        for (var k = 0; k < 6; k++) {
+          var pg = el(psvg, "g", { id: "p" + (k + 1), opacity: 0, stroke: "#f6f0e4", "stroke-width": 4, "stroke-linecap": "round" }), cy0 = 691 + 134 * k;
+          [0, 32, 148, 180, 212, 328].forEach(function (deg) {
+            var a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+            el(pg, "line", { x1: 785 + 146 * c, y1: cy0 + 74 * s, x2: 785 + 172 * c, y2: cy0 + 88 * s });
+          });
+        }
+
+        window.__timelines = window.__timelines || {};
+        var tl = gsap.timeline({ paused: true });
+
+        // ---- captions: hard cuts with a pop (G series); opacity 1 in the end state, render workers jump straight to a frame
+        function cap(id, t0, t1) {
+          tl.set(id, { opacity: 1 }, t0);
+          if (t0 > 0) tl.fromTo(id, { opacity: 1, scale: 0.82 }, { opacity: 1, scale: 1, duration: 0.16, ease: "back.out(2.2)", immediateRender: false }, t0);
+          tl.set(id, { opacity: 0 }, t1);
+        }
+        cap("#cap1", 0, 1.8);
+        cap("#cap2", 1.8, 4.6);
+        cap("#cap3", 4.6, 6.7);
+        cap("#cap4", 6.7, 8.4);
+
+        // ---- the evening: snow falls and sways, bulbs twinkle, frost turns slowly
+        tl.fromTo("#sfA, #sfB", { y: 0 }, { y: 820, duration: 9.1, ease: "none" }, 0);
+        tl.fromTo("#snA, #snB", { y: 0 }, { y: 1450, duration: 9.1, ease: "none" }, 0);
+        tl.fromTo("#sfA, #snA", { x: -14 }, { x: 14, duration: 1.3, ease: "sine.inOut", yoyo: true, repeat: 6 }, 0);
+        tl.fromTo("#sfB, #snB", { x: 14 }, { x: -14, duration: 1.5, ease: "sine.inOut", yoyo: true, repeat: 5 }, 0);
+        BULBS.forEach(function (b) {
+          var d = 0.45 + rnd() * 0.5, lo = 0.25 + rnd() * 0.2, off = rnd() * 0.4;
+          tl.fromTo(b.glow, { opacity: lo }, { opacity: 1, duration: d, ease: "sine.inOut", yoyo: true, repeat: Math.floor((9.1 - off) / d) - 1 }, off);
+          tl.fromTo(b.body, { opacity: 0.7 }, { opacity: 1, duration: d, ease: "sine.inOut", yoyo: true, repeat: Math.floor((9.1 - off) / d) - 1 }, off);
+        });
+        FLAKES.forEach(function (f, i) { tl.fromTo(f.el, { rotation: 0 }, { rotation: i % 2 ? 24 : -24, duration: 9.1, ease: "none", svgOrigin: f.cx + " " + f.cy }, 0); });
+        // empty slots: marching dashes
+        tl.fromTo("#strip .dash", { strokeDashoffset: 0 }, { strokeDashoffset: -48, duration: 0.8, ease: "none", repeat: 5 }, 0);
+
+        // ---- the stamps: slot 1 is already coming down on frame 0, then one per beat
+        function stamp(k, t0, from, dur, rot) {
+          var st = "#t" + k, sl = "#s" + k, t = t0 + dur;
+          tl.set(st, { opacity: 1 }, t0);
+          if (k > 1) tl.to(sl + " .dash", { opacity: 1, duration: 0.18, ease: "power1.out" }, t0 - 0.2);
+          tl.fromTo(st, { opacity: 1, scale: from, rotation: rot, y: -26 }, { opacity: 1, scale: 1, rotation: 0, y: 0, duration: dur, ease: "power3.in", immediateRender: t0 === 0 }, t0);
+          tl.to(st, { scaleX: 1.08, scaleY: 0.86, duration: 0.05, ease: "power2.out" }, t);
+          tl.to(st, { scaleX: 1, scaleY: 1, duration: 0.26, ease: "back.out(3)" }, t + 0.05);
+          tl.to(sl + " .fill, " + sl + " .line", { opacity: 1, duration: 0.06 }, t);
+          tl.to(sl + " .dash, " + sl + " .perf, " + sl + " .plus", { opacity: 0, duration: 0.06 }, t);
+          tl.to(sl + " .date", { color: "#f6f0e4", duration: 0.12 }, t);
+          tl.fromTo(sl, { y: 0 }, { y: 6, duration: 0.05, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, t);
+          tl.fromTo("#p" + k, { opacity: 1, scale: 0.75, svgOrigin: "785 " + (691 + 134 * (k - 1)) }, { opacity: 0, scale: 1.2, duration: 0.32, ease: "power2.out", immediateRender: false }, t);
+          tl.fromTo(st + " .sheen", { x: 0 }, { x: 430, duration: 0.42, ease: "power2.inOut", immediateRender: false }, t + 0.3);
+        }
+        stamp(1, 0, 1.42, 0.16, -6);
+        var BEAT = [1.9, 2.35, 2.8, 3.25, 3.7];
+        BEAT.forEach(function (t, i) { stamp(i + 2, t, 1.7, 0.2, i % 2 ? -8 : 8); });
+        // all six filled: the strip takes a breath
+        tl.fromTo("#strip, #stubs", { scale: 1 }, { scale: 1.025, duration: 0.14, ease: "sine.out", yoyo: true, repeat: 1, transformOrigin: "380px 396px", immediateRender: false }, 4.25);
+
+        // ---- 4.6: the phone rises; the stubs tear off along the perforation into their tiles, the dates sink away
+        // filters beat: the phone is ~522 px wide, its top at 594 (40 px under the plates of #cap3), so the genre tiles
+        // and their counts stay above y 1450; the button and the tab bar may sit below it
+        var PS = 0.925, PY = -18;
+        tl.set("#pcam", { scale: PS, y: PY, transformOrigin: "540px 612px" }, 0);
+        tl.set("#phone", { y: 1800, rotation: 5 }, 0);
+        tl.set("#phone", { opacity: 1 }, 4.6);
+        tl.fromTo("#phone", { y: 1800, rotation: 5 }, { y: 0, rotation: 0, duration: 0.5, ease: "power3.out", immediateRender: false }, 4.6);
+        for (var s = 1; s <= 6; s++) tl.to("#s" + s, { y: 90, opacity: 0, duration: 0.22, ease: "power2.in" }, 4.6 + s * 0.02);
+        // near snow steps back so it does not speckle the real screen
+        tl.to("#snowNear", { opacity: 0.2, duration: 0.3, ease: "power1.out" }, 4.6);
+        // tile centres on the real filters screen (fractions of the 1206×2622 shot): Музика, Стендап, Мистецтво, Дітям, Екскурсії, Мистецтво
+        var TILE = [[0.148, 0.43], [0.852, 0.56], [0.617, 0.43], [0.148, 0.69], [0.383, 0.69], [0.617, 0.43]];
+        TILE.forEach(function (p, i) {
+          var k = i + 1, t = 4.72 + i * 0.07;
+          var X = 540 + (270 + p[0] * 540 - 540) * PS, Y = 612 + PY + (624 + p[1] * 1174 - 612) * PS;
+          var dx = X - 785, dy = Y - (691 + 134 * i);
+          tl.to("#t" + k, { y: -16, rotation: i % 2 ? 7 : -7, duration: 0.1, ease: "power2.out" }, t);
+          tl.to("#t" + k, { x: dx, y: dy, scale: 0.3, rotation: 0, duration: 0.42, ease: "power3.inOut" }, t + 0.1);
+          tl.to("#t" + k, { opacity: 0, duration: 0.08, ease: "none" }, t + 0.46);
+          tl.fromTo("#rg" + k, { opacity: 0.95, scale: 0.6 }, { opacity: 0, scale: 1.2, duration: 0.36, ease: "power2.out", immediateRender: false }, t + 0.48);
+        });
+        tl.fromTo("#phone", { y: 0 }, { y: 5, duration: 0.9, ease: "sine.inOut", yoyo: true, repeat: 3, immediateRender: false }, 5.2);
+
+        // ---- 6.15: tap «Показати 982 події», the sheet closes onto the map
+        tl.fromTo("#press", { opacity: 0 }, { opacity: 0.25, duration: 0.08, ease: "none", yoyo: true, repeat: 1, immediateRender: false }, 6.15);
+        tl.fromTo("#tap", { opacity: 0.9, scale: 0.4 }, { opacity: 0, scale: 1.5, duration: 0.36, ease: "power2.out", immediateRender: false }, 6.15);
+        // only the sheet slides away (the shot's status bar and backdrop above y 97 drop out), the map's own status bar stays
+        tl.set("#fimg", { clipPath: "inset(97px 0px 0px 0px)" }, 6.42);
+        tl.fromTo("#fimg", { y: 0 }, { y: 1174, duration: 0.3, ease: "power2.in", immediateRender: false }, 6.42);
+        // the map beat keeps its framing: the phone top goes back to 612 (42 px under #cap4) as the sheet closes
+        tl.to("#pcam", { y: 0, duration: 0.26, ease: "power2.inOut" }, 6.42);
+        // the count gets a quiet ring, then the push-in once «сотні подій щомісяця» has been read
+        tl.fromTo("#pill", { opacity: 0, scale: 1.12 }, { opacity: 0.9, scale: 1, duration: 0.2, ease: "power2.out", immediateRender: false }, 6.9);
+        tl.to("#pill", { opacity: 0, duration: 0.3, ease: "power1.in" }, 7.25);
+        tl.to("#pcam", { scale: 0.98, duration: 1.05, ease: "sine.inOut" }, 7.2);
+
+        // ---- 8.4: splash — the moving scene closes down into the icon tile, then the card builds on solid night
+        tl.fromTo("#scene", { clipPath: "inset(0px 0px 0px 0px round 0px)" }, { clipPath: "inset(560px 452px 1184px 452px round 40px)", duration: 0.6, ease: "power3.inOut", immediateRender: false }, 8.4);
+        tl.fromTo("#icon", { opacity: 0, scale: 1 }, { opacity: 1, duration: 0.14, ease: "power1.out" }, 8.9);
+        tl.to("#icon", { scale: 1.14, duration: 0.12, ease: "power2.out" }, 8.96);
+        tl.to("#icon", { scale: 1, duration: 0.3, ease: "back.out(2.4)" }, 9.08);
+        tl.set("#scene", { opacity: 0 }, 9.04);
+        tl.fromTo("#word", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.26, ease: "power3.out" }, 9.1);
+        tl.fromTo("#line", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }, 9.22);
+        tl.fromTo("#bait", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out" }, 9.3);
+        tl.set("#store", { visibility: "visible" }, 9.4);
+        // still from ~9.52 to 11.4
+
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

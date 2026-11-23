@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 800" width="320" height="800">
+  <!-- void card «доставка»: grey stub, no genre -->
+  <path d="M42 0H278A42 42 0 0 1 320 42V543.7A16.3 16.3 0 0 0 320 576.3V758A42 42 0 0 1 278 800H42A42 42 0 0 1 0 758V576.3A16.3 16.3 0 0 0 0 543.7V42A42 42 0 0 1 42 0Z" fill="#221E19"/>
+  <path d="M0 576.3A16.3 16.3 0 0 0 16.3 560H303.7A16.3 16.3 0 0 0 320 576.3V758A42 42 0 0 1 278 800H42A42 42 0 0 1 0 758Z" fill="#4F4A42"/>
+  <g fill="none" stroke="#6B6458" stroke-linecap="round">
+    <rect x="16" y="16" width="288" height="528" rx="28" stroke-width="2.4" opacity="0.9"/>
+    <rect x="26" y="26" width="268" height="508" rx="20" stroke-width="1.2" opacity="0.41"/>
+  </g>
+  <rect x="40" y="598" width="240" height="164" rx="22" fill="none" stroke="#6B6458" stroke-width="3" stroke-dasharray="10 10"/>
+  <g stroke-linecap="round">
+    <path d="M132 198C132 160 188 160 188 198" fill="none" stroke="#5A544B" stroke-width="9"/>
+    <path d="M92 214L120 196H256L228 214Z" fill="#AEA698"/>
+    <path d="M228 214L256 196V308L228 330Z" fill="#6B6458"/>
+    <rect x="92" y="214" width="136" height="116" rx="6" fill="#8C8478"/>
+    <line x1="92" x2="228" y1="236" y2="236" stroke="#6B6458" stroke-width="3"/>
+    <rect x="128" y="260" width="64" height="38" rx="8" fill="#6B6458"/>
+    <path d="M30 248H70M42 272H74M30 296H66" stroke="#6B6458" stroke-width="7"/>
+  </g>
+  <line x1="42" x2="278" y1="560" y2="560" stroke="#14110D" stroke-width="5.8" stroke-linecap="round" stroke-dasharray="0 14"/>
+  <path d="M42 0H278A42 42 0 0 1 320 42V543.7A16.3 16.3 0 0 0 320 576.3V758A42 42 0 0 1 278 800H42A42 42 0 0 1 0 758V576.3A16.3 16.3 0 0 0 0 543.7V42A42 42 0 0 1 42 0Z" fill="none" stroke="#363029" stroke-width="2.3"/>
+</svg>

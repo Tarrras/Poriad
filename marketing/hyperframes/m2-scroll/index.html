@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>M2 · а кажуть, у києві нема куди піти — TikTok, 11.2 с, 9:16</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: block; }
+      @font-face { font-family: "Sofia Sans Extra Condensed"; src: url("assets/fonts/SofiaSansExtraCondensed-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: block; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+      /* M2 v3 «масові» (16.11, «Хуки v3» in marketing/scripts/m-series-2026-11.md; brief _material/m-mix/BUILD-M.md).
+         0–1.8 the hook (compositions/hook.html): a stream of real Kyiv tickets as texture under «а кажуть, у києві / нема
+         куди піти»; it bursts into a grid of genre tiles drawn like the app's category tiles; the tiles fly into their
+         places on the real Filters screen (prod 1.5.0) in a phone; «Показати 982 події» → the real map with 982.
+         Night «Папір» tokens; «Поряд» is paper; no coral; no «Буде з ким»; no event names after the hook. */
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #14110d; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; color: #f6f0e4; font-family: "Sofia Sans Condensed", sans-serif; background: #14110d; }
+      #hook { position: absolute; inset: 0; z-index: 1; }
+      #stage { position: absolute; inset: 0; z-index: 2; }
+
+      /* phone: screen 480×1044 at (300, 614), its top edge (bezel) at y 604, 40 px under a two-line caption */
+      #phone { position: absolute; inset: 0; }
+      #screen { position: absolute; left: 300px; top: 614px; width: 480px; height: 1044px; border-radius: 52px; overflow: hidden; background: #14110d; }
+      #screen img { position: absolute; left: 0; top: 0; width: 480px; height: 1044px; }
+      #bezel { position: absolute; left: 290px; top: 604px; width: 500px; height: 1064px; border: 10px solid #2c2721; border-radius: 60px; box-shadow: 0 0 0 2px #363029, 0 50px 90px rgba(0, 0, 0, 0.6); }
+      #tapring { position: absolute; left: 490px; top: 1518px; width: 100px; height: 100px; border-radius: 50%; border: 5px solid #f6f0e4; opacity: 0; }
+
+      /* genre tiles drawn like the app's category tiles (colours sampled from the real Filters screen) */
+      .gt { position: absolute; left: 0; top: 0; width: 200px; height: 240px; opacity: 0; }
+      .gt .sq { position: absolute; left: 16px; top: 0; width: 168px; height: 168px; border-radius: 38px; display: flex; align-items: center; justify-content: center; box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+      .gt .sq svg { width: 74px; height: 74px; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+      .gt .lb { position: absolute; left: -20px; top: 194px; width: 240px; text-align: center; font-family: "Inter", sans-serif; font-weight: 600; font-size: 32px; line-height: 44px; color: #f6f0e4; white-space: nowrap; }
+
+      .cap { position: absolute; left: 160px; top: 310px; width: 760px; display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: 0; z-index: 5; }
+      .cap span { display: block; padding: 10px 30px 16px; border-radius: 22px; background: #14110d; font-weight: 800; font-size: 92px; line-height: 96px; letter-spacing: -1px; white-space: nowrap; color: #f6f0e4; }
+
+      #card { position: absolute; inset: 0; z-index: 6; }
+      #bait { position: absolute; left: 160px; top: 300px; width: 760px; text-align: center; font-weight: 700; font-size: 60px; line-height: 66px; opacity: 0; }
+      #icon { position: absolute; left: 452px; top: 560px; width: 176px; height: 176px; border-radius: 40px; opacity: 0; }
+      #word { position: absolute; left: 0; top: 770px; width: 1080px; text-align: center; font-weight: 800; font-size: 128px; line-height: 128px; letter-spacing: -1px; color: #f6f0e4; opacity: 0; }
+      #line { position: absolute; left: 0; top: 936px; width: 1080px; text-align: center; font-weight: 700; font-size: 44px; line-height: 50px; color: #aea698; opacity: 0; }
+      #store { position: absolute; left: 0; top: 1096px; width: 1080px; display: flex; flex-direction: column; align-items: center; visibility: hidden; }
+      #free { font-family: "Inter", sans-serif; font-weight: 600; font-size: 34px; line-height: 40px; color: #f6f0e4; margin-bottom: 40px; }
+      #badges { display: flex; gap: 32px; }
+      /* official badges: untouched files, both 104 px tall, hard cut in, still to the end */
+      #badges img { display: block; height: 104px; width: auto; }
+      #store .tm { margin-top: 30px; text-align: center; font-family: "Inter", sans-serif; font-weight: 400; font-size: 20px; line-height: 28px; color: #9e9688; white-space: nowrap; }
+
+      #grain { position: absolute; inset: 0; z-index: 10; pointer-events: none; opacity: 0.1; mix-blend-mode: overlay; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="11.2" data-fps="30" data-width="1080" data-height="1920">
+      <div id="hook" data-composition-id="hook" data-composition-src="compositions/hook.html" data-start="0" data-duration="2.4" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+
+      <div id="stage">
+        <div id="phone">
+          <div id="screen">
+            <!-- real prod 1.5.0 screens: the map under the Filters sheet -->
+            <img id="shotM" src="assets/ui/map-kyiv-all.png" alt="" />
+            <img id="shotF" src="assets/ui/filters-kyiv.png" alt="" />
+          </div>
+          <div id="bezel"></div>
+          <div id="tapring"></div>
+        </div>
+
+        <div id="tiles" data-layout-allow-overlap>
+          <div class="gt" id="g-music"><div class="sq" style="background:linear-gradient(135deg,#2d2142,#2b191f)"><svg viewBox="0 0 24 24" stroke="#af9be1"><path d="M9 18.5a2.5 2.5 0 1 1-2.5-2.5A2.5 2.5 0 0 1 9 18.5V5c3 0 6 1.5 7.5 4" /></svg></div><div class="lb">Музика</div></div>
+          <div class="gt" id="g-art"><div class="sq" style="background:linear-gradient(135deg,#461d28,#251a26)"><svg viewBox="0 0 24 24" stroke="#df93ae"><path d="M20 4c-7 1-11.5 6-13.5 12.5L5 20l1.8-2.2C13 17 18.5 12 20 4Z" fill="#df93ae" /></svg></div><div class="lb">Мистецтво</div></div>
+          <div class="gt" id="g-standup"><div class="sq" style="background:linear-gradient(135deg,#3b2e0e,#2d1b19)"><svg viewBox="0 0 24 24" stroke="#cbb57d"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" /></svg></div><div class="lb">Стендап</div></div>
+          <div class="gt" id="g-games"><div class="sq" style="background:linear-gradient(135deg,#1c2840,#142120)"><svg viewBox="0 0 24 24" stroke="#8da9df"><rect x="4" y="4" width="16" height="16" rx="3.5" /><g fill="#8da9df" stroke="none"><circle cx="8.6" cy="8.6" r="1.35" /><circle cx="12" cy="12" r="1.35" /><circle cx="15.4" cy="15.4" r="1.35" /></g></svg></div><div class="lb">Ігри</div></div>
+          <div class="gt" id="g-meet"><div class="sq" style="background:linear-gradient(135deg,#422417,#2f1e10)"><svg viewBox="0 0 24 24" stroke="#d8a28c"><circle cx="9" cy="8" r="3.2" /><path d="M3.5 19.5c.4-3.3 2.8-5.5 5.5-5.5s5.1 2.2 5.5 5.5M15.5 4.9a3.2 3.2 0 0 1 0 6.2M17.5 14.4c1.7.7 2.8 2.6 3 5.1" /></svg></div><div class="lb">Зустрічі</div></div>
+          <div class="gt" id="g-tours"><div class="sq" style="background:linear-gradient(135deg,#293012,#1c2213)"><svg viewBox="0 0 24 24" stroke="#a7b984"><path d="M4.5 20.5h15M6 20.5V11a6 6 0 0 1 12 0v9.5M9.5 20.5V12a2.5 2.5 0 0 1 5 0v8.5" /></svg></div><div class="lb">Екскурсії</div></div>
+          <div class="gt" id="g-conf"><div class="sq" style="background:linear-gradient(135deg,#381e39,#241928)"><svg viewBox="0 0 24 24" stroke="#c495cf"><rect x="4" y="4" width="16" height="11" rx="2" /><path d="M8 8.2h8M8 11.2h5M12 15v4M9 20h6" /></svg></div><div class="lb">Конференції</div></div>
+          <div class="gt" id="g-kids"><div class="sq" style="background:linear-gradient(135deg,#173330,#171f27)"><svg viewBox="0 0 24 24" stroke="#84bfbf"><path d="M12 3.5a5 5 0 0 0-5 5c0 3.3 2.6 6 5 6s5-2.7 5-6a5 5 0 0 0-5-5ZM12 14.5l-.8 1.5h1.6l-.8-1.5M12 16c0 1.6-1.4 2.2-.6 4.5" /></svg></div><div class="lb">Дітям</div></div>
+        </div>
+      </div>
+
+      <div class="cap" id="capA"><span>а кажуть, у києві</span><span>нема куди піти</span></div>
+      <div class="cap" id="capG"><span>концерти, театр,</span><span style="letter-spacing:-2px">стендап, виставки,</span><span>настолки…</span></div>
+      <div class="cap" id="capS"><span>сотні подій</span><span>щомісяця</span></div>
+      <div class="cap" id="capM"><span>на одній мапі</span></div>
+
+      <div id="card">
+        <div id="bait">а ти куди ходиш найчастіше? 👇</div>
+        <img id="icon" src="assets/icon.png" alt="" />
+        <div id="word">Поряд</div>
+        <div id="line">Афіша міста на одній мапі</div>
+        <div id="store">
+          <div id="free">безкоштовно</div>
+          <div id="badges">
+            <img src="assets/appstore-badge-uk.svg" alt="Завантажте в App Store" />
+            <img src="assets/googleplay-badge-uk.svg" alt="Завантажте з Google Play" />
+          </div>
+          <div class="tm" data-layout-ignore>
+            <div>Apple, логотип Apple і App Store є торговельними марками Apple Inc.</div>
+            <div>Google Play і логотип Google Play є торговельними марками Google LLC.</div>
+          </div>
+        </div>
+      </div>
+
+      <svg id="grain" width="1080" height="1920" aria-hidden="true" data-layout-ignore>
+        <filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="48" /><feColorMatrix type="saturate" values="0" /></filter>
+        <rect width="1080" height="1920" filter="url(#noise)" />
+      </svg>
+    </div>
+
+    <script>
+      (function () {
+        window.__timelines = window.__timelines || {};
+        var tl = gsap.timeline({ paused: true });
+
+        // captions: hard cuts from frame 0; every later one pops, and its end state sets opacity 1 explicitly
+        // (render workers jump straight to a frame, BUILD-M «Пастка рендеру»)
+        tl.set(".cap", { opacity: 0, scale: 1 }, 0);
+        function cap(sel, on, off) {
+          tl.set(sel, { opacity: 1 }, on);
+          if (on > 0) tl.fromTo(sel, { opacity: 1, scale: 0.82 }, { opacity: 1, scale: 1, duration: 0.16, ease: "back.out(2.2)", immediateRender: false }, on);
+          tl.set(sel, { opacity: 0 }, off);
+        }
+        cap("#capA", 0, 1.8);
+        cap("#capG", 1.8, 4.4);
+        cap("#capS", 4.4, 6.4);
+        cap("#capM", 6.4, 8.4);
+
+        // ---- 1.8–4.4: the stream bursts into genre tiles (4×2 grid under the three-line caption, y 760–1240)
+        var G = [ // id, grid col, grid row, slot on the real Filters screen (col, row of its 4×3 grid)
+          ["#g-music", 0, 0, 0, 0], ["#g-art", 1, 0, 2, 0], ["#g-standup", 2, 0, 3, 1], ["#g-games", 3, 0, 0, 1],
+          ["#g-meet", 0, 1, 2, 1], ["#g-tours", 1, 1, 1, 2], ["#g-conf", 2, 1, 2, 2], ["#g-kids", 3, 1, 0, 2],
+        ];
+        var POP = [1.9, 2.04, 2.18, 2.32, 2.56, 2.7, 2.84, 2.98];
+        // the real tiles: column centres 14.8/38.2/61.7/85.2 % of the screen width, rows 43/56/69 % of its height
+        var FX = [0.1478, 0.3815, 0.6174, 0.8522], FY = [0.43, 0.56, 0.69], SW = 480, SH = 1044, SX = 300, SY = 614;
+        var K = (0.149 * SW) / 168; // drawn 168 px tile → real tile on the screen
+        var LAND = 4.5;
+        G.forEach(function (g, i) {
+          var cx = 210 + 200 * g[1], cy = 844 + 260 * g[2];
+          var tx = SX + FX[g[3]] * SW, ty = SY + FY[g[4]] * SH;
+          var el = g[0], ic = g[0] + " svg";
+          tl.set(el, { x: 540 - 100, y: 1000 - 84, scale: 0.2, rotation: i % 2 ? 14 : -14, opacity: 0, transformOrigin: "100px 84px" }, 0);
+          tl.set(el, { opacity: 1 }, POP[i]);
+          tl.to(el, { x: cx - 100, y: cy - 84, scale: 1, rotation: 0, opacity: 1, duration: 0.42, ease: "back.out(1.7)" }, POP[i]);
+          // idle float, each on its own phase
+          tl.to(el, { y: cy - 84 - 8, duration: 0.4, ease: "sine.inOut", yoyo: true, repeat: 1 }, POP[i] + 0.45 + (i % 3) * 0.12);
+          // fly into the matching tile on the real Filters screen, then hand over to it
+          tl.to(el, { x: tx - 100, y: ty - 84, scale: K, duration: 0.5, ease: "power3.inOut" }, LAND + i * 0.035);
+          tl.to(el, { opacity: 0, duration: 0.2, ease: "power1.in" }, LAND + 0.32 + i * 0.035);
+          tl.set(ic, { x: 0, y: 0, rotation: 0, scale: 1, transformOrigin: "50% 50%" }, 0);
+        });
+        // icon micro-motion while the grid is up
+        var IDLE = 3.1;
+        tl.to("#g-music svg", { y: -7, rotation: -8, duration: 0.22, ease: "sine.inOut", yoyo: true, repeat: 5 }, IDLE);
+        tl.to("#g-art svg", { rotation: 12, duration: 0.3, ease: "sine.inOut", yoyo: true, repeat: 3 }, IDLE + 0.1);
+        tl.to("#g-standup svg", { rotation: -10, duration: 0.26, ease: "sine.inOut", yoyo: true, repeat: 3 }, IDLE + 0.05);
+        tl.to("#g-games svg", { rotation: 180, duration: 0.5, ease: "back.out(1.6)" }, IDLE + 0.2);
+        tl.to("#g-meet svg", { scale: 1.12, duration: 0.24, ease: "sine.inOut", yoyo: true, repeat: 3 }, IDLE + 0.15);
+        tl.to("#g-tours svg", { y: -6, duration: 0.3, ease: "sine.inOut", yoyo: true, repeat: 3 }, IDLE + 0.25);
+        tl.to("#g-conf svg", { scale: 1.1, duration: 0.28, ease: "sine.inOut", yoyo: true, repeat: 3 }, IDLE + 0.3);
+        tl.to("#g-kids svg", { y: -9, rotation: 7, duration: 0.34, ease: "sine.inOut", yoyo: true, repeat: 3 }, IDLE);
+
+        // ---- 4.3–6.4: the phone rises with the real Filters screen; the tiles land on their real places
+        tl.set("#phone", { y: 1400, scale: 1, transformOrigin: "540px 604px" }, 0);
+        tl.to("#phone", { y: 0, duration: 0.5, ease: "power3.out" }, 4.3);
+        tl.to("#phone", { y: 8, duration: 0.8, ease: "sine.inOut", yoyo: true, repeat: 1 }, 5.1);
+        // tap «Показати 982 події» (below the readable band: an action, not text to read); the sheet slides away
+        tl.set("#tapring", { opacity: 0, scale: 0.4 }, 0);
+        tl.set("#tapring", { opacity: 0.9 }, 6.06);
+        tl.to("#tapring", { scale: 1.8, opacity: 0, duration: 0.36, ease: "power2.out" }, 6.06);
+        tl.set("#shotF", { y: 0 }, 0);
+        tl.to("#shotF", { y: 1044, duration: 0.34, ease: "power3.in" }, 6.16);
+
+        // ---- 6.4–8.4: the real map with 982; push-in after the caption is read, anchored at the phone's top edge
+        // so it never rises; «Знайдено подій: 982» stays above y 1450
+        tl.to("#phone", { scale: 1.1, duration: 0.9, ease: "sine.inOut" }, 7.4);
+        tl.to("#phone", { scale: 1.12, duration: 0.7, ease: "sine.out" }, 8.4);
+
+        // ---- 8.4: splash in reverse (g20-tote): the still-moving scene closes into the icon tile, the card builds on night
+        tl.set("#stage", { clipPath: "inset(0px 0px 0px 0px round 0px)", opacity: 1 }, 0);
+        tl.set(["#icon", "#word", "#line", "#bait"], { opacity: 0 }, 0);
+        tl.set("#store", { visibility: "hidden" }, 0);
+        var B = 8.4;
+        tl.to("#stage", { clipPath: "inset(560px 452px 1184px 452px round 40px)", duration: 0.7, ease: "power3.inOut" }, B);
+        tl.fromTo("#icon", { opacity: 0, scale: 1 }, { opacity: 1, duration: 0.14, ease: "power1.out", immediateRender: false }, B + 0.62);
+        tl.to("#icon", { scale: 1.14, duration: 0.12, ease: "power2.out" }, B + 0.7);
+        tl.to("#icon", { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2.4)" }, B + 0.82);
+        tl.set("#stage", { opacity: 0 }, B + 0.78);
+        tl.fromTo("#word", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.26, ease: "power3.out", immediateRender: false }, B + 0.86);
+        tl.fromTo("#line", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out", immediateRender: false }, B + 1.02);
+        tl.fromTo("#bait", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out", immediateRender: false }, B + 1.12);
+        tl.set("#store", { visibility: "visible" }, B + 1.3);
+        // still from ~9.7 to 11.2
+
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

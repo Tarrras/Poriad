@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>M7 · 52 вихідні — TikTok, 12.5 с, 9:16</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: block; }
+      @font-face { font-family: "Sofia Sans Extra Condensed"; src: url("assets/fonts/SofiaSansExtraCondensed-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: block; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+      /* M7 (Хуки v3, 16.11): a year as 52 weekend tickets, 13 rows × 4. Frame 0: most are blank grey (night void stub),
+         six past weekends glow in genre colours. A ripple from the next weekend (№47, 21–22.11) flips the grey ones into
+         genre stubs (kind word only: no event names, no times), the grid folds onto the real filters screen (its tiles are
+         4 wide too), the sheet drops to the full Kyiv map (982), splash. Night «Папір», «Поряд» paper, no coral. Silent. */
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #14110d; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; color: #f6f0e4; font-family: "Sofia Sans Condensed", sans-serif; background: #14110d; }
+      .clip { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      #stage { z-index: 2; }
+      #scene { position: absolute; inset: 0; background: #14110d; overflow: hidden; }
+      #gcam, #pcam { position: absolute; inset: 0; }
+
+      /* ---- the year: 4 × 196 + 3 × 12 = 820 wide (x 80–900), 13 × 54 + 12 × 10 = 822 tall (y 614–1436);
+              the 1.03 drift keeps every cell inside x 60–920, y 602–1449 */
+      #grid { position: absolute; left: 80px; top: 614px; width: 820px; height: 822px; }
+      #glows, #cells { position: absolute; inset: 0; }
+      .glow { position: absolute; width: 316px; height: 174px; opacity: 0; }
+      .c { position: absolute; width: 196px; height: 54px; }
+      .f { position: absolute; inset: 0; }
+      .f .b { position: absolute; left: 0; top: 0; width: 136px; height: 54px; background: #221e19; border: 2px solid #363029; border-right: 0; border-radius: 10px 0 0 10px; }
+      .f .s { position: absolute; left: 136px; top: 0; width: 60px; height: 54px; border-radius: 0 10px 10px 0; display: flex; align-items: center; justify-content: center; font-family: "Sofia Sans Extra Condensed", sans-serif; font-weight: 800; font-size: 32px; line-height: 32px; font-variant-numeric: tabular-nums; color: #f6f0e4; }
+      /* perforation in the canvas colour + the two half-round notches on the tear line */
+      .f .s::before { content: ""; position: absolute; left: -1px; top: 9px; bottom: 9px; border-left: 3px dotted #14110d; }
+      .f u { position: absolute; left: 130px; width: 12px; height: 12px; border-radius: 50%; background: #14110d; top: -6px; }
+      .f u + u { top: 48px; }
+      /* a blank weekend: unprinted ticket (two hairlines, as BlankTicket), void stub */
+      .g .s { background: #4f4a42; color: #aea698; }
+      .g .b::before, .g .b::after { content: ""; position: absolute; left: 14px; height: 3px; border-radius: 2px; background: #363029; }
+      .g .b::before { top: 17px; width: 86px; }
+      .g .b::after { top: 30px; width: 56px; }
+      .gr .g { opacity: 0.9; }
+      .gr .k { opacity: 0; }
+      .k .b { display: flex; align-items: center; padding-left: 13px; font-weight: 800; font-size: 25px; line-height: 26px; letter-spacing: 0.02em; color: #f6f0e4; white-space: nowrap; }
+      #rip { position: absolute; left: 0; top: 0; pointer-events: none; }
+      #sweepbox { position: absolute; left: 80px; top: 614px; width: 820px; height: 822px; overflow: hidden; border-radius: 10px; mix-blend-mode: screen; pointer-events: none; }
+      #sweep { position: absolute; left: 0; top: 0; width: 820px; height: 320px; background: linear-gradient(180deg, rgba(246, 240, 228, 0) 0%, rgba(246, 240, 228, 0.11) 50%, rgba(246, 240, 228, 0) 100%); }
+
+      /* ---- phone with the real screens (1206×2622 → 600×1305), shown at 0.84 (≈524 px): the top edge 40 px under the
+              two-line caption plates (bottom 554); the last row of genre counts ends at y ≈1448 and «Знайдено подій: 982»
+              at ≈1371, so the phone never moves down and the map push-in is anchored at its top edge.
+              «Показати 982 події» and the tab bar may sit below 1450 (TikTok's own UI covers that band) */
+      #phone { position: absolute; left: 228px; top: 594px; width: 624px; height: 1329px; padding: 12px; border-radius: 76px; background: #2c2721; box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6); }
+      #screen { position: relative; width: 600px; height: 1305px; border-radius: 64px; overflow: hidden; }
+      #screen img { position: absolute; left: 0; top: 0; display: block; width: 600px; height: 1305px; }
+      #land { position: absolute; left: 100px; top: 560px; width: 400px; height: 400px; border-radius: 50%; border: 5px solid #f6f0e4; opacity: 0; }
+      #glint { position: absolute; left: -400px; top: -200px; width: 260px; height: 1800px; background: linear-gradient(90deg, rgba(246, 240, 228, 0) 0%, rgba(246, 240, 228, 0.1) 50%, rgba(246, 240, 228, 0) 100%); }
+      #press { position: absolute; left: 24px; top: 1152px; width: 552px; height: 77px; border-radius: 39px; background: #14110d; opacity: 0; }
+      #tap { position: absolute; left: 240px; top: 1131px; width: 120px; height: 120px; border-radius: 50%; border: 6px solid #f6f0e4; opacity: 0; }
+
+      /* ---- captions (G style) */
+      .cap { position: absolute; left: 160px; top: 300px; width: 760px; display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: 0; z-index: 8; }
+      /* «сотні подій щомісяця —» is ~840 px wide: only this line shifts 40 px left so the dash stays inside x 920 */
+      #cap4 span:first-child { margin-right: 80px; }
+      .cap span { display: block; padding: 10px 30px 16px; border-radius: 22px; background: #14110d; color: #f6f0e4; font-weight: 800; font-size: 92px; line-height: 96px; letter-spacing: -1px; white-space: nowrap; }
+
+      /* ---- end card (splash, as g20) */
+      #end { position: absolute; inset: 0; z-index: 4; }
+      #bait { position: absolute; left: 160px; top: 300px; width: 760px; text-align: center; font-weight: 700; font-size: 60px; line-height: 66px; opacity: 0; }
+      #icon { position: absolute; left: 452px; top: 560px; width: 176px; height: 176px; border-radius: 40px; opacity: 0; }
+      #word { position: absolute; left: 0; top: 770px; width: 1080px; text-align: center; font-weight: 800; font-size: 128px; line-height: 128px; letter-spacing: -1px; color: #f6f0e4; opacity: 0; }
+      #line { position: absolute; left: 0; top: 936px; width: 1080px; text-align: center; font-weight: 700; font-size: 44px; line-height: 50px; color: #aea698; opacity: 0; }
+      #store { position: absolute; left: 0; top: 1096px; width: 1080px; display: flex; flex-direction: column; align-items: center; visibility: hidden; }
+      #free { font-family: "Inter", sans-serif; font-weight: 600; font-size: 34px; line-height: 40px; color: #f6f0e4; margin-bottom: 40px; }
+      #badges { display: flex; gap: 32px; }
+      /* official badges: untouched files, both 104 px tall, hard cut in, still to the end */
+      #badges img { display: block; height: 104px; width: auto; }
+      #store .tm { margin-top: 30px; text-align: center; font-family: "Inter", sans-serif; font-weight: 400; font-size: 20px; line-height: 28px; color: #9e9688; white-space: nowrap; }
+
+      #grain { position: absolute; inset: 0; z-index: 10; pointer-events: none; opacity: 0.1; mix-blend-mode: overlay; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="12.5" data-fps="30" data-width="1080" data-height="1920">
+      <!-- 0–10.1: the year grid from frame 0 → phone; the splash closes it down into the icon -->
+      <div id="stage" class="clip" data-start="0" data-duration="10.1" data-track-index="1" data-track-kind="graphics" data-layout-allow-overflow>
+        <div id="scene">
+          <div id="pcam">
+            <div id="phone">
+              <div id="screen">
+                <img id="smap" src="assets/ui/map-kyiv-all.png" alt="" />
+                <img id="sfil" src="assets/ui/filters-kyiv.png" alt="" />
+                <div id="glint"></div>
+                <div id="press"></div>
+                <div id="tap"></div>
+                <div id="land"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="gcam" data-layout-allow-overlap data-layout-allow-occlusion>
+            <!-- the brand bible's zone (x 60–920, y 250–1450) is the rule here, not the CLI's generic TikTok rails -->
+            <div id="grid" data-layout-allow-safe-zone>
+              <div id="glows"></div>
+              <div id="cells"></div>
+            </div>
+            <div id="sweepbox"><div id="sweep"></div></div>
+            <!-- the ripple from the next weekend -->
+            <svg id="rip" width="1080" height="1920" viewBox="0 0 1080 1920" aria-hidden="true" data-layout-ignore>
+              <circle id="rip1" cx="594" cy="1345" r="10" fill="none" stroke="#f6f0e4" stroke-width="5" opacity="0" />
+              <circle id="rip2" cx="594" cy="1345" r="10" fill="none" stroke="#f6f0e4" stroke-width="3" opacity="0" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div id="end">
+        <div id="bait">скільки вихідних цього року ти памʼятаєш? 👇</div>
+        <img id="icon" src="assets/icon.png" alt="" />
+        <div id="word">Поряд</div>
+        <div id="line">Афіша міста на одній мапі</div>
+        <div id="store">
+          <div id="free">безкоштовно</div>
+          <div id="badges">
+            <img src="assets/appstore-badge-uk.svg" alt="Завантажте в App Store" />
+            <img src="assets/googleplay-badge-uk.svg" alt="Завантажте з Google Play" />
+          </div>
+          <div class="tm" data-layout-ignore>
+            <div>Apple, логотип Apple і App Store є торговельними марками Apple Inc.</div>
+            <div>Google Play і логотип Google Play є торговельними марками Google LLC.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cap" id="cap1"><span>у тебе 52 вихідні</span><span>на рік</span></div>
+      <div class="cap" id="cap2"><span>скільки з них</span><span>ти памʼятаєш?</span></div>
+      <div class="cap" id="cap3"><span>наступні можуть</span><span>бути такими</span></div>
+      <div class="cap" id="cap4" data-layout-allow-overflow><span>сотні подій щомісяця —</span><span>у „Поряд“</span></div>
+      <div class="cap" id="cap5"><span>на одній мапі</span></div>
+
+      <svg id="grain" width="1080" height="1920" aria-hidden="true">
+        <filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="48" /><feColorMatrix type="saturate" values="0" /></filter>
+        <rect width="1080" height="1920" filter="url(#noise)" />
+      </svg>
+    </div>
+
+    <script>
+      (function () {
+        // ---- the year: 52 weekends, row by row; six past ones lit, the rest blank until the ripple
+        var MUS = "#6041b1", COM = "#8d6a11", ART = "#ac345e", KID = "#1b7979";
+        var LIT = { 5: ["Дітям", KID], 11: ["Концерт", MUS], 19: ["Стендап", COM], 26: ["Театр", ART], 34: ["Концерт", MUS], 42: ["Виставка", ART] };
+        // weighted towards what Kyiv actually has most of (art 515, music 285, kids 74, standup 67 on the filters screen); no cinema (0)
+        var KINDS = [["Концерт", MUS], ["Концерт", MUS], ["Концерт", MUS], ["Джаз", MUS], ["Театр", ART], ["Театр", ART], ["Театр", ART], ["Виставка", ART], ["Виставка", ART],
+          ["Стендап", COM], ["Стендап", COM], ["Дітям", KID], ["Дітям", KID], ["Настолки", "#2957ac"], ["Квіз", "#2957ac"], ["Їжа", "#b15d1a"],
+          ["Зустріч", "#a24c29"], ["Пробіг", "#0d7065"], ["Похід", "#376e33"], ["Лекція", "#813794"]];
+        function mulberry32(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+        var rnd = mulberry32(52), kind = {}, cellsEl = document.getElementById("cells"), glowsEl = document.getElementById("glows");
+        function face(cls, word, n, color) {
+          return '<div class="f ' + cls + '"><div class="b">' + (word ? word.toUpperCase() : "") + '</div><div class="s"' + (color ? ' style="background:' + color + '"' : "") + ">" + n + "</div><u></u><u></u></div>";
+        }
+        for (var n = 1; n <= 52; n++) {
+          var k = LIT[n];
+          while (!k) {
+            var p = KINDS[Math.floor(rnd() * KINDS.length)];
+            if ((n % 4 !== 1 && kind[n - 1] && kind[n - 1][1] === p[1]) || (kind[n - 4] && kind[n - 4][1] === p[1])) continue;
+            k = p;
+          }
+          kind[n] = k;
+          var x = ((n - 1) % 4) * 208, y = Math.floor((n - 1) / 4) * 64;
+          var g = document.createElement("div");
+          g.className = "glow"; g.id = "gl" + n;
+          g.style.left = x - 60 + "px"; g.style.top = y - 60 + "px";
+          g.style.background = "radial-gradient(closest-side, " + k[1] + " 45%, rgba(20, 17, 13, 0))";
+          glowsEl.appendChild(g);
+          var c = document.createElement("div");
+          c.className = "c " + (LIT[n] ? "lit" : "gr"); c.id = "w" + n;
+          c.style.left = x + "px"; c.style.top = y + "px";
+          c.innerHTML = (LIT[n] ? "" : face("g", "", n, "")) + face("k", k[0], n, k[1]);
+          cellsEl.appendChild(c);
+        }
+
+        window.__timelines = window.__timelines || {};
+        var tl = gsap.timeline({ paused: true });
+
+        // ---- captions: hard cuts with a pop (G series); each holds ≥ words × 0.3 + 0.5 s
+        function cap(id, t0, t1) {
+          if (t0 === 0) tl.set(id, { opacity: 1 }, 0);
+          else tl.fromTo(id, { opacity: 1, scale: 0.82 }, { opacity: 1, scale: 1, duration: 0.16, ease: "back.out(2.2)", immediateRender: false }, t0);   // opacity 1 in the end state: render workers jump straight to a frame
+          tl.set(id, { opacity: 0 }, t1);
+        }
+        cap("#cap1", 0, 2.0);
+        cap("#cap2", 2.0, 4.0);
+        cap("#cap3", 4.0, 6.0);
+        cap("#cap4", 6.0, 8.0);
+        cap("#cap5", 8.0, 9.4);
+
+        tl.set("#phone", { scale: 0.84, transformOrigin: "50% 0%", y: 1400 }, 0);
+        tl.set(".c", { transformPerspective: 520 }, 0);
+        tl.set("#gcam", { transformOrigin: "490px 1025px" }, 0);
+        tl.set("#pcam", { transformOrigin: "540px 594px" }, 0);
+
+        // ---- 0–4.0: the year breathes; a soft light runs down it, the six remembered weekends glow
+        tl.fromTo("#gcam", { scale: 1 }, { scale: 1.03, duration: 6.0, ease: "sine.inOut" }, 0);
+        tl.fromTo("#sweep", { y: -170 }, { y: 830, duration: 1.9, ease: "sine.inOut" }, 0);
+        Object.keys(LIT).forEach(function (n, i) {
+          tl.fromTo("#gl" + n, { opacity: 0.55 }, { opacity: 0.95, duration: 0.95, ease: "sine.inOut", yoyo: true, repeat: 3 }, i * 0.12);
+        });
+        // 2.0: «скільки з них ти памʼятаєш?» — the blank ones sink back, the lit ones lift a little
+        tl.to(".gr .g", { opacity: 0.42, duration: 0.9, ease: "sine.inOut" }, 2.0);
+        tl.to(".lit", { scale: 1.05, duration: 0.9, ease: "sine.inOut" }, 2.0);
+
+        // ---- 4.0: the ripple starts at the next weekend (№47) and flips every blank one into a genre stub
+        var O = { x: 594, y: 1345 }, V = 680;   // px/s: the ring and the flips travel together
+        tl.fromTo("#rip1", { attr: { r: 10 }, opacity: 0.85 }, { attr: { r: 960 }, opacity: 0, duration: 960 / V, ease: "none", immediateRender: false }, 4.0);
+        tl.fromTo("#rip2", { attr: { r: 10 }, opacity: 0.5 }, { attr: { r: 860 }, opacity: 0, duration: 860 / V, ease: "none", immediateRender: false }, 4.18);
+        for (var m = 1; m <= 52; m++) {
+          var cx = 80 + ((m - 1) % 4) * 208 + 98, cy = 614 + Math.floor((m - 1) / 4) * 64 + 27;
+          var t = 4.03 + Math.sqrt((cx - O.x) * (cx - O.x) + (cy - O.y) * (cy - O.y)) / V, id = "#w" + m;
+          if (LIT[m]) {
+            tl.to(id, { scale: 1.14, duration: 0.12, ease: "power2.out" }, t);
+            tl.to(id, { scale: 1, duration: 0.3, ease: "back.out(2.4)" }, t + 0.12);
+            tl.fromTo("#gl" + m, { opacity: 1 }, { opacity: 0.4, duration: 0.7, ease: "power2.out", immediateRender: false }, t);
+          } else {
+            tl.to(id, { rotationX: 90, duration: 0.12, ease: "power2.in" }, t);
+            tl.set(id + " .g", { opacity: 0 }, t + 0.12);
+            tl.fromTo(id + " .k", { opacity: 0 }, { opacity: 1, duration: 0.01, immediateRender: false }, t + 0.12);
+            tl.fromTo(id, { rotationX: -90 }, { rotationX: 0, duration: 0.3, ease: "back.out(1.8)", immediateRender: false }, t + 0.12);
+            tl.fromTo("#gl" + m, { opacity: 0.7 }, { opacity: 0.22, duration: 0.8, ease: "power2.out", immediateRender: false }, t + 0.12);
+          }
+        }
+
+        // ---- 6.0: the year folds onto the filters screen (its genre tiles are four wide too) as the phone rises under it
+        tl.fromTo("#phone", { y: 1400, rotation: 4 }, { y: 0, rotation: 0, duration: 0.5, ease: "power3.out", immediateRender: false }, 6.0);
+        tl.to("#gcam", { scale: 0.51, x: 50, y: 218, duration: 0.46, ease: "power3.inOut" }, 6.0);
+        tl.to("#gcam", { opacity: 0, duration: 0.18, ease: "power2.in" }, 6.34);
+        tl.fromTo("#land", { opacity: 0.8, scale: 0.15 }, { opacity: 0, scale: 1.6, duration: 0.6, ease: "power2.out", immediateRender: false }, 6.46);
+        tl.fromTo("#glint", { x: 0 }, { x: 1250, duration: 0.8, ease: "power2.inOut" }, 6.75);
+
+        // ---- 7.7: tap «Показати 982 події», the sheet drops onto the full Kyiv map
+        tl.fromTo("#tap", { opacity: 0.9, scale: 0.3 }, { opacity: 0, scale: 1.5, duration: 0.45, ease: "power2.out", immediateRender: false }, 7.66);
+        tl.fromTo("#press", { opacity: 0 }, { opacity: 0.22, duration: 0.08, ease: "power1.out", immediateRender: false }, 7.66);
+        tl.to("#press", { opacity: 0, duration: 0.15 }, 7.8);
+        tl.fromTo("#sfil", { y: 0 }, { y: 1305, duration: 0.3, ease: "power3.in", immediateRender: false }, 7.86);
+        // push in once «на одній мапі» has been read, about the phone's top edge: the count stays above y 1450
+        tl.fromTo("#pcam", { scale: 1 }, { scale: 1.09, duration: 1.2, ease: "sine.inOut", immediateRender: false }, 8.6);
+
+        // ---- 9.4: splash in reverse — the moving scene closes down into the icon tile, then the card builds on solid night
+        tl.fromTo("#scene", { clipPath: "inset(0px 0px 0px 0px round 0px)" }, { clipPath: "inset(560px 452px 1184px 452px round 40px)", duration: 0.6, ease: "power3.inOut", immediateRender: false }, 9.4);
+        tl.fromTo("#icon", { opacity: 0, scale: 1 }, { opacity: 1, duration: 0.14, ease: "power1.out" }, 9.9);
+        tl.to("#icon", { scale: 1.14, duration: 0.12, ease: "power2.out" }, 9.96);
+        tl.to("#icon", { scale: 1, duration: 0.3, ease: "back.out(2.4)" }, 10.08);
+        tl.set("#scene", { opacity: 0 }, 10.04);
+        tl.fromTo("#word", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.26, ease: "power3.out" }, 10.1);
+        tl.fromTo("#line", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }, 10.22);
+        tl.fromTo("#bait", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out" }, 10.3);
+        tl.set("#store", { visibility: "visible" }, 10.4);
+        // still from ~10.52 to 12.5
+
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 800" width="320" height="800">
+  <!-- genre card СТЕНДАП · СБ, stand-up stub -->
+  <path d="M42 0H278A42 42 0 0 1 320 42V543.7A16.3 16.3 0 0 0 320 576.3V758A42 42 0 0 1 278 800H42A42 42 0 0 1 0 758V576.3A16.3 16.3 0 0 0 0 543.7V42A42 42 0 0 1 42 0Z" fill="#221E19"/>
+  <path d="M0 576.3A16.3 16.3 0 0 0 16.3 560H303.7A16.3 16.3 0 0 0 320 576.3V758A42 42 0 0 1 278 800H42A42 42 0 0 1 0 758Z" fill="#8D6A11"/>
+  <g fill="none" stroke="#D9B26A" stroke-linecap="round">
+    <rect x="16" y="16" width="288" height="528" rx="28" stroke-width="2.4" opacity="0.85"/>
+    <rect x="26" y="26" width="268" height="508" rx="20" stroke-width="1.2" opacity="0.38"/>
+  </g>
+  <g fill="#D9B26A">
+    <path d="M64 111Q64 120 73 120Q64 120 64 129Q64 120 55 120Q64 120 64 111Z"/>
+    <path d="M258 97Q258 104 265 104Q258 104 258 111Q258 104 251 104Q258 104 258 97Z"/>
+    <path d="M250 204Q250 214 260 214Q250 214 250 224Q250 214 240 214Q250 214 250 204Z"/>
+    <path d="M70 230Q70 236 76 236Q70 236 70 242Q70 236 64 236Q70 236 70 230Z"/>
+    <path d="M92 445Q92 452 99 452Q92 452 92 459Q92 452 85 452Q92 452 92 445Z"/>
+    <path d="M232 461Q232 470 241 470Q232 470 232 479Q232 470 223 470Q232 470 232 461Z"/>
+  </g>
+  <path d="M70 410H140M180 410H250" stroke="#D9B26A" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+  <path d="M160 400L170 410L160 420L150 410Z" fill="none" stroke="#D9B26A" stroke-width="1.6"/>
+  <g>
+    <path d="M160 214V256M124 256H196" stroke="#F6F0E4" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <path d="M118 168C118 206 202 206 202 168" stroke="#F6F0E4" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <rect x="132" y="96" width="56" height="104" rx="28" fill="#F6F0E4"/>
+    <path d="M140 124H180M140 142H180M140 160H180" stroke="#8D6A11" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <line x1="42" x2="278" y1="560" y2="560" stroke="#14110D" stroke-width="5.8" stroke-linecap="round" stroke-dasharray="0 14"/>
+  <path d="M42 0H278A42 42 0 0 1 320 42V543.7A16.3 16.3 0 0 0 320 576.3V758A42 42 0 0 1 278 800H42A42 42 0 0 1 0 758V576.3A16.3 16.3 0 0 0 0 543.7V42A42 42 0 0 1 42 0Z" fill="none" stroke="#363029" stroke-width="2.3"/>
+</svg>

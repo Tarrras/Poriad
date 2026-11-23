@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>M1 · таро на вихідні — TikTok, 12.6 с, 9:16</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: block; }
+      @font-face { font-family: "Sofia Sans Extra Condensed"; src: url("assets/fonts/SofiaSansExtraCondensed-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: block; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+      /* M1 v3 (16.11, «Хуки v3 — масові»): frame 0 is a joke everyone recognises — the weekend «за картами таро» is
+         three grey void cards: «диван», «доставка», «серіал». The cards tremble, a whoosh redraws them, and they flip one
+         by one into genre cards (КОНЦЕРТ · ПТ, СТЕНДАП · СБ with the candle burst, ВИСТАВКА · НД), then drop onto their
+         own tiles in the real filters screen; the phone flips like a card to the real Kyiv map. No event names, no
+         times. The world is compositions/hook.html (swappable for the Higgsfield clip); the cards live here.
+         Night «Папір» tokens; «Поряд» paper; no coral; «сотні» only over the full map. */
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #14110d; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; color: #f6f0e4; font-family: "Sofia Sans Condensed", sans-serif; background: #14110d; }
+      #stage { position: absolute; inset: 0; overflow: hidden; }
+      #hook { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      #veil { position: absolute; inset: 0; background: #14110d; opacity: 0; }
+
+      /* candle-light burst behind the Saturday flip (centre 540, 960) */
+      #burst, #rays { position: absolute; left: -60px; top: 360px; width: 1200px; height: 1200px; border-radius: 50%; opacity: 0; }
+      #burst { background: radial-gradient(circle, rgba(255, 226, 160, 0.95) 0%, rgba(255, 184, 96, 0.55) 18%, rgba(255, 160, 70, 0) 56%); }
+      #rays { background: repeating-conic-gradient(from 0deg, rgba(255, 214, 140, 0.55) 0deg 4deg, rgba(255, 214, 140, 0) 4deg 15deg);
+        -webkit-mask-image: radial-gradient(circle, #000 8%, rgba(0, 0, 0, 0) 58%); mask-image: radial-gradient(circle, #000 8%, rgba(0, 0, 0, 0) 58%); }
+
+      /* the phone: real prod 1.5.0 screens, 1206×2622 → 464×1009; top edge stays ≥ 40 px under the caption plates */
+      #cam { position: absolute; inset: 0; }
+      #phone { position: absolute; left: 296px; top: 504px; width: 488px; height: 1033px; border-radius: 59px; background: #2c2721; padding: 12px; opacity: 0;
+        box-shadow: 0 36px 66px rgba(6, 4, 3, 0.65), 0 0 0 2px #363029; }
+      #phone .scr { position: absolute; left: 12px; top: 12px; width: 464px; height: 1009px; border-radius: 49px; display: block; }
+      #scrMap { opacity: 0; }
+      /* glow on the filter tiles the genre cards drop onto: Музика, Стендап, Мистецтво */
+      .halo { position: absolute; width: 68px; height: 68px; border-radius: 16px; opacity: 0; box-shadow: 0 0 40px 10px var(--g), inset 0 0 0 3px rgba(246, 240, 228, 0.6); }
+
+      /* the three cards in one 3D space: .ec moves/tilts/scales, .ecX leans, .ecY flips. Face A = the void card
+         (sofa, delivery, series), face B = the genre card. Both portrait tickets, stub at the bottom. */
+      #deal { position: absolute; inset: 0; perspective: 1600px; perspective-origin: 540px 1000px; transform-style: preserve-3d; }
+      .ec { position: absolute; left: 380px; top: 500px; width: 320px; height: 800px; transform-style: preserve-3d; }
+      .ecX, .ecY { position: absolute; inset: 0; transform-style: preserve-3d; }
+      .fa, .fb { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; filter: drop-shadow(0 26px 34px rgba(6, 4, 3, 0.6)); }
+      .fb { transform: rotateY(180deg); }
+      .fa img, .fb img { position: absolute; left: 0; top: 0; width: 320px; height: 800px; }
+      .w { position: absolute; left: 0; top: 400px; width: 320px; text-align: center; font-weight: 800; font-size: 72px; line-height: 76px; letter-spacing: -0.5px; color: #f6f0e4; }
+      .g { position: absolute; left: 0; top: 300px; width: 320px; text-align: center; font-weight: 800; font-size: 58px; line-height: 64px; letter-spacing: 0.02em; text-transform: uppercase; color: #f6f0e4; }
+      .d { position: absolute; left: 0; top: 576px; width: 320px; height: 208px; text-align: center; font-family: "Sofia Sans Extra Condensed", sans-serif; font-weight: 800; font-size: 132px; line-height: 208px; color: #f6f0e4; }
+
+      /* the whoosh that redraws the cards */
+      #whoosh { position: absolute; left: 0; top: 620px; width: 760px; height: 700px; opacity: 0; mix-blend-mode: screen; filter: blur(22px);
+        background: linear-gradient(90deg, rgba(255, 226, 170, 0) 0%, rgba(255, 226, 170, 0.75) 48%, rgba(255, 226, 170, 0) 100%); }
+
+      /* captions, G style: night labels, lowercase, hard cuts with a pop */
+      .cap { position: absolute; left: 160px; top: 330px; width: 760px; display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: 0; }
+      .cap span { display: block; padding: 10px 30px 16px; border-radius: 22px; background: #14110d; font-weight: 800; font-size: 92px; line-height: 96px; letter-spacing: -1px; white-space: nowrap; }
+      #cap5 span { font-size: 82px; line-height: 86px; }   /* «сотні подій щомісяця —» is 22 characters: fits 760 at 82 px */
+
+      /* end card: positions as g20-tote and _material/END-CARD.md */
+      #card { position: absolute; inset: 0; }
+      #bait { position: absolute; left: 160px; top: 300px; width: 760px; text-align: center; font-weight: 700; font-size: 60px; line-height: 66px; opacity: 0; }
+      #icon { position: absolute; left: 452px; top: 560px; width: 176px; height: 176px; border-radius: 40px; opacity: 0; }
+      #word { position: absolute; left: 0; top: 770px; width: 1080px; text-align: center; font-weight: 800; font-size: 128px; line-height: 128px; letter-spacing: -1px; color: #f6f0e4; opacity: 0; }
+      #line { position: absolute; left: 0; top: 936px; width: 1080px; text-align: center; font-weight: 700; font-size: 44px; line-height: 50px; color: #aea698; opacity: 0; }
+      #store { position: absolute; left: 0; top: 1096px; width: 1080px; display: flex; flex-direction: column; align-items: center; visibility: hidden; }
+      #free { font-family: "Inter", sans-serif; font-weight: 600; font-size: 34px; line-height: 40px; color: #f6f0e4; margin-bottom: 40px; }
+      #badges { display: flex; gap: 32px; }
+      /* official badges: untouched files, both 104 px tall, hard cut in, still to the end */
+      #badges img { display: block; height: 104px; width: auto; }
+      #store .tm { margin-top: 30px; text-align: center; font-family: "Inter", sans-serif; font-weight: 400; font-size: 20px; line-height: 28px; color: #9e9688; white-space: nowrap; }
+
+      #grain { position: absolute; inset: 0; pointer-events: none; opacity: 0.1; mix-blend-mode: overlay; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="11.2" data-fps="30" data-width="1080" data-height="1920">
+      <div id="stage" data-layout-allow-overflow data-layout-ignore>
+        <div id="hook" data-composition-id="hook" data-composition-src="compositions/hook.html" data-start="0" data-duration="9" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+        <div id="veil"></div>
+        <div id="burst"></div>
+        <div id="rays"></div>
+        <div id="cam">
+          <div id="phone">
+            <img id="scrFilters" class="scr" src="assets/ui/filters-kyiv.png" alt="" />
+            <img id="scrMap" class="scr" src="assets/ui/map-kyiv-all.png" alt="" />
+          </div>
+          <div class="halo" id="h1" style="left:342px;top:916px;--g:rgba(150, 110, 255, 0.85)"></div>
+          <div class="halo" id="h2" style="left:669px;top:1047px;--g:rgba(214, 170, 60, 0.85)"></div>
+          <div class="halo" id="h3" style="left:560px;top:916px;--g:rgba(220, 90, 140, 0.85)"></div>
+        </div>
+        <div id="deal">
+          <div class="ec" id="c1"><div class="ecX"><div class="ecY">
+            <div class="fa"><img src="assets/face-sofa.svg" alt="" /><div class="w">диван</div></div>
+            <div class="fb"><img src="assets/face-concert.svg" alt="" /><div class="g">концерт</div><div class="d">ПТ</div></div>
+          </div></div></div>
+          <div class="ec" id="c2"><div class="ecX"><div class="ecY">
+            <div class="fa"><img src="assets/face-bag.svg" alt="" /><div class="w">доставка</div></div>
+            <div class="fb"><img src="assets/face-standup.svg" alt="" /><div class="g">стендап</div><div class="d">СБ</div></div>
+          </div></div></div>
+          <div class="ec" id="c3"><div class="ecX"><div class="ecY">
+            <div class="fa"><img src="assets/face-tv.svg" alt="" /><div class="w">серіал</div></div>
+            <div class="fb"><img src="assets/face-expo.svg" alt="" /><div class="g">виставка</div><div class="d">НД</div></div>
+          </div></div></div>
+        </div>
+        <div id="whoosh"></div>
+      </div>
+
+      <div class="cap" id="cap1"><span>твої вихідні</span><span>за картами таро:</span></div>
+      <div class="cap" id="cap2"><span>перетягни карти 👇</span></div>
+      <div class="cap" id="cap3"><span>а могло бути так:</span></div>
+      <div class="cap" id="cap4"><span>обираєш, що до душі</span></div>
+      <div class="cap" id="cap5"><span>сотні подій щомісяця —</span><span>у „Поряд“</span></div>
+
+      <div id="card">
+        <div id="bait">а які карти в тебе на ці вихідні? 👇</div>
+        <img id="icon" src="assets/icon.png" alt="" />
+        <div id="word">Поряд</div>
+        <div id="line">Афіша міста на одній мапі</div>
+        <div id="store">
+          <div id="free">безкоштовно</div>
+          <div id="badges">
+            <img src="assets/appstore-badge-uk.svg" alt="Завантажте в App Store" />
+            <img src="assets/googleplay-badge-uk.svg" alt="Завантажте з Google Play" />
+          </div>
+          <div class="tm" data-layout-ignore>
+            <div>Apple, логотип Apple і App Store є торговельними марками Apple Inc.</div>
+            <div>Google Play і логотип Google Play є торговельними марками Google LLC.</div>
+          </div>
+        </div>
+      </div>
+
+      <svg id="grain" width="1080" height="1920" aria-hidden="true" data-layout-ignore>
+        <filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="48" /><feColorMatrix type="saturate" values="0" /></filter>
+        <rect width="1080" height="1920" filter="url(#noise)" />
+      </svg>
+    </div>
+
+    <script>
+      (function () {
+        window.__timelines = window.__timelines || {};
+        var tl = gsap.timeline({ paused: true });
+        // render workers jump straight to a frame: every pop states opacity 1 in its end state (BUILD-M «Пастка рендеру»)
+        function pop(id, at, off) {
+          tl.fromTo(id, { opacity: 1, scale: 0.82 }, { opacity: 1, scale: 1, duration: 0.16, ease: "back.out(2.2)", immediateRender: false }, at);
+          tl.set(id, { opacity: 0 }, off);
+        }
+
+        // ---- captions: hard cuts; frame 0 already carries the hook line
+        tl.set("#cap1", { opacity: 1 }, 0);
+        tl.set("#cap1", { opacity: 0 }, 1.6);
+        pop("#cap2", 1.6, 2.8);
+        pop("#cap3", 2.8, 5.2);
+        pop("#cap4", 5.2, 6.6);
+        pop("#cap5", 6.6, 8.15);
+
+        // ---- the three cards, centres x 272 / 540 / 808, y 960 (3D space centre = 540, 900)
+        var C = ["#c1", "#c2", "#c3"], X = [272, 540, 808], Y = 960;
+        var FLY = [
+          { dx: [-14, 8], dy: [6, -8], r: [-4, -1], ry: [-8, 6], rx: [4, -3] },
+          { dx: [10, -6], dy: [-4, 8], r: [2, -1.5], ry: [7, -6], rx: [-3, 4] },
+          { dx: [-8, 10], dy: [8, -6], r: [4, 1.5], ry: [-6, 8], rx: [3, -4] }
+        ];
+        // where each genre card lands in the filters screen: Музика, Стендап, Мистецтво (phone at rest, top 504)
+        var TILE = [[376, 950], [704, 1081], [595, 950]];
+        C.forEach(function (c, k) {
+          var f = FLY[k], x0 = X[k] - 540, y0 = Y - 900;
+          // 0–1.6: three void cards hover face-up over the velvet, already drifting at frame 0
+          tl.fromTo(c, { x: x0 + f.dx[0], y: y0 + f.dy[0], z: 0, scale: 0.78, rotation: f.r[0] }, { x: x0 + f.dx[1], y: y0 + f.dy[1], rotation: f.r[1], duration: 1.6, ease: "none", immediateRender: true }, 0);
+          tl.fromTo(c + " .ecX", { rotationX: f.rx[0] }, { rotationX: f.rx[1], duration: 1.6, ease: "none", immediateRender: true }, 0);
+          tl.fromTo(c + " .ecY", { rotationY: f.ry[0] }, { rotationY: f.ry[1], duration: 1.6, ease: "none", immediateRender: true }, 0);
+
+          // 1.6–2.4: they tremble
+          tl.fromTo(c, { rotation: f.r[1] - 2.5 }, { rotation: f.r[1] + 2.5, duration: 0.05, ease: "sine.inOut", yoyo: true, repeat: 15, immediateRender: false }, 1.6);
+          tl.fromTo(c, { x: x0 + f.dx[1] - 4 }, { x: x0 + f.dx[1] + 4, duration: 0.07, ease: "sine.inOut", yoyo: true, repeat: 10, immediateRender: false }, 1.6 + 0.02 * k);
+
+          // 2.4–2.9: the whoosh pulls them up and round (a full turn: the other side flashes) and back into the row
+          var w = 2.4 + 0.05 * k;
+          tl.to(c, { x: x0 * 0.35, y: -170, z: 260, rotation: 0, duration: 0.2, ease: "power2.in" }, w);
+          tl.to(c, { x: x0, y: y0, z: 0, duration: 0.26, ease: "back.out(1.3)" }, w + 0.2);
+          tl.to(c + " .ecY", { rotationY: 360, duration: 0.46, ease: "power2.inOut" }, w);
+          tl.to(c + " .ecX", { rotationX: 0, duration: 0.46, ease: "power2.inOut" }, w);
+
+          // 2.9 / 3.6 / 4.3: one by one they flip into the genre side
+          var F = 2.9 + 0.7 * k;
+          tl.to(c + " .ecY", { rotationY: 540, duration: 0.42, ease: "power3.inOut" }, F);
+          tl.to(c, { y: y0 - 40, scale: 0.86, duration: 0.2, ease: "power2.out" }, F);
+          tl.to(c, { y: y0, scale: 0.8, duration: 0.3, ease: "power2.inOut" }, F + 0.2);
+          tl.to(c, { rotation: [-2, 1.5, 2][k], duration: 5.4 + 0.1 * k - (F + 0.5), ease: "sine.inOut" }, F + 0.5);
+
+          // 5.4: each drops onto its own tile in the real filters screen
+          var P = 5.4 + 0.1 * k, t = TILE[k];
+          tl.to(c, { x: t[0] - 540, y: t[1] - 900, scale: 0.22, rotation: 0, duration: 0.38, ease: "power2.in" }, P);
+          tl.to(c + " .ecX", { rotationX: 0, duration: 0.38, ease: "power2.in" }, P);
+          tl.set(c, { visibility: "hidden" }, P + 0.38);
+          tl.fromTo("#h" + (k + 1), { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "power2.out", immediateRender: false }, P + 0.36);
+          tl.to("#h" + (k + 1), { opacity: 0, duration: 0.5, ease: "power1.in" }, P + 0.46);
+        });
+
+        // the whoosh streak, the Saturday burst (the flip crosses 90° at ~3.8), the table dimming for the phone
+        tl.fromTo("#whoosh", { x: -800, skewX: -18, opacity: 0 }, { x: 1100, skewX: -18, opacity: 1, duration: 0.34, ease: "power2.inOut", immediateRender: false }, 2.36);
+        tl.set("#whoosh", { opacity: 0 }, 2.72);
+        tl.fromTo("#burst", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1.25, duration: 0.16, ease: "power2.out", immediateRender: false }, 3.74);
+        tl.to("#burst", { opacity: 0, scale: 1.6, duration: 0.8, ease: "power2.in" }, 3.9);
+        tl.fromTo("#rays", { opacity: 0, rotation: -8, scale: 0.6 }, { opacity: 0.9, rotation: 6, scale: 1.1, duration: 0.3, ease: "power2.out", immediateRender: false }, 3.74);
+        tl.to("#rays", { opacity: 0, rotation: 20, scale: 1.3, duration: 0.9, ease: "power1.in" }, 4.04);
+        tl.to("#veil", { opacity: 0.6, duration: 0.4, ease: "power1.inOut" }, 5.2);
+
+        // ---- 5.2: the phone floats up with the real filters screen (no overshoot: its top stays ≥ 40 px under the caption)
+        tl.set("#phone", { y: 1100, transformPerspective: 1800 }, 0);
+        tl.set("#cam", { transformOrigin: "540px 504px" }, 0);   // push about the phone's top edge: it never rises into the captions
+        tl.set("#phone", { opacity: 1 }, 5.2);
+        tl.fromTo("#phone", { y: 1100, rotation: 4, rotationX: 16 }, { y: 0, rotation: 0, rotationX: 0, duration: 0.45, ease: "power3.out", immediateRender: false }, 5.2);
+        tl.to("#phone", { y: -8, duration: 0.8, ease: "sine.inOut", yoyo: true, repeat: 3 }, 5.7);
+        // settle 130 px lower before the two-line caption; flip about the top edge so it stays put
+        tl.fromTo("#cam", { y: 0 }, { y: 130, duration: 0.26, ease: "sine.inOut", immediateRender: false }, 6.3);
+        tl.set("#phone", { transformOrigin: "50% 0%", transformPerspective: 3000 }, 6.56);
+
+        // ---- 6.6: the phone flips like a card to the full Kyiv map; push-in once the caption has been read
+        tl.to("#phone", { rotationY: 90, duration: 0.16, ease: "power2.in" }, 6.6);
+        tl.set("#scrFilters", { opacity: 0 }, 6.76);
+        tl.set("#scrMap", { opacity: 1 }, 6.76);
+        tl.fromTo("#phone", { rotationY: -90 }, { rotationY: 0, duration: 0.28, ease: "back.out(1.6)", immediateRender: false }, 6.76);
+        tl.fromTo("#cam", { scale: 1 }, { scale: 1.12, duration: 1.55, ease: "sine.inOut", immediateRender: false }, 7.35);
+
+        // ---- 8.2: splash — the still-moving scene closes into the icon tile, then the card builds on solid night
+        tl.fromTo("#stage", { clipPath: "inset(0px 0px 0px 0px round 0px)" }, { clipPath: "inset(560px 452px 1184px 452px round 40px)", duration: 0.56, ease: "power3.inOut", immediateRender: false }, 8.2);
+        tl.fromTo("#icon", { opacity: 0, scale: 1 }, { opacity: 1, duration: 0.12, ease: "power1.out", immediateRender: false }, 8.68);
+        tl.to("#icon", { scale: 1.14, duration: 0.12, ease: "power2.out" }, 8.74);
+        tl.to("#icon", { scale: 1, duration: 0.3, ease: "back.out(2.4)" }, 8.86);
+        tl.set("#stage", { opacity: 0 }, 8.82);
+        tl.fromTo("#word", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.26, ease: "power3.out", immediateRender: false }, 8.88);
+        tl.fromTo("#line", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out", immediateRender: false }, 9.0);
+        tl.fromTo("#bait", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out", immediateRender: false }, 8.94);
+        tl.set("#store", { visibility: "visible" }, 9.2);
+        // still from 9.3 to the end (11.2)
+
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

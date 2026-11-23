@@ -1,0 +1,581 @@
+<template>
+  <style>
+    /* Hook (0–5.3): a cut-paper building cut open at the front; the camera rides up it like an express elevator,
+       so the floors stream down. Each floor snaps in, plays, whips on. At ~4.15 the camera bursts through the roof
+       into a paper night with confetti, then the night settles to the canvas for the ticket feed.
+       Built to be swapped for the AI clip later (marketing/scripts/m-series-2026-11.md, M2). */
+    #root { position: absolute; inset: 0; overflow: hidden; background: #0e0c0b; }
+    #h-ride { position: absolute; inset: 0; overflow: hidden; filter: url(#h-mb); }
+    #h-sky { position: absolute; left: 0; top: 0; width: 1080px; height: 2720px; background: linear-gradient(180deg, #0a090b 0%, #110f0e 40%, #1b1612 75%, #2a1e15 100%); }
+    #h-skyline { position: absolute; left: 0; top: 1400px; width: 1080px; height: 560px; opacity: 0; }
+    #h-tower { position: absolute; left: 0; top: 0; width: 1080px; height: 5320px; }
+    .fl { position: absolute; left: 0; width: 1080px; height: 860px; overflow: hidden; }
+    #h-ground { position: absolute; left: 0; top: 4700px; width: 1080px; height: 620px; overflow: visible; }
+    #h-roof { position: absolute; left: 0; top: 0; width: 1080px; height: 400px; overflow: visible; }
+    #h-dark { position: absolute; inset: 0; background: #14110d; opacity: 0; }
+    #h-conf { position: absolute; inset: 0; }
+    .cf { position: absolute; left: 0; top: 0; }
+  </style>
+
+  <div id="root" data-composition-id="hook" data-width="1080" data-height="1920" data-layout-ignore>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <!-- motion blur along y only, driven on each whip -->
+        <filter id="h-mb" x="0" y="-4%" width="100%" height="108%" color-interpolation-filters="sRGB"><feGaussianBlur id="h-mbn" stdDeviation="0 0" /></filter>
+        <filter id="h-ps" x="-15%" y="-20%" width="130%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#000" flood-opacity=".55" /></filter>
+        <filter id="h-ps2" x="-30%" y="-30%" width="160%" height="190%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000" flood-opacity=".5" /></filter>
+        <radialGradient id="h-glow"><stop offset="0" stop-color="#ffc77e" stop-opacity=".8" /><stop offset=".45" stop-color="#ffb45e" stop-opacity=".22" /><stop offset="1" stop-color="#ffb45e" stop-opacity="0" /></radialGradient>
+        <radialGradient id="h-glowb"><stop offset="0" stop-color="#8fa6ff" stop-opacity=".45" /><stop offset="1" stop-color="#8fa6ff" stop-opacity="0" /></radialGradient>
+        <linearGradient id="h-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".62" /><stop offset="1" stop-color="#000" stop-opacity="0" /></linearGradient>
+        <linearGradient id="h-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7b5" stop-opacity=".75" /><stop offset="1" stop-color="#ffe7b5" stop-opacity=".1" /></linearGradient>
+        <linearGradient id="h-tail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f6f0e4" stop-opacity="0" /><stop offset="1" stop-color="#f6f0e4" stop-opacity=".9" /></linearGradient>
+        <pattern id="h-bricks" width="80" height="64" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="73" height="27" rx="3" fill="#6a3023" /><rect x="-37" y="35" width="73" height="27" rx="3" fill="#6a3023" /><rect x="43" y="35" width="73" height="27" rx="3" fill="#6a3023" /></pattern>
+        <pattern id="h-diam" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M32 8 56 32 32 56 8 32Z" fill="#41203a" /></pattern>
+        <pattern id="h-planks" width="72" height="10" patternUnits="userSpaceOnUse"><rect width="5" height="10" fill="#45291a" /></pattern>
+        <clipPath id="h-room"><rect x="116" y="0" width="848" height="790" /></clipPath>
+        <clipPath id="h-domeclip"><path d="M150 580A390 390 0 0 1 930 580Z" /></clipPath>
+
+        <!-- building frame of one floor: side walls cut open at the front, floor slab with a lighter cut edge -->
+        <symbol id="h-frame" viewBox="0 0 1080 860">
+          <rect x="70" y="0" width="46" height="790" fill="#221e19" /><rect x="112" y="0" width="5" height="790" fill="#3a332b" />
+          <rect x="964" y="0" width="46" height="790" fill="#221e19" /><rect x="963" y="0" width="5" height="790" fill="#3a332b" />
+          <rect x="52" y="788" width="976" height="72" rx="6" fill="#2c2721" />
+          <rect x="52" y="788" width="976" height="8" rx="4" fill="#4a4036" />
+          <rect x="52" y="846" width="976" height="14" fill="#1b1712" />
+        </symbol>
+        <!-- faceless paper people, seen from behind -->
+        <symbol id="h-pA" viewBox="0 0 80 130"><circle cx="40" cy="30" r="22" /><path d="M6 130C6 88 20 63 40 63S74 88 74 130Z" /></symbol>
+        <symbol id="h-pB" viewBox="0 0 80 130"><circle cx="40" cy="9" r="10" /><circle cx="40" cy="32" r="21" /><path d="M9 130C9 90 21 66 40 66S71 90 71 130Z" /></symbol>
+        <symbol id="h-pC" viewBox="0 0 80 130"><path d="M15 38a25 25 0 0 1 50 0v36H15Z" /><path d="M4 130C4 90 18 68 40 68S76 90 76 130Z" /></symbol>
+        <symbol id="h-die" viewBox="0 0 50 50"><rect x="2" y="2" width="46" height="46" rx="10" fill="#f6f0e4" /><rect x="2" y="36" width="46" height="12" rx="6" fill="#d8ccb6" /><g fill="#14110d"><circle cx="14" cy="14" r="4.6" /><circle cx="25" cy="25" r="4.6" /><circle cx="36" cy="36" r="4.6" /><circle cx="36" cy="14" r="4.6" /><circle cx="14" cy="36" r="4.6" /></g></symbol>
+        <symbol id="h-note" viewBox="0 0 40 60"><ellipse cx="14" cy="49" rx="12" ry="9" transform="rotate(-22 14 49)" /><rect x="22" y="6" width="5" height="44" /><path d="M27 6c5 7 15 9 10 24-1-9-5-12-10-13Z" /></symbol>
+        <symbol id="h-note2" viewBox="0 0 60 60"><ellipse cx="12" cy="50" rx="11" ry="8" transform="rotate(-22 12 50)" /><ellipse cx="46" cy="44" rx="11" ry="8" transform="rotate(-22 46 44)" /><rect x="19" y="10" width="5" height="40" /><rect x="53" y="4" width="5" height="40" /><path d="M19 10 58 4v9L19 19Z" /></symbol>
+        <symbol id="h-star" viewBox="-10 -10 20 20"><path d="M0 -10L2.35 -3.24L9.51 -3.09L3.8 1.24L5.88 8.09L0 4L-5.88 8.09L-3.8 1.24L-9.51 -3.09L-2.35 -3.24Z" /></symbol>
+        <symbol id="h-burst" viewBox="-28 -28 56 56"><path d="M26 0L10.2 4.2L18.4 18.4L4.2 10.2L0 26L-4.2 10.2L-18.4 18.4L-10.2 4.2L-26 0L-10.2 -4.2L-18.4 -18.4L-4.2 -10.2L0 -26L4.2 -10.2L18.4 -18.4L10.2 -4.2Z" /></symbol>
+      </defs>
+    </svg>
+
+    <div id="h-ride">
+      <div id="h-sky">
+        <svg id="h-skystars" width="1080" height="2720" viewBox="0 0 1080 2720" style="position:absolute;left:0;top:0"></svg>
+        <!-- paper moon and two cut-paper clouds, seen once the roof is gone -->
+        <svg width="1080" height="2720" viewBox="0 0 1080 2720" style="position:absolute;left:0;top:0">
+          <g filter="url(#h-ps)">
+            <circle cx="790" cy="760" r="84" fill="#e6dcc8" />
+            <circle cx="780" cy="768" r="72" fill="#f6f0e4" />
+          </g>
+          <g id="h-cloud1" filter="url(#h-ps2)"><path d="M180 1010a44 44 0 0 1 70-36a58 58 0 0 1 108 10a40 40 0 0 1 32 70H170a36 36 0 0 1 10-44Z" fill="#2c2721" /></g>
+          <g id="h-cloud2" filter="url(#h-ps2)"><path d="M640 1240a36 36 0 0 1 58-30a48 48 0 0 1 90 8a34 34 0 0 1 26 58H632a30 30 0 0 1 8-36Z" fill="#221e19" /></g>
+        </svg>
+      </div>
+      <svg id="h-skyline" viewBox="0 0 1080 560" width="1080" height="560" aria-hidden="true">
+        <path d="M0 560V260H90V200H160V300H240V150H330V240H420V180H470V120H520V180H600V260H690V170H780V230H860V140H950V250H1080V560Z" fill="#1b1712" />
+        <g id="h-skywin" fill="#ffc978"></g>
+        <path filter="url(#h-ps)" d="M0 560V380H120V320H200V400H300V340H380V300H460V380H560V330H640V400H740V310H820V360H900V290H1000V370H1080V560Z" fill="#221e19" />
+        <g id="h-skywin2" fill="#ffc978"></g>
+      </svg>
+
+      <div id="h-tower">
+        <!-- ROOF (tower y 0–400): left and right halves fly apart when the camera bursts through -->
+        <svg id="h-roof" viewBox="0 0 1080 400" width="1080" height="400">
+          <g id="h-roofL" filter="url(#h-ps)">
+            <path d="M250 140Q395 236 540 206" fill="none" stroke="#14110d" stroke-width="3" />
+            <g class="h-bulb" fill="#ffd58a"><circle cx="292" cy="170" r="7" /><circle cx="340" cy="192" r="7" /><circle cx="392" cy="206" r="7" /><circle cx="444" cy="211" r="7" /><circle cx="496" cy="210" r="7" /></g>
+            <path d="M250 300V96M226 150H274M232 120H268" stroke="#2c2721" stroke-width="7" stroke-linecap="round" />
+            <circle cx="250" cy="148" r="70" fill="url(#h-glow)" opacity=".35" />
+            <circle id="h-blink" cx="250" cy="88" r="10" fill="#ffc978" />
+            <g id="h-smoke" fill="#3a332b"><circle class="h-puff" cx="428" cy="190" r="18" /><circle class="h-puff" cx="428" cy="190" r="18" /><circle class="h-puff" cx="428" cy="190" r="18" /></g>
+            <rect x="400" y="196" width="56" height="104" fill="#2c2721" /><rect x="392" y="190" width="72" height="14" rx="3" fill="#3a332b" />
+            <rect x="70" y="294" width="470" height="36" fill="#221e19" /><rect x="70" y="294" width="470" height="6" fill="#3a332b" />
+            <rect x="52" y="330" width="488" height="70" fill="#2c2721" /><rect x="52" y="330" width="488" height="8" fill="#4a4036" />
+          </g>
+          <g id="h-roofR" filter="url(#h-ps)">
+            <path d="M540 206Q660 232 770 150" fill="none" stroke="#14110d" stroke-width="3" />
+            <g class="h-bulb" fill="#ffd58a"><circle cx="586" cy="214" r="7" /><circle cx="636" cy="214" r="7" /><circle cx="686" cy="200" r="7" /><circle cx="734" cy="178" r="7" /></g>
+            <path d="M774 294 790 270M876 294 860 270M790 270H860" stroke="#2c2721" stroke-width="8" stroke-linecap="round" />
+            <path d="M760 130H890V264Q825 280 760 264Z" fill="#3a332b" /><path d="M760 170H890M760 214H890" stroke="#2c2721" stroke-width="6" />
+            <path d="M752 132 825 84 898 132Z" fill="#2c2721" />
+            <rect x="540" y="294" width="470" height="36" fill="#221e19" /><rect x="540" y="294" width="470" height="6" fill="#3a332b" />
+            <rect x="540" y="330" width="488" height="70" fill="#2c2721" /><rect x="540" y="330" width="488" height="8" fill="#4a4036" />
+          </g>
+        </svg>
+
+        <!-- F4 (top): planetarium dome, paper stars turning -->
+        <svg class="fl" id="h-f4" style="top:400px" viewBox="0 0 1080 860" width="1080" height="860">
+          <rect x="116" y="0" width="848" height="790" fill="#0d1124" />
+          <circle cx="540" cy="420" r="460" fill="url(#h-glowb)" opacity=".5" />
+          <path d="M150 580A390 390 0 0 1 930 580Z" fill="#131a3b" filter="url(#h-ps)" />
+          <g clip-path="url(#h-domeclip)">
+            <g id="h-f4sky">
+              <g id="h-f4stars" fill="#f6f0e4"></g>
+              <g transform="translate(330 300)"><circle r="34" fill="#b15d1a" /><circle r="34" fill="#922a79" opacity=".35" /><ellipse rx="58" ry="13" fill="none" stroke="#f6f0e4" stroke-width="5" transform="rotate(-18)" /></g>
+            </g>
+            <g id="h-comet" opacity="0"><path d="M-220 -6H0V6H-220Z" fill="url(#h-tail)" /><use href="#h-star" x="-14" y="-14" width="28" height="28" fill="#f6f0e4" /></g>
+          </g>
+          <path d="M150 580A390 390 0 0 1 930 580" fill="none" stroke="#2a3566" stroke-width="10" />
+          <path d="M240 580A300 300 0 0 1 840 580M330 580A210 210 0 0 1 750 580" fill="none" stroke="#1c2552" stroke-width="3" />
+          <rect x="116" y="0" width="848" height="140" fill="url(#h-shade)" />
+          <g id="h-f4proj" filter="url(#h-ps2)">
+            <path d="M540 500 410 240 450 230Z M540 500 670 230 710 240Z" fill="url(#h-beam)" opacity=".35" />
+            <rect x="532" y="500" width="16" height="90" fill="#2c2721" />
+            <rect x="470" y="492" width="140" height="18" rx="9" fill="#363029" />
+            <circle cx="472" cy="500" r="34" fill="#2c2721" /><circle cx="608" cy="500" r="34" fill="#2c2721" />
+            <g fill="#ffd98a"><circle cx="462" cy="488" r="4" /><circle cx="480" cy="504" r="4" /><circle cx="598" cy="488" r="4" /><circle cx="616" cy="504" r="4" /></g>
+          </g>
+          <rect x="116" y="580" width="848" height="210" fill="#0a0d1c" />
+          <g fill="#100d0a" filter="url(#h-ps2)">
+            <g transform="translate(140 640) rotate(-14 40 130)"><use class="h-bob" href="#h-pA" width="80" height="130" /></g>
+            <g transform="translate(250 650) rotate(-10 40 130)"><use class="h-bob" href="#h-pC" width="80" height="130" /></g>
+            <g transform="translate(360 640) rotate(-16 40 130)"><use class="h-bob" href="#h-pB" width="80" height="130" /></g>
+            <g transform="translate(470 655) rotate(-12 40 130)"><use class="h-bob" href="#h-pA" width="80" height="130" /></g>
+            <g transform="translate(590 645) rotate(-15 40 130)"><use class="h-bob" href="#h-pC" width="80" height="130" /></g>
+            <g transform="translate(700 655) rotate(-9 40 130)"><use class="h-bob" href="#h-pA" width="80" height="130" /></g>
+            <g transform="translate(810 640) rotate(-14 40 130)"><use class="h-bob" href="#h-pB" width="80" height="130" /></g>
+          </g>
+          <use href="#h-frame" width="1080" height="860" filter="url(#h-ps)" />
+        </svg>
+
+        <!-- F3: jazz club, a saxophone puffing paper notes -->
+        <svg class="fl" id="h-f3" style="top:1260px" viewBox="0 0 1080 860" width="1080" height="860">
+          <rect x="116" y="0" width="848" height="790" fill="#181d3f" />
+          <g clip-path="url(#h-room)"><path id="h-f3rays" d="" fill="#222a5a" /></g>
+          <circle cx="640" cy="330" r="330" fill="url(#h-glow)" opacity=".55" />
+          <rect x="116" y="0" width="848" height="140" fill="url(#h-shade)" />
+          <g filter="url(#h-ps)"><ellipse cx="610" cy="594" rx="300" ry="46" fill="#2c2721" /><ellipse cx="610" cy="588" rx="300" ry="42" fill="none" stroke="#8d6a11" stroke-width="6" /></g>
+          <!-- piano and pianist -->
+          <g filter="url(#h-ps2)">
+            <rect x="160" y="370" width="220" height="220" rx="6" fill="#1f1914" />
+            <rect x="150" y="356" width="240" height="22" rx="4" fill="#2c2721" />
+            <rect x="170" y="462" width="200" height="26" fill="#f6f0e4" />
+            <g fill="#14110d"><rect x="186" y="462" width="9" height="15" /><rect x="212" y="462" width="9" height="15" /><rect x="250" y="462" width="9" height="15" /><rect x="276" y="462" width="9" height="15" /><rect x="302" y="462" width="9" height="15" /><rect x="340" y="462" width="9" height="15" /></g>
+          </g>
+          <g fill="#100d0a" filter="url(#h-ps2)"><g transform="translate(222 420) scale(.95)"><use id="h-pianist" href="#h-pB" width="80" height="130" /></g></g>
+          <!-- sax player -->
+          <g id="h-f3player" filter="url(#h-ps2)">
+            <g fill="#100d0a">
+              <circle cx="660" cy="292" r="28" />
+              <path d="M622 330Q660 316 698 330L712 452 688 452 684 590H666L660 470 654 590H636L632 452 608 452Z" />
+            </g>
+            <path d="M650 312 622 330 610 440Q606 486 640 488Q674 490 682 456" fill="none" stroke="#d9a441" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+            <g fill="#f6f0e4"><circle cx="614" cy="372" r="5" /><circle cx="612" cy="398" r="5" /><circle cx="610" cy="424" r="5" /></g>
+            <g id="h-f3bell"><path d="M672 466 700 420 726 438 690 478Z" fill="#e8b956" /><path d="M700 420 726 438" stroke="#b07f2b" stroke-width="6" stroke-linecap="round" /></g>
+          </g>
+          <g id="h-f3notes" fill="#f6f0e4" filter="url(#h-ps2)"></g>
+          <!-- cabaret tables with candles -->
+          <g filter="url(#h-ps2)">
+            <g transform="translate(250 690)"><rect x="-6" y="0" width="12" height="80" fill="#14110d" /><ellipse rx="60" ry="14" fill="#2c2721" /><rect x="-5" y="-30" width="10" height="26" fill="#f6f0e4" /><ellipse class="h-flame" cx="0" cy="-38" rx="6" ry="11" fill="#ffc978" /><circle cy="-36" r="46" fill="url(#h-glow)" opacity=".7" /></g>
+            <g transform="translate(830 690)"><rect x="-6" y="0" width="12" height="80" fill="#14110d" /><ellipse rx="60" ry="14" fill="#2c2721" /><rect x="-5" y="-30" width="10" height="26" fill="#f6f0e4" /><ellipse class="h-flame" cx="0" cy="-38" rx="6" ry="11" fill="#ffc978" /><circle cy="-36" r="46" fill="url(#h-glow)" opacity=".7" /></g>
+          </g>
+          <g fill="#100d0a" filter="url(#h-ps2)">
+            <g transform="translate(150 660)"><use class="h-bob" href="#h-pC" width="80" height="130" /></g>
+            <g transform="translate(300 668)"><use class="h-bob" href="#h-pA" width="80" height="130" /></g>
+            <g transform="translate(420 650) scale(1.08)"><use class="h-bob" href="#h-pB" width="80" height="130" /></g>
+            <g transform="translate(560 664)"><use class="h-bob" href="#h-pA" width="80" height="130" /></g>
+            <g transform="translate(700 655) scale(1.05)"><use class="h-bob" href="#h-pC" width="80" height="130" /></g>
+            <g transform="translate(860 668)"><use class="h-bob" href="#h-pA" width="80" height="130" /></g>
+          </g>
+          <use href="#h-frame" width="1080" height="860" filter="url(#h-ps)" />
+        </svg>
+
+        <!-- F2: board-games cafe, dice tumbling across the table -->
+        <svg class="fl" id="h-f2" style="top:2120px" viewBox="0 0 1080 860" width="1080" height="860">
+          <rect x="116" y="0" width="848" height="790" fill="#4e311c" />
+          <rect x="116" y="0" width="848" height="790" fill="url(#h-planks)" />
+          <circle cx="540" cy="430" r="400" fill="url(#h-glow)" opacity=".5" />
+          <rect x="116" y="0" width="848" height="140" fill="url(#h-shade)" />
+          <!-- shelves of game boxes -->
+          <g filter="url(#h-ps2)">
+            <rect x="150" y="160" width="250" height="12" fill="#2c2721" /><rect x="150" y="290" width="250" height="12" fill="#2c2721" />
+            <rect x="680" y="160" width="250" height="12" fill="#2c2721" /><rect x="680" y="290" width="250" height="12" fill="#2c2721" />
+            <rect x="160" y="96" width="40" height="64" fill="#2957ac" /><rect x="204" y="110" width="34" height="50" fill="#b15d1a" /><rect x="242" y="88" width="46" height="72" fill="#922a79" /><rect x="300" y="118" width="58" height="42" fill="#8d6a11" transform="rotate(-8 330 160)" />
+            <rect x="166" y="236" width="70" height="54" fill="#a24c29" /><rect x="242" y="226" width="40" height="64" fill="#6041b1" /><rect x="290" y="244" width="96" height="46" fill="#2957ac" />
+            <rect x="690" y="104" width="70" height="56" fill="#6041b1" /><rect x="766" y="92" width="38" height="68" fill="#b15d1a" /><rect x="812" y="112" width="44" height="48" fill="#2957ac" /><rect x="862" y="96" width="40" height="64" fill="#a24c29" />
+            <rect x="690" y="232" width="56" height="58" fill="#8d6a11" /><rect x="752" y="244" width="90" height="46" fill="#922a79" /><rect x="852" y="222" width="44" height="68" fill="#2957ac" transform="rotate(6 874 290)" />
+          </g>
+          <!-- pendant lamp over the table -->
+          <g id="h-f2lamp">
+            <circle cx="540" cy="250" r="300" fill="url(#h-glow)" opacity=".6" />
+            <path d="M540 0V140" stroke="#14110d" stroke-width="3" />
+            <path d="M500 140H580L612 196H468Z" fill="#f0d9a6" filter="url(#h-ps2)" />
+            <rect x="460" y="194" width="160" height="6" rx="3" fill="#ffe9bf" />
+          </g>
+          <!-- players behind the table -->
+          <g fill="#100d0a" filter="url(#h-ps2)">
+            <g transform="translate(300 330) scale(.92)"><use class="h-bob" href="#h-pB" width="80" height="130" /></g>
+            <g transform="translate(500 316) scale(.92)"><use class="h-bob" href="#h-pA" width="80" height="130" /></g>
+            <g transform="translate(700 330) scale(.92)"><use class="h-bob" href="#h-pC" width="80" height="130" /></g>
+          </g>
+          <!-- table -->
+          <g filter="url(#h-ps)">
+            <path d="M226 476Q540 610 854 476V514Q540 650 226 514Z" fill="#4e311c" />
+            <ellipse cx="540" cy="476" rx="316" ry="70" fill="#6b4527" />
+            <ellipse cx="540" cy="468" rx="298" ry="60" fill="#25604b" />
+            <rect x="300" y="530" width="18" height="70" fill="#3a2414" /><rect x="762" y="530" width="18" height="70" fill="#3a2414" />
+          </g>
+          <path d="M408 440H668L700 488H376Z" fill="#e9dfc9" filter="url(#h-ps2)" />
+          <g fill="none" stroke-width="10"><path d="M424 452H650" stroke="#2957ac" /><path d="M400 476H676" stroke="#ac345e" /></g>
+          <g id="h-meeps" filter="url(#h-ps2)">
+            <path class="h-meep" d="M440 470a8 8 0 1 1 12 0l10 4-6 6 4 14h-28l4-14-6-6Z" fill="#6041b1" />
+            <path class="h-meep" d="M520 452a8 8 0 1 1 12 0l10 4-6 6 4 14h-28l4-14-6-6Z" fill="#b15d1a" />
+            <path class="h-meep" d="M590 470a8 8 0 1 1 12 0l10 4-6 6 4 14h-28l4-14-6-6Z" fill="#2957ac" />
+          </g>
+          <g id="h-dice" filter="url(#h-ps2)">
+            <g class="h-die"><use href="#h-die" x="-23" y="-23" width="46" height="46" /></g>
+            <g class="h-die"><use href="#h-die" x="-23" y="-23" width="46" height="46" /></g>
+            <g class="h-die"><use href="#h-die" x="-23" y="-23" width="46" height="46" /></g>
+          </g>
+          <g fill="#100d0a" filter="url(#h-ps2)">
+            <g transform="translate(150 650) scale(1.1)"><use class="h-bob h-cheer" href="#h-pA" width="80" height="130" /></g>
+            <g transform="translate(300 664)"><use class="h-bob h-cheer" href="#h-pC" width="80" height="130" /></g>
+            <g transform="translate(660 660) scale(1.05)"><use class="h-bob h-cheer" href="#h-pB" width="80" height="130" /></g>
+            <g transform="translate(820 650) scale(1.1)"><use class="h-bob h-cheer" href="#h-pA" width="80" height="130" /></g>
+          </g>
+          <use href="#h-frame" width="1080" height="860" filter="url(#h-ps)" />
+        </svg>
+
+        <!-- F1: theatre, red paper curtains whoosh open onto a paper sea -->
+        <svg class="fl" id="h-f1" style="top:2980px" viewBox="0 0 1080 860" width="1080" height="860">
+          <rect x="116" y="0" width="848" height="790" fill="#34182b" />
+          <rect x="116" y="0" width="848" height="790" fill="url(#h-diam)" />
+          <circle cx="540" cy="380" r="430" fill="url(#h-glow)" opacity=".4" />
+          <rect x="116" y="0" width="848" height="140" fill="url(#h-shade)" />
+          <rect x="250" y="150" width="580" height="420" fill="#1c2850" />
+          <g id="h-f1moon"><circle cx="700" cy="250" r="46" fill="#f6f0e4" /><circle cx="720" cy="238" r="40" fill="#1c2850" /></g>
+          <path d="M250 470Q380 380 520 450T830 430V570H250Z" fill="#24304f" filter="url(#h-ps2)" />
+          <path d="M300 470 330 380 360 470ZM350 470 372 410 394 470ZM760 450 786 360 812 450Z" fill="#17243f" filter="url(#h-ps2)" />
+          <g id="h-f1boat" filter="url(#h-ps2)"><path d="M480 478H600L580 506H500Z" fill="#8d6a11" /><path d="M540 478V392" stroke="#14110d" stroke-width="4" /><path d="M544 396 592 470H544Z" fill="#f6f0e4" /><path d="M536 404 500 470H536Z" fill="#e6dcc8" /></g>
+          <path id="h-f1w2" d="M190 520Q215 494 240 520T290 520T340 520T390 520T440 520T490 520T540 520T590 520T640 520T690 520T740 520T790 520T840 520T890 520V580H190Z" fill="#1f4687" filter="url(#h-ps2)" />
+          <path id="h-f1w1" d="M170 540Q197 512 224 540T278 540T332 540T386 540T440 540T494 540T548 540T602 540T656 540T710 540T764 540T818 540T872 540T926 540V590H170Z" fill="#2957ac" filter="url(#h-ps2)" />
+          <g id="h-f1cl" filter="url(#h-ps2)">
+            <rect x="250" y="150" width="294" height="420" fill="#b3262c" />
+            <g fill="#8c1c22"><rect x="282" y="150" width="14" height="420" /><rect x="332" y="150" width="14" height="420" /><rect x="382" y="150" width="14" height="420" /><rect x="432" y="150" width="14" height="420" /><rect x="482" y="150" width="14" height="420" /><rect x="526" y="150" width="14" height="420" /></g>
+            <g fill="#c93a3d"><rect x="298" y="150" width="6" height="420" /><rect x="348" y="150" width="6" height="420" /><rect x="398" y="150" width="6" height="420" /><rect x="448" y="150" width="6" height="420" /><rect x="498" y="150" width="6" height="420" /></g>
+            <rect x="250" y="556" width="294" height="8" fill="#b8913f" />
+          </g>
+          <g id="h-f1cr" filter="url(#h-ps2)">
+            <rect x="536" y="150" width="294" height="420" fill="#b3262c" />
+            <g fill="#8c1c22"><rect x="540" y="150" width="14" height="420" /><rect x="584" y="150" width="14" height="420" /><rect x="634" y="150" width="14" height="420" /><rect x="684" y="150" width="14" height="420" /><rect x="734" y="150" width="14" height="420" /><rect x="784" y="150" width="14" height="420" /></g>
+            <g fill="#c93a3d"><rect x="576" y="150" width="6" height="420" /><rect x="626" y="150" width="6" height="420" /><rect x="676" y="150" width="6" height="420" /><rect x="726" y="150" width="6" height="420" /><rect x="776" y="150" width="6" height="420" /></g>
+            <rect x="536" y="556" width="294" height="8" fill="#b8913f" />
+          </g>
+          <path fill-rule="evenodd" d="M196 104H884V620H196ZM250 150V570H830V150Z" fill="#5a1c36" filter="url(#h-ps)" />
+          <path d="M250 150H830V570H250Z" fill="none" stroke="#b8913f" stroke-width="6" />
+          <g filter="url(#h-ps2)">
+            <rect x="236" y="126" width="608" height="44" fill="#8c1c22" />
+            <g fill="#8c1c22"><circle cx="262" cy="168" r="24" /><circle cx="310" cy="168" r="24" /><circle cx="358" cy="168" r="24" /><circle cx="406" cy="168" r="24" /><circle cx="454" cy="168" r="24" /><circle cx="502" cy="168" r="24" /><circle cx="550" cy="168" r="24" /><circle cx="598" cy="168" r="24" /><circle cx="646" cy="168" r="24" /><circle cx="694" cy="168" r="24" /><circle cx="742" cy="168" r="24" /><circle cx="790" cy="168" r="24" /><circle cx="818" cy="168" r="24" /></g>
+            <rect x="236" y="126" width="608" height="6" fill="#b8913f" />
+          </g>
+          <g id="h-f1foot"><g fill="#ffd58a"><circle cx="300" cy="590" r="8" /><circle cx="380" cy="590" r="8" /><circle cx="460" cy="590" r="8" /><circle cx="540" cy="590" r="8" /><circle cx="620" cy="590" r="8" /><circle cx="700" cy="590" r="8" /><circle cx="780" cy="590" r="8" /></g><ellipse cx="540" cy="575" rx="330" ry="40" fill="url(#h-glow)" /></g>
+          <g fill="#0f0c0a" filter="url(#h-ps2)">
+            <g transform="translate(180 646) scale(.9)"><use class="h-bob h-clap" href="#h-pA" width="80" height="130" /></g>
+            <g transform="translate(290 640) scale(.9)"><use class="h-bob h-clap" href="#h-pB" width="80" height="130" /></g>
+            <g transform="translate(400 646) scale(.9)"><use class="h-bob h-clap" href="#h-pC" width="80" height="130" /></g>
+            <g transform="translate(510 640) scale(.9)"><use class="h-bob h-clap" href="#h-pA" width="80" height="130" /></g>
+            <g transform="translate(620 646) scale(.9)"><use class="h-bob h-clap" href="#h-pA" width="80" height="130" /></g>
+            <g transform="translate(730 640) scale(.9)"><use class="h-bob h-clap" href="#h-pC" width="80" height="130" /></g>
+            <g transform="translate(838 646) scale(.9)"><use class="h-bob h-clap" href="#h-pB" width="80" height="130" /></g>
+          </g>
+          <use href="#h-frame" width="1080" height="860" filter="url(#h-ps)" />
+        </svg>
+
+        <!-- F0 (bottom): stand-up club, a lone mic in a swinging spotlight -->
+        <svg class="fl" id="h-f0" style="top:3840px" viewBox="0 0 1080 860" width="1080" height="860">
+          <rect x="116" y="0" width="848" height="790" fill="#55251b" />
+          <rect x="116" y="0" width="848" height="790" fill="url(#h-bricks)" />
+          <circle cx="540" cy="470" r="430" fill="url(#h-glow)" opacity=".4" />
+          <rect x="116" y="0" width="848" height="140" fill="url(#h-shade)" />
+          <g filter="url(#h-ps2)">
+            <rect x="300" y="170" width="480" height="390" rx="14" fill="#2b1410" />
+            <circle id="h-neon" cx="540" cy="300" r="76" fill="none" stroke="#ffc978" stroke-width="9" />
+            <use href="#h-star" x="508" y="268" width="64" height="64" fill="#ffc978" class="h-neonstar" />
+          </g>
+          <g filter="url(#h-ps)"><rect x="210" y="556" width="660" height="62" rx="6" fill="#2c2721" /><rect x="210" y="556" width="660" height="9" rx="4" fill="#4a4036" /></g>
+          <g filter="url(#h-ps2)">
+            <rect x="644" y="452" width="80" height="14" rx="7" fill="#3e2b1f" />
+            <path d="M652 466 640 556M716 466 728 556M684 466V556" stroke="#14110d" stroke-width="7" stroke-linecap="round" />
+            <rect x="672" y="420" width="22" height="32" rx="4" fill="#f6f0e4" opacity=".85" />
+          </g>
+          <g id="h-f0mic" filter="url(#h-ps2)">
+            <ellipse cx="520" cy="554" rx="44" ry="9" fill="#14110d" />
+            <rect x="516" y="356" width="8" height="198" fill="#14110d" />
+            <rect x="507" y="318" width="26" height="52" rx="13" fill="#2c2721" />
+            <rect x="509" y="320" width="22" height="24" rx="11" fill="#7a7064" />
+          </g>
+          <ellipse id="h-f0pool" cx="540" cy="572" rx="150" ry="20" fill="#ffe2a6" opacity=".42" />
+          <g id="h-f0spot">
+            <path d="M540 70 382 600H698Z" fill="url(#h-beam)" />
+            <rect x="520" y="40" width="40" height="44" rx="9" fill="#14110d" />
+            <rect x="524" y="78" width="32" height="9" rx="4" fill="#ffe9bf" />
+          </g>
+          <rect x="150" y="30" width="780" height="12" rx="6" fill="#14110d" />
+          <g class="h-lampP" id="h-f0l1"><path d="M220 0V60" stroke="#14110d" stroke-width="3" /><circle cx="220" cy="96" r="90" fill="url(#h-glow)" opacity=".7" /><path d="M200 60H240L254 92H186Z" fill="#f0d9a6" /></g>
+          <g class="h-lampP" id="h-f0l2"><path d="M860 0V60" stroke="#14110d" stroke-width="3" /><circle cx="860" cy="96" r="90" fill="url(#h-glow)" opacity=".7" /><path d="M840 60H880L894 92H826Z" fill="#f0d9a6" /></g>
+          <g fill="#f6f0e4"><use class="h-pop" href="#h-burst" x="232" y="560" width="56" height="56" /><use class="h-pop" href="#h-burst" x="772" y="572" width="48" height="48" /><use class="h-pop" href="#h-burst" x="452" y="590" width="44" height="44" /></g>
+          <g fill="#100d0a" filter="url(#h-ps2)">
+            <g transform="translate(130 650) scale(1.05)"><use class="h-bob h-laugh" href="#h-pA" width="80" height="130" /></g>
+            <g transform="translate(250 662)"><use class="h-bob h-laugh" href="#h-pC" width="80" height="130" /></g>
+            <g transform="translate(370 652) scale(1.04)"><use class="h-bob h-laugh" href="#h-pB" width="80" height="130" /></g>
+            <g transform="translate(500 664)"><use class="h-bob h-laugh" href="#h-pA" width="80" height="130" /></g>
+            <g transform="translate(620 650) scale(1.06)"><use class="h-bob h-laugh" href="#h-pC" width="80" height="130" /></g>
+            <g transform="translate(745 662)"><use class="h-bob h-laugh" href="#h-pA" width="80" height="130" /></g>
+            <g transform="translate(858 652) scale(1.02)"><use class="h-bob h-laugh" href="#h-pB" width="80" height="130" /></g>
+          </g>
+          <use href="#h-frame" width="1080" height="860" filter="url(#h-ps)" />
+        </svg>
+        <!-- street under the ground floor -->
+        <svg id="h-ground" viewBox="0 0 1080 620" width="1080" height="620">
+          <g filter="url(#h-ps2)">
+            <path d="M24 70V-300M1056 70V-300" stroke="#2c2721" stroke-width="10" />
+            <circle cx="24" cy="-290" r="120" fill="url(#h-glow)" opacity=".6" /><circle cx="1056" cy="-290" r="120" fill="url(#h-glow)" opacity=".6" />
+            <path d="M4 -300H44L36 -276H12Z" fill="#f0d9a6" /><path d="M1036 -300H1076L1068 -276H1044Z" fill="#f0d9a6" />
+          </g>
+          <rect x="40" y="0" width="1000" height="60" fill="#1b1712" />
+          <rect x="0" y="60" width="1080" height="64" fill="#2c2721" /><rect x="0" y="60" width="1080" height="7" fill="#4a4036" />
+          <rect x="0" y="124" width="1080" height="496" fill="#17130f" />
+          <g fill="#363029"><rect x="20" y="330" width="80" height="10" /><rect x="180" y="330" width="80" height="10" /><rect x="340" y="330" width="80" height="10" /><rect x="500" y="330" width="80" height="10" /><rect x="660" y="330" width="80" height="10" /><rect x="820" y="330" width="80" height="10" /><rect x="980" y="330" width="80" height="10" /></g>
+          <g fill="#100d0a" filter="url(#h-ps2)">
+            <g transform="translate(0 6) scale(.62)"><use class="h-walk" href="#h-pA" width="80" height="130" /></g>
+            <g transform="translate(0 4) scale(.6)"><use class="h-walk" href="#h-pB" width="80" height="130" /></g>
+          </g>
+          <g id="h-car" filter="url(#h-ps)">
+            <path d="M0 250Q4 214 40 210L78 176Q92 164 112 164H212Q232 164 246 178L282 210Q318 214 322 250V276H0Z" fill="#8d6a11" />
+            <path d="M92 182Q100 174 112 174H158V208H66ZM170 174H212Q224 174 232 184L254 208H170Z" fill="#f6f0e4" opacity=".75" />
+            <circle cx="70" cy="278" r="26" fill="#14110d" /><circle cx="252" cy="278" r="26" fill="#14110d" /><circle cx="70" cy="278" r="10" fill="#4a4036" /><circle cx="252" cy="278" r="10" fill="#4a4036" />
+            <circle cx="330" cy="240" r="70" fill="url(#h-glow)" />
+          </g>
+        </svg>
+      </div>
+      <div id="h-dark"></div>
+    </div>
+    <svg id="h-pow" width="1080" height="1920" viewBox="0 0 1080 1920" style="position:absolute;left:0;top:0" aria-hidden="true">
+      <g id="h-pow1" filter="url(#h-ps)"><use href="#h-burst" x="-170" y="-170" width="340" height="340" fill="#ffc978" /></g>
+      <g id="h-pow2"><use href="#h-burst" x="-110" y="-110" width="220" height="220" fill="#f6f0e4" /></g>
+    </svg>
+    <div id="h-conf"></div>
+  </div>
+
+  <script>
+    (function () {
+      // seeded PRNG: the same "random" layout every render
+      function mulberry32(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+      var R = mulberry32(2011);
+      function rnd(a, b) { return a + (b - a) * R(); }
+      var NS = "http://www.w3.org/2000/svg";
+      function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
+      function $(id) { return document.getElementById(id); }
+
+      // ---- static decor built once
+      var skyStars = $("h-skystars");
+      for (var i = 0; i < 70; i++) { var s = rnd(8, 20); el("use", { href: "#h-star", x: rnd(10, 1070) - s / 2, y: rnd(10, 2600) - s / 2, width: s, height: s, fill: R() < 0.3 ? "#ffd98a" : "#f6f0e4", opacity: rnd(0.35, 0.95).toFixed(2), class: i % 5 === 0 ? "h-tw" : "" }, skyStars); }
+      var win = $("h-skywin"), win2 = $("h-skywin2");
+      for (var w = 0; w < 26; w++) el("rect", { x: rnd(20, 1050), y: rnd(320, 540), width: 10, height: 14, opacity: rnd(0.35, 0.85).toFixed(2) }, win);
+      for (var w2 = 0; w2 < 22; w2++) el("rect", { x: rnd(20, 1050), y: rnd(430, 540), width: 12, height: 16, opacity: rnd(0.45, 0.9).toFixed(2) }, win2);
+      var domeStars = $("h-f4stars");
+      for (var d = 0; d < 46; d++) { var ang = rnd(0, Math.PI * 2), rad = rnd(40, 400), ds = rnd(10, 26); el("use", { href: "#h-star", x: (540 + Math.cos(ang) * rad - ds / 2).toFixed(1), y: (580 + Math.sin(ang) * rad - ds / 2).toFixed(1), width: ds.toFixed(1), height: ds.toFixed(1), fill: R() < 0.35 ? "#ffd98a" : "#f6f0e4", class: d % 4 === 0 ? "h-tw" : "" }, domeStars); }
+      var rays = "";
+      for (var r = 0; r < 18; r++) { var a0 = (r / 18) * Math.PI * 2, a1 = a0 + 0.12; rays += "M610 560L" + (610 + Math.cos(a0) * 760).toFixed(0) + " " + (560 + Math.sin(a0) * 760).toFixed(0) + "L" + (610 + Math.cos(a1) * 760).toFixed(0) + " " + (560 + Math.sin(a1) * 760).toFixed(0) + "Z"; }
+      $("h-f3rays").setAttribute("d", rays);
+      var notesG = $("h-f3notes"), notes = [];
+      for (var n = 0; n < 16; n++) { var g = el("g", { class: "h-nt", opacity: 0 }, notesG); el("use", { href: n % 3 === 1 ? "#h-note2" : "#h-note", x: -22, y: -30, width: n % 3 === 1 ? 52 : 40, height: n % 3 === 1 ? 52 : 60 }, g); notes.push(g); }
+      var conf = $("h-conf"), pieces = [];
+      var CF = ["#6041b1", "#8d6a11", "#ac345e", "#2957ac", "#b15d1a", "#a24c29", "#922a79", "#f6f0e4", "#f6f0e4", "#ffc978"];
+      for (var c = 0; c < 78; c++) {
+        var p = document.createElement("div"), kind = R();
+        p.className = "cf";
+        var cw = kind < 0.6 ? rnd(16, 26) : kind < 0.85 ? rnd(18, 24) : rnd(8, 12), ch = kind < 0.6 ? rnd(26, 40) : kind < 0.85 ? cw : rnd(40, 64);
+        p.style.cssText = "width:" + cw.toFixed(0) + "px;height:" + ch.toFixed(0) + "px;background:" + CF[c % CF.length] + ";border-radius:" + (kind >= 0.6 && kind < 0.85 ? "50%" : "3px") + ";box-shadow:0 6px 10px rgba(0,0,0,.35)";
+        conf.appendChild(p); pieces.push(p);
+      }
+      var shards = [];
+      var SH = ["polygon(0 0,100% 20%,60% 100%)", "polygon(10% 0,100% 40%,0 100%)", "polygon(0 30%,100% 0,80% 100%,20% 90%)"];
+      for (var q = 0; q < 10; q++) { var sd = document.createElement("div"); sd.className = "cf"; var sz = rnd(40, 90); sd.style.cssText = "width:" + sz.toFixed(0) + "px;height:" + (sz * 0.7).toFixed(0) + "px;background:" + (q % 2 ? "#2c2721" : "#4a4036") + ";clip-path:" + SH[q % 3]; conf.appendChild(sd); shards.push(sd); }
+
+      // ---- timeline
+      var tl = gsap.timeline({ paused: true });
+      function loop(target, vars, dur, start, end, ease) { var n = Math.max(1, Math.ceil((end - start) / dur)); var v = Object.assign({ duration: dur, ease: ease || "sine.inOut", yoyo: true, repeat: n - 1 }, vars); tl.to(target, v, start); }
+
+      // camera: tower y for floor k centred (room centre at y 1000); sky drifts at 7 % of the tower
+      var TOP = [3840, 2980, 2120, 1260, 400], S = TOP.map(function (t) { return 605 - t; });
+      var SKY0 = -760;
+      function skyAt(y) { return SKY0 + (y - (S[0] - 230)) * 0.07; }
+      tl.set("#h-tower", { y: S[0] - 230 }, 0);
+      tl.set("#h-sky", { y: skyAt(S[0] - 230) }, 0);
+      tl.set("#h-skyline", { y: -520 }, 0);
+      tl.set("#h-skyline", { opacity: 1 }, 3.85);
+      tl.set("#h-mbn", { attr: { stdDeviation: "0 6" } }, 0);
+      tl.set("#h-ride", { scale: 1, transformOrigin: "540px 1000px" }, 0);
+      function move(t, dur, y, ease) { tl.to("#h-tower", { y: y, duration: dur, ease: ease }, t); tl.to("#h-sky", { y: skyAt(y), duration: dur, ease: ease }, t); }
+      function blur(t, dur, amp) { tl.to("#h-mbn", { attr: { stdDeviation: "0 " + amp }, duration: dur * 0.45, ease: "power2.in" }, t); tl.to("#h-mbn", { attr: { stdDeviation: "0 0" }, duration: dur * 0.55, ease: "power2.out" }, t + dur * 0.45); }
+      function punch(t) { tl.fromTo("#h-ride", { scale: 1.03 }, { scale: 1, duration: 0.2, ease: "power2.out", immediateRender: false }, t); }
+
+      // already moving on frame 0: the stand-up floor slides in
+      tl.to("#h-tower", { y: S[0], duration: 0.3, ease: "power2.out" }, 0);
+      tl.to("#h-mbn", { attr: { stdDeviation: "0 0" }, duration: 0.24, ease: "power2.out" }, 0);
+      // snap, drift, whip — speed ramps up floor by floor
+      var plan = [ // [hold from, whip at, whip duration]
+        [0.30, 0.80, 0.34],
+        [1.14, 1.70, 0.32],
+        [2.02, 2.55, 0.30],
+        [2.85, 3.30, 0.28],
+      ];
+      plan.forEach(function (p, k) {
+        move(p[0], p[1] - p[0], S[k] + 14, "sine.inOut");
+        move(p[1], p[2], S[k + 1], "back.inOut(1.15)");
+        blur(p[1], p[2], 30 + k * 6);
+        punch(p[1] + p[2] - 0.02);
+      });
+      move(3.58, 0.32, S[4] + 12, "sine.inOut");
+      // into the roof, accelerating; then burst through and decelerate in the open sky
+      move(3.90, 0.25, 635, "power3.in");
+      blur(3.90, 0.5, 40);
+      tl.to("#h-tower", { y: 2600, duration: 0.78, ease: "power2.out" }, 4.15);
+      tl.to("#h-sky", { y: -150, duration: 0.85, ease: "power2.out" }, 4.15);
+      tl.to("#h-skyline", { y: -380, duration: 0.25, ease: "power3.in" }, 3.90);
+      tl.to("#h-skyline", { y: 260, duration: 0.8, ease: "power2.out" }, 4.15);
+      punch(4.15);
+      tl.fromTo("#h-cloud1", { x: -40 }, { x: 60, duration: 1.3, ease: "none" }, 4.0);
+      tl.fromTo("#h-cloud2", { x: 50 }, { x: -50, duration: 1.3, ease: "none" }, 4.0);
+
+      // roof halves fly apart
+      tl.set(["#h-roofL", "#h-roofR"], { x: 0, y: 0, rotation: 0, svgOrigin: "540 365" }, 0);
+      tl.to("#h-roofL", { x: -380, y: 300, rotation: -38, duration: 0.6, ease: "power2.out" }, 4.1);
+      tl.to("#h-roofR", { x: 380, y: 270, rotation: 34, duration: 0.6, ease: "power2.out" }, 4.1);
+      loop("#h-blink", { opacity: 0.15 }, 0.22, 0, 4.4, "steps(1)");
+      loop("#h-roof .h-bulb circle", { opacity: 0.45 }, 0.3, 0, 4.4);
+      gsap.utils.toArray(".h-puff").forEach(function (pf, i) {
+        tl.set(pf, { x: 0, y: 0, scale: 0.6, opacity: 0, transformOrigin: "50% 50%" }, 0);
+        tl.fromTo(pf, { x: 0, y: 0, scale: 0.6, opacity: 0.85 }, { x: 30, y: -150, scale: 1.6, opacity: 0, duration: 1.0, ease: "power1.out", repeat: 3, immediateRender: false }, 0.05 + i * 0.33);
+      });
+
+      // night settles to the canvas for the ticket feed
+      tl.set("#h-dark", { opacity: 0 }, 0);
+      tl.to("#h-dark", { opacity: 1, duration: 0.3, ease: "power1.inOut" }, 4.72);
+
+      // ---- F0 stand-up: swinging spotlight, laughing audience, laugh bursts
+      tl.set("#h-f0spot", { rotation: -20, svgOrigin: "540 62" }, 0);
+      loop("#h-f0spot", { rotation: 20 }, 0.5, 0, 2.2);
+      tl.set("#h-f0pool", { x: 178 }, 0);
+      loop("#h-f0pool", { x: -178 }, 0.5, 0, 2.2);
+      tl.set("#h-f0mic", { rotation: -3, svgOrigin: "520 554" }, 0);
+      loop("#h-f0mic", { rotation: 3 }, 0.4, 0, 2.0);
+      tl.set("#h-f0l1", { rotation: -6, svgOrigin: "220 0" }, 0); tl.set("#h-f0l2", { rotation: -6, svgOrigin: "860 0" }, 0);
+      loop(["#h-f0l1", "#h-f0l2"], { rotation: 6 }, 0.6, 0, 2.2);
+      loop("#h-neon", { opacity: 0.55 }, 0.12, 0, 2.0, "steps(1)");
+      gsap.utils.toArray(".h-pop").forEach(function (b, i) {
+        tl.set(b, { scale: 0, rotation: 0, transformOrigin: "50% 50%" }, 0);
+        [0.0, 0.42, 0.86, 1.3].forEach(function (t0, j) {
+          var t = t0 + i * 0.14;
+          tl.to(b, { scale: 1.25, rotation: 30, duration: 0.14, ease: "back.out(3)" }, t);
+          tl.to(b, { scale: 0, rotation: 60, duration: 0.16, ease: "power2.in" }, t + 0.2);
+        });
+      });
+
+      // everyone bobs; each floor has its own beat
+      gsap.utils.toArray(".h-bob").forEach(function (b, i) {
+        var amp = b.classList.contains("h-laugh") ? 12 : b.classList.contains("h-clap") ? 9 : 7;
+        var dur = b.classList.contains("h-laugh") ? rnd(0.16, 0.24) : rnd(0.24, 0.4);
+        tl.set(b, { y: 0 }, 0);
+        loop(b, { y: -amp }, dur, R() * 0.15, 4.4);
+      });
+
+      // street: a paper car drives past, two passers-by walk to the club
+      tl.set("#h-car", { x: -170, y: 0 }, 0);
+      tl.to("#h-car", { x: 1180, duration: 1.2, ease: "none" }, 0);
+      gsap.utils.toArray(".h-walk").forEach(function (w, i) {
+        tl.set(w, { x: i ? 1500 : 120, y: 0 }, 0);
+        tl.to(w, { x: i ? 1250 : 420, duration: 1.2, ease: "none" }, 0);
+        loop(w, { y: -10 }, 0.16, 0, 1.2);
+      });
+
+      // ---- F1 theatre: curtains whoosh open as the floor lands; the paper sea rolls
+      tl.set("#h-f1cl", { scaleX: 1, svgOrigin: "250 150" }, 0);
+      tl.set("#h-f1cr", { scaleX: 1, svgOrigin: "830 150" }, 0);
+      tl.to("#h-f1cl", { scaleX: 0.15, duration: 0.45, ease: "power4.out" }, 1.1);
+      tl.to("#h-f1cr", { scaleX: 0.15, duration: 0.45, ease: "power4.out" }, 1.1);
+      tl.set("#h-f1foot", { opacity: 0.35 }, 0);
+      tl.to("#h-f1foot", { opacity: 1, duration: 0.2 }, 1.12);
+      tl.set("#h-f1w1", { x: -30 }, 0); tl.set("#h-f1w2", { x: 30 }, 0);
+      loop("#h-f1w1", { x: 30 }, 0.42, 0, 2.8);
+      loop("#h-f1w2", { x: -30 }, 0.36, 0, 2.8);
+      tl.set("#h-f1boat", { rotation: -8, y: 0, svgOrigin: "540 492" }, 0);
+      loop("#h-f1boat", { rotation: 8, y: -8 }, 0.4, 0, 2.8);
+      tl.set("#h-f1moon", { y: 40 }, 0);
+      tl.to("#h-f1moon", { y: 0, duration: 0.8, ease: "power2.out" }, 1.2);
+
+      // ---- F2 games: lamp swings, meeples hop, dice thrown twice and the table cheers
+      tl.set("#h-f2lamp", { rotation: -7, svgOrigin: "540 0" }, 0);
+      loop("#h-f2lamp", { rotation: 7 }, 0.6, 0, 3.4);
+      gsap.utils.toArray(".h-meep").forEach(function (m, i) { tl.set(m, { y: 0 }, 0); loop(m, { y: -18 }, 0.2, 1.6 + i * 0.1, 3.4, "power1.out"); });
+      var dice = gsap.utils.toArray(".h-die");
+      function bounce(d, t, x1, y0, rot, dur) {
+        tl.to(d, { x: x1, rotation: "+=" + rot, duration: dur, ease: "power2.out" }, t);
+        tl.to(d, { keyframes: [{ y: y0 - 150, duration: dur * 0.3, ease: "power2.out" }, { y: y0, duration: dur * 0.25, ease: "power2.in" }, { y: y0 - 50, duration: dur * 0.17, ease: "power2.out" }, { y: y0, duration: dur * 0.14, ease: "power2.in" }, { y: y0 - 12, duration: dur * 0.07 }, { y: y0, duration: dur * 0.07 }] }, t);
+      }
+      dice.forEach(function (d, i) {
+        var y0 = 452 + i * 10;
+        tl.set(d, { x: 300 + i * 34, y: y0 - 300, rotation: 20 * i }, 0);
+        bounce(d, 1.62 + i * 0.05, 610 + i * 52, y0, 380 + i * 90, 0.62);
+        bounce(d, 2.24 + i * 0.05, 420 + i * 60, y0, -(360 + i * 80), 0.6);
+      });
+      gsap.utils.toArray(".h-cheer").forEach(function (c, i) { tl.to(c, { y: -34, duration: 0.12, ease: "power2.out", yoyo: true, repeat: 1 }, 2.18 + i * 0.03); });
+
+      // ---- F3 jazz: rays turn, the player sways, the sax puffs paper notes
+      tl.set("#h-f3rays", { rotation: 0, svgOrigin: "610 560" }, 0);
+      tl.to("#h-f3rays", { rotation: 40, duration: 4.6, ease: "none" }, 0);
+      tl.set("#h-f3player", { rotation: -5, svgOrigin: "662 590" }, 0);
+      loop("#h-f3player", { rotation: 5 }, 0.38, 0, 4.0);
+      tl.set("#h-f3bell", { scale: 1, svgOrigin: "690 450" }, 0);
+      loop("#h-f3bell", { scale: 1.22 }, 0.12, 1.5, 3.9, "power2.out");
+      tl.set("#h-pianist", { y: 0 }, 0);
+      loop("#h-pianist", { y: -8 }, 0.19, 0, 4.0);
+      gsap.utils.toArray("#h-f3 .h-flame").forEach(function (f) { tl.set(f, { scaleY: 1, transformOrigin: "50% 100%" }, 0); loop(f, { scaleY: 1.3 }, 0.09, 0, 4.0); });
+      notes.forEach(function (nt, i) {
+        var t = 1.7 + i * 0.12, side = i % 2 ? 1 : -1;
+        tl.set(nt, { x: 700, y: 430, scale: 0.3, rotation: 0, opacity: 0 }, 0);
+        tl.to(nt, { opacity: 1, duration: 0.08 }, t);
+        tl.to(nt, { x: 700 + side * rnd(60, 230) + 60, y: 430 - rnd(250, 420), scale: rnd(1.0, 1.4), rotation: side * rnd(15, 45), duration: 0.95, ease: "power1.out" }, t);
+        tl.to(nt, { opacity: 0, duration: 0.3, ease: "power1.in" }, t + 0.65);
+      });
+
+      // ---- F4 dome: stars turn faster as we near the roof, a comet streaks, the projector scans
+      tl.set("#h-f4sky", { rotation: 0, svgOrigin: "540 580" }, 0);
+      tl.to("#h-f4sky", { rotation: 22, duration: 3.3, ease: "none" }, 0);
+      tl.to("#h-f4sky", { rotation: 80, duration: 1.0, ease: "power2.in" }, 3.3);
+      tl.set("#h-f4proj", { rotation: -10, svgOrigin: "540 590" }, 0);
+      loop("#h-f4proj", { rotation: 10 }, 0.7, 0, 4.2);
+      tl.set("#h-comet", { x: 250, y: 220, opacity: 0, rotation: 16, svgOrigin: "0 0" }, 0);
+      tl.to("#h-comet", { opacity: 1, duration: 0.06 }, 3.6);
+      tl.to("#h-comet", { x: 820, y: 380, duration: 0.42, ease: "power1.in" }, 3.6);
+      tl.to("#h-comet", { opacity: 0, duration: 0.1 }, 3.92);
+      gsap.utils.toArray(".h-tw").forEach(function (s, i) { loop(s, { opacity: 0.2 }, rnd(0.18, 0.32), R() * 0.2, 5.2); });
+
+      // ---- burst: paper confetti and roof shards explode at the hole, flutter and fall
+      var OX = 540, OY = 1010, TB = 4.15;
+      pieces.forEach(function (p, i) {
+        var a = (-90 + rnd(-80, 80)) * Math.PI / 180, v = rnd(700, 1600), tr = rnd(0.32, 0.5);
+        var x1 = OX + Math.cos(a) * v * 0.75, yTop = OY + Math.sin(a) * v * 0.42;
+        tl.set(p, { x: OX, y: OY, opacity: 0, rotation: rnd(0, 360), rotationX: 0, transformPerspective: 600 }, 0);
+        tl.set(p, { opacity: 1 }, TB);
+        tl.to(p, { x: x1 + rnd(-60, 60), duration: 1.15, ease: "power2.out" }, TB);
+        tl.to(p, { y: yTop, duration: tr, ease: "power2.out" }, TB);
+        tl.to(p, { y: yTop + rnd(700, 1100), duration: 1.15 - tr, ease: "power1.in" }, TB + tr);
+        tl.to(p, { rotation: "+=" + rnd(-540, 540), rotationX: rnd(360, 1080), duration: 1.15, ease: "power1.out" }, TB);
+      });
+      shards.forEach(function (s, i) {
+        var a = (-90 + (i - 4.5) * 32) * Math.PI / 180, v = rnd(900, 1400);
+        tl.set(s, { x: OX - 40, y: OY - 30, opacity: 0, rotation: rnd(0, 360) }, 0);
+        tl.set(s, { opacity: 1 }, TB - 0.02);
+        tl.to(s, { x: OX + Math.cos(a) * v * 0.8, rotation: "+=" + rnd(-400, 400), duration: 0.85, ease: "power2.out" }, TB - 0.02);
+        tl.to(s, { y: OY + Math.sin(a) * v * 0.3 + 760, duration: 0.85, ease: "power2.in" }, TB - 0.02);
+      });
+      tl.set(["#h-pow1", "#h-pow2"], { x: OX, y: OY, scale: 0, rotation: 0, opacity: 1, transformOrigin: "50% 50%" }, 0);
+      tl.to("#h-pow1", { scale: 1.2, rotation: 22, duration: 0.14, ease: "back.out(2)" }, TB - 0.03);
+      tl.to("#h-pow2", { scale: 1.1, rotation: -18, duration: 0.13, ease: "back.out(2)" }, TB);
+      tl.to(["#h-pow1", "#h-pow2"], { scale: 0, rotation: "+=40", duration: 0.16, ease: "power2.in" }, TB + 0.16);
+      tl.set("#h-conf", { opacity: 1 }, 0);
+      tl.to("#h-conf", { opacity: 0, duration: 0.25, ease: "power1.in" }, 5.0);
+
+      window.__timelines["hook"] = tl;
+    })();
+  </script>
+</template>

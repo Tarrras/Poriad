@@ -42,6 +42,105 @@
         ],
         "createdAt": "2026-10-27T11:10:00.774Z",
         "reason": "HyperFrames video: rasters (icon, phone screens, badges) start at opacity 0 and the paused GSAP timeline reveals them; the final frames show them (checked in rendered mp4)"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "marketing/hyperframes/m6-chat/index.html"
+        ],
+        "createdAt": "2026-11-16T14:56:13.189Z",
+        "reason": "video mock of a group chat: a link-preview card inside a chat bubble is the depicted messenger UI (script m-series-2026-11.md, m6-chat)"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "marketing/hyperframes/m1-sofa/index.html"
+        ],
+        "createdAt": "2026-11-17T09:21:02.261Z",
+        "reason": "DESIGN.md canvas token #F3EEE4 («Папір», owner chose 10.11); series brief BANG-CARTOON.md day splash; owner approved the m1-sofa pilot"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "marketing/hyperframes/m2-street/index.html"
+        ],
+        "createdAt": "2026-11-17T09:21:02.297Z",
+        "reason": "DESIGN.md canvas token #F3EEE4 («Папір», owner chose 10.11); series brief BANG-CARTOON.md day splash; owner approved the m1-sofa pilot"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "marketing/hyperframes/m3-cloud/index.html"
+        ],
+        "createdAt": "2026-11-17T09:21:02.338Z",
+        "reason": "DESIGN.md canvas token #F3EEE4 («Папір», owner chose 10.11); series brief BANG-CARTOON.md day splash; owner approved the m1-sofa pilot"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "marketing/hyperframes/m5-advent/index.html"
+        ],
+        "createdAt": "2026-11-17T09:21:02.368Z",
+        "reason": "DESIGN.md canvas token #F3EEE4 («Папір», owner chose 10.11); series brief BANG-CARTOON.md day splash; owner approved the m1-sofa pilot"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "marketing/hyperframes/m6-bubbles/index.html"
+        ],
+        "createdAt": "2026-11-17T09:21:02.390Z",
+        "reason": "DESIGN.md canvas token #F3EEE4 («Папір», owner chose 10.11); series brief BANG-CARTOON.md day splash; owner approved the m1-sofa pilot"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "marketing/hyperframes/m7-jar/index.html"
+        ],
+        "createdAt": "2026-11-17T09:21:02.415Z",
+        "reason": "DESIGN.md canvas token #F3EEE4 («Папір», owner chose 10.11); series brief BANG-CARTOON.md day splash; owner approved the m1-sofa pilot"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "marketing/hyperframes/m8-note/index.html"
+        ],
+        "createdAt": "2026-11-17T09:21:02.432Z",
+        "reason": "DESIGN.md canvas token #F3EEE4 («Папір», owner chose 10.11); series brief BANG-CARTOON.md day splash; owner approved the m1-sofa pilot"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "marketing/hyperframes/m1-pov/index.html"
+        ],
+        "createdAt": "2026-11-17T16:59:04.582Z",
+        "reason": "HyperFrames video: the end-card icon (and in m6 the screenshot zoom) start at opacity 0 and the paused GSAP timeline reveals them; visible in the rendered mp4 frames checked 17.11"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "marketing/hyperframes/m6-groupchat/index.html"
+        ],
+        "createdAt": "2026-11-17T16:59:04.602Z",
+        "reason": "HyperFrames video: the end-card icon (and in m6 the screenshot zoom) start at opacity 0 and the paused GSAP timeline reveals them; visible in the rendered mp4 frames checked 17.11"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "marketing/hyperframes/m6-groupchat/index.html"
+        ],
+        "createdAt": "2026-11-17T16:59:04.618Z",
+        "reason": "video mock of a messenger: the message column (#msgs) starts at top 0 in static layout but GSAP translates it to y 390+ under the header; rendered frames show proper insets (checked 17.11)"
       }
     ]
   }

@@ -1,0 +1,277 @@
+<template>
+  <style>
+    /* The world of M1, hand-built until the Higgsfield clip arrives: a fortune-teller's table from slightly above,
+       violet velvet, three candles, a crystal ball with a colour vortex, the tarot deck resting on the table (back left). The
+       readable cards live in the root over this scene, so a clip can replace this file and keep them. Candles
+       tremble with the cards (1.6–2.45) and flare at the whoosh and each flip (2.45, 3.1, 3.8, 4.5). Everything is a function of time. */
+    #root { position: absolute; inset: 0; overflow: hidden; background: #0c0712; }
+    #hk-world, #hk-back, #hk-front, #hk-fx { position: absolute; inset: 0; }
+    #hk-room { position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 520px 420px at 215px 790px, rgba(255, 170, 80, 0.16), rgba(255, 170, 80, 0) 70%),
+        radial-gradient(ellipse 520px 440px at 870px 720px, rgba(255, 170, 80, 0.16), rgba(255, 170, 80, 0) 70%),
+        repeating-linear-gradient(90deg, rgba(40, 18, 58, 0.55) 0 46px, rgba(20, 8, 32, 0.55) 46px 92px),
+        linear-gradient(180deg, #08050c 0%, #140a1f 45%, #1c0d2c 60%); }
+    #hk-back svg, #hk-front svg { position: absolute; left: 0; top: 0; }
+    #hk-bglow { position: absolute; left: 260px; top: 730px; width: 560px; height: 560px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(150, 110, 255, 0.42) 0%, rgba(217, 178, 106, 0.16) 38%, rgba(150, 110, 255, 0) 70%); }
+
+    #hk-air { position: absolute; inset: 0; perspective: 1600px; perspective-origin: 540px 1000px; transform-style: preserve-3d; }
+    #hk-ball { position: absolute; left: 370px; top: 840px; width: 340px; height: 420px; transform: translateZ(0px); }
+    .hk-c { position: absolute; left: 460px; top: 700px; width: 160px; height: 400px; transform-style: preserve-3d; }
+    .hk-c img, .hk-c svg { position: absolute; left: 0; top: 0; width: 160px; height: 400px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .hk-c svg { transform: rotateY(180deg); }
+
+    .hk-sp { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; opacity: 0;
+      background: radial-gradient(circle, #fff6dc 0%, #f2cf85 34%, rgba(242, 207, 133, 0) 72%); }
+    .hk-m { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%;
+      background: radial-gradient(circle, #ffe9b8 0%, rgba(255, 233, 184, 0) 70%); }
+    #hk-warm { position: absolute; inset: 0; mix-blend-mode: screen; pointer-events: none;
+      background:
+        radial-gradient(ellipse 360px 300px at 215px 790px, rgba(255, 176, 90, 0.20), rgba(255, 176, 90, 0) 70%),
+        radial-gradient(ellipse 360px 300px at 870px 712px, rgba(255, 176, 90, 0.20), rgba(255, 176, 90, 0) 70%),
+        radial-gradient(ellipse 420px 380px at 125px 1260px, rgba(255, 176, 90, 0.24), rgba(255, 176, 90, 0) 70%); }
+    #hk-vig { position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 760px 1120px at 540px 1000px, rgba(6, 3, 10, 0) 52%, rgba(6, 3, 10, 0.82) 100%); }
+  </style>
+
+  <div id="root" data-composition-id="hook" data-width="1080" data-height="1920">
+    <div id="hk-world" data-layout-allow-overflow data-layout-ignore>
+      <div id="hk-back">
+        <div id="hk-room"></div>
+        <svg id="hk-table" width="1080" height="1920" viewBox="0 0 1080 1920" aria-hidden="true">
+          <defs>
+            <radialGradient id="hk-velvet" cx="540" cy="1240" r="780" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#5e2e8c" /><stop offset="0.38" stop-color="#43206a" />
+              <stop offset="0.72" stop-color="#2a1146" /><stop offset="1" stop-color="#150823" />
+            </radialGradient>
+            <linearGradient id="hk-drape" x1="0" x2="84" y1="0" y2="0" gradientUnits="userSpaceOnUse" spreadMethod="repeat">
+              <stop offset="0" stop-color="#170926" /><stop offset="0.5" stop-color="#2f1650" /><stop offset="1" stop-color="#170926" />
+            </linearGradient>
+            <linearGradient id="hk-drapeShade" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="#05020a" stop-opacity="0.1" /><stop offset="1" stop-color="#05020a" stop-opacity="0.75" />
+            </linearGradient>
+            <radialGradient id="hk-pool" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#ffb35a" stop-opacity="0.34" /><stop offset="1" stop-color="#ffb35a" stop-opacity="0" />
+            </radialGradient>
+            <filter id="hk-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16" /></filter>
+          </defs>
+          <rect x="0" y="1300" width="1080" height="620" fill="url(#hk-drape)" />
+          <rect x="0" y="1300" width="1080" height="620" fill="url(#hk-drapeShade)" />
+          <ellipse cx="540" cy="1300" rx="800" ry="400" fill="url(#hk-velvet)" />
+          <g filter="url(#hk-soft)" fill="none" stroke-linecap="round">
+            <path d="M540 960Q400 1250 250 1700" stroke="#12061f" stroke-width="46" opacity="0.32" />
+            <path d="M560 960Q700 1260 860 1700" stroke="#12061f" stroke-width="40" opacity="0.3" />
+            <path d="M300 990Q160 1250 -40 1520" stroke="#12061f" stroke-width="54" opacity="0.28" />
+            <path d="M790 990Q930 1240 1120 1500" stroke="#12061f" stroke-width="54" opacity="0.28" />
+            <path d="M470 980Q330 1270 160 1650" stroke="#8a52bd" stroke-width="22" opacity="0.16" />
+            <path d="M640 980Q780 1270 960 1640" stroke="#8a52bd" stroke-width="22" opacity="0.14" />
+            <path d="M540 1000Q545 1300 540 1700" stroke="#8a52bd" stroke-width="30" opacity="0.1" />
+          </g>
+          <ellipse id="hk-r0" cx="215" cy="1060" rx="210" ry="70" fill="url(#hk-pool)" />
+          <ellipse id="hk-r1" cx="870" cy="1025" rx="210" ry="70" fill="url(#hk-pool)" />
+          <ellipse id="hk-r2" cx="160" cy="1640" rx="300" ry="100" fill="url(#hk-pool)" />
+          <ellipse cx="540" cy="1222" rx="190" ry="34" fill="#0a0410" opacity="0.6" />
+          <ellipse id="hk-sh0" cx="272" cy="1320" rx="110" ry="40" fill="#0a0410" opacity="0" filter="url(#hk-soft)" />
+          <ellipse id="hk-sh1" cx="540" cy="1330" rx="110" ry="40" fill="#0a0410" opacity="0" filter="url(#hk-soft)" />
+          <ellipse id="hk-sh2" cx="808" cy="1320" rx="110" ry="40" fill="#0a0410" opacity="0" filter="url(#hk-soft)" />
+          <ellipse cx="335" cy="1140" rx="100" ry="34" fill="#0a0410" opacity="0.55" filter="url(#hk-soft)" />
+          <path d="M-260 1300A800 400 0 0 0 1340 1300" fill="none" stroke="#8e6b2e" stroke-width="7" />
+          <path d="M-260 1318A800 400 0 0 0 1340 1318" fill="none" stroke="#b88d45" stroke-width="5" stroke-dasharray="3 20" stroke-linecap="round" opacity="0.8" />
+        </svg>
+        <div id="hk-bglow"></div>
+        <svg id="hk-cb" width="1080" height="1920" viewBox="0 0 1080 1920" aria-hidden="true"></svg>
+      </div>
+
+      <div id="hk-air">
+        <svg id="hk-ball" width="340" height="420" viewBox="0 0 340 420" aria-hidden="true">
+          <defs>
+            <radialGradient id="hk-glass" cx="0.42" cy="0.38" r="0.7">
+              <stop offset="0" stop-color="#3b2160" /><stop offset="0.6" stop-color="#1c0f33" /><stop offset="1" stop-color="#0d0619" />
+            </radialGradient>
+            <radialGradient id="hk-core" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#fff3d6" stop-opacity="0.95" /><stop offset="0.4" stop-color="#d9b26a" stop-opacity="0.5" /><stop offset="1" stop-color="#6041b1" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="hk-brass" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" stop-color="#2a1e10" /><stop offset="0.35" stop-color="#9c7a3e" /><stop offset="0.6" stop-color="#5a4325" /><stop offset="1" stop-color="#20160b" />
+            </linearGradient>
+            <clipPath id="hk-bclip"><circle cx="170" cy="170" r="138" /></clipPath>
+            <filter id="hk-vblur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="11" /></filter>
+          </defs>
+          <ellipse cx="170" cy="366" rx="112" ry="22" fill="url(#hk-brass)" />
+          <path d="M92 292C104 326 124 334 124 352L216 352C216 334 236 326 248 292Z" fill="url(#hk-brass)" />
+          <ellipse cx="170" cy="292" rx="80" ry="15" fill="#6b5230" />
+          <circle cx="170" cy="170" r="140" fill="url(#hk-glass)" />
+          <g clip-path="url(#hk-bclip)">
+            <g id="hk-vx" filter="url(#hk-vblur)"></g>
+            <g id="hk-arms"></g>
+            <circle id="hk-corec" cx="170" cy="170" r="54" fill="url(#hk-core)" />
+          </g>
+          <circle cx="170" cy="170" r="139" fill="none" stroke="#f6f0e4" stroke-opacity="0.26" stroke-width="2" />
+          <path d="M66 214A110 110 0 0 0 274 214" fill="none" stroke="#ffd296" stroke-opacity="0.2" stroke-width="6" stroke-linecap="round" />
+          <ellipse cx="116" cy="104" rx="46" ry="24" transform="rotate(-35 116 104)" fill="#ffffff" opacity="0.26" />
+          <ellipse cx="104" cy="96" rx="13" ry="7" transform="rotate(-35 104 96)" fill="#ffffff" opacity="0.7" />
+        </svg>
+      </div>
+
+      <div id="hk-front">
+        <svg id="hk-cf" width="1080" height="1920" viewBox="0 0 1080 1920" aria-hidden="true"></svg>
+      </div>
+      <div id="hk-fx"></div>
+      <div id="hk-warm"></div>
+      <div id="hk-vig"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var D = 9.0;                                   // the host's slot: the table stays as backdrop until the splash
+      var PI = Math.PI;
+      function $(id) { return document.getElementById(id); }
+      function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+      function sm(e0, e1, x) { var k = clamp((x - e0) / (e1 - e0)); return k * k * (3 - 2 * k); }
+      function mulberry32(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+      var rnd = mulberry32(20261116);
+
+      // flare envelope: the root's whoosh (2.45) and each card flip (3.1, 3.8 = Saturday burst, 4.5); the candles
+      // tremble with the cards 1.6–2.45
+      var FLARES = [2.45, 3.1, 3.8, 4.5];
+      function tremble(t) { return sm(1.6, 1.72, t) * (1 - sm(2.35, 2.5, t)); }
+      function flare(t) { var s = 0; for (var i = 0; i < FLARES.length; i++) { var d = t - FLARES[i]; if (d >= 0) s += d < 0.08 ? d / 0.08 : Math.exp(-(d - 0.08) / 0.45); } return s; }
+      function nz(t, k) { return 0.5 * Math.sin(t * 11.3 + k * 1.7) + 0.3 * Math.sin(t * 17.9 + k * 4.3) + 0.2 * Math.sin(t * 31.1 + k * 2.9); }
+
+      // ---- candles
+      var CANDLES = [
+        { x: 215, base: 1045, w: 56, h: 230, layer: "hk-cb" },
+        { x: 870, base: 1010, w: 52, h: 270, layer: "hk-cb" },
+        { x: 125, base: 1650, w: 92, h: 360, layer: "hk-cf" }
+      ];
+      var defs = '<defs>' +
+        '<linearGradient id="hk-wax" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#a8957a"/><stop offset="0.35" stop-color="#f1e6ce"/><stop offset="0.7" stop-color="#d8c7a6"/><stop offset="1" stop-color="#8f7d63"/></linearGradient>' +
+        '<linearGradient id="hk-flame" x1="0" x2="0" y1="1" y2="0"><stop offset="0" stop-color="#e0641e"/><stop offset="0.25" stop-color="#ff9a2e"/><stop offset="0.6" stop-color="#ffc45e"/><stop offset="1" stop-color="#fff0c2" stop-opacity="0.85"/></linearGradient>' +
+        '<radialGradient id="hk-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd27a" stop-opacity="0.75"/><stop offset="0.3" stop-color="#ffb35a" stop-opacity="0.3"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></radialGradient>' +
+        '</defs>';
+      $("hk-cb").innerHTML = defs;
+      var flames = [];
+      CANDLES.forEach(function (c, i) {
+        var w = c.w, top = c.base - c.h, f = w / 56;
+        var g = '<ellipse cx="' + c.x + '" cy="' + c.base + '" rx="' + w * 1.05 + '" ry="' + w * 0.26 + '" fill="#0a0410" opacity="0.6"/>' +
+          '<ellipse cx="' + c.x + '" cy="' + (c.base - 4) + '" rx="' + w * 0.85 + '" ry="' + w * 0.2 + '" fill="#6b5230"/>' +
+          '<rect x="' + (c.x - w / 2) + '" y="' + top + '" width="' + w + '" height="' + (c.h - 4) + '" fill="url(#hk-wax)"/>' +
+          '<path d="M' + (c.x - w / 2 + 4 * f) + ' ' + (top + 4) + 'v' + 38 * f + 'a' + 5 * f + ' ' + 5 * f + ' 0 0 0 ' + 10 * f + ' 0v-' + 30 * f + 'z" fill="#efe2c6"/>' +
+          '<path d="M' + (c.x + w / 2 - 16 * f) + ' ' + (top + 4) + 'v' + 64 * f + 'a' + 5 * f + ' ' + 5 * f + ' 0 0 0 ' + 10 * f + ' 0v-' + 58 * f + 'z" fill="#e6d8ba"/>' +
+          '<ellipse cx="' + c.x + '" cy="' + top + '" rx="' + w / 2 + '" ry="' + w * 0.15 + '" fill="#f3e7cc"/>' +
+          '<ellipse cx="' + c.x + '" cy="' + (top + 2) + '" rx="' + w * 0.3 + '" ry="' + w * 0.08 + '" fill="#d9c7a2"/>' +
+          '<line x1="' + c.x + '" x2="' + c.x + '" y1="' + top + '" y2="' + (top - 12 * f) + '" stroke="#2a1f17" stroke-width="' + 3 * f + '" stroke-linecap="round"/>' +
+          '<circle id="hk-gl' + i + '" cx="0" cy="0" r="' + 130 * f + '" fill="url(#hk-glow)"/>' +
+          '<g id="hk-fl' + i + '">' +
+          '<path d="M0 0C-15 -2 -22 -26 -10 -48C-5 -58 -1 -66 0 -80C1 -66 5 -58 10 -48C22 -26 15 -2 0 0Z" fill="url(#hk-flame)"/>' +
+          '<path d="M0 -4C-7 -5 -10 -18 -4 -30C-2 -35 0 -40 0 -44C0 -40 2 -35 4 -30C10 -18 7 -5 0 -4Z" fill="#fff6dc"/>' +
+          '<ellipse cx="0" cy="-5" rx="5" ry="4" fill="#7c94ff" opacity="0.55"/></g>';
+        var layer = $(c.layer);
+        layer.insertAdjacentHTML("beforeend", "<g>" + g + "</g>");
+        flames.push({ fl: $("hk-fl" + i), gl: $("hk-gl" + i), x: c.x, y: top - 10 * f, f: f });
+      });
+      var pools = [$("hk-r0"), $("hk-r1"), $("hk-r2")];
+
+      // ---- crystal ball: blurred genre-coloured blobs + two gold spiral arms + city-light dots
+      var BLOBS = ["#6041b1", "#ac345e", "#2957ac", "#b15d1a", "#922a79", "#d9b26a", "#6041b1"];
+      var vx = $("hk-vx"), arms = $("hk-arms");
+      BLOBS.forEach(function (col, k) {
+        var a = (k / BLOBS.length) * 360, r = 52 + (k % 3) * 12;
+        vx.insertAdjacentHTML("beforeend", '<ellipse cx="' + (170 + r) + '" cy="170" rx="64" ry="26" fill="' + col + '" transform="rotate(' + a + ' 170 170)" opacity="0.95"/>');
+      });
+      function spiral(rot, col, w, op) {
+        var d = "";
+        for (var s = 0; s <= 60; s++) { var th = s * 0.11, r = 8 + 19 * th; d += (s ? "L" : "M") + (170 + r * Math.cos(th + rot)).toFixed(1) + " " + (170 + r * Math.sin(th + rot)).toFixed(1); }
+        return '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round" opacity="' + op + '"/>';
+      }
+      arms.innerHTML = spiral(0, "#d9b26a", 3, 0.7) + spiral(PI, "#f6f0e4", 2, 0.45);
+      for (var k = 0; k < 14; k++) {
+        var rr = 20 + rnd() * 100, aa = rnd() * 2 * PI;
+        arms.insertAdjacentHTML("beforeend", '<circle cx="' + (170 + rr * Math.cos(aa)).toFixed(1) + '" cy="' + (170 + rr * Math.sin(aa)).toFixed(1) + '" r="' + (1.6 + rnd() * 2.2).toFixed(1) + '" fill="' + (k % 3 ? "#fff3d6" : "#d9b26a") + '"/>');
+      }
+      var corec = $("hk-corec"), bglow = $("hk-bglow");
+
+      // ---- the tarot deck, resting on the table behind the spread (backs only)
+      var N = 8;
+      var TK = "M42 0H278A42 42 0 0 1 320 42V543.7A16.3 16.3 0 0 0 320 576.3V758A42 42 0 0 1 278 800H42A42 42 0 0 1 0 758V576.3A16.3 16.3 0 0 0 0 543.7V42A42 42 0 0 1 42 0Z";
+      var air = $("hk-air");
+      for (var i = 0; i < N; i++) {
+        var el = document.createElement("div");
+        el.className = "hk-c";
+        el.innerHTML = '<img src="assets/card-back.svg" alt="" /><svg viewBox="0 0 320 800" aria-hidden="true"><path d="' + TK + '" fill="#221e19"/></svg>';
+        el.style.transform = "translate3d(" + (-205 + (i - 3.5) * 0.5) + "px," + (225 - i * 1.7) + "px,0px) rotateX(72deg) rotateY(0deg) rotateZ(-12deg)";
+        air.appendChild(el);
+      }
+
+      // ---- glitter where each root card flips (its centre, at the flip), motes in the candle light
+      var LANDS = [{ x: 272, y: 960, land: 3.1 }, { x: 540, y: 960, land: 3.8 }, { x: 808, y: 960, land: 4.5 }];
+      var fx = $("hk-fx"), sparks = [], motes = [];
+      LANDS.forEach(function (L) {
+        for (var j = 0; j < 12; j++) {
+          var sp = document.createElement("div"); sp.className = "hk-sp"; fx.appendChild(sp);
+          sparks.push({ el: sp, L: L, a: PI + rnd() * PI, v: 240 + rnd() * 380, sz: 0.6 + rnd() * 0.9 });
+        }
+      });
+      for (var m = 0; m < 22; m++) {
+        var me = document.createElement("div"); me.className = "hk-m"; fx.appendChild(me);
+        motes.push({ el: me, x: 60 + rnd() * 960, y: 640 + rnd() * 900, v: 18 + rnd() * 40, ph: rnd() * 6.28, s: 0.6 + rnd() * 1.4 });
+      }
+
+      var world = $("hk-world"), back = $("hk-back");
+      function render(t) {
+        var fl = flare(t);
+        // camera: slow push on the backdrop, a thump on each landing
+        var amp = 0;
+        [2.45, 3.8].forEach(function (L) { if (t >= L) amp += 6 * Math.exp(-(t - L) * 11); });
+        world.style.transform = "translate(" + (amp * Math.sin(t * 73)).toFixed(2) + "px," + (amp * Math.cos(t * 59)).toFixed(2) + "px)";
+        back.style.transform = "scale(" + (1.0 + 0.045 * sm(0, D, t)).toFixed(4) + ")";
+        back.style.transformOrigin = "540px 1000px";
+
+        // candles
+        flames.forEach(function (c, i) {
+          var tr = 1 + 2.4 * tremble(t), n1 = tr * nz(t, i * 3 + 1), n2 = tr * nz(t * 0.9, i * 3 + 2), n3 = tr * nz(t * 1.6, i * 3 + 3);
+          var sy = c.f * (1 + 0.12 * n1 + 0.95 * fl), sx = c.f * (1 + 0.07 * n2 + 0.22 * fl);
+          c.fl.setAttribute("transform", "translate(" + c.x + " " + c.y + ") skewX(" + (7 * n3).toFixed(2) + ") scale(" + sx.toFixed(3) + " " + sy.toFixed(3) + ")");
+          var gs = 1 + 0.09 * n1 + 0.7 * fl;
+          c.gl.setAttribute("transform", "translate(" + c.x + " " + (c.y - 30 * c.f) + ") scale(" + gs.toFixed(3) + ")");
+          c.gl.setAttribute("opacity", Math.min(1, 0.7 + 0.12 * n2 + 0.3 * fl).toFixed(3));
+          pools[i].setAttribute("opacity", Math.min(1, 0.75 + 0.15 * n1 + 0.5 * fl).toFixed(3));
+        });
+        $("hk-warm").style.opacity = Math.min(1, 0.72 + 0.1 * nz(t, 9) + 0.35 * fl).toFixed(3);
+
+        // ball
+        vx.setAttribute("transform", "rotate(" + (t * 78).toFixed(2) + " 170 170)");
+        arms.setAttribute("transform", "rotate(" + (-t * 150).toFixed(2) + " 170 170)");
+        corec.setAttribute("r", (54 + 8 * Math.sin(t * 4.1) + 26 * fl).toFixed(2));
+        bglow.style.opacity = Math.min(1, 0.65 + 0.15 * Math.sin(t * 2.4) + 0.5 * fl).toFixed(3);
+        bglow.style.transform = "scale(" + (1 + 0.05 * Math.sin(t * 2.4) + 0.25 * fl).toFixed(3) + ")";
+
+        // the hovering cards' shadows on the velvet, gone when the cards leave for the phone (5.4)
+        LANDS.forEach(function (L, k) { $("hk-sh" + k).setAttribute("opacity", (0.5 * (1 - sm(5.3, 5.7, t))).toFixed(3)); });
+        // glitter
+        sparks.forEach(function (s) {
+          var d = t - s.L.land;
+          if (d < 0 || d > 0.75) { s.el.style.opacity = 0; return; }
+          var x = s.L.x + Math.cos(s.a) * s.v * d, y = s.L.y + Math.sin(s.a) * s.v * 0.75 * d + 520 * d * d;
+          s.el.style.opacity = (1 - d / 0.75).toFixed(3);
+          s.el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scale(" + (s.sz * (1.4 - d)).toFixed(3) + ")";
+        });
+        motes.forEach(function (m) {
+          var y = m.y - ((t * m.v) % 900), x = m.x + 14 * Math.sin(t * 0.9 + m.ph);
+          if (y < 600) y += 900;
+          m.el.style.opacity = (0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 3 + m.ph)) * (1 + fl * 0.6)).toFixed(3);
+          m.el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scale(" + m.s.toFixed(2) + ")";
+        });
+      }
+
+      window.__timelines = window.__timelines || {};
+      var clock = { t: 0 };
+      var tl = gsap.timeline({ paused: true });
+      tl.to(clock, { t: D, duration: D, ease: "none", onUpdate: function () { render(clock.t); } }, 0);
+      render(0);
+      window.__timelines["hook"] = tl;
+    })();
+  </script>
+</template>

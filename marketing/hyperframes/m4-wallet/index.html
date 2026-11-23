@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>M4 · PDF стає квитком — TikTok, 11.5 с, 9:16</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: block; }
+      @font-face { font-family: "Sofia Sans Extra Condensed"; src: url("assets/fonts/SofiaSansExtraCondensed-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: block; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+      /* M4 v2 (16.11, «Хуки v2»): frame 0 is the payoff — our sample PDF folding away into the app's «Корінець» ticket
+         as it flies into the phone; then the real prod 1.5.0 «Квитки» screens, a short «before» paper tornado swallowed
+         by the phone, and the splash end card. Night «Папір» tokens; «Поряд» in paper; no coral; no «Буде з ким». */
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #14110d; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; color: #f6f0e4; font-family: "Sofia Sans Condensed", sans-serif; background: #14110d; }
+
+      #bg { position: absolute; inset: 0; z-index: 0; background: radial-gradient(ellipse 85% 58% at 50% 52%, #262019 0%, #1b1712 50%, #14110d 100%); }
+      #before { position: absolute; inset: 0; z-index: 2; }
+
+      /* the phone: lies at the bottom during the hook, then rises and floats; wrappers = one transform job each */
+      #stage { position: absolute; inset: 0; z-index: 1; }
+      #pshadow { position: absolute; left: 300px; top: 1580px; width: 480px; height: 210px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0)); }
+      #cam { position: absolute; inset: 0; transform-origin: 540px 1160px; }
+      #phone { position: absolute; left: 230px; top: 500px; width: 620px; height: 1320px; }
+      #pop, #bob { position: absolute; inset: 0; }
+      #frame { position: absolute; inset: 0; border-radius: 74px; background: #2c2721; padding: 12px; box-shadow: 0 0 0 3px #4a4137 inset, 0 46px 90px rgba(0, 0, 0, 0.6); }
+      #screen { position: relative; width: 596px; height: 1296px; border-radius: 62px; overflow: hidden; background: #14110d; }
+      #screen img { position: absolute; left: 0; top: 0; width: 596px; height: 1296px; }
+      #s-list, #s-full { opacity: 0; }
+      #glow { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse 75% 52% at 50% 50%, #6e5d49 0%, #3e342a 48%, #241f19 100%); }
+      #isl { position: absolute; left: 223px; top: 24px; width: 150px; height: 44px; border-radius: 22px; background: #0d0b08; }
+      #hind { position: absolute; left: 208px; bottom: 18px; width: 180px; height: 9px; border-radius: 5px; background: rgba(246, 240, 228, 0.55); }
+      #pulse { position: absolute; inset: 0; background: radial-gradient(ellipse 62% 46% at 50% 50%, rgba(246, 240, 228, 0.9) 0%, rgba(246, 240, 228, 0.28) 45%, rgba(246, 240, 228, 0) 76%); opacity: 0; }
+      #sflash { position: absolute; inset: 0; background: #f6f0e4; opacity: 0; }
+
+      /* opening (0–1.6 s): our sample PDF folds away and leaves the app's «Корінець» ticket, which dives into the phone */
+      #op { position: absolute; inset: 0; z-index: 5; }
+      #pdf { position: absolute; left: 0; top: 0; width: 442px; height: 627px; filter: drop-shadow(0 26px 40px rgba(0, 0, 0, 0.55)); }
+      #pdf-top, #pdf-bot { position: absolute; left: 0; width: 442px; height: 314px; background: #fff url("assets/ui/sample-pdf-standup.png") no-repeat; background-size: 442px 627px; }
+      #pdf-top { top: 0; border-radius: 6px 6px 0 0; transform-origin: 50% 100%; }
+      #pdf-bot { top: 313px; border-radius: 0 0 6px 6px; transform-origin: 50% 0%; }
+      #pdf-bot { background-position: 0 -313px; }
+      #tk { position: absolute; left: 0; top: 0; width: 800px; height: 320px; filter: drop-shadow(0 26px 40px rgba(0, 0, 0, 0.55)); }
+      #tk svg { position: absolute; left: 0; top: 0; }
+      #tk .main { position: absolute; left: 0; top: 0; width: 560px; height: 320px; padding: 0 30px 0 44px; display: flex; flex-direction: column; justify-content: center; }
+      #tk .title { font-weight: 700; font-size: 50px; line-height: 53px; color: #f6f0e4; }
+      #tk .place { display: flex; align-items: center; gap: 14px; margin-top: 18px; font-family: "Inter", sans-serif; font-weight: 400; font-size: 29px; line-height: 34px; color: #aea698; white-space: nowrap; }
+      #tk .place i { display: block; width: 18px; height: 18px; border-radius: 50%; background: #8d6a11; flex: none; }
+      #tk .stub { position: absolute; left: 560px; top: 0; width: 240px; height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; }
+      #tk .genre { font-weight: 800; font-size: 32px; line-height: 32px; letter-spacing: 0.06em; text-transform: uppercase; }
+      #tk .time { margin: 10px 0 14px; font-family: "Sofia Sans Extra Condensed", sans-serif; font-weight: 800; font-size: 88px; line-height: 82px; font-variant-numeric: tabular-nums; }
+      #tk .day { font-family: "Inter", sans-serif; font-weight: 600; font-size: 28px; line-height: 32px; white-space: nowrap; }
+      #tk-shine { position: absolute; inset: 0; border-radius: 42px; overflow: hidden; }
+      #tk-band { position: absolute; left: 0; top: -40px; width: 140px; height: 400px; background: linear-gradient(90deg, rgba(246, 240, 228, 0) 0%, rgba(246, 240, 228, 0.45) 50%, rgba(246, 240, 228, 0) 100%); opacity: 0; }
+
+      /* centre 515 instead of 540: the 22-char lines keep their plates inside x ≤ 920 */
+      .cap { position: absolute; left: 135px; width: 760px; top: 330px; display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: 0; z-index: 10; }
+      .cap span { display: block; padding: 10px 30px 16px; border-radius: 22px; background: #14110d; font-weight: 800; font-size: 92px; line-height: 96px; letter-spacing: -1px; white-space: nowrap; }
+      /* «хто купує квитки онлайн» is 23 characters: at 92 px its plate would cross x 920 */
+      #c1 span { font-size: 84px; line-height: 88px; }
+
+      #card { position: absolute; inset: 0; z-index: 20; }
+      #bait { position: absolute; left: 160px; top: 300px; width: 760px; text-align: center; font-weight: 700; font-size: 60px; line-height: 66px; opacity: 0; }
+      #icon { position: absolute; left: 452px; top: 560px; width: 176px; height: 176px; border-radius: 40px; opacity: 0; }
+      #word { position: absolute; left: 0; top: 770px; width: 1080px; text-align: center; font-weight: 800; font-size: 128px; line-height: 128px; letter-spacing: -1px; opacity: 0; }
+      #line { position: absolute; left: 0; top: 936px; width: 1080px; text-align: center; font-weight: 700; font-size: 44px; line-height: 50px; color: #aea698; opacity: 0; }
+      #store { position: absolute; left: 0; top: 1096px; width: 1080px; display: flex; flex-direction: column; align-items: center; visibility: hidden; }
+      #free { font-family: "Inter", sans-serif; font-weight: 600; font-size: 34px; line-height: 40px; color: #f6f0e4; margin-bottom: 40px; }
+      #badges { display: flex; gap: 32px; }
+      /* official badges: untouched files, both 104 px tall, hard cut in, still to the end */
+      #badges img { display: block; height: 104px; width: auto; }
+      #store .tm { margin-top: 30px; text-align: center; font-family: "Inter", sans-serif; font-weight: 400; font-size: 20px; line-height: 28px; color: #9e9688; white-space: nowrap; }
+
+      #grain { position: absolute; inset: 0; z-index: 30; pointer-events: none; opacity: 0.1; mix-blend-mode: overlay; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="11.5" data-fps="30" data-width="1080" data-height="1920">
+      <div id="bg"></div>
+
+      <!-- 3.3–5.1 «before»: the paper tornado gets sucked into the phone; compositions/hook.html (cranes) stays for a later AI clip, unmounted -->
+      <div id="before" data-composition-id="before" data-composition-src="compositions/before.html" data-start="3.3" data-duration="1.8" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+
+      <div id="stage" data-layout-allow-overflow>
+        <div id="pshadow"></div>
+        <div id="cam">
+          <div id="phone">
+            <div id="pop">
+              <div id="bob">
+                <div id="frame">
+                  <div id="screen">
+                    <!-- prod 1.5.0, iPhone 16 Pro: sample PDF tickets for real prod events, «ПРИКЛАД» on the ticket itself -->
+                    <img id="s-intake" src="assets/ui/wallet-intake.png" alt="" />
+                    <img id="s-list" src="assets/ui/wallet-list.png" alt="" />
+                    <img id="s-full" src="assets/ui/wallet-ticket-full.png" alt="" />
+                    <div id="glow"><div id="isl"></div><div id="hind"></div></div>
+                    <div id="pulse"></div>
+                    <div id="sflash"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="op" data-layout-allow-overflow data-layout-allow-overlap data-layout-allow-occlusion>
+        <!-- the app's ticket for the same prod event: «Святковий стендап на Подолі», F-bar (places.name), нд 6.12, 20:30 -->
+        <div id="tk" data-layout-allow-overlap data-layout-allow-occlusion>
+          <svg viewBox="0 0 800 320" width="800" height="320" aria-hidden="true"><clipPath id="tkc"><path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" /></clipPath>
+            <path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="#221e19" />
+            <rect x="560" y="0" width="240" height="320" fill="#8d6a11" clip-path="url(#tkc)" />
+            <line x1="560" x2="560" y1="42" y2="278" stroke="#14110d" stroke-width="5.8" stroke-linecap="round" stroke-dasharray="0 14" />
+            <path d="M42 0H543.7A16.3 16.3 0 0 0 576.3 0H758A42 42 0 0 1 800 42V278A42 42 0 0 1 758 320H576.3A16.3 16.3 0 0 0 543.7 320H42A42 42 0 0 1 0 278V42A42 42 0 0 1 42 0Z" fill="none" stroke="#363029" stroke-width="2.3" /></svg>
+          <div class="main"><div class="title">Святковий стендап на Подолі</div><div class="place"><i></i>F-bar</div></div>
+          <div class="stub"><div class="genre">Стендап</div><div class="time">20:30</div><div class="day">НД, 6 ГРУД.</div></div>
+          <div id="tk-shine"><div id="tk-band"></div></div>
+        </div>
+        <!-- our sample PDF (marked «ПРИКЛАД»), cut at the fold line so each half can fold back -->
+        <div id="pdf" data-layout-allow-overlap data-layout-allow-occlusion>
+          <div id="pdf-top"></div>
+          <div id="pdf-bot"></div>
+        </div>
+      </div>
+
+      <div class="cap" id="c1"><span>фішка для тих,</span><span>хто купує квитки онлайн</span></div>
+      <div class="cap" id="c2"><span>кидаєш PDF —</span><span>подію знайде сам</span></div>
+      <div class="cap" id="c3"><span>пошта, чат, скріни —</span><span>більше не шукаєш</span></div>
+      <div class="cap" id="c4"><span>„Квитки“ в „Поряд“</span></div>
+      <div class="cap" id="c5"><span>на вході —</span><span>одним тапом</span></div>
+
+      <div id="card">
+        <div id="bait">де зараз лежать твої квитки? 👇</div>
+        <img id="icon" src="assets/icon.png" alt="" />
+        <div id="word">Поряд</div>
+        <div id="line">Афіша міста на одній мапі</div>
+        <div id="store">
+          <div id="free">безкоштовно</div>
+          <div id="badges">
+            <img src="assets/appstore-badge-uk.svg" alt="Завантажте в App Store" />
+            <img src="assets/googleplay-badge-uk.svg" alt="Завантажте з Google Play" />
+          </div>
+          <div class="tm" data-layout-ignore>
+            <div>Apple, логотип Apple і App Store є торговельними марками Apple Inc.</div>
+            <div>Google Play і логотип Google Play є торговельними марками Google LLC.</div>
+          </div>
+        </div>
+      </div>
+
+      <svg id="grain" width="1080" height="1920" aria-hidden="true" data-layout-ignore>
+        <filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="48" /><feColorMatrix type="saturate" values="0" /></filter>
+        <rect width="1080" height="1920" filter="url(#noise)" />
+      </svg>
+    </div>
+
+
+      <svg id="grain" width="1080" height="1920" aria-hidden="true" data-layout-ignore>
+        <filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="48" /><feColorMatrix type="saturate" values="0" /></filter>
+        <rect width="1080" height="1920" filter="url(#noise)" />
+      </svg>
+    </div>
+
+    <script>
+      (function () {
+        window.__timelines = window.__timelines || {};
+        var tl = gsap.timeline({ paused: true });
+        // GSAP дописує службові поля в об'єкт vars, тож пози — нові об'єкти на кожен виклик
+        function LIE(extra) { return Object.assign({ y: 581, scale: 0.535, rotationX: 60, transformPerspective: 2600 }, extra); }   // lying flat, screen centre (540, 1660)
+        function UP(extra) { return Object.assign({ y: 0, scale: 1, rotationX: 0 }, extra); }
+
+        // captions: hard cuts with a pop (G style); the first one is on screen from frame 0
+        var CAPS = [["#c1", 0, 1.6], ["#c2", 1.6, 3.3], ["#c3", 3.3, 5.1], ["#c4", 5.1, 6.7], ["#c5", 6.7, 8.5]];
+        CAPS.forEach(function (c, i) {
+          if (i === 0) tl.set(c[0], { opacity: 1 }, 0);
+          else tl.fromTo(c[0], { opacity: 1, scale: 0.82 }, { opacity: 1, scale: 1, duration: 0.16, ease: "back.out(2.2)", immediateRender: false }, c[1]);
+          tl.set(c[0], { opacity: 0 }, c[2]);
+        });
+
+        // the phone section sits smaller and lower so two-line captions keep ≥ 40 px above the phone (plates end at y 584)
+        tl.set("#cam", { scale: 0.86, y: 70 }, 0);
+        tl.set(["#glow", "#pshadow"], { opacity: 1 }, 0);
+
+        // 0–1.6: the PDF is already flying; its bottom half folds back to reveal the app ticket, then the top half;
+        // the ticket flashes and dives into the phone lying below
+        tl.fromTo("#pdf", { xPercent: -50, yPercent: -50, x: 470, y: 930, rotation: -6, rotationY: 10, scale: 1, transformPerspective: 1400 }, { x: 505, y: 990, rotation: -2, rotationY: 3, duration: 0.95, ease: "power1.out" }, 0);
+        tl.fromTo("#pdf-bot", { rotationX: -28, transformPerspective: 1200 }, { rotationX: -90, duration: 0.7, ease: "power1.in" }, 0);
+        tl.set("#pdf-bot", { opacity: 0 }, 0.7);
+        tl.fromTo("#pdf-top", { rotationX: 0, transformPerspective: 1200 }, { rotationX: 90, duration: 0.4, ease: "power2.in", immediateRender: false }, 0.55);
+        tl.set("#pdf-top", { opacity: 0 }, 0.95);
+        tl.fromTo("#tk", { xPercent: -50, yPercent: -50, x: 560, y: 1095, rotation: 4, scale: 0.8 }, { x: 528, y: 1135, rotation: 0, duration: 0.95, ease: "power1.out" }, 0);
+        tl.to("#tk", { scale: 0.86, duration: 0.12, ease: "power2.out" }, 0.95);
+        tl.to("#tk", { scale: 0.8, duration: 0.12, ease: "power2.inOut" }, 1.07);
+        tl.fromTo("#tk-band", { x: -200, opacity: 1 }, { x: 860, opacity: 1, duration: 0.36, ease: "power1.inOut", immediateRender: false }, 0.92);
+        tl.to("#tk", { x: 540, y: 1660, scale: 0.12, rotation: 0, duration: 0.32, ease: "power2.in" }, 1.2);
+        tl.set("#tk", { opacity: 0 }, 1.52);
+        tl.fromTo("#pulse", { opacity: 0.95 }, { opacity: 0.3, duration: 0.1, ease: "power2.out", immediateRender: false }, 1.5);
+
+        // 1.6: the phone rises with the real sheet: the app read the PDF and found the event
+        tl.fromTo("#phone", LIE(), UP({ duration: 0.42, ease: "back.out(1.2)" }), 1.6);
+        tl.fromTo("#pshadow", { opacity: 1 }, { opacity: 0, duration: 0.3, ease: "power1.out", immediateRender: false }, 1.6);
+        tl.set(["#glow", "#pulse"], { opacity: 0 }, 1.6);
+        tl.fromTo("#sflash", { opacity: 0.85 }, { opacity: 0, duration: 0.28, ease: "power2.out", immediateRender: false }, 1.6);
+
+        // 3.3–5.1 «before» (compositions/before.html): hard cut back to the phone lying under the paper tornado,
+        // the papers are sucked into its blank screen
+        tl.set("#phone", LIE(), 3.3);
+        tl.set(["#glow", "#pshadow"], { opacity: 1 }, 3.3);
+        [4.62, 4.8, 4.98].forEach(function (a, i) {
+          tl.fromTo("#pulse", { opacity: 0.95 }, { opacity: 0.15 + 0.1 * i, duration: 0.18, ease: "power2.out", immediateRender: false }, a);
+        });
+
+        // 5.1: up again with «Квитки»
+        tl.set("#s-list", { opacity: 1 }, 5.1);
+        tl.fromTo("#phone", LIE(), UP({ duration: 0.42, ease: "back.out(1.2)", immediateRender: false }), 5.1);
+        tl.fromTo("#pshadow", { opacity: 1 }, { opacity: 0, duration: 0.3, ease: "power1.out", immediateRender: false }, 5.1);
+        tl.set(["#glow", "#pulse"], { opacity: 0 }, 5.1);
+        tl.fromTo("#sflash", { opacity: 0.85 }, { opacity: 0, duration: 0.28, ease: "power2.out", immediateRender: false }, 5.1);
+
+        // the phone floats
+        tl.fromTo("#bob", { y: 0, rotation: 0 }, { y: -10, rotation: -0.7, duration: 0.6, ease: "sine.out", immediateRender: false }, 1.75);
+        tl.fromTo("#bob", { y: -10, rotation: -0.7 }, { y: 10, rotation: 0.7, duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: 5, immediateRender: false }, 2.35);
+
+        // 6.7: hard cut to the full-screen ticket with a small kick
+        tl.set("#s-full", { opacity: 1 }, 6.7);
+        tl.fromTo("#pop", { scale: 1.025 }, { scale: 1, duration: 0.22, ease: "power2.out", immediateRender: false }, 6.7);
+
+        // 7.4: push in toward the QR after the caption has been read; slow while the caption is up (phone top ≥ 624,
+        // «ПРИКЛАД» above 1450 until 8.5), then it speeds up into the splash
+        tl.fromTo("#cam", { scale: 0.86, y: 70, x: 0 }, { scale: 1.0, y: 125, x: 40, duration: 1.7, ease: "sine.in", immediateRender: false }, 7.4);
+
+        // 8.5: splash — the still-moving scene closes down into the icon tile, the icon lands, the card builds on solid night
+        tl.fromTo(["#bg", "#stage"], { clipPath: "inset(0px 0px 0px 0px round 0px)" }, { clipPath: "inset(560px 452px 1184px 452px round 40px)", duration: 0.6, ease: "power3.inOut", immediateRender: false }, 8.5);
+        tl.fromTo("#icon", { opacity: 0, scale: 1 }, { opacity: 1, duration: 0.14, ease: "power1.out" }, 9.02);
+        tl.to("#icon", { scale: 1.14, duration: 0.12, ease: "power2.out" }, 9.1);
+        tl.to("#icon", { scale: 1, duration: 0.3, ease: "back.out(2.4)" }, 9.22);
+        tl.set(["#bg", "#stage"], { opacity: 0 }, 9.18);
+        tl.fromTo("#word", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.26, ease: "power3.out" }, 9.1);
+        tl.fromTo("#line", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }, 9.2);
+        tl.fromTo("#bait", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out" }, 9.26);
+        tl.set("#store", { visibility: "visible" }, 9.44);
+        // still from 9.55 to 11.5
+
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

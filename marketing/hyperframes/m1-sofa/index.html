@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>M1 · диван — TikTok, 11.6 с, 9:16</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+      @font-face { font-family: "Sofia Sans Condensed"; src: url("assets/fonts/SofiaSansCondensed-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: block; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-cyrillic-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+      /* M1 v4 «диван» (17.11): hand-built flat cartoon by the bang-motion laws (BANG-CARTOON.md, kartun-panggung):
+         three stages (room → stairwell → evening street), joint rigs written by hand from proxies (J), one paint(t)
+         drives every joint, so any frame is a pure function of time. Captions are native white TikTok plates.
+         Day splash: «Поряд» in ink, no coral except the icon pin. Silent. */
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #f3eee4; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; color: #1b1712; font-family: "Sofia Sans Condensed", sans-serif; background: #f3eee4; }
+      .clip { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      #world { background: #f4d6bf; overflow: hidden; }
+      #scene { position: absolute; left: 0; top: 0; display: block; }
+
+      /* native TikTok text: white rounded plate per line, black text */
+      .cap { position: absolute; display: flex; flex-direction: column; opacity: 0; }
+      .cap span { display: block; background: #ffffff; color: #141417; border-radius: 20px; font-weight: 700; letter-spacing: -0.5px; white-space: nowrap; }
+      #cap1 { left: 160px; top: 300px; width: 760px; align-items: center; opacity: 1; }
+      #cap1 span { font-size: 72px; line-height: 80px; padding: 2px 26px 6px; }
+      #cap2 { left: 96px; top: 300px; align-items: flex-start; transform-origin: 0% 50%; }
+      #cap2 span { font-size: 66px; line-height: 74px; padding: 2px 24px 6px; }
+      #cap3 { left: 160px; top: 350px; width: 760px; align-items: center; }
+      #cap3 span { font-size: 76px; line-height: 84px; padding: 2px 28px 6px; }
+
+      /* day splash end card */
+      #card { position: absolute; inset: 0; }
+      #bait { position: absolute; left: 160px; top: 300px; width: 760px; text-align: center; font-weight: 700; font-size: 60px; line-height: 66px; color: #1b1712; opacity: 0; }
+      #icon { position: absolute; left: 452px; top: 560px; width: 176px; height: 176px; border-radius: 40px; opacity: 0; }
+      #word { position: absolute; left: 0; top: 770px; width: 1080px; text-align: center; font-weight: 800; font-size: 128px; line-height: 128px; letter-spacing: -1px; color: #1b1712; opacity: 0; }
+      #line { position: absolute; left: 0; top: 936px; width: 1080px; text-align: center; font-weight: 700; font-size: 44px; line-height: 50px; color: #625b50; opacity: 0; }
+      #store { position: absolute; left: 0; top: 1096px; width: 1080px; display: flex; flex-direction: column; align-items: center; visibility: hidden; }
+      #free { font-family: "Inter", sans-serif; font-weight: 600; font-size: 34px; line-height: 40px; color: #1b1712; margin-bottom: 40px; }
+      #badges { display: flex; gap: 32px; }
+      /* official badges: untouched files, both 104 px tall, hard cut in, still to the end */
+      #badges img { display: block; height: 104px; width: auto; }
+      #store .tm { margin-top: 30px; text-align: center; font-family: "Inter", sans-serif; font-weight: 400; font-size: 20px; line-height: 28px; color: #6b6458; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="11.6" data-fps="30" data-width="1080" data-height="1920">
+      <div id="world" class="clip" data-start="0" data-duration="11.6" data-layout-allow-overflow><svg id="scene" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg></div>
+
+      <div class="cap" id="cap1"><span>твої вихідні:</span><span>диван, доставка, серіал</span></div>
+      <div class="cap" id="cap2"><span>а диван теж</span><span>хоче на вихідні</span></div>
+      <div class="cap" id="cap3"><span>а місто вже</span><span>щось затіває</span></div>
+
+      <div id="card">
+        <div id="bait">куди б тебе повіз диван? 👇</div>
+        <img id="icon" src="assets/icon.png" alt="" />
+        <div id="word">Поряд</div>
+        <div id="line">Афіша міста на одній мапі</div>
+        <div id="store">
+          <div id="free">безкоштовно</div>
+          <div id="badges">
+            <img src="assets/appstore-badge-uk.svg" alt="Завантажте в App Store" />
+            <img src="assets/googleplay-badge-uk.svg" alt="Завантажте з Google Play" />
+          </div>
+          <div class="tm" data-layout-ignore>
+            <div>Apple, логотип Apple і App Store є торговельними марками Apple Inc.</div>
+            <div>Google Play і логотип Google Play є торговельними марками Google LLC.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        // ===== helpers ported from bang-motion starter-explainer-panggung (N/G/R/…, J joints, scene cameras)
+        var NS = "http://www.w3.org/2000/svg";
+        var S = document.getElementById("scene");
+        var DUR = 11.6;
+        function N(tag, a, p) { var n = document.createElementNS(NS, tag); for (var k in a) n.setAttribute(k, a[k]); (p || S).appendChild(n); return n; }
+        function G(a, p) { return N("g", a || {}, p); }
+        function R(x, y, w, h, f, rx, p, a) { return N("rect", Object.assign({ x: x, y: y, width: w, height: h, rx: rx || 0, fill: f }, a || {}), p); }
+        function CI(cx, cy, r, f, p, a) { return N("circle", Object.assign({ cx: cx, cy: cy, r: r, fill: f }, a || {}), p); }
+        function EL(cx, cy, rx, ry, f, p, a) { return N("ellipse", Object.assign({ cx: cx, cy: cy, rx: rx, ry: ry, fill: f }, a || {}), p); }
+        function PA(d, f, p, a) { return N("path", Object.assign({ d: d, fill: f || "none" }, a || {}), p); }
+        function LN(d, st, w, p, a) { return N("path", Object.assign({ d: d, fill: "none", stroke: st, "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round" }, a || {}), p); }
+        function sh(hex, k) { var n = parseInt(hex.slice(1), 16); var r = Math.round(((n >> 16) & 255) * k), g = Math.round(((n >> 8) & 255) * k), b = Math.round((n & 255) * k); return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1); }
+        function f(v) { return Math.round(v * 100) / 100; }
+        // joint: the pivot is the local origin; placement translate and animated values are written by hand (law 6)
+        function J(el, tx, ty) {
+          var j = { el: el, tx: tx || 0, ty: ty || 0, x: 0, y: 0, r: 0, sx: 1, sy: 1,
+            apply: function () { el.setAttribute("transform", "translate(" + f(j.tx + j.x) + " " + f(j.ty + j.y) + ") rotate(" + f(j.r) + ") scale(" + f(j.sx) + " " + f(Math.abs(j.sy) < 0.001 ? 0.001 : j.sy) + ")"); } };
+          j.apply(); return j;
+        }
+        function op(el, v) { el.setAttribute("opacity", f(Math.max(0, Math.min(1, v)))); }
+        function lerp(a, b, q) { return a + (b - a) * q; }
+        function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+        function frac(v) { return v - Math.floor(v); }
+        var EZc = {};
+        function EZ(n) { return EZc[n] || (EZc[n] = gsap.parseEase(n)); }
+        // keyed value: [[t, v], [t, v, ease], …] — ease belongs to the segment that ends at that key
+        function K(t, k) {
+          if (t <= k[0][0]) return k[0][1];
+          for (var i = 1; i < k.length; i++) if (t < k[i][0]) { var a = k[i - 1], b = k[i], p = (t - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * (b[2] ? EZ(b[2])(p) : p); }
+          return k[k.length - 1][1];
+        }
+        function KZ(t, k) { return Math.exp(K(t, k.map(function (e) { return [e[0], Math.log(e[1]), e[2]]; }))); } // log zoom (law 9)
+        function osc(t, t0, amp, hz, decay) { if (t < t0) return 0; var d = t - t0; return amp * Math.exp(-decay * d) * Math.sin(2 * Math.PI * hz * d); }
+        function puffQ(q) { return q < 0.15 ? q / 0.15 : q > 0.72 ? Math.max(0, (1 - q) / 0.28) : 1; }
+        function mulberry32(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+        var rnd = mulberry32(20261117);
+        var NOISE = []; for (var ni = 0; ni < 400; ni++) NOISE.push(rnd());
+        function noise(x) { var i = Math.floor(x), q = x - i, s = q * q * (3 - 2 * q); return lerp(NOISE[((i % 400) + 400) % 400], NOISE[(((i + 1) % 400) + 400) % 400], s); }
+
+        var C = { ink: "#1B1712", white: "#FFFDF8",
+          wall: "#F4D6BF", wallLit: "#FCE8D5", base: "#E6BD9F", floor: "#CF9864", floorL: "#BF8655", rug: "#EFA89C", rug2: "#F7C6BA",
+          frame: "#FFF6EA", frameD: "#E8D5BF", sky1: "#F6C9A8", sky2: "#DDA2B8", sky3: "#9C7BC9", cityF: "#B795D0", city: "#8668B4", lit: "#FFD98A",
+          curtain: "#F1B64F", curtainD: "#D99B35", wood: "#A86B3E", woodD: "#86532E", brass: "#E9B44C",
+          sofa: "#7FB38A", sofaD: "#6A9E76", sofaA: "#87BB92", cushB: "#8EC399", cushS: "#98CCA3",
+          cat: "#F0913E", catD: "#D2722A", cream: "#FBE3C3", nose: "#E58C86", earIn: "#F6B9A2",
+          blanket: "#A98BD6", blanket2: "#CBB8F0", tv: "#3B3552", lamp: "#FFDDA0", plant: "#56A372", plantD: "#3F8A5B", pot: "#6E8FD6",
+          kraft: "#E2B07A", kraftD: "#C99560", violet: "#6D4AC9", rasp: "#C43B6B" };
+
+        var defs = N("defs", {});
+        var mb = N("filter", { id: "mb", filterUnits: "userSpaceOnUse", x: -80, y: -80, width: 1240, height: 2080 }, defs);
+        var mbBlur = N("feGaussianBlur", { stdDeviation: "0 0" }, mb);
+        var tramF = N("filter", { id: "tb", x: "-70%", y: "-70%", width: "240%", height: "240%" }, defs);
+        var tramBlur = N("feGaussianBlur", { stdDeviation: "0 0" }, tramF);
+
+        // ===== stages: one stage per scene, own camera; offset in screen px for the 96 px slide (law 5)
+        var scenes = [];
+        function scene(name) {
+          var outer = G({ "data-name": name, display: "none" }), g = G({}, outer);
+          var sc = { name: name, outer: outer, g: g, cam: { x: 540, y: 960, z: 1.12 }, off: 0, blur: 0,
+            apply: function () {
+              var c = sc.cam;
+              g.setAttribute("transform", "translate(" + f(540 - c.x * c.z + sc.off) + " " + f(960 - c.y * c.z) + ") scale(" + f(c.z) + ")");
+              if (sc.blur > 0.05) { mbBlur.setAttribute("stdDeviation", f(sc.blur) + " " + f(sc.blur * 0.08)); outer.setAttribute("filter", "url(#mb)"); }
+              else outer.removeAttribute("filter");
+            } };
+          scenes.push(sc); return sc;
+        }
+        function slideOut(t, t0) { if (t < t0) return [0, 0]; var q = (t - t0) / 0.28; return [-96 * q * q, 10 * q * q]; }
+        function slideIn(t, t0) { var q = clamp((t - t0) / 0.42, 0, 1), e = Math.pow(1 - q, 3); return [96 * e, 10 * e]; }
+
+        // =====================================================================================
+        // RIG 1: the sofa (front 3/4), feet on y=0. place → root(hop, tilt) → legs + body(squash) + cat
+        // =====================================================================================
+        var rig = {};
+        rig.place = G({}, defs);
+        rig.shadow = EL(0, 2, 320, 22, C.ink, rig.place, { opacity: 0.13 });
+        var rootEl = G({}, rig.place); rig.root = J(rootEl);
+        function sofaLeg(rear) {
+          var col = rear ? C.woodD : C.wood, colD = rear ? sh(C.woodD, 0.85) : C.woodD;
+          var hEl = G({}, rootEl), hip = J(hEl);
+          var up = R(-19, -8, 38, 12, col, 10, hEl), upS = R(4, -8, 15, 12, colD, 7, hEl);
+          var kEl = G({}, hEl), knee = J(kEl);
+          var lo = R(-16, -6, 32, 10, col, 11, kEl), loS = R(3, -6, 13, 10, colD, 8, kEl), ft = EL(0, 0, 20, 8, colD, kEl);
+          return { hip: hip, knee: knee, up: up, upS: upS, lo: lo, loS: loS, ft: ft };
+        }
+        rig.legs = [
+          { L: sofaLeg(true), x: -150, rear: 1, ph: Math.PI }, { L: sofaLeg(true), x: 150, rear: 1, ph: 0 },
+          { L: sofaLeg(false), x: -232, rear: 0, ph: 0 }, { L: sofaLeg(false), x: 232, rear: 0, ph: Math.PI } ];
+        var bodyEl = G({}, rootEl); rig.body = J(bodyEl);
+        R(-274, -346, 548, 262, C.sofaD, 76, bodyEl);
+        function cushion(par, x, y, w, h, col, rx) { var g = G({}, par), j = J(g, x, y); R(-w / 2, -h, w, h, sh(col, 0.88), rx, g); R(-w / 2, -h, w, h - 16, col, rx, g); return j; }
+        rig.backL = cushion(bodyEl, -126, -142, 236, 184, C.cushB, 58);
+        rig.backR = cushion(bodyEl, 126, -142, 236, 184, C.cushB, 58);
+        function sofaEye(x) { var g = G({}, bodyEl), j = J(g, x, -262), inner = G({}, g), ij = J(inner); EL(0, 0, 17, 22, C.ink, inner); CI(-5, -8, 5.5, "#FFFFFF", inner); return { j: j, ij: ij }; }
+        rig.eyeL = sofaEye(-150); rig.eyeR = sofaEye(150);
+        function brow(x) { var g = G({ opacity: 0 }, bodyEl), j = J(g, x, -306); LN("M -20 2 C -8 -7 8 -7 20 2", C.ink, 7, g); return { j: j, g: g }; }
+        rig.browL = brow(-150); rig.browR = brow(150);
+        R(-306, -142, 612, 142, C.sofa, 32, bodyEl); R(-306, -48, 612, 48, sh(C.sofa, 0.86), 26, bodyEl);
+        rig.seatL = cushion(bodyEl, -128, -104, 248, 82, C.cushS, 32);
+        rig.seatR = cushion(bodyEl, 128, -104, 248, 82, C.cushS, 32);
+        function armrest(x, side) { var g = G({}, bodyEl), j = J(g, x, -6); R(-54, -266, 108, 266, sh(C.sofa, 0.86), 52, g); R(side < 0 ? -54 : -34, -266, 88, 266, C.sofaA, 50, g); return j; }
+        rig.armL = armrest(-286, -1); rig.armR = armrest(286, 1);
+
+        // ---- RIG 2: the cat (plump ginger, dot eyes), child of the sofa root; origin = bottom of the body
+        var catEl = G({}, rootEl); rig.cat = J(catEl);
+        rig.tail = []; rig.tailSegs = [];
+        var tPar = catEl;
+        for (var ti = 0; ti < 4; ti++) {
+          var tg = G({}, tPar), tj = J(tg, ti === 0 ? 70 : 0, ti === 0 ? -30 : 30);
+          rig.tailSegs.push(LN("M 0 0 L 0 34", ti % 2 ? C.catD : C.cat, 22, tg));
+          rig.tail.push(tj); tPar = tg;
+        }
+        var cbEl = G({}, catEl); rig.cbody = J(cbEl);
+        EL(-4, -60, 94, 62, C.catD, cbEl); EL(4, -64, 88, 58, C.cat, cbEl); EL(0, -40, 50, 34, C.cream, cbEl);
+        LN("M -82 -94 C -72 -86 -68 -78 -70 -68", C.catD, 9, cbEl); LN("M -92 -64 C -82 -58 -80 -50 -82 -42", C.catD, 9, cbEl);
+        LN("M 82 -94 C 72 -86 68 -78 70 -68", C.catD, 9, cbEl); LN("M 92 -64 C 82 -58 80 -50 82 -42", C.catD, 9, cbEl);
+        rig.blanket = G({}, catEl);
+        var BLK = "M -150 60 C -158 0 -136 -96 -74 -106 C -36 -88 36 -88 74 -106 C 136 -96 158 0 150 60 C 125 68 100 52 75 64 C 50 76 25 56 0 66 C -25 76 -50 56 -75 66 C -100 76 -125 54 -150 60 Z";
+        function blanketArt(par) { PA(BLK, C.blanket, par);
+          LN("M -140 -44 C -44 -34 44 -34 140 -44", C.blanket2, 12, par); LN("M -152 12 C -44 24 44 24 152 12", C.blanket2, 9, par);
+          LN("M -66 -94 L -76 64", C.blanket2, 10, par); LN("M 66 -94 L 76 64", C.blanket2, 10, par);
+          LN("M -146 40 C -60 52 60 52 146 40", sh(C.blanket, 0.86), 8, par); }
+        blanketArt(rig.blanket);
+        function paw(x, remote) {
+          var g = G({}, catEl), j = J(g, x, -14), out = { j: j };
+          if (remote) {
+            var rem = G({}, g); out.remote = J(rem, 0, -4);
+            R(-13, -60, 26, 68, C.tv, 9, rem); CI(0, -45, 4.5, C.brass, rem); CI(0, -31, 4, "#9CC8FF", rem); CI(0, -19, 4, "#9CC8FF", rem);
+            out.led = CI(0, -54, 5, "#FFFFFF", rem, { opacity: 0 });
+          }
+          EL(0, 0, 22, 15, C.cat, g); LN("M -6 3 L -6 11", C.catD, 3, g); LN("M 6 3 L 6 11", C.catD, 3, g);
+          return out;
+        }
+        rig.pawL = paw(-36, false); rig.pawR = paw(36, true);
+        var hEl = G({}, catEl); rig.head = J(hEl, 0, -100);
+        function ear(x, m) { var g = G({}, hEl), j = J(g, x, -82), k = G({ transform: "scale(" + m + " 1)" }, g);
+          PA("M -24 12 L -8 -44 C -4 -52 6 -52 10 -44 L 26 8 Z", C.cat, k); PA("M -12 6 L -2 -30 L 12 4 Z", C.earIn, k); return j; }
+        rig.earL = ear(-38, 1); rig.earR = ear(38, -1);
+        PA("M -64 -44 C -66 -106 66 -106 64 -44 C 78 -34 76 -12 60 -8 C 36 6 -36 6 -60 -8 C -76 -12 -78 -34 -64 -44 Z", C.cat, hEl);
+        LN("M -16 -94 L -12 -77", C.catD, 7, hEl); LN("M 0 -98 L 0 -79", C.catD, 7, hEl); LN("M 16 -94 L 12 -77", C.catD, 7, hEl);
+        EL(-13, -26, 17, 13, C.cream, hEl); EL(13, -26, 17, 13, C.cream, hEl); EL(0, -15, 11, 7, C.cream, hEl);
+        EL(-42, -36, 10, 6, "#F6A68A", hEl, { opacity: 0.75 }); EL(42, -36, 10, 6, "#F6A68A", hEl, { opacity: 0.75 });
+        PA("M -7 -38 C -4 -42 4 -42 7 -38 L 0 -31 Z", C.nose, hEl);
+        rig.mouthN = LN("M -11 -24 C -6 -18 0 -19 0 -26 C 0 -19 6 -18 11 -24", C.ink, 3, hEl);
+        rig.mouthO = EL(0, -19, 8, 10, "#6B2A2A", hEl, { opacity: 0 });
+        LN("M -30 -30 L -74 -38", "#FFF4E2", 2.5, hEl); LN("M -30 -23 L -72 -17", "#FFF4E2", 2.5, hEl);
+        LN("M 30 -30 L 74 -38", "#FFF4E2", 2.5, hEl); LN("M 30 -23 L 72 -17", "#FFF4E2", 2.5, hEl);
+        var enEl = G({}, hEl); rig.eyesN = J(enEl, 0, -56); rig.eyesNel = enEl;
+        CI(-25, 0, 8.5, C.ink, enEl); CI(25, 0, 8.5, C.ink, enEl); CI(-22, -3, 2.8, "#FFFFFF", enEl); CI(28, -3, 2.8, "#FFFFFF", enEl);
+        var ewEl = G({ opacity: 0 }, hEl); rig.eyesW = J(ewEl, 0, -58); rig.eyesWel = ewEl;
+        CI(-25, 0, 17, "#FFFFFF", ewEl); CI(25, 0, 17, "#FFFFFF", ewEl); CI(-25, 1, 7.5, C.ink, ewEl); CI(25, 1, 7.5, C.ink, ewEl);
+        CI(-22, -2, 2.4, "#FFFFFF", ewEl); CI(28, -2, 2.4, "#FFFFFF", ewEl);
+
+        var D = { x: 540, y: 1450, s: 1, hop: 0, r: 0, E: 0, bsx: 1, bsy: 1, walk: 0, step: 0, pf: 0, pb: 0, arm: 0,
+          open: 0, lx: 0, ly: 0, conv: 0, browOn: 0, brow: 0, browR: 0, awake: 0,
+          cP: 0, cjx: 0, cjy: 0, cbx: 1, cby: 1, cr: 0, hr: 0, wide: 0, blink: 0, elx: 0, ely: 0, earL: -12, earR: 12,
+          tailA: -40, tailW: 12, tailF: 3.2, tailCurl: 10, tailPuff: 0, pawLr: 0, pawRr: 65, pawRup: 0, led: 0, mouth: 0, blanket: 1 };
+        function setLeg(L, hx, hy, U, Ln, rh, rk) {
+          L.hip.tx = hx; L.hip.ty = hy; L.hip.r = rh; L.hip.apply();
+          L.up.setAttribute("height", f(U + 12)); L.upS.setAttribute("height", f(U + 12));
+          L.knee.ty = U; L.knee.r = rk; L.knee.apply();
+          L.lo.setAttribute("height", f(Ln + 6)); L.loS.setAttribute("height", f(Ln + 6)); L.ft.setAttribute("cy", f(Ln));
+        }
+        function poseRig(t, o) {
+          o = Object.assign({}, D, o);
+          rig.place.setAttribute("transform", "translate(" + f(o.x) + " " + f(o.y) + ") scale(" + f(o.s) + ")");
+          var legLen = 34 + o.E;
+          var st0 = o.walk ? Math.sin(o.step) : 0;
+          var air = Math.max(0, -o.hop);
+          var idleR = o.awake * (1 - o.walk) * 0.9 * Math.sin((2 * Math.PI * t) / 1.9);
+          rig.root.y = o.hop - Math.abs(st0) * 5 * o.walk; rig.root.r = o.r + idleR; rig.root.apply();
+          rig.shadow.setAttribute("rx", f(318 * o.bsx * (1 - Math.min(0.5, air / 400))));
+          op(rig.shadow, 0.13 * (1 - Math.min(0.6, air / 350)));
+          var U = 4 + 0.5 * o.E, Ln = 24 + 0.5 * o.E, dang = Math.min(1, air / 50);
+          for (var i = 0; i < 4; i++) {
+            var lg = rig.legs[i], s = o.walk ? Math.sin(o.step + lg.ph) : 0, side = lg.x < 0 ? -1 : 1;
+            var rh = -s * 15 * o.walk - side * 12 * dang, rk = Math.max(0, s) * 18 * o.walk + 10 * dang * side * -1;
+            if (lg.rear) setLeg(lg.L, lg.x * o.bsx, -legLen + 2, U - 2, Ln - 10, rh, rk);
+            else setLeg(lg.L, lg.x * o.bsx, -legLen + 6, U, Ln, rh, rk);
+          }
+          rig.body.ty = -legLen; rig.body.sx = o.bsx; rig.body.sy = o.bsy; rig.body.apply();
+          rig.seatL.sx = rig.seatR.sx = 1 + 0.06 * o.pf; rig.seatL.sy = rig.seatR.sy = 1 + 0.22 * o.pf; rig.seatL.apply(); rig.seatR.apply();
+          rig.backL.sx = rig.backR.sx = 1 + 0.04 * o.pb; rig.backL.sy = rig.backR.sy = 1 + 0.1 * o.pb; rig.backL.apply(); rig.backR.apply();
+          rig.armL.r = -o.arm; rig.armR.r = o.arm; rig.armL.apply(); rig.armR.apply();
+          [[rig.eyeL, 1], [rig.eyeR, -1]].forEach(function (e) {
+            e[0].ij.tx = o.lx + e[1] * o.conv; e[0].ij.ty = o.ly; e[0].ij.sy = o.open; e[0].ij.sx = o.open > 0.01 ? 1 + 0.08 * (o.open - 1) : 0.001; e[0].ij.apply();
+          });
+          [[rig.browL, -1], [rig.browR, 1]].forEach(function (b) { op(b[0].g, o.browOn); b[0].j.ty = -306 - o.brow * 10; b[0].j.r = b[1] * o.browR; b[0].j.apply(); });
+          // cat: P 0 = lying in a blanket on the seat, 1 = clinging on top of the backrest
+          var P = o.cP, cbx = lerp(1.2, 0.96, P) * o.cbx, cby = lerp(0.82, 1.06, P) * o.cby;
+          var breathe = 1 + 0.025 * Math.sin((2 * Math.PI * t) / 1.6);
+          rig.cat.tx = o.cjx; rig.cat.ty = -legLen + o.bsy * lerp(-182 - 16 * o.pf, -334, P) + o.cjy;
+          rig.cat.r = o.cr + 1.1 * Math.sin((2 * Math.PI * t) / 1.7 + 0.6); rig.cat.apply();
+          rig.cbody.sx = cbx; rig.cbody.sy = cby * breathe; rig.cbody.apply();
+          rig.head.tx = 0; rig.head.ty = -104 * cby * breathe + 12; rig.head.r = o.hr + 1.7 * Math.sin((2 * Math.PI * t) / 2.3 + 1.3); rig.head.apply();
+          rig.earL.r = o.earL; rig.earR.r = o.earR; rig.earL.apply(); rig.earR.apply();
+          op(rig.eyesNel, 1 - o.wide); op(rig.eyesWel, o.wide);
+          rig.eyesN.tx = o.elx; rig.eyesN.ty = -56 + o.ely; rig.eyesN.sy = Math.max(0.08, 1 - o.blink); rig.eyesN.apply();
+          rig.eyesW.tx = o.elx * 0.6; rig.eyesW.ty = -58 + o.ely * 0.6; rig.eyesW.sy = Math.max(0.08, 1 - o.blink); rig.eyesW.apply();
+          op(rig.mouthN, 1 - o.mouth); op(rig.mouthO, o.mouth);
+          rig.pawL.j.tx = lerp(-36, -50, P); rig.pawL.j.ty = lerp(-12, 14, P); rig.pawL.j.r = o.pawLr; rig.pawL.j.apply();
+          rig.pawR.j.tx = lerp(36, 46, P); rig.pawR.j.ty = lerp(-14, 4, P) - 46 * o.pawRup; rig.pawR.j.r = o.pawRr; rig.pawR.j.apply();
+          op(rig.pawR.led, o.led);
+          rig.tail[0].tx = lerp(78, 58, P) * cbx / 1.1; rig.tail[0].ty = lerp(-26, -46, P) * cby;
+          for (var k = 0; k < 4; k++) {
+            var tj = rig.tail[k];
+            tj.r = (k === 0 ? o.tailA : o.tailCurl) + o.tailW * (k === 0 ? 0.6 : 1) * Math.sin(o.tailF * t - k * 0.75);
+            tj.apply(); rig.tailSegs[k].setAttribute("stroke-width", f(22 + 12 * o.tailPuff - k));
+          }
+          op(rig.blanket, o.blanket);
+        }
+        function mount(slot) { if (rig.place.parentNode !== slot) slot.appendChild(rig.place); }
+
+        // =====================================================================================
+        // STAGE 1 — small flat at dusk
+        // =====================================================================================
+        var s1 = scene("room"), p1 = s1.g, A1 = {};
+        R(-300, -300, 1700, 1720, C.wall, 0, p1);
+        var patchEl = G({}, p1); A1.patch = J(patchEl, 975, 1120);
+        var patchK = G({ transform: "skewY(-9)" }, patchEl);
+        [[-78, -168], [6, -168], [-78, 8], [6, 8]].forEach(function (q) { R(q[0], q[1], 72, 156, C.wallLit, 6, patchK); });
+        // window with the city at dusk
+        var WX = 320, WY = 650, WW = 440, WH = 380;
+        R(WX - 22, WY - 22, WW + 44, WH + 44, C.frameD, 16, p1); R(WX - 22, WY - 22, WW + 44, WH + 36, C.frame, 16, p1);
+        var cWin = N("clipPath", { id: "cWin" }, defs); R(WX, WY, WW, WH, "#000", 4, cWin);
+        var view = G({ "clip-path": "url(#cWin)" }, p1);
+        R(WX, WY, WW, 150, C.sky3, 0, view); R(WX, WY + 150, WW, 110, C.sky2, 0, view); R(WX, WY + 260, WW, 122, C.sky1, 0, view);
+        CI(WX + 330, WY + 268, 40, "#FFE6B8", view);
+        A1.clouds = [[WX + 110, WY + 70, "#F7D6D0"], [WX + 330, WY + 120, "#EBBBD3"]].map(function (c) {
+          var g = G({}, view), j = J(g, c[0], c[1]); CI(-30, 0, 22, c[2], g); CI(0, -10, 28, c[2], g); CI(30, 2, 20, c[2], g); R(-52, 0, 104, 22, c[2], 11, g); j.bx = c[0]; return j; });
+        A1.lights = [];
+        [[-6, 64, 150], [52, 46, 112], [92, 70, 168], [158, 56, 124], [208, 80, 160], [282, 50, 108], [326, 66, 176], [388, 70, 132]].forEach(function (b) { R(WX + b[0], WY + WH - b[2], b[1], b[2], C.cityF, 0, view); });
+        [[-12, 58, 96], [40, 84, 124], [130, 52, 82], [176, 92, 138], [272, 66, 92], [334, 112, 128]].forEach(function (b) {
+          R(WX + b[0], WY + WH - b[2], b[1], b[2], C.city, 0, view);
+          for (var yy = WY + WH - b[2] + 14; yy < WY + WH - 40; yy += 24) for (var xx = WX + b[0] + 10; xx < WX + b[0] + b[1] - 14; xx += 18)
+            if (rnd() < 0.5) A1.lights.push({ el: R(xx, yy, 8, 11, C.lit, 1, view), w: 2 + rnd() * 5, ph: rnd() * 6.3, base: 0.55 + rnd() * 0.45 });
+        });
+        var tramWel = G({}, view); A1.tramW = J(tramWel, WX - 200, WY + WH - 6);
+        R(0, -34, 150, 30, "#4F8FC0", 10, tramWel); R(8, -29, 134, 11, "#FFE7A3", 3, tramWel); LN("M 74 -34 L 64 -50 L 84 -60", "#5B5148", 2.5, tramWel);
+        A1.tramGlow = CI(150, -18, 16, "#FFF1C4", tramWel, { opacity: 0.8 });
+        R(WX + WW / 2 - 7, WY, 14, WH, C.frame, 0, p1); R(WX, WY + 162, WW, 12, C.frame, 0, p1);
+        R(WX - 44, WY + WH + 12, WW + 88, 24, C.frame, 8, p1); R(WX - 38, WY + WH + 34, WW + 76, 8, C.frameD, 4, p1);
+        // curtains
+        LN("M " + (WX - 150) + " " + (WY - 52) + " L " + (WX + WW + 150) + " " + (WY - 52), C.wood, 10, p1);
+        CI(WX - 156, WY - 52, 12, C.wood, p1); CI(WX + WW + 156, WY - 52, 12, C.wood, p1);
+        function curtain(x) { var g = G({}, p1), j = J(g, x, WY - 52);
+          PA("M -56 0 L 56 0 L 64 540 C 36 556 10 546 -16 558 C -40 548 -54 556 -66 542 Z", C.curtain, g);
+          LN("M -22 8 L -28 540", C.curtainD, 10, g); LN("M 20 8 L 26 544", C.curtainD, 10, g); return j; }
+        A1.curtL = curtain(WX - 64); A1.curtR = curtain(WX + WW + 64);
+        // pendulum wall clock (ticks only, no numerals)
+        var CX = 940, CY = 640;
+        R(CX - 34, CY + 38, 68, 150, C.wood, 14, p1); R(CX - 22, CY + 52, 44, 120, "#F8E9D4", 10, p1);
+        var cPend = N("clipPath", { id: "cPend" }, defs); R(CX - 22, CY + 52, 44, 120, "#000", 10, cPend);
+        var pendWrap = G({ "clip-path": "url(#cPend)" }, p1), pendEl = G({}, pendWrap); A1.pend = J(pendEl, CX, CY + 44);
+        LN("M 0 0 L 0 98", "#C9A24A", 4, pendEl); CI(0, 102, 14, C.brass, pendEl);
+        CI(CX, CY, 56, C.wood, p1); CI(CX, CY, 46, C.frame, p1);
+        R(CX - 2.5, CY - 42, 5, 10, C.ink, 2, p1); R(CX - 2.5, CY + 32, 5, 10, C.ink, 2, p1); R(CX + 32, CY - 2.5, 10, 5, C.ink, 2, p1); R(CX - 42, CY - 2.5, 10, 5, C.ink, 2, p1);
+        var hrEl = G({}, p1); A1.hourH = J(hrEl, CX, CY); R(-3.5, -24, 7, 28, C.ink, 3, hrEl);
+        var mnEl = G({}, p1); A1.minH = J(mnEl, CX, CY); R(-2.5, -36, 5, 40, C.ink, 2, mnEl);
+        CI(CX, CY, 5, C.ink, p1);
+        // floor, rug, lamp, plant
+        R(-300, 1418, 1700, 24, C.base, 0, p1); R(-300, 1440, 1700, 700, C.floor, 0, p1);
+        [1498, 1572, 1666, 1784, 1930].forEach(function (y) { R(-300, y, 1700, 5, C.floorL, 0, p1); });
+        EL(540, 1532, 450, 72, C.rug, p1); EL(540, 1532, 384, 54, C.rug2, p1); EL(540, 1532, 334, 42, C.rug, p1);
+        var LX = 150;
+        var gLamp = N("radialGradient", { id: "gLamp", gradientUnits: "userSpaceOnUse", cx: LX, cy: 860, r: 260 }, defs);
+        N("stop", { offset: 0, "stop-color": "#FFE9B8", "stop-opacity": 0.9 }, gLamp); N("stop", { offset: 1, "stop-color": "#FFE9B8", "stop-opacity": 0 }, gLamp);
+        A1.lampGlow = CI(LX, 860, 260, "url(#gLamp)", p1, { opacity: 0.8 });
+        EL(LX, 1440, 52, 11, C.tv, p1); R(LX - 5, 880, 10, 560, C.tv, 4, p1);
+        PA("M " + (LX - 42) + " 790 L " + (LX + 42) + " 790 L " + (LX + 74) + " 890 L " + (LX - 74) + " 890 Z", C.lamp, p1);
+        EL(LX, 890, 74, 9, "#FFF3D2", p1);
+        var chEl = G({}, p1); A1.chain = J(chEl, LX + 40, 890); LN("M 0 0 L 0 62", "#8C7B6A", 2.5, chEl); CI(0, 66, 5, C.brass, chEl);
+        var PX = 912;
+        A1.leaves = [];
+        [[-64, 0.82], [-40, 1], [-18, 1.08], [4, 1.12], [26, 1.02], [48, 0.94], [70, 0.8]].forEach(function (lf, i) {
+          var g = G({}, p1), j = J(g, PX + (i - 3) * 4, 1330); j.base = lf[0]; j.sx = j.sy = lf[1];
+          PA("M 0 0 C -30 -40 -38 -122 0 -176 C 38 -122 30 -40 0 0 Z", i % 2 ? C.plantD : C.plant, g);
+          LN("M 0 -8 L 0 -160", i % 2 ? C.plant : C.plantD, 4, g); A1.leaves.push(j); });
+        PA("M " + (PX - 52) + " 1330 L " + (PX + 52) + " 1330 L " + (PX + 40) + " 1446 L " + (PX - 40) + " 1446 Z", C.pot, p1);
+        R(PX - 60, 1318, 120, 22, sh(C.pot, 0.86), 8, p1);
+        // delivery bag (blank receipt, no text)
+        EL(200, 1524, 60, 9, C.ink, p1, { opacity: 0.13 });
+        PA("M 152 1522 L 158 1400 L 242 1400 L 248 1522 Z", C.kraft, p1); PA("M 224 1400 L 242 1400 L 248 1522 L 228 1522 Z", C.kraftD, p1);
+        PA("M 158 1400 L 168 1386 L 178 1400 L 188 1386 L 198 1400 L 208 1386 L 218 1400 L 228 1386 L 242 1400 Z", C.kraftD, p1);
+        R(172, 1430, 38, 26, C.frame, 4, p1);
+        // sofa slot
+        s1.slot = G({}, p1);
+        // open pizza box in front (toppings only, no text)
+        EL(430, 1578, 120, 10, C.ink, p1, { opacity: 0.13 });
+        PA("M 340 1500 L 540 1500 L 546 1398 L 346 1398 Z", "#E8BC88", p1); PA("M 352 1492 L 528 1492 L 533 1410 L 357 1410 Z", "#F0CB9C", p1);
+        PA("M 310 1566 L 510 1566 L 540 1500 L 340 1500 Z", C.kraft, p1); R(310, 1566, 200, 14, C.kraftD, 3, p1); PA("M 510 1566 L 540 1500 L 540 1514 L 510 1580 Z", C.kraftD, p1);
+        EL(425, 1533, 86, 25, "#D9993F", p1); EL(425, 1533, 76, 20, "#F2C14E", p1);
+        PA("M 425 1533 L 501 1533 L 489 1520 Z", C.kraft, p1);
+        [[392, 1527], [430, 1543], [455, 1525], [400, 1544], [372, 1536]].forEach(function (d, i) { EL(d[0], d[1], 7, 4, i % 2 ? "#6E9B4F" : "#8C5A3C", p1); });
+        // mug with steam
+        EL(650, 1560, 30, 6, C.ink, p1, { opacity: 0.13 });
+        PA("M 666 1520 C 690 1520 690 1546 666 1546", "none", p1, { stroke: C.white, "stroke-width": 7 });
+        R(626, 1514, 44, 46, C.white, 9, p1); R(626, 1528, 44, 10, C.brass, 0, p1);
+        A1.steam = [0, 1, 2].map(function (i) { var g = G({}, p1), j = J(g, 638 + i * 10, 1506); LN("M 0 0 C -8 -14 8 -26 0 -40 C -8 -54 6 -64 0 -76", "#FFFFFF", 5, g); return { j: j, g: g }; });
+        // flying blanket (world copy, takes over from the rig at the shake)
+        var wbEl = G({ opacity: 0 }, p1); A1.wblanket = J(wbEl, 540, 1194); A1.wbEl = wbEl;
+        blanketArt(wbEl);
+        // TV glow (world light), then the TV seen from behind in the foreground
+        var gTV = N("radialGradient", { id: "gTV", gradientUnits: "userSpaceOnUse", cx: 930, cy: 1700, r: 1250 }, defs);
+        A1.tvStops = [N("stop", { offset: 0, "stop-color": "#8FC0FF", "stop-opacity": 0.55 }, gTV), N("stop", { offset: 0.55, "stop-color": "#8FC0FF", "stop-opacity": 0.16 }, gTV), N("stop", { offset: 1, "stop-color": "#8FC0FF", "stop-opacity": 0 }, gTV)];
+        A1.tvGlow = R(-300, -300, 1700, 2400, "url(#gTV)", 0, p1, { style: "mix-blend-mode:screen" });
+        R(800, 1690, 420, 320, C.tv, 30, p1); R(830, 1712, 360, 260, sh(C.tv, 1.18), 22, p1);
+        A1.tvRim = LN("M 812 1960 L 812 1716 C 812 1700 822 1690 838 1690 L 1200 1690", "#BFDCFF", 6, p1);
+
+        // =====================================================================================
+        // STAGE 2 — stairwell landing, front door
+        // =====================================================================================
+        var s2 = scene("stairs"), p2 = s2.g, A2 = {};
+        R(-300, -300, 1700, 1380, "#F2ECDF", 0, p2); R(-300, 1080, 1700, 430, "#86B5A0", 0, p2); R(-300, 1074, 1700, 12, "#6E9F89", 0, p2);
+        R(-300, 1500, 1700, 700, "#CDBCA4", 0, p2);
+        for (var gx = -260; gx < 1400; gx += 96) R(gx, 1500, 4, 700, "#BEAB91", 0, p2);
+        [1560, 1650, 1770, 1920].forEach(function (y) { R(-300, y, 1700, 4, "#BEAB91", 0, p2); });
+        // landing window, upper right
+        R(838, 598, 184, 184, "#E3DACA", 10, p2);
+        var cWin2 = N("clipPath", { id: "cWin2" }, defs); R(850, 610, 160, 160, "#000", 4, cWin2);
+        var v2 = G({ "clip-path": "url(#cWin2)" }, p2);
+        R(850, 610, 160, 70, C.sky3, 0, v2); R(850, 680, 160, 50, C.sky2, 0, v2); R(850, 730, 160, 50, C.sky1, 0, v2);
+        var c2El = G({}, v2); A2.cloud = J(c2El, 900, 650); CI(-14, 0, 14, "#F7D6D0", c2El); CI(6, -6, 18, "#F7D6D0", c2El); R(-30, 0, 60, 14, "#F7D6D0", 7, c2El);
+        R(850, 724, 40, 60, C.city, 0, v2); R(894, 704, 46, 80, C.city, 0, v2); R(944, 734, 66, 50, C.city, 0, v2);
+        A2.lights = [[858, 740], [904, 716], [918, 744], [954, 748], [978, 752]].map(function (p) { return { el: R(p[0], p[1], 7, 9, C.lit, 1, v2), ph: rnd() * 6, w: 3 + rnd() * 4 }; });
+        R(926, 610, 8, 160, "#E3DACA", 0, v2); R(850, 686, 160, 8, "#E3DACA", 0, v2);
+        // electric meter with spinning disk
+        R(90, 690, 160, 200, "#BDB4A3", 12, p2); R(112, 716, 116, 70, "#ECE7DC", 8, p2);
+        var dEl = G({}, p2); A2.disk = J(dEl, 170, 762); R(-44, -4, 88, 8, "#5A5248", 4, dEl);
+        R(130, 812, 80, 14, "#8F8676", 6, p2); R(130, 840, 50, 14, "#8F8676", 6, p2);
+        // mailboxes
+        R(810, 880, 210, 190, "#7F95BB", 10, p2);
+        A2.lids = [];
+        for (var mr = 0; mr < 2; mr++) for (var mc = 0; mc < 3; mc++) {
+          var bx = 826 + mc * 64, by = 896 + mr * 86;
+          R(bx, by, 52, 72, "#6D82A8", 6, p2);
+          var lEl = G({}, p2), lj = J(lEl, bx + 26, by + 10); R(-24, 0, 48, 22, "#9AAED0", 4, lEl); R(-14, 8, 28, 4, "#6D82A8", 2, lEl);
+          lj.ph = rnd() * 2; A2.lids.push(lj);
+        }
+        // radiator
+        R(830, 1300, 180, 150, "#E7E1D3", 14, p2);
+        for (var ri = 0; ri < 6; ri++) R(846 + ri * 27, 1312, 14, 126, "#D3CCBD", 7, p2);
+        // snake plant
+        var spX = 190;
+        A2.leaves = [];
+        [[-22, 0.8], [-9, 1.05], [3, 1.2], [15, 0.95], [27, 0.78]].forEach(function (lf, i) {
+          var g = G({}, p2), j = J(g, spX + (i - 2) * 9, 1400); j.base = lf[0]; j.sx = 1; j.sy = lf[1];
+          PA("M -13 0 C -16 -90 -8 -170 0 -230 C 8 -170 16 -90 13 0 Z", i % 2 ? "#3F8A5B" : "#5AA676", g);
+          LN("M -4 -20 L -2 -180", i % 2 ? "#5AA676" : "#3F8A5B", 3, g); A2.leaves.push(j); });
+        PA("M " + (spX - 48) + " 1396 L " + (spX + 48) + " 1396 L " + (spX + 38) + " 1504 L " + (spX - 38) + " 1504 Z", "#E9B44C", p2);
+        R(spX - 54, 1386, 108, 18, "#CF9A35", 6, p2);
+        EL(spX, 1506, 52, 8, C.ink, p2, { opacity: 0.13 });
+        // stairs down on the right with a wooden railing
+        for (var si2 = 0; si2 < 7; si2++) { R(880 + si2 * 40, 1500 + si2 * 64, 420, 64, si2 % 2 ? "#C2B097" : "#B9A68B", 0, p2); R(880 + si2 * 40, 1500 + si2 * 64, 420, 8, "#A8957A", 0, p2); }
+        for (var bi = 0; bi < 6; bi++) LN("M " + (900 + bi * 44) + " " + (1390 + bi * 72) + " L " + (900 + bi * 44) + " " + (1520 + bi * 72), "#8A6347", 6, p2);
+        LN("M 880 1366 L 1140 1800", "#7A5238", 14, p2);
+        // the cat's bowl by the door
+        var bwEl = G({}, p2); A2.bowl = J(bwEl, 262, 1620);
+        EL(0, 6, 60, 10, C.ink, bwEl, { opacity: 0.13 }); PA("M -48 -16 L 48 -16 L 38 6 L -38 6 Z", "#6E8FD6", bwEl); EL(0, -16, 48, 10, "#4E6DB0", bwEl);
+        [[-18, -19], [0, -21], [16, -18], [-6, -16]].forEach(function (k) { CI(k[0], k[1], 5, "#B5743E", bwEl); });
+        // doorway: the flat seen through it (sofa inside is clipped by the opening)
+        var cDoor = N("clipPath", { id: "cDoor" }, defs); R(345, 840, 390, 660, "#000", 0, cDoor);
+        var inside = G({ "clip-path": "url(#cDoor)" }, p2);
+        R(345, 840, 390, 560, C.wall, 0, inside); R(345, 1396, 390, 110, C.floor, 0, inside);
+        R(470, 930, 140, 150, C.sky2, 8, inside); R(470, 1010, 140, 70, C.sky1, 0, inside); R(536, 930, 8, 150, C.frame, 0, inside);
+        s2.slotIn = G({}, inside);
+        // door frame (flexes during the squeeze), pivot at its bottom centre
+        var frEl = G({}, p2); A2.frame = J(frEl, 540, 1500);
+        R(-225, -690, 42, 690, "#E9DDC8", 0, frEl); R(183, -690, 42, 690, "#E9DDC8", 0, frEl); R(-225, -690, 450, 42, "#E9DDC8", 0, frEl);
+        R(-189, -648, 8, 648, "#D2C2A6", 0, frEl); R(181, -648, 8, 648, "#D2C2A6", 0, frEl); R(-189, -648, 378, 8, "#D2C2A6", 0, frEl);
+        // padded leatherette door, open toward the landing (hinge on the left jamb)
+        var drEl = G({}, p2); A2.door = J(drEl, 315, 1500);
+        PA("M 0 0 L -150 34 L -150 -630 L 0 -660 Z", "#8E5A3C", drEl); PA("M -150 34 L -164 36 L -164 -628 L -150 -630 Z", "#6E4229", drEl);
+        for (var dr = 0; dr < 7; dr++) for (var dc = 0; dc < 3; dc++) CI(-30 - dc * 44 - (dr % 2) * 22, -600 + dr * 88 + dc * 7, 5, "#B07A52", drEl);
+        CI(-128, -300, 9, C.brass, drEl);
+        // doormat
+        var dmEl = G({}, p2); A2.mat = J(dmEl, 540, 1532); R(-130, -16, 260, 30, "#B77A55", 8, dmEl); R(-112, -8, 224, 6, "#9C6444", 3, dmEl);
+        s2.slotOut = G({}, p2);
+        // dust puffs for the pop
+        A2.dust = [[190, 1660, -1], [890, 1660, 1], [140, 1450, -1], [940, 1430, 1], [330, 1712, -1], [750, 1712, 1], [540, 1730, 0]].map(function (d, i) {
+          var g = G({ opacity: 0 }, p2), j = J(g, d[0], d[1]); CI(0, 0, 34, "#EFE6D6", g); CI(24, 8, 22, "#EFE6D6", g); CI(-22, 10, 20, "#EFE6D6", g);
+          return { j: j, g: g, x: d[0], y: d[1], dir: d[2], k: i }; });
+        // ceiling bulb on a wire
+        var bEl = G({}, p2); A2.bulb = J(bEl, 540, 330);
+        A2.bulbGlow = CI(0, 470, 110, "#FFF1C4", bEl, { opacity: 0.45 });
+        LN("M 0 0 L 0 440", "#5B5148", 3, bEl); R(-9, 436, 18, 16, "#8C8170", 3, bEl); CI(0, 470, 22, "#FFE9A8", bEl);
+
+        // =====================================================================================
+        // STAGE 3 — the evening street lights up (the one special moment)
+        // =====================================================================================
+        var s3 = scene("street"), p3 = s3.g, A3 = {};
+        R(-400, 0, 1900, 1480, C.sky3, 0, p3); R(-400, 1480, 1900, 210, "#C99BC2", 0, p3); R(-400, 1690, 1900, 900, C.sky1, 0, p3);
+        A3.sunGlow = CI(905, 1760, 150, "#FBD9B5", p3, { opacity: 0.6 }); CI(905, 1760, 98, "#FFE3B0", p3);
+        A3.clouds = [[160, 1500, "#F7D6D0", 1.1], [700, 1440, "#E9B8D0", 0.9], [480, 1640, "#FBE0D2", 0.8]].map(function (c, i) {
+          var g = G({}, p3), j = J(g, c[0], c[1]); j.sx = j.sy = c[3]; j.bx = c[0]; j.ph = i * 2.1;
+          CI(-50, 0, 34, c[2], g); CI(0, -18, 44, c[2], g); CI(50, 0, 30, c[2], g); R(-84, 0, 168, 32, c[2], 16, g); return j; });
+        A3.birds = [[60, 1540, 1], [980, 1480, -1]].map(function (b) {
+          var g = G({}, p3), j = J(g, b[0], b[1]), w = G({}, g), wj = J(w);
+          LN("M -18 0 Q -9 -11 0 0 Q 9 -11 18 0", C.ink, 3.5, w); j.bx = b[0]; j.by = b[1]; j.dir = b[2]; return { j: j, wj: wj }; });
+        A3.far = [];
+        [[360, 1830, 96], [460, 1880, 70], [540, 1920, 84], [760, 1840, 90], [860, 1900, 70], [940, 1820, 110], [1040, 1870, 90]].forEach(function (b) {
+          R(b[0], b[1], b[2], 2460 - b[1], "#B08DC8", 0, p3);
+          for (var yy = b[1] + 16; yy < 2380; yy += 34) for (var xx = b[0] + 12; xx < b[0] + b[2] - 12; xx += 22)
+            if (rnd() < 0.35) A3.far.push({ el: R(xx, yy, 9, 12, "#FFE7A8", 1, p3), ph: rnd() * 6.3, w: 2 + rnd() * 4 });
+        });
+        A3.wins = [];
+        function win(x, y, w, h, on, par) {
+          R(x - 5, y - 5, w + 10, h + 10, "#F7E6D2", 4, par || p3); R(x, y, w, h, "#6E5A86", 2, par || p3);
+          var l = R(x, y, w, h, C.lit, 2, par || p3, { opacity: 0 }); var cur = R(x + w * 0.56, y, w * 0.44, h, "#F2B66B", 2, par || p3, { opacity: 0 });
+          A3.wins.push({ el: l, cur: cur, on: on, ph: rnd() * 6.3 });
+        }
+        // building A (brick) with the concert door
+        R(300, 1880, 400, 580, "#D98F6B", 0, p3); R(288, 1866, 424, 28, "#C27753", 6, p3); R(668, 1894, 32, 566, "#C78059", 0, p3);
+        for (var ar = 0; ar < 3; ar++) for (var ac = 0; ac < 3; ac++) win(332 + ac * 116, 1930 + ar * 116, 64, 82, 6.9 + rnd() * 1.4);
+        A3.doorA = PA("M 430 2460 L 430 2346 A 65 65 0 0 1 560 2346 L 560 2460 Z", "#4A3A5C", p3);
+        A3.doorAlit = PA("M 430 2460 L 430 2346 A 65 65 0 0 1 560 2346 L 560 2460 Z", C.violet, p3, { opacity: 0 });
+        A3.doorAcore = PA("M 452 2460 L 452 2350 A 43 43 0 0 1 538 2350 L 538 2460 Z", "#9C83E3", p3, { opacity: 0 });
+        R(420, 2248, 150, 30, "#3B3552", 8, p3); A3.signA = R(420, 2248, 150, 30, "none", 8, p3, { stroke: "#9C83E3", "stroke-width": 4, opacity: 0 });
+        R(590, 2350, 70, 90, "#6E5A86", 4, p3); A3.cafe = R(590, 2350, 70, 90, "#FFD98A", 4, p3, { opacity: 0 });
+        // building B (yellow) with the little theatre
+        R(700, 2020, 420, 440, "#EFC77B", 0, p3); R(690, 2006, 440, 26, "#D9AC5C", 6, p3);
+        for (var br = 0; br < 2; br++) for (var bc = 0; bc < 3; bc++) win(728 + bc * 116, 2062 + br * 104, 62, 76, 7.0 + rnd() * 1.3);
+        R(752, 2306, 136, 154, "#4E2638", 4, p3);
+        A3.doorBlit = R(752, 2306, 136, 154, "#E0628F", 4, p3, { opacity: 0 }); R(817, 2306, 6, 154, "#4E2638", 0, p3);
+        R(732, 2260, 176, 48, C.rasp, 10, p3);
+        A3.bulbsB = [];
+        for (var mb2 = 0; mb2 < 9; mb2++) A3.bulbsB.push(CI(746 + mb2 * 18.5, 2284, 5.5, "#FFE7A3", p3, { opacity: 0.3 }));
+        R(752, 2228, 136, 26, "#3B3552", 6, p3);
+        // chestnut trees (autumn), crown sways around the trunk base
+        A3.trees = [[300, 2470, 1], [1050, 2470, 1.1]].map(function (tr, i) {
+          var g = G({}, p3), j = J(g, tr[0], tr[1]); j.sx = j.sy = tr[2]; j.ph = i * 1.7;
+          PA("M -12 0 L -8 -250 L 8 -250 L 12 0 Z", "#7A5238", g); LN("M -4 -170 L -40 -230", "#7A5238", 9, g); LN("M 4 -150 L 44 -210", "#7A5238", 9, g);
+          var cr = G({}, g), cj = J(cr, 0, -250);
+          CI(-60, -20, 82, "#CC8A33", cr); CI(56, -26, 86, "#CC8A33", cr); CI(0, -90, 92, "#E3A443", cr); CI(-66, -40, 70, "#E3A443", cr); CI(62, -50, 72, "#EDB65A", cr); CI(0, -20, 70, "#E3A443", cr);
+          j.crown = cj; return j; });
+        // string lights over the street
+        A3.bulbs = [];
+        function strand(x0, y0, x1, y1, sag, t0, n) {
+          var mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + sag * 2;
+          LN("M " + x0 + " " + y0 + " Q " + mx + " " + my + " " + x1 + " " + y1, "#5B4E46", 3, p3);
+          for (var i = 1; i < n; i++) { var q = i / n, x = (1 - q) * (1 - q) * x0 + 2 * (1 - q) * q * mx + q * q * x1, y = (1 - q) * (1 - q) * y0 + 2 * (1 - q) * q * my + q * q * y1;
+            var gl = CI(x, y + 8, 13, "#FFE9A0", p3, { opacity: 0 }); CI(x, y + 8, 6.5, "#8E8076", p3); var on = CI(x, y + 8, 6.5, "#FFE08A", p3, { opacity: 0 });
+            A3.bulbs.push({ on: on, gl: gl, t: t0 + i * 0.032, ph: rnd() * 6.3 }); }
+        }
+        strand(250, 1990, 1090, 2040, 70, 7.16, 18);
+        strand(250, 2190, 1090, 2150, 50, 7.32, 16);
+        LN("M -200 2262 L 1300 2252", "#4E4560", 2.5, p3);
+        // ground: far sidewalk, road with rails, door light spill
+        R(-400, 2460, 1900, 40, "#CDBBA6", 0, p3); R(-400, 2500, 1900, 100, "#9B90A8", 0, p3);
+        R(-400, 2538, 1900, 5, "#847996", 0, p3); R(-400, 2570, 1900, 5, "#847996", 0, p3);
+        A3.spillA = PA("M 430 2460 L 560 2460 L 650 2600 L 340 2600 Z", C.violet, p3, { opacity: 0 });
+        A3.spillB = PA("M 752 2460 L 888 2460 L 960 2600 L 690 2600 Z", C.rasp, p3, { opacity: 0 });
+        // music notes from the concert door
+        A3.notes = [0, 1, 2, 3].map(function (i) { var g = G({ opacity: 0 }, p3), j = J(g, 495, 2330);
+          if (i % 2) { PA("M -10 0 C -10 -8 2 -10 4 -4 L 4 -40 L 24 -46 L 24 -10 C 24 -2 12 0 10 -6", "#EDE6FF", g); EL(-4, 0, 9, 7, "#EDE6FF", g); EL(17, -6, 9, 7, "#EDE6FF", g); }
+          else { R(4, -42, 5, 42, "#EDE6FF", 2, g); EL(0, 0, 10, 8, "#EDE6FF", g); PA("M 9 -42 C 18 -36 22 -28 16 -18", "none", g, { stroke: "#EDE6FF", "stroke-width": 5, "stroke-linecap": "round" }); }
+          return { j: j, g: g, k: i }; });
+        // tram (passes as a wipe; the doors are lit when it has gone)
+        var trWrap = G({}, p3), trEl = G({}, trWrap); A3.tram = J(trEl, 1300, 2586); A3.trWrap = trWrap;
+        R(0, -196, 580, 178, "#4F8FC0", 30, trEl); R(0, -98, 580, 38, "#FFF4DC", 0, trEl); R(30, -214, 520, 22, "#3F78A8", 10, trEl);
+        for (var tw = 0; tw < 6; tw++) R(30 + tw * 88, -176, 64, 52, "#FFE7A3", 8, trEl);
+        LN("M 290 -214 L 262 -268 L 318 -312", "#3B3552", 4, trEl);
+        A3.spark = CI(318, -322, 9, "#FFFFFF", trEl, { opacity: 0 });
+        [70, 150, 430, 510].forEach(function (x) { CI(x, -16, 20, "#3B3552", trEl); });
+        // near sidewalk
+        R(-400, 2600, 1900, 700, "#DCCBB6", 0, p3); R(-400, 2600, 1900, 12, "#C7B39C", 0, p3);
+        for (var cb = 0; cb < 26; cb++) R(-120 + rnd() * 1300, 2640 + rnd() * 520, 30 + rnd() * 26, 10, "#CDBBA5", 5, p3);
+        // panel block (near, left) with its entrance
+        R(-200, 1300, 460, 1460, "#E6DCCF", 0, p3);
+        for (var py = 1450; py < 2700; py += 150) R(-200, py, 460, 4, "#D3C6B4", 0, p3);
+        R(96, 1300, 4, 1260, "#D3C6B4", 0, p3);
+        for (var pr = 0; pr < 8; pr++) for (var pc = 0; pc < 2; pc++) {
+          var wx = -30 + pc * 160, wy = 1340 + pr * 150;
+          win(wx, wy, 84, 92, 6.5 + rnd() * 1.9);
+          if (pc === 1 && pr % 2 === 0) R(wx - 14, wy + 96, 112, 14, "#CFC2B0", 3, p3);
+        }
+        R(0, 2546, 260, 26, "#CBBFAF", 4, p3); R(0, 2570, 260, 8, "#B8AC9C", 0, p3);
+        A3.lampP = CI(130, 2594, 26, "#FFE9A0", p3, { opacity: 0.5 }); CI(130, 2594, 9, "#FFE29A", p3);
+        R(56, 2604, 148, 156, "#3B3552", 4, p3);
+        var pdEl = G({}, p3); A3.pdoor = J(pdEl, 56, 2604); R(0, 0, 148, 156, "#8C7A6A", 4, pdEl); R(118, 70, 10, 26, "#5B4E46", 4, pdEl);
+        EL(338, 2706, 40, 8, C.ink, p3, { opacity: 0.13 }); R(330, 2330, 16, 376, "#4E4560", 6, p3); R(316, 2690, 44, 16, "#4E4560", 6, p3);
+        LN("M 338 2334 C 338 2296 368 2290 384 2304", "#4E4560", 8, p3);
+        A3.postGlow = CI(388, 2328, 40, "#FFE9A0", p3, { opacity: 0.45 }); PA("M 370 2306 L 406 2306 L 400 2330 L 376 2330 Z", "#4E4560", p3); EL(388, 2332, 13, 6, "#FFE7A3", p3);
+        s3.slot = G({}, p3);
+        A3.fall = [0, 1, 2, 3, 4].map(function (i) { var g = G({}, p3), j = J(g, 0, 0); PA("M 0 -14 C 10 -6 10 6 0 14 C -10 6 -10 -6 0 -14 Z", i % 2 ? "#E3A443" : "#CC8A33", g);
+          return { j: j, k: i, y0: 2660 + i * 46, sp: 150 + rnd() * 90, ph: rnd() * 6 }; });
+        // street-food stall (near, right) with steam
+        EL(970, 2772, 130, 14, C.ink, p3, { opacity: 0.13 });
+        R(866, 2640, 210, 124, "#FFF1DE", 12, p3); R(866, 2724, 210, 40, "#EAD8BF", 0, p3); R(856, 2628, 230, 18, "#C98B57", 6, p3);
+        LN("M 874 2628 L 874 2520", "#7A5238", 6, p3); LN("M 1068 2628 L 1068 2520", "#7A5238", 6, p3);
+        CI(900, 2766, 14, "#5B4E46", p3); CI(1040, 2766, 14, "#5B4E46", p3);
+        EL(930, 2622, 22, 8, "#F2C14E", p3); EL(978, 2622, 22, 8, "#F2C14E", p3); EL(1026, 2622, 22, 8, "#E9A23B", p3);
+        var awEl = G({}, p3); A3.awning = J(awEl, 970, 2508);
+        R(-116, -10, 232, 30, "#FFF1DE", 6, awEl);
+        for (var aw = 0; aw < 6; aw++) { R(-116 + aw * 38.7, -10, 19.3, 30, "#8FCFB0", 0, awEl); CI(-106 + aw * 38.7, 20, 10, aw % 2 ? "#FFF1DE" : "#8FCFB0", awEl); CI(-86 + aw * 38.7, 20, 10, aw % 2 ? "#8FCFB0" : "#FFF1DE", awEl); }
+        var lnEl = G({}, p3); A3.lantern = J(lnEl, 886, 2530); LN("M 0 0 L 0 26", "#5B4E46", 2, lnEl); A3.lanternGlow = CI(0, 40, 26, "#FFE9A0", lnEl, { opacity: 0.5 }); R(-9, 26, 18, 26, "#FFD27A", 6, lnEl);
+        A3.steam = [0, 1, 2, 3].map(function (i) { var g = G({ opacity: 0 }, p3), j = J(g, 935 + i * 30, 2606); CI(0, 0, 18, "#FFFFFF", g); CI(14, -6, 14, "#FFFFFF", g); return { j: j, g: g, k: i }; });
+
+        // =====================================================================================
+        // CHOREOGRAPHY — every value is a function of t
+        // =====================================================================================
+        var T2 = 5.0, T3 = 6.4;
+        function showScene(sc) { scenes.forEach(function (s) { s.outer.setAttribute("display", s === sc ? "inline" : "none"); }); }
+
+        function paintRoom(t) {
+          showScene(s1); mount(s1.slot);
+          // --- world life (≥10 movers)
+          var fl = clamp(0.55 + 0.3 * (noise(t * 9) - 0.5) * 2 + 0.12 * Math.sin(t * 23), 0.25, 1);
+          var tvCol = t < 0.95 ? "#8FC0FF" : t < 1.9 ? "#9FE8DD" : t < 3.4 ? "#B7A6FF" : "#8FC0FF";
+          A1.tvStops.forEach(function (s) { s.setAttribute("stop-color", tvCol); });
+          op(A1.tvGlow, 0.3 + 0.45 * fl); op(A1.tvRim, 0.5 + 0.5 * fl);
+          A1.patch.x = t * 6; A1.patch.y = -t * 5; A1.patch.sy = 1 + t * 0.012; A1.patch.apply();
+          A1.clouds.forEach(function (c, i) { c.x = 28 * Math.sin((2 * Math.PI * t) / 5 + i * 2); c.apply(); });
+          A1.lights.forEach(function (l) { op(l.el, l.base * (0.65 + 0.35 * Math.sin(t * l.w + l.ph))); });
+          A1.tramW.tx = t < 3 ? lerp(WX - 200, WX + WW + 40, clamp((t - 0.15) / 2.6, 0, 1)) : lerp(WX + WW + 60, WX - 220, clamp((t - 3.1) / 2.4, 0, 1));
+          A1.tramW.sx = t < 3 ? 1 : -1; A1.tramW.apply();
+          A1.curtL.r = 1.3 * Math.sin(t * 1.9); A1.curtL.sx = 1 + 0.025 * Math.sin(t * 1.9 + 0.8); A1.curtL.apply();
+          A1.curtR.r = -1.1 * Math.sin(t * 1.7 + 1.2); A1.curtR.sx = 1 + 0.025 * Math.sin(t * 1.7 + 2); A1.curtR.apply();
+          A1.pend.r = 15 * Math.sin((2 * Math.PI * t) / 1.3 + 0.7); A1.pend.apply();
+          A1.minH.r = 212 + t * 9; A1.minH.apply(); A1.hourH.r = 302 + t * 0.75; A1.hourH.apply();
+          A1.chain.r = 9 * Math.sin(t * 2.6 + 1) + osc(t, 3.48, 22, 2.2, 2.4); A1.chain.apply();
+          A1.leaves.forEach(function (l, i) { l.r = l.base + 2.6 * Math.sin(1.7 * t + i * 0.9) + osc(t, 3.5, 7 * (i % 2 ? 1 : -1), 3, 3); l.apply(); });
+          A1.steam.forEach(function (s, i) { var q = frac(t / 1.6 + i / 3); s.j.y = -q * 70; s.j.x = 6 * Math.sin(q * 6 + i); s.j.sx = 0.8 + q * 0.5; s.j.sy = 0.6 + q * 0.5; s.j.apply(); op(s.g, 0.75 * puffQ(q)); });
+          op(A1.lampGlow, 0.75 + 0.08 * Math.sin(t * 3.1));
+
+          // --- the sofa wakes up
+          var o = { x: 540, y: 1450, s: 0.9 };
+          var breath = 0.5 + 0.5 * Math.sin((2 * Math.PI * t) / 2.2);
+          var puff = K(t, [[2.7, 0], [2.84, 1, "power2.out"], [2.96, 0.15, "power2.in"], [3.08, 1.25, "power2.out"], [3.3, 0, "power2.inOut"]]);
+          o.pf = t < 2.7 ? 0.1 * breath : puff; o.pb = t < 2.7 ? 0.08 * breath : K(t, [[2.74, 0], [2.88, 0.8, "power2.out"], [3.0, 0.1], [3.12, 1, "power2.out"], [3.34, 0, "power2.inOut"]]);
+          o.E = K(t, [[3.2, 0], [3.46, 70, "back.out(1.8)"]]);
+          o.arm = K(t, [[3.22, 0], [3.36, 12, "power2.out"], [3.5, 0, "power2.in"]]) + osc(t, 3.5, 6, 6, 5);
+          o.awake = t > 3.06 ? 1 : 0;
+          var r = 0, bsx = 1;
+          if (t >= 3.48 && t < 3.9) { var d = t - 3.48, fade = 1 - d / 0.42; r = 7 * Math.sin(2 * Math.PI * 7.5 * d) * fade; bsx = 1 + 0.05 * Math.sin(2 * Math.PI * 15 * d) * fade; }
+          o.r = r + K(t, [[4.55, 0], [4.75, 3, "sine.out"]]);
+          o.bsy = K(t, [[3.92, 1], [4.06, 0.75, "power2.out"], [4.14, 1.2, "power2.out"], [4.3, 1.02, "sine.inOut"], [4.44, 1.06], [4.47, 0.82, "power2.in"], [4.76, 1, "back.out(1.4)"]]);
+          o.bsx = bsx * (1 + (1 - o.bsy) * 0.6);
+          o.hop = K(t, [[4.12, 0], [4.29, -150, "power2.out"], [4.46, 0, "power2.in"]]);
+          o.walk = K(t, [[4.6, 0], [4.76, 1]]); o.step = (t - 4.6) * 10;
+          o.x = 540 + K(t, [[4.6, 0], [5.0, 92, "power1.in"]]);
+          o.open = K(t, [[2.96, 0], [3.0, 0.12], [3.06, 0.12], [3.16, 1.18, "power2.out"], [3.3, 1, "sine.out"], [3.48, 1], [3.52, 0.35], [3.86, 0.35], [3.94, 1.15, "power2.out"], [4.06, 1], [4.8, 1], [4.84, 0.1], [4.94, 1]]);
+          o.conv = K(t, [[3.06, 0], [3.2, 6], [3.86, 6], [3.96, 0]]);
+          o.ly = K(t, [[3.06, 0], [3.2, 5], [3.86, 5], [3.96, -7, "power2.out"], [4.48, -7], [4.6, 0]]);
+          o.lx = K(t, [[3.86, 0], [3.96, -5, "power2.out"], [4.48, -5], [4.6, 7, "power2.out"]]);
+          o.browOn = t > 3.08 ? 1 : 0; o.brow = K(t, [[3.08, 0], [3.2, 1, "back.out(2)"], [3.48, 1], [3.52, -0.4], [3.86, -0.4], [3.96, 1.2, "back.out(2)"], [4.6, 1.2], [4.8, 0.5]]);
+          o.browR = K(t, [[3.48, 0], [3.52, -14], [3.86, -14], [3.96, 6], [4.6, 6], [4.8, 0]]);
+          // cat
+          o.cP = K(t, [[3.5, 0], [3.66, 1, "power2.out"]]);
+          o.cjy = K(t, [[3.5, 0], [3.64, -80, "power2.out"], [3.82, 0, "power2.in"]]) + K(t, [[4.12, 0], [4.29, -26, "power2.out"], [4.5, 0, "power2.in"]]);
+          o.cby = K(t, [[3.5, 1], [3.58, 1.3, "power2.out"], [3.72, 1.04], [3.84, 0.72, "power2.in"], [4.04, 1, "back.out(2)"], [4.44, 1], [4.5, 0.8, "power2.in"], [4.7, 1, "back.out(2)"]]);
+          o.cbx = 1 / Math.sqrt(o.cby);
+          o.wide = t >= 3.47 && t < 4.5 ? 1 : 0; o.mouth = t >= 3.48 && t < 3.9 ? 1 : 0;
+          o.blink = (t > 1.52 && t < 1.65) || (t > 4.86 && t < 4.99) ? 1 : 0;
+          o.elx = t < 3.4 ? 5 : t < 4.5 ? 0 : 4; o.ely = t < 3.4 ? 3 : 0;
+          o.hr = t < 3.5 ? 6 : K(t, [[3.5, 6], [3.7, -4], [4.0, 0]]);
+          o.earL = t < 3.5 ? -14 + K(t, [[1.2, 0], [1.26, -24], [1.42, 0, "back.out(2)"]]) : t < 4.1 ? -4 : -14 - 16 * Math.min(1, Math.max(0, -o.hop) / 80);
+          o.earR = t < 3.5 ? 14 + K(t, [[2.25, 0], [2.31, 22], [2.46, 0, "back.out(2)"]]) : t < 4.1 ? 4 : 14 + 16 * Math.min(1, Math.max(0, -o.hop) / 80);
+          o.tailA = t < 3.5 ? -42 : K(t, [[3.5, -42], [3.7, -150, "power2.out"]]); o.tailW = t < 3.5 ? 14 : 8; o.tailF = t < 3.5 ? 3.2 : 6; o.tailCurl = t < 3.5 ? 10 : -14;
+          o.tailPuff = K(t, [[3.48, 0], [3.56, 1], [4.3, 1], [4.6, 0]]);
+          o.pawRr = t < 3.5 ? 65 + K(t, [[0.9, 0], [0.95, -9], [1.06, 0]]) + K(t, [[1.85, 0], [1.9, -9], [2.01, 0]]) : K(t, [[3.5, 65], [3.7, 20]]);
+          o.led = (t > 0.95 && t < 1.08) || (t > 1.9 && t < 2.03) ? 1 : 0;
+          o.pawLr = t < 3.5 ? 0 : -10;
+          o.blanket = t < 3.5 ? 1 : 0;
+          poseRig(t, o);
+          // flying blanket: arcs onto the floor lamp and droops there
+          op(A1.wbEl, t >= 3.5 ? 1 : 0);
+          if (t >= 3.5) {
+            var wb = A1.wblanket;
+            wb.tx = K(t, [[3.5, 540], [3.96, LX, "power2.out"]]);
+            wb.ty = K(t, [[3.5, 1194], [3.72, 700, "power2.out"], [3.96, 852, "power2.in"]]);
+            wb.r = K(t, [[3.5, 0], [3.96, -360, "power2.out"]]) + osc(t, 3.96, 6, 2.2, 3);
+            var ws = K(t, [[3.5, 0.9], [3.96, 0.62]]);
+            wb.sx = ws * K(t, [[3.5, 1], [3.7, 1.15], [3.96, 1.05], [4.1, 1.1, "power2.out"], [4.3, 1, "sine.out"]]);
+            wb.sy = ws * K(t, [[3.96, 1], [4.04, 0.7, "power2.out"], [4.3, 1, "back.out(2)"]]);
+            wb.apply();
+          }
+          // camera: hold, gentle push; follows the jolt and the hop height (law 9)
+          s1.cam.z = KZ(t, [[0, 1.12], [0.45, 1.12], [2.5, 1.19, "sine.inOut"]]);
+          s1.cam.x = 540 + K(t, [[4.55, 0], [5.0, 60, "power1.in"]]);
+          s1.cam.y = 1150 + 0.55 * o.hop * 0.9 + K(t, [[3.5, 0], [3.64, -40, "power2.out"], [3.92, 0, "sine.inOut"]]);
+          var so = slideOut(t, T2 - 0.28); s1.off = so[0]; s1.blur = so[1]; s1.apply();
+        }
+
+        function paintStairs(t) {
+          showScene(s2);
+          var pop = 5.88;
+          A2.cloud.x = 20 * Math.sin(t * 1.3); A2.cloud.apply();
+          A2.lights.forEach(function (l) { op(l.el, 0.6 + 0.4 * Math.sin(t * l.w + l.ph)); });
+          A2.disk.sx = Math.cos(t * 9); A2.disk.apply();
+          A2.bulb.r = 4 * Math.sin(t * 2.3) + osc(t, pop, 14, 1.6, 2.2); A2.bulb.apply(); op(A2.bulbGlow, 0.4 + 0.08 * Math.sin(t * 13) * (t > pop ? 1 : 0.3));
+          A2.lids.forEach(function (l, i) { l.r = t > pop + 0.02 * i ? Math.abs(osc(t, pop + 0.02 * i, 70, 5 + i * 0.4, 4.5)) * -1 : 0; l.apply(); });
+          A2.leaves.forEach(function (l, i) { l.r = l.base + 2 * Math.sin(1.5 * t + i) + osc(t, pop, 9 * (i % 2 ? 1 : -1), 4, 4); l.apply(); });
+          A2.frame.sx = K(t, [[5.44, 1], [5.84, 1.06, "power2.in"], [5.92, 0.97], [6.12, 1, "sine.out"]]) + osc(t, 5.36, 0.02, 9, 10); A2.frame.sy = K(t, [[5.44, 1], [5.84, 0.985], [5.92, 1.015], [6.12, 1]]); A2.frame.apply();
+          A2.door.sx = 1 + osc(t, pop, 0.22, 3.2, 4) + osc(t, 5.36, 0.06, 6, 8) - K(t, [[5.44, 0], [5.84, 0.08]]) * (t < pop ? 1 : 0); A2.door.apply();
+          A2.mat.y = Math.min(0, osc(t, pop, -14, 4, 6)); A2.mat.r = osc(t, pop, 4, 4, 6); A2.mat.apply();
+          A2.bowl.y = Math.min(0, osc(t, pop + 0.04, -18, 5, 6)); A2.bowl.r = osc(t, pop + 0.04, 6, 5, 6); A2.bowl.apply();
+          A2.dust.forEach(function (d) { var q = clamp((t - pop - d.k * 0.015) / 0.5, 0, 1); op(d.g, q > 0 && q < 1 ? 0.95 * (1 - q) : 0);
+            d.j.x = d.dir * 70 * EZ("power2.out")(q); d.j.y = -40 * EZ("power2.out")(q); d.j.sx = d.j.sy = 0.4 + 0.9 * EZ("power2.out")(q); d.j.apply(); });
+          var o = { E: 70, awake: 1, cP: 1, browOn: 1, open: 1, blanket: 0, wide: 0, tailA: -150, tailW: 9, tailF: 7, tailCurl: -14, pawRr: 20, pawLr: -10, earL: -14, earR: 14 };
+          if (t < pop) {
+            mount(s2.slotIn);
+            var jit = t > 5.44 ? 4 * Math.sin(t * 70) : 0;
+            o.x = 540 + jit; o.y = K(t, [[5.0, 1488], [5.86, 1498]]);
+            o.s = K(t, [[5.0, 0.64], [5.36, 0.85, "power1.in"], [5.44, 0.82, "power2.out"], [5.86, 0.87, "power1.in"]]);
+            o.walk = 1; o.step = (t - 5.0) * (t < 5.36 ? 10 : 15);
+            o.r = K(t, [[5.36, 0], [5.4, -4, "power2.out"], [5.5, 0]]);
+            o.bsx = K(t, [[5.36, 1], [5.4, 0.94, "power2.out"], [5.46, 1.02], [5.84, 0.6, "power2.in"]]); o.bsy = K(t, [[5.36, 1], [5.4, 1.05], [5.46, 0.98], [5.84, 1.22, "power2.in"]]);
+            o.open = K(t, [[5.36, 1], [5.4, 1.2], [5.46, 0.3]]); o.brow = K(t, [[5.36, 0.6], [5.46, -0.3]]); o.browR = K(t, [[5.4, 0], [5.46, -16]]);
+            o.cby = K(t, [[5.4, 1], [5.56, 0.62, "power2.out"]]); o.cbx = 1 / Math.sqrt(o.cby); o.cjy = K(t, [[5.36, 0], [5.4, -14], [5.46, 0]]);
+            o.earL = K(t, [[5.4, -14], [5.52, -40]]); o.earR = -o.earL; o.blink = K(t, [[5.42, 0], [5.52, 0.75]]); o.wide = t > 5.36 && t < 5.44 ? 1 : 0;
+            o.ly = 0; o.lx = 0;
+          } else {
+            mount(s2.slotOut);
+            o.x = 540 + K(t, [[6.04, 0], [6.4, 170, "power1.in"]]); o.y = 1680; o.s = 1;
+            o.walk = K(t, [[pop, 0], [6.02, 1]]); o.step = (t - pop) * 10;
+            o.bsx = K(t, [[pop, 1.34], [6.14, 1, "back.out(1.5)"]]); o.bsy = K(t, [[pop, 0.74], [6.14, 1, "back.out(1.5)"]]);
+            o.hop = K(t, [[pop, -36], [5.97, 0, "power2.in"]]);
+            o.open = K(t, [[pop, 1.25], [6.05, 1]]); o.brow = 1; o.lx = K(t, [[5.98, 0], [6.1, 7]]);
+            o.cby = K(t, [[pop, 0.62], [5.95, 1.22, "power2.out"], [6.04, 0.86, "power2.in"], [6.2, 1, "back.out(2)"]]); o.cbx = 1 / Math.sqrt(o.cby);
+            o.cjy = K(t, [[pop, 0], [5.95, -28, "power2.out"], [6.04, 0, "power2.in"]]);
+            o.wide = t < 6.3 ? 1 : 0; o.mouth = t < 6.06 ? 1 : 0; o.earL = -4; o.earR = 4;
+          }
+          poseRig(t, o);
+          var shake = t > pop ? 1 : 0;
+          // hold tight on the doorway → one quick pull-back on the pop → follow to the stairs
+          s2.cam.z = KZ(t, [[pop, 1.5], [pop + 0.3, 1.32, "power3.out"]]);
+          s2.cam.x = 540 + K(t, [[6.05, 0], [6.4, 70, "power1.in"]]) + shake * osc(t, pop, 6, 22, 14);
+          s2.cam.y = K(t, [[pop, 1170], [pop + 0.3, 1330, "power3.out"]]) + shake * osc(t, pop + 0.01, 6, 19, 14);
+          var si = slideIn(t, T2), so = slideOut(t, T3 - 0.28);
+          s2.off = si[0] + so[0]; s2.blur = si[1] + so[1]; s2.apply();
+        }
+
+        function paintStreet(t) {
+          showScene(s3); mount(s3.slot);
+          A3.clouds.forEach(function (c) { c.x = 50 * Math.sin((2 * Math.PI * t) / 5.4 + c.ph); c.apply(); });
+          A3.birds.forEach(function (b, i) { b.j.x = b.j.dir * (t - 6.4) * 120; b.j.y = 10 * Math.sin(t * 2 + i); b.j.apply(); b.wj.sy = 0.3 + 0.7 * Math.abs(Math.cos(t * 11 + i)); b.wj.apply(); });
+          op(A3.sunGlow, 0.55 + 0.08 * Math.sin(t * 2.4));
+          A3.far.forEach(function (l) { op(l.el, 0.55 + 0.45 * Math.sin(t * l.w + l.ph)); });
+          A3.wins.forEach(function (w) { var q = clamp((t - w.on) / 0.08, 0, 1), flick = t - w.on < 0.16 && t - w.on > 0.08 ? 0.5 : 1;
+            op(w.el, q * flick * (0.9 + 0.1 * Math.sin(t * 3 + w.ph))); op(w.cur, q * 0.85); });
+          var aOn = K(t, [[7.02, 0], [7.1, 1]]), bOn = K(t, [[6.86, 0], [6.94, 1]]);
+          op(A3.doorAlit, aOn * (0.88 + 0.12 * Math.sin(t * 7))); op(A3.doorAcore, aOn * (0.65 + 0.35 * Math.sin(t * 7 + 1))); op(A3.signA, aOn);
+          op(A3.spillA, aOn * (0.3 + 0.06 * Math.sin(t * 7))); op(A3.cafe, K(t, [[7.3, 0], [7.36, 1]]));
+          op(A3.doorBlit, bOn * (0.85 + 0.15 * Math.sin(t * 5 + 2))); op(A3.spillB, bOn * 0.3);
+          A3.bulbsB.forEach(function (b, i) { op(b, bOn > 0 ? ((Math.floor(t * 10) + i) % 3 === 0 ? 1 : 0.4) : 0.25); });
+          A3.notes.forEach(function (n) { var ph = (t - 7.08 - n.k * 0.34) / 1.36; if (ph < 0) { op(n.g, 0); return; }
+            var q = frac(ph); n.j.y = -q * 250; n.j.x = 22 * Math.sin(q * 6 + n.k * 1.7) + (n.k - 1.5) * 14; n.j.r = 16 * Math.sin(q * 5 + n.k); n.j.sx = n.j.sy = 0.8 + 0.3 * q; n.j.apply(); op(n.g, puffQ(q)); });
+          A3.trees.forEach(function (tr) { tr.r = 1.4 * Math.sin(1.3 * t + tr.ph); tr.apply(); tr.crown.r = 2 * Math.sin(1.9 * t + tr.ph); tr.crown.apply(); });
+          A3.bulbs.forEach(function (b) { var q = clamp((t - b.t) / 0.05, 0, 1), tw = 0.85 + 0.15 * Math.sin(t * 9 + b.ph); op(b.on, q * tw); op(b.gl, q * 0.38 * tw); });
+          var trq = clamp((t - 6.42) / 1.18, 0, 1); A3.tram.tx = lerp(1300, -800, trq); A3.tram.apply();
+          var moving = trq > 0 && trq < 1; tramBlur.setAttribute("stdDeviation", moving ? "7 0.56" : "0 0");
+          if (moving) A3.trWrap.setAttribute("filter", "url(#tb)"); else A3.trWrap.removeAttribute("filter");
+          op(A3.spark, moving && Math.floor(t * 15) % 3 === 0 ? 1 : 0);
+          A3.fall.forEach(function (lf) { var q = frac((t * lf.sp) / 1500 + lf.k * 0.21); lf.j.tx = 1250 - q * 1500; lf.j.ty = lf.y0 + 14 * Math.sin(t * 3 + lf.ph) - 30 * Math.abs(Math.sin(t * 2.2 + lf.ph));
+            lf.j.r = t * 220 + lf.k * 60; lf.j.sy = 0.5 + 0.5 * Math.abs(Math.cos(t * 4 + lf.ph)); lf.j.apply(); });
+          op(A3.postGlow, 0.4 + 0.06 * Math.sin(t * 5));
+          A3.lantern.r = 9 * Math.sin(t * 2.4); A3.lantern.apply(); op(A3.lanternGlow, 0.45 + 0.1 * Math.sin(t * 8));
+          A3.awning.sy = 1 + 0.04 * Math.sin(t * 9); A3.awning.apply();
+          A3.steam.forEach(function (s) { var q = frac(t / 1.2 + s.k * 0.27); s.j.y = -q * 170; s.j.x = 10 * Math.sin(q * 5 + s.k); s.j.sx = s.j.sy = 0.5 + q; s.j.apply(); op(s.g, 0.8 * puffQ(q)); });
+          A3.pdoor.sx = K(t, [[6.4, 0.2], [6.62, 1, "power2.in"]]) + osc(t, 6.62, 0.05, 6, 6); A3.pdoor.apply();
+          op(A3.lampP, 0.42 + 0.1 * Math.sin(t * 6));
+          // the sofa trots into the street; the cat clicks the remote at the city
+          var o = { E: 70, awake: 1, cP: 1, browOn: 1, open: 1, blanket: 0, s: 0.6, y: 2740, walk: 1, step: (t - 6.4) * 12,
+            x: lerp(206, 778, clamp((t - 6.4) / 2.9, 0, 1)), tailA: -150, tailW: 10, tailF: 9, tailCurl: -14, earL: -22, earR: 22, pawLr: -10 };
+          o.bsy = K(t, [[7.98, 1], [8.08, 0.8, "power2.out"], [8.16, 1.15, "power2.out"], [8.3, 1], [8.4, 0.9], [8.56, 1, "back.out(1.4)"]]);
+          o.bsx = 1 + (1 - o.bsy) * 0.6;
+          o.hop = K(t, [[8.12, 0], [8.26, -55, "power2.out"], [8.4, 0, "power2.in"]]);
+          o.walk = 1 - K(t, [[8.04, 0], [8.1, 0.7], [8.42, 0.7], [8.5, 0]]);
+          o.r = 2.5;
+          o.ly = K(t, [[7.2, 0], [7.4, -7, "power2.out"]]); o.lx = K(t, [[7.2, 6], [7.4, 0]]);
+          o.brow = K(t, [[7.2, 0.6], [7.4, 1.3, "back.out(2)"]]);
+          o.open = K(t, [[7.36, 1], [7.46, 1.15, "power2.out"], [7.6, 1]]);
+          o.pawRup = K(t, [[6.94, 0], [7.08, 1, "back.out(1.6)"], [7.7, 1], [7.92, 0, "power2.inOut"]]);
+          o.pawRr = K(t, [[6.94, 20], [7.08, 34, "back.out(1.6)"], [7.7, 34], [7.92, 20]]) + K(t, [[7.12, 0], [7.15, -8], [7.22, 0]]) + K(t, [[7.28, 0], [7.31, -8], [7.38, 0]]);
+          o.led = (t > 7.12 && t < 7.22) || (t > 7.28 && t < 7.38) ? 1 : 0;
+          o.wide = t > 7.3 ? 1 : 0; o.ely = t > 7.3 ? -4 : 0; o.elx = t > 7.3 ? 0 : 4; o.hr = t > 7.3 ? -6 : 0;
+          o.cby = K(t, [[7.3, 1], [7.42, 1.1, "back.out(2)"], [8.04, 1.1], [8.1, 0.85], [8.22, 1.12, "power2.out"], [8.42, 1]]); o.cbx = 1 / Math.sqrt(o.cby);
+          o.cjy = K(t, [[8.12, 0], [8.26, -20, "power2.out"], [8.44, 0, "power2.in"]]);
+          poseRig(t, o);
+          // camera: low on the hero → pulls back and tilts up as the street lights up → hold (the special move)
+          var z = KZ(t, [[6.4, 1.45], [7.0, 1.45], [7.95, 1.08, "power2.inOut"]]);
+          var gs = K(t, [[7.0, 1470], [7.95, 1500, "power2.inOut"]]);
+          s3.cam.z = z; s3.cam.y = 2740 - (gs - 960) / z;
+          s3.cam.x = K(t, [[6.4, 382], [7.0, 440], [7.95, 580, "power2.inOut"], [9.3, 640]]);
+          var si = slideIn(t, T3); s3.off = si[0]; s3.blur = si[1]; s3.apply();
+        }
+
+        // captions: hard cuts, explicit opacity every frame (render trap in BUILD-M.md)
+        var cap1 = document.getElementById("cap1"), cap2 = document.getElementById("cap2"), cap3 = document.getElementById("cap3");
+        function paintCaps(t) {
+          cap1.style.opacity = t < 2.6 ? 1 : 0;
+          var on2 = t >= 2.6 && t < 5.0, on3 = t >= 6.4 && t < 8.6;
+          cap2.style.opacity = on2 ? 1 : 0; cap3.style.opacity = on3 ? 1 : 0;
+          var q2 = EZ("back.out(2.2)")(clamp((t - 2.6) / 0.16, 0, 1)), q3 = EZ("back.out(2.2)")(clamp((t - 6.4) / 0.18, 0, 1));
+          cap2.style.transform = "scale(" + f(0.86 + 0.14 * q2) + ")";
+          cap3.style.transform = "translateY(" + f(26 * (1 - q3)) + "px) scale(" + f(0.92 + 0.08 * q3) + ")";
+        }
+
+        function paint(t) {
+          if (t < T2) paintRoom(t); else if (t < T3) paintStairs(t); else paintStreet(Math.min(t, 9.3));
+          paintCaps(t);
+        }
+
+        // ===== timeline: the clock for paint(t) + the day splash (as g20-tote)
+        window.__timelines = window.__timelines || {};
+        var clock = { t: 0 };
+        var tl = gsap.timeline({ paused: true, onUpdate: function () { paint(tl.time()); } });
+        tl.to(clock, { t: DUR, duration: DUR, ease: "none" }, 0);
+        // 8.6: the still-moving street closes down into the icon tile, the icon lands, the card builds on the day ground
+        tl.fromTo("#world", { clipPath: "inset(0px 0px 0px 0px round 0px)" }, { clipPath: "inset(560px 452px 1184px 452px round 40px)", duration: 0.64, ease: "power3.inOut", immediateRender: false }, 8.6);
+        tl.fromTo("#icon", { opacity: 0, scale: 1 }, { opacity: 1, duration: 0.12, ease: "power1.out", immediateRender: false }, 9.16);
+        tl.to("#icon", { scale: 1.14, duration: 0.1, ease: "power2.out" }, 9.22);
+        tl.to("#icon", { scale: 1, duration: 0.3, ease: "back.out(2.4)" }, 9.32);
+        tl.set("#world", { opacity: 0 }, 9.3);
+        tl.fromTo("#word", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.26, ease: "power3.out", immediateRender: false }, 9.34);
+        tl.fromTo("#line", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out", immediateRender: false }, 9.44);
+        tl.fromTo("#bait", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out", immediateRender: false }, 9.5);
+        tl.set("#store", { visibility: "visible" }, 9.56);
+        // still from 9.72 to the end
+        paint(0);
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>
