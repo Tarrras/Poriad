@@ -14,7 +14,6 @@ class DistrictTest {
     private fun district(name: String, formerName: String? = null, aliases: List<String> = emptyList(), vararg rings: DoubleArray) =
         District(1, "Одеса", name, formerName, aliases, rings.toList().ifEmpty { listOf(square()) })
 
-    /** Дірка в районі — не район, відрізаний шматок на іншому березі — район. Кільця йдуть поспіль, без ролей. */
     @Test
     fun containsCountsCrossings() {
         val district = district("Альфа район", rings = arrayOf(square(), square(0.4, 0.4, 0.2), square(2.0, 0.0)))
@@ -26,7 +25,6 @@ class DistrictTest {
         assertEquals(listOf(0.0, 0.0, 1.0, 3.0), listOf(district.south, district.west, district.north, district.east))
     }
 
-    /** «Київський», «київський р-н», «КИЇВ» — той самий район; кожне слово — початок слова назви. */
     @Test
     fun matchesWordPrefixes() {
         val kyivskyi = district("Київський район")
@@ -38,7 +36,6 @@ class DistrictTest {
         }
     }
 
-    /** Латиницею — тією самою таблицею, що сервер: «kyivskyi», «Solomianskyi». */
     @Test
     fun matchesLatin() {
         assertTrue(district("Київський район").matches("kyivsk"))
@@ -47,7 +44,6 @@ class DistrictTest {
         assertFalse(district("Київський район").matches("kiev"))
     }
 
-    /** Колишня назва й звичні назви — теж назви; апостроф будь-який. Подвійна назва знаходиться за другою половиною. */
     @Test
     fun matchesFormerAliasesApostrophesAndHyphens() {
         assertTrue(district("Хаджибейський район", formerName = "Малиновський район").matches("Малиновськ"), "колишня")
@@ -57,7 +53,7 @@ class DistrictTest {
         assertTrue(district("Амур-Нижньодніпровський район").matches("нижньодніпр"), "дефіс")
     }
 
-    /** Ті самі рядки, що віддає `private.search_translit` на dev (24.10). */
+    /** Ті самі рядки, що віддає `private.search_translit`. */
     @Test
     fun latinIsTheServerTable() {
         mapOf(
@@ -67,7 +63,6 @@ class DistrictTest {
         ).forEach { (cyrillic, latin) -> assertEquals(latin, District.latin(cyrillic)) }
     }
 
-    /** Місцевість — коло з радіусом: «1,5 км навколо», ціле — без коми; район — без радіуса. */
     @Test
     fun localityRadius() {
         assertEquals(listOf("1,5", "1", "2,3"), listOf(1500, 1000, 2250).map { District(1, "Одеса", "Аркадія", rings = emptyList(), radiusM = it).radiusKm })

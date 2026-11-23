@@ -11,23 +11,18 @@ private let districtSourceID = "poruch-district"
 private let districtCasingID = "poruch-district-casing"
 private let districtLineID = "poruch-district-line"
 private let districtDotName = "poruch-district-dot"
-/// Крапка перфорації межі й крок між крапками, pt.
 private let districtDot: CGFloat = 3.5
 private let districtDotSpacing: CGFloat = 8
-/// Поле між межею району й краєм видимої мапи: межа не липне до пошуку й каруселі.
 private let districtMargin: CGFloat = 24
 private let clusterLayerID = "poruch-cluster"
 private let clusterIconName = "poruch-cluster-ticket"
 private let pinCountID = "poruch-pin-count"
-/// Максимум подій зі стосу для каруселі.
 private let clusterLeafLimit: UInt = 60
-/// Радіус кластера в pt, той самий, що на Android: під ширину квитка-кластера (46 × до 1,3). З 40 сусідні квитки
-/// налазили й ховали числа; значно більший перетворював місто на кілька бульбашок.
+/// pt, той самий, що на Android: під ширину квитка-кластера (46 × до 1,3).
 private let clusterRadius = 60
 private let pinLayerID = "poruch-pin"
 private let pointLayerID = "poruch-point-pin"
 private let chosenIconName = "poruch-chosen"
-/// Керування зумом з екрана: на виборі точки масштаб має бути й кнопкою, не лише щипком.
 @MainActor final class MapController: ObservableObject {
     fileprivate weak var map: MLNMapView?
 
@@ -36,17 +31,13 @@ private let chosenIconName = "poruch-chosen"
 
     func zoom(by delta: Double) {
         guard let map else { return }
-        // Обмежуємо межами мапи, щоб кнопка лишалась живою.
         let target = min(map.maximumZoomLevel, max(map.minimumZoomLevel, map.zoomLevel + delta))
         map.setZoomLevel(target, animated: true)
     }
 }
 
-/// Масштаби, спільні для мапи й редактора.
 enum MapZoom {
-    /// Видно ціле місто.
     static let city: Double = 12
-    /// Видно будинок.
     static let street: Double = 15
 }
 
@@ -57,8 +48,7 @@ private func iconName(_ category: EventCategory, selected: Bool) -> String {
     "poruch-pin-\(category.key)" + (selected ? "-on" : "")
 }
 
-/// Пін мініатюри деталей: растеризуємо раз на категорію й тему, а не на кожен рендер екрана (той
-/// перемальовується на кожну емісію стану, а `UIGraphicsImageRenderer` з тінню — не безплатний).
+/// Раз на категорію й тему: `UIGraphicsImageRenderer` з тінню не безплатний, а екран перемальовується часто.
 @MainActor private var snapshotPins: [String: UIImage] = [:]
 @MainActor private func snapshotPin(category: EventCategory, scheme: ColorScheme) -> UIImage {
     let key = "\(category.key)|\(scheme == .dark ? "dark" : "light")"
@@ -68,8 +58,7 @@ private func iconName(_ category: EventCategory, selected: Bool) -> String {
     return pin
 }
 
-/// Кластер — класичний квиток: скруглений прямокутник із півкруглими вирізами з боків, чорнилом (уночі папером)
-/// з краєм кольору картки. Число друкує шар поверх. 46×28 pt вміщують «999».
+/// 46×28 pt вміщують «999»; число друкує шар поверх.
 private func clusterTicketImage(fill: UIColor, edge: UIColor) -> UIImage {
     let ticket = CGSize(width: 46, height: 28)
     let pad: CGFloat = 5
@@ -93,7 +82,6 @@ private func clusterTicketImage(fill: UIColor, edge: UIColor) -> UIImage {
     }
 }
 
-/// Значок піна, один на категорію, кешується стилем: кільце на диску в спокої, інверсія у фокусі.
 private func pinImage(glyph: PoruchGlyph, hue: UIColor, surface: UIColor, selected: Bool) -> UIImage {
     let disc: CGFloat = selected ? 46 : 38
     let pointer: CGFloat = 9
@@ -118,7 +106,6 @@ private func pinImage(glyph: PoruchGlyph, hue: UIColor, surface: UIColor, select
         canvas.setStrokeColor((selected ? surface : hue).cgColor)
         canvas.setLineWidth(2.5)
         canvas.strokeEllipse(in: CGRect(x: cx - radius + 1.25, y: cy - radius + 1.25, width: disc - 2.5, height: disc - 2.5))
-        // Гліф з тієї ж геометрії, що й решта застосунку: SF Symbol дав би інший набір іконок на мапі.
         let box: CGFloat = selected ? 22 : 18
         let scale = box / PoruchIconMetrics.grid
         canvas.saveGState()
@@ -152,7 +139,6 @@ private func pinImage(glyph: PoruchGlyph, hue: UIColor, surface: UIColor, select
     }
 }
 
-/// Стиль мапи з токенів палітри під тему.
 private func mapStyleJSON(_ scheme: ColorScheme) -> String {
     func endpoint(_ key: String, _ fallback: String) -> String {
         let value = Bundle.main.object(forInfoDictionaryKey: key) as? String ?? ""
@@ -165,8 +151,7 @@ private func mapStyleJSON(_ scheme: ColorScheme) -> String {
     )
 }
 
-/// Нерухома мініатюра місця (деталі події): одна картинка від `MLNMapSnapshotter` замість живого
-/// `MLNMapView` з GL-контекстом і тайлами в памʼяті, поки людина читає опис. Пін малюємо поверх.
+/// Знімок, а не живий `MLNMapView`: без GL-контексту й тайлів у памʼяті, поки людина читає опис.
 struct EventMapSnapshot: View {
     let latitude: Double
     let longitude: Double
@@ -174,7 +159,7 @@ struct EventMapSnapshot: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.displayScale) private var displayScale
     @State private var image: UIImage?
-    /// Знімальник живе до кінця знімка: звільнений, він його скасовує.
+    /// Тримаємо до кінця знімка: звільнений, він його скасовує.
     @State private var snapshotter: MLNMapSnapshotter?
 
     var body: some View {
@@ -183,7 +168,7 @@ struct EventMapSnapshot: View {
             ZStack {
                 Palette.canvasTint
                 if let image { Image(uiImage: image).resizable().scaledToFill() }
-                // Вістря піна — у центрі, там, де точка події. 6 — відступ під тінь у `pinImage`.
+                // Вістря — у центрі. 6 — відступ під тінь у `pinImage`.
                 Image(uiImage: pin).offset(y: -(pin.size.height / 2 - 6))
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
@@ -195,7 +180,7 @@ struct EventMapSnapshot: View {
 
     private func render(_ size: CGSize) async {
         guard size.width > 0, size.height > 0 else { return }
-        // Знімку потрібен URL стилю, а стиль у нас рядок: кладемо його у тимчасовий файл теми.
+        // Знімку потрібен URL стилю, а стиль у нас рядок.
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("poruch-style-\(scheme == .dark ? "dark" : "light").json")
         guard (try? mapStyleJSON(scheme).write(to: file, atomically: true, encoding: .utf8)) != nil else { return }
         let camera = MLNMapCamera()
@@ -203,58 +188,50 @@ struct EventMapSnapshot: View {
         let options = MLNMapSnapshotOptions(styleURL: file, camera: camera, size: size)
         options.zoomLevel = MapZoom.street
         options.scale = displayScale
-        // Як на живій мапі: без логотипу рендерера, атрибуція даних лишається.
+        // Атрибуція даних лишається.
         options.showsLogo = false
         let snapshotter = MLNMapSnapshotter(options: options)
         self.snapshotter = snapshotter
         let rendered: UIImage? = await withCheckedContinuation { continuation in
             snapshotter.start { snapshot, _ in continuation.resume(returning: snapshot?.image) }
         }
+        if self.snapshotter === snapshotter { self.snapshotter = nil }
         if let rendered, !Task.isCancelled { image = rendered }
     }
 }
 
-/// Мапа подій. Кластеризацію робить MapLibre всередині стилю, тож панорамування не перебудовує анотації.
 struct EventMap: UIViewRepresentable {
-    /// Індекс, а не картки: мапі досить координат і категорії.
     let events: [EventIndexEntry]
     let latitude: Double
     let longitude: Double
     var selectedID: String? = nil
-    /// Змінюється лише зі складом подій: дешевша заміна порівнянню списків, див. `Coordinator.updateFeatures`.
     var eventsRevision: Int = 0
-    /// Локальний фільтр екрана: ревізія з `AppModel` про нього не знає, і піни лишались старими.
+    /// Ревізія з `AppModel` не знає про локальний фільтр екрана.
     var filterKey: String = ""
     var retryToken: Int = 0
     var centerToken: Int = 0
-    /// Район, до якого звужено мапу: межа перфорацією, і камера стає на неї замість центру міста.
     var district: District? = nil
-    /// Зум, коли центр змінився ззовні.
     var centerZoom: Double = MapZoom.city
-    /// Поставлена крапка. Мапа лише малює її; ставлять довгим натиском, як на Android.
     var chosenPoint: (latitude: Double, longitude: Double)?
     var topInset: CGFloat = 0
     var bottomInset: CGFloat = 0
     var interactive: Bool = true
     var loadFailed: (Bool) -> Void = { _ in }
     var selected: (Event) -> Void
-    /// Тап у місце з кількома подіями: усі id, бо пін — це заклад.
     var selectedStack: ([String]) -> Void = { _ in }
     var moved: (MapRegion) -> Void
     /// Центр камери, а не середина видимих меж: у Меркаторі це різні числа.
     var centerChanged: (Double, Double) -> Void = { _, _ in }
-    /// Видимі межі після кожної зупинки камери, хоч від жесту, хоч від вибору; `moved` — лише від жесту.
+    /// Після кожної зупинки камери; `moved` — лише від жесту.
     var visibleChanged: (MapRegion) -> Void = { _ in }
-    /// Метрів в одному pt на широті центру, на кожен кадр руху: коло «Моїх місць» поверх мапи росте з нею.
     var scaleChanged: ((Double) -> Void)?
-    /// Керування зумом кнопками.
     var controller: MapController?
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeUIView(context: Context) -> MLNMapView {
         let map = MLNMapView(frame: .zero, styleJSON: styleJSON(context.environment.colorScheme))
-        // Без району: мапа, відкрита вже в районі (з головної), стане на його межі в першому `updateUIView`.
+        // Без району: мапа, відкрита вже в районі, стане на його межі в першому `updateUIView`.
         context.coordinator.centerKey = cameraKey(districtID: 0)
         context.coordinator.scheme = context.environment.colorScheme
         map.delegate = context.coordinator
@@ -263,7 +240,7 @@ struct EventMap: UIViewRepresentable {
         map.allowsTilting = false
         map.allowsScrolling = interactive
         map.allowsZooming = interactive
-        // Логотип рендерера прибираємо, атрибуцію даних лишаємо у тихому кольорі палітри.
+        // Атрибуцію даних лишаємо.
         map.logoView.isHidden = true
         map.attributionButtonPosition = .bottomLeft
         map.attributionButton.tintColor = UIColor(Palette.inkTertiary)
@@ -273,8 +250,7 @@ struct EventMap: UIViewRepresentable {
             let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.handleTap(_:)))
             map.addGestureRecognizer(tap)
         }
-        // Локальний стиль MapLibre розбирає ще до призначення делегата, і didFinishLoading не
-        // лунає. Тому шари ставимо самі, щойно стиль є; делегат — для випадку, коли ще вантажиться.
+        // Локальний стиль MapLibre розбирає ще до призначення делегата, і didFinishLoading не лунає.
         context.coordinator.installStyleIfReady(map)
         if let scaleChanged {
             let scale = map.metersPerPoint(atLatitude: latitude)
@@ -285,7 +261,6 @@ struct EventMap: UIViewRepresentable {
 
     func updateUIView(_ map: MLNMapView, context: Context) {
         context.coordinator.parent = self
-        // Політ через місто — саме той рух, який «reduce motion» просить пропустити.
         let animated = !context.environment.accessibilityReduceMotion
         map.contentInset = UIEdgeInsets(top: topInset, left: 0, bottom: bottomInset, right: 0)
         map.attributionButtonMargins = CGPoint(x: 12, y: 12)
@@ -298,18 +273,17 @@ struct EventMap: UIViewRepresentable {
         }
         if context.coordinator.retryToken != retryToken {
             context.coordinator.retryToken = retryToken
-            // Стиль локальний і не міг не розібратись; перевстановлення змушує перепитати тайли.
+            // Перевстановлення стилю змушує перепитати тайли.
             context.coordinator.styleReplaced()
             map.styleJSON = styleJSON(context.environment.colorScheme)
         }
         controller?.map = map
         context.coordinator.installStyleIfReady(map)
-        // Район — межі району з полями, і «до міста» в районі теж повертає до них; вихід із району — назад до міста.
         let centerKey = cameraKey(districtID: district?.id ?? 0)
         if context.coordinator.centerKey != centerKey {
             context.coordinator.centerKey = centerKey
             if let district {
-                // Мапа щойно створена й ще без розміру: межі підганяємо, коли розкладка вже відбулась.
+                // Ще без розміру: межі підганяємо після розкладки.
                 if map.bounds.isEmpty {
                     DispatchQueue.main.async { [weak map] in if let map { fit(district, on: map, animated: false) } }
                 } else {
@@ -322,8 +296,7 @@ struct EventMap: UIViewRepresentable {
         context.coordinator.updateFeatures(map)
         context.coordinator.updateDistrict(map)
         context.coordinator.updateChosen(map)
-        // Вибір, якого ще нема серед подій (індекс у дорозі), не вважаємо наведеним: шукаємо знову,
-        // щойно зміниться склад. Інакше мапа, відкрита з деталей до приходу індексу, лишалась на місті.
+        // Вибір, якого ще нема серед подій (індекс у дорозі), не вважаємо наведеним: шукаємо знову зі зміною складу.
         let focusKey = "\(selectedID ?? "")#\(eventsRevision)#\(filterKey)"
         if context.coordinator.focusedID != selectedID, context.coordinator.focusKey != focusKey {
             context.coordinator.focusKey = focusKey
@@ -353,7 +326,7 @@ struct EventMap: UIViewRepresentable {
             sw: CLLocationCoordinate2D(latitude: district.south, longitude: district.west),
             ne: CLLocationCoordinate2D(latitude: district.north, longitude: district.east)
         )
-        // Зверху вдвічі: ряд чипів сягає нижче за `topInset`, і межа впиралась у нього.
+        // Зверху вдвічі: ряд чипів сягає нижче за `topInset`.
         let margin = UIEdgeInsets(top: districtMargin * 2, left: districtMargin, bottom: districtMargin, right: districtMargin)
         map.setVisibleCoordinateBounds(bounds, edgePadding: margin, animated: animated, completionHandler: nil)
     }
@@ -365,7 +338,6 @@ struct EventMap: UIViewRepresentable {
         var chosenKey = ""
         var districtKey = ""
         var focusedID: String?
-        /// Вибір і склад, для яких уже шукали подію, щоб не ходити по індексу на кожен кадр.
         var focusKey = ""
         var retryToken = 0
         var scheme: ColorScheme = .light
@@ -377,17 +349,16 @@ struct EventMap: UIViewRepresentable {
             install(style, on: mapView)
         }
 
-        /// Стиль уже розібрано без делегата: ставимо шари самі, один раз.
         func installStyleIfReady(_ map: MLNMapView) {
             guard !styleReady, let style = map.style else { return }
             install(style, on: map)
         }
 
-        /// Новий стиль стирає джерела й шари: ставимо знову.
+        /// Новий стиль стирає джерела й шари.
         func styleReplaced() { styleReady = false }
 
         private func install(_ style: MLNStyle, on mapView: MLNMapView) {
-            // Повторний addSource з тим самим id — виняток; лише оновлюємо події.
+            // Повторний addSource з тим самим id — виняток.
             guard style.source(withIdentifier: eventSourceID) == nil else {
                 styleReady = true
                 featureKey = ""
@@ -410,9 +381,8 @@ struct EventMap: UIViewRepresentable {
             style.addSource(events)
             style.addSource(point)
 
-            // Межа району — перфорацією, як лінія відриву квитка: круглі крапки чорнилом уздовж межі. Крапки — символами, а
-            // не пунктиром лінії: на Android пунктирний шар часом не малювався, а вигляд на обох платформах один. Під ними —
-            // паперова підкладка, бо на вулицях і воді тонка лінія губилась. Шари — під пінами.
+            // Крапки — символами, а не пунктиром: на Android пунктирний шар часом не малювався, а вигляд має бути один.
+            // Шари межі — під пінами.
             let district = MLNShapeSource(identifier: districtSourceID, shape: nil, options: nil)
             style.addSource(district)
             let casing = MLNLineStyleLayer(identifier: districtCasingID, source: district)
@@ -429,8 +399,6 @@ struct EventMap: UIViewRepresentable {
             border.iconIgnoresPlacement = NSExpression(forConstantValue: true)
             style.addLayer(border)
 
-            // Кластер — квиток із числом, у мові решти застосунку, а не чорне коло з ореолом. Більший кластер —
-            // трохи більший квиток.
             let cluster = MLNSymbolStyleLayer(identifier: clusterLayerID, source: events)
             cluster.iconImageName = NSExpression(forConstantValue: clusterIconName)
             cluster.iconScale = NSExpression(
@@ -460,7 +428,6 @@ struct EventMap: UIViewRepresentable {
             pins.predicate = NSPredicate(format: "cluster != YES")
             style.addLayer(pins)
 
-            // Підпис з кількістю подій біля піна: значок лишається впізнаваним.
             let perPin = MLNSymbolStyleLayer(identifier: pinCountID, source: events)
             perPin.text = NSExpression(format: "CAST(count, 'NSString')")
             perPin.textFontNames = NSExpression(forConstantValue: ["Noto Sans Bold"])
@@ -494,7 +461,7 @@ struct EventMap: UIViewRepresentable {
             // Під тему мапи, а не динамічним кольором: растр його не перечитує, і вночі брався денний.
             let surface = resolvedUIColor(Palette.surface, scheme)
             let brand = resolvedUIColor(Palette.brand, scheme)
-            // З невідомою: пін події з новішою категорією бере нейтральний значок, а не зникає.
+            // З невідомою: пін новішої категорії бере нейтральний значок, а не зникає.
             for category in EventCategory.entries {
                 let hue = categoryUIColor(category)
                 style.setImage(
@@ -518,7 +485,6 @@ struct EventMap: UIViewRepresentable {
             }, forName: districtDotName)
         }
 
-        /// Межа району: усі кільця лініями, зовнішні й дірки однаково. Перебудова — лише коли змінився район.
         func updateDistrict(_ map: MLNMapView) {
             guard styleReady, let source = map.style?.source(withIdentifier: districtSourceID) as? MLNShapeSource else { return }
             let key = parent.district.map { "\($0.id)" } ?? ""
@@ -539,7 +505,7 @@ struct EventMap: UIViewRepresentable {
             source.shape = MLNShapeCollectionFeature(shapes: lines)
         }
 
-        /// Крапка зустрічі — окреме джерело: не подія, в кластери не рахується.
+        /// Окреме джерело: крапка зустрічі в кластери не рахується.
         func updateChosen(_ map: MLNMapView) {
             guard styleReady, let source = map.style?.source(withIdentifier: pointSourceID) as? MLNShapeSource else { return }
             let key = parent.chosenPoint.map { "\($0.latitude),\($0.longitude)" } ?? ""
@@ -557,14 +523,13 @@ struct EventMap: UIViewRepresentable {
             let key = "\(parent.eventsRevision)#\(parent.filterKey)#" + (parent.selectedID ?? "")
             guard key != featureKey else { return }
             featureKey = key
-            // Групування спільне з Android і залежить лише від складу подій (eventsRevision).
+            // Групування спільне з Android.
             let pins = groupedPins(key: key, events: parent.events)
             let features: [MLNPointFeature] = pins.map { pin in
                 let feature = MLNPointFeature()
                 feature.coordinate = CLLocationCoordinate2D(latitude: pin.latitude, longitude: pin.longitude)
                 let isSelected = pin.contains(eventId: parent.selectedID)
                 feature.attributes = [
-                    // `id` — подія: решта екрана оперує подіями, не місцями.
                     "id": isSelected ? (parent.selectedID ?? pin.representative.id) : pin.representative.id,
                     "ids": pin.eventIds.joined(separator: ","),
                     "icon": iconName(pin.representative.category, selected: isSelected),
@@ -576,7 +541,6 @@ struct EventMap: UIViewRepresentable {
             source.shape = MLNShapeCollectionFeature(shapes: features)
         }
 
-        /// Піни поточного складу подій, перераховуються лише при його зміні.
         private var pinCache: (key: String, pins: [VenuePin])?
 
         private func groupedPins(key: String, events: [EventIndexEntry]) -> [VenuePin] {
@@ -586,7 +550,6 @@ struct EventMap: UIViewRepresentable {
             return pins
         }
 
-        /// Тап шукає спершу пін, потім кластер; кластер розкривається до зуму, що його розділяє.
         @objc func handleTap(_ gesture: UITapGestureRecognizer) {
             guard let map = gesture.view as? MLNMapView, map.style != nil else { return }
             let location = gesture.location(in: map)
@@ -601,7 +564,6 @@ struct EventMap: UIViewRepresentable {
                   let source = map.style?.source(withIdentifier: eventSourceID) as? MLNShapeSource else { return }
             let zoom = source.zoomLevel(forExpanding: cluster)
 
-            // Наближаємо лише якщо це справді змінює зум, інакше показуємо вміст.
             if zoom <= map.zoomLevel + 0.1 || zoom > 19 {
                 let ids = source.leaves(of: cluster, offset: 0, limit: clusterLeafLimit)
                     .flatMap { eventIDs(of: $0) }
@@ -610,7 +572,6 @@ struct EventMap: UIViewRepresentable {
             map.setCenter(cluster.coordinate, zoomLevel: min(19, zoom > 0 ? zoom : map.zoomLevel + 2), animated: true)
         }
 
-        /// Події місця, як їх записав `updateFeatures`.
         private func eventIDs(of feature: MLNFeature) -> [String] {
             if let joined = feature.attribute(forKey: "ids") as? String, !joined.isEmpty {
                 return joined.components(separatedBy: ",").filter { !$0.isEmpty }
@@ -641,32 +602,27 @@ struct EventMap: UIViewRepresentable {
     }
 }
 
-/// Місто, де людина зараз. Як на Android: спершу останнє відоме положення (миттєво), свіже лише
-/// уточнює; назва — від системного геокодера, а не «Поруч зі мною». Свіжий вимір того самого міста
-/// не перемикає місто вдруге: інакше видача перечитувалась би без причини.
+/// Як на Android: спершу останнє відоме положення, свіже лише уточнює. Те саме місто вдруге не оголошуємо.
 @MainActor final class LocationFinder: NSObject, ObservableObject, @preconcurrency CLLocationManagerDelegate {
     private let manager = CLLocationManager()
     private let geocoder = CLGeocoder()
     @Published var city: CityResult?
-    /// Саме положення, до геокодера: від нього «Ближче до мене» міряє відстані.
     @Published var point: CLLocationCoordinate2D?
-    /// Похибка [point] у метрах: зі зменшеною точністю (`NSLocationDefaultAccuracyReduced`) це кілометри.
+    /// Метри; зі зменшеною точністю (`NSLocationDefaultAccuracyReduced`) це кілометри.
     private(set) var accuracy: CLLocationAccuracy = 0
     @Published var message: String?
-    /// False — лише положення, без міста: «Ближче до мене» не має перемикати місто на екрані.
+    /// False — лише положення: «Ближче до мене» не перемикає місто.
     private let resolvesCity: Bool
-    /// Назва, вже віддана в межах поточного запиту.
     private var announced: String?
-    /// Положення просили. Система кличе `locationManagerDidChangeAuthorization` і при створенні
-    /// менеджера: без прапорця кожен екземпляр сам визначав місто, і воно перемикалось двічі.
+    /// Система кличе `locationManagerDidChangeAuthorization` і при створенні менеджера: без прапорця кожен
+    /// екземпляр сам визначав місто.
     private var wanted = false
     init(resolvesCity: Bool = true) {
         self.resolvesCity = resolvesCity
         super.init(); manager.delegate = self; manager.desiredAccuracy = kCLLocationAccuracyKilometer
     }
-    /// Людина ще не відповідала на системне питання.
     var undecided: Bool { manager.authorizationStatus == .notDetermined }
-    /// Останній запит завершився: місто прийшло, відмова чи збій. Його чекає перший стос (`RootView.openFirstDeck`).
+    /// Місто, відмова чи збій. Його чекає `RootView.openFirstDeck`.
     private(set) var settled = false
     func request() {
         announced = nil
@@ -680,8 +636,7 @@ struct EventMap: UIViewRepresentable {
         }
     }
     private func locate() {
-        // Свіжий вимір буває за десять секунд; останній відомий майже завжди вже є. Для відстаней — лише недавній:
-        // «Ближче до мене» бере перший вимір, і годинний кеш поставив би людину туди, де її вже нема.
+        // Для відстаней — лише недавній: «Ближче до мене» бере перший вимір.
         if let known = manager.location, resolvesCity || -known.timestamp.timeIntervalSinceNow < 120 { resolve(known) }
         manager.requestLocation()
     }
@@ -689,7 +644,6 @@ struct EventMap: UIViewRepresentable {
         guard wanted else { return }
         switch manager.authorizationStatus {
         case .authorizedWhenInUse, .authorizedAlways: locate()
-        // Відмову в системному питанні місто приймає мовчки, а «Ближче до мене» мусить зняти вибір і сказати чому.
         case .denied, .restricted:
             settled = true
             if !resolvesCity { message = Copy.location_denied_hint }
@@ -700,7 +654,6 @@ struct EventMap: UIViewRepresentable {
         if let last = locations.last { resolve(last) }
     }
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        // Останній відомий уже спрацював: мовчимо.
         if announced == nil && point == nil { message = Copy.location_failed_hint }
         settled = true
     }

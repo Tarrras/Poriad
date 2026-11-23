@@ -5,7 +5,6 @@ import app.poruch.domain.DeviceTouch
 import app.poruch.domain.DeviceTouchStore
 import kotlinx.serialization.json.*
 
-/** Останнє, що почув сервер каналу повернення, під префіксом `device:`: пристрій, а не акаунт. */
 class LocalDeviceTouch(private val database: PoruchDatabase) : DeviceTouchStore {
     override fun last(): DeviceTouch? {
         val stored = database.cacheQueries.readDevice(KEY).executeAsOneOrNull() ?: return null

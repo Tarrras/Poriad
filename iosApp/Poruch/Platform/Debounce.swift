@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Дія після паузи в змінах значення: `onChange` у спільний стан перемальовував весь екран на кожну літеру.
 private struct SettledChange<Value: Equatable>: ViewModifier {
     let value: Value
     let delay: Duration
@@ -23,7 +22,6 @@ private struct SettledChange<Value: Equatable>: ViewModifier {
 }
 
 extension View {
-    /// Викликає `action`, коли `value` не мінялось протягом `delay`.
     func onSettled<Value: Equatable>(
         _ value: Value,
         after delay: Duration = .milliseconds(150),

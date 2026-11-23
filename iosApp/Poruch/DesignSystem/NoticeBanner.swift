@@ -1,8 +1,7 @@
 import SwiftUI
 import Shared
 
-/// Банер під статус-баром, а не над таббаром. Тон несе зміст: червоний для помилки, зелений для
-/// успіху. Дотиків не забирає, крім власного хрестика: інакше він накривав поле пошуку під собою.
+/// Дотиків не забирає, крім хрестика: інакше банер накривав поле пошуку під собою.
 struct NoticeBanner: View {
     let text: String
     let error: Bool
@@ -44,7 +43,7 @@ struct NoticeBanner: View {
     }
 }
 
-/// Дані банера як `Equatable`-значення: спільний `AppNotice` — протокол, а `animation(value:)` і `task(id:)` потребують Equatable.
+/// `Equatable`-копія спільного `AppNotice` (протокол): `animation(value:)` і `task(id:)` потребують Equatable.
 struct Notice: Equatable {
     let text: String
     let isError: Bool
@@ -54,7 +53,6 @@ extension AppNotice {
     var presented: Notice { Notice(text: text, isError: isError) }
 }
 
-/// Показує банер над будь-яким екраном і сам тримає затримку й згасання.
 struct NoticeOverlay: ViewModifier {
     let notice: Notice?
     let dismiss: () -> Void
@@ -73,7 +71,7 @@ struct NoticeOverlay: ViewModifier {
             .task(id: notice) {
                 guard let notice else { return }
                 shown = notice
-                // Банер згори VoiceOver не бачить, поки до нього не дійдуть: відмову чи успіх кажемо вголос.
+                // Банер згори VoiceOver не бачить, поки до нього не дійдуть: оголошуємо вголос.
                 AccessibilityNotification.Announcement(notice.text).post()
                 try? await Task.sleep(for: .seconds(notice.isError ? errorHold : infoHold))
                 dismiss()
@@ -87,6 +85,5 @@ extension View {
     }
 }
 
-/// Досить, щоб прочитати; помилки висять довше, бо просять рішення.
 private let infoHold: TimeInterval = 3
 private let errorHold: TimeInterval = 5

@@ -21,7 +21,7 @@ final class KeychainSessionStore: SecureSessionStore {
             var query = base; query[kSecValueData as String] = data; query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
             status = SecItemAdd(query as CFDictionary, nil)
         }
-        // Сесія не записалась — наступний запуск буде без входу. Лише код, без вмісту.
+        // Лише код статусу, без вмісту сесії.
         if status != errSecSuccess { NSLog("Poruch/keychain: session write failed, status %d", status) }
     }
     func clear() {
@@ -30,8 +30,7 @@ final class KeychainSessionStore: SecureSessionStore {
     }
 }
 
-/// `AppModel` без підписки на `objectWillChange`: екран, що бере модель звідси, перемальовується лише
-/// зі своїм станом (`@Observable` обгорткою презентера), а не на кожну емісію стору.
+/// Без підписки на `objectWillChange`: екран перемальовується лише зі своїм станом, а не на кожну емісію стору.
 private struct AppModelKey: EnvironmentKey { static let defaultValue: AppModel? = nil }
 extension EnvironmentValues {
     /// Неявно розгорнутий: ключ пишеться через get-set, і примусове розгортання в getter падало ще до запису.
@@ -41,10 +40,8 @@ extension EnvironmentValues {
     }
 }
 
-/// Вісім полів, яких треба кореню (онбординг, таббар, листи, банер): `@Observable` поштучно, тож `RootView`
-/// із таббаром і чотирма стеками перераховується лише коли змінилось одне з них, а не на кожну емісію стору.
+/// `@Observable` поштучно: `RootView` перераховується лише зі зміною цих полів, а не на кожну емісію стору.
 @MainActor @Observable final class RootScreenModel {
-    /// Стан уже є: до того невідомо, чи потрібен онбординг.
     private(set) var ready = false
     private(set) var needsOnboarding = false
     private(set) var digestEnabled = true
@@ -52,20 +49,15 @@ extension EnvironmentValues {
     private(set) var savesMade: Int32 = 0
     private(set) var reviewMoment = false
     private(set) var waitingEvents = 0
-    /// Нове в підписках: крапка на «Профілі».
     private(set) var newFollows = false
     private(set) var signedIn = false
     private(set) var passwordRecovery = false
     private(set) var notice: AppNotice?
-    /// Райони з «Моїх місць»: дзвінок у рядку району без підписки шторки на весь стор.
     private(set) var followedDistricts: Set<Int64> = []
-    /// Квиток, що прийшов файлом, — шторка підтвердження поверх будь-якої вкладки (docs/ticket-wallet.md).
     var ticketIntake: TicketIntake?
-    /// Квиток на весь екран, коли шторка закриється: «Показати квиток» з дубля.
     var ticketNext: TicketRoute?
-    /// Квиток щойно додано: корінь веде в «Мої події», а ті — у «Іду», де він лежить. «Мої події» скидають.
+    /// Скидають «Мої події» після перемикання своєї вкладки.
     var ticketAdded = false
-    /// Квиток на весь екран: з нагадування «за годину» чи з «Моїх подій».
     var shownTicket: TicketRoute?
 
     func apply(_ state: AppState) {
@@ -83,7 +75,7 @@ extension EnvironmentValues {
         if passwordRecovery != state.session.passwordRecovery { passwordRecovery = state.session.passwordRecovery }
         let districts = Set(state.zones.compactMap { ($0 as? ZoneArea)?.districtId })
         if followedDistricts != districts { followedDistricts = districts }
-        // Kotlin-інтерфейс — протокол без `Equatable`: порівнюємо за посиланням, обʼєкт сповіщення один на емісію.
+        // Kotlin-інтерфейс — протокол без `Equatable`: порівнюємо за посиланням.
         if (notice as AnyObject?) !== (state.notice as AnyObject?) { notice = state.notice }
     }
 }
@@ -93,47 +85,39 @@ extension EnvironmentValues {
     var app: PoruchApp { graph.app }
     @Published var state: AppState?
 
-    /// Індекс для мапи, зібраний раз на емісію стану: кожен доступ до Kotlin-списку — міст.
+    /// Swift-копії: кожен доступ до Kotlin-списку — міст.
     @Published private(set) var mapEntries: [EventIndexEntry] = []
-    /// Завантажені картки в порядку показу. Може бути менше за `mapEntries`.
     @Published private(set) var cards: [Event] = []
-    /// Усі завантажені картки за id. `cards` — лише суцільний початок стрічки, а стос майданчика розкиданий по індексу.
+    /// `cards` — лише суцільний початок стрічки; картки стосу майданчика шукати тут.
     @Published private(set) var cardsByID: [String: Event] = [:]
 
-    /// Змінюється лише зі складом подій: дешевий ключ замість порівняння списків.
+    /// Ревізії — дешеві ключі замість порівняння списків. `eventsRevision` — лише зі складом подій.
     @Published private(set) var eventsRevision = 0
-    /// Змінюється з кожним новим `mapEntries` і `cardsByID`: ключ для похідних списків екранів.
     private(set) var entriesRevision = 0
     private(set) var cardsRevision = 0
 
-    /// Набори, а не Kotlin-масиви: кожна картка питає «я збережена?», і масив був би лінійним пошуком через міст.
+    /// Набори: Kotlin-масив був би лінійним пошуком через міст на кожну картку.
     @Published private(set) var savedIDs: Set<String> = []
     @Published private(set) var waitlistedIDs: Set<String> = []
 
-    /// Головна: стан екрана зі спільного `HomePresenter`, той самий, що й на Android. Спостерігається
-    /// окремо від `AppModel`, тож головна перемальовується лише зі своїм станом.
     let root = RootScreenModel()
     lazy var homeScreen = HomeScreenModel(app: app)
     lazy var exploreScreen = ExploreScreenModel(app: app)
     lazy var myEventsScreen = MyEventsScreenModel(app: app)
 
     private var subscription: Subscription?
-    /// Мережа зникла й повернулась: спільний код перезапускає деталі, що зависли чи впали, і мапу з кешу.
     private let network = NWPathMonitor()
-    /// Версії зі спільного стану: порівнюємо числа, а не обходимо тисячі записів через міст на кожну емісію.
+    /// Порівнюємо версії, а не обходимо тисячі записів через міст на кожну емісію.
     private var lastIndexVersion: Int32 = -1
     private var lastFeedVersion: Int32 = -1
     private var lastSelectedID: String?
-    /// Id індексу набором: перевірка обраної події без лінійного пошуку.
     private var indexIDs: Set<String> = []
     init() {
-        // Лог лише в debug-збірці.
         #if DEBUG
         PoruchLog.shared.enabled = true
         #endif
         let info = Bundle.main.infoDictionary ?? [:]
-        // Адреса, ключ і схема — лише свого середовища, з Config.xcconfig через Info.plist: prod-бінарник
-        // не несе dev. Без значень спільний шар каже «не налаштовано», а не йде кудись навмання.
+        // Лише з Config.xcconfig через Info.plist: prod-бінарник не несе dev. Порожні — спільний шар каже «не налаштовано».
         let config = AppConfig(
             supabaseUrl: info["SUPABASE_URL"] as? String ?? "",
             publishableKey: info["SUPABASE_KEY"] as? String ?? "",
@@ -142,20 +126,18 @@ extension EnvironmentValues {
             appVersion: info["CFBundleShortVersionString"] as? String ?? "dev",
             geocoderUrl: "https://photon.komoot.io/api/"
         )
-        // Один центр сповіщень для нагадувань і запитів: делегат у нього теж один.
+        // Один обʼєкт на всі три ролі: делегат центру сповіщень один.
         let notifications = LocalReminderScheduler.shared
         graph = AppGraph(config: config, sessionStore: KeychainSessionStore(), reminders: notifications, requestNotifier: notifications, chatNotifier: notifications)
         PoruchLog.shared.i(tag: "app") { "graph created" }
-        // Amplitude — після графа: збережена відмова від аналітики вже в PoruchAnalytics і діє з першої
-        // події. Мережевий автозбір не вмикаємо: URL запитів несуть id. Replay ховає весь текст — те саме
-        // правило «жодних імен і текстів», що й для подій. Перемикач у профілі далі веде optOut разом із Firebase.
+        // Після графа: збережена відмова від аналітики діє з першої події. Без мережевого автозбору (URL несуть id);
+        // replay ховає весь текст.
         if let key = info["AMPLITUDE_API_KEY"] as? String, !key.isEmpty {
             let amplitude = Amplitude(configuration: Configuration(
                 apiKey: key, optOut: !PoruchAnalytics.shared.enabled,
                 autocapture: AutocaptureOptions.all.subtracting(.networkTracking)
             ))
             amplitude.add(plugin: AmplitudeSwiftSessionReplayPlugin(sampleRate: 1, maskLevel: .conservative))
-            // Словник подій (docs/analytics.md) — і сюди: воронки тут простіші, а replay фільтрується за подією.
             let firebaseSink = PoruchAnalytics.shared.sink
             PoruchAnalytics.shared.sink = { name, params in
                 firebaseSink?(name, params)
@@ -169,7 +151,7 @@ extension EnvironmentValues {
         } else {
             PoruchLog.shared.w(tag: "analytics") { "Amplitude API key missing — analytics disabled" }
         }
-        // Раз на життя моделі, а не в `start`: монітор після `cancel` не перезапускається.
+        // Не в `start`: монітор після `cancel` не перезапускається.
         network.pathUpdateHandler = { [app] path in app.networkChanged(available: path.status == .satisfied) }
         network.start(queue: .main)
         start()
@@ -182,12 +164,11 @@ extension EnvironmentValues {
     }
 
     private func apply(_ state: AppState) {
-        // Чернетка події належить людині, а не телефону: після виходу наступний акаунт її не бачить.
+        // Чернетки належать акаунту: після виходу стираємо.
         if self.state?.session.userId != nil && state.session.userId == nil { EventEditorModel.clearDrafts() }
         self.state = state
         root.apply(state)
-        // Мапа малює індекс, картки приїжджають вікном; порядок один. Емісій багато (вибір у
-        // каруселі, чат, прапорці завантаження), а індекс міняється рідко: перебудова лише за версією.
+        // Емісій багато, а індекс міняється рідко: перебудова лише за версією.
         let indexChanged = state.map.indexVersion != lastIndexVersion
         if indexChanged {
             lastIndexVersion = state.map.indexVersion
@@ -198,8 +179,7 @@ extension EnvironmentValues {
         if indexChanged || selectedID != lastSelectedID {
             lastSelectedID = selectedID
             let index = state.map.index
-            // Подія, на яку навели з деталей, може не бути у видачі: додаємо, щоб був пін. Сеанс
-            // прокату «вже там» через представника, інакше пін майданчика рахував би прокат двічі.
+            // Обрана подія поза видачею — додаємо для піна. Сеанс прокату вже там через представника, інакше рахувався б двічі.
             if let selected = state.detail.event, !indexIDs.contains(selected.id),
                !index.contains(where: { run in run.sessions.contains { $0.id == selected.id } }) {
                 mapEntries = index + [selected.asIndexEntry()]
@@ -215,7 +195,7 @@ extension EnvironmentValues {
                 .merging(state.cards.map { ($0.key as String, $0.value) }) { current, _ in current }
             cardsRevision &+= 1
         }
-        // Присвоюємо лише зміну: кожне присвоєння @Published перемальовує всіх спостерігачів.
+        // Лише зміну: кожне присвоєння @Published перемальовує всіх спостерігачів.
         let saved = Set(state.library.savedIds)
         if saved != savedIDs { savedIDs = saved }
         let waitlisted = Set(state.library.waitlistedIds)
@@ -223,16 +203,13 @@ extension EnvironmentValues {
     }
     func stop() { subscription?.close(); subscription = nil }
 
-    // ---- Потяг вниз. Kotlin-suspend кличемо з головного потоку, тож обгортки на `@MainActor`
-    // моделі, а не в `.refreshable` напряму. Збій не кидає: він уже в `state.notice`.
-
-    /// Головна: перечитати все, як при поверненні в застосунок, і дочекатись відповідей.
+    // Kotlin suspend — лише з головного потоку: обгортки на `@MainActor`-моделі, а не в `.refreshable` напряму.
+    // Збій не кидає: він уже в `state.notice`.
     func reloadAll() async { try? await app.reloadAll() }
     func reloadMyEvents() async { try? await app.reloadMyEvents() }
     func reloadEvent(id: String) async { try? await app.reloadEvent(id: id) }
 
-    /// Подія з повними фото й відео (`Event.mediaLoaded`): картки стрічки їх не несуть, тоді — деталі (`event_details`).
-    /// Деталі не доїхали — nil: «Повторити» й «Пост для Threads» не йдуть мовчки без медіа, а збій уже каже банер.
+    /// Подія з повними медіа (картки стрічки їх не несуть). Nil — деталі не доїхали; збій уже в банері.
     func withMedia(_ event: Event) async -> Event? {
         guard !event.mediaLoaded else { return event }
         await reloadEvent(id: event.id)

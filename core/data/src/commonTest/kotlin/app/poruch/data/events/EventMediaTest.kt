@@ -12,7 +12,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.*
 import kotlin.test.*
 
-/** Фото й відео події (docs/organizers-1.5.md, 1.3 і хвиля 2): що йде в `create_event` і Storage, що приходить з деталей. */
 class EventMediaTest {
     private val base = "https://test.invalid"
     private val requests = mutableListOf<Pair<HttpRequestData, String>>()
@@ -27,7 +26,6 @@ class EventMediaTest {
     private val draft = EventDraft("Прогулянка", "Зустріч у центрі міста", EventCategory.OUTDOORS, "Київ", "Поділ", 50.45, 30.5,
         "2090-01-01T10:00:00Z", "2090-01-01T12:00:00Z", "Europe/Kyiv", 10)
 
-    /** Список — лише те, що вже в теці події: нове вантажиться після створення. Null — не чіпати, і так і йде. */
     @Test fun createSendsOnlyRemoteMedia() = runTest {
         val video = EventMedia(MediaKind.VIDEO, "$base/storage/v1/object/public/event-videos/u1/e1/v.mp4", "$base/storage/v1/object/public/event-images/u1/e1/p.jpg")
         authoring().create("e1", draft.copy(media = listOf(
@@ -56,7 +54,6 @@ class EventMediaTest {
             assertFailsWith<AppFailure> { authoring().uploadVideo("e1", ByteArray(MediaRules.VIDEO_MAX_BYTES + 1)) }.error)
     }
 
-    /** «Повторити»: Storage `copy` у теку нової події, той самий бакет, нове імʼя. */
     @Test fun copyingKeepsTheBucket() = runTest {
         val url = authoring { "{\"Key\":\"x\"}" }.copyMedia("$base/storage/v1/object/public/event-videos/u1/old/v.mp4", "new")
         val (request, body) = requests.single()
@@ -76,7 +73,6 @@ class EventMediaTest {
         assertEquals(HttpMethod.Delete, requests.single().first.method)
     }
 
-    /** З `event_details`: порядок організатора; невідомий вид і відео без постера — не показуємо. */
     @Test fun detailsCarryTheMedia() {
         val row = """{"id":"e1","title":"Т","category":"music","city":"Київ","address":"А","starts_at":"2030-01-01T10:00:00Z",
             "ends_at":"2030-01-01T12:00:00Z","time_zone":"Europe/Kyiv","status":"published","latitude":50.0,"longitude":30.0,

@@ -17,10 +17,6 @@ import androidx.compose.ui.unit.dp
 import app.poruch.android.R
 import app.poruch.android.ui.*
 
-/**
- * Екран артиста: шапка з іменем і «Стежити», під нею найближчі події тими самими рядками, що видача пошуку. Порожньо —
- * «Поки нічого не заплановано»: підписка якраз для цього.
- */
 @Composable
 fun ArtistScreen(state: ArtistUiState, onIntent: (ArtistIntent) -> Unit) {
     val colors = Poruch.colors

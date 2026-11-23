@@ -42,16 +42,12 @@ import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-// «Подію створено» (docs/organizers-1.5.md, 1.6): після публікації — не одразу деталі, а дії з посиланням.
-
 data class PublishedState(
-    /** Зі спільного стану ([app.poruch.shared.AppState.published]); null — екран більше не потрібен. */
     val published: PublishedEvent? = null,
-    /** Сама подія для квитка під штампом: з «Моїх подій», деталей чи карток. Null — ще не приїхала, лишається назва. */
     val event: Event? = null,
-    /** «Поділитися з другом» чекає особисте посилання. */
     val sharing: Boolean = false
 )
 
@@ -59,23 +55,18 @@ sealed interface PublishedIntent {
     data object Share : PublishedIntent
     data object Copy : PublishedIntent
     data object Calendar : PublishedIntent
-    /** Рядок про кабінет на сайті (лише з [PublishedEvent.cabinet]). */
     data object Cabinet : PublishedIntent
-    /** «Готово» чи системне «назад». */
     data object Done : PublishedIntent
 }
 
 sealed interface PublishedEffect {
-    /** «Поширити анонс»: пост для Threads з фото й відео події, якщо їх уже видно. */
     data class Promote(val media: List<EventMedia>, val post: String) : PublishedEffect
-    /** «Поділитися з другом»: особисте посилання `?by=`. */
     data class Friend(val link: String) : PublishedEffect
     data class Copy(val link: String) : PublishedEffect
     data class Calendar(val event: PublishedEvent) : PublishedEffect
-    /** Кабінет організатора — у браузері. */
     data class Browse(val url: String) : PublishedEffect
     data class OpenDetail(val id: String) : PublishedEffect
-    /** Стану нема (процес відновився з цим екраном): назад. */
+    // Стану нема: процес відновився з цим екраном.
     data object Close : PublishedEffect
 }
 
@@ -104,8 +95,10 @@ class PublishedViewModel(private val app: PoruchApp) : MviViewModel<PublishedSta
                     reduce { copy(sharing = true) }
                     val effect = try {
                         if (published.shareMode == ShareMode.PROMOTE) PublishedEffect.Promote(media(published.id), published.post)
-                        // Особисте посилання — від сервера; без мережі — звичайне, а не падіння.
-                        else PublishedEffect.Friend(runCatching { app.inviteLink(published.id) }.getOrDefault(published.link))
+                        // Без мережі — звичайне посилання, а не падіння; скасування не ковтаємо.
+                        else PublishedEffect.Friend(
+                            runCatching { app.inviteLink(published.id) }.getOrElse { if (it is CancellationException) throw it else published.link }
+                        )
                     } finally { reduce { copy(sharing = false) } }
                     send(effect)
                 }
@@ -121,21 +114,13 @@ class PublishedViewModel(private val app: PoruchApp) : MviViewModel<PublishedSta
         }
     }
 
-    /**
-     * Фото й відео щойно опублікованої — лише з повних деталей ([known]); ще не приїхали — дочитуємо. Не вдалось — пост з
-     * текстом без файлів (текст однаково в буфері), а збій каже банер.
-     */
+    // Медіа — лише з повних деталей ([known]), інакше дочитуємо. Не вдалось — пост без файлів, а збій каже банер.
     private suspend fun media(id: String): List<EventMedia> {
         val event = app.known(id) ?: run { app.reloadEvent(id); app.known(id) }
         return event?.let { it.media.ifEmpty { listOfNotNull(it.imageUrl?.let { url -> EventMedia(MediaKind.PHOTO, url) }) } }.orEmpty()
     }
 }
 
-/**
- * Згори вниз (docs/design-wow-1.5.md, «Публікація й «Подію створено»»): штамп С1, заголовок, справжній квиток події, що
- * виїжджає з прорізу під заголовком (другий «вау» потоку), одна головна дія, одна другорядна, календар текстом, а
- * «Готово» — текстовою кнопкою внизу, як і системне «назад».
- */
 @Composable
 fun PublishedScreen(state: PublishedState, onIntent: (PublishedIntent) -> Unit) {
     val colors = Poruch.colors
@@ -146,7 +131,6 @@ fun PublishedScreen(state: PublishedState, onIntent: (PublishedIntent) -> Unit) 
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Spacing.page).padding(top = Spacing.xl),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
-            // Раз; без анімацій — одразу останній кадр (штамп уже стоїть).
             val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.published))
             val reduced = Poruch.reducedMotion
             val progress by animateLottieCompositionAsState(composition, isPlaying = !reduced)
@@ -159,14 +143,12 @@ fun PublishedScreen(state: PublishedState, onIntent: (PublishedIntent) -> Unit) 
                 TitleRules.display(published.title), style = MaterialTheme.typography.bodyLarge, color = colors.inkSecondary,
                 textAlign = TextAlign.Center
             )
-            // Що далі: людина знає, звідки дізнається про тих, хто прийде, і де їх шукати.
             Text(
                 stringResource(R.string.published_next), style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary,
                 textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(Spacing.sm))
             val share = stringResource(if (published.shareMode == ShareMode.PROMOTE) R.string.share_promote else R.string.share_friend)
-            // Маленька компанія (до 12 місць): посилання у свій чат — першим, анонс — другим. Більшій потрібні нові люди.
             if (published.small) {
                 PrimaryButton(stringResource(R.string.published_copy_link), { onIntent(PublishedIntent.Copy) }, Modifier.fillMaxWidth(), icon = PoruchIcons.link)
                 SecondaryButton(share, { onIntent(PublishedIntent.Share) }, Modifier.fillMaxWidth(), enabled = !state.sharing, icon = PoruchIcons.share)
@@ -178,7 +160,6 @@ fun PublishedScreen(state: PublishedState, onIntent: (PublishedIntent) -> Unit) 
                 stringResource(R.string.published_calendar), { onIntent(PublishedIntent.Calendar) },
                 tone = colors.inkSecondary, icon = PoruchIcons.calendar
             )
-            // Тому, хто веде події не вперше: кабінет на сайті. Тихо, останнім рядком — це не дія цього екрана.
             if (published.cabinet) GhostButton(
                 stringResource(R.string.published_cabinet), { onIntent(PublishedIntent.Cabinet) },
                 tone = colors.inkSecondary, icon = PoruchIcons.globe
@@ -191,10 +172,6 @@ fun PublishedScreen(state: PublishedState, onIntent: (PublishedIntent) -> Unit) 
     }
 }
 
-/**
- * Квиток щойно створеної — як картка мапи, але пласко: він у потоці. Виїжджає з прорізу під заголовком, наче з каси:
- * обрізаний контейнер і зсув на власну висоту, 1 с після паузи 0,35 с. Без анімацій — одразу на місці. Тап — деталі.
- */
 @Composable
 private fun PrintedTicket(event: Event, onOpen: () -> Unit) {
     val reduced = Poruch.reducedMotion

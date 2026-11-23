@@ -3,7 +3,6 @@ package app.poruch.android.feature
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.Intent
 import android.location.Geocoder
 import android.location.LocationManager
 import android.os.Build
@@ -16,11 +15,14 @@ import androidx.compose.runtime.Composable
 import app.poruch.android.ui.Unfold
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,7 +44,9 @@ import app.poruch.domain.CityResult
 import app.poruch.domain.HomeLocation
 import app.poruch.domain.MyEventsTab
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
@@ -52,27 +56,21 @@ import org.koin.core.parameter.parametersOf
 import java.util.Locale
 import kotlin.concurrent.thread
 
-/*
- * Маршрути — шов між екраном і платформою: беруть ViewModel з Koin, перетворюють ефекти на
- * навігацію чи системні виклики. Composable лише малюють стан і шлють інтенти.
- *
- * Два терміни життя моделей: вкладка ([activityStoreOwner]) переживає перемикання, пушнутий екран
- * бере модель зі сховища свого запису стека і чиститься при знятті.
- */
-
-/** Деталі події: натиснутий квиток розгортається в них (Morph.kt), інші шляхи (пуш, рядок-посилання) — звичайний перехід. */
 private fun Navigator.openDetail(id: String, requests: Boolean = false) {
     val ticket = Unfold.pending?.takeIf { it.id == id }
     if (ticket != null) Unfold.open(ticket) { open(Detail(id, requests)) } else { Unfold.forget(id); open(Detail(id, requests)) }
 }
 
-/** Збирає одноразові ефекти, поки маршрут на екрані. */
 @Composable
 private fun <E> Flow<E>.handle(onEffect: (E) -> Unit) {
-    LaunchedEffect(this) { collect(onEffect) }
+    val current by rememberUpdatedState(onEffect)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(this, lifecycle) {
+        // Main.immediate: ефект, уже взятий з каналу, не губиться, якщо збір скасовують на ON_STOP.
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { withContext(Dispatchers.Main.immediate) { collect { current(it) } } }
+    }
 }
 
-/** Онбординг. Без власної навігації: стор позначає відповіді даними, і корінь показує застосунок. */
 @Composable
 fun OnboardingRoute() {
     val model = koinViewModel<OnboardingViewModel>(viewModelStoreOwner = activityStoreOwner())
@@ -106,8 +104,7 @@ fun ExploreRoute(focusId: String, navigator: Navigator) {
     val context = LocalContext.current
     val nearbyLabel = stringResource(R.string.nearby)
     val model = koinViewModel<ExploreViewModel>(viewModelStoreOwner = activityStoreOwner())
-    // Мапу відкрили з деталей події: наводимось на неї — один раз на запис стека, а не на кожне повернення
-    // кореня в композицію (з деталей іншої події, під predictive back): інакше стос закривався і мапа стрибала назад.
+    // Наводимось один раз на запис стека, а не на кожне повернення в композицію (predictive back): інакше мапа стрибала.
     var focusedOn by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(focusId) {
         if (focusId.isNotEmpty() && focusedOn != focusId) { focusedOn = focusId; model.dispatch(ExploreIntent.FocusEvent(focusId)) }
@@ -124,7 +121,6 @@ fun ExploreRoute(focusId: String, navigator: Navigator) {
             onUnavailable = { model.dispatch(ExploreIntent.LocationDenied) }
         )
     }
-    // «Ближче до мене»: той самий дозвіл, але лише положення — місто на екрані лишається.
     val nearPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
         if (results.values.none { it }) return@rememberLauncherForActivityResult model.dispatch(ExploreIntent.NearUnavailable)
         context.lastKnownPosition(
@@ -139,7 +135,7 @@ fun ExploreRoute(focusId: String, navigator: Navigator) {
             ExploreEffect.CreateEvent -> navigator.createEvent()
             ExploreEffect.SignIn -> navigator.open(Auth(AuthReason.FOLLOW))
             ExploreEffect.AskLocationPermission -> permission.launch(
-                // Лише приблизна: «події поруч» — це кілометр, а не метр, і Play не питає, навіщо точна.
+                // Лише приблизна: точна не потрібна, і Play тоді не питає, навіщо вона.
                 arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION)
             )
             ExploreEffect.LocateNear -> nearPermission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION))
@@ -166,7 +162,6 @@ fun MyEventsRoute(navigator: Navigator) {
             is MyEventsEffect.Invite -> context.inviteEvent(effect.event, effect.link)
         }
     }
-    // Щойно доданий квиток лежить у «Квитках» — туди й перемикаємо, навіть якщо людина стояла в іншому розрізі.
     LaunchedEffect(WalletUi.added) {
         if (!WalletUi.added) return@LaunchedEffect
         WalletUi.added = false
@@ -184,8 +179,6 @@ fun DetailRoute(route: Detail, navigator: Navigator) {
     val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         model.dispatch(DetailIntent.NotificationPermissionAnswered(granted))
     }
-    // Деталі, що виросли з квитка (головна, мапа, «Мої події», артист, інші деталі), складаються в нього назад: і «Назад»
-    // жестом (квиток за пальцем), і стрілкою. Куди саме — Unfold питає джерело вже після повернення (Morph.kt).
     val folds = navigator.current == route && Unfold.canFold(route.eventId)
     val back = { if (!(folds && Unfold.fold(route.eventId, navigator::back))) navigator.back() }
     val scope = rememberCoroutineScope()
@@ -220,9 +213,8 @@ fun DetailRoute(route: Detail, navigator: Navigator) {
             is DetailEffect.ThreadsPost -> scope.launch { context.shareThreadsPost(effect.event.shareMedia, effect.text) }
         }
     }
-    // Після повернення з іншого екрана деталей слот відкритої події треба забрати назад. На ON_RESUME, не на
-    // першу композицію: під час жесту predictive back попередній екран лише STARTED, і він не має красти слот
-    // у того, що ще під пальцем.
+    // Забираємо спільний слот деталей назад на ON_RESUME, не на першу композицію: під predictive back попередній
+    // екран лише STARTED і не має красти слот у того, що ще під пальцем.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.dispatch(DetailIntent.Reopen) }
     DetailScreen(model.state.collectAsStateWithLifecycle().value, model::dispatch, focusRequests = route.requests)
 }
@@ -236,7 +228,7 @@ fun ArtistRoute(route: ArtistPage, navigator: Navigator) {
             is ArtistEffect.OpenEvent -> navigator.openDetail(effect.id)
         }
     }
-    // Після повернення з іншого екрана артиста слот стану треба забрати назад (на ON_RESUME, як у деталях).
+    // На ON_RESUME, як у деталях.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.dispatch(ArtistIntent.Reopen) }
     ArtistScreen(model.state.collectAsStateWithLifecycle().value, model::dispatch)
 }
@@ -286,16 +278,14 @@ fun AuthRoute(route: Auth, navigator: Navigator) {
                 try {
                     googleIdToken(context, effect.nonce)?.let { model.dispatch(AuthIntent.GoogleToken(it)) }
                 } catch (e: GetCredentialException) {
-                    // Нема акаунта Google на пристрої, нема Play-сервісів, збій мережі: людина бачить це тут,
-                    // а не в банері спільного шару — до нього справа не дійшла.
+                    // До спільного шару (і його банера) справа не дійшла — кажемо тут.
                     PoruchLog.w("auth") { "google credential failed: ${e.type}" }
                     context.toast(if (e is NoCredentialException) R.string.google_no_account else R.string.google_sign_in_failed)
                 }
             }
             AuthEffect.Close -> navigator.back()
-            // Увійшли. З «Опублікувати» під входом той самий редактор: подія там публікується сама.
+            // Під входом з «Опублікувати» лежить редактор: він публікує подію сам.
             AuthEffect.SignedIn -> navigator.back()
-            AuthEffect.OpenMail -> context.openMailApp()
             is AuthEffect.OpenLink -> if (!context.openLink(effect.url)) context.toast(R.string.link_unavailable)
         }
     }
@@ -354,7 +344,6 @@ fun MyPlacesRoute(navigator: Navigator) {
     MyPlacesScreen(model.state.collectAsStateWithLifecycle().value, model::dispatch)
 }
 
-/** «Подію створено»: «Готово» й «назад» ведуть на деталі події, сам екран зі стека зникає. */
 @Composable
 fun PublishedRoute(navigator: Navigator) {
     val model = koinViewModel<PublishedViewModel>()
@@ -366,7 +355,7 @@ fun PublishedRoute(navigator: Navigator) {
             is PublishedEffect.Friend -> context.shareLink(effect.link)
             is PublishedEffect.Copy -> {
                 context.copyText(effect.link)
-                // З Android 13 про скопійоване каже сама система; наш тост лягав поверх її плашки й закривав «Готово».
+                // З Android 13 про копіювання каже система; наш тост закривав її плашку й «Готово».
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) context.toast(R.string.published_link_copied)
             }
             is PublishedEffect.Calendar -> with(effect.event) {
@@ -380,32 +369,20 @@ fun PublishedRoute(navigator: Navigator) {
     PublishedScreen(model.state.collectAsStateWithLifecycle().value, model::dispatch)
 }
 
-/** Той самий стан профілю: поле нового пароля й прапорець відновлення живуть у ньому. */
+// Модель профілю: поле нового пароля й прапорець відновлення живуть у ній.
 @Composable
 fun NewPasswordRoute(navigator: Navigator) {
     val model = koinViewModel<ProfileViewModel>(viewModelStoreOwner = activityStoreOwner())
     val state = model.state.collectAsStateWithLifecycle().value
-    // Пароль збережено — екран більше не потрібен.
     LaunchedEffect(state.passwordRecovery) { if (!state.passwordRecovery) navigator.back() }
     NewPasswordScreen(state, model::dispatch)
 }
 
-/** Поштовий застосунок за категорією, без переліку клієнтів. Якщо його нема, лишаємось тут. */
-private fun Context.openMailApp() {
-    val intent = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_EMAIL)
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    runCatching { startActivity(intent) }
-}
-
-/**
- * Місто за положенням: людина живе не в «Поруч зі мною», а в Полтаві. Геокодер системний, без
- * мережі своєї; коли він мовчить, лишається [fallback].
- */
 internal fun Context.cityAt(latitude: Double, longitude: Double, fallback: String, onCity: (CityResult) -> Unit) {
     val done = { places: List<android.location.Address> ->
         onCity(CityResult(places.firstOrNull()?.locality?.takeIf { it.isNotBlank() } ?: fallback, latitude, longitude))
     }
-    // У місті з подіями назва — його, а не громади від геокодера.
+    // Спершу наше місто з подіями: геокодер дав би назву громади.
     HomeLocation.around(latitude, longitude)?.let { return onCity(CityResult(it.city, it.latitude, it.longitude)) }
     if (!Geocoder.isPresent()) return done(emptyList())
     val geocoder = Geocoder(this, Locale.getDefault())
@@ -422,7 +399,6 @@ internal fun Context.cityAt(latitude: Double, longitude: Double, fallback: Strin
     }
 }
 
-/** Грубе положення без підписки: останнього відомого досить, свіже просимо лише коли його нема. */
 @SuppressLint("MissingPermission")
 internal fun Context.lastKnownPosition(onFound: (latitude: Double, longitude: Double, accuracy: Double) -> Unit, onUnavailable: () -> Unit) {
     val manager = getSystemService(Context.LOCATION_SERVICE) as LocationManager

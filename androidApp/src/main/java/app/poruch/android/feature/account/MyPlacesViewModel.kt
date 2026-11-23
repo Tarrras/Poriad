@@ -9,7 +9,7 @@ import app.poruch.shared.PoruchApp
 
 class MyPlacesViewModel(private val app: PoruchApp) :
     MviViewModel<MyPlacesState, MyPlacesIntent, MyPlacesEffect>(MyPlacesState()) {
-    /** Точка в полігоні для кожної події — лише коли райони чи індекс справді інші. */
+    // Точка в полігоні для кожної події дорога: перераховуємо, лише коли райони чи індекс — інші об'єкти.
     private var ranked: Triple<List<District>, Any, List<DistrictHit>>? = null
 
     init {
@@ -32,7 +32,7 @@ class MyPlacesViewModel(private val app: PoruchApp) :
             is MyPlacesIntent.ToggleDistrict -> app.toggleDistrictZone(intent.district, "places")
             is MyPlacesIntent.ShowCircle -> reduce { copy(pickingCircle = intent.show) }
             is MyPlacesIntent.SaveCircle -> {
-                // `followCircle` — перемикач: те саме коло вдруге зняло б його, а людина просила стежити.
+                // `followCircle` — перемикач: те саме коло вдруге зняло б його.
                 val key = ZoneRules.circle(intent.latitude, intent.longitude, intent.radiusM, emptyList()).key
                 if (app.state.value.zones.none { it.key == key }) app.followCircle(intent.latitude, intent.longitude, intent.radiusM, "places")
                 reduce { copy(pickingCircle = false) }

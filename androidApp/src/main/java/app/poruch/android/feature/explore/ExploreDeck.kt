@@ -58,31 +58,23 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** Висота картки каруселі, як у [EventMapCard]. */
-
-/** Місце під плаваючий таббар у кожному положенні шторки. На широкому вікні таббару нема: вкладки — рейкою зліва. */
+// Місце під плаваючий таббар; на широкому вікні таббару нема.
 private val TabBarInset = 84.dp
 
-/** Скільки списку має бути видно в половинному положенні понад поріг: шапка з плитками й рядок. */
+// Скільки списку видно в половинному положенні понад поріг: шапка з плитками й рядок.
 private val HalfListMin = 160.dp
 
-/** Картка каруселі на широкому вікні не тягнеться на всю шторку. */
 private val MapCardMaxWidth = 400.dp
 
-/** Скільки мапи лишаємо над повністю піднятою шторкою. Фільтри повертаються в половинному положенні. */
+// Скільки мапи лишаємо над повністю піднятою шторкою.
 private val SheetTopInset = Spacing.sm
 
-/** Частка інерції пальця, що схиляє вибір положення. */
+// Частка інерції пальця, що схиляє вибір положення.
 private const val COAST_SHARE = 0.25f
 
-/** Час інерції від швидкості відпускання, с. */
+// Час інерції від швидкості відпускання, с.
 private const val COAST_SECONDS = 0.2f
 
-/**
- * Шторка над мапою: згорнута — карусель, піднята — список тієї ж видачі. Карусель і мапа
- * ділять один вибір. Шторку тягне і шапка, і прокрутка списку: пальцем угору список спершу
- * піднімає шторку до повної, пальцем униз від верху списку — опускає її.
- */
 @Composable
 internal fun DiscoverySheet(
     state: ExploreState, screenHeight: Dp, modifier: Modifier, onIntent: (ExploreIntent) -> Unit
@@ -95,13 +87,12 @@ internal fun DiscoverySheet(
     val cardHeight = mapCardHeight()
     val statusTop = WindowInsets.statusBars.getTop(density)
     val tabBarInset = if (LocalWideLayout.current) 0.dp else TabBarInset
-    // Згорнута шторка: рядок лічильника, карусель і місце під таббар.
     val peekPx =
         with(density) { (48.dp + Spacing.sm + cardHeight + tabBarInset).toPx() } + navBottom
     val screenPx = with(density) { screenHeight.toPx() }
     val fullPx = maxOf(screenPx - statusTop - with(density) { SheetTopInset.toPx() }, peekPx)
-    // Не нижче за поріг списку з кількома рядками: на малому екрані з великим шрифтом і в ландшафті 55 % екрана були
-    // нижчими за поріг, і тап по лічильнику нічого не відкривав. Не вміщається — половина й є повна.
+    // Не нижче за поріг списку: на малому екрані з великим шрифтом 55 % були нижчими за нього, і тап по лічильнику нічого
+    // не відкривав. Не вміщається — половина й є повна.
     val halfPx = maxOf(screenPx * 0.55f, peekPx + with(density) { (Spacing.section + HalfListMin).toPx() }).coerceAtMost(fullPx)
     fun anchor(detent: SheetDetent) = when (detent) {
         SheetDetent.PEEK -> peekPx
@@ -109,11 +100,9 @@ internal fun DiscoverySheet(
         SheetDetent.FULL -> fullPx
     }
 
-    // Висота йде за пальцем, а не за положенням, інакше під час жесту над вмістом порожнеча.
-    // Звичайний стан, а не Animatable: вкладена прокрутка питає, скільки спожито, тут і зараз,
-    // а snapTo у корутині відповідав би на наступному кадрі й губив кроки.
-    // Починаємо з положення стану, а не згорнутою: повернення на мапу не анімує шторку знову,
-    // а застаріле положення першого кадру не перебиває нове (FocusEvent закриває шторку).
+    // Звичайний стан, а не Animatable: вкладена прокрутка питає, скільки спожито, тут і зараз, а snapTo у корутині
+    // відповідав би на наступному кадрі й губив кроки. Починаємо з положення стану: повернення на мапу не анімує шторку
+    // знову, а застаріле положення першого кадру не перебиває нове (FocusEvent закриває шторку).
     var height by remember { mutableFloatStateOf(anchor(state.detent)) }
     var settling by remember { mutableStateOf<Job?>(null) }
     fun settleAt(detent: SheetDetent) {
@@ -128,7 +117,7 @@ internal fun DiscoverySheet(
         onIntent(ExploreIntent.SetDetent(detent))
     }
 
-    /** Зсув пальця (вниз додатний) у висоту; повертає спожиту частину в тому ж знаку. */
+    // Зсув пальця (вниз додатний) у висоту; повертає спожиту частину в тому ж знаку.
     fun dragBy(delta: Float): Float {
         settling?.cancel()
         val before = height
@@ -136,7 +125,6 @@ internal fun DiscoverySheet(
         return before - height
     }
 
-    /** До найближчого положення з урахуванням інерції. */
     fun settleFrom(velocity: Float) {
         val target = height - velocity * COAST_SECONDS * COAST_SHARE
         settleAt(SheetDetent.entries.minBy { abs(anchor(it) - target) })
@@ -148,15 +136,15 @@ internal fun DiscoverySheet(
     val handleModifier =
         Modifier.draggable(drag, Orientation.Vertical, onDragStopped = { settleFrom(it) })
     val expandedThreshold = peekPx + with(density) { Spacing.section.toPx() }
-    // Від живої висоти, а не від положення: вміст стає списком, щойно палець відкрив місце.
-    // Похідний стан: шторка перескладається на перетині порога, а не на кожен кадр жесту.
+    // Від живої висоти: вміст стає списком, щойно палець відкрив місце. Похідний стан: перескладання лише на перетині
+    // порога, а не на кожен кадр жесту.
     val expanded by remember(expandedThreshold) { derivedStateOf { height > expandedThreshold } }
     BackHandler(state.detent != SheetDetent.PEEK) { settleAt(SheetDetent.PEEK) }
 
     // Прокрутка списку тягне шторку: угору — доки не повна, униз — коли список уже на початку.
     val listConnection = remember(peekPx, fullPx) {
         object : NestedScrollConnection {
-            /** Чи зрушив список шторку в цьому жесті: тоді відпускання сідає на положення. */
+            // Чи зрушив список шторку в цьому жесті: тоді відпускання сідає на положення.
             var moved = false
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 if (source != NestedScrollSource.UserInput || available.y >= 0) return Offset.Zero
@@ -191,12 +179,9 @@ internal fun DiscoverySheet(
         }
     }
 
-    // Клавіатура пошуку лягає на шторку (вікно не стискається): згорнуту піднімаємо над нею.
-    // Таббар під клавіатурою ховається, тож його смугу віднімаємо.
-    // Запас Spacing.md: двоповерхова картка вища за слот, і її низ інакше ховається під клавіатурою.
-    val imeLift = WindowInsets.ime.getBottom(density) - navBottom - with(density) { tabBarInset.roundToPx() }
-    val lift = if (expanded || imeLift <= 0) 0 else imeLift + with(density) { Spacing.md.roundToPx() }
-    // Згорнутій шторці підкладка не потрібна.
+    // Клавіатура лягає на шторку (вікно не стискається): згорнуту піднімаємо над нею, мінус таббар (він ховається), плюс
+    // Spacing.md (двоповерхова картка вища за слот). Читаємо в offset {}: інакше перескладання на кожен кадр клавіатури.
+    val ime = WindowInsets.ime
     val surface = if (expanded) {
         Modifier
             .shadow(
@@ -212,7 +197,10 @@ internal fun DiscoverySheet(
     Column(
         modifier
             .fillMaxWidth()
-            .offset { IntOffset(0, -lift) }
+            .offset {
+                val imeLift = ime.getBottom(this) - navBottom - tabBarInset.roundToPx()
+                IntOffset(0, if (expanded || imeLift <= 0) 0 else -(imeLift + Spacing.md.roundToPx()))
+            }
             // Висота читається у фазі розмітки: жест рухає шторку без перескладання її вмісту.
             .layout { measurable, constraints ->
                 val px = height.roundToInt().coerceIn(constraints.minHeight, constraints.maxHeight)
@@ -230,7 +218,7 @@ internal fun DiscoverySheet(
     }
 }
 
-/** Один контейнер на всі положення: жест висить на ньому, міняється лише вміст. */
+// Один контейнер на всі положення: жест висить на ньому, міняється лише вміст.
 @Composable
 private fun SheetHeader(
     state: ExploreState, expanded: Boolean, handle: Modifier,
@@ -240,7 +228,6 @@ private fun SheetHeader(
     val label = countLabel(state)
     val showList = stringResource(R.string.show_list)
     val nearer = stringResource(R.string.nearer_me)
-    // «Стежити» лише на стосі закладу: це одне з двох місць, де людина бачить заклад як окрему річ.
     val stackPlace = state.screen.stackPlace.takeIf { state.screen.stackFocused }
     Column(
         Modifier
@@ -251,7 +238,6 @@ private fun SheetHeader(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.md)
     ) {
-        // Ручка — складка на папері, а не пігулка Material.
         if (expanded) Box(
             Modifier
                 .width(36.dp)
@@ -260,15 +246,12 @@ private fun SheetHeader(
         )
         Row(
             Modifier.fillMaxWidth(),
-            // Піднята шапка вища за кнопки («Стежити» чи «Ближче до мене» під підписом): кнопки — біля заголовка, як на iOS.
             verticalAlignment = if (expanded) Alignment.Top else Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
             if (expanded) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    // Стос закладу — це заклад: назва заголовком, а не «усе, що стоїть на обраному піні». Кондензом, як
-                    // заголовки решти шторок.
-                    // Заголовок і для TalkBack; висоту шторки міняють і дії на ньому, як на iOS.
+                    // Заголовок і для TalkBack; висоту шторки міняють дії на ньому, як на iOS.
                     val sheetAction = if (state.detent == SheetDetent.FULL) stringResource(R.string.a11y_sheet_half)
                     else stringResource(R.string.a11y_sheet_full)
                     Text(
@@ -289,15 +272,13 @@ private fun SheetHeader(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
-                    // Під підписом, а не в ряду, як на iOS: лічильник і дві кнопки праворуч на 360 dp лишали назві ~80 dp.
+                    // Під підписом, а не в ряду: на 360 dp кнопки праворуч лишали назві ~80 dp.
                     if (stackPlace != null) FollowPill(
                         state.screen.stackFollowing, { onIntent(ExploreIntent.ToggleFollowStack) },
                         Modifier.padding(top = Spacing.sm).followSemantics(stackPlace.name, state.screen.stackFollowing) {
                             onIntent(ExploreIntent.ToggleFollowStack)
                         }
                     )
-                    // Те саме гніздо в місті: порядок — властивість списку, який піднімають, щоб зіставити. У стосі чипа нема:
-                    // одне місце — одна відстань.
                     if (!state.screen.stackFocused) Box(Modifier.padding(top = Spacing.sm)) {
                         PoruchChip(
                             stringResource(R.string.nearer_me), state.screen.nearMe || state.locatingNear,
@@ -306,12 +287,10 @@ private fun SheetHeader(
                     }
                 }
             } else {
-                // Керування мапою в зоні великого пальця, над каруселлю.
                 IconPill(PoruchIcons.recenter, stringResource(R.string.recenter), size = 40.dp) { onIntent(ExploreIntent.Recenter) }
                 IconPill(PoruchIcons.myLocation, stringResource(R.string.nearby), size = 40.dp) { onIntent(ExploreIntent.RequestLocation) }
-                // Лічильник бере лише вільне місце: без цього на 360 dp він витискав «×» до кількох dp.
+                // Лічильник бере лише вільне місце: інакше на 360 dp він витискав «×».
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                // Тягнеться і натискається: тап по лічильнику пояснює жест.
                 Row(
                     Modifier
                         .coachTarget(CoachTip.SHEET)
@@ -337,10 +316,8 @@ private fun SheetHeader(
                         Modifier.size(14.dp),
                         tint = colors.accent
                     )
-                    // Карусель — від найближчої: видно й без піднятої шторки, де живе сам перемикач.
                     if (state.screen.nearMe) Icon(PoruchIcons.myLocation, null, Modifier.size(14.dp), tint = colors.inkSecondary)
-                    // Не влазить «Тут подій: 12» (вузький екран, стос із дзвінком, великий шрифт) — лишається число, повний
-                    // текст чує TalkBack. За шириною, як `ViewThatFits` на iOS, а не за `fontScale`.
+                    // Не влазить — лишається число, повний текст чує TalkBack. За шириною, як `ViewThatFits` на iOS, а не за `fontScale`.
                     val short = if (state.screen.offline) stringResource(R.string.offline_count, "${state.screen.listCount}")
                     else "${state.screen.listCount}"
                     var tight by remember(label) { mutableStateOf(false) }
@@ -358,15 +335,14 @@ private fun SheetHeader(
                     )
                 }
                 }
-                // Згорнута шапка тісна: тут лише дзвінок, підпис читає доступність.
-                // Назва стала («Стежити: Atlas»), стан — «вибрано»: так само, як на iOS і в піднятій шапці.
+                // Лише дзвінок: назва стала («Стежити: Atlas»), стан — «вибрано», як на iOS.
                 if (stackPlace != null) IconPill(
                     if (state.screen.stackFollowing) PoruchIcons.bellActive else PoruchIcons.bell,
                     stringResource(R.string.a11y_follow_name, stackPlace.name),
                     selected = state.screen.stackFollowing, size = 40.dp
                 ) { onIntent(ExploreIntent.ToggleFollowStack) }
             }
-            // Вихід із фокуса на піні знімає і підсвітку, інакше мапа й список розходились. У згорнутій шапці — 40, як сусіди.
+            // Вихід із фокуса на піні знімає і підсвітку, інакше мапа й список розходились.
             if (state.screen.stackFocused) IconPill(
                 PoruchIcons.close,
                 stringResource(R.string.show_all_events),
@@ -382,7 +358,7 @@ private fun SheetHeader(
     }
 }
 
-/** «Стежити: Atlas» з будь-яким станом, а «вибрано» — станом: назва для TalkBack і голосу не міняється від тапу. */
+// Назва для TalkBack не міняється від тапу; стан — «вибрано».
 @Composable
 private fun Modifier.followSemantics(place: String, following: Boolean, toggle: () -> Unit): Modifier {
     val name = stringResource(R.string.a11y_follow_name, place)
@@ -399,11 +375,9 @@ private fun countLabel(state: ExploreState): String {
     if (state.screen.loading) return stringResource(R.string.searching)
     val count = if (state.screen.stackFocused) stringResource(R.string.events_here, state.screen.listCount)
     else stringResource(R.string.events_found, state.screen.listCount)
-    // Офлайн словами, а не лише гліфом: видача — збережена, і це треба знати.
     return if (state.screen.offline) stringResource(R.string.offline_count, count) else count
 }
 
-/** Що показує екран: пін, область рукою, район чи ціле місто. */
 @Composable
 private fun areaLabel(state: ExploreState): String {
     val district = state.screen.district
@@ -412,20 +386,18 @@ private fun areaLabel(state: ExploreState): String {
         state.screen.customArea -> stringResource(R.string.area_custom)
         district != null && district.isLocality -> stringResource(R.string.area_locality, district.name, district.radiusKm.orEmpty())
         district != null -> stringResource(R.string.area_district, district.locative)
-        // Без «сьогодні»: під фільтром «Вихідні» підпис казав неправду. Той самий рядок, що на iOS.
+        // Без «сьогодні»: під фільтром «Вихідні» підпис казав неправду. Як на iOS.
         else -> stringResource(R.string.area_city, state.screen.cityName)
     }
 }
 
-/** Відстань у рядку з «Ближче до мене»: цілими км, а в межах похибки положення — «до 3 км». */
 @Composable
 private fun distanceLabel(km: Int, within: Int): String =
     if (km == 0) stringResource(R.string.distance_within, within) else stringResource(R.string.distance_km, km)
 
-/** Згорнута шторка: карусель або тиха картка, коли показувати нічого. */
 @Composable
 private fun PeekDeck(state: ExploreState, onIntent: (ExploreIntent) -> Unit) {
-    // Подій нема — лише коли порожній сам список: картки району чи категорії часто ще їдуть, і «тихо» було б неправдою.
+    // «Тихо» — лише коли порожній сам список: картки району чи категорії часто ще їдуть.
     if (state.screen.deckEvents.isEmpty()) {
         if (!state.screen.loading && state.screen.listEntries.isEmpty()) QuietCard(Modifier.padding(horizontal = Spacing.page), state, onIntent)
     } else EventCarousel(state, onIntent)
@@ -458,7 +430,6 @@ private fun EventCarousel(state: ExploreState, onIntent: (ExploreIntent) -> Unit
         val event = centered?.let(state.screen.deckEvents::getOrNull) ?: return@LaunchedEffect
         if (event.id != state.screen.selectedId) onIntent(ExploreIntent.SelectEvent(event.id))
     }
-    // Біля краю завантаженого просимо наступне вікно карток.
     LaunchedEffect(centered, state.screen.deckEvents.size, state.screen.hasMoreCards) {
         val position = centered ?: return@LaunchedEffect
         if (!state.screen.hasMoreCards) return@LaunchedEffect
@@ -468,9 +439,8 @@ private fun EventCarousel(state: ExploreState, onIntent: (ExploreIntent) -> Unit
             )
         )
     }
-    // «Повернутися до міста», перехід з головної, новий запит (фільтр, пошук, місто) і «Ближче до мене»: карусель з першої картки й лишається
-    // на ній, доки людина не гортала чи не обрала подію. Картки нової видачі приїжджають пізніше й вставляються перед
-    // колишньою першою, а список тримається за ключ першої видимої картки: без цього він лишався б на ній.
+    // Нова видача (recenter, запит, «Ближче до мене»): карусель з першої картки, доки людина не гортала чи не обрала подію.
+    // Картки приїжджають пізніше й стають перед колишньою першою, а список тримається за ключ видимої — без цього лишався б на ній.
     var atStart by remember { mutableStateOf(false) }
     LaunchedEffect(state.recenterToken, state.screen.queries, state.screen.nearMe) { atStart = true }
     LaunchedEffect(dragged, state.screen.selectedId) { if (dragged || state.screen.selectedId != null) atStart = false }
@@ -481,15 +451,13 @@ private fun EventCarousel(state: ExploreState, onIntent: (ExploreIntent) -> Unit
         val from = centered
         if (index >= 0 && index != from) {
             userDriven = false
-            // Анімація лише на кілька карток. Далеко — стрибок: прогін через десятки карток ішов
-            // довго, а довантаження дорогою ще й відсувало ціль.
+            // Далеко — стрибок: прогін через десятки карток ішов довго, а довантаження дорогою відсувало ціль.
             if (reducedMotion || !aligned || from == null || abs(index - from) > NEAR_CARDS) listState.scrollToItem(index)
             else listState.animateScrollToItem(index)
         }
         if (index >= 0) aligned = true
     }
     BoxWithConstraints {
-        // Картка вужча за екран, щоб наступна визирала; на широкому вікні — не ширша за телефонну.
         val cardWidth = minOf(maxWidth - 64.dp, MapCardMaxWidth)
         LazyRow(
             state = listState,
@@ -513,18 +481,15 @@ private fun EventCarousel(state: ExploreState, onIntent: (ExploreIntent) -> Unit
     }
 }
 
-/** Піднята шторка: плитки категорій і видача списком. */
 @Composable
 private fun SheetList(state: ExploreState, onIntent: (ExploreIntent) -> Unit) {
     val colors = Poruch.colors
-    // І в стосі: категорія звужує події закладу, як дата й «Від людей» над мапою, а не виводить у місто.
     Row(
         Modifier
             .horizontalScroll(rememberScrollState())
             .padding(horizontal = Spacing.page),
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
     ) {
-        // Число — серед міста чи закладу, як лічильник після тапу.
         categories.forEach { category ->
             CategoryTile(
                 category,
@@ -535,7 +500,6 @@ private fun SheetList(state: ExploreState, onIntent: (ExploreIntent) -> Unit) {
         }
     }
     val rows = state.screen.deckEvents
-    // Заклади пошуку — над подіями: список подій довгий, під ним їх ніхто б не побачив.
     val places = if (state.screen.stackFocused) emptyList() else state.screen.places
     val artists = if (state.screen.stackFocused) emptyList() else state.screen.artists
     val districts = state.screen.districts
@@ -557,7 +521,6 @@ private fun SheetList(state: ExploreState, onIntent: (ExploreIntent) -> Unit) {
             listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
         }
     }
-    // Список довантажує картки сам, а не лише карусель.
     LaunchedEffect(lastVisible, rows.size, state.screen.hasMoreCards) {
         if (state.screen.hasMoreCards && lastVisible >= rows.size - PREFETCH_AHEAD) onIntent(
             ExploreIntent.LoadMore(
@@ -575,7 +538,6 @@ private fun SheetList(state: ExploreState, onIntent: (ExploreIntent) -> Unit) {
         ),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
-        // Райони — першими: їх у місті до десяти, і запит «Київський» найчастіше саме про район.
         val (localities, adminDistricts) = districts.partition { it.district.isLocality }
         if (adminDistricts.isNotEmpty()) item(key = "districts") {
             DistrictsGroup(adminDistricts, Modifier.padding(bottom = Spacing.md)) { onIntent(ExploreIntent.SelectDistrict(it)) }
@@ -591,9 +553,7 @@ private fun SheetList(state: ExploreState, onIntent: (ExploreIntent) -> Unit) {
         if (artists.isNotEmpty()) item(key = "artists") {
             ArtistsGroup(artists, Modifier.padding(bottom = Spacing.md)) { onIntent(ExploreIntent.OpenArtist(it)) }
         }
-        // Рядки з малим корінцем, як у пошуку головної: список відкривають, щоб зіставити варіанти, і картка
-        // з фото 180 давала півтори події на екран. Фото й «Зберегти» — на картці каруселі й у деталях.
-        items(rows, key = { it.id }) { event ->
+        items(rows, key = { it.id }, contentType = { "event" }) { event ->
             val distance = state.screen.kmFromMe(event)?.let { distanceLabel(it, state.screen.nearWithinKm) }
             UnfoldSource(event.id, "map_list", { onIntent(ExploreIntent.OpenEvent(event.id)) }) { source, open ->
                 EventResultRow(
@@ -618,7 +578,6 @@ private fun SheetList(state: ExploreState, onIntent: (ExploreIntent) -> Unit) {
     }
 }
 
-/** Порожньо: називаємо те, що справді звужує видачу, і даємо одну дію — прибрати це або зібрати своїх. */
 @Composable
 private fun QuietCard(modifier: Modifier, state: ExploreState, onIntent: (ExploreIntent) -> Unit) {
     val colors = Poruch.colors
@@ -626,12 +585,10 @@ private fun QuietCard(modifier: Modifier, state: ExploreState, onIntent: (Explor
     val district = state.screen.district
     val suggested = state.screen.districts.firstOrNull()
     val (action, intent) = when {
-        // Слово — назва району: подій із ним нема, а район є. Дія — туди, а не «очистити».
         query.isNotEmpty() && suggested != null ->
             (if (suggested.district.isLocality) R.string.show_locality else R.string.show_district) to ExploreIntent.SelectDistrict(suggested)
         query.isNotEmpty() -> R.string.clear_search to ExploreIntent.Search("")
         state.screen.activeFilters > 0 -> R.string.reset_filters_action to ExploreIntent.ResetFilters
-        // Порожній район — звичайна справа: афіша в центрі, а спальні райони часто тихі. Вихід — усе місто.
         district != null -> R.string.whole_city to ExploreIntent.WholeCity
         else -> R.string.create to ExploreIntent.CreateEvent
     }
@@ -645,7 +602,6 @@ private fun QuietCard(modifier: Modifier, state: ExploreState, onIntent: (Explor
     ) {
         val offline = state.screen.offline
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            // Без мережі — не «тихо» і без дії: видача повернеться сама, щойно повернеться мережа.
             if (offline) Icon(PoruchIcons.wifiOff, null, Modifier.size(18.dp), tint = colors.accent)
             Text(
                 stringResource(if (offline) R.string.offline_title else R.string.nothing_here),
@@ -661,7 +617,6 @@ private fun QuietCard(modifier: Modifier, state: ExploreState, onIntent: (Explor
                 query.isNotEmpty() && suggested != null ->
                     stringResource(R.string.nothing_for_query_district, query, suggested.district.name)
                 query.isNotEmpty() -> stringResource(R.string.nothing_for_query, query)
-                // У стосі область мапи не допоможе: тут звужують лише фільтри.
                 state.screen.stackFocused -> stringResource(R.string.nothing_here_stack)
                 district != null && state.screen.activeFilters == 0 ->
                     if (district.isLocality) stringResource(R.string.nothing_near_locality, district.name)
@@ -674,12 +629,10 @@ private fun QuietCard(modifier: Modifier, state: ExploreState, onIntent: (Explor
     }
 }
 
-/** За скільки карток до кінця просити наступні: приблизно екран списку. */
+// Приблизно екран списку.
 private const val PREFETCH_AHEAD = 8
 
-/** Скільки карток каруселі ще доїжджаємо анімацією; далі — стрибок. */
 private const val NEAR_CARDS = 3
 
-/** Скільки карток додає одне довантаження. */
 internal const val PAGE = 24
 

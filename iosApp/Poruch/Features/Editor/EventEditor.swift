@@ -1,8 +1,6 @@
 import SwiftUI
 import Shared
 
-/// «Своя зустріч» одним екраном (docs/creation-platform-plan-2026-11.md, етап 2). View малює `EventEditorModel`,
-/// валідація й збереження там.
 struct EventEditor: View {
     let event: Event?
     @EnvironmentObject var model: AppModel
@@ -12,52 +10,40 @@ struct EventEditor: View {
     @StateObject private var editor: EventEditorModel
     @State private var discardingChanges = false
     @State private var startingOver = false
-    /// Щойно опублікована подія: редактор показує «Подію створено» (`AppState.published`).
     @State private var shownPublished: PublishedEvent?
-    /// Фокус назви й адреси: відмова «Опублікувати» ставить його туди, де треба набирати, а вибір підказки знімає.
     @FocusState private var titleFocused: Bool
     @FocusState private var addressFocused: Bool
-    /// Клавіатура відкрита: панель «Опублікувати» ховається, інакше вдвох вони лишали формі чверть екрана,
-    /// а підказки адрес опинялись під кнопкою. «Готово» чи змах униз ховає клавіатуру — і панель повертається.
     @State private var keyboardUp = false
 
-    /// [repeated] — чернетка «Повторити» (`PoruchApp.repeatDraft`): нова подія з полями й медіа іншої.
     init(event: Event?, app: PoruchApp, home: AppState?, repeated: EventDraft? = nil) {
         self.event = event
         _editor = StateObject(wrappedValue: EventEditorModel(app: app, event: event, home: home, repeated: repeated))
     }
 
-    /// Вхід лишається відкритим, поки людина не ввійшла чи поки сервер питає галочку віку (KDoc `publishAfterSignIn`).
+    /// Відкритий, поки людина не ввійшла чи сервер питає галочку віку (KDoc `publishAfterSignIn`).
     private var waitsForSignIn: Bool {
         guard let state = model.state, state.publishAfterSignIn else { return false }
         return !state.signedIn || state.session.askBirthDate
     }
 
-    /// Одна форма: що, коли, де й скільки людей на видноті, решта під «Ще». Поки подія публікується — накладка з
-    /// квитком, що друкується (1.6).
     private var content: some View {
         VStack(spacing: 0) {
             header
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.xxl) {
-                        // Квиток друкується згори, поки людина відповідає: той самий, що побачать у «Від людей».
                         DraftTicket(form: editor.form, host: editor.host, taken: editor.taken)
-                        // Готовий пост з Threads заповнює все одразу — тож над назвою, а не під «Ще». Лише для нової.
                         if !editor.editing && !editor.repeating { AnnounceCard(editor: editor) }
-                        // Чотири питання на одному екрані — хвилина від «+» до посилання.
                         WhatSection(editor: editor, focus: $titleFocused)
                         WhenSection(editor: editor)
                         WhereSection(editor: editor, focus: $addressFocused)
                         PeopleSection(editor: editor)
                         MoreSection(editor: editor)
-                        // Правка: застосунок показує прості поля, а склад, серію й оплату онлайн веде кабінет — і не стирає їх.
                         if let url = editor.cabinet { CabinetLine(text: Copy.quick_full_settings, url: url) }
                     }
                     .padding(Space.page)
                 }
                 .scrollDismissesKeyboard(.interactively)
-                // Поле з порушенням — у видиму частину: інакше текст під ним лишався за краєм екрана.
                 .onChange(of: editor.jump) { _, _ in
                     guard let field = editor.focus else { return }
                     // Червоний текст під полем VoiceOver не помітить сам.
@@ -66,13 +52,10 @@ struct EventEditor: View {
                     DispatchQueue.main.async {
                         if reduceMotion { proxy.scrollTo(field, anchor: .center) }
                         else { withAnimation { proxy.scrollTo(field, anchor: .center) } }
-                        // Назва й місце — набирати: фокус туди. Решта (дата, місця, поля під «Ще») — без клавіатури,
-                        // щоб вона не закрила поле, до якого щойно привели.
                         titleFocused = field == DraftField.title
                         addressFocused = field == DraftField.address || field == DraftField.location
                     }
                 }
-                // Підказки адрес з'являються під полем: з клавіатурою вони опинялись під нею. Поле — вгору видимої частини.
                 .onChange(of: editor.addressSuggestions.isEmpty) { _, empty in
                     guard !empty, addressFocused, keyboardUp else { return }
                     if reduceMotion { proxy.scrollTo(DraftField.address, anchor: .top) }
@@ -93,7 +76,7 @@ struct EventEditor: View {
 
     var body: some View {
         Group {
-            // Опубліковано — «Подію створено» тут же, замість кроків: друга шторка поверх цієї не відкрилась би.
+            // «Подію створено» тут же, а не шторкою: друга шторка поверх цієї не відкрилась би.
             if let shownPublished {
                 PublishedView(published: shownPublished) { finishPublished() }
             } else {
@@ -108,11 +91,9 @@ struct EventEditor: View {
         .onChange(of: scenePhase) { _, phase in if phase != .active { editor.persist() } }
         .onDisappear {
             editor.persist()
-            // «Подію створено» змахнули вниз — те саме, що «Готово».
             if shownPublished != nil { finishPublished(closing: false) }
         }
-        // Зміна закінчилась без підтвердженого запису — відмова: форма лишається редагованою й зберігається. Гість, що
-        // чекає на вхід, — не відмова: подія опублікується сама, щойно він увійде.
+        // Гість, що чекає на вхід, — не відмова: подія опублікується сама, щойно він увійде.
         .onChange(of: model.state?.mutating) { _, mutating in
             guard mutating == false, editor.submitted, model.state?.completedEventId == nil,
                   model.state?.publishAfterSignIn != true else { return }
@@ -122,16 +103,14 @@ struct EventEditor: View {
         .onChange(of: model.state?.completedEventId) { _, id in
             guard editor.submitted, let id else { return }
             editor.finish()
-            // Нова подія — «Подію створено»; правка — просто закриваємось.
             guard !editor.editing, let published = model.state?.published, published.id == id else { return dismiss() }
-            // «Подію опубліковано» каже сам екран; збій файлів (MediaFailed) лишаємо — його треба побачити.
+            // Лише Told: збій файлів (MediaFailed) треба побачити.
             if model.state?.notice is AppNoticeTold { model.app.clearNotice() }
             withMotion { shownPublished = published }
             // VoiceOver: новий екран, а не та сама форма — і одразу його назва.
             UIAccessibility.post(notification: .screenChanged, argument: Copy.published_title)
         }
-        // «Опублікувати» в гостя: вхід поверх редактора з чернеткою під ним. Увійшов — вхід закривається сам, а подія
-        // публікується; закрив без входу — публікація скасована, людина лишається тут з тією самою чернеткою.
+        // Закрив вхід без входу — публікацію скасовано, чернетка лишається.
         .sheet(isPresented: Binding(get: { waitsForSignIn }, set: { if !$0 { model.app.cancelPendingPublish() } })) {
             NavigationStack { AuthView(reason: .create) }
         }
@@ -151,13 +130,11 @@ struct EventEditor: View {
         } message: { Text(Copy.editor_start_over_explain) }
     }
 
-    /// Подія публікується: накладка з анімацією замість кроків. Гість, що чекає на вхід, ще нічого не публікує.
     private var publishing: Bool {
         editor.submitted && !editor.editing && !waitsForSignIn && model.state?.mutating == true
     }
 
-    /// «Готово» чи змах униз на «Подію створено»: екран зникає (`publish_done {done}`), далі — деталі події. Деталі
-    /// відкриває той самий шлях, що й пуш: з будь-якої вкладки, після того як шторка закрилась.
+    /// Деталі відкриває шлях пуша, після того як шторка закрилась.
     private func finishPublished(closing: Bool = true) {
         guard let published = shownPublished else { return }
         shownPublished = nil
@@ -166,12 +143,10 @@ struct EventEditor: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { PushDelegate.open(eventId: published.id, chat: false) }
     }
 
-    /// Нова подія зберігається в чернетку й закривається одразу; правки наявної — лише після підтвердження.
     private func close() {
         if editor.dirty { discardingChanges = true } else { editor.persist(); dismiss() }
     }
 
-    /// Закрити, назва режиму і «Почати заново».
     private var header: some View {
         HStack(spacing: Space.md) {
             IconPill(glyph: PoruchIcons.close, label: Copy.close, size: 40) { close() }
@@ -190,24 +165,22 @@ struct EventEditor: View {
             }
         }
         .frame(height: 56).padding(.horizontal, Space.page).padding(.top, Space.sm)
-        // Шапка — хром, як системна навігація: росте до xxLarge, далі напис справа витіснив би назву за край.
+        // Хром: Dynamic Type до xxLarge, далі напис справа витіснив би назву за край.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
     private var actions: some View {
         VStack(spacing: Space.sm) {
-            // Подію вже створено, файли йдуть по черзі: людина бачить, чого чекає.
             if let upload = model.state?.mediaUpload {
                 Text(Copy.media_uploading("\(upload.current)", "\(upload.total)"))
                     .font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary).monospacedDigit()
             } else if editor.preparing > 0 {
-                // Чому «Опублікувати» чекає.
                 Text(Copy.media_compressing).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
             }
             PrimaryButton(
                 title: editor.editing ? Copy.save_changes : Copy.publish,
                 loading: model.state?.mutating == true,
-                // Не вимкнена, поки форму не заповнено: натискання показує, що саме не так. Чекає лише на стиснення відео.
+                // Не вимикати за незаповнену форму: натискання показує, що не так. Чекає лише на стиснення відео.
                 enabled: model.state?.mutating != true && editor.preparing == 0
             ) { editor.submit() }
         }
@@ -217,9 +190,7 @@ struct EventEditor: View {
     }
 }
 
-/// Квиток «Від людей», що друкується з форми: незаповнене — сірі смуги, як на порожньому квитку, заповнене проступає
-/// текстом. Корінець одразу кольору жанру (його ставить шаблон), на ньому година, день і місця. Смужкою: повний квиток
-/// забирав чверть екрана, а тут чотири питання мають стояти поруч. Для VoiceOver він повтор форми, тож прихований.
+/// Для VoiceOver квиток — повтор форми, тож прихований.
 private struct DraftTicket: View {
     let form: EditorForm
     let host: String?
@@ -260,14 +231,11 @@ private struct DraftTicket: View {
         .decorative()
     }
 
-    /// Ще не надрукований рядок.
     private func blank(_ width: CGFloat, height: CGFloat) -> some View {
         Capsule().fill(Palette.hairline).frame(width: width, height: height).padding(.vertical, 3)
     }
 }
 
-/// Поки подія публікується: квиток друкується в петлі (`publishing.json`), під ним «Завантажуємо N з M» чи «Публікуємо
-/// подію…». «Зменшити рух» — надрукований квиток, кадр 0.
 private struct PublishingOverlay: View {
     let upload: MediaUpload?
     let stub: Color
@@ -281,7 +249,6 @@ private struct PublishingOverlay: View {
                 .font(PoruchFont.subhead).foregroundStyle(Palette.inkSecondary).monospacedDigit()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        // Непрозоро: крізь накладку просвічував той самий лічильник у нижній панелі редактора.
         .background(Palette.canvas.ignoresSafeArea())
         .accessibilityElement(children: .combine)
         // Модально: поки публікується, «Назад» і поля під накладкою VoiceOver не активує.
@@ -290,7 +257,6 @@ private struct PublishingOverlay: View {
     }
 }
 
-/// Правило, яке порушує поле, одразу під ним.
 private struct FieldIssue: View {
     let text: String?
     var body: some View {
@@ -301,7 +267,6 @@ private struct FieldIssue: View {
     }
 }
 
-/// Питання секції тим самим голосом, що назва на квитку, і відповідь під ним.
 private struct QuickSection<Content: View>: View {
     let question: String
     @ViewBuilder let content: Content
@@ -314,7 +279,6 @@ private struct QuickSection<Content: View>: View {
     }
 }
 
-/// «Що»: назва й шаблони. Шаблон одним тапом ставить назву, жанр (колір корінця), місця й тривалість.
 private struct WhatSection: View {
     @ObservedObject var editor: EventEditorModel
     var focus: FocusState<Bool>.Binding
@@ -339,7 +303,6 @@ private struct WhatSection: View {
     }
 }
 
-/// «Коли»: день одним тапом — сьогодні, завтра, найближчий вихідний чи інша дата — і година поруч.
 private struct WhenSection: View {
     @ObservedObject var editor: EventEditorModel
     /// Шторка: false — день, true — година.
@@ -361,7 +324,6 @@ private struct WhenSection: View {
                 ForEach(editor.days, id: \.kind) { day in
                     Chip(label: label(day), selected: picked == day.kind) { editor.pick(day) }
                 }
-                // Інша дата — чип із самим днем, коли його обрано: «Пт, 20 лист.».
                 Chip(
                     label: picked == nil ? parts.day : Copy.quick_other_date, glyph: PoruchIcons.calendar,
                     trailingGlyph: PoruchIcons.chevronDown, selected: picked == nil
@@ -373,7 +335,6 @@ private struct WhenSection: View {
         }
         .id(DraftField.startsAt)
         .sheet(isPresented: Binding(get: { picking != nil }, set: { if !$0 { picking = nil } })) {
-            // Шторка міняє форму одразу: квиток згори передруковує корінець, поки крутиш барабан.
             PickerSheet(
                 title: picking == true ? Copy.start_time : Copy.start_date, time: picking == true,
                 value: Binding(get: { editor.form.starts }, set: { editor.moveStart(to: $0) }),
@@ -383,9 +344,6 @@ private struct WhenSection: View {
     }
 }
 
-/// «Є готовий анонс?» над назвою: організатор з Threads уже написав пост, тож поля заповнює він (`parse-announcement`).
-/// Один рядок із системною «Вставити»: вставили — одразу заповнюємо, поля для набору нема (рішення власника 02.11).
-/// Після відповіді — рядок «Заповнили з анонсу: …» з «Інший текст».
 private struct AnnounceCard: View {
     @ObservedObject var editor: EventEditorModel
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -396,13 +354,11 @@ private struct AnnounceCard: View {
             if let result = editor.announced { collapsed(result) } else { expanded }
         }
         .padding(Space.lg).frame(maxWidth: .infinity, alignment: .leading)
-        // Тоном, а не білою карткою: біле поле тексту на білій картці зникало.
         .background(Palette.brandContainer, in: RoundedRectangle(cornerRadius: Corner.lg, style: .continuous))
         .motion(value: editor.announced)
     }
 
     private var expanded: some View {
-        // На великому шрифті «Вставити» — під текстом: поруч напис стискався б до слова в рядку.
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.md)) : AnyLayout(HStackLayout(spacing: Space.md))
         return layout {
@@ -418,7 +374,7 @@ private struct AnnounceCard: View {
                 }
                 .accessibilityElement(children: .combine)
             } else {
-                // Системна «Вставити»: бере з буфера без питання про доступ, і одразу заповнює.
+                // Системна «Вставити» бере з буфера без системного питання про доступ.
                 PasteButton(payloadType: String.self) { strings in
                     guard let text = strings.first else { return }
                     Task { @MainActor in
@@ -446,7 +402,6 @@ private struct AnnounceCard: View {
     }
 }
 
-/// «Де»: адреса з підказками або точка на мапі. Мапа — лише підтвердження вибраного, тож з'являється з крапкою.
 private struct WhereSection: View {
     @ObservedObject var editor: EventEditorModel
     var focus: FocusState<Bool>.Binding
@@ -473,12 +428,10 @@ private struct WhereSection: View {
             LabelledField(label: Copy.address, text: form.address, placeholder: Copy.address_placeholder, focus: focus)
             FieldIssue(text: editor.issue(.address))
         }.id(DraftField.address)
-        // Підказки одразу під полем, як продовження набору.
         if !editor.addressSuggestions.isEmpty {
             VStack(spacing: 0) {
                 ForEach(Array(editor.addressSuggestions.enumerated()), id: \.offset) { index, place in
                     if index > 0 { Divider().overlay(Palette.hairline).padding(.horizontal, Space.lg) }
-                    // Адресу обрано — клавіатура більше не потрібна: вона закривала мапу з точкою й «Опублікувати».
                     Button { focus.wrappedValue = false; editor.pick(place) } label: {
                         HStack(spacing: Space.md) {
                             PoruchIcon(glyph: PoruchIcons.pin, size: 18).foregroundStyle(Palette.inkSecondary)
@@ -498,7 +451,6 @@ private struct WhereSection: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .cardSurface()
         }
-        // Мапа лише показує вибране: жести на такій висоті коштували б точності.
         if editor.pointChosen {
             EventMap(
                 events: [], latitude: mapLatitude, longitude: mapLongitude,
@@ -511,8 +463,6 @@ private struct WhereSection: View {
             .frame(height: 140)
             .clipShape(RoundedRectangle(cornerRadius: Corner.md, style: .continuous))
         }
-        // Один рядок про місце: що зробити, що вже є, або — після «Опублікувати» — чого бракує, на тому ж місці.
-        // Координат не показуємо: людина знає адресу, а не широту.
         if let issue = editor.issue(.location) {
             FieldIssue(text: issue).id(DraftField.location)
         } else {
@@ -521,7 +471,6 @@ private struct WhereSection: View {
                 text: editor.pointChosen ? Copy.address_point_set : Copy.address_or_map
             )
         }
-        // Тихо, як рядок про крапку: число людей поруч — привід, а не умова публікації. Прихована — нікому не кажемо.
         if let audience = editor.audience, editor.form.linkOnly != true {
             HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
                 PoruchIcon(glyph: PoruchIcons.bell, size: 15).foregroundStyle(Palette.inkTertiary)
@@ -552,7 +501,6 @@ private struct WhereSection: View {
                 mapLongitude = longitude
             }
         }
-        // Тут, а не в «Ще»: про приватність адреси думають, коли її вводять («Настолки вдома»).
         Toggle(isOn: Binding(get: { editor.form.linkOnly == true }, set: { editor.form.linkOnly = $0 })) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(Copy.link_only_label).font(PoruchFont.bodyText).foregroundStyle(Palette.ink)
@@ -564,7 +512,6 @@ private struct WhereSection: View {
     }
 }
 
-/// «Скільки людей»: число великими цифрами, як на корінці, і «−» / «+» для дрібних поправок. Понад 30 — підказка про кабінет.
 private struct PeopleSection: View {
     @ObservedObject var editor: EventEditorModel
     var body: some View {
@@ -583,7 +530,6 @@ private struct PeopleSection: View {
                 ZoomButton(glyph: PoruchIcons.plus, label: Copy.quick_seats_more) { step(1) }
             }
             FieldIssue(text: editor.issue(.capacity))
-            // Підказка, не заборона: великій події зручніше в кабінеті, але й тут її можна опублікувати.
             if QuickEvent.shared.isLarge(capacity: Int32(clamping: editor.form.capacity)), let url = URL(string: LegalLinks.shared.CABINET) {
                 CabinetLine(text: Copy.quick_large_hint, url: url)
             }
@@ -596,7 +542,6 @@ private struct PeopleSection: View {
     }
 }
 
-/// Тихий рядок із посиланням на кабінет: підказка великої події й «Повні налаштування» у правці.
 private struct CabinetLine: View {
     let text: String
     let url: URL
@@ -617,8 +562,6 @@ private struct CabinetLine: View {
     }
 }
 
-/// «Ще» — згорнуто: опис, фото, «За підтвердженням», чат і вхід, а під ними те, що за планом лишиться тільки сайту
-/// (кілька фото й відео, вік, коли платять) — поки тут, щоб правка події з сайту нічого не губила.
 private struct MoreSection: View {
     @ObservedObject var editor: EventEditorModel
     private var form: Binding<EditorForm> { $editor.form }
@@ -667,7 +610,6 @@ private struct MoreSection: View {
                 }
             }.tint(Palette.brand)
             .padding(Space.lg).cardSurface()
-            // Чат — єдиний канал до учасників. Лише https: решту відкидає і чернетка, і сервер.
             LabelledField(
                 label: Copy.contact_label,
                 text: Binding(get: { editor.form.contactUrl ?? "" }, set: { editor.form.contactUrl = String($0.prefix(Int(ContactRules.shared.MAX_URL_LENGTH))) }),
@@ -681,7 +623,6 @@ private struct MoreSection: View {
         EntryFields(form: form, issues: issues, payOnline: editor.payOnline)
         VStack(alignment: .leading, spacing: Space.sm) {
             Text(Copy.category_single.uppercased()).font(PoruchFont.overline).kerning(1.0).foregroundStyle(Palette.inkTertiary)
-            // Ті самі плитки, що в шторці категорій пошуку: жанр обирають однаково скрізь.
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 76), spacing: Space.sm)], spacing: Space.md) {
                 ForEach(categories, id: \.0) { category in
                     CategoryTile(category: category.0, selected: editor.form.category == category.0) {
@@ -691,24 +632,20 @@ private struct MoreSection: View {
             }
             FieldIssue(text: issues[.category])
         }.id(DraftField.category)
-        // Кінець ставить шаблон (тривалість) і їде за початком; тут — коли треба інакше.
         ScheduleFields(starts: form.starts, ends: form.ends, zone: editor.form.timeZone, endOnly: true).id(DraftField.endsAt)
         FieldIssue(text: issues[.endsAt])
         TimeZoneNote(zone: editor.form.timeZone, city: editor.form.city, at: editor.form.starts).id(DraftField.timeZone)
         FieldIssue(text: issues[.timeZone])
         AgeFields(form: form, issue: issues[.ageLimits])
-        // Місто їде за адресою з підказки чи крапкою; поле — коли геокодер помилився.
         LabelledField(label: Copy.city, text: form.city, placeholder: Copy.city_example)
             .textInputAutocapitalization(.words)
     }
 }
 
-/// Вхід: спершу безкоштовно чи платно (власник 05.11). Платно — ціна й коли платять; безкоштовно прибирає обидва.
 private struct EntryFields: View {
     @Binding var form: EditorForm
     /// Тексти під полями значенням, а не замиканням: замикання SwiftUI не порівнює.
     let issues: [DraftField: String]
-    /// Правка події з оплатою онлайн: підказка під ціною — про неї, а не «на місці».
     var payOnline = false
     var body: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
@@ -721,7 +658,6 @@ private struct EntryFields: View {
                 }
             }
         }
-        // Онлайн застосунок не вмикає (лише кабінет на сайті), а коли платять — обирає.
         if form.isPaid {
             VStack(alignment: .leading, spacing: Space.sm) {
                 LabelledField(
@@ -737,7 +673,6 @@ private struct EntryFields: View {
                 FieldIssue(text: issues[.price])
             }.id(DraftField.price)
         }
-        // Коли платять: людина бачить це під ціною й на панелі. Онлайн-подію змінюють у кабінеті.
         if form.isPaid && !payOnline {
             VStack(alignment: .leading, spacing: Space.sm) {
                 Text(Copy.pay_when_label.uppercased()).font(PoruchFont.overline).kerning(1.0).foregroundStyle(Palette.inkTertiary)
@@ -752,7 +687,6 @@ private struct EntryFields: View {
     }
 }
 
-/// Вікові межі: за планом — лише сайт, поки лишаються під «Ще».
 private struct AgeFields: View {
     @Binding var form: EditorForm
     let issue: String?
@@ -782,7 +716,6 @@ private struct AgeFields: View {
     }
 }
 
-/// Нижче за мінімум платформи організатор поставити не може.
 private var ageRange: ClosedRange<Int> { Int(SafetyRules.shared.MIN_SIGNUP_AGE)...100 }
 
 /// Той самий діапазон, що в CHECK на сервері.
@@ -790,7 +723,6 @@ private var capacityRange: ClosedRange<Int> {
     Int(EventRules.shared.capacity.first)...Int(EventRules.shared.capacity.last)
 }
 
-/// Повноекранна мапа з ціллю в центрі: рухається світ під нею, крапку не затуляє палець.
 private struct PointPicker: View {
     @ObservedObject var editor: EventEditorModel
     let start: (latitude: Double, longitude: Double)
@@ -829,13 +761,11 @@ private struct PointPicker: View {
                 controller: controller
             )
             .ignoresSafeArea()
-            // Ціль не приймає дотиків: мапа під нею має тягтися.
             PoruchIcon(glyph: PoruchIcons.pin, size: 36)
                 .foregroundStyle(Palette.brand)
                 .offset(y: -18)
                 .allowsHitTesting(false)
             VStack(spacing: 0) {
-                // Модальний екран: «Скасувати» справа, як у системних аркушах, а не стрілка «назад».
                 PageHeader(title: Copy.choose_point_title) {
                     Button(Copy.cancel) { dismiss() }
                         .font(PoruchFont.button).foregroundStyle(Palette.inkSecondary).tapTarget()
@@ -852,7 +782,6 @@ private struct PointPicker: View {
                 .padding(Space.lg)
                 Spacer(minLength: 0)
                 VStack(spacing: Space.md) {
-                    // Адреса тут головна, тож і виглядає як головна.
                     HStack(spacing: Space.md) {
                         PoruchIcon(glyph: PoruchIcons.pin, size: 18).foregroundStyle(Palette.inkSecondary)
                         VStack(alignment: .leading, spacing: 2) {
@@ -880,7 +809,6 @@ private struct PointPicker: View {
     }
 }
 
-/// Кругла кнопка масштабу поверх мапи.
 struct ZoomButton: View {
     let glyph: PoruchGlyph
     let label: String
@@ -899,10 +827,6 @@ struct ZoomButton: View {
     }
 }
 
-// ---- «+» питає одне
-
-/// «+» питає одне (docs/creation-platform-plan-2026-11.md, етап 2): покликати компанію на подію з афіші чи зібрати свою
-/// зустріч. Два квитки: надрукований, з корінцем жанру — афіша; порожній з олівцем — свою друкуєш сам.
 private struct CreateChoiceSheet: View {
     /// true — своя зустріч, false — афіша.
     let choose: (Bool) -> Void
@@ -912,7 +836,6 @@ private struct CreateChoiceSheet: View {
         VStack(alignment: .leading, spacing: Space.md) {
             Text(Copy.create_choice_title).font(PoruchFont.brandTitle2).kerning(-0.2).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader).padding(.bottom, Space.xs)
-            // Своя зустріч — першою: створення під «+» (принцип 2), а на афішу йдуть з самої афіші.
             CreateEventCard(title: Copy.create_choice_own, subtitle: Copy.create_choice_own_hint) { choose(true) }
             Button { choose(false) } label: {
                 Ticket(stubColor: categoryStub(.music), stubLength: 64, surface: Palette.surface) {
@@ -938,8 +861,7 @@ private struct CreateChoiceSheet: View {
 }
 
 extension View {
-    /// Шторка вибору після «Створити». Відповідь — коли шторка вже закрилась: редактор — теж шторка, і дві разом
-    /// SwiftUI не покаже. [own] відкриває редактор, [afisha] веде на мапу, де в події є «Хочу піти з компанією».
+    /// Відповідь — у `onDismiss`: редактор теж шторка, а дві разом SwiftUI не покаже.
     func createChoice(isPresented: Binding<Bool>, app: PoruchApp, own: @escaping () -> Void, afisha: @escaping () -> Void) -> some View {
         modifier(CreateChoice(isPresented: isPresented, app: app, own: own, afisha: afisha))
     }

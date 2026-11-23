@@ -1,18 +1,14 @@
 import SwiftUI
 import Shared
 
-/// Початок і кінець події: день і година в одному полі через перфорацію. Кінець їде за початком, зберігаючи
-/// тривалість; тривалість видно й можна поставити одним дотиком.
 struct ScheduleFields: View {
     @Binding var starts: Date
     @Binding var ends: Date
     let zone: String
-    /// Лише кінець і тривалість: початок обирають чипами «Коли» швидкої форми.
     var endOnly = false
 
     @State private var picking: Picking?
 
-    /// Яке поле відкрило шторку і що в ньому міняють: день чи годину.
     private struct Picking: Identifiable {
         let start: Bool
         let time: Bool
@@ -34,12 +30,10 @@ struct ScheduleFields: View {
             durationRow
         }
         .sheet(item: $picking) { picking in
-            // Шторка міняє форму одразу: квиток згори передруковує корінець, поки крутиш барабан.
             PickerSheet(
                 title: picking.title,
                 time: picking.time,
                 value: picking.start ? Binding(get: { starts }, set: moveStart(to:)) : $ends,
-                // Початок не в минулому, кінець не раніше початку.
                 minimum: picking.start ? Date() : starts.addingTimeInterval(minimumDuration),
                 zone: zone
             )
@@ -55,11 +49,9 @@ struct ScheduleFields: View {
         )
     }
 
-    /// Тривалість словами, змінна одним дотиком.
     private var durationRow: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             Text(Copy.duration.uppercased()).font(PoruchFont.overline).kerning(1.0).foregroundStyle(Palette.inkTertiary)
-            // Рядами: на великому шрифті «1 год · 2 год · 3 год» і значення не влазять в один.
             FlowLayout(spacing: Space.xs) {
                 ForEach(commonDurations, id: \.self) { hours in
                     let seconds = TimeInterval(hours) * 3600
@@ -67,7 +59,6 @@ struct ScheduleFields: View {
                         ends = starts.addingTimeInterval(seconds)
                     }
                 }
-                // Значення лише тоді, коли його не каже вибраний чип: «1 год» двічі поруч — шум.
                 if !presetPicked {
                     Text(durationLabel).font(PoruchFont.bodyText).foregroundStyle(Palette.ink).padding(.leading, Space.sm)
                 }
@@ -87,7 +78,6 @@ struct ScheduleFields: View {
         return rest == 0 ? Copy.duration_hours("\(hours)") : Copy.duration_hours("\(hours)") + " " + Copy.duration_minutes("\(rest)")
     }
 
-    /// Кінець їде за початком, зберігаючи тривалість.
     private func moveStart(to value: Date) {
         let held = duration
         starts = value
@@ -95,9 +85,7 @@ struct ScheduleFields: View {
     }
 }
 
-/// День або година в шторці — що саме, вирішує частина поля, яку торкнули; заголовок називає поле, бо шторка його
-/// закриває. Один пікер на шторку: удвох із календарем година йшла за згин. День — `CalendarGrid` у мові «Корінця»,
-/// година — системний барабан. Висота — за вмістом, як у `PromptSheet`. Те саме, що `DateTimeSheet` на Android.
+/// Один пікер на шторку: удвох із календарем година йшла за згин. Те саме, що `DateTimeSheet` на Android.
 struct PickerSheet: View {
     let title: String
     let time: Bool
@@ -138,12 +126,9 @@ struct PickerSheet: View {
 
 /// Коротше за чверть години — радше помилка вводу.
 private let minimumDuration: TimeInterval = 900
-/// Типові тривалості одним дотиком; решта в пікері.
 private let commonDurations = [1, 2, 3]
 
-/// Пояс події, коли година на телефоні була б іншою: тоді години вище йдуть за чужим годинником, і це треба сказати.
-/// Свій час — норма, про нього мовчимо. Порівнюємо зсув на дату події, а не назви: Kiev і Kyiv — один годинник,
-/// а літній і зимовий час різняться.
+/// Порівнюємо зсув на дату події, а не назви поясів: Kiev і Kyiv — один годинник, а літній і зимовий час різняться.
 struct TimeZoneNote: View {
     let zone: String
     let city: String
@@ -168,7 +153,6 @@ struct TimeZoneNote: View {
         }
     }
 
-    /// «GMT+1», «GMT+5:30» — на дату події.
     private func offset(_ zone: TimeZone) -> String {
         let seconds = zone.secondsFromGMT(for: at)
         let minutes = abs(seconds) % 3600 / 60

@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// Підказки першого знайомства (docs/coach-marks.md): прожектор на справжньому елементі екрана й картка
-/// з одним реченням про нього. Ніяких закликів — лише що це і що станеться після тапу.
 enum CoachTip: String {
     case create, companion, invite, sheet
 
@@ -23,16 +21,14 @@ enum CoachTip: String {
         }
     }
 
-    /// Кожна підказка — раз на пристрій.
     var seen: Bool {
         get { UserDefaults.standard.bool(forKey: "poruch.tip.\(rawValue)") }
         nonmutating set { UserDefaults.standard.set(newValue, forKey: "poruch.tip.\(rawValue)") }
     }
 }
 
-/// Де зараз елементи з підказками, у координатах вікна. Пише `coachTarget`, читає лише відкритий прожектор:
-/// прокрутка головної не перемальовує нічого, поки підказки не видно. Власник — щоб зникнення старих деталей
-/// не стерло рамку нових, що вже зʼявились на тому самому місці.
+/// Рамки в координатах вікна; читає лише відкритий прожектор, тож прокрутка нічого не перемальовує. `owner` — щоб
+/// зникнення старого екрана не стерло рамку нового на тому самому місці.
 @MainActor @Observable final class CoachFrames {
     static let shared = CoachFrames()
     private var frames: [CoachTip: (owner: UUID, rect: CGRect, corner: CGFloat?)] = [:]
@@ -43,7 +39,6 @@ enum CoachTip: String {
     func place(_ tip: CoachTip, _ rect: CGRect, corner: CGFloat?, owner: UUID) { frames[tip] = (owner, rect, corner) }
     func remove(_ tip: CoachTip, owner: UUID) { if frames[tip]?.owner == owner { frames[tip] = nil } }
 
-    /// Ціль цілком у вікні: підказка ніколи не вказує на те, що прокрутили чи сховали.
     func visible(_ tip: CoachTip) -> Bool {
         guard let rect = rect(tip), rect.width > 0,
               let window = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first
@@ -53,16 +48,13 @@ enum CoachTip: String {
 }
 
 extension View {
-    /// Елемент, на який може вказати підказка `tip`. `nil` — нічого не робить (пункт таббару без підказки).
-    /// `cornerRadius` — для прямокутної цілі (картка, рядок); без нього виріз — капсула, як у кнопки.
+    /// `nil` — нічого не робить; без `cornerRadius` виріз — капсула.
     func coachTarget(_ tip: CoachTip?, cornerRadius: CGFloat? = nil) -> some View {
         modifier(CoachTarget(tip: tip, corner: cornerRadius))
     }
 
-    /// Показує `tips` по черзі над цим екраном, поки `enabled`: за 1,2 с після появи, лише в активному
-    /// застосунку (не під системним питанням), без уже бачених і тих, чиєї цілі не видно. Перерваний тур
-    /// (екран сховали) продовжується з тієї ж підказки. `onFinish` — раз, коли тур пройдено, пропущено чи нема що
-    /// показати: після нього можна ставити наступне питання.
+    /// Лише в активному застосунку. `onFinish` — рівно раз (пройдено, пропущено чи нема що показати): після нього можна
+    /// ставити наступне питання.
     func coachMarks(_ tips: [CoachTip], enabled: Bool, onFinish: @escaping () -> Void = {}) -> some View {
         modifier(CoachMarks(tips: tips, enabled: enabled, onFinish: onFinish))
     }
@@ -107,7 +99,7 @@ private struct CoachMarks: ViewModifier {
                     CoachOverlay(tour: tour, step: step, next: next, skip: skip).transition(.opacity)
                 }
             }
-            // Нова фаза чи вимкнення скасовують відлік: системне питання про геолокацію не ділить екран з підказкою.
+            // Зміна фази скасовує відлік: системне питання (геолокація) не ділить екран з підказкою.
             .task(id: enabled && phase == .active) {
                 guard enabled, phase == .active, tour.isEmpty, !finished else { return }
                 try? await Task.sleep(for: .seconds(1.2))
@@ -126,7 +118,6 @@ private struct CoachMarks: ViewModifier {
         let tip = tour[step]
         tip.seen = true
         appModel?.app.tipAnswered(tip: tip.rawValue, action: step == tour.count - 1 ? "done" : "next")
-        // Ціль наступної могла зникнути, поки читали цю: пропускаємо, а не вказуємо в порожнечу.
         var following = step + 1
         while following < tour.count, !CoachFrames.shared.visible(tour[following]) { following += 1 }
         withAnimation(stepMotion) { step = following }
@@ -148,7 +139,6 @@ private struct CoachMarks: ViewModifier {
     }
 }
 
-/// Притемнення з вирізом під ціль, кільце, що м'яко розходиться, і картка зі стрілкою до цілі.
 private struct CoachOverlay: View {
     let tour: [CoachTip]
     let step: Int
@@ -156,7 +146,6 @@ private struct CoachOverlay: View {
     let skip: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var scheme
-    /// Перший кадр: виріз ширший за ціль і стягується на неї, картка виринає зі стрілки.
     @State private var focused = false
 
     var body: some View {
@@ -164,7 +153,7 @@ private struct CoachOverlay: View {
             let origin = proxy.frame(in: .global).origin
             if let target = CoachFrames.shared.rect(tour[step]) {
                 let hole = target.offsetBy(dx: -origin.x, dy: -origin.y).insetBy(dx: -6, dy: -6)
-                // Виріз на 6 pt ширший за ціль, тож і кут на 6 pt більший: краї лишаються паралельні.
+                // Кут +6, як і виріз: краї лишаються паралельні.
                 let corner = CoachFrames.shared.corner(tour[step]).map { $0 + 6 } ?? hole.height / 2
                 let below = hole.midY < proxy.size.height / 2
                 ZStack(alignment: .topLeading) {
@@ -189,7 +178,6 @@ private struct CoachOverlay: View {
         .onAppear { withAnimation(.spring(response: 0.55, dampingFraction: 0.8).delay(0.05)) { focused = true } }
     }
 
-    /// Кільце довкола вирізу: розходиться й тане, як коло на воді. Показує, куди дивитись, без миготіння.
     private func ring(_ hole: CGRect, corner: CGFloat) -> some View {
         Color.clear
             .phaseAnimator([false, true]) { _, spread in
@@ -204,7 +192,6 @@ private struct CoachOverlay: View {
 
     private func bubble(hole: CGRect, size: CGSize, below: Bool) -> some View {
         let width = min(340, size.width - 2 * Space.page)
-        // Запасу менше за поле — картка стоїть по центру, а не з'їжджає на 3 pt від кроку до кроку.
         let free = size.width - 2 * Space.page - width
         let x = free < Space.page ? (size.width - width) / 2 : min(max(hole.midX - width / 2, Space.page), size.width - Space.page - width)
         // Стрілка навпроти центру цілі, але на прямому краї, а не на заокругленні кута картки.
@@ -227,7 +214,6 @@ private struct CoachOverlay: View {
     }
 }
 
-/// Картка підказки: назва кондензом, одне речення, крапки кроків, «Пропустити» і «Далі». Одна підказка — лише «Зрозуміло».
 private struct CoachBubble: View {
     let tip: CoachTip
     let index: Int
@@ -266,7 +252,6 @@ private struct CoachBubble: View {
                 Button(action: next) {
                     Text(last ? Copy.tip_done : Copy.next).font(PoruchFont.button).foregroundStyle(Palette.onBrand)
                         .padding(.horizontal, Space.xl).frame(minHeight: 40)
-                        // Кут квитка, як у кожної кнопки застосунку: пігулки — лише чипи, бейджі, пошук і таббар.
                         .background(Palette.brand, in: RoundedRectangle(cornerRadius: Corner.md, style: .continuous))
                         .contentShape(RoundedRectangle(cornerRadius: Corner.md, style: .continuous))
                 }
@@ -278,11 +263,9 @@ private struct CoachBubble: View {
         .lifted(Elevation.overlay)
     }
 
-    /// Пройдене й поточне — довшою рискою, як прогрес онбордингу.
     private var dots: some View {
         HStack(spacing: Space.xs) {
             ForEach(0..<count, id: \.self) { position in
-                // Решта — притишеним третім чорнилом: тонова плашка на піднятій картці вночі зливалась.
                 Capsule().fill(position == index ? Palette.brand : Palette.inkTertiary.opacity(0.5))
                     .frame(width: position == index ? 16 : 6, height: 6)
             }
@@ -301,7 +284,6 @@ private struct CoachBubble: View {
     }
 }
 
-/// Усе полотно мінус виріз під ціллю. Рамка й кут анімуються: прожектор переїжджає від цілі до цілі й міняє форму.
 private struct Spotlight: Shape {
     var hole: CGRect
     var radius: CGFloat

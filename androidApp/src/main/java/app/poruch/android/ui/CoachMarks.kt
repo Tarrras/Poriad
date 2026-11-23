@@ -89,10 +89,7 @@ import org.koin.compose.koinInject
 import kotlin.math.max
 import kotlin.math.min
 
-/**
- * Підказки першого знайомства (docs/coach-marks.md): прожектор на справжньому елементі екрана й картка
- * з одним реченням про нього. Ніяких закликів — лише що це і що станеться після тапу.
- */
+/** Підказки першого знайомства (docs/coach-marks.md). */
 enum class CoachTip(val key: String, @StringRes val title: Int, @StringRes val body: Int) {
     CITY("city", R.string.tip_city_title, R.string.tip_city_body),
     MAP("map", R.string.tip_map_title, R.string.tip_map_body),
@@ -103,25 +100,20 @@ enum class CoachTip(val key: String, @StringRes val title: Int, @StringRes val b
 }
 
 /**
- * Де зараз елементи з підказками, у координатах вікна. Пише [coachTarget], читає лише відкритий прожектор:
- * прокрутка головної не перескладає нічого, поки підказки не видно. Власник — щоб зникнення старих деталей
- * не стерло рамку нових, що вже зʼявились на тому самому місці.
+ * Координати вікна. Пише [coachTarget], читає лише відкритий прожектор: прокрутка не перескладає нічого, поки підказки не
+ * видно. Власник — щоб зникнення старого елемента не стерло рамку нового, що вже став на те саме місце.
  */
 private data class Placed(val owner: Any, val rect: Rect, val whole: Boolean, val corner: Dp?)
 
 private val frames = mutableStateMapOf<CoachTip, Placed>()
 
-/** Ціль цілком на екрані: підказка ніколи не вказує на те, що прокрутили чи сховали. */
 private fun visible(tip: CoachTip, width: Int, height: Int): Boolean {
     val placed = frames[tip] ?: return false
     val rect = placed.rect
     return placed.whole && rect.width > 0 && rect.left >= 0 && rect.top >= 0 && rect.right <= width && rect.bottom <= height
 }
 
-/**
- * Елемент, на який може вказати підказка [tip]. `null` — нічого не робить (пункт таббару без підказки).
- * [cornerRadius] — для прямокутної цілі (картка, рядок); без нього виріз — капсула, як у кнопки.
- */
+/** `null` — нічого не робить. [cornerRadius] — для прямокутної цілі; без нього виріз — капсула. */
 @Composable
 fun Modifier.coachTarget(tip: CoachTip?, cornerRadius: Dp? = null): Modifier {
     if (tip == null) return this
@@ -140,7 +132,7 @@ fun Modifier.coachTarget(tip: CoachTip?, cornerRadius: Dp? = null): Modifier {
     }
 }
 
-/** Той самий файл, що й питання застосунку в `MainActivity`: усе «показано раз» лежить разом. */
+/** Той самий файл, що й `PROMPTS` у `MainActivity`. */
 private const val PREFS = "prompts"
 private fun Context.seen(tip: CoachTip) =
     getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("tip.${tip.key}", false)
@@ -152,9 +144,7 @@ private fun Context.markSeen(tips: List<CoachTip>) =
     ).edit { tips.forEach { putBoolean("tip.${it.key}", true) } }
 
 /**
- * Показує [tips] по черзі над екраном, поки [enabled]: за 1,2 с після появи, лише коли застосунок на
- * передньому плані (не під системним питанням про геолокацію), без уже бачених і тих, чиєї цілі не видно.
- * Перерваний тур (екран сховали) продовжується з тієї ж підказки. «Назад» — пропустити.
+ * За 1,2 с після появи і лише в RESUMED (не під системним питанням про дозвіл), без уже бачених і тих, чиєї цілі не видно.
  * Кладеться останнім у `Box` на весь екран.
  */
 @Composable
@@ -166,7 +156,6 @@ fun CoachMarks(tips: List<CoachTip>, enabled: Boolean, onFinish: () -> Unit = {}
     val active = enabled && lifecycle.isAtLeast(Lifecycle.State.RESUMED)
     var tour by remember { mutableStateOf(emptyList<CoachTip>()) }
     var step by remember { mutableIntStateOf(0) }
-    // Раз, коли тур пройдено, пропущено чи нема що показати: після нього можна ставити наступне питання.
     var finished by remember { mutableStateOf(false) }
     val onFinished by rememberUpdatedState(onFinish)
     val finish = {
@@ -218,7 +207,6 @@ fun CoachMarks(tips: List<CoachTip>, enabled: Boolean, onFinish: () -> Unit = {}
     }
 }
 
-/** Притемнення з вирізом під ціль, кільце, що мʼяко розходиться, і картка зі стрілкою до цілі. */
 @Composable
 private fun CoachOverlay(tour: List<CoachTip>, step: Int, next: () -> Unit, skip: () -> Unit) {
     val colors = Poruch.colors
@@ -226,7 +214,6 @@ private fun CoachOverlay(tour: List<CoachTip>, step: Int, next: () -> Unit, skip
     val density = LocalDensity.current
     val onNext by rememberUpdatedState(next)
     var origin by remember { mutableStateOf(Offset.Zero) }
-    // Перший кадр: виріз ширший за ціль і стягується на неї, картка виринає зі стрілки.
     var focused by remember { mutableStateOf(reducedMotion) }
     LaunchedEffect(Unit) { focused = true }
     val placed = frames[tour[step]]
@@ -274,7 +261,6 @@ private fun CoachOverlay(tour: List<CoachTip>, step: Int, next: () -> Unit, skip
                 addRoundRect(RoundRect(spot, CornerRadius(spotCorner)))
             }
             drawPath(cutout, dim)
-            // Кільце довкола вирізу: розходиться й тане, як коло на воді. Показує, куди дивитись, без миготіння.
             if (!reducedMotion && focused) {
                 val spread = 12.dp.toPx() * pulse
                 val ring = spot.inflate(spread)
@@ -343,7 +329,6 @@ private fun CoachOverlay(tour: List<CoachTip>, step: Int, next: () -> Unit, skip
     }
 }
 
-/** Картка підказки: назва кондензом, одне речення, риски кроків, «Пропустити» і «Далі». Одна підказка — лише «Зрозуміло». */
 @Composable
 private fun CoachBubble(
     tip: CoachTip, index: Int, count: Int, arrowX: Dp, below: Boolean,
@@ -392,7 +377,6 @@ private fun CoachBubble(
                 Box(
                     Modifier
                         .heightIn(min = 40.dp)
-                        // Кут квитка, як у кожної кнопки застосунку: пігулки — лише чипи, бейджі, пошук і таббар.
                         .background(colors.brand, ButtonShape)
                         .pressable(shape = ButtonShape, pressedScale = 0.95f, onClick = next)
                         .padding(horizontal = Spacing.xl, vertical = Spacing.sm),
@@ -410,7 +394,6 @@ private fun CoachBubble(
     }
 }
 
-/** Поточна — довшою рискою, як прогрес онбордингу. */
 @Composable
 private fun Steps(index: Int, count: Int) {
     val colors = Poruch.colors
@@ -424,7 +407,6 @@ private fun Steps(index: Int, count: Int) {
                 Modifier
                     .size(width = if (position == index) 16.dp else 6.dp, height = 6.dp)
                     .background(
-                        // Решта — притишеним третім чорнилом: тонова плашка на піднятій картці вночі зливалась.
                         if (position == index) colors.brand else colors.inkTertiary.copy(alpha = 0.5f),
                         Radius.pill
                     )

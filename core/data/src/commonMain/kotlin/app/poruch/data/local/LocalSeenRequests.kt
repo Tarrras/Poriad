@@ -10,16 +10,10 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 
-/**
- * Ключі запитів, про які вже дзвонили. Під ключем акаунта і без префікса `device:`, тож вихід
- * з акаунта прибирає їх разом з рештою приватного стану, а інший акаунт на тому ж телефоні
- * починає з чистого. Тримаємо останні [RequestRules.SEEN_CAPACITY]: старіші запити або
- * отримали відповідь, або подія минула.
- */
+/** Під ключем акаунта і без `device:`: вихід з акаунта їх прибирає, інший акаунт починає з чистого. */
 class LocalSeenRequests(
     private val database: PoruchDatabase,
     private val auth: AuthRepository,
-    /** Простір ключів: запити й повідомлення тримають окремі списки. */
     private val namespace: String = "requests-seen"
 ) : SeenRequestStore {
     private fun key() = "$namespace:${auth.session.value?.userId ?: "guest"}"
@@ -32,7 +26,6 @@ class LocalSeenRequests(
 
     override fun markSeen(keys: Set<String>) {
         if (keys.isEmpty()) return
-        // Нові в кінець: обрізаємо з голови, де найстаріше.
         val merged = (seen() - keys).toList() + keys
         val kept = merged.takeLast(RequestRules.SEEN_CAPACITY)
         database.cacheQueries.writeDevice(key(), JsonArray(kept.map(::JsonPrimitive)).toString())

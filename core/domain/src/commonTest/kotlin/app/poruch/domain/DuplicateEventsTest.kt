@@ -5,7 +5,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-/** Усі пари — справжні рядки з бази (11.09.2026), включно з тими, які зливати не можна. */
 class DuplicateEventsTest {
 
     private val venue = 50.4498664 to 30.5278357
@@ -57,7 +56,6 @@ class DuplicateEventsTest {
 
     @Test
     fun `two halls of one venue at one time are not a duplicate`() {
-        // Одне джерело, дві події в один час — це два зали, а не дубль.
         val folded = DuplicateEvents.fold(
             listOf(
                 entry("a", "Театр Квітки. Вистава \"Кодекс згоди\"", source = "ibilet"),
@@ -69,7 +67,6 @@ class DuplicateEventsTest {
 
     @Test
     fun `one source never merges with itself`() {
-        // Навіть за однакових назв: одне джерело знає, що подій дві.
         val folded = DuplicateEvents.fold(
             listOf(entry("a", "ДахаБраха", source = "karabas"), entry("b", "ДахаБраха", source = "karabas"))
         )
@@ -89,7 +86,6 @@ class DuplicateEventsTest {
 
     @Test
     fun `a community room is never merged away`() {
-        // Кімнату спільноти не зливаємо ніколи.
         val folded = DuplicateEvents.fold(
             listOf(
                 entry("a", "Баядерка", source = "ibilet"),

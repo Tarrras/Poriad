@@ -5,7 +5,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.*
 import kotlin.test.*
 
-/** Редактор без входу (docs/organizers-1.5.md, хвиля 2): вхід — на «Опублікувати», публікація — сама після нього. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class GuestPublishTest {
     private val walk=EventDraft("Прогулянка","Зустріч у центрі міста",EventCategory.OUTDOORS,"Київ","Поділ",50.45,30.5,"2090-01-01T10:00:00Z","2090-01-01T12:00:00Z","Europe/Kyiv",10)
@@ -33,14 +32,12 @@ class GuestPublishTest {
             )
             assertEquals(1,tracked.count { it.first=="event_create" })
 
-            // Ще один вхід (оновлення токена, повернення) нічого не публікує вдруге.
             app.resume(); advanceTimeBy(1000); runCurrent()
             assertEquals(1,events.createIds.size)
             app.close()
         } finally { PoruchAnalytics.sink=null }
     }
 
-    /** Хибна чернетка гостя — та сама підсвітка полів, що й з входом, і без стіни входу. */
     @Test fun aGuestSeesFieldErrorsFirst()=runTest {
         val auth=Auth(); auth.session.value=null
         val app=testApp(Events(),backgroundScope,auth)
@@ -50,7 +47,6 @@ class GuestPublishTest {
         app.close()
     }
 
-    /** Новий акаунт з коду без віку: вік з рядка згоди ставиться мовчки, і публікація йде одразу, без кроку галочки. */
     @Test fun aNewAccountPublishesRightAfterSignIn()=runTest {
         val events=Events(); val auth=Auth(); auth.session.value=null
         val safety=Safety(AccountFacts())
@@ -65,10 +61,6 @@ class GuestPublishTest {
         app.close()
     }
 
-    /**
-     * Сервер не знайшов віку, хоч факти акаунта не прочитались і галочку ми не питали: тепер питаємо її, а не висимо мовчки.
-     * Це не `create_failed`: попереду крок, а не відмова.
-     */
     @Test fun anUnknownAgeAsksForTheCheckbox()=runTest {
         val tracked=mutableListOf<String>()
         PoruchAnalytics.sink={ name,_ -> tracked+=name }
@@ -93,10 +85,6 @@ class GuestPublishTest {
         } finally { PoruchAnalytics.sink=null }
     }
 
-    /**
-     * Вік з рядка згоди не дійшов (мережа) — запасний крок галочки. Закрили його — публікація не чекає: інакше галочка з
-     * профілю згодом опублікувала б несподівано.
-     */
     @Test fun closingTheCheckboxStepCancels()=runTest {
         val events=Events(); val auth=Auth(); auth.session.value=null
         val safety=Safety(AccountFacts()).apply { adultFails=true }
@@ -112,7 +100,6 @@ class GuestPublishTest {
         app.close()
     }
 
-    /** Екран входу зникає сам після входу (iOS кличе dismissConfirmationStep на onDisappear) — публікація йде далі. */
     @Test fun theSheetClosingAfterSignInKeepsThePublish()=runTest {
         val events=Events(); val auth=Auth(); auth.session.value=null
         val app=testApp(events,backgroundScope,auth)
@@ -124,7 +111,6 @@ class GuestPublishTest {
         app.close()
     }
 
-    /** Вихід з акаунта: чужа вже чернетка не публікується з наступним входом. */
     @Test fun signingOutDropsThePendingPublish()=runTest {
         val events=Events(); val auth=Auth(); auth.session.value=null
         val app=testApp(events,backgroundScope,auth)
@@ -141,7 +127,6 @@ class GuestPublishTest {
         app.close()
     }
 
-    /** Закрили вхід — лишились у редакторі; пізніший вхід з профілю нічого сам не публікує. */
     @Test fun closingTheSignInCancelsThePublish()=runTest {
         val events=Events(); val auth=Auth(); auth.session.value=null
         val app=testApp(events,backgroundScope,auth)
@@ -153,7 +138,6 @@ class GuestPublishTest {
         app.close()
     }
 
-    /** Збій після входу — банер у редакторі, а повторний тап бере той самий id: другої події не буде. */
     @Test fun aRetryAfterTheSignInIsIdempotent()=runTest {
         val events=Events(); val auth=Auth(); auth.session.value=null
         val app=testApp(events,backgroundScope,auth)

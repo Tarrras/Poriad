@@ -5,10 +5,6 @@ import app.poruch.data.api.ImageStorage
 import app.poruch.data.cache.PoruchDatabase
 import app.poruch.domain.*
 
-/**
- * Єдиний вхід до подій ззовні модуля. Реалізації `internal`, назовні видно лише доменні
- * інтерфейси, тож модуль можна перекроювати без змін у графі залежностей.
- */
 class EventData(
     api: ApiClient,
     auth: AuthRepository,

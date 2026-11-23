@@ -5,10 +5,6 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 
-/**
- * Кому й коли нагадувати: власні події й схвалена участь — за годину, збережені — напередодні о 18:00,
- * лише майбутнє, лише за згодою; гостю — лише збережені.
- */
 class ReminderRulesTest {
     private val me = "me"
     private val kyiv = TimeZone.of("Europe/Kyiv")
@@ -86,7 +82,6 @@ class ReminderRulesTest {
         assertTrue(plan(listOf(mine, concert), saved = listOf("concert"), enabled = false).isEmpty())
     }
 
-    /** Гість зберігає на телефоні (docs/guest-saves.md): напередодні — так, «за годину» — лише з акаунтом. */
     @Test fun guestsGetOnlyTheirSaves() {
         val joined = event("joined", "2026-09-16T18:00:00Z", joined = true)
         val concert = event("concert", "2026-09-17T16:00:00Z", room = false)

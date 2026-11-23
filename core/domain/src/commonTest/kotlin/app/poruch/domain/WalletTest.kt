@@ -5,7 +5,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 
-/** Квитки різних продавців читаються в ту саму чернетку; дата покупки не плутається з початком. */
 class WalletTest {
     private val today = LocalDate(2026, 10, 28)
     private val kyiv = TimeZone.of("Europe/Kyiv")
@@ -115,7 +114,7 @@ class WalletTest {
         source = if (place.startsWith("Multiplex")) "multiplex" else "planeta_kino", place = place
     )
 
-    /** 30.10 19:40 за Києвом — 17:40Z. Той самий фільм у ту саму хвилину в іншому залі мережі — звичайна справа. */
+    /** 30.10 19:40 за Києвом — 17:40Z. */
     private val halls = listOf(
         screening("lavina", "Multiplex Lavina", "2026-10-30T17:40:00Z"),
         screening("respublika", "Multiplex Respublika Park", "2026-10-30T17:40:00Z"),

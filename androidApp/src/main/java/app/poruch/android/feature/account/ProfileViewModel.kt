@@ -11,7 +11,7 @@ import app.poruch.shared.PoruchApp
 
 class ProfileViewModel(private val app: PoruchApp, private val notifications: NotificationPermission) :
     MviViewModel<ProfileState, ProfileIntent, ProfileEffect>(ProfileState(version = BuildConfig.VERSION_NAME)) {
-    /** Один запит дозволу на два перемикачі: відповідь іде тому, хто питав. */
+    // Один запит дозволу на два перемикачі: відповідь іде тому, хто питав.
     private var askingDigest = false
 
     init {
@@ -19,7 +19,6 @@ class ProfileViewModel(private val app: PoruchApp, private val notifications: No
             copy(
                 signedIn = shared.signedIn,
                 profile = shared.library.profile,
-                // Збережено або сесії нема — шторка редагування закривається.
                 editing = editing && shared.signedIn && shared.notice != AppNotice.Told(AppMessage.CHANGES_SAVED),
                 editError = (shared.notice as? AppNotice.Failed)?.error?.takeIf { editing && shared.signedIn },
                 interests = shared.interests,
@@ -33,15 +32,13 @@ class ProfileViewModel(private val app: PoruchApp, private val notifications: No
                 passwordless = shared.session.passwordless,
                 viaCode = shared.session.viaCode,
                 providers = shared.session.providers,
-                // Після відновлення чи зміни поле чистимо, щоб пароль не висів.
+                // Пароль не висить у стані після відновлення чи зміни.
                 newPassword = if (shared.session.passwordRecovery || changingPassword) newPassword else "",
                 newPasswordConfirm = if (shared.session.passwordRecovery) newPasswordConfirm else "",
-                // Пароль змінено або сесії нема — шторка зміни закривається разом із полями.
                 changingPassword = changingPassword && shared.signedIn && shared.notice != AppNotice.Told(AppMessage.PASSWORD_CHANGED),
                 currentPassword = if (changingPassword && shared.signedIn) currentPassword else "",
                 changeError = (shared.notice as? AppNotice.Failed)?.error?.takeIf { changingPassword && shared.signedIn },
                 analytics = shared.analyticsEnabled,
-                // Акаунта більше нема — шторка видалення зникає разом із паролем.
                 deleting = deleting && shared.signedIn,
                 deletePassword = if (shared.signedIn) deletePassword else "",
                 deleteCode = if (shared.signedIn) deleteCode else "",
@@ -50,9 +47,8 @@ class ProfileViewModel(private val app: PoruchApp, private val notifications: No
         }
     }
 
-    /** Те, що залежить від дозволів системи: їх міняють у налаштуваннях, і стан застосунку про це не знає. */
+    // Дозволи міняють у налаштуваннях системи, і стор про це не знає: перечитуємо й на Resumed.
     private fun ProfileState.permissions(shared: AppState) = copy(
-        // Як і дайджест, за замовчуванням так: «увімкнено» лише разом із дозволом.
         reminders = shared.remindersEnabled && notifications.granted(),
         digest = shared.digestEnabled && notifications.granted(),
         remindersExact = notifications.exactAlarms()
@@ -79,7 +75,6 @@ class ProfileViewModel(private val app: PoruchApp, private val notifications: No
             ProfileIntent.SavePassword -> app.updatePassword(state.value.newPassword)
             is ProfileIntent.SetNewPasswordConfirm -> reduce { copy(newPasswordConfirm = intent.value) }
             ProfileIntent.ToggleNewPasswordReveal -> reduce { copy(newPasswordRevealed = !newPasswordRevealed) }
-            // Увімкнути можна лише з дозволом системи; без нього спершу питаємо, а стор чекає відповіді.
             is ProfileIntent.SetReminders ->
                 if (intent.enabled && !notifications.granted()) send(ProfileEffect.AskNotificationPermission)
                 else app.setRemindersEnabled(intent.enabled)
@@ -92,9 +87,9 @@ class ProfileViewModel(private val app: PoruchApp, private val notifications: No
                 reduce { copy(digestDenied = !intent.granted) }
                 app.setDigestEnabled(intent.granted)
             } else {
-                // Прапорець у сторі вже міг бути «так»: тоді стан не зміниться, і перемикач сам не оновився б.
+                // Прапорець у сторі вже міг бути «так»: тоді стор не змінився б, і перемикач не оновився б.
                 reduce { copy(remindersDenied = !intent.granted, reminders = intent.granted) }
-                // Відмова — це про систему, а не вибір людини: дозволить у налаштуваннях, і нагадування підуть.
+                // Відмову не пишемо в стор: дозволить у налаштуваннях — і нагадування підуть.
                 if (intent.granted) app.setRemindersEnabled(true)
             }
             ProfileIntent.OpenNotificationSettings -> send(ProfileEffect.OpenNotificationSettings)
@@ -116,7 +111,7 @@ class ProfileViewModel(private val app: PoruchApp, private val notifications: No
             }
             is ProfileIntent.SetDeleteCode ->
                 reduce { copy(deleteCode = intent.value.filter(Char::isDigit).take(AuthState.CODE_LENGTH.last), deleteError = null) }
-            // Акаунт Apple, видалений з Android, токенів Apple не відкликає: свіжого коду тут не взяти.
+            // null: свіжого коду Apple на Android не взяти, тож токени Apple не відкликаються.
             ProfileIntent.ConfirmDeleteAccount -> state.value.let {
                 if (it.viaCode) app.deleteAccountWithCode(it.deleteCode)
                 else app.deleteAccount(if (it.passwordless) null else it.deletePassword, null)

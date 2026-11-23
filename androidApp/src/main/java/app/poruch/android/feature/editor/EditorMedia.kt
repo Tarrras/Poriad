@@ -43,13 +43,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import app.poruch.shared.MediaUpload
 import coil3.compose.AsyncImage
 
-// Крок 1 редактора: «Є готовий анонс?» і «Фото й відео» (docs/organizers-1.5.md, хвиля 2).
-
-/**
- * Рядок «Є готовий анонс?» над назвою: «Вставити» бере текст з буфера в мить кліку й одразу заповнює (рішення власника
- * 02.11, docs/design-wow-1.5.md) — поля, щоб набирати анонс руками, нема. Android 12+ сам скаже тостом, що вставлено.
- * Після відповіді — рядок «Заповнили з анонсу…» з «Інший текст».
- */
+// Свого тосту про вставку нема: Android 12+ каже про неї сам.
 @Composable
 internal fun AnnounceCard(state: EditorState, onIntent: (EditorIntent) -> Unit) {
     val colors = Poruch.colors
@@ -76,7 +70,7 @@ internal fun AnnounceCard(state: EditorState, onIntent: (EditorIntent) -> Unit) 
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(R.string.announce_title), style = PoruchType.cardName, color = colors.ink)
-                // Без обрізання: на великому шрифті рядок росте, а не губить «дату й місце».
+                // Без обрізання: на великому шрифті рядок росте.
                 Text(stringResource(R.string.announce_subtitle), style = PoruchType.caption, color = colors.inkSecondary)
             }
             // Буфер читаємо в кліку, а не заздалегідь: Android показує, хто його читав, і зайвий доступ лякає.
@@ -93,11 +87,8 @@ internal fun AnnounceCard(state: EditorState, onIntent: (EditorIntent) -> Unit) 
     }
 }
 
-/**
- * Текст першого запису буфера; null — порожньо чи не текст. Лише `text/plain` і `text/html`, і лише `item.text`: для
- * скопійованого постера `coerceToText` дав би `content://…` (та ще й відкрив би провайдер у головному потоці), і розбір
- * такого «анонсу» затер би назву й опис, які вже набрала людина.
- */
+// Лише `text/plain` і `text/html`, і лише `item.text`: для скопійованого постера `coerceToText` дав би `content://…` (та ще
+// й відкрив би провайдер у головному потоці), і розбір такого «анонсу» затер би вже набрані назву й опис.
 private fun android.content.Context.clipboardText(): String? {
     val clipboard = getSystemService(android.content.ClipboardManager::class.java) ?: return null
     val kind = clipboard.primaryClipDescription ?: return null
@@ -126,10 +117,6 @@ private val AnnounceField.label: Int
         AnnounceField.CONTACT -> R.string.announce_part_contact
     }
 
-/**
- * «Фото й відео»: плитки в ряд, «+» — системний вибір фото й відео, довгий тап — перетягнути, хрестик — прибрати.
- * Необовʼязково й публікацію не блокує.
- */
 @Composable
 internal fun MediaSection(state: EditorState, onIntent: (EditorIntent) -> Unit) {
     val colors = Poruch.colors
@@ -146,7 +133,6 @@ internal fun MediaSection(state: EditorState, onIntent: (EditorIntent) -> Unit) 
     val request = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Text(stringResource(R.string.media_title).uppercase(), style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary)
-        // Підказка — лише до першого файлу: далі про обкладинку каже штамп на плитці.
         if (state.form.media.isEmpty() && state.importing == 0) Text(
             stringResource(R.string.media_hint), style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary
         )
@@ -169,8 +155,7 @@ internal fun MediaSection(state: EditorState, onIntent: (EditorIntent) -> Unit) 
                                 translationX = if (dragging) offset else 0f
                                 if (dragging) { scaleX = 1.06f; scaleY = 1.06f; shadowElevation = 12f }
                             }
-                            // Плитка — одна зупинка TalkBack: на першій він каже «Обкладинка» (штамп на ній декоративний),
-                            // хрестик лишається окремою кнопкою.
+                            // Одна зупинка TalkBack на плитку (штамп «Обкладинка» декоративний); хрестик — окрема кнопка.
                             .semantics(mergeDescendants = true) {
                                 if (index == 0) contentDescription = cover
                                 // Перетягування пальцем TalkBack не дістане: обкладинку роблять дією.
@@ -230,12 +215,10 @@ private fun MediaTile(
                 PoruchIcons.play, null, Modifier.align(Alignment.Center).size(28.dp).background(Color.Black.copy(alpha = 0.4f), CircleShape).padding(6.dp),
                 tint = Color.White
             )
-            // Штамп на самій плитці, як «ЗБЕРЕЖЕНО» на квитку: з'являється з першим файлом замість підказки.
             if (first) TicketStamp(
                 stringResource(R.string.media_cover), onFill = true,
                 modifier = Modifier.align(Alignment.BottomStart).padding(start = 6.dp, end = 6.dp, bottom = 8.dp).decorative()
             )
-            // Хрестик у куті: 24 dp кружок, а ціль дотику — 48.
             val remove = stringResource(R.string.media_remove_a11y)
             Box(
                 Modifier.align(Alignment.TopEnd).size(40.dp).semantics { contentDescription = remove }.pressable(onClick = onRemove),
@@ -251,10 +234,7 @@ private fun MediaTile(
     }
 }
 
-/**
- * Поки публікується нова подія (1.6): квиток друкується в петлі, під ним — «Завантажуємо 2 з 4» чи «Публікуємо подію…».
- * Накриває редактор і ловить дотики: правити чернетку, поки вона їде на сервер, нема чого. Без анімацій — перший кадр.
- */
+// Ловить дотики: правити чернетку, поки вона їде на сервер, нема чого.
 @Composable
 internal fun PublishingOverlay(state: EditorState) {
     val colors = Poruch.colors
@@ -274,7 +254,6 @@ internal fun PublishingOverlay(state: EditorState) {
     }
 }
 
-/** Стабільний ключ плитки: імʼя файлу на телефоні чи адреса в сховищі. */
 private val DraftMedia.id: String
     get() = when (this) {
         is DraftMedia.Local -> key

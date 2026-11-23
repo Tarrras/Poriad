@@ -13,7 +13,6 @@ class TitleRulesTest {
 
     @Test fun smallWordsStayLowerInTheMiddleOnly() {
         assertEquals("Вечір у Театрі", display("ВЕЧІР У ТЕАТРІ"))
-        // На початку й після знака — з великої.
         assertEquals("У Театрі", display("У ТЕАТРІ"))
         assertEquals("Концерт: У Пошуках Ритму", display("КОНЦЕРТ: У ПОШУКАХ РИТМУ"))
     }
@@ -48,10 +47,8 @@ class TitleRulesTest {
 
     @Test fun apostropheInsideAWordIsTypographic() {
         assertEquals("П’ятниця, м’ясо, В’ячеслав", display("П'ятниця, м'ясо, В'ячеслав"))
-        // Джерела пишуть апостроф і зворотним штрихом, і акутом.
         assertEquals("Прем’єра. Мар’яна", display("Прем`єра. Мар´яна"))
         assertEquals("Клуб `Modi`", display("Клуб `Modi`"))
-        // Одинарні лапки навколо слова — не апостроф.
         assertEquals("Клуб 'Модi'", display("Клуб 'Модi'"))
     }
 

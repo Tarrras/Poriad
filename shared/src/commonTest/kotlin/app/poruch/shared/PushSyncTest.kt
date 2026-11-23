@@ -15,21 +15,17 @@ class PushSyncTest {
     private class Tokens : PushTokens {
         val registered = mutableListOf<Pair<String, PushPlatform>>()
         val unregistered = mutableListOf<String>()
-        /** Яким ключем знімали: null — поточною сесією. */
         val keys = mutableListOf<String?>()
         var fail = false
         var failUnregister: AppError? = null
         override suspend fun register(token: String, platform: PushPlatform) { delay(50); if (fail) fail(AppError.Network); registered += token to platform }
         override suspend fun unregister(token: String, accessToken: String?) { failUnregister?.let { fail(it) }; unregistered += token; keys += accessToken }
-        /** `release_push_token`: (токен, акаунт) — без сесії. */
         val released = mutableListOf<Pair<String, String>>()
         override suspend fun release(token: String, userId: String) { failUnregister?.let { fail(it) }; released += token to userId }
-        /** Канал повернення: (токен, місто, інтереси) кожного `touch_device` і токени `forget_device`. */
         val touched = mutableListOf<Triple<String, String?, List<String>>>()
         val forgotten = mutableListOf<String>()
         override suspend fun touchDevice(token: String, platform: PushPlatform, city: String?, interests: List<String>) { touched += Triple(token, city, interests) }
         override suspend fun forgetDevice(token: String) { forgotten += token }
-        /** Радар і «Мої місця»: ключі зон кожного `set_zones` і токени `forget_radar`. */
         val zoned = mutableListOf<List<String>>()
         val forgottenRadar = mutableListOf<String>()
         override suspend fun setZones(token: String, platform: PushPlatform, city: String?, zones: List<Zone>) { zoned += zones.map { it.key } }
@@ -52,7 +48,6 @@ class PushSyncTest {
     private fun device(tokens: Tokens, store: AppStore, devices: Devices = Devices()) =
         PushSync(tokens, null, null, store, devices = devices, now = { Instant.fromEpochSeconds(seconds) })
 
-    /** Гість з дозволом і дайджестом: сервер чує пристрій, але не частіше разу на 12 годин. */
     @Test fun aGuestDeviceIsTouchedAtMostEveryTwelveHours() = runTest {
         val tokens = Tokens(); val store = AppStore(AppState(), backgroundScope)
         val sync = device(tokens, store)
@@ -66,7 +61,6 @@ class PushSyncTest {
         assertEquals(2, tokens.touched.size, "минуло 12 годин — знову")
     }
 
-    /** Інше місто чи інтереси — одразу, без 12 годин. Своє місце на мапі й місто поза покриттям — без міста. */
     @Test fun aCityOrInterestChangeIsSentAtOnce() = runTest {
         val tokens = Tokens(); val store = AppStore(AppState(), backgroundScope)
         val sync = device(tokens, store).also { it.start() }
@@ -86,7 +80,6 @@ class PushSyncTest {
         assertEquals(6, tokens.touched.size, "підказки пошуку міста — не зміна")
     }
 
-    /** Нема дозволу чи вимкнено дайджест — сервер забуває пристрій тим токеном, що знав, навіть без нового. */
     @Test fun noPermissionOrDigestForgetsTheDevice() = runTest {
         val tokens = Tokens(); val store = AppStore(AppState(), backgroundScope); val devices = Devices()
         val sync = device(tokens, store, devices).also { it.start() }
@@ -98,7 +91,6 @@ class PushSyncTest {
         store.update { it.copy(digestEnabled = true) }; runCurrent()
         assertEquals(2, tokens.touched.size, "увімкнено знову — одразу, хоч 12 годин не минуло")
 
-        // Наступний запуск iOS без дозволу: токена від APNs нема, але сервер знає старий.
         val again = device(tokens, AppStore(AppState(), backgroundScope), devices)
         again.notificationsAllowed(false); runCurrent()
         assertEquals(listOf("t1", "t1"), tokens.forgotten)
@@ -107,7 +99,6 @@ class PushSyncTest {
         assertEquals(2, tokens.forgotten.size, "забувати вже нічого")
     }
 
-    /** Фоновий процес (пуш, новий токен FCM) — не відкриття: без слова платформи про дозвіл сервер нічого не чує. */
     @Test fun aBackgroundProcessDoesNotTouch() = runTest {
         val tokens = Tokens(); val store = AppStore(AppState(), backgroundScope)
         device(tokens, store).also { it.start() }.tokenChanged("t1", PushPlatform.ANDROID); runCurrent()
@@ -115,7 +106,6 @@ class PushSyncTest {
         assertTrue(tokens.touched.isEmpty())
     }
 
-    /** Новий токен на тому ж пристрої: старий сервер забуває, щоб пуш повернення не прийшов двічі. */
     @Test fun aNewTokenReplacesTheOldDevice() = runTest {
         val tokens = Tokens(); val store = AppStore(AppState(), backgroundScope)
         val sync = device(tokens, store)
@@ -125,7 +115,6 @@ class PushSyncTest {
         assertEquals("t2", tokens.touched.last().first)
     }
 
-    /** Токен приходить до входу: чекає акаунта, потім реєструється один раз. */
     @Test fun aTokenWaitsForAnAccountAndRegistersOnce() = runTest {
         val tokens = Tokens(); val store = AppStore(AppState(), backgroundScope)
         val sync = PushSync(tokens, null, null, store)
@@ -133,7 +122,6 @@ class PushSyncTest {
         assertTrue(tokens.registered.isEmpty(), "без акаунта нема кого реєструвати")
 
         store.update { it.copy(session = SessionState(userId = "user")) }
-        // Токен і вхід приходять одночасно: обидва шляхи ведуть до однієї реєстрації.
         sync.register(); sync.tokenChanged("t1", PushPlatform.ANDROID); runCurrent(); advanceTimeBy(100); runCurrent()
         assertEquals(listOf("t1" to PushPlatform.ANDROID), tokens.registered)
         assertTrue(store.value.session.pushRegistered)
@@ -142,7 +130,6 @@ class PushSyncTest {
         assertEquals(1, tokens.registered.size, "той самий зареєстрований токен не реєструємо вдруге")
     }
 
-    /** Інший акаунт на тому ж телефоні — та сама реєстрація під ним. */
     @Test fun anotherAccountRegistersTheSameTokenAgain() = runTest {
         val tokens = Tokens(); val store = AppStore(AppState(session = SessionState(userId = "a")), backgroundScope)
         val sync = PushSync(tokens, null, null, store)
@@ -154,7 +141,6 @@ class PushSyncTest {
         assertEquals(listOf("t1"), tokens.unregistered)
     }
 
-    /** Відмова сервера не позначає пристрій зареєстрованим і не блокує наступну спробу. */
     @Test fun aRefusedRegistrationCanBeRetried() = runTest {
         val tokens = Tokens().apply { fail = true }; val store = AppStore(AppState(session = SessionState(userId = "a")), backgroundScope)
         val sync = PushSync(tokens, null, null, store)
@@ -165,7 +151,6 @@ class PushSyncTest {
         assertTrue(store.value.session.pushRegistered)
     }
 
-    /** Пуш про чат позначає ключ баченим у списку чатів, а не запитів. */
     @Test fun aReceivedPushMarksItsOwnSeenList() = runTest {
         class Seen : SeenRequestStore { val keys = mutableSetOf<String>(); override fun seen() = keys.toSet(); override fun markSeen(keys: Set<String>) { this.keys += keys } }
         val requests = Seen(); val messages = Seen()
@@ -175,7 +160,6 @@ class PushSyncTest {
         assertEquals(setOf("r1"), requests.keys)
     }
 
-    /** Вихід офлайн: токен і id акаунта, без ключа доступу, чекають і знімаються без сесії при наступному поверненні. */
     @Test fun anUnregisterThatFailedOfflineIsReleasedLaterWithoutAKey() = runTest {
         val tokens = Tokens(); val pending = Pending()
         val store = AppStore(AppState(session = SessionState(userId = "a")), backgroundScope)
@@ -193,13 +177,11 @@ class PushSyncTest {
         assertTrue(tokens.keys.isEmpty(), "жодного ключа доступу")
         assertNull(pending.value)
 
-        // Сервер відмовив (401/Rejected): повтор нічого не дасть, запис прибираємо.
         pending.value = PendingUnregister("t1", "a"); tokens.failUnregister = AppError.Rejected
         sync.retryPending(); runCurrent()
         assertNull(pending.value)
     }
 
-    /** Той самий акаунт повернувся: токен знову його, і повтор його не знімає. */
     @Test fun aPendingUnregisterIsDroppedWhenTheSameAccountIsBack() = runTest {
         val tokens = Tokens(); val pending = Pending().apply { value = PendingUnregister("t1", "a") }
         val sync = PushSync(tokens, null, null, AppStore(AppState(session = SessionState(userId = "a")), backgroundScope), pending)
@@ -208,7 +190,6 @@ class PushSyncTest {
         assertNull(pending.value)
     }
 
-    /** Сесію відкликав сервер (не вихід): токен знімаємо останнім ключем; 401 — пізніше без ключа. */
     @Test fun aDroppedSessionReleasesItsTokenWithTheLastKey() = runTest {
         val tokens = Tokens(); val pending = Pending()
         val store = AppStore(AppState(session = SessionState(userId = "a")), backgroundScope)
@@ -228,7 +209,6 @@ class PushSyncTest {
         assertNull(pending.value)
     }
 
-    /** «Мої місця» йдуть з радаром: з дозволом і токеном — повний список; дозвіл забрали — пристрій забуто разом із зонами. */
     @Test fun zonesFollowTheRadar() = runTest {
         val tokens = Tokens(); val store = AppStore(AppState(), backgroundScope)
         val sync = device(tokens, store).also { it.start() }

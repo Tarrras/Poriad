@@ -1,0 +1,208 @@
+# How it works
+
+This page explains how «Поряд» fits together, from a listing on a ticket site to a card in the app. Each part
+has its own page with details; links are at the end of each section.
+
+```text
+ ticket sellers, venue sites                      people in the apps and on poriad.app/kabinet
+          │                                                    │
+          ▼                                                    ▼
+ tools/ingest  (daily, GitHub Actions             androidApp (Compose)     iosApp (SwiftUI)
+ on a self-hosted Mac)                                     └────────┬────────┘
+          │  SQL dumps via tools/apply_sql.py                       │ intents / state
+          ▼                                                         ▼
+ ┌──────────────────────── Supabase ───────────────────┐   shared: PoruchApp (one store)
+ │ Postgres + PostGIS: tables behind RLS,              │◀── core/data: PostgREST, GoTrue,
+ │ public RPCs → private definers, pg_cron, pg_net     │    Storage, Edge Functions
+ │ Auth (GoTrue) · Storage (event images, avatars)     │    + SQLDelight cache
+ │ Edge Functions: push · delete-account ·             │
+ │   offer-check · parse-announcement                  │──▶ FCM / APNs / e-mail (Resend)
+ └─────────────────────────────────────────────────────┘
+          ▲ public RPC (publishable key)
+          │
+ worker (Cloudflare, poriad.app/*) ── event pages /e/{id}, app-link files, /api/*, CSP
+          │ proxies
+          ▼
+ site/ on GitHub Pages ── landing, web listings, organizer cabinet
+ tools/telegram_post.mjs ── daily posts in city Telegram channels
+```
+
+## 1. Where events come from
+
+There are two kinds of events:
+
+- **Listings** (афіша): imported every day from public sources.
+- **Community events**: created by people in the apps or in the cabinet on the site.
+
+Both kinds live in the same `events` table.
+
+The import is `tools/ingest`, which `.github/workflows/ingest.yml` runs daily. It uses a self-hosted Mac runner
+because Concert.ua blocks GitHub's addresses. For each city and source the pipeline goes:
+
+1. **Fetch** listing pages and event pages, politely: robots.txt, a crawl delay, one thread per host.
+2. **Extract** fields from JSON-LD or HTML.
+3. **Normalize** time zones, prices and statuses.
+4. **Venue**: geocode the address against an OSM venue index and Photon.
+5. **Dedupe** copies of the same session. A group becomes one event, with an *offer* from each seller.
+6. **Score** and **emit** SQL.
+
+With `--agent`, categories and artist line-ups come from `claude -p`. `tools/apply_sql.py run` writes the SQL dumps
+to dev or prod. After every run, a background Claude Code session reads the run statistics (`run_stats.py`) and
+writes a report.
+
+A listing that is missing from one crawl is **not** removed: sources are often incomplete. Only an explicit
+cancellation or postponement changes it.
+
+More: [tools/ingest/README.md](../../tools/ingest/README.md), [event-ingestion.md](../event-ingestion.md),
+[event-offers.md](../event-offers.md).
+
+## 2. The backend is the authority
+
+Everything a client may do is decided in Postgres:
+
+- **Clients never write tables directly.** Public RPCs are thin `security invoker` wrappers that call privileged
+  functions in the unexposed `private` schema. Every mutation takes the user from `auth.uid()`.
+- **RLS decides who sees what.** For example, member names are visible only to the organizer and the members.
+  Everyone else gets a count. Blocked and restricted accounts disappear from projections.
+- **Concurrency is handled in SQL.** Join, leave, cancel and edit lock the event row. Capacity holds under parallel
+  joins, and a freed place goes to the head of the waiting list in the same transaction. Creating an event is
+  idempotent: the client sends a UUID it generated.
+- **Discovery** is `search_events_in_view` for the map and home, `event_details` for one event, and
+  `search_places`, `place_events` and artist RPCs for search.
+- **Notifications** start in the database. Triggers (new chat message, join request, cancellation or
+  rescheduling, a new event from someone you follow, …) call `private.notify_push`. It holds back pushes during
+  quiet hours, then `pg_net` POSTs to the `push` edge function. That function picks the recipients and their tokens
+  and sends to FCM (Android) and APNs (iOS). People with no device get an e-mail through Resend, but only for
+  messages that need an answer or that are about their own event.
+- **Scheduled work** runs on `pg_cron`. For example, `offer-check` re-reads offer pages every 15 minutes.
+
+Schema changes are new files in `supabase/migrations`. They go to dev first, then to prod.
+`supabase/schema/current.sql` is a read-only snapshot for finding the current definition of a function.
+
+More: [supabase/README.md](../../supabase/README.md), [supabase/schema/README.md](../../supabase/schema/README.md),
+[push-setup.md](../push-setup.md).
+
+## 3. One store, two native apps
+
+The apps share all logic through Kotlin Multiplatform:
+
+```text
+core/domain   models, rules, repository interfaces, AppError, PoruchLog, PoruchAnalytics
+     ▲
+core/data     Supabase over Ktor, Photon geocoder, SQLDelight cache, device stores
+     ▲
+feature/*     validation before the network (EventActions, AccountActions)
+     ▲
+shared        AppGraph wires everything → PoruchApp: StateFlow<AppState> + one verb per user action
+     ▲
+androidApp / iosApp   render state, forward intents, own platform services
+```
+
+- **State.** `AppState` is one immutable snapshot with slices (`map`, `home`, `detail`, `library`, `chat`,
+  `session`, …). Each slice has one writer: an engine or a use-case class inside `shared`. Per-screen presenters
+  (`HomePresenter`, `ExplorePresenter`, `DetailPresenter`, `MyEventsPresenter`) turn the snapshot into what a screen
+  draws, the same way on both platforms.
+- **Actions.** A tap becomes a `PoruchApp` verb. User mutations go through `AppStore.mutate`, which runs one at a time
+  (a second tap meanwhile is dropped) and turns failures into an `AppNotice`. A notice is a *name*. Each app has its
+  own `Wording` file that turns it into Ukrainian text.
+- **Android** uses MVI. Each screen has a `Contract` (State / Intent / Effect), a `ViewModel` that observes
+  `PoruchApp`, and a `Screen` composable that knows nothing about the store or navigation. `feature/Routes.kt` wires
+  them to Navigation 3 and handles effects. Koin is used only on Android: view models, platform services and
+  navigation entries. `shared` is wired by hand in `AppGraph`.
+- **iOS.** `AppModel` owns `AppGraph` for the life of the process. It mirrors the store into `@Published` fields and
+  `@Observable` screen models through presenter `observe` subscriptions.
+
+More: [shared.md](shared.md), [domain.md](domain.md), [data.md](data.md), [android-core.md](android-core.md),
+[android-features.md](android-features.md), [ios.md](ios.md).
+
+## 4. A few flows end to end
+
+**Opening the map.**
+
+1. The screen reports its visible area.
+2. `DiscoveryEngine` cancels the previous query (`LatestJob`) and calls `search_events_in_view`.
+3. Cards load by id.
+4. The answer is cached per area in SQLite, so the next cold start, or a start offline, shows the last result at
+   once.
+
+While the map has no filters, the same request also feeds home. Category and district filters are applied on the
+device, so one index serves every screen.
+
+**Joining an event.**
+
+1. `join` checks the session and the rules locally (`EventActions`).
+2. It calls `join_event`. The server checks again: age, blocks, capacity, whether the event needs approval.
+3. The new membership updates `detail` and `library`.
+4. `ReminderSync` sees the change and schedules a local reminder an hour before the start (AlarmManager on Android,
+   UNUserNotificationCenter on iOS).
+
+**Signing in.** You can browse without an account. An action that needs one returns `SessionRequired`, which shows
+the sign-in screen. There are several ways to sign in:
+
+- a code sent by e-mail (OTP);
+- Google or Apple ID tokens, with a nonce from `idTokenNonce()`;
+- a password.
+
+Password recovery, and sign-up confirmation links from older versions, open through PKCE links to
+`poriad://auth/callback` (`poriad-dev://` on dev). Tokens live in an encrypted store on Android and in the Keychain
+on iOS. `IdentitySync.synchronize` is the single place that resets account state when the account changes. Device
+state (taste, city, tickets, places) survives sign-in and sign-out.
+
+**Push.** `PushSync` registers the device token for the current account (`register_push_token`) and unregisters it
+on sign-out. When a push arrives, `PoruchApp.pushReceived` re-reads what it is about. `touch_device` records that the
+app was opened, for win-back pushes.
+
+**Sharing a link.**
+
+1. "Share" sends `poriad.app/e/{id}`.
+2. The worker renders that page from the public `event_details` RPC, with Open Graph tags for Telegram previews. It
+   also serves `apple-app-site-association` and `assetlinks.json`.
+3. With the app installed, the link opens it directly. `EventLinks.eventId` parses the link and the app selects the
+   event.
+
+## 5. The web side
+
+- **`site/`** is static HTML, CSS and JS, published to GitHub Pages by `site.yml` on every push to `main`. It
+  contains the landing page, web listings, legal pages and the organizer cabinet (`kabinet.html`).
+- **`worker/`** sits in front of the whole `poriad.app/*` domain:
+  - adds the CSP and security headers;
+  - renders event pages;
+  - serves `/api/geocode` for the cabinet editor;
+  - forwards site analytics from `/api/t` to Amplitude, from a closed list of event names.
+
+  Routes are the `ROUTES` table in `worker/index.mjs`.
+- **The cabinet** lets organizers sign in and create events on the web. "Paste an announcement" calls the
+  `parse-announcement` edge function, which uses the Anthropic API to turn free text into form fields. It is
+  rate-limited per address.
+- **Telegram channels** for each city get a daily "today" post and a Friday "weekend" post from
+  `tools/telegram_post.mjs`, run by `telegram.yml`. It reads the same public RPCs as a guest.
+
+More: [worker/README.md](../../worker/README.md), [site/README.md](../../site/README.md),
+[organizers-1.5.md](../organizers-1.5.md), [tools/telegram.md](../../tools/telegram.md).
+
+## 6. Analytics and logs
+
+- `PoruchAnalytics.track` in shared code goes to Firebase Analytics, and also to Amplitude in prod builds. The user
+  can turn analytics off in the profile.
+- Crashlytics gets breadcrumbs and non-fatals. On Android, messages from foreign exceptions are dropped, because
+  they can contain URLs and JSON.
+- `PoruchLog` prints only in debug builds. It never prints passwords, tokens, e-mails or request bodies, and ids
+  are cut to 8 characters.
+
+More: [analytics.md](../analytics.md), [domain.md](domain.md).
+
+## 7. Environments, CI and releases
+
+- **dev and prod** are separate Supabase projects, separate Firebase projects and separate apps on the device
+  («Поряд Dev» next to «Поряд»). Android flavors `dev` / `prod` and iOS schemes `Poruch-Dev` / `Poruch-Prod` pick
+  one at build time. Each binary contains only its own environment.
+- **CI** (`ci.yml`) runs on every push and runs three suites:
+  - the import tests;
+  - the worker and site tests (`node --test`);
+  - `./gradlew jvmTest` for all KMP modules.
+
+  iOS builds, Android lint and the SQL suites are not in CI.
+- **Releases**: `iosApp/release.sh` and `androidApp/release.sh` bump the build number, commit it, build and upload to
+  App Store Connect and Google Play. The owner runs them.
+
+More: [development.md](../development.md), [roadmap.md](../roadmap.md).

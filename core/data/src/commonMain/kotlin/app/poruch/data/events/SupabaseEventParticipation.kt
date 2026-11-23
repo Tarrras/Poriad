@@ -7,9 +7,11 @@ import app.poruch.domain.CompanyMatch
 import app.poruch.domain.EventParticipation
 import app.poruch.domain.EventRating
 import app.poruch.domain.RatingTag
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
 
-/** Участь і черга. Перевірок тут нема навмисно: усі на сервері в `assert_can_join`. */
+/** Перевірок тут нема навмисно: усі на сервері в `assert_can_join`. */
 internal class SupabaseEventParticipation(
     private val rpc: EventRpc,
     private val auth: AuthRepository? = null,
@@ -24,7 +26,7 @@ internal class SupabaseEventParticipation(
     override suspend fun waitlistIds(): List<String> {
         val owner = auth?.session?.value?.userId
         val response = rpc.read("my_waitlist")
-        mine?.write(MineCache.QUEUED, owner, response.toString())
+        mine?.let { withContext(Dispatchers.Default) { it.write(MineCache.QUEUED, owner, response.toString()) } }
         return response.jsonArray.map { it.jsonPrimitive.content }
     }
 

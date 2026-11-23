@@ -17,11 +17,9 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.time.Clock
 
 /**
- * Auth через GoTrue REST. У сховищі один JSON: поля сесії плюс, поки триває підтвердження пошти
- * чи відновлення, verifier кожного потоку (`pkce_signup`, `pkce_recovery`): лист реєстрації й лист
- * відновлення можуть чекати одночасно, і другий не має затирати перший. Лист несе лише одноразовий `code` (PKCE):
- * перехопити `poriad://` може інший застосунок, але без verifier код не обміняти, а колбек із
- * готовими токенами у фрагменті ми більше не приймаємо — так закрито і session fixation.
+ * У сховищі один JSON: поля сесії плюс verifier кожного PKCE-потоку (`pkce_signup`, `pkce_recovery`) — листи реєстрації
+ * й відновлення можуть чекати одночасно. Перехопити `poriad://` може інший застосунок, але без verifier код не обміняти;
+ * колбек із токенами у фрагменті не приймаємо (session fixation).
  */
 class SupabaseAuthRepository(
     private val api: ApiClient,
@@ -34,7 +32,6 @@ class SupabaseAuthRepository(
     private val mutex = Mutex()
 
     init {
-        // 401 від API — токен помер раніше, ніж думав годинник: ApiClient просить свіжий тут.
         api.reauthorize = ::refreshRejected
     }
 
@@ -47,9 +44,8 @@ class SupabaseAuthRepository(
     private fun decode(value: JsonObject): UserSession {
         val uid = value["user"]?.jsonObject?.string("id") ?: value.string("user_id")
         require(uid.isNotBlank() && value.string("access_token").isNotBlank())
-        // Строк рахуємо від годинника пристрою: `expires_at` сервера з годинником, що відстає чи
-        // спішить, давав або вічно «свіжий» мертвий токен, або refresh на кожен запит. Відповідь
-        // сервера несе `expires_in`; збережена сесія — вже наш локальний `expires_at`.
+        // Строк — за годинником пристрою (`expires_in`), не серверний `expires_at`: годинник, що відстає чи спішить,
+        // давав вічно «свіжий» мертвий токен або refresh на кожен запит. Збережена сесія вже несе наш `expires_at`.
         val expiresAt = value["expires_in"]?.jsonPrimitive?.longOrNull?.let { Clock.System.now().epochSeconds + it }
             ?: value["expires_at"]?.jsonPrimitive?.longOrNull ?: (Clock.System.now().epochSeconds + 3600)
         val token = value.string("access_token")
@@ -61,15 +57,13 @@ class SupabaseAuthRepository(
         val payload = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT_OPTIONAL).decode(token.split('.')[1])
         api.json.parseToJsonElement(payload.decodeToString()).jsonObject
     }.getOrNull()
-    /** `app_metadata.providers` з JWT доступу: так знаємо і про сесію, збережену до цієї версії. */
     private fun providers(claims: JsonObject?): Set<String> = runCatching {
         claims!!["app_metadata"]!!.jsonObject["providers"]!!.jsonArray.map { it.jsonPrimitive.content }.toSet()
     }.getOrDefault(emptySet())
-    /** `amr` з JWT: як відкрито цю сесію. Оновлення токена його не міняє. */
     private fun methods(claims: JsonObject?): Set<String> = runCatching {
         claims!!["amr"]!!.jsonArray.map { it.jsonObject.string("method") }.filter { it.isNotEmpty() }.toSet()
     }.getOrDefault(emptySet())
-    /** Пише сесію. Verifier-и інших потоків лишаються: [dropVerifier] — той, що щойно обміняли. */
+    /** Verifier-и інших потоків лишаються; [dropVerifier] — щойно обміняний. */
     private fun persist(value: JsonObject, dropVerifier: String? = null) {
         val session = decode(value)
         val pending = stored().orEmpty().filterKeys { it.startsWith(PKCE_PREFIX) && it != dropVerifier }
@@ -81,7 +75,6 @@ class SupabaseAuthRepository(
         mutable.value = session
     }
     private fun clearSession() { store.clear(); mutable.value = null }
-    /** Кладе verifier потоку поруч із сесією (якщо вона є), не чіпаючи її. */
     private fun rememberVerifier(verifier: String, flow: String) {
         val current = stored() ?: JsonObject(emptyMap())
         store.write(JsonObject(current + (PKCE_PREFIX + flow to JsonPrimitive(verifier))).toString())
@@ -96,7 +89,7 @@ class SupabaseAuthRepository(
         }, query=mapOf("grant_type" to "password"))
         persist(result.jsonObject)
     }
-    /** Сирий nonce останнього [idTokenNonce]: одноразовий, живе до входу. */
+    /** Сирий nonce, одноразовий: платформі йде лише його SHA-256. */
     @Volatile private var pendingNonce: String? = null
 
     override fun idTokenNonce(): String {
@@ -111,23 +104,8 @@ class SupabaseAuthRepository(
         }, query=mapOf("grant_type" to "id_token"))
         persist(result.jsonObject)
     }
-    override suspend fun signUp(email: String, password: String, name: String, birthDate: String?): Boolean = mutex.withLock {
-        val verifier = Pkce.newVerifier()
-        val result = api.request("/auth/v1/signup", HttpMethod.Post, buildJsonObject {
-            put("email", email.trim()); put("password", password)
-            // Вік їде в метаданих: тригер акаунта відмовляє неповнолітнім у тій самій транзакції, а галочку пише як
-            // `adult_confirmed_at`.
-            put("data", buildJsonObject {
-                put("display_name", name.trim())
-                if (birthDate != null) put("birth_date", birthDate) else put("adult_confirmed", true)
-            })
-            pkceParams(verifier).forEach { (k, v) -> put(k, v) }
-        }, query=mapOf("redirect_to" to callback)).jsonObject
-        if (result.string("access_token").isNotEmpty()) { persist(result); true }
-        else { rememberVerifier(verifier, FLOW_SIGNUP); false }
-    }
     override suspend fun sendCode(email: String) {
-        // Той самий запит, що на сайті (`site/js/auth.js`): лист з кодом, без посилання й PKCE.
+        // Як на сайті (`site/js/auth.js`): лист з кодом, без посилання й PKCE.
         api.request("/auth/v1/otp", HttpMethod.Post, buildJsonObject { put("email", email.trim()); put("create_user", true) })
     }
     override suspend fun verifyCode(email: String, code: String) = mutex.withLock {
@@ -143,7 +121,7 @@ class SupabaseAuthRepository(
         persist(result.jsonObject)
     }
     override suspend fun signOut() {
-        // Свіжий токен до м'ютекса: з простроченим сервер відмовив би, і refresh-токен лишився б живим.
+        // Токен — до м'ютекса: з простроченим сервер відмовив би, і refresh-токен лишився б живим.
         val token = try { accessToken() } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
         mutex.withLock {
             try { if (token != null) api.request("/auth/v1/logout", HttpMethod.Post, token=token, query=mapOf("scope" to "local"), reauthorizable=false) }
@@ -155,7 +133,7 @@ class SupabaseAuthRepository(
         if (session.expiresAt > Clock.System.now().epochSeconds + 60) return@withLock session.accessToken
         refresh(session)
     }
-    /** Сервер відхилив [rejected] (401). Якщо його вже замінили — новий; інакше примусовий refresh. */
+    /** Конкурентні 401 оновлюють сесію раз: уже замінений [rejected] — віддаємо новий токен. */
     private suspend fun refreshRejected(rejected: String): String? = mutex.withLock {
         val session = mutable.value ?: return@withLock null
         if (session.accessToken != rejected) return@withLock session.accessToken
@@ -167,8 +145,7 @@ class SupabaseAuthRepository(
         persist(result.jsonObject)
         mutable.value?.accessToken
     } catch (e: AppFailure) {
-        // Відмова в оновленні — сесія вичерпана; решта помилок може бути тимчасовою. Пуш-токен
-        // цього акаунта зніме спільний код: він бачить, що сесія зникла не через вихід.
+        // Решта помилок може бути тимчасовою. Пуш-токен акаунта знімає shared: сесія зникла не через вихід.
         if (e.error is AppError.SessionRequired || e.error is AppError.InvalidCredentials || e.error is AppError.Rejected) {
             PoruchLog.w("auth") { "refresh refused (${e.error}), session dropped" }
             clearSession()
@@ -192,12 +169,11 @@ class SupabaseAuthRepository(
         val token = accessToken() ?: fail(AppError.SessionRequired)
         val email = api.request("/auth/v1/user", token=token).jsonObject.string("email")
         if (email.isBlank()) fail(AppError.SessionRequired)
-        // Окремий grant без persist: нам потрібна лише відповідь «так, це пароль власника».
+        // Окремий grant без persist.
         val proof = api.request("/auth/v1/token", HttpMethod.Post, buildJsonObject {
             put("email", email); put("password", password)
         }, query=mapOf("grant_type" to "password")).jsonObject.string("access_token")
-        // Grant створив на сервері ще одну сесію: закриваємо саме її (`scope=local`, бо за
-        // замовчуванням logout глобальний і вийшов би й звідси). Збій — лише зайва сесія до її строку.
+        // Grant створив ще одну сесію: закриваємо лише її (`scope=local`; за замовчуванням logout глобальний).
         if (proof.isNotBlank()) try {
             api.request("/auth/v1/logout", HttpMethod.Post, token=proof, query=mapOf("scope" to "local"), reauthorizable=false)
         } catch (e: CancellationException) { throw e } catch (e: Exception) { PoruchLog.w("auth") { "verification session not closed: ${e.asAppError()}" } }
@@ -205,42 +181,34 @@ class SupabaseAuthRepository(
     override suspend fun deleteAccount(password: String?, appleAuthorizationCode: String?) {
         val token = accessToken() ?: fail(AppError.SessionRequired)
         try {
-            // Edge Function під service role: прибирає фото зі Storage і видаляє користувача. Відповідь — `{"deleted":true}`.
-            // Пароль функція перевіряє сама: хибний чи відсутній у акаунта з паролем — 403 `{"error":"password"}`.
             api.request("/functions/v1/delete-account", HttpMethod.Post, buildJsonObject {
                 password?.let { put("password", it) }
                 appleAuthorizationCode?.let { put("apple_authorization_code", it) }
             }, token=token)
         } catch (e: AppFailure) {
-            // 401 — сесії на сервері вже нема, тож і тут тримати нічого. Решта (мережа, 5xx) лишає
-            // людину в акаунті: інакше вона «вийшла», а акаунт з усім живий.
+            // Лише 401 чистить сесію: мережа чи 5xx лишають людину в акаунті, бо акаунт ще живий.
             if (e.error is AppError.SessionRequired) mutex.withLock { clearSession() }
             throw e
         }
         mutex.withLock { clearSession() }
     }
     /**
-     * Приймає лише `<scheme>://auth/callback?code=…`. Код обмінюється на сесію разом із verifier,
-     * який чекає у сховищі з моменту реєстрації чи запиту відновлення. Лист не каже, якого він потоку,
-     * тож пробуємо verifier-и по черзі: чужий сервер відхиляє як `bad_code_verifier`, не спалюючи код.
-     * Verifier-а нема (посилання вже використане, старе чи з іншого пристрою) — [AppError.LinkExpired];
-     * є, але жоден не підійшов — [AppError.LinkOnAnotherDevice]. Повертає true для відновлення пароля.
+     * Лист не каже, якого він потоку, тож пробуємо verifier-и по черзі: чужий GoTrue відхиляє як `bad_code_verifier`,
+     * не спалюючи код. Verifier-а нема — [AppError.LinkExpired]; жоден не підійшов — [AppError.LinkOnAnotherDevice].
      */
     override suspend fun handleCallback(url: String): Boolean = mutex.withLock {
         val parsed = Url(url)
         require(parsed.protocol.name == scheme && parsed.host == "auth" && parsed.encodedPath == "/callback")
         val code = parsed.parameters["code"] ?: run {
-            // Старий implicit-колбек з токенами у фрагменті: чужий застосунок міг би підсунути
-            // свою сесію. Не довіряємо.
+            // Implicit-колбек з токенами у фрагменті: чужий застосунок міг би підсунути свою сесію.
             if (parseQueryString(parsed.fragment)["access_token"] != null) fail(AppError.SessionRequired)
-            // Сервер сам каже, що посилання прострочене (`otp_expired`).
             parsed.parameters["error_description"]?.let {
                 fail(if (parsed.parameters["error_code"]?.endsWith("_expired") == true) AppError.LinkExpired else AppError.Rejected)
             }
             fail(AppError.SessionRequired)
         }
         val pending = stored() ?: JsonObject(emptyMap())
-        // Ключ verifier-а → чи це відновлення. Старий формат (один `pkce_verifier`) — до оновлення застосунку.
+        // Ключ verifier-а → чи це відновлення. `pkce_verifier` — однопотоковий формат старих збірок.
         val candidates = buildList {
             listOf(FLOW_RECOVERY, FLOW_SIGNUP).forEach { flow -> add(PKCE_PREFIX + flow to (flow == FLOW_RECOVERY)) }
             add(LEGACY_VERIFIER to (pending.string(LEGACY_FLOW) == FLOW_RECOVERY))
@@ -266,7 +234,7 @@ class SupabaseAuthRepository(
         const val FLOW_SIGNUP = "signup"
         const val FLOW_RECOVERY = "recovery"
         const val PKCE_PREFIX = "pkce_"
-        /** Поля однопотокового формату. Ключі з [PKCE_PREFIX], тож [persist] їх теж переносить. */
+        /** Однопотоковий формат. Ключі з [PKCE_PREFIX], тож [persist] їх теж переносить. */
         const val LEGACY_VERIFIER = "pkce_verifier"
         const val LEGACY_FLOW = "pkce_flow"
     }

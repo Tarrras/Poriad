@@ -4,16 +4,11 @@ import SwiftUI
 import UniformTypeIdentifiers
 import Shared
 
-/// Фото чи відео в чернетці редактора (docs/organizers-1.5.md, «Фото й відео в редакторі»). `Codable`, бо живе в
-/// чернетці між запусками: нове лежить файлом на телефоні, доки подію не опублікують — сховище пускає файл лише до
-/// наявної події.
+/// `Codable`: живе в чернетці між запусками. Нове лежить файлом до публікації: сховище пускає файл лише до наявної події.
 struct DraftItem: Codable, Equatable, Identifiable {
     enum Origin: String, Codable {
-        /// Файл у `DraftFiles`, уже стиснений.
         case local
-        /// Уже в цієї події на сервері: редагування.
         case remote
-        /// Іншої події: «Повторити» копіює його в теку нової з публікацією.
         case copied
     }
 
@@ -21,9 +16,7 @@ struct DraftItem: Codable, Equatable, Identifiable {
     var video: Bool
     /// `local` — імʼя файлу в `DraftFiles`; інакше — адреса.
     var url: String
-    /// Перший кадр відео JPEG: так само ім'я файлу чи адреса.
     var poster: String?
-    /// Відео довше за 30 с обрізане до початку: «Перші 30 секунд».
     var trimmed = false
 
     var id: String { url }
@@ -37,7 +30,6 @@ struct DraftItem: Codable, Equatable, Identifiable {
         self.init(origin: origin, video: media.kind == .video, url: media.url, poster: media.poster)
     }
 
-    /// Що бачить спільний шар: байти нового читаються з диска лише під час вивантаження.
     var draftMedia: DraftMedia {
         switch origin {
         case .local:
@@ -47,7 +39,6 @@ struct DraftItem: Codable, Equatable, Identifiable {
         }
     }
 
-    /// Що показати на плитці: файл чи адреса картинки (у відео — постер).
     var preview: URL? {
         let image = video ? poster : url
         guard let image else { return nil }
@@ -55,23 +46,20 @@ struct DraftItem: Codable, Equatable, Identifiable {
     }
 }
 
-/// Байти файлу чернетки для `DraftMedia.Local`: спільний шар кличе `read` не на головному потоці, коли вантажить.
+/// Спільний шар кличе `read` не на головному потоці.
 final class FileBytes: NSObject, MediaBytes {
     private let file: URL
     init(_ file: URL) { self.file = file }
-    /// Файлу вже нема (прибрали з диска) — порожньо: вивантаження впаде, і подія лишиться без нього, як без будь-якого збою.
     func read() -> KotlinByteArray { kotlinBytes((try? Data(contentsOf: file)) ?? Data()) }
 }
 
 /// Data → ByteArray одним memcpy у спільному шарі (`bytesOf`). Кличуть не з головного потоку.
 func kotlinBytes(_ data: Data) -> KotlinByteArray { Bytes_iosKt.bytesOf(data: data) }
-/// І назад (`dataOf`): скріншот оплати зі спільного шару.
 func swiftData(_ bytes: KotlinByteArray) -> Data { Bytes_iosKt.dataOf(bytes: bytes) }
 
-/// Тека файлів чернеток. Одна на телефон: чернетки належать людині й зникають з виходом (`EventEditorModel.clearDrafts`).
+/// Чернетки належать акаунту, а не телефону: тека стирається з виходом (`EventEditorModel.clearDrafts`).
 enum DraftFiles {
-    /// Щоразу перевіряємо, що тека є: вихід з акаунта стирає її цілком. Не в Caches — система їх чистить, а чернетка
-    /// лишилась би без файлів; і не в бекап iCloud — десятки мегабайт відео, яке ще навіть не опубліковане.
+    /// Перевіряємо щоразу: вихід стирає теку. Не Caches — система їх чистить; без бекапу iCloud — десятки МБ відео.
     static var directory: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         var directory = base.appendingPathComponent("draft-media", isDirectory: true)
@@ -92,7 +80,6 @@ enum DraftFiles {
         return name
     }
 
-    /// Файли нового з чернетки: подію опубліковано, файл прибрали чи чернетку стерли.
     static func delete(_ items: [DraftItem]) {
         for item in items where item.origin == .local {
             try? FileManager.default.removeItem(at: url(item.url))
@@ -103,7 +90,7 @@ enum DraftFiles {
     static func deleteAll() { try? FileManager.default.removeItem(at: directory) }
 }
 
-/// Відео з пікера файлом: `Data` тримало б у памʼяті весь ролик з телефона, а це сотні мегабайт.
+/// Файлом, а не `Data`: інакше весь ролик (сотні МБ) у памʼяті.
 private struct PickedMovie: Transferable {
     let url: URL
     static var transferRepresentation: some TransferRepresentation {
@@ -117,7 +104,7 @@ private struct PickedMovie: Transferable {
 }
 
 enum DraftMediaPicker {
-    /// Фото — як обкладинка: JPEG без метаданих, довша сторона до 2048 px (`pickedJPEGData`). Відео — стиснене (`VideoCompressor`).
+    /// Фото — JPEG без метаданих, довша сторона до 2048 px (`pickedJPEGData`).
     static func prepare(_ item: PhotosPickerItem) async -> DraftItem? {
         if item.supportedContentTypes.contains(where: { $0.conforms(to: .movie) }) { return await video(item) }
         guard case .success(let jpeg) = await pickedJPEGData(item, maxPixel: mediaPhotoMaxPixel),
@@ -130,7 +117,6 @@ enum DraftMediaPicker {
         defer { try? FileManager.default.removeItem(at: picked.url) }
         let name = "\(UUID().uuidString).mp4"
         let output = DraftFiles.url(name)
-        // Згорнули застосунок посеред стиснення: дотискаємо у фоні, а вийшов час — зупиняємось, а не висимо.
         let stop = CompressionStop()
         let background = await MainActor.run { BackgroundWork(stop) }
         defer { Task { @MainActor in background.end() } }
@@ -145,7 +131,6 @@ enum DraftMediaPicker {
         }
     }
 
-    /// Зменшене фото для плитки: 2048 px на плитці 96 pt — 16 МБ памʼяті на кожну.
     static func thumbnail(_ file: URL) async -> UIImage? {
         await Task.detached(priority: .userInitiated) {
             (try? Data(contentsOf: file)).flatMap { ThumbnailCache.downsample($0, to: 320, fill: true) }
@@ -153,7 +138,6 @@ enum DraftMediaPicker {
     }
 }
 
-/// Стиснення зупиняють ззовні: час фонової задачі вийшов. Перевіряє вартовий у `VideoCompressor`.
 final class CompressionStop: @unchecked Sendable {
     private let lock = NSLock()
     private var stopped = false
@@ -177,15 +161,12 @@ final class CompressionStop: @unchecked Sendable {
     }
 }
 
-/// Довша сторона фото події: та сама, що в старої обкладинки.
 let mediaPhotoMaxPixel: CGFloat = 2048
 
-/// Відео до H.264 720p, перших 30 с і 8 МБ (`MediaRules`): відтворюють і Safari, і Chrome, а кожен перегляд — наш
-/// трафік Storage (docs/organizers-1.5.md, 1.3). Одразу `AVAssetWriter` з бітрейтом: пресет `AVAssetExportPreset1280x720`
-/// дає 5–10 Мбіт/с, тож 30 с — 20–35 МБ, і друге кодування після нього було б майже завжди.
+/// H.264 720p, перші 30 с, до 8 МБ (`MediaRules`): H.264 грають і Safari, і Chrome. Одразу `AVAssetWriter` з бітрейтом:
+/// пресет `AVAssetExportPreset1280x720` дає 5–10 Мбіт/с, і друге кодування було б майже завжди.
 enum VideoCompressor {
     private static let audioBitrate = 64_000
-    /// ≈ 2 Мбіт/с: стеля навіть для короткого ролика, щоб 10 с не важили 8 МБ.
     private static let maxVideoBitrate = 2_000_000
 
     struct Failure: Error {}
@@ -210,7 +191,6 @@ enum VideoCompressor {
         throw Failure()
     }
 
-    /// Перший кадр стисненого відео JPEG — обкладинка, поки відео не грає.
     static func poster(of video: URL) async throws -> Data {
         let generator = AVAssetImageGenerator(asset: AVURLAsset(url: video))
         generator.appliesPreferredTrackTransform = true
@@ -235,10 +215,9 @@ enum VideoCompressor {
         let reader = try AVAssetReader(asset: asset)
         reader.timeRange = range
         let writer = try AVAssetWriter(outputURL: output, fileType: .mp4)
-        // moov на початку: сторінка й застосунок грають, не докачавши весь файл.
         writer.shouldOptimizeForNetworkUse = true
 
-        // 720p: коротша сторона до 720, довша до 1280; розміри парні, як просить H.264. Поворот — у `transform`.
+        // Розміри парні, як просить H.264. Поворот — у `transform`.
         let scale = min(1, 1280 / max(natural.width, natural.height), 720 / max(min(natural.width, natural.height), 1))
         func even(_ value: CGFloat) -> Int { max(2, Int((value * scale / 2).rounded()) * 2) }
         let videoOut = AVAssetReaderTrackOutput(track: video, outputSettings: [
@@ -325,7 +304,7 @@ enum VideoCompressor {
     }
 }
 
-/// Одна доріжка стиснення: чекання, яке відпускають рівно раз — кінець доріжки, збій чи вартовий.
+/// Чекання доріжки, яке відпускають рівно раз: кінець доріжки, збій чи вартовий.
 private final class Pump: @unchecked Sendable {
     private let lock = NSLock()
     private var continuation: CheckedContinuation<Void, Never>?
@@ -353,8 +332,6 @@ private final class Pump: @unchecked Sendable {
     }
 }
 
-/// «Фото й відео» на першому кроці: плитки в порядку показу, перша — обкладинка. «+» відкриває системний вибір фото
-/// й відео, довгий дотик тягне плитку на інше місце, хрестик прибирає. Публікацію не блокує.
 struct MediaSection: View {
     @ObservedObject var editor: EventEditorModel
     @State private var picked: [PhotosPickerItem] = []
@@ -399,7 +376,6 @@ struct MediaSection: View {
             if let error = editor.mediaError {
                 Text(error).font(PoruchFont.caption).foregroundStyle(Palette.danger)
             }
-            // З першим файлом підказку заміняє штамп «Обкладинка» на плитці.
             if items.isEmpty && editor.preparing == 0 {
                 Text(Copy.media_hint).font(PoruchFont.caption).foregroundStyle(Palette.inkTertiary)
             }
@@ -415,7 +391,6 @@ struct MediaSection: View {
 
 private let tileShape = RoundedRectangle(cornerRadius: Corner.sm, style: .continuous)
 
-/// Плитка фото чи відео: картинка (у відео — перший кадр і ▶), «Обкладинка» на першій, хрестик у куті.
 private struct MediaTile: View {
     let item: DraftItem
     let cover: Bool

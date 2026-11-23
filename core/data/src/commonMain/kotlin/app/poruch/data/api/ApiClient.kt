@@ -11,19 +11,10 @@ import kotlinx.serialization.json.*
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
-/**
- * Транспорт до Supabase: заголовки, вимір часу, розбір відповіді. Фото вантажить [ImageStorage],
- * серверні відмови в доменні перекладає `ApiErrors.kt`.
- */
 class ApiClient(private val client: HttpClient, private val baseUrl: String, private val key: String) {
-    // `explicitNulls = false` — відсутнє поле як null; `coerceInputValues` — null або невідоме
-    // значення enum у полі з дефолтом бере дефолт, а не валить увесь список подій.
+    // `coerceInputValues`: null чи невідоме значення enum у полі з дефолтом бере дефолт, а не валить увесь список.
     val json = Json { ignoreUnknownKeys = true; isLenient = false; explicitNulls = false; coerceInputValues = true }
 
-    /**
-     * Дає свіжий токен замість відхиленого (401): один примусовий refresh і один повтор запиту.
-     * Ставить [app.poruch.data.account.SupabaseAuthRepository]; null — повторів нема.
-     */
     var reauthorize: (suspend (rejected: String) -> String?)? = null
 
     suspend fun request(
@@ -45,10 +36,7 @@ class ApiClient(private val client: HttpClient, private val baseUrl: String, pri
         }
     }
 
-    /**
-     * Те саме, що [request], але тіло відповіді текстом, без розбору в дерево. Для великих відповідей, які
-     * розбирають одразу в DTO: дерево, а потім ще й `toString()` для кешу, коштували секунди на індексі міста.
-     */
+    /** Без дерева: великі відповіді розбирають одразу в DTO (дерево плюс `toString()` для кешу коштували секунди). */
     suspend fun requestText(
         path: String,
         method: HttpMethod = HttpMethod.Get,
@@ -56,16 +44,9 @@ class ApiClient(private val client: HttpClient, private val baseUrl: String, pri
         token: String? = null,
         query: Map<String, String> = emptyMap(),
         prefer: String = "return=representation",
-        /**
-         * Чи безпечно повторити запит (див. [TRANSIENT]). За замовчуванням лише GET; читальні
-         * RPC — це POST, тож позначають себе самі (`EventRpc.read`). Запис не повторюємо ніколи:
-         * `join_event` із загубленою відповіддю вдруге дав би дубль.
-         */
+        // Запис не повторюємо: `join_event` із загубленою відповіддю вдруге дав би дубль.
         idempotent: Boolean = method == HttpMethod.Get,
-        /**
-         * Чи можна на 401 оновити [token] і повторити. Ні — коли токен чужий для поточної сесії
-         * (зняття пуш-токена акаунта, що вже вийшов) або запит іде зсередини м'ютекса сесії.
-         */
+        // false для чужого токена (акаунт уже вийшов) і для запитів зсередини м'ютекса сесії: refresh там — дедлок.
         reauthorizable: Boolean = true
     ): String {
         if (key.isBlank()) fail(AppError.NotConfigured)
@@ -73,7 +54,7 @@ class ApiClient(private val client: HttpClient, private val baseUrl: String, pri
         var token = token
         var reauthorized = !reauthorizable
         while (true) {
-            // У лог ідуть лише шлях і статус: у тілі може бути пароль або токен.
+            // У лог — лише шлях і статус: у тілі може бути пароль або токен.
             val started = TimeSource.Monotonic.markNow()
             val (status, text) = try {
                 client.request(baseUrl.trimEnd('/') + path) {
@@ -97,8 +78,7 @@ class ApiClient(private val client: HttpClient, private val baseUrl: String, pri
                 delay(RETRY_DELAY)
                 continue
             }
-            // Токен прострочився раніше, ніж думав годинник пристрою: оновлюємо і повторюємо раз.
-            // Запис теж: 401 означає, що база його не бачила.
+            // Запис теж можна: 401 означає, що база його не бачила.
             if (status.value == 401 && token != null && !reauthorized) {
                 reauthorized = true
                 val fresh = try { reauthorize?.invoke(token) } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
@@ -120,16 +100,9 @@ class ApiClient(private val client: HttpClient, private val baseUrl: String, pri
     fun close() = client.close()
 
     private companion object {
-        /**
-         * Статуси «до бази не дійшли»: шлюз Supabase часом віддає 504 на щойно закрите з'єднання
-         * PostgREST. 500 сюди не входить — це відповідь самої бази, повтор лише подвоїв би навантаження.
-         */
+        // Шлюз Supabase часом віддає 504 на щойно закрите з'єднання PostgREST. 500 — відповідь самої бази: не повторюємо.
         val TRANSIENT = setOf(502, 503, 504)
-
-        /** Один повтор лікує гонку з'єднань, довша черга лише затягує відмову. */
         const val RETRIES = 1
-
-        /** Досить, щоб шлюз узяв свіже з'єднання, замало, щоб людина помітила. */
         val RETRY_DELAY = 300.milliseconds
     }
 }

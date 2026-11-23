@@ -3,12 +3,8 @@ package app.poruch.data.local
 import app.poruch.data.cache.PoruchDatabase
 import app.poruch.domain.ReminderPreferenceStore
 
-/** Прапорець нагадувань під префіксом `device:`: як і смак, належить телефону, а не акаунту. */
 class LocalReminderPreference(private val database: PoruchDatabase) : ReminderPreferenceStore {
-    /**
-     * Увімкнено, поки людина не вимкнула, як і дайджест: справжній замок — дозвіл системи. Інакше дозвіл,
-     * даний не з приєднання (підписка, дайджест, Налаштування, Android до 13), лишав нагадування вимкненими.
-     */
+    /** Рядка нема — увімкнено: справжній замок — дозвіл системи, даний будь-де, не лише з приєднання. */
     override fun enabled(): Boolean =
         database.cacheQueries.readDevice(KEY).executeAsOneOrNull() != "false"
 
@@ -16,7 +12,6 @@ class LocalReminderPreference(private val database: PoruchDatabase) : ReminderPr
         database.cacheQueries.writeDevice(KEY, enabled.toString())
     }
 
-    /** Увімкнено, поки людина не вимкнула: рядка нема — так. */
     override fun digestEnabled(): Boolean =
         database.cacheQueries.readDevice(DIGEST).executeAsOneOrNull() != "false"
 

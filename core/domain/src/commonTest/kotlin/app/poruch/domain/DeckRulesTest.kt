@@ -4,7 +4,6 @@ import kotlin.test.*
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 
-/** Стос «Ваш тиждень»: тиждень наперед, без скасованих, не більше трьох одного жанру поспіль, менше чотирьох — нічого. */
 class DeckRulesTest {
     // Середа, 23 вересня 2026, полудень у Києві.
     private val now = Instant.parse("2026-09-23T09:00:00Z")
@@ -47,7 +46,6 @@ class DeckRulesTest {
         assertEquals("2026-09-28", DeckRules.week(Instant.parse("2026-09-28T06:00:00Z"), kyiv))
     }
 
-    /** Що це за подія в стосі: речення агента імпорту й уривок опису разом, порожнє — null. */
     @Test fun aboutKeepsBothTheLineAndTheExcerpt() {
         assertEquals(EventAbout("Стендап про стосунки", "Довгий опис"),
             event("a").copy(description = "Довгий опис", blurb = " Стендап про стосунки ").about)

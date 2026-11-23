@@ -74,18 +74,14 @@ fun MyEventsScreen(state: MyEventsState, onIntent: (MyEventsIntent) -> Unit) {
                         style = PoruchType.brandDisplay,
                         color = colors.ink
                     )
-                    // Гостю підзаголовка нема: те саме каже порожній стан нижче.
                     if (state.screen.signedIn) Text(
                         subtitle(state), style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary
                     )
                 }
-                // Квитки — не розріз подій, а гаманець: постійна кнопка в шапці, як пошук на головній. Четвертим чипом на
-                // вузькому екрані вони ховались за краєм ряду (аудит 31.10).
                 IconPill(PoruchIcons.ticket, stringResource(R.string.wallet_title), selected = state.tab == MyEventsTab.TICKETS) {
                     onIntent(MyEventsIntent.ToggleTickets)
                 }
             }
-            // Гостю розріз один — чипів нема. Гортаються: на великому шрифті чипи не вміщались і обрізались.
             val chips = (if (state.screen.signedIn) MyEventsTab.entries else MyEventsTab.guest).filter { it != MyEventsTab.TICKETS }
             if (chips.size > 1) Row(
                 Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Spacing.page),
@@ -106,7 +102,6 @@ fun MyEventsScreen(state: MyEventsState, onIntent: (MyEventsIntent) -> Unit) {
             }
         }
         val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + TabBarClearance
-        // Квитки з телефона (docs/ticket-wallet.md) — свій розріз: згори «Іду» вони змішувались з подіями.
         if (state.tab == MyEventsTab.TICKETS) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = bottom)) {
             TicketsSection(state.screen.tickets, state.screen.pastTickets)
         } else if (!state.screen.signedIn && state.screen.board.savedAhead == 0) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -124,13 +119,12 @@ fun MyEventsScreen(state: MyEventsState, onIntent: (MyEventsIntent) -> Unit) {
             Modifier.fillMaxSize()
         ) {
             val sections = state.screen.board.sections(state.tab)
-            // Порожній стан теж прокручується: інакше потяг не має за що зачепитись.
+            // Порожній стан теж прокручується: інакше потягу нема за що зачепитись.
             if (sections.isEmpty()) Column(
                 Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
             ) {
-                // Плану на телефоні ще нема, а мережі нема: «нічого не заплановано» було б неправдою.
                 if (state.screen.offline && state.screen.myEvents.isEmpty()) OfflineState(
                     stringResource(R.string.offline_mine_hint),
                     actionLabel = stringResource(R.string.try_again), onAction = { onIntent(MyEventsIntent.Refresh) }
@@ -143,7 +137,6 @@ fun MyEventsScreen(state: MyEventsState, onIntent: (MyEventsIntent) -> Unit) {
                 ) { PoruchLoader() }
                 else Empty(state.tab, onIntent)
             } else {
-                // Лінивий стовпець по секціях: зміна однієї (нове в чаті, запит) не перескладає решту.
                 LazyColumn(
                     Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(start = Spacing.page, end = Spacing.page, top = Spacing.sm, bottom = bottom),
@@ -152,10 +145,8 @@ fun MyEventsScreen(state: MyEventsState, onIntent: (MyEventsIntent) -> Unit) {
                     val nothingAhead = state.screen.board.nothingAhead(state.tab)
                     if (state.screen.offline) item(key = "offline") { OfflineNote() }
                     if (!state.screen.signedIn) item(key = "guest") { GuestNote { onIntent(MyEventsIntent.SignIn) } }
-                    // Попереду нічого, а минулі є: першою йде дія, а не три сірі минулі.
                     if (nothingAhead) item(key = "ahead") { AheadCard(state.tab, onIntent) }
                     items(sections, key = { it.group.name }) { Section(it, state, onIntent) }
-                    // Те саме, що порожній квиток на головній: свою зустріч друкуєш сам.
                     if (state.tab == MyEventsTab.ORGANIZING && !nothingAhead) item(key = "create") {
                         CreateEventCard(
                             stringResource(R.string.home_create_title),
@@ -169,7 +160,6 @@ fun MyEventsScreen(state: MyEventsState, onIntent: (MyEventsIntent) -> Unit) {
     }
     state.rating?.let { event ->
         val mine = state.screen.myRatings[event.id]?.let { EventRating(it, null, "", true) }
-        // Оцінюють лише те, куди ходили: організатор тут завжди хтось інший.
         val follow = event.organizerId?.let { FollowRules.followOnRating(it in state.screen.followedOrganizers, mine != null) }
         RatingSheet(
             event,
@@ -182,7 +172,6 @@ fun MyEventsScreen(state: MyEventsState, onIntent: (MyEventsIntent) -> Unit) {
     }
 }
 
-/** Закладки гостя живуть лише на телефоні: чесно кажемо, навіщо входити. */
 @Composable
 private fun GuestNote(onSignIn: () -> Unit) {
     Row(
@@ -208,7 +197,6 @@ private val MyEventsTab.label: Int
         MyEventsTab.TICKETS -> R.string.wallet_title
     }
 
-/** Лічильники замість опису. Нуль — частину не показуємо; усе нуль — загальний підпис. */
 @Composable
 private fun subtitle(state: MyEventsState): String {
     val b = state.screen.board
@@ -272,7 +260,6 @@ private fun subtitle(state: MyEventsState): String {
     )
 }
 
-/** Порожній квиток з першою дією розрізу, над минулими. */
 @Composable
 private fun AheadCard(tab: MyEventsTab, onIntent: (MyEventsIntent) -> Unit) {
     if (tab == MyEventsTab.ORGANIZING) CreateEventCard(
@@ -318,7 +305,6 @@ private fun Empty(tab: MyEventsTab, onIntent: (MyEventsIntent) -> Unit) {
             { onIntent(MyEventsIntent.FindNearby) }
         )
 
-        // Свій порожній стан у `TicketsSection`: розріз квитків сюди не доходить.
         MyEventsTab.TICKETS -> Unit
     }
 }
@@ -333,7 +319,6 @@ private fun Section(
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         when (section.group) {
             MyEventsGroup.TODAY -> {
-                // Перша сьогоднішня — картка з маршрутом і чатом, решта — рядками.
                 Overline(R.string.section_today)
                 GoingHero(events.first(), state.screen.unread[events.first().id] ?: 0, onIntent)
                 Rows(events.drop(1), state, onIntent)
@@ -397,23 +382,18 @@ private fun Overline(text: Int, modifier: Modifier = Modifier) = Text(
 private fun Rows(events: List<Event>, state: MyEventsState, onIntent: (MyEventsIntent) -> Unit, past: Boolean = false) {
     if (events.isEmpty()) return
     val now = Clock.System.now()
-    // На великому шрифті «Оцінити» й «Повторити» стають під рядок: поруч вони лишали назві кілька літер (на 1.3 —
-    // «M2 / reduc…»), тож від 1.3 включно.
+    // Від 1.3 включно «Оцінити» й «Повторити» стають під рядок: поруч вони лишали назві кілька літер.
     val stacked = LocalDensity.current.fontScale >= STACK_FONT_SCALE
     GroupedRows {
         events.forEachIndexed { index, event ->
             val score = state.screen.myRatings[event.id]
             val rate =
                 state.tab == MyEventsTab.GOING && score == null && RatingRules.canRate(event, now)
-            // Своя спільнотна (не пошук компанії на афішу): щотижневий клуб не набирає подію наново. Кнопкою — лише на
-            // минулих (повторити минулотижневу); на тих, що попереду, «Повторити» й «Поширити» — довгим натиском.
             val organizing = state.tab == MyEventsTab.ORGANIZING
             val repeat = organizing && event.repeatable && past
-            // Запит до не найближчої події інакше видно лише в бейджі чипа.
             val asks =
                 if (state.tab == MyEventsTab.ORGANIZING) state.screen.requests.count { it.eventId == event.id } else 0
             val note = score?.let { stringResource(R.string.my_score, it) }
-            // Запити важливіші; інакше своя прихована подія каже, чому її ніхто не знаходить на мапі.
             val status = if (asks > 0) pluralStringResource(R.plurals.join_requests, asks, asks) to BadgeTone.Accent
                 else if (organizing && event.gathering?.linkOnly == true) stringResource(R.string.link_only_stamp) to BadgeTone.Neutral
                 else null
@@ -426,7 +406,6 @@ private fun Rows(events: List<Event>, state: MyEventsState, onIntent: (MyEventsI
                     waitlisted = event.id in state.screen.waitlistedIds,
                     note = note,
                     trailing = when {
-                        // Своя дія рядка: «Оцінити» для минулої, закладка — у збережених.
                         rate && !stacked -> {
                             {
                                 RateButton { onIntent(MyEventsIntent.StartRating(event)) }
@@ -466,14 +445,9 @@ private fun Rows(events: List<Event>, state: MyEventsState, onIntent: (MyEventsI
     }
 }
 
-/**
- * «Оцінити» в рядку минулої. Тонова, а не чорнильна: три головні кнопки підряд сперечались за увагу. Без гліфа: з ним
- * кнопка забирала місце в назви й адреси.
- */
 @Composable
 private fun RateButton(onClick: () -> Unit) = RowAction(stringResource(R.string.rate_action), onClick)
 
-/** Тонова дія рядка: «Оцінити», «Повторити». */
 @Composable
 private fun RowAction(text: String, onClick: () -> Unit) {
     val colors = Poruch.colors
@@ -493,7 +467,6 @@ private fun RowAction(text: String, onClick: () -> Unit) {
     )
 }
 
-/** Надрядок з відліком: «СЬОГОДНІ · 19:30 · ЧЕРЕЗ 3 ГОД». Після початку `cardOverline` сам каже «триває зараз». */
 @Composable
 internal fun countdownOverline(event: Event): String {
     val base = cardOverline(event, dateWords())
@@ -501,7 +474,6 @@ internal fun countdownOverline(event: Event): String {
     val start = event.startInstant
     if (start == null || event.hasStarted(now)) return base
     val minutes = (start - now).inWholeMinutes.toInt().coerceAtLeast(1)
-    // Далі за добу дата в надрядку каже більше, ніж «через 644 год».
     if (minutes >= MyEventsRules.COUNTDOWN_MAX_MINUTES) return base
     val left = if (minutes < 60) stringResource(
         R.string.countdown_minutes,
@@ -510,10 +482,7 @@ internal fun countdownOverline(event: Event): String {
     return "$base · ${left.uppercase()}"
 }
 
-/**
- * Відлік над назвою квитка панелі: «ТРИВАЄ ЗАРАЗ» чи «ЧЕРЕЗ 3 ГОД» у межах доби. День і час уже друкує корінець,
- * тож надрядок «ЧТ, 12 ЛИСТ. · 19:30» лише повторював би його.
- */
+// Лише відлік, без дати: день і час уже друкує корінець.
 @Composable
 private fun panelCountdown(event: Event): String? {
     val now = Clock.System.now()
@@ -526,11 +495,6 @@ private fun panelCountdown(event: Event): String? {
     else stringResource(R.string.countdown_hours, minutes / 60)).uppercase()
 }
 
-/**
- * Голова панелей «Сьогодні» й «Найближча»: квиток із корінцем, як у стрічці, — відлік, назва й опис на поверхні, жанр,
- * час і місця «0/2» на корінці. Мініатюра 60 лише важчала сірим градієнтом і випадала зі світу квитків. Розгортається в
- * деталі ([UnfoldSource]).
- */
 @Composable
 private fun HeroHead(event: Event, status: @Composable () -> Unit, onClick: () -> Unit) =
     UnfoldSource(event.id, "mine_next", onClick) { source, open -> HeroHead(event, source, status, open) }
@@ -562,7 +526,6 @@ private fun HeroHead(event: Event, modifier: Modifier, status: @Composable () ->
     }
 }
 
-/** Сьогоднішній план: дві дії, по які сюди приходять перед виходом. */
 @Composable
 private fun GoingHero(event: Event, unread: Int, onIntent: (MyEventsIntent) -> Unit) {
     val context = LocalContext.current
@@ -577,7 +540,7 @@ private fun GoingHero(event: Event, unread: Int, onIntent: (MyEventsIntent) -> U
                 weight,
                 icon = PoruchIcons.directions
             )
-            // Чат бачать лише підтверджені: із запитом чи в черзі туди не пускає сервер.
+            // Чат бачать лише підтверджені: із запитом чи в черзі сервер не пускає.
             if (event.gathering?.joined == true) SecondaryButton(
                 if (unread > 0) stringResource(
                     R.string.chat_short_unread,
@@ -591,10 +554,6 @@ private fun GoingHero(event: Event, unread: Int, onIntent: (MyEventsIntent) -> U
     }
 }
 
-/**
- * Дії панелі в ряд; на великому шрифті — одна під одною, бо в третину ширини «Учасники» обрізались. [content] отримує
- * модифікатор ширини кнопки: частка ряду або вся ширина.
- */
 @Composable
 private fun PanelActions(content: @Composable (Modifier) -> Unit) {
     if (LocalDensity.current.fontScale > STACK_FONT_SCALE) Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -604,11 +563,8 @@ private fun PanelActions(content: @Composable (Modifier) -> Unit) {
     }
 }
 
-/**
- * Дії панелі організатора в ряд: [content] — тонові кнопки з написами [labels], [trailing] — дві круглі праворуч. Коли найдовший напис
- * не вміщається в свою частку ряду (вузький екран чи великий шрифт), тонові стають одна під одною на всю ширину, а круглі
- * — своїм рядом під ними: інакше «Учасники» рвались посеред слова. [content] отримує модифікатор ширини кнопки.
- */
+// Найдовший з [labels] не вміщається в свою частку ряду — кнопки стають стовпцем, а круглі — рядом під ними: інакше
+// «Учасники» рвались посеред слова.
 @Composable
 private fun OrganizerActions(labels: List<String>, trailing: @Composable () -> Unit, content: @Composable (Modifier) -> Unit) {
     val measurer = rememberTextMeasurer()
@@ -629,7 +585,6 @@ private fun OrganizerActions(labels: List<String>, trailing: @Composable () -> U
 
 private val ROUND_ACTION = 48.dp
 
-/** Кругла тонова кнопка 48 dp лише з гліфом; [label] — її назва для TalkBack. */
 @Composable
 private fun RoundIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
     val colors = Poruch.colors
@@ -640,7 +595,6 @@ private fun RoundIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, lab
     ) { Icon(icon, null, Modifier.size(18.dp), tint = colors.ink) }
 }
 
-/** Меню «⋯» і довгого натиску: рідний `DropdownMenu` на поверхні квитка. [items] — підпис і дія. */
 @Composable
 private fun ActionsMenu(expanded: Boolean, onDismiss: () -> Unit, items: List<Pair<String, () -> Unit>>) {
     val colors = Poruch.colors
@@ -654,16 +608,14 @@ private fun ActionsMenu(expanded: Boolean, onDismiss: () -> Unit, items: List<Pa
     }
 }
 
-/** Своя подія, яку поширюють анонсом, а не посиланням другові: та сама умова, що на деталях (організатор тут — я). */
+// Та сама умова, що на деталях: організатор тут — я.
 private fun Event.promotes() = ShareRules.mode(this, gathering?.organizerId, Clock.System.now()) == ShareMode.PROMOTE
 
-/** Найближча своя подія: квиток (місця — на корінці), перший запит із відповіддю на місці й дії організатора. */
 @Composable
 private fun OrganizerPanel(
     event: Event,
     unread: Int,
     requests: List<JoinRequest>,
-    /** Щойно відхилений запит: кілька секунд на його місці «Повернути». */
     declined: JoinRequest?,
     mutating: Boolean,
     onIntent: (MyEventsIntent) -> Unit
@@ -682,8 +634,6 @@ private fun OrganizerPanel(
         val participants = stringResource(R.string.participants)
         val chat = if (unread > 0) stringResource(R.string.chat_short_unread, unread) else stringResource(R.string.chat_short)
         OrganizerActions(listOf(participants, chat), trailing = {
-            // Одна функція — одне місце: кругла «Поширити» робить те, що на деталях (анонс чи особисте посилання),
-            // а «Пост для Threads» окремою кнопкою більше не стоїть. «Повторити» — у «⋯».
             RoundIcon(
                 PoruchIcons.share, stringResource(if (event.promotes()) R.string.share_promote else R.string.share_friend)
             ) { onIntent(MyEventsIntent.Share(event)) }
@@ -693,14 +643,14 @@ private fun OrganizerPanel(
                 ActionsMenu(more, { more = false }, listOf(stringResource(R.string.repeat_event) to { onIntent(MyEventsIntent.Repeat(event)) }))
             }
         }) { weight ->
-            // Без гліфів і з вужчими полями: поруч дві круглі, і з гліфом «Учасники» на 360 dp не вміщались.
+            // compact і без гліфів: поруч дві круглі, і на 360 dp «Учасники» не вміщались.
             SecondaryButton(participants, { onIntent(MyEventsIntent.OpenEvent(event.id)) }, weight, compact = true)
             SecondaryButton(chat, { onIntent(MyEventsIntent.OpenChat(event.id)) }, weight, compact = true)
         }
     }
 }
 
-/** Спільнотна подія, а не пошук компанії на афішу: її можна повторити й анонсувати. */
+// Спільнотна подія, а не пошук компанії на афішу.
 private val Event.repeatable get() = gathering != null && gathering?.companionOf == null
 
 @Composable
@@ -749,7 +699,6 @@ private fun RequestRow(
                 .pressable(enabled = !mutating) { onIntent(MyEventsIntent.Decline(request)) },
             contentAlignment = Alignment.Center
         ) { Icon(PoruchIcons.close, null, Modifier.size(16.dp), tint = colors.ink) }
-        // Онлайн-подія: рішення про оплату — у розмові з людиною.
         val payOnline = event.gathering?.payOnline == true
         Text(
             stringResource(if (payOnline) R.string.request_chat else R.string.approve),
@@ -771,10 +720,8 @@ private fun RequestRow(
     }
 }
 
-/**
- * Відмова ще не пішла: тиха смужка з «Повернути» замість запиту. «Повернути» — зліва: справа в цьому рядку стоїть
- * «Прийняти» наступного запиту, і запізнілий дотик після відліку приймав чужу людину.
- */
+// «Повернути» — зліва: справа на цьому місці стоїть «Прийняти» наступного запиту, і запізнілий дотик після відліку
+// приймав чужу людину.
 @Composable
 private fun DeclinedRow(request: JoinRequest, onIntent: (MyEventsIntent) -> Unit) {
     val colors = Poruch.colors
@@ -800,5 +747,5 @@ private fun DeclinedRow(request: JoinRequest, onIntent: (MyEventsIntent) -> Unit
     }
 }
 
-/** Звідки «Оцінити» стає під рядок: 1.3 — найбільший системний шрифт без «екстра». */
+// 1.3 — найбільший системний шрифт без «екстра».
 private const val STACK_FONT_SCALE = 1.3f

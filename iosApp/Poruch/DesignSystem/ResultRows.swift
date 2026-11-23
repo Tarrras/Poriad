@@ -1,22 +1,14 @@
 import SwiftUI
 import Shared
 
-// ---- Рядки видачі пошуку
-
-/// Відступ лінії між рядками видачі пошуку: від тексту, а не від краю.
 let resultRowInset: CGFloat = Space.lg + 56 + Space.md
 
-/// Рядок видачі пошуку: обкладинка категорії, дата, назва й «категорія · місце · ціна»; справа —
-/// стан кімнати. Кілька рядків збирає `GroupedRows`. Афіша підписана джерелом окремим рядком:
-/// атрибуція на картці обов'язкова (docs/event-ingestion.md §8).
+/// Афіша підписана джерелом окремим рядком: атрибуція на картці обов'язкова.
 struct EventResultRow: View {
     let event: Event
     var waitlisted = false
-    /// Назвати місто в підписі: видача з різних міст.
     var withCity = false
-    /// Відстань від людини («2 км»): першою в підписі, бо за нею впорядковано список. Nil — без неї.
     var distance: String?
-    /// Чому рядок тут («Від людей», «2 шукають компанію»): першим словом підпису, як причина на квитку.
     var reason: String?
     /// Nil — рядок без власної кнопки, для `NavigationLink`: вкладена кнопка забрала б тап.
     var action: (() -> Void)?
@@ -25,7 +17,6 @@ struct EventResultRow: View {
         var parts = [reason, distance, categoryName(event.category)].compactMap { $0 }
         let place = eventPlace(event, withCity: withCity)
         if !place.isEmpty { parts.append(place) }
-        // Невідому ціну не пишемо: «ціну вкаже джерело» посеред рядка нічого не каже.
         if let listing = event.listing, listing.isFree?.boolValue == true || listing.priceMin != nil {
             let price = listingPrice(listing)
             parts.append(price.prefix(1).lowercased() + price.dropFirst())
@@ -35,7 +26,6 @@ struct EventResultRow: View {
         return parts.joined(separator: " · ")
     }
 
-    /// Лише те, що міняє рішення: скасування, стан афіші, стан кімнати. Джерело афіші — окремим рядком.
     private var badge: (String, BadgeTone, PoruchGlyph?)? {
         if event.isCancelled { return (Copy.cancelled_short, .danger, nil) }
         if let listing = event.listing { return listingStamp(listing) }
@@ -83,8 +73,7 @@ struct EventResultRow: View {
     }
 }
 
-/// Склад для картки одним рядком: до трьох імен, ведучий окремо («· ведучий Дмитро»), решта «та ще N». Nil — артистів нема.
-/// Імена в картці не тапаються: вся картка вже кнопка, тапабельні чипи лише в деталях. Слова ті самі, що в Android `Components.kt`.
+/// Слова ті самі, що в Android `Components.kt`. Імена не тапаються: уся картка вже кнопка.
 func artistsLine(_ event: Event) -> String? {
     let shown = event.cardArtists
     guard !shown.isEmpty else { return nil }
@@ -95,7 +84,6 @@ func artistsLine(_ event: Event) -> String? {
     return more > 0 ? Copy.digest_more("\(line)", "\(more)") : line
 }
 
-/// Вид словом, лише коли він відомий і не людина: `person` без підпису.
 func artistKindLabel(_ kind: ArtistKind?) -> String? {
     switch kind {
     case .group: return Copy.artist_kind_group
@@ -105,7 +93,6 @@ func artistKindLabel(_ kind: ArtistKind?) -> String? {
     }
 }
 
-/// Рядок артиста в пошуку: піктограма людини, ім'я й скільки подій попереду. Тап веде на екран артиста стеком.
 struct ArtistRow: View {
     let artist: ArtistHit
 
@@ -135,7 +122,6 @@ struct ArtistRow: View {
     }
 }
 
-/// Секція «Артисти» у видачі пошуку під «Місцями»: до п'яти рядків.
 struct ArtistsGroup: View {
     let artists: [ArtistHit]
     var body: some View {
@@ -151,7 +137,6 @@ struct ArtistsGroup: View {
     }
 }
 
-/// Рядок закладу в пошуку: піктограма місця, назва, адреса й скільки подій попереду.
 struct PlaceRow: View {
     let place: Place
     var withCity = false
@@ -187,7 +172,6 @@ struct PlaceRow: View {
     }
 }
 
-/// Підпис над `GroupedRows` капітеллю: «Події · 7», «Місця». Праворуч — необов'язкова дія.
 struct GroupLabel: View {
     let title: String
     var actionLabel: String?
@@ -204,7 +188,6 @@ struct GroupLabel: View {
     }
 }
 
-/// Секція «Місця» у видачі пошуку: заклади з тим самим словом. Тап — мапа на закладі.
 struct PlacesGroup: View {
     let places: [Place]
     var withCity = false
@@ -222,18 +205,15 @@ struct PlacesGroup: View {
     }
 }
 
-/// Рядок району в пошуку: гліф межі, назва й скільки в ньому подій міста — те число, що покаже мапа. Порожній район теж
-/// рядок: «Поки без подій» чесно каже, що район є, а подій нема. Після нещодавнього перейменування — «раніше …».
 struct DistrictRow: View {
     let hit: DistrictHit
-    /// «Мої місця»: дзвінок справа окремою ціллю. Nil — рядок без нього (пошук, головна).
+    /// Nil — без дзвінка.
     var following: Bool?
     var toggleFollow: () -> Void = {}
     let action: () -> Void
 
     private var subtitle: String {
         let upcoming = Int(hit.upcoming)
-        // Місцевість — коло навколо точки OSM: кажемо, скільки охоплено, а не «в Аркадії».
         return [upcoming > 0 ? Copy.place_upcoming(upcoming) : Copy.district_no_events,
                 hit.district.formerShort.map { Copy.district_former($0) },
                 hit.district.radiusKm.map { Copy.locality_radius($0) }]
@@ -243,7 +223,7 @@ struct DistrictRow: View {
     var body: some View {
         HStack(spacing: Space.sm) {
             row
-            // Сусід рядка, а не його частина: тап по рядку фільтрує мапу, по дзвінку — стежить.
+            // Сусід рядка, а не його частина: тап по рядку й по дзвінку — окремі цілі.
             if let following {
                 IconPill(
                     glyph: following ? PoruchIcons.bellActive : PoruchIcons.bell,
@@ -263,7 +243,7 @@ struct DistrictRow: View {
                     .background(Palette.surfaceMuted, in: RoundedRectangle(cornerRadius: Corner.xs, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(hit.district.name).font(PoruchFont.brandTitle3).kerning(-0.1).foregroundStyle(Palette.ink).lineLimit(1)
-                    // Два рядки: на великому шрифті «раніше Малиновський» — саме те, за чим людина шукала, — не обрізається.
+                    // Два рядки: на великому шрифті «раніше …» не обрізається.
                     Text(subtitle).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
                         .multilineTextAlignment(.leading).lineLimit(2)
                 }
@@ -277,12 +257,10 @@ struct DistrictRow: View {
     }
 }
 
-/// Секція «Райони» над «Місцями»: райони міста за тим самим словом. Тап — мапа в районі.
 struct DistrictsGroup: View {
     let districts: [DistrictHit]
-    /// «Райони» чи «Місцевості».
     var title = Copy.search_districts_group
-    /// За якими стежать, з дзвінком у кожному рядку. Nil — без дзвінків.
+    /// Nil — без дзвінків.
     var followed: Set<Int64>?
     var toggleFollow: (DistrictHit) -> Void = { _ in }
     let open: (DistrictHit) -> Void

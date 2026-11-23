@@ -5,11 +5,7 @@ import app.poruch.domain.PendingUnregister
 import app.poruch.domain.PendingUnregisterStore
 import kotlinx.serialization.json.*
 
-/**
- * Незнятий пуш-токен під префіксом `device:`: вихід з акаунта чистить приватне, а цей запис має
- * пережити саме вихід. Лише токен і акаунт: ключа доступу в звичайному SQLite не тримаємо, а
- * `access_token` і `expires_at` у записі старої версії просто ігноруємо — наступний запис їх затре.
- */
+/** Лише токен і акаунт: ключа доступу в звичайному SQLite не тримаємо (`access_token` старих записів ігноруємо). */
 class LocalPendingUnregister(private val database: PoruchDatabase) : PendingUnregisterStore {
     override fun read(): PendingUnregister? {
         val stored = database.cacheQueries.readDevice(KEY).executeAsOneOrNull() ?: return null

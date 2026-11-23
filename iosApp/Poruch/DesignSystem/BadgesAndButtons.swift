@@ -1,16 +1,12 @@
 import SwiftUI
 import Shared
 
-// ---- Бейджі й кнопки
-
 enum BadgeTone { case brand, success, accent, danger, neutral }
 
 struct StatusBadge: View {
     let text: String
     var tone: BadgeTone = .neutral
     var glyph: PoruchGlyph?
-    /// Бейдж лежить на фото. Тонована напівпрозора пігулка на випадковому знімку не читалась:
-    /// сірий текст на сірому. На фото — майже непрозора поверхня, чорнило й тінь, як у `SaveButton`.
     var onPhoto: Bool = false
     private var colors: (Color, Color) {
         switch tone {
@@ -27,7 +23,7 @@ struct StatusBadge: View {
             Text(text.uppercased()).font(PoruchFont.overline).kerning(1.0)
         }
         .foregroundStyle(onPhoto && (tone == .neutral || tone == .brand) ? Palette.ink : colors.1)
-        // Росте з текстом, але не вище Accessibility 1: на фото плашка інакше закривала пів постера.
+        // Не вище Accessibility 1: на фото плашка інакше закривала пів постера.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, Space.md).padding(.vertical, 5)
         .background {
@@ -42,8 +38,8 @@ struct StatusBadge: View {
     }
 }
 
-/// Питання знизу, як `PoruchSheet` на Android: заголовок із засічками, пояснення, головна й другорядна дія.
-/// Змах униз — те саме, що другорядна дія: `onDismiss` у `.sheet` викликає її, якщо кнопку не натиснули.
+/// Двійник `PoruchSheet` на Android. Змах униз = другорядна дія: `onDismiss` у `.sheet` має викликати її, якщо кнопку
+/// не натиснули.
 struct PromptSheet: View {
     let title: String
     let message: String
@@ -69,7 +65,6 @@ struct PromptSheet: View {
     }
 }
 
-/// Кнопки — зібрані прямокутники з кутом квитка, а не пігулки: пігулками лишились чипи й бейджі.
 let buttonShape = RoundedRectangle(cornerRadius: Corner.md, style: .continuous)
 
 struct PrimaryButton: View {
@@ -87,14 +82,12 @@ struct PrimaryButton: View {
                 if loading { ProgressView().tint(enabled ? Palette.onBrand : Palette.inkTertiary) }
                 else if let glyph { PoruchIcon(glyph: glyph, size: 18) }
                 else if let symbol { Image(systemName: symbol).font(.system(size: 15, weight: .semibold)) }
-                // Великий шрифт переносить напис, а не обрізає: кнопка росте від 52 pt.
                 Text(title).font(PoruchFont.button).lineLimit(2).multilineTextAlignment(.center)
             }
             .foregroundStyle(enabled ? Palette.onBrand : Palette.inkTertiary)
             .padding(.horizontal, Space.xxl).padding(.vertical, Space.sm).frame(minHeight: 52).frame(maxWidth: .infinity)
             .background {
                 switch (enabled, tone) {
-                // Блідіша за другорядну кнопку поруч: інакше «Назад» і неактивна «Далі» виглядали однаково.
                 case (false, _): buttonShape.fill(Palette.brandContainer.opacity(0.55))
                 case (true, .some(let tone)): buttonShape.fill(tone)
                 case (true, .none): buttonShape.fill(brandGradient)
@@ -113,7 +106,6 @@ struct SecondaryButton: View {
     var symbol: String?
     var tone: Color?
     var enabled: Bool = true
-    /// Рядків напису: довший стан на вузькій панелі (поруч із корінцем) — три.
     var lines = 2
     let action: () -> Void
     var body: some View {

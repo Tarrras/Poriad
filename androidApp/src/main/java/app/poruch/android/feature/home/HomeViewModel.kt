@@ -7,10 +7,6 @@ import app.poruch.shared.HomePresenter
 import app.poruch.shared.PoruchApp
 import kotlinx.coroutines.launch
 
-/**
- * Тонка обгортка над [HomePresenter]: списки головної складає спільний код раз на зміну входів, тут —
- * локальний стан екрана (режим пошуку, ліміти, листи) і переклад інтентів у дії стору та навігацію.
- */
 class HomeViewModel(private val app: PoruchApp) : MviViewModel<HomeState, HomeIntent, HomeEffect>(HomeState()) {
     private val presenter = HomePresenter(app, viewModelScope)
 
@@ -48,7 +44,6 @@ class HomeViewModel(private val app: PoruchApp) : MviViewModel<HomeState, HomeIn
             reduce { copy(searchMode = false, resultsLimit = RESULTS_PAGE) }
             app.cancelHomeSearch()
         }
-        // Нова видача — знову з першої сторінки.
         is HomeIntent.Search -> { firstPage(); app.setHomeSearchText(intent.text) }
         is HomeIntent.SearchEverywhere -> { firstPage(); app.setHomeSearchEverywhere(intent.everywhere) }
         is HomeIntent.SearchCategory -> { firstPage(); app.setHomeSearchCategory(intent.category) }
@@ -56,7 +51,7 @@ class HomeViewModel(private val app: PoruchApp) : MviViewModel<HomeState, HomeIn
         HomeIntent.ShowMoreResults -> {
             val limit = state.value.resultsLimit + RESULTS_PAGE
             reduce { copy(resultsLimit = limit) }
-            // Спільний код везе картки лише початку видачі; решту просимо шматками. Відомі він пропустить сам.
+            // Спільний код везе картки лише початку видачі; решту просимо шматками (відомі він пропустить).
             app.loadCards(state.value.screen.resultIds.take(limit))
         }
         is HomeIntent.SwitchCity -> {
@@ -69,7 +64,6 @@ class HomeViewModel(private val app: PoruchApp) : MviViewModel<HomeState, HomeIn
         is HomeIntent.SearchCity -> app.searchCity(intent.query)
         is HomeIntent.ToggleSaved -> app.toggleSaved(intent.id)
         HomeIntent.ShowMoreFeed -> reduce { copy(feedLimit = feedLimit + HomeRules.FEED_PAGE) }
-        // Чип міняє сітку, а її збирає презентер: він і перезбере.
         is HomeIntent.SelectFeedFilter -> {
             reduce { copy(feedLimit = HomeRules.FEED_PAGE) }
             presenter.selectFeedFilter(intent.filter)

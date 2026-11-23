@@ -6,7 +6,6 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
-/** Скарги, блокування й вік. Усе потребує акаунта і сервера з міграцією безпеки. */
 internal class SafetyUseCases(
     private val safety: SafetyRepository?,
     private val store: AppStore,
@@ -16,7 +15,6 @@ internal class SafetyUseCases(
     private fun repository() = safety ?: fail(AppError.ServiceUnavailable)
     private fun signedInRepository() = repository().also { if (!store.value.signedIn) fail(AppError.SessionRequired) }
 
-    /** Вік для акаунта, створеного до появи питання. Дозволено раз; далі це справа модерації. */
     fun declareBirthDate(birthDate: String) = store.mutate {
         val repository = repository()
         val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
@@ -33,25 +31,15 @@ internal class SafetyUseCases(
         ageDeclared()
     }
 
-    /** Що чекало саме на вік: намір «Хочу піти з компанією» і публікація, відкладена до входу. */
     private fun ageDeclared() {
         library.consumePendingCompany()
         onAgeDeclared?.invoke()
     }
 
-    /** Ставить [PoruchApp]: публікація гостя після входу ([EventUseCases.publishPending]). */
     var onAgeDeclared: (() -> Unit)? = null
 
-    /**
-     * Галочка «Мені вже є 18» (хвиля 2): після входу через Google, Apple чи код і з картки віку в профілі. Подія з віком
-     * від 19 чи верхньою межею однаково попросить дату ([AppError.AgeRequired] → [declareBirthDate]).
-     */
     fun confirmAdult() = store.mutate { confirmed(tell = true) }
 
-    /**
-     * Сама галочка. [tell] — «Вік підтверджено»: так з картки віку в профілі й запасного кроку після входу; новий профіль
-     * ([SessionUseCases.confirmAdult]) — мовчки: вік він уже підтвердив рядком згоди під кнопками входу.
-     */
     suspend fun confirmed(tell: Boolean) {
         repository().confirmAdult()
         store.update {
@@ -86,13 +74,10 @@ internal class SafetyUseCases(
         store.tell(AppMessage.REPORT_SENT)
     }
 
-    /** Блокування взаємне й миттєве: події людини зникають з мапи при наступному читанні. */
     fun blockUser(userId: String) = store.mutate {
         val repository = signedInRepository()
         PoruchLog.i("safety") { "block ${userId.shortId()}" }
         repository.block(userId)
-        // Блок діє на сервері, тож перечитуємо: мапа й «мої події» повертаються відфільтрованими.
-        // Подія заблокованого організатора зникає разом з екраном; учасника — лише з ростеру.
         store.update { it.copy(person = null) }
         if (store.value.detail.event?.organizerId == userId) { library.dismiss(); reloader.lists() } else reloader.all()
         store.tell(AppMessage.USER_BLOCKED)

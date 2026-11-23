@@ -6,23 +6,16 @@ import kotlinx.datetime.TimeZone
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Clock
 
-/**
- * Головна ([HomeFeed]): стрічка цілого міста без фільтрів мапи і свій пошук. Поки мапа без фільтрів, стрічку везе
- * запит мапи — це вирішує [DiscoveryEngine], а сюди потрапляє лише власний запит, коли мапа звужена.
- */
 internal class HomeDiscovery(
     private val events: EventDiscovery,
     private val store: AppStore,
     scope: CoroutineScope,
     private val compute: CoroutineContext,
     home: HomeLocation,
-    /** Довантаження карток, спільне з мапою: обидві просять той самий початок видачі одночасно. */
     private val load: (List<String>) -> Job?
 ) {
-    /** Межі обраного міста — запит головної: ціле місто, без фільтрів мапи. «Шукати тут» рухає лише мапу. */
     var area = EventQuery(home.south, home.west, home.north, home.east)
 
-    /** «Усюди» для пошуку головної: сервер приймає весь світ, ліміт видачі той самий. */
     private val WORLD = EventQuery(-90.0, -180.0, 90.0, 180.0)
 
     private val feedJob = LatestJob(scope)
@@ -34,15 +27,13 @@ internal class HomeDiscovery(
     private val placesJob = LatestJob(scope)
 
     init {
-        // Мережа, що висить (два тайм-аути по 30 с), не ховає за лоадером плани з телефону: тоді секції показуються й без
-        // стрічки, як до HomeFeed.loaded, а «У місті» чекає зі своїм лоадером.
+        // Мережа, що висить (два тайм-аути по 30 с), не ховає за лоадером плани з телефону.
         scope.launch {
             delay(DiscoveryRules.HOME_FIRST_LOAD_PATIENCE_MS)
             store.update { if (it.home.loaded) it else it.copy(home = it.home.copy(loaded = true)) }
         }
     }
 
-    /** Стрічка головної окремим запитом, коли мапа звужена фільтрами. */
     fun refresh() {
         val snapshot = area
         // До запуску: див. [DiscoveryEngine.refresh].
@@ -54,7 +45,6 @@ internal class HomeDiscovery(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                // Про збій сервера скаже мапа своїм банером; без мережі головна каже сама. Обидва раз беремо кеш.
                 PoruchLog.w("discovery") { "home feed failed: ${e.asAppError()}" }
                 offline = e.asAppError() is AppError.Network
                 withContext(compute) { events.cached(snapshot) }
@@ -74,10 +64,8 @@ internal class HomeDiscovery(
         }
     }
 
-    /** Стрічку повезе запит мапи: власний уже зайвий. */
     fun cancelRefresh() = feedJob.cancel()
 
-    /** Пошук головної в тій самій області, без фільтрів мапи. */
     fun setSearchText(text: String) {
         val trimmed = text.take(DiscoveryRules.SEARCH_TEXT_LIMIT)
         if (trimmed == store.value.home.searchText) return
@@ -101,7 +89,6 @@ internal class HomeDiscovery(
         if (!blank) debounceJob.launch { delay(DiscoveryRules.SEARCH_DEBOUNCE_MS); search() }
     }
 
-    /** Вихід з режиму пошуку головної: текст і фільтри назад до типових, стрічка як була. */
     fun cancelSearch() {
         debounceJob.cancel(); searchJob.cancel(); placesJob.cancel()
         store.update {
@@ -122,7 +109,6 @@ internal class HomeDiscovery(
         }
     }
 
-    /** Пошук головної по всіх містах чи лише в обраному. */
     fun setSearchEverywhere(everywhere: Boolean) =
         updateSearch { it.copy(searchEverywhere = everywhere) }
 
@@ -140,14 +126,12 @@ internal class HomeDiscovery(
         if (after.searching) search()
     }
 
-    /** Перепитує пошук головної з поточним текстом і фільтрами. Без тексту — нічого. */
     fun search() {
         debounceJob.cancel(); searchJob.cancel()
         val home = store.value.home
         val text = home.searchText.trim()
         if (text.isEmpty()) return
         val (from, to) = dateRange(home.searchDate)
-        // Заклади не залежать від категорії й дати: ті звужують лише події.
         val placesArea = if (home.searchEverywhere) null else area
         val artistsCity = if (home.searchEverywhere) null else store.value.city.takeIf { !it.custom }?.name
         placesJob.launch {
@@ -190,7 +174,6 @@ internal class HomeDiscovery(
         }
     }
 
-    /** Чип часу з шапки головної ([HomePresenter.selectFeedFilter]): його картки довантажуються з кожним [materialize]. */
     private var time = FeedFilter()
 
     fun setTime(filter: FeedFilter) {
@@ -199,27 +182,19 @@ internal class HomeDiscovery(
         load(timed(curated(store.value.home.index)).map { it.id })?.let(timeJob::set)
     }
 
-    /** Кіносеанси, які «У місті» однаково не покаже (Taste.curates), не з'їдають вікно карток. */
     private fun curated(index: List<EventIndexEntry>) = index.filter { store.value.taste.curates(it.category) }
 
     private fun timed(city: List<EventIndexEntry>) =
         HomeRules.startingWithin(city, time, Clock.System.now(), TimeZone.currentSystemDefault().id).take(DiscoveryRules.FIRST_CARDS)
 
-    /**
-     * Картки, які головна показує першими: добірка, початок стрічки й пошуку, а ще кілька відкритих кімнат із будь-якого
-     * місця індексу ([DiscoveryRules.HOME_ROOM_CARDS]): вони йдуть у «Від людей» і перші великі картки, хоч би коли починались.
-     * З обраним часом — ще й перші події, що в нього починаються: «Сьогодні» показує місто, а не лише вже завантажене.
-     */
     fun materialize() {
         val home = store.value.home
         load(firstCards(home.index, home.suggestedIndex, home.results))?.let(cardsJob::set)
     }
 
     /**
-     * Нова видача головної ще не в стані: довантажує її перші картки ([firstCards]) до того, як індекс туди ляже. Так
-     * головна приходить цілою, одним оновленням: інакше спершу з'являлись картки з відповіді сервера (за часом), а за
-     * другим запитом «З ким піти» розросталась із порожнього квитка в рейку, великі картки мінялись на «Для вас», і стрічка
-     * стрибала. Повільні картки не тримають головну довше за [DiscoveryRules.HOME_CARDS_WAIT_MS]: тоді доїдуть, як раніше.
+     * Перші картки нової видачі — до того, як індекс ляже в стан: головна приходить одним оновленням, а не стрибає.
+     * Повільні картки не тримають її довше за [DiscoveryRules.HOME_CARDS_WAIT_MS].
      */
     suspend fun awaitFirstCards(ranked: Ranked, inline: List<Event>) {
         val have = inline.mapTo(HashSet()) { it.id }
@@ -238,10 +213,8 @@ internal class HomeDiscovery(
                 HomeRules.company(index) + results.take(DiscoveryRules.FIRST_CARDS)).map { it.id }.distinct()
     }
 
-    /** Зміна акаунта: картки в дорозі несуть членство попереднього. */
     fun reset() { cardsJob.cancel(); timeJob.cancel() }
 
-    /** Чекає стрічку й пошук головної. */
     suspend fun await() {
         feedJob.join(); searchJob.join()
     }

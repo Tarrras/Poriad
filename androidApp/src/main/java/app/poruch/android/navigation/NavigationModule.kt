@@ -16,9 +16,8 @@ import org.koin.dsl.module
 import org.koin.dsl.navigation3.navigation
 
 /**
- * Деталі, що виросли з квитка (Morph.kt): поки квиток накриває екран, екран під ним і деталі міняються миттєво. Інші
- * шляхи до деталей (пуш, рядок-посилання) — звичайний перехід `NavDisplay` (null). Стоїть над модулем: верхні `val`
- * файлу ініціалізуються по порядку, а `module { }` читає це одразу.
+ * Поки квиток (Morph.kt) накриває екран, перехід до деталей миттєвий; інакше — звичайний `NavDisplay` (null). Стоїть над
+ * модулем: верхні `val` файлу ініціалізуються по порядку, а `module { }` читає це одразу.
  */
 private val DetailMorphTransitions: Map<String, Any> = run {
     fun Scene<*>.covered() = (entries.lastOrNull()?.contentKey?.toString()?.substringAfter("eventId=")?.substringBefore(')'))?.let(Unfold::covers) == true
@@ -30,7 +29,7 @@ private val DetailMorphTransitions: Map<String, Any> = run {
 val navigationModule = module {
     activityRetainedScope {
         scoped { Navigator(get()) }
-        // На широкому вікні кожен екран — колонка по центру ([ContentColumn]); мапа — на весь екран.
+        // Мапа — без [ContentColumn]: на широкому вікні вона на весь екран.
         navigation<Home> { ContentColumn { HomeRoute(get()) } }
         navigation<Explore> { route -> ExploreRoute(route.focusId, get()) }
         navigation<Mine> { ContentColumn { MyEventsRoute(get()) } }

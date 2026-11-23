@@ -102,12 +102,6 @@ import app.poruch.domain.RatingTag
 import app.poruch.domain.ReportReason
 import app.poruch.domain.ShelterKind
 
-// Секції екрана деталей: усе між обкладинкою й нижньою панеллю дії. Розрізано з DetailScreen.kt.
-
-/**
- * Чат учасників. Кнопка веде не в браузер, а на попередження: посилання чуже, ми його не
- * перевіряли, і людина має це знати до того, як вийде із застосунку.
- */
 @Composable
 internal fun ContactSection(state: DetailState, event: Event, onIntent: (DetailIntent) -> Unit) {
     val colors = Poruch.colors
@@ -130,7 +124,6 @@ internal fun ContactSection(state: DetailState, event: Event, onIntent: (DetailI
     }
 }
 
-/** Хто виступає: імена тапаються й ведуть на екран артиста; ведучий підписаний. Повний склад, без «та ще N» картки. */
 @Composable
 internal fun Lineup(event: Event, onIntent: (DetailIntent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -147,10 +140,6 @@ internal fun Lineup(event: Event, onIntent: (DetailIntent) -> Unit) {
     }
 }
 
-/**
- * Радар артистів (docs/artist-radar.md): на збереженій афіші (чи з квитком) — склад чипами, кожен зі своїм «Стежити», гостю
- * теж. Дотик стежить одразу, повторний — знімає; картка лишається й тоді, коли стежать за всіма: видно, за ким.
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun RadarHint(state: DetailState, onIntent: (DetailIntent) -> Unit) {
@@ -161,7 +150,7 @@ internal fun RadarHint(state: DetailState, onIntent: (DetailIntent) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(Spacing.md)
     ) {
         Text(stringResource(R.string.radar_hint), style = MaterialTheme.typography.bodyMedium, color = Poruch.colors.ink)
-        // На картці чип тихою заливкою, як «Стежити» на закладі: білий на білому зник би.
+        // На картці чип тихою заливкою: білий на білому зник би.
         CompositionLocalProvider(LocalFieldSurface provides Poruch.colors.surfaceMuted) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 lineup.forEach { row ->
@@ -175,7 +164,6 @@ internal fun RadarHint(state: DetailState, onIntent: (DetailIntent) -> Unit) {
     }
 }
 
-/** Для кого подія, на картці, а не через відмову сервера. В афіші обмежень віку нема. */
 @Composable
 internal fun Restrictions(state: DetailState) {
     val room = state.screen.room ?: return
@@ -186,13 +174,11 @@ internal fun Restrictions(state: DetailState) {
     }
 }
 
-/** Дати прокату. Лише коли сеансів більше одного. Скасований лишається на місці, позначеним. */
 @Composable
 internal fun Sessions(state: DetailState, onIntent: (DetailIntent) -> Unit, modifier: Modifier = Modifier) {
     val colors = Poruch.colors
     val words = dateWords()
     val rail = rememberLazyListState()
-    // Обраний сеанс має бути видно одразу, навіть якщо він шостий.
     LaunchedEffect(Unit) {
         val at = state.screen.sessions.indexOfFirst { it.id == state.screen.sessionId }
         if (at > 0) rail.scrollToItem(at)
@@ -250,10 +236,6 @@ internal fun ageLimitLabel(room: Gathering): String = room.maxAge?.let {
     stringResource(R.string.age_badge_range, room.minAge, it)
 } ?: stringResource(R.string.age_badge_from, room.minAge)
 
-/**
- * «Запитати організатора» (1.4): розмова на двох для того, хто ще вирішує, чи йти, — не в загальний чат, куди його й
- * не пустить. Гостю — вхід ([DetailViewModel] просить його сам), далі та сама кнопка.
- */
 @Composable
 internal fun AskOrganizer(state: DetailState, onIntent: (DetailIntent) -> Unit) {
     val colors = Poruch.colors
@@ -279,7 +261,6 @@ internal fun AskOrganizer(state: DetailState, onIntent: (DetailIntent) -> Unit) 
     }
 }
 
-/** Питання до організатора: розмова з кожним, хто питав, свіжіші першими. Рядок відкриває розмову. */
 @Composable
 internal fun Questions(state: DetailState, onIntent: (DetailIntent) -> Unit) {
     val colors = Poruch.colors
@@ -311,13 +292,11 @@ internal fun Questions(state: DetailState, onIntent: (DetailIntent) -> Unit) {
     }
 }
 
-/** Запити на участь. На екрані деталей, бо організатор відповідає, дивлячись на свою подію. */
 @Composable
 internal fun JoinRequests(
     state: DetailState, onIntent: (DetailIntent) -> Unit, highlight: () -> Float = { 0f }, modifier: Modifier = Modifier
 ) {
     val colors = Poruch.colors
-    // Обведення після «Запити · N» з головної — як у «Шукають компанію».
     Column(
         modifier.drawWithContent {
             drawContent()
@@ -331,7 +310,6 @@ internal fun JoinRequests(
         verticalArrangement = Arrangement.spacedBy(Spacing.md)
     ) {
         SectionHeader(stringResource(R.string.requests_section))
-        // «Відхилити» — після питання: людина отримає сповіщення.
         var declining by remember { mutableStateOf<Attendee?>(null) }
         declining?.let { person ->
             PoruchConfirmSheet(
@@ -345,9 +323,8 @@ internal fun JoinRequests(
             )
         }
         state.screen.requests.forEach { person ->
-            // Два рядки: імʼя цілим (поруч із двома кнопками воно ламалось посеред слова), під ним — дії.
+            // Дії під ім'ям: поруч із двома кнопками воно ламалось посеред слова.
             Column(Modifier.fillMaxWidth().cardSurface().padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                // Імʼя й фото — вхід у картку: вирішувати, дивлячись на людину, а не на імʼя.
                 Row(
                     Modifier.fillMaxWidth().clip(Radius.sm).clickable { onIntent(DetailIntent.OpenPerson(person.userId)) },
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)
@@ -355,7 +332,6 @@ internal fun JoinRequests(
                     Avatar(person.name, person.avatarUrl, 36.dp)
                     Column {
                         Text(person.name, style = MaterialTheme.typography.titleSmall, color = colors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        // Людина вже надіслала скріншот: звірити з банком, не відкриваючи кожну розмову.
                         if (state.screen.payOnline && state.screen.proofInThread(person.userId)) {
                             Text(stringResource(R.string.pay_proof_sent), style = PoruchType.caption, color = colors.inkSecondary)
                         }
@@ -367,9 +343,8 @@ internal fun JoinRequests(
                 ) {
                     GhostButton(stringResource(R.string.decline), { declining = person }, tone = colors.inkSecondary)
                     if (state.screen.payOnline) {
-                        // Рішення про оплату — у розмові з людиною, поруч із реквізитами й скріншотом.
                         val unread = state.screen.unreadInThread(person.userId)
-                        // Лічильник прихований від TalkBack: кажемо його в назві кнопки разом з іменем.
+                        // Лічильник TalkBack чує в назві кнопки разом з іменем.
                         val label = stringResource(R.string.thread_with, person.name) +
                             if (unread > 0) ", " + stringResource(R.string.unread_messages_a11y, unread) else ""
                         Box(Modifier.semantics(mergeDescendants = true) { contentDescription = label }) {
@@ -385,11 +360,10 @@ internal fun JoinRequests(
     }
 }
 
-/** Кнопка замість форми: сама оцінка — у [RatingSheet], як у «Моїх подіях». */
 @Composable
 internal fun RateEvent(state: DetailState, onIntent: (DetailIntent) -> Unit) {
     val event = state.screen.event ?: return
-    var open by remember { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         SectionHeader(stringResource(R.string.rate_title))
         val mine = state.screen.myRating
@@ -399,7 +373,6 @@ internal fun RateEvent(state: DetailState, onIntent: (DetailIntent) -> Unit) {
             { open = true }, Modifier.fillMaxWidth()
         )
     }
-    // Оцінюють учасники: організатор свою подію не оцінює, тож перемикач лише для тих, у кого є організатор.
     val follow = event.organizerId?.takeIf { !state.screen.organizer }
         ?.let { FollowRules.followOnRating(it in state.screen.followedOrganizers, state.screen.myRating != null) }
     if (open) RatingSheet(event, state.screen.myRating, state.screen.mutating, follow, { open = false }) { score, comment, tags, following ->
@@ -407,7 +380,6 @@ internal fun RateEvent(state: DetailState, onIntent: (DetailIntent) -> Unit) {
     }
 }
 
-/** Відгуки для організатора: середнє, що сподобалось, коментарі — без імен. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun Ratings(state: DetailState) {
@@ -436,7 +408,6 @@ internal fun Ratings(state: DetailState) {
     }
 }
 
-/** П'ять зірок у відгуку організатора. */
 @Composable
 internal fun Stars(score: Int, size: androidx.compose.ui.unit.Dp) {
     val colors = Poruch.colors
@@ -450,24 +421,18 @@ internal fun Stars(score: Int, size: androidx.compose.ui.unit.Dp) {
     }
 }
 
-/** Скарга й блокування внизу сторінки, не в меню: важка скарга — неподана скарга. */
 @Composable
 internal fun SafetyActions(event: Event, onIntent: (DetailIntent) -> Unit) {
     val colors = Poruch.colors
     HairLine()
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
         GhostButton(stringResource(R.string.report), { onIntent(DetailIntent.ShowReport(ReportTarget.EVENT)) }, tone = colors.inkSecondary)
-        // Блокувати нема кого без людини; скарга на афішу лишається.
         if (event.organizerId != null) GhostButton(
             stringResource(R.string.block_user), { onIntent(DetailIntent.ConfirmBlock(true)) }, tone = colors.inkSecondary
         )
     }
 }
 
-/**
- * Квитки афіші (R8–R10): стан, коли з подією щось сталось, і продавці — кожен своїм рядком з ціною й посиланням.
- * Не в силі — «Якщо купили квиток» з усіма продавцями, де могли купити. Під ними «Перевірено…» і обіцянка «Зберегти».
- */
 @Composable
 internal fun Tickets(state: DetailState, listing: Listing, onIntent: (DetailIntent) -> Unit) {
     val colors = Poruch.colors
@@ -517,7 +482,6 @@ internal fun Tickets(state: DetailState, listing: Listing, onIntent: (DetailInte
         state.screen.checked?.let {
             Text(checkedText(it), style = MaterialTheme.typography.bodySmall, color = colors.inkTertiary)
         }
-        // Обіцянка «Зберегти» (R9): зберегти = стежити за змінами, з квитком чи без.
         if (!refund && !state.screen.ended) {
             HairLine()
             Row(
@@ -540,10 +504,6 @@ internal fun Tickets(state: DetailState, listing: Listing, onIntent: (DetailInte
     }
 }
 
-/**
- * Афішу перенесли, збір чекає рішення (R7а). Організатор — три відповіді; учасник — що рішення за організатором.
- * Інша дата — «Скасувати збір» помітніше: вільного вечора може не бути.
- */
 @Composable
 internal fun MeetDecision(state: DetailState, event: Event, parent: CompanionParent, pending: PendingMeet, onIntent: (DetailIntent) -> Unit) {
     val colors = Poruch.colors
@@ -582,7 +542,6 @@ internal fun MeetDecision(state: DetailState, event: Event, parent: CompanionPar
     }
 }
 
-/** Пояснення стану афіші над продавцями (R8). Null — «в силі» без переносу. */
 @Composable
 private fun stateHint(event: Event, listing: Listing): String? = when {
     event.isCancelled -> stringResource(R.string.state_cancelled_hint)
@@ -592,7 +551,6 @@ private fun stateHint(event: Event, listing: Listing): String? = when {
     else -> null
 }
 
-/** «Перевірено сьогодні о 09:00» — довіра до «в силі» (R8). */
 @Composable
 private fun checkedText(checked: CheckedLabel): String = when (checked.day) {
     CheckedDay.TODAY -> stringResource(R.string.checked_today, checked.time)
@@ -600,10 +558,6 @@ private fun checkedText(checked: CheckedLabel): String = when (checked.day) {
     CheckedDay.EARLIER -> stringResource(R.string.checked_date, checked.date)
 }
 
-/**
- * Продавці разом зі своїм квитком: свій — вище (на вході його дістають звідси, а не купують ще раз), «Вже маєте квиток?» —
- * одразу під ними, хоч би де блок стояв. [addTicket] отримує джерело для аналітики.
- */
 @Composable
 internal fun TicketsBlock(state: DetailState, listing: Listing, onIntent: (DetailIntent) -> Unit, addTicket: (String) -> Unit) {
     if (state.screen.myTickets.isNotEmpty()) YourTickets(state.screen.myTickets)
@@ -611,7 +565,6 @@ internal fun TicketsBlock(state: DetailState, listing: Listing, onIntent: (Detai
     if (state.screen.canAddTicket) HaveTicket { addTicket("detail") }
 }
 
-/** Квиток з телефона на цю подію: той самий квиток гаманця, тап — на весь екран із кодом (docs/ticket-wallet.md). */
 @Composable
 internal fun YourTickets(tickets: List<WalletTicket>) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -620,10 +573,6 @@ internal fun YourTickets(tickets: List<WalletTicket>) {
     }
 }
 
-/**
- * «Вже маєте квиток?» під продавцями: купили раніше, на касі чи отримали від друга. Картка «Купили квиток?» про них не
- * знає — вона лише після нашого продавця.
- */
 @Composable
 internal fun HaveTicket(onAdd: () -> Unit) {
     Box(Modifier.cardSurface(Radius.md)) {
@@ -631,11 +580,7 @@ internal fun HaveTicket(onAdd: () -> Unit) {
     }
 }
 
-/**
- * Промокод на квитки (docs/promo-pins-2026-11.md): квиток з корінцем «Скопіювати» біля квитків. Після тапу під кодом —
- * «Скопійовано, вставте на сайті квитків» рядком у квитку, а не тостом: з Android 13 про буфер каже й система, і тост лягав
- * би поверх її плашки. На картках списку промокоду нема.
- */
+// «Скопійовано» — рядком у квитку, а не тостом: з Android 13 про буфер каже система, і тост лягав би поверх її плашки.
 @Composable
 internal fun PromoRow(event: Event, code: String, onCopied: () -> Unit) {
     val colors = Poruch.colors
@@ -653,7 +598,6 @@ internal fun PromoRow(event: Event, code: String, onCopied: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.xs)
             ) {
                 Icon(if (copied) PoruchIcons.check else PoruchIcons.copy, null, Modifier.size(22.dp), tint = Color.White)
-                // Довге слово на вузькому корінці стискається, а не обрізається — як день на корінці часу.
                 val style = PoruchType.stamp.copy(color = Color.White, letterSpacing = 0.6.sp)
                 BasicText(
                     stringResource(if (copied) R.string.chat_copied else R.string.chat_copy).uppercase(), style = style, maxLines = 1,
@@ -671,7 +615,7 @@ internal fun PromoRow(event: Event, code: String, onCopied: () -> Unit) {
     ) {
         Column(Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary)
-            // Код — одним рядком: розірваний «PORIAD / 15» на великому шрифті читався б як два слова.
+            // Одним рядком: розірваний код на великому шрифті читався б як два слова.
             val codeStyle = MaterialTheme.typography.titleLarge.copy(color = colors.ink, letterSpacing = 1.sp)
             BasicText(code, style = codeStyle, maxLines = 1, autoSize = TextAutoSize.StepBased(codeStyle.fontSize * 0.5f, codeStyle.fontSize))
             event.promoNote?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary) }
@@ -680,10 +624,6 @@ internal fun PromoRow(event: Event, code: String, onCopied: () -> Unit) {
     }
 }
 
-/**
- * «Купили квиток?» після повернення від продавця (R9): раз на подію без квитка в телефоні, над панеллю дії. Головне —
- * «Додати квиток» (PDF чи фото, одразу на цю подію, [onAddTicket]); незбережену можна й просто зберегти.
- */
 @Composable
 internal fun BoughtCard(saved: Boolean, onIntent: (DetailIntent) -> Unit, onAddTicket: () -> Unit, modifier: Modifier = Modifier) {
     val colors = Poruch.colors
@@ -703,7 +643,7 @@ internal fun BoughtCard(saved: Boolean, onIntent: (DetailIntent) -> Unit, onAddT
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-            // Закладку ставить сам квиток на подію: збереження тут покликало б питання про оцінку поверх вибору файлу.
+            // Закладку ставить сам квиток: збереження тут покликало б питання про оцінку поверх вибору файлу.
             PrimaryButton(
                 stringResource(R.string.wallet_add_title), { onIntent(DetailIntent.BoughtPromptAnswered(true, ticket = true)); onAddTicket() },
                 tone = colors.ink, icon = PoruchIcons.ticket
@@ -713,8 +653,6 @@ internal fun BoughtCard(saved: Boolean, onIntent: (DetailIntent) -> Unit, onAddT
     }
 }
 
-/** Факти про подію в чотирьох рядках. Останні два різні для кімнати й афіші. */
-/** Факти про подію сіткою два на два, як картка дня в Moonly: підпис над значенням, без гліфів. */
 @Composable
 internal fun Facts(event: Event) {
     var payInfo: String? = null
@@ -725,7 +663,6 @@ internal fun Facts(event: Event) {
         event.gathering?.let { room ->
             add(Triple(stringResource(R.string.organizer_short), room.organizerName.ifBlank { stringResource(R.string.organizer_short) }, null))
             add(Triple(stringResource(R.string.capacity_label), stringResource(R.string.attendees_short, room.attendeeCount, room.capacity), null))
-            // Ціна й коли платять — під нею, одразу; решта — за ⓘ (власник 05.11). Онлайн — ще й правила повернення.
             payInfo = when {
                 room.payOnline -> listOfNotNull(stringResource(R.string.price_pay_online_hint), refundText(room.refundPolicy)).joinToString(" ")
                 room.prepay -> stringResource(R.string.price_prepay_hint)
@@ -761,7 +698,6 @@ internal fun FactCell(label: String, value: String, modifier: Modifier, caption:
     }
 }
 
-/** Ⓘ і спливне вікно під ним: пояснення, яке не мусить стояти текстом на екрані (як платити за вхід). */
 @Composable
 private fun InfoPopup(text: String) {
     val colors = Poruch.colors
@@ -769,7 +705,7 @@ private fun InfoPopup(text: String) {
     Box {
         Icon(
             PoruchIcons.info, stringResource(R.string.pay_info_a11y),
-            // Без minimumInteractiveComponentSize: 48 dp розсунули б рядок ціни; Compose сам розширює ціль дотику до 48 dp.
+            // Без minimumInteractiveComponentSize: 48 dp розсунули б рядок ціни; ціль дотику Compose і так розширює.
             Modifier.clip(CircleShape).clickable(role = Role.Button) { shown = true }.padding(Spacing.xs).size(18.dp),
             tint = colors.inkSecondary
         )
@@ -783,14 +719,10 @@ private fun InfoPopup(text: String) {
     }
 }
 
-/**
- * Люди події: організатор і ті, хто йде. Рядок відкриває картку людини — так організатор і учасники
- * бачать одне одного. Ростер віддає лише організатору й учасникам, решта бачить тільки організатора.
- */
 @Composable
 internal fun People(state: DetailState, room: Gathering, onIntent: (DetailIntent) -> Unit) {
     val colors = Poruch.colors
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
     val shown = if (expanded) state.screen.attendees else state.screen.attendees.take(ROSTER_COLLAPSED)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         SectionHeader(stringResource(R.string.attendees_going))
@@ -823,7 +755,6 @@ internal fun People(state: DetailState, room: Gathering, onIntent: (DetailIntent
     }
 }
 
-/** Рядок людини: фото, імʼя, необовʼязковий підпис; весь рядок — кнопка на картку. */
 @Composable
 internal fun PersonRow(name: String, avatarUrl: String?, caption: String? = null, onClick: () -> Unit) {
     val colors = Poruch.colors
@@ -842,15 +773,11 @@ internal fun PersonRow(name: String, avatarUrl: String?, caption: String? = null
     }
 }
 
-/** Ряд круглих дій із підписами, як панель під картою дня в Moonly. */
 @Composable
 internal fun ExternalActions(state: DetailState, onIntent: (DetailIntent) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         RoundAction(PoruchIcons.calendar, stringResource(R.string.calendar_short), { onIntent(DetailIntent.AddToCalendar) }, Modifier.weight(1f), enabled = !state.screen.cancelled)
         RoundAction(PoruchIcons.directions, stringResource(R.string.open_in_maps), { onIntent(DetailIntent.OpenInMaps) }, Modifier.weight(1f))
-        // Хто чим ділиться (1.6, ShareMode): організатор поширює з панелі дії (там його головна кнопка, `PrimaryAction`),
-        // тож тут у нього три дії. Решта ділиться з другом особистим посиланням, як «Покликати» (docs/invites.md).
-        // Скасовану чи минулу — просто поділитися. Підказка лише з входом: посилання гостя не несе імені, і пояснювати нема що.
         when {
             state.screen.action == DetailAction.ORGANIZER -> {}
             state.screen.canInvite -> RoundAction(
@@ -863,16 +790,13 @@ internal fun ExternalActions(state: DetailState, onIntent: (DetailIntent) -> Uni
     }
 }
 
-/**
- * Місце події. Мініатюра без жестів, тап веде на велику мапу. Прозорий шар ловить дотик, бо
- * MapView з вимкненими жестами все одно поглинає його.
- */
+// Прозорий шар ловить дотик: MapView з вимкненими жестами все одно поглинає його.
 @Composable
 internal fun Venue(event: Event, following: Boolean, onIntent: (DetailIntent) -> Unit) {
     // Мапу вбудовуємо після другого кадру: MapView і стиль — найдорожче на екрані, і перехід чекав на них.
     var mapReady by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { withFrameNanos {}; withFrameNanos {}; mapReady = true }
-    // Той самий список між перескладаннями: інакше міні-мапа регрупувала піни й переписувала GeoJSON на кожне.
+    // Той самий список між перескладаннями: інакше міні-мапа переписувала GeoJSON на кожне.
     val pins = remember(event) { listOf(event.asIndexEntry()) }
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         SectionHeader(stringResource(if (event.isCommunity) R.string.venue else R.string.venue_listing))
@@ -888,7 +812,6 @@ internal fun Venue(event: Event, following: Boolean, onIntent: (DetailIntent) ->
                 }
             }
         }
-        // Заклад знає лише афіша: у спільнотної події місця нема, тож і стежити нема за чим.
         if (FollowRules.canFollowPlace(event)) Row(
             Modifier.fillMaxWidth().cardSurface(Radius.md).padding(horizontal = Spacing.lg, vertical = Spacing.md),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)
@@ -902,10 +825,7 @@ internal fun Venue(event: Event, following: Boolean, onIntent: (DetailIntent) ->
     }
 }
 
-/**
- * Безпека: чи встигнеш до комендантської і куди йти під час тривоги. Правила Мінкульту з 11.09.2026
- * вимагають заздалегідь казати учасникам про найближче укриття. Нема даних міста — нема секції.
- */
+// Правила Мінкульту з 11.09.2026 вимагають заздалегідь казати учасникам про найближче укриття.
 @Composable
 internal fun Safety(state: DetailState, onIntent: (DetailIntent) -> Unit) {
     val shelters = state.screen.safety?.shelters.orEmpty()
@@ -919,7 +839,6 @@ internal fun Safety(state: DetailState, onIntent: (DetailIntent) -> Unit) {
                 Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.md),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically
             ) {
-                // Година й менше до комендантської — уже привід планувати дорогу, тож колір попередження.
                 val tight = curfew.minutesLeft <= 60
                 Icon(PoruchIcons.moon, null, Modifier.size(20.dp), tint = if (tight) colors.danger else colors.inkTertiary)
                 Text(
@@ -978,12 +897,10 @@ internal fun durationWords(minutes: Int): String {
     }
 }
 
-/** Інші події на цій точці. Заголовок — місце (назва закладу, коли є), тому рядку досить дати й назви. */
 @Composable
 internal fun OthersHere(others: List<EventIndexEntry>, placeName: String?, onIntent: (DetailIntent) -> Unit) {
     val colors = Poruch.colors
     val words = dateWords()
-    // Згорнуто після опису: у великого закладу десятки подій, і розгорнутий список відсував би решту сторінки.
     var expanded by rememberSaveable { mutableStateOf(false) }
     val state = stringResource(if (expanded) R.string.expanded else R.string.collapsed)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -1021,10 +938,8 @@ internal fun OthersHere(others: List<EventIndexEntry>, placeName: String?, onInt
     }
 }
 
-/** Свій опис повністю, чужий — уривком ([Event.displayDescription]) і з посиланням на джерело. */
 @Composable
 internal fun Description(event: Event, onIntent: (DetailIntent) -> Unit) {
-    // Більшість афіш приходить без опису: заголовок над порожнечею гірший за відсутність секції.
     val text = event.displayDescription.trim()
     if (text.isEmpty() && event.listing?.hasSource != true) return
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -1043,17 +958,15 @@ internal fun Description(event: Event, onIntent: (DetailIntent) -> Unit) {
 internal fun OrganizerActions(state: DetailState, onIntent: (DetailIntent) -> Unit) {
     val colors = Poruch.colors
     HairLine()
-    // Час, місце й місткість супутника тримає сервер; після початку сервер не приймає правок. Лишається скасувати.
+    // Супутник редагує сервер, а після початку правок він не приймає: лишається скасувати.
     val editable = state.screen.companionOf == null && !state.screen.started
-    // Збір: організатор міняє лише час (R7б).
     state.screen.event?.takeIf { state.screen.canMoveMeet }?.let { event ->
         SecondaryButton(
             stringResource(R.string.meet_change), { onIntent(DetailIntent.ShowMeetTime(event.startsAt)) },
             Modifier.fillMaxWidth(), enabled = !state.screen.mutating, icon = PoruchIcons.clock
         )
     }
-    // «Пост для Threads» тут більше нема: та сама функція — «Поширити анонс» на панелі дії. Одна функція — одне місце.
-    // Вужчі поля: на 360 dp з гліфом «Редагувати» рвалось посеред слова.
+    // compact: на 360 dp з гліфом «Редагувати» рвалось посеред слова.
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
         if (editable) SecondaryButton(
             stringResource(R.string.edit), { onIntent(DetailIntent.Edit) }, Modifier.weight(1f), enabled = state.detailed,
@@ -1075,10 +988,6 @@ internal fun OrganizerActions(state: DetailState, onIntent: (DetailIntent) -> Un
     )
 }
 
-/**
- * Хто вже шукає компанію на цю афішу. Без імен: організатора видно на сторінці супутника, туди
- * й веде рядок. «Долучитися» — запит організатору прямо звідси.
- */
 @Composable
 internal fun Companions(state: DetailState, onIntent: (DetailIntent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -1087,14 +996,10 @@ internal fun Companions(state: DetailState, onIntent: (DetailIntent) -> Unit) {
     }
 }
 
-/**
- * «Хочу піти з компанією» (docs/return-hooks.md): тизер без імен, мій стан, люди з наміром — лише з власним, нижче —
- * повний режим: супутники й «Або зібрати компанію самому».
- */
 @Composable
 internal fun CompanySection(
     state: DetailState, onIntent: (DetailIntent) -> Unit,
-    /** Коротка підсвітка стану після «Хочу піти з компанією»: 0 — нема. Читається в малюванні, не в композиції. */
+    // Читається в малюванні, а не в композиції; 0 — нема підсвітки.
     highlight: () -> Float = { 0f },
     modifier: Modifier = Modifier
 ) {
@@ -1118,7 +1023,6 @@ internal fun CompanySection(
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
             if (teaser != null && teaser.count > 0) CompanyTeaserLine(teaser)
-            // Нікого — стан словами, а не самий дисклеймер: дія поруч, у панелі внизу.
             else if (!mine) CompanyLine(stringResource(R.string.company_none), stringResource(R.string.company_none_note), lonely = screen.event?.category)
             if (mine) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -1126,7 +1030,7 @@ internal fun CompanySection(
                         Text(stringResource(R.string.company_searching), style = MaterialTheme.typography.titleSmall, color = colors.ink)
                         Text(stringResource(R.string.company_searching_note), style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary)
                     }
-                    // «Скасувати» без об'єкта TalkBack не пояснює: що саме скасовуємо — у підписі дії.
+                    // Що саме скасовуємо — у підписі дії для TalkBack.
                     GhostButton(
                         stringResource(R.string.cancel), { onIntent(DetailIntent.DropCompany) }, enabled = !screen.mutating,
                         onClickLabel = stringResource(R.string.company_cancel_a11y)
@@ -1148,7 +1052,6 @@ internal fun CompanySection(
             }
         }
         if (screen.companions.isNotEmpty()) CompanionRows(state, onIntent)
-        // Рядком із шевроном, як інші переходи: голий жирний текст читався підписом, а не дією.
         if (screen.canSeekCompany) Box(Modifier.cardSurface(Radius.md)) {
             LinkRow(
                 PoruchIcons.edit, stringResource(R.string.company_by_yourself), stringResource(R.string.company_by_yourself_note),
@@ -1170,7 +1073,6 @@ private fun CompanyTeaserLine(teaser: CompanyTeaser) =
 @Composable
 private fun CompanyLine(
     title: String, detail: String?,
-    /** Жанр події, коли компанії ще ніхто не шукає: замість гліфа квиток цієї події й порожнє місце поруч. */
     lonely: EventCategory? = null
 ) {
     val colors = Poruch.colors
@@ -1187,7 +1089,6 @@ private fun CompanyLine(
     }
 }
 
-/** Людина з наміром: тап — картка (Instagram, скарга, блок), справа — «Піти разом» чи стан. */
 @Composable
 private fun CompanyPersonRow(person: CompanyPerson, state: DetailState, onIntent: (DetailIntent) -> Unit) {
     val colors = Poruch.colors
@@ -1198,7 +1099,6 @@ private fun CompanyPersonRow(person: CompanyPerson, state: DetailState, onIntent
     val traits = sharedLine(person.shared).orEmpty()
     val row = Modifier.fillMaxWidth().background(if (asked) colors.accentContainer else Color.Transparent)
         .padding(horizontal = Spacing.lg, vertical = Spacing.md)
-    // На великому шрифті дія стає під рядок: поруч вона стискала імʼя й «спільне з вами» у вузький стовпець.
     if (LocalDensity.current.fontScale > STACK_FONT_SCALE) Column(row, verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         CompanyPersonInfo(person, asked, traits, Modifier.fillMaxWidth(), onIntent)
         CompanyAction(person, together, joined, state, onIntent)
@@ -1218,7 +1118,7 @@ private fun CompanyPersonInfo(person: CompanyPerson, asked: Boolean, traits: Str
         Avatar(person.name, person.avatarUrl, 44.dp)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(person.name, style = MaterialTheme.typography.titleSmall, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            // На підкладці терміновості — її власний колір тексту: `accentText` на `accentContainer` удень давав 4,29:1.
+            // `accentText` на `accentContainer` удень давав контраст 4,29:1.
             if (asked) Text(stringResource(R.string.company_wants_you), style = MaterialTheme.typography.bodySmall, color = colors.onAccentContainer)
             if (traits.isNotEmpty()) Text(traits, style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary)
             person.bio?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.inkTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -1227,14 +1127,13 @@ private fun CompanyPersonInfo(person: CompanyPerson, asked: Boolean, traits: Str
     }
 }
 
-/** Від якого `fontScale` дія рядка стає під текст — як у «Моїх подіях». */
 private const val STACK_FONT_SCALE = 1.3f
 
 @Composable
 private fun CompanyAction(person: CompanyPerson, together: CompanionCard?, joined: Boolean, state: DetailState, onIntent: (DetailIntent) -> Unit) {
     val companionId = person.companionId
     when {
-        // Бейдж — і перехід до компанії: ціль 48 dp навколо пігулки й підпис дії для TalkBack.
+        // Бейдж — і перехід до компанії: ціль 48 dp і підпис дії для TalkBack.
         joined && together != null -> Box(
             Modifier.minimumInteractiveComponentSize().clip(Radius.pill)
                 .clickable(onClickLabel = stringResource(R.string.company_open_a11y), role = Role.Button) { onIntent(DetailIntent.OpenEvent(together.id)) },
@@ -1242,7 +1141,6 @@ private fun CompanyAction(person: CompanyPerson, together: CompanionCard?, joine
         ) {
             StatusBadge(stringResource(R.string.company_together), BadgeTone.Success, PoruchIcons.check)
         }
-        // Людина вже в компанії на цю подію: проситися туди, а не збирати другу.
         companionId != null && together?.membership == Membership.REQUESTED ->
             StatusBadge(stringResource(R.string.request_pending), BadgeTone.Accent, PoruchIcons.clock)
         companionId != null && together?.isFull == true -> StatusBadge(stringResource(R.string.companion_full))
@@ -1258,7 +1156,6 @@ private fun CompanyAction(person: CompanyPerson, together: CompanionCard?, joine
     }
 }
 
-/** Супутники афіші без імен; «Долучитися» — запит організатору прямо звідси. */
 @Composable
 private fun CompanionRows(state: DetailState, onIntent: (DetailIntent) -> Unit) {
     val colors = Poruch.colors
@@ -1300,7 +1197,6 @@ private fun CompanionRows(state: DetailState, onIntent: (DetailIntent) -> Unit) 
     }
 }
 
-/** Скільки учасників видно до «Показати всіх». */
 internal const val ROSTER_COLLAPSED = 3
 
 @Preview(widthDp = 360)

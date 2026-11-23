@@ -2,27 +2,22 @@ import SwiftUI
 import PhotosUI
 import Shared
 
-/// Маршрут чату в стеку: з деталей і з головної він відкривається як повний екран, а не шторка.
 struct ChatRoute: Hashable {
     let id: String
-    /// «Запитати організатора»: розмова того, хто питає (його id). Nil — загальний чат події.
+    /// Id того, хто питає організатора; nil — загальний чат події.
     var thread: String? = nil
 }
 
-/// Чат події: повний екран зі своєю шапкою, стрічкою повідомлень по днях і полем унизу.
-/// Опитування веде спільний шар; тут відкрити, закрити й передати дії.
+/// Опитування чату веде спільний шар: екран лише відкриває (.task) і закриває (.onDisappear) його.
 struct ChatView: View {
     let eventID: String
-    /// Розмова з організатором: хто питає. Nil — загальний чат.
     var thread: String? = nil
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var draft = ""
     @State private var reporting: ChatMessage?
     @State private var confirmingDecline = false
-    /// Щойно скопійований номер з реквізитів: на кнопці «Скопійовано» дві секунди.
     @State private var copiedNumber: String?
-    /// Картка автора відкрита з чату. Див. `personSheet`.
     @State private var showingPerson = false
     @State private var deleting: ChatMessage?
     @State private var blocking: ChatMessage?
@@ -30,13 +25,12 @@ struct ChatView: View {
     @State private var proofItem: PhotosPickerItem?
     @State private var preparingProof = false
     @State private var proofProblem: String?
-    /// Скріншот на весь екран: звірити суму й імʼя з банком.
     @State private var viewing: ProofImage?
 
-    /// Подія з будь-якого списку стану: чат відкривають з деталей, з головної і з пушу.
+    /// Чат відкривають і з пушу, тож подію шукаємо в усіх списках стану.
     private var event: Event? {
         guard let state = model.state else { return nil }
-        // Без конкатенації: два Kotlin-списки через міст на кожне читання (а читають з шапки, підзаголовка й кожної бульбашки).
+        // Без конкатенації: кожне читання — два Kotlin-списки через міст, а читають з кожної бульбашки.
         if let event = state.detail.event, event.id == eventID { return event }
         return state.library.myEvents.first { $0.id == eventID } ?? state.map.events.first { $0.id == eventID }
     }
@@ -44,11 +38,9 @@ struct ChatView: View {
     private var userId: String? { model.state?.session.userId }
     private var canSendProof: Bool { model.state?.canSendPaymentProof() == true }
     private var organizer: Bool { event.flatMap { model.state?.organizes(event: $0) } ?? false }
-    /// Стан оплати людини в розмові онлайн-події; nil — розмова не про оплату.
     private var paymentStatus: PaymentStatus? { model.state?.paymentInOpenChat() }
     private var personName: String { thread.flatMap { model.state?.threadPersonName(eventId: eventID, thread: $0) } ?? Copy.chat_member }
     private var personHasWritten: Bool { chat?.messages.contains { $0.authorId == thread } == true }
-    /// Тому, хто платить: хто організатор — довіра замість тривоги («Марта · На «Поряд» з вересня 2026 · 3 події організовано»).
     private var organizerTrust: String? {
         guard let profile = chat?.organizer else { return nil }
         var facts = [profile.name]
@@ -56,20 +48,16 @@ struct ChatView: View {
         if profile.organized > 0 { facts.append("\(profile.organized) \(Copy.profile_organized(Int(profile.organized)))") }
         return facts.joined(separator: " · ")
     }
-    /// Сума онлайн-оплати: у смузі заявки й під скріншотом, щоб звірити з банком.
     private var amount: String? { event?.gathering.flatMap(gatheringPrice) }
-    /// Під останнім скріншотом людини організатор вирішує, дивлячись на доказ: «Оплату отримано» — там, а не нагорі.
     private var lastProofId: String? {
         guard organizer, paymentStatus == .proofSent else { return nil }
         return chat?.messages.last { $0.image != nil && $0.authorId == thread }?.id
     }
-    /// Людині з новою заявкою про неї вже каже порожня розмова, тож смуги заявки їй ще не треба.
     private var showsPaymentBar: Bool {
         guard let paymentStatus else { return false }
         return organizer || paymentStatus == .paid || chat?.messages.isEmpty == false
     }
-    /// Той самий поріг, що на сервері: тиждень після кінця.
-    /// Той самий поріг, що на сервері; розмова про оплату — 30 днів і після скасування (OnlinePayment.kt).
+    /// Ті самі пороги, що на сервері: тиждень після кінця; розмова про оплату — 30 днів і після скасування (OnlinePayment.kt).
     private var readOnly: Bool { event?.chatReadOnly(thread: thread != nil) ?? false }
 
     var body: some View {
@@ -104,7 +92,6 @@ struct ChatView: View {
         ) {
             Button(Copy.block_confirm, role: .destructive) { if let message = blocking { model.app.blockUser(userId: message.authorId) } }
         }
-        // Текст, що не пішов, повертається в поле, якщо людина ще не почала нового.
         .onChange(of: chat?.failedDraft) { _, failed in
             guard failed != nil, let text = model.app.consumeFailedDraft() else { return }
             if draft.isEmpty { draft = text }
@@ -118,7 +105,7 @@ struct ChatView: View {
             }.presentationDetents([.medium, .large])
         }
         .notice(model.state?.notice?.presented) { model.app.clearNotice() }
-        // Скріншот іде JPEG без метаданих; текст поля — підписом.
+        // JPEG без метаданих (EXIF не йде на сервер).
         .onChange(of: proofItem) { _, item in
             guard let item else { return }
             preparingProof = true
@@ -138,8 +125,6 @@ struct ChatView: View {
         }
         .fullScreenCover(item: $viewing) { proof in ProofViewer(image: proof.image) }
     }
-
-    // ---- Шапка
 
     private var header: some View {
         HStack(spacing: Space.md) {
@@ -163,17 +148,14 @@ struct ChatView: View {
 
     private var subtitle: String {
         if let thread {
-            // Організатор бачить, з ким розмова; людина — що вона лише на двох.
             guard organizer else { return organizerTrust ?? Copy.question_subtitle }
             return paymentStatus == nil && personHasWritten ? Copy.question_from(personName) : Copy.thread_with(personName)
         }
         guard let room = event?.gathering else { return Copy.contact_label }
-        // Організатор і підтверджені: саме вони бачать цей екран.
+        // Підтверджені + організатор.
         let people = Int(room.attendeeCount) + 1
         return Copy.chat_members(people) + " · " + Copy.chat_members_hint
     }
-
-    // ---- Стрічка
 
     @ViewBuilder private var content: some View {
         let chat = self.chat
@@ -181,7 +163,6 @@ struct ChatView: View {
             EmptyState(glyph: PoruchIcons.clock, title: Copy.chat_unavailable_title, message: Copy.chat_unavailable_hint)
                 .frame(maxHeight: .infinity)
         } else if let chat, chat.offline && chat.messages.isEmpty {
-            // Без мережі — не вічний спінер: опитування саме підхопить її, щойно вона повернеться.
             OfflineState(message: Copy.offline_chat_hint).frame(maxHeight: .infinity)
         } else if chat == nil || (chat!.loading && chat!.messages.isEmpty) {
             PoruchLoader().frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -216,7 +197,6 @@ struct ChatView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .defaultScrollAnchor(.bottom)
-            // Нове внизу: прокручуємо до нього, коли воно зʼявляється або коли відкрито клавіатуру.
             .onChange(of: messages.count) { _, _ in withAnimation { proxy.scrollTo("bottom", anchor: .bottom) } }
             .onChange(of: composing) { _, focused in
                 if focused { DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { withAnimation { proxy.scrollTo("bottom", anchor: .bottom) } } }
@@ -232,7 +212,6 @@ struct ChatView: View {
         return organizer ? (Copy.question_empty_title_org, Copy.question_empty_hint_org) : (Copy.question_empty_title, Copy.question_empty_hint)
     }
 
-    /// Правило платформи, один раз угорі стрічки: сторонній чужий текст, а не наш.
     private var rules: some View {
         HStack(alignment: .top, spacing: Space.sm) {
             PoruchIcon(glyph: PoruchIcons.hand, size: 16).foregroundStyle(Palette.inkTertiary).padding(.top, 1)
@@ -276,21 +255,17 @@ struct ChatView: View {
                 if message.id == lastProofId { proofDecision }
                 Text(message.body).font(PoruchFont.bodyText).foregroundStyle(mine ? Palette.onBrand : Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                    // Не вужче за час, щоб він не вилазив за ліве поле короткого «Так».
+                    // Не вужче за час у кутку, інакше він вилазить за ліве поле короткого повідомлення.
                     .frame(minWidth: 36, alignment: .leading)
                     .overlay(alignment: .bottomTrailing) {
-                        // Час у кутку, під останнім рядком, як у месенджерах.
                         Text(clock(message.createdAt)).font(.caption2)
                             .foregroundStyle(mine ? Palette.onBrand.opacity(0.65) : Palette.inkTertiary)
                             .offset(y: 15)
                     }
                     .padding(.bottom, 12)
-                // Тому, хто платить: номер — скопіювати одним дотиком, і спокійне речення, що гроші йдуть повз «Поряд».
-                // Організатор свого не бачить.
                 if message.paymentDetails && !mine && !organizer {
                     VStack(alignment: .leading, spacing: Space.xs) {
                         if let number = ChatRules.shared.paymentNumber(text: message.body) {
-                            // Номер — одним рядком, кнопка поруч; довгий IBAN — кнопка під ним.
                             ViewThatFits(in: .horizontal) {
                                 HStack(spacing: Space.sm) { paymentNumber(number).fixedSize(); Spacer(minLength: 0); copyButton(number) }
                                 VStack(alignment: .leading, spacing: 0) { paymentNumber(number).padding(.top, Space.sm); copyButton(number) }
@@ -310,8 +285,7 @@ struct ChatView: View {
             .padding(.horizontal, Space.md).padding(.top, Space.sm).padding(.bottom, Space.sm)
             .background(mine ? Palette.brand : Palette.surface, in: BubbleShape(mine: mine, continued: continued))
             .overlay(BubbleShape(mine: mine, continued: continued).strokeBorder(mine ? .clear : Palette.hairline, lineWidth: 1))
-            // Рамка обмежує ширину, а не задає її: своє тулиться до правого краю, чуже — до лівого.
-            // Текст переноситься в межах пропозиції; пріоритет — щоб відступ забрав решту, а не половину.
+            // Пріоритет — щоб відступ забрав решту ширини, а не половину.
             .frame(maxWidth: 300, alignment: mine ? .trailing : .leading)
             .layoutPriority(1)
             .contextMenu {
@@ -329,7 +303,7 @@ struct ChatView: View {
         .frame(maxWidth: .infinity, alignment: mine ? .trailing : .leading)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(mine ? Copy.you : name), \(clock(message.createdAt)): \(message.body)")
-        // Контекстне меню VoiceOver не відкриває: ті самі дії — через ротор.
+        // VoiceOver не відкриває контекстне меню: ті самі дії — через ротор.
         .accessibilityActions {
             if message.id == lastProofId, let thread { Button(Copy.approve_paid) { model.app.approveMember(eventId: eventID, userId: thread) } }
             if message.paymentDetails && !mine && !organizer, let number = ChatRules.shared.paymentNumber(text: message.body) {
@@ -344,7 +318,6 @@ struct ChatView: View {
         }
     }
 
-    /// «Оплату отримано» під скріншотом: скільки мало прийти — поруч, щоб звірити з банком.
     private var proofDecision: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             if let amount { Text(Copy.pay_expected(amount)).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary) }
@@ -371,14 +344,12 @@ struct ChatView: View {
         }.buttonStyle(.plain).accessibilityLabel(Copy.copy_number)
     }
 
-    /// Номер — без пробілів: банківські застосунки не всі приймають групи.
+    /// Без пробілів: не всі банківські застосунки приймають номер групами.
     private func copy(_ number: String) {
         UIPasteboard.general.string = number.replacingOccurrences(of: " ", with: "")
         copiedNumber = number
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { if copiedNumber == number { copiedNumber = nil } }
     }
-
-    // ---- Низ
 
     private var closedNote: some View {
         HStack(spacing: Space.sm) {
@@ -395,7 +366,6 @@ struct ChatView: View {
         let sending = chat?.sending == true
         let canSend = ChatRules.shared.isBody(text: draft) && !sending
         return VStack(alignment: .leading, spacing: Space.sm) {
-            // Організатор уже надсилав реквізити в цій події: ті самі — в поле, перевірити й надіслати.
             if let saved = model.state?.repeatablePaymentDetails(), draft.isEmpty {
                 Button { draft = saved; composing = true } label: {
                     Label(Copy.pay_details_again, systemImage: "arrow.uturn.down")
@@ -455,7 +425,6 @@ struct ChatView: View {
     }
 }
 
-/// Заявка в розмові онлайн-події: стан і сума; організатору — ще «Відхилити» й «Оплату отримано».
 private struct PaymentRequestBar: View {
     let status: PaymentStatus
     let organizer: Bool
@@ -476,7 +445,6 @@ private struct PaymentRequestBar: View {
             }
             if organizer && awaiting {
                 // Великий шрифт: кнопки стають одна під одну, а не вилазять за край.
-                // Є скріншот — «Оплату отримано» стоїть під ним, тут лишається «Відхилити».
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: Space.md) { Spacer(minLength: 0); declineButton; if status != .proofSent { confirmButton } }
                     VStack(alignment: .trailing, spacing: Space.sm) { if status != .proofSent { confirmButton }; declineButton }
@@ -518,14 +486,12 @@ private struct PaymentRequestBar: View {
     }
 }
 
-/// Скріншот оплати, відкритий на весь екран.
 struct ProofImage: Identifiable {
     let id: String
     let image: UIImage
 }
 
-/// Скріншот у бульбашці: байти зі спільного шару (`ChatState.proofs`) → зменшене зображення поза головним потоком.
-/// Поки вантажиться — тонова плашка, недоступний — підпис. Тап — на весь екран.
+/// Байти зі спільного шару (`ChatState.proofs`) зменшуємо поза головним потоком.
 private struct ProofThumb: View {
     let bytes: KotlinByteArray?
     let missing: Bool
@@ -562,7 +528,6 @@ private struct ProofThumb: View {
     }
 }
 
-/// Скріншот на весь екран: зображення цілком на чорному, «Закрити» вгорі.
 private struct ProofViewer: View {
     let image: UIImage
     @Environment(\.dismiss) private var dismiss
@@ -578,7 +543,6 @@ private struct ProofViewer: View {
     }
 }
 
-/// Бульбашка з «хвостиком»: кут біля співрозмовника гострий, у продовженні серії — усі округлі.
 private struct BubbleShape: InsettableShape {
     let mine: Bool
     let continued: Bool
@@ -604,8 +568,6 @@ private func plural(_ n: Int, _ one: String, _ few: String, _ many: String) -> S
     return many
 }
 
-// ---- Час
-
 private let clockFormatter: DateFormatter = {
     let formatter = DateFormatter()
     formatter.locale = Locale(identifier: "uk_UA")
@@ -620,7 +582,6 @@ private let dayFormatter: DateFormatter = {
     return formatter
 }()
 
-/// Час повідомлення в поясі пристрою: чат читають тут і зараз.
 private func clock(_ iso: String) -> String {
     parseEventDate(iso).map { clockFormatter.string(from: $0) } ?? ""
 }
@@ -638,12 +599,11 @@ private func sameDay(_ a: String, _ b: String) -> Bool {
     return Calendar.current.isDate(first, inSameDayAs: second)
 }
 
-/// Серія: той самий автор і менше ніж пʼять хвилин між повідомленнями.
 private func sameThread(_ previous: ChatMessage, _ next: ChatMessage) -> Bool {
     guard previous.authorId == next.authorId,
           let first = parseEventDate(previous.createdAt), let second = parseEventDate(next.createdAt) else { return false }
     return second.timeIntervalSince(first) < 5 * 60
 }
 
-/// `sheet(item:)` потребує identity; в Kotlin-класу вона є, лише не оголошена.
+/// `sheet(item:)` потребує identity: у Kotlin-класу вона є, лише не оголошена.
 extension ChatMessage: @retroactive Identifiable {}

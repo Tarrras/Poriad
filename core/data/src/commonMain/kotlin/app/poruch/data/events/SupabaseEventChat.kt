@@ -12,7 +12,6 @@ import app.poruch.domain.ChatUnread
 import app.poruch.domain.EventChat
 import app.poruch.domain.ImageRules
 import app.poruch.domain.QuestionThread
-import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.buildJsonObject
@@ -22,14 +21,13 @@ import app.poruch.domain.fail
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-/** Чат події через RPC. Хто читає й пише — вирішує сервер; тут лише транспорт. Скріншоти оплати — Storage. */
 internal class SupabaseEventChat(
     private val rpc: EventRpc,
     private val auth: AuthRepository,
     private val storage: ImageStorage
 ) : EventChat {
 
-    // `p_thread` лише для розмови: без нього той самий запит іде й на сервер до 20261116 (загальний чат).
+    // `p_thread` лише для розмови: без нього запит загального чату йде й на сервер до 20261116.
     override suspend fun messages(eventId: String, after: String?, thread: String?): List<ChatMessage> =
         rpc.json.decodeFromJsonElement(
             ListSerializer(ChatMessageDto.serializer()),
@@ -66,11 +64,8 @@ internal class SupabaseEventChat(
         rpc.call("delete_message", buildJsonObject { put("p_message_id", messageId) })
     }
 
-    /** Сервер без міграції `chat_unread` не має цієї функції: тоді бейджів просто нема. */
     override suspend fun unread(): List<ChatUnread> = try {
         rpc.json.decodeFromJsonElement(ListSerializer(ChatUnreadDto.serializer()), rpc.read("my_chat_unread")).map { it.domain() }
-    } catch (e: CancellationException) {
-        throw e
     } catch (e: AppFailure) {
         if (e.isMissingFunction()) emptyList() else throw e
     }
@@ -78,8 +73,6 @@ internal class SupabaseEventChat(
     override suspend fun markRead(eventId: String, thread: String?) {
         try {
             rpc.call("mark_chat_read", buildJsonObject { put("p_event_id", eventId); if (thread != null) put("p_thread", thread) })
-        } catch (e: CancellationException) {
-            throw e
         } catch (e: AppFailure) {
             if (!e.isMissingFunction()) throw e
         }
@@ -88,16 +81,12 @@ internal class SupabaseEventChat(
     override suspend fun questions(eventId: String): List<QuestionThread> = try {
         rpc.json.decodeFromJsonElement(ListSerializer(QuestionThreadDto.serializer()), rpc.read("event_questions", rpc.eventParams(eventId)))
             .map { it.domain() }
-    } catch (e: CancellationException) {
-        throw e
     } catch (e: AppFailure) {
         if (e.isMissingFunction()) emptyList() else throw e
     }
 
     override suspend fun myPaymentDetails(eventId: String): String? = try {
         (rpc.read("my_payment_details", rpc.eventParams(eventId)) as? JsonPrimitive)?.contentOrNull
-    } catch (e: CancellationException) {
-        throw e
     } catch (e: AppFailure) {
         if (e.isMissingFunction()) null else throw e
     }

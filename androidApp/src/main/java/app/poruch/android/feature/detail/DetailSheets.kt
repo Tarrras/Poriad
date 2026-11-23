@@ -63,14 +63,11 @@ import app.poruch.domain.RatingTag
 import app.poruch.domain.ReportReason
 import app.poruch.domain.ShelterKind
 
-// Листи деталей: скарга, оцінка, «Шукаю компанію». Розрізано з DetailScreen.kt.
-
-/** Скарга: іменована причина для сортування черги модерації плюс необов'язковий текст. */
 @Composable
 internal fun ReportSheet(target: ReportTarget, onIntent: (DetailIntent) -> Unit) {
     val colors = Poruch.colors
-    var reason by remember { mutableStateOf(ReportReason.MINORS) }
-    var details by remember { mutableStateOf("") }
+    var reason by rememberSaveable { mutableStateOf(ReportReason.MINORS) }
+    var details by rememberSaveable { mutableStateOf("") }
     PoruchSheet({ onIntent(DetailIntent.ShowReport(null)) }) { sheet ->
         Column(
             Modifier.padding(horizontal = Spacing.page).padding(bottom = Spacing.section).imePadding(),
@@ -116,24 +113,19 @@ internal fun ReportSheet(target: ReportTarget, onIntent: (DetailIntent) -> Unit)
     }
 }
 
-/**
- * «Як пройшло?»: бал 1–5, що сподобалось, кілька слів організатору. Повторна відправка замінює
- * попередню. Спільна для деталей і «Моїх подій».
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun RatingSheet(
     event: Event, mine: EventRating?, mutating: Boolean,
-    /** Початковий стан перемикача «Стежити за організатором»; null — перемикача нема. */
     followOrganizer: Boolean?,
     onDismiss: () -> Unit,
     onSend: (score: Int, comment: String, tags: List<RatingTag>, follow: Boolean?) -> Unit
 ) {
     val colors = Poruch.colors
-    var score by remember(mine) { mutableStateOf(mine?.score ?: 0) }
-    var tags by remember(mine) { mutableStateOf(mine?.tags.orEmpty().toSet()) }
-    var comment by remember(mine) { mutableStateOf(mine?.comment.orEmpty()) }
-    var follow by remember(mine, followOrganizer) { mutableStateOf(followOrganizer ?: false) }
+    var score by rememberSaveable(mine) { mutableStateOf(mine?.score ?: 0) }
+    var tags by rememberSaveable(mine) { mutableStateOf(mine?.tags.orEmpty().toSet()) }
+    var comment by rememberSaveable(mine) { mutableStateOf(mine?.comment.orEmpty()) }
+    var follow by rememberSaveable(mine, followOrganizer) { mutableStateOf(followOrganizer ?: false) }
     val offered = remember(event.category) { RatingRules.tagsFor(event.category) }
     PoruchSheet(onDismiss) { sheet ->
         Column(
@@ -245,19 +237,15 @@ internal val RatingTag.label: Int
         RatingTag.NETWORKING -> R.string.rate_tag_networking
     }
 
-/**
- * Коротка шторка замість повного редактора: лише час зустрічі, де зустрітись і скільки людей.
- * Назву, місце й кінець сервер бере з афіші.
- */
 @Composable
 internal fun CompanionSheet(event: Event, mutating: Boolean, onIntent: (DetailIntent) -> Unit) {
     val colors = Poruch.colors
     val times = remember(event.startsAt) { CompanionRules.meetTimes(event.startsAt, kotlin.time.Clock.System.now()) }
-    var at by remember(times) {
+    var at by rememberSaveable(times) {
         mutableStateOf(times.indexOf(CompanionRules.defaultMeetAt(event.startsAt, kotlin.time.Clock.System.now())).coerceAtLeast(0))
     }
-    var note by remember { mutableStateOf("") }
-    var capacity by remember { mutableStateOf(CompanionRules.DEFAULT_CAPACITY) }
+    var note by rememberSaveable { mutableStateOf("") }
+    var capacity by rememberSaveable { mutableStateOf(CompanionRules.DEFAULT_CAPACITY) }
     val words = dateWords()
     PoruchSheet({ onIntent(DetailIntent.SeekCompany(false)) }) { sheet ->
         Column(
@@ -296,12 +284,11 @@ internal fun CompanionSheet(event: Event, mutating: Boolean, onIntent: (DetailIn
     }
 }
 
-/** Час збору (R7б): лише час, з [from] — пропозиції R7а чи поточного. Межі ті самі, що при створенні. */
 @Composable
 internal fun MeetTimeSheet(event: Event, parent: CompanionParent, startsAt: String, from: String, mutating: Boolean, onIntent: (DetailIntent) -> Unit) {
     val colors = Poruch.colors
     val times = remember(startsAt) { CompanionRules.meetTimes(startsAt, kotlin.time.Clock.System.now()) }
-    var at by remember(times, from) {
+    var at by rememberSaveable(times, from) {
         val wanted = runCatching { kotlin.time.Instant.parse(from) }.getOrNull()
         mutableStateOf(times.indexOfFirst { kotlin.time.Instant.parse(it) == wanted }.takeIf { it >= 0 } ?: (times.size - 3).coerceAtLeast(0))
     }
@@ -334,7 +321,6 @@ internal fun MeetTimeSheet(event: Event, parent: CompanionParent, startsAt: Stri
     }
 }
 
-/** Значення з кнопками «−» і «+». Підписи кнопок — для TalkBack. */
 @Composable
 internal fun Stepper(
     label: String, value: String, caption: String?,

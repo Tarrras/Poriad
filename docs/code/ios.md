@@ -1,0 +1,220 @@
+# iOS app (`iosApp/Poruch`)
+
+Native SwiftUI client for «Поряд» (code name Poruch). iOS 17+, Swift 5 language mode. All business logic,
+networking, caching and state live in the Kotlin Multiplatform framework `Shared`; Swift renders state and
+wires platform services. There is no Swift API client and no duplicated validation: rules come from Kotlin
+(`EventRules`, `AccountRules`, `ReminderRules`, `DeckRules`, ...).
+
+Build and environment basics are also in [iosApp/README.md](../../iosApp/README.md). Product docs live one
+level up in [docs/](..), e.g. [design-system.md](../design-system.md), [analytics.md](../analytics.md),
+[push-setup.md](../push-setup.md), [ticket-wallet.md](../ticket-wallet.md).
+
+## Layout
+
+| Folder | What lives there |
+| --- | --- |
+| [App/](../../iosApp/Poruch/App) | `PoruchApplication` (`@main`), `RootView` (tab bar, four `NavigationStack`s, root sheets), `AppModel` (bridge to the Kotlin store), `RootScreenModel`, `KeychainSessionStore`, `Copy` (generated strings), `Wording` (`AppNotice`/`AppError` → text). |
+| [DesignSystem/](../../iosApp/Poruch/DesignSystem) | Tokens (`Palette`, `PoruchFont`, `Space`, `Corner`, `Elevation`, `Motion`), ticket shapes, buttons, chips, fields, rows, cards, banners, coach marks, generated icons, date/price formatting helpers. |
+| [Features/](../../iosApp/Poruch/Features) | One folder per area: `Home`, `Discovery` (map tab), `Detail` (event, chat, media), `Editor`, `MyEvents`, `Wallet` (tickets), `Account` (auth, profile, follows, places), `Artist`, `Onboarding`. |
+| [Platform/](../../iosApp/Poruch/Platform) | Wrappers over OS services: push and local notifications, MapLibre map and snapshots, location, image cache, calendar/share/maps hand-off, Apple/Google sign-in, `onSettled` debounce. |
+
+Generated files — edit the generator, not the output:
+
+- `App/Copy.swift` ← `tools/generate_copy.py` from `androidApp/src/main/res/values/strings.xml` (same keys as `R.string.*`; plurals via `ukrainianPlural`).
+- `DesignSystem/PoruchIcons.swift` ← `tools/generate_icons.py` (one geometry source for Compose and SwiftUI).
+- After adding/removing Swift files run `python3 tools/sync_xcode_sources.py` (rewrites the target's source list).
+
+## Bridging the Kotlin store
+
+`AppModel` ([AppModel.swift](../../iosApp/Poruch/App/AppModel.swift)) owns `AppGraph` (and therefore `PoruchApp`,
+the Kotlin store). It is created once as a `@StateObject` on the `App` and lives for the whole process.
+
+```
+PoruchApp (Kotlin, StateFlow<AppState>)
+ ├─ app.observe ──────────────▶ AppModel.apply ─▶ @Published mirrors + RootScreenModel (@Observable)
+ ├─ HomePresenter.observe ────▶ HomeScreenModel      (lazy on AppModel, process lifetime)
+ ├─ ExplorePresenter.observe ─▶ ExploreScreenModel   (lazy on AppModel, process lifetime)
+ ├─ MyEventsPresenter.observe ▶ MyEventsScreenModel  (lazy on AppModel, process lifetime)
+ └─ DetailPresenter.observe ──▶ DetailScreenModel    (@StateObject per event screen)
+```
+
+### Lifecycle contract
+
+Every `observe(onChange)` returns a Kotlin `Subscription`; whoever stores it must `close()` it.
+
+- **Callbacks arrive on the main thread** (Kotlin `Dispatchers.Main`); `AppModel` additionally applies each
+  state via `DispatchQueue.main.async`.
+- **Capture `self` weakly.** The subscription's coroutine lives in the presenter/store scope, which the Swift
+  wrapper owns; a strong capture is a retain cycle across the bridge.
+- **`AppModel`**: `start()` is idempotent (guards on an existing subscription); `scenePhase == .active` calls
+  `start()`, `.background` calls `stop()`. `deinit` closes the subscription, cancels `NWPathMonitor` and
+  closes the graph. The network monitor is started once in `init` because a cancelled `NWPathMonitor`
+  cannot be restarted.
+- **Home / Explore / MyEvents screen models** have no `deinit`: they live as long as `AppModel`, and a
+  `@MainActor` class cannot close the subscription from its nonisolated `deinit`. Do not create them per view.
+- **`DetailScreenModel`**: one per event screen, created in `EventDetailView.init` via
+  `StateObject(wrappedValue:)` (evaluated once per view identity). Teardown is its `deinit` —
+  `subscription.close()` then `presenter.release(keepSlot:)` — **not** `onDisappear`, which also fires when
+  another screen is pushed on top. The store has a single "open event" slot: a screen returning to the top
+  calls `screen.reopen()`, and "On map" hands the slot to the map (`handedOff`).
+- Kotlin `suspend` functions are called from the main thread only, through `@MainActor` wrappers on
+  `AppModel` (`reloadAll`, `reloadEvent`, ...), never directly from `.refreshable`. They do not throw to Swift:
+  failures surface as `state.notice` and the root banner.
+- Kotlin callbacks passed to one-shot APIs (`resolveAddress`, `resolveTimeZone`, `zoneAudience`,
+  `searchAddress`) outlive the Swift `Task` that issued them, so `Task.isCancelled` is meaningless inside;
+  stale answers are dropped by comparing the coordinates they were asked for.
+
+### Avoiding redraw storms
+
+Each store emission is a new `AppState`, and every read of a Kotlin list crosses the bridge.
+
+- Screens read the model through `@Environment(\.appModel)` (an implicitly unwrapped environment key), not
+  `@EnvironmentObject`, so they don't subscribe to `objectWillChange`. The key is IUO because force-unwrapping
+  in the getter crashed before the first write.
+- `RootScreenModel` and the screen models are `@Observable`, so a view re-renders only for the fields it reads.
+- `AppModel` mirrors only what is needed (`mapEntries`, `cards`, `cardsByID`, `savedIDs`, `waitlistedIDs`),
+  rebuilds them only when `indexVersion`/`feedVersion` change, uses `Set`s for membership tests, and assigns
+  `@Published` values only when they differ.
+- `HomeView`, `DiscoveryView`, `MyEventsView`, `EventDetailView` are `Equatable` and used with
+  `.equatable()`: `RootView` recreates their closures on every emission. Inside an `Equatable` view, read state
+  into a local before a `ForEach`; a closure that only touches `self` is treated as unchanged.
+- Kotlin interfaces (e.g. `AppNotice`) bridge as protocols without `Equatable`: compare by reference, or copy
+  into a Swift value (`Notice`) for `animation(value:)` / `task(id:)`. Kotlin enums are not exhaustive in Swift
+  and not `Codable`: use lookup tables keyed by `.key` and persist the key string. Kotlin classes have no
+  identity for `sheet(item:)`: wrap them (`EventRoute`, `PayTermsTarget`, `RepeatDraft`, `DeckCards`, ...).
+- Kotlin/Native renames clashing members: `SecureSessionStore.write(value:)` is implemented as
+  `write(value_:)` because `PendingUnregisterStore` declares a method with the same name.
+
+## Navigation
+
+`RootView` ([PoruchApp.swift](../../iosApp/Poruch/App/PoruchApp.swift)) holds four explicit `NavigationPath`s
+(home, map, my events, profile) and a custom `PoruchTabBar`; the system tab bar is hidden.
+
+- Explicit paths instead of `navigationDestination(isPresented:)`: after `dismiss()` SwiftUI did not always
+  reset the binding. Jumps across tabs (`showMap`, push taps) reset paths themselves rather than calling
+  `dismiss()` in the same transaction, which SwiftUI dropped.
+- Push and deep links reuse the same stack slot, so destinations carry `.id(route)` — otherwise SwiftUI keeps
+  the previous event's state.
+- A screen hides the tab bar with `.hidesTabBar()` (preference `HidesTabBarKey`).
+- `UINavigationController` is extended to re-enable the edge-swipe back gesture when the bar is hidden, and on
+  iOS 26 the full-screen content swipe; it yields to horizontal scroll views, sliders, switches and the map.
+- Sheets presented from any tab are closed through the key window's root controller
+  (`dismissPresentedSheets`), since each tab has its own SwiftUI flags. SwiftUI drops two presentations started
+  in one transaction: chain them via `onDismiss`.
+- `onOpenURL` handles, in order: shared ticket files, Google sign-in callbacks, event links
+  (`poriad.app/e/…`, `poriad://event/…`) and Supabase auth callbacks.
+- iOS 18 zoom transitions (`morphSource` / `morphDestination`) exist but are switched off (`morphs = false`);
+  on iOS 17 they are no-ops. `MorphLanding` works around FB21961572.
+
+## Design system
+
+Tokens mirror `androidApp/.../ui/Tokens.kt`; spec in [design-system.md](../design-system.md).
+
+- **Colour**: `Palette` uses dynamic light/dark `UIColor`s. For rasters and map styles resolve with
+  `resolvedUIColor(_:_:)` / `Color.resolve(in:)` — `UIColor.resolvedColor(with:)` returned the light variant on
+  iOS 18, and rasters never re-read dynamic colours. Text colours keep ≥ 4.5:1 contrast (`accentText` for small
+  text). Category hues are lookup tables shared with Android.
+- **Type**: system font for UI text; Sofia Sans Condensed / Extra Condensed (`Fonts/`, SIL OFL) only for event
+  titles, headers, stub time and stamps. All custom fonts use `relativeTo:` to keep Dynamic Type.
+- **Spacing/shape**: `Space` (4-pt scale, `page` = 16), `Corner` (`pill` = 999), `Elevation` (single soft shadow).
+- **Motion**: `Motion.quick` (≤ 220 ms easeInOut) and `Motion.spring`. Animate via `withMotion {}` and
+  `.motion(value:)`, which respect Reduce Motion.
+- **Accessibility**: `tapTarget()` gives ≥ 44 pt and must sit inside the button label (SwiftUI ignores padding
+  outside it). Dynamic Type is capped only where layout would break (tab bar at `.large`, ticket stubs, map
+  cards, badges); accessibility sizes switch rails/grids to one column. Banners and deck answers are announced
+  to VoiceOver.
+- **Components**: tickets (`Ticket`, `TicketShape`, `StampDrop`), cards (`EventCard`, `EventHeroCard`,
+  `EventMapCard`), rows, chips, fields (`DateTimeField`, `BirthDateField`), `PromptSheet` (every question is a
+  bottom sheet, never an `alert`), `NoticeBanner` (`.notice(_:)`), `EmptyState`/`OfflineState`, coach marks
+  (`.coachTarget` + `.coachMarks`). Imported listings must always show their source.
+- Status-bar inset is measured from the window (`tracksStatusBarInset`), not with a `GeometryReader` wrapper
+  (broke horizontal rails, caused AttributeGraph cycles).
+
+## Platform services
+
+**Notifications** ([Reminders.swift](../../iosApp/Poruch/Platform/Reminders.swift), [Push.swift](../../iosApp/Poruch/Platform/Push.swift)).
+`LocalReminderScheduler.shared` implements the Kotlin `ReminderScheduler`, `RequestNotifier` and
+`ChatNotifier`; Kotlin decides what and when, Swift only talks to `UNUserNotificationCenter`. It holds no UI
+references. It is also the centre's delegate (set in `didFinishLaunching`, otherwise a launch tap is lost; without a
+delegate iOS shows no foreground banners). Identifiers: `poruch.event.<id>`, `poruch.chat.<id>`,
+`poruch.request.<id>`, `poruch.digest.<id>` (bare `poruch.digest` from old versions is cleared by prefix). The
+last plan is cached and re-applied by `reschedule()` when permission appears, because iOS drops requests
+without permission. First launch asks for *provisional* permission (no prompt); the real prompt comes on the
+second launch, first follow or first save.
+`PushDelegate` (the `UIApplicationDelegate`) is created before `AppModel`: the APNs token and a cold-start tap
+are buffered in statics until `PushDelegate.app` / `PushDelegate.openEvent` are set by the root. Tokens are
+registered only with permission. The Apple-silicon simulator receives real APNs tokens.
+
+**Maps** ([EventMap.swift](../../iosApp/Poruch/Platform/EventMap.swift)). MapLibre (`MLNMapView` in a
+`UIViewRepresentable`) with a style generated in Kotlin from palette tokens (`poruchMapStyle`); tiles and glyphs
+from OpenFreeMap (`MAP_TILES_URL`, `MAP_GLYPHS_URL`). Clustering happens inside the style; pins are grouped by
+venue in Kotlin (`MapPins.group`); cluster radius 60 pt matches Android. Gotchas: a local style is parsed before
+the delegate is set, so `didFinishLoading` never fires — layers are installed by `installStyleIfReady`; re-adding
+a source id throws; the coordinator's change keys must be cheap because `updateUIView` runs on every render;
+`dismantleUIView` clears the delegate and `MapController.map`. The detail screen uses `EventMapSnapshot`
+(`MLNMapSnapshotter`, released as soon as the image is ready) instead of a live map. Keep data attribution
+visible. `LocationFinder` wraps `CLLocationManager` (reduced accuracy) and the system geocoder.
+
+**Calendar & hand-offs** ([SystemActions.swift](../../iosApp/Poruch/Platform/SystemActions.swift)).
+`EKEventEditViewController` runs out of process since iOS 17, so no calendar permission is requested. Share
+text ends with the event link so messengers render a preview; Apple Maps opens via `maps.apple.com`.
+
+**Keychain**. `KeychainSessionStore` stores the Supabase session under service `app.poruch.session` with
+`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`; failures log only the status code.
+
+**Sign-in** ([SocialSignIn.swift](../../iosApp/Poruch/Platform/SocialSignIn.swift)). Apple and Google return an
+ID token bound to a nonce from `idTokenNonce()`. `AppleReauthorization` gets a fresh `authorizationCode` before
+account deletion so the server can revoke Apple tokens. Email uses one-time codes (resend ≥ 60 s).
+
+**Analytics & crashes**. Events come from Kotlin through `PoruchAnalytics.shared.sink` (Firebase, plus
+Amplitude in prod only); the profile opt-out flows through `PoruchAnalytics.shared.collection`, which is called
+immediately with the current value. Amplitude network autocapture is off (URLs carry ids); Session Replay masks
+all text, and avatars are blocked explicitly (`amp_setBlocked`). Crashlytics non-fatals group by `NSError.domain`
+and carry only a safe summary. No names or free text go to analytics or logs.
+
+**Media & files**. `CachedImage`/`ThumbnailCache` downsample with ImageIO into an `NSCache` (64 MB + 32 MB
+"largest" fallback) instead of `AsyncImage`. Event videos cache to `Caches/event-videos` (100 MB LRU, one
+download per URL, resumable). Editor media lives in `Application Support/draft-media` (excluded from backup)
+until publish; videos are re-encoded with `AVAssetReader/Writer` (H.264 720p SDR, ≤ 30 s, ≤ 8 MB) under a
+background task. Photos are re-encoded to JPEG without metadata. Tickets stay on the device in
+`Application Support/tickets`, deduplicated by fingerprint. New-event drafts persist in `UserDefaults`
+(`poruch.draft.*`) and are wiped on sign-out (`EventEditorModel.clearDrafts`).
+
+## Build configuration
+
+- Configurations `Debug-Dev`, `Release-Dev`, `Debug-Prod`, `Release-Prod`; schemes `Poruch-Dev` and
+  `Poruch-Prod`. `KOTLIN_BUILD_TYPE` selects the debug/release `Shared` framework, and a build phase runs
+  `./gradlew :shared:link<Type>Framework<Target>` itself (simulator → `IosSimulatorArm64`, device → `IosArm64`).
+- [Config.xcconfig](../../iosApp/Config.xcconfig) sets per-environment values with `[config=*-Dev]` /
+  `[config=*-Prod]`: `SUPABASE_URL`, `SUPABASE_KEY` (publishable only), `PRODUCT_BUNDLE_IDENTIFIER`
+  (`app.poriad.ios[.dev]`), `APP_AUTH_SCHEME` (`poriad[-dev]`), `APP_DISPLAY_NAME`, Google client IDs,
+  `APP_FIREBASE_DIR`, `AMPLITUDE_API_KEY` (prod only), map URLs. `//` starts a comment in xcconfig, hence
+  `https:/$()/`. Values reach Swift through `Info.plist`, so a prod binary carries no dev values; empty values
+  make the shared layer report "not configured". Never put service-role keys here.
+- A build phase copies `iosApp/Firebase/<env>/GoogleService-Info.plist` into the bundle; without it Firebase is
+  not configured (`FirebaseApp.configure()` would raise).
+- Google client ID and reversed client ID must be set together, or GoogleSignIn raises on the first sign-in.
+- Entitlements: Associated Domains `applinks:poriad.app`, APNs. `Info.plist` declares PDF/image document types
+  (ticket import) and reduced-accuracy location.
+- Debug builds enable `PoruchLog`. Release to App Store Connect: `iosApp/release.sh` (bumps
+  `CFBundleVersion`, commits, archives `Release-Prod`, uploads).
+
+Verify from the repo root (copy `local.properties` first in a fresh worktree):
+
+```sh
+./gradlew :shared:linkDebugFrameworkIosSimulatorArm64
+xcodebuild -project iosApp/Poruch.xcodeproj -scheme Poruch-Dev \
+  -destination 'generic/platform=iOS Simulator' \
+  -derivedDataPath iosApp/.build/DerivedData CODE_SIGNING_ALLOWED=NO build
+```
+
+## Other gotchas
+
+- SwiftUI `.task` on a non-lazy stack fires off-screen; gate it on visibility and `scenePhase == .active` (a
+  system permission prompt makes the app inactive).
+- `.refreshable` belongs on the content `ScrollView`, not the whole screen, or chip rows get their own spinner.
+- `clipped()` clips drawing but not touches: `scaledToFill` images need `.allowsHitTesting(false)`.
+- iOS 17 has no `onScrollPhaseChange` (carousel selection waits ~180 ms for scrolling to settle) and no
+  `onScrollGeometryChange` (map sheet falls back to a `GeometryReader` preference).
+- `StoreKit.requestReview` is silently skipped while a sheet is still animating; wait ~1 s.
+- Vision barcode detection must use revision 1 on the simulator (newer revisions need the Neural Engine).

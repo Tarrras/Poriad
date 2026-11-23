@@ -30,7 +30,6 @@ import app.poruch.domain.DiscoveryRules
 import app.poruch.domain.DistrictHit
 import app.poruch.domain.Place
 
-/** Рядок артиста в пошуку: піктограма людини, ім'я й скільки подій попереду. */
 @Composable
 fun ArtistRow(artist: ArtistHit, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val colors = Poruch.colors
@@ -75,7 +74,6 @@ fun ArtistRow(artist: ArtistHit, modifier: Modifier = Modifier, onClick: () -> U
     }
 }
 
-/** Рядок закладу в пошуку: піктограма місця, назва, адреса й скільки подій попереду. */
 @Composable
 fun PlaceRow(
     place: Place,
@@ -122,15 +120,11 @@ fun PlaceRow(
     }
 }
 
-/**
- * Рядок району в пошуку: гліф межі, назва й скільки в ньому подій міста — те число, що покаже мапа. Порожній район теж
- * рядок: «Поки без подій» чесно каже, що район є, а подій нема. Після нещодавнього перейменування — «раніше …».
- */
 @Composable
 fun DistrictRow(
     hit: DistrictHit,
     modifier: Modifier = Modifier,
-    /** «Мої місця»: дзвінок праворуч, окремою ціллю від рядка. Null — без нього (пошук, головна). */
+    /** Дзвінок праворуч, окремою ціллю від рядка. Null — без нього. */
     following: Boolean? = null,
     onFollow: () -> Unit = {},
     onClick: () -> Unit
@@ -140,7 +134,6 @@ fun DistrictRow(
         if (hit.upcoming > 0) pluralStringResource(R.plurals.place_upcoming, hit.upcoming, hit.upcoming)
         else stringResource(R.string.district_no_events),
         hit.district.formerShort?.let { stringResource(R.string.district_former, it) },
-        // Місцевість — коло навколо точки OSM: кажемо, скільки охоплено, а не «в Аркадії».
         hit.district.radiusKm?.let { stringResource(R.string.locality_radius, it) }
     ).joinToString(" · ")
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -166,7 +159,7 @@ fun DistrictRow(
                     hit.district.name, style = PoruchType.brandTitle3, color = colors.ink,
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
-                // Два рядки: на великому шрифті «раніше Малиновський» — саме те, за чим людина шукала, — не обрізається.
+                // Два рядки: на великому шрифті «раніше …» — те, за чим людина шукала, — не обрізається.
                 Text(
                     subtitle, style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary,
                     maxLines = 2, overflow = TextOverflow.Ellipsis
@@ -178,9 +171,8 @@ fun DistrictRow(
 }
 
 /**
- * Дзвінок «Моїх місць» (docs/my-places.md): не стежать — контур на тихій підкладці (біла на білій картці зникла б),
- * стежать — чорнилом, як обраний чип артиста. Ціль 48 dp. Для TalkBack — перемикач зі сталим підписом «Стежити за X»
- * і станом увімкнено/вимкнено: «Вибрано, Не стежити за…» казав стан і дію разом, і вони суперечили одне одному.
+ * Для TalkBack — перемикач зі сталим підписом «Стежити за X» і станом увімкнено/вимкнено: «Вибрано, Не стежити за…» казав
+ * стан і дію разом, і вони суперечили одне одному.
  */
 @Composable
 fun ZoneBell(following: Boolean, name: String, onToggle: () -> Unit, modifier: Modifier = Modifier) {
@@ -208,7 +200,6 @@ fun ZoneBell(following: Boolean, name: String, onToggle: () -> Unit, modifier: M
     }
 }
 
-/** Рядок групового списку: гліф, назва, підпис, справа значення й шеврон. Кілька рядків збирає [GroupedRows]. */
 @Composable
 fun LinkRow(
     icon: ImageVector,
@@ -216,7 +207,6 @@ fun LinkRow(
     subtitle: String? = null,
     onClick: () -> Unit,
     value: String? = null,
-    /** Що нового за рядком («3 нові»): помітніше за [value]. */
     badge: String? = null
 ) {
     val colors = Poruch.colors
@@ -244,7 +234,7 @@ fun LinkRow(
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.inkSecondary
             )
-            // Під підписом, як у списку підписок: праворуч поруч із числом він стискав підпис у три рядки.
+            // Під підписом: праворуч поруч із числом він стискав підпис у три рядки.
             if (badge != null) Box(Modifier.padding(top = Spacing.xs)) { StatusBadge(badge, BadgeTone.Accent) }
         }
         if (value != null) Text(
@@ -256,7 +246,6 @@ fun LinkRow(
     }
 }
 
-/** Підпис над [GroupedRows] капітеллю: «Події · 7», «Місця». Праворуч — необов'язкова дія. */
 @Composable
 fun GroupLabel(
     text: String,
@@ -284,7 +273,6 @@ fun GroupLabel(
     }
 }
 
-/** Секція «Місця» у видачі пошуку: заклади з тим самим словом. Тап — мапа на закладі. */
 @Composable
 fun PlacesGroup(
     places: List<Place>,
@@ -303,14 +291,12 @@ fun PlacesGroup(
     }
 }
 
-/** Секція «Райони» над «Місцями»: райони міста за тим самим словом. Тап — мапа в районі. */
 @Composable
 fun DistrictsGroup(
     districts: List<DistrictHit>,
     modifier: Modifier = Modifier,
-    /** «Райони» чи «Місцевості». */
     title: String = stringResource(R.string.search_districts_group),
-    /** Id районів у «Моїх місцях»: з ним кожен рядок має дзвінок. Null — без дзвінків. */
+    /** З ним кожен рядок має дзвінок. Null — без дзвінків. */
     followed: Set<Long>? = null,
     onFollow: (DistrictHit) -> Unit = {},
     onOpen: (DistrictHit) -> Unit
@@ -326,7 +312,6 @@ fun DistrictsGroup(
     }
 }
 
-/** Секція «Артисти» у видачі пошуку під «Місцями». Тап — екран артиста. */
 @Composable
 fun ArtistsGroup(
     artists: List<ArtistHit>,
@@ -344,7 +329,6 @@ fun ArtistsGroup(
     }
 }
 
-/** Біла картка з рядками; лінія між ними йде від тексту, а не від краю. */
 @Composable
 fun GroupedRows(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
     Column(

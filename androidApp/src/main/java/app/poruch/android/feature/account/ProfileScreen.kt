@@ -15,6 +15,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -35,10 +36,6 @@ import app.poruch.domain.Profile
 import app.poruch.domain.ProfileRules
 import com.amplitude.android.sessionreplay.compose.ampBlock
 
-/**
- * Екран профілю: хто ви, що вам цікаво, що й коли вам писати. Порядок — від людини до пристрою:
- * шапка, підписки, інтереси, сповіщення, приватність, про застосунок; вихід і видалення — в самому низу.
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ProfileScreen(state: ProfileState, onIntent: (ProfileIntent) -> Unit) {
@@ -60,7 +57,6 @@ fun ProfileScreen(state: ProfileState, onIntent: (ProfileIntent) -> Unit) {
                         Modifier.fillMaxWidth(), enabled = state.canSavePassword
                     )
                 }
-                // Акаунт без віку (старий чи закритий крок після входу) питаємо тут тією самою галочкою.
                 if (state.needsAge) Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     Text(stringResource(R.string.confirm_age_title), style = MaterialTheme.typography.titleSmall, color = colors.ink)
                     AdultCheck(state.adult) { onIntent(ProfileIntent.SetAdult(it)) }
@@ -69,13 +65,10 @@ fun ProfileScreen(state: ProfileState, onIntent: (ProfileIntent) -> Unit) {
                         enabled = state.adult, loading = state.mutating
                     )
                 }
-                // Ні організованих, ні відвіданих: замість двох нулів у шапці — перша дія.
                 if (state.signedIn && state.profile?.let { it.organized == 0 && it.attended == 0 } == true) CreateEventCard(
                     stringResource(R.string.home_create_title), stringResource(R.string.home_create_subtitle),
                     { onIntent(ProfileIntent.CreateEvent) }
                 )
-                // Список підписок — окремий екран: тут лише рядок, що каже, що вони є й де. Порожнім його не показуємо.
-                // «Мої місця» — поруч і в гостя: зони належать телефону, а не акаунту.
                 GroupedRows {
                     if (state.signedIn && state.follows.isNotEmpty()) {
                         LinkRow(
@@ -90,7 +83,6 @@ fun ProfileScreen(state: ProfileState, onIntent: (ProfileIntent) -> Unit) {
                         { onIntent(ProfileIntent.OpenPlaces) }, value = state.zones.takeIf { it > 0 }?.toString()
                     )
                 }
-                // Інтереси належать пристрою, тож гість теж їх редагує. Опитування — дія заголовка, а не ще одна картка під чипами.
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                     SectionHeader(
                         stringResource(R.string.interests), actionLabel = stringResource(R.string.retake_quiz),
@@ -108,7 +100,6 @@ fun ProfileScreen(state: ProfileState, onIntent: (ProfileIntent) -> Unit) {
                         }
                     }
                 }
-                // Усе, що приходить пушем, в одному місці. Дайджест про місто, а не про акаунт: гість його теж отримує.
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                     SectionHeader(stringResource(R.string.notifications_section))
                     GroupedRows {
@@ -136,8 +127,6 @@ fun ProfileScreen(state: ProfileState, onIntent: (ProfileIntent) -> Unit) {
                         LinkRow(PoruchIcons.star, stringResource(R.string.rate_app), stringResource(R.string.rate_app_subtitle), onClick = { onIntent(ProfileIntent.RateApp) })
                     }
                 }
-                // Вихід — звичайна дія, не небезпечна: нейтральна кнопка. Видалення тихіше й червоне: сюди не тягнуться
-                // випадково, а знаходять навмисно; підтвердження — паролем у шторці.
                 if (state.signedIn) Column(
                     Modifier.padding(top = Spacing.lg), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(Spacing.sm)
@@ -161,7 +150,6 @@ fun ProfileScreen(state: ProfileState, onIntent: (ProfileIntent) -> Unit) {
     if (state.editing) state.profile?.let { EditProfileSheet(it, state, onIntent) }
 }
 
-/** Аватар і назва по центру, як картка акаунта в Apple Store. Гостю — загальна шапка й вхід. */
 @Composable
 private fun ProfileHeader(state: ProfileState, onIntent: (ProfileIntent) -> Unit) {
     val colors = Poruch.colors
@@ -184,7 +172,6 @@ private fun ProfileHeader(state: ProfileState, onIntent: (ProfileIntent) -> Unit
                     Icon(PoruchIcons.person, null, Modifier.size(36.dp), tint = colors.onBrandContainer)
                 }
             } else {
-                // Гість ще без обличчя: замість сірого кола — квитки зустрічей від людей, як у порожніх станах.
                 TicketFan(PoruchIcons.social, genres = Triple(EventCategory.GAMES, EventCategory.OUTDOORS, EventCategory.SOCIAL))
             }
             Text(
@@ -203,7 +190,6 @@ private fun ProfileHeader(state: ProfileState, onIntent: (ProfileIntent) -> Unit
     }
 }
 
-/** Згода належить пристрою, тож аналітика є і в гостя; пароль і заблоковані — лише з акаунтом. */
 @Composable
 private fun PrivacySection(state: ProfileState, onIntent: (ProfileIntent) -> Unit) {
     val colors = Poruch.colors
@@ -211,13 +197,11 @@ private fun PrivacySection(state: ProfileState, onIntent: (ProfileIntent) -> Uni
         SectionHeader(stringResource(R.string.privacy_section))
         GroupedRows {
             Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) { AnalyticsSetting(state, onIntent) }
-            // Акаунт Google/Apple пароля не має — і міняти нічого.
             if (state.signedIn && !state.passwordless) {
                 HairLine(Modifier.padding(start = Spacing.lg))
                 LinkRow(PoruchIcons.lock, stringResource(R.string.update_password), onClick = { onIntent(ProfileIntent.ShowChangePassword(true)) })
             }
         }
-        // Блок, який не можна скасувати, не використовуватимуть: список з іменами.
         if (state.blocked.isNotEmpty()) {
             Text(
                 stringResource(R.string.blocked_section), Modifier.padding(top = Spacing.sm),
@@ -242,20 +226,15 @@ private fun PrivacySection(state: ProfileState, onIntent: (ProfileIntent) -> Uni
     }
 }
 
-/**
- * Редагування профілю: фото, імʼя, «Про себе» — все зберігається разом кнопкою. Нове фото й «Видалити фото»
- * до «Зберегти» лише позначені, тож «Скасувати» справді нічого не міняє. Помилку збереження показуємо тут: банер лежить під шторкою.
- */
 @Composable
 private fun EditProfileSheet(profile: Profile, state: ProfileState, onIntent: (ProfileIntent) -> Unit) {
     val colors = Poruch.colors
-    var name by remember { mutableStateOf(profile.name) }
-    var bio by remember { mutableStateOf(profile.bio.orEmpty()) }
-    // Instagram для «Хочу піти з компанією»: бачать лише ті, хто має намір на ту саму подію і вказав свій.
-    var instagram by remember { mutableStateOf(profile.instagram.orEmpty()) }
+    var name by rememberSaveable { mutableStateOf(profile.name) }
+    var bio by rememberSaveable { mutableStateOf(profile.bio.orEmpty()) }
+    var instagram by rememberSaveable { mutableStateOf(profile.instagram.orEmpty()) }
     val instagramValid = CompanyRules.isValidInstagram(CompanyRules.normalizeInstagram(instagram))
     var newPhoto by remember { mutableStateOf<Pair<ByteArray, String>?>(null) }
-    var removingPhoto by remember { mutableStateOf(false) }
+    var removingPhoto by rememberSaveable { mutableStateOf(false) }
     val preview = remember(newPhoto) { newPhoto?.first?.let { BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() } }
     val picker = rememberImagePicker(ProfileRules.AVATAR_SIDE) { bytes, mime -> newPhoto = bytes to mime; removingPhoto = false }
     val hasPhoto = preview != null || (profile.avatarUrl != null && !removingPhoto)
@@ -268,7 +247,7 @@ private fun EditProfileSheet(profile: Profile, state: ProfileState, onIntent: (P
             Text(stringResource(R.string.profile_edit), style = PoruchType.brandTitle2, color = colors.ink)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.lg)) {
                 Box(contentAlignment = Alignment.Center) {
-                    // Щойно вибране фото — повз Avatar, тож і з Session Replay ховаємо його тут.
+                    // Повз Avatar, тож ampBlock (Session Replay) ставимо тут.
                     if (preview != null) Image(preview, null, Modifier.size(72.dp).clip(CircleShape).ampBlock(), contentScale = ContentScale.Crop)
                     else Avatar(name, profile.avatarUrl.takeUnless { removingPhoto }, 72.dp)
                     if (picker.reading || state.mutating) CircularProgressIndicator(Modifier.size(72.dp), color = colors.brand)
@@ -320,7 +299,6 @@ private fun EditProfileSheet(profile: Profile, state: ProfileState, onIntent: (P
     }
 }
 
-/** Зміна пароля: поточний доводить власника, помилка показується тут — банер лежить під шторкою. */
 @Composable
 private fun ChangePasswordSheet(state: ProfileState, onIntent: (ProfileIntent) -> Unit) {
     val colors = Poruch.colors
@@ -356,10 +334,6 @@ private fun ChangePasswordSheet(state: ProfileState, onIntent: (ProfileIntent) -
     }
 }
 
-/**
- * Видалення акаунта: пароль замість «введіть DELETE» — він доводить, що телефон у руках власника.
- * Помилка показується тут: банер застосунку лежить під шторкою.
- */
 @Composable
 private fun DeleteAccountSheet(state: ProfileState, onIntent: (ProfileIntent) -> Unit) {
     val colors = Poruch.colors
@@ -370,9 +344,7 @@ private fun DeleteAccountSheet(state: ProfileState, onIntent: (ProfileIntent) ->
         ) {
             Text(stringResource(R.string.delete_account_title), style = PoruchType.brandTitle2, color = colors.ink)
             Text(stringResource(R.string.delete_account_body), style = MaterialTheme.typography.bodyLarge, color = colors.inkSecondary)
-            // Google чи Apple з тією ж поштою привʼязуються до наявного акаунта: людина має бачити, що видаляє саме його.
             DeleteAccountWho(state)
-            // Акаунт з коду (запис з вебу) пароля може не мати: телефон у руках власника доводить новий код з пошти.
             if (state.viaCode) {
                 if (state.deleteCodeSent) {
                     state.profile?.email?.let {
@@ -387,7 +359,6 @@ private fun DeleteAccountSheet(state: ProfileState, onIntent: (ProfileIntent) ->
                     icon = PoruchIcons.mail, enabled = !state.mutating
                 )
             }
-            // Пароль доводить, що телефон у руках власника; в акаунта Google/Apple його нема — підтверджує кнопка.
             else if (!state.passwordless) LabelledField(
                 stringResource(R.string.password_label), state.deletePassword,
                 { onIntent(ProfileIntent.SetDeletePassword(it)) },
@@ -408,7 +379,6 @@ private fun DeleteAccountSheet(state: ProfileState, onIntent: (ProfileIntent) ->
     }
 }
 
-/** Який акаунт зникне: пошта й усі способи входу в нього. */
 @Composable
 private fun DeleteAccountWho(state: ProfileState) {
     val colors = Poruch.colors
@@ -429,7 +399,6 @@ private fun DeleteAccountWho(state: ProfileState) {
     }
 }
 
-/** Перемикач нагадувань. Дозвіл системи запитує маршрут, тут лише стан і підпис. */
 @Composable
 private fun ReminderSetting(state: ProfileState, onIntent: (ProfileIntent) -> Unit) {
     val colors = Poruch.colors
@@ -448,7 +417,6 @@ private fun ReminderSetting(state: ProfileState, onIntent: (ProfileIntent) -> Un
     }
 }
 
-/** Перемикач дайджесту вихідних. Дозвіл системи запитує маршрут, як і для нагадувань. */
 @Composable
 private fun DigestSetting(state: ProfileState, onIntent: (ProfileIntent) -> Unit) {
     val colors = Poruch.colors
@@ -463,7 +431,6 @@ private fun DigestSetting(state: ProfileState, onIntent: (ProfileIntent) -> Unit
     else Text(stringResource(R.string.digest_note), style = MaterialTheme.typography.bodySmall, color = colors.inkTertiary)
 }
 
-/** Сповіщення заборонено в системі: каже це й веде туди, де дозволяють. */
 @Composable
 private fun NotificationsDenied(onIntent: (ProfileIntent) -> Unit) {
     val colors = Poruch.colors
@@ -474,7 +441,6 @@ private fun NotificationsDenied(onIntent: (ProfileIntent) -> Unit) {
     )
 }
 
-/** Перемикач аналітики. Вимикає і продуктові події, і звіти про збої: так обіцяє політика. */
 @Composable
 private fun AnalyticsSetting(state: ProfileState, onIntent: (ProfileIntent) -> Unit) {
     val colors = Poruch.colors

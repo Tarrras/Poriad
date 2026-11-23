@@ -2,17 +2,15 @@ import AuthenticationServices
 import SwiftUI
 import Shared
 
-/// Навіщо гість опинився на екрані входу. Від цього залежать слова під заголовком.
 enum AuthReason: Identifiable {
-    /// Зайшов сам: з профілю, «Моїх подій», скарги.
     case general
-    /// «Опублікувати» в редакторі гостя: після входу подія публікується сама (`AppState.publishAfterSignIn`).
+    /// Після входу подія публікується сама (`AppState.publishAfterSignIn`).
     case create
     case join, follow, company
 
     var id: Self { self }
 
-    /// `action` для `auth_wall`: гість вперся саме в цю дію. Зайшов сам — не стіна.
+    /// `action` для аналітики `auth_wall`; nil — не стіна.
     var wall: String? {
         switch self {
         // `create` рахує сам спільний шар, коли гість тисне «Опублікувати».
@@ -24,9 +22,6 @@ enum AuthReason: Identifiable {
     }
 }
 
-/// Вхід (docs/design-wow-1.5.md, «Вхід кодом з пошти»): Apple, Google, далі одне поле пошти й «Надіслати код». Пароль —
-/// посиланням «Увійти з паролем» для наявних акаунтів. Реєстрації з паролем нема (рішення власника 02.11): новий профіль
-/// — кодом, Apple чи Google, а «Мені вже є 18» питає крок «Ще один крок».
 struct AuthView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
@@ -41,38 +36,22 @@ struct AuthView: View {
         self.reason = reason
         _form = StateObject(wrappedValue: AuthFormModel())
     }
-    /// Крок «Забули пароль?»: окремий екран лише з поштою, щоб кнопка не залежала від форми входу.
     @State private var resetting = false
-    /// Збій Google чи Apple до того, як справа дійшла до сервера: банера спільного шару тут не буде.
+    /// Збій Google чи Apple до сервера: банера спільного шару тут не буде.
     @State private var providerError: String?
-    @State private var choosingMail = false
-    /// Код пішов — поле коду. «Інша пошта» повертає до поля пошти, хоч `awaitingCode` ще той.
+    /// Окремо від `awaitingCode`: «Інша пошта» повертає до поля пошти, хоч той ще стоїть.
     @State private var codeMode = false
-    /// «Увійти з паролем»: форма пошти й пароля для наявних акаунтів.
     @State private var passwordMode = false
     @State private var code = ""
-    /// Коли можна просити новий код: Supabase Auth шле не частіше за раз на 60 с.
     @State private var resendAt = Date.distantPast
     /// `auth_wall` — раз на показ екрана, а не на кожну появу.
     @State private var walled = false
-    /// «Я підтвердив — увійти»: форма входу, хоч `awaitingConfirmation` ще стоїть. Без `dismissConfirmationStep`, бо той
-    /// скасував би й публікацію гостя з «Опублікувати»; крок зникне сам із входом.
-    @State private var confirmedLogin = false
-
-    /// Встановлені поштовики; схеми перелічено в `LSApplicationQueriesSchemes`.
-    private var mailApps: [(name: String, url: URL)] {
-        [("Пошта", "message://"), ("Gmail", "googlegmail://"), ("Outlook", "ms-outlook://")].compactMap { name, link in
-            guard let url = URL(string: link), UIApplication.shared.canOpenURL(url) else { return nil }
-            return (name, url)
-        }
-    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.xxl) {
                 header
-                if let email = confirmingEmail { confirmation(email) }
-                else if resetting { reset }
+                if resetting { reset }
                 else if askingBirthDate { adultStep }
                 else if passwordMode { passwordForm }
                 else if let sent = sentCode { codeEntry(sent) }
@@ -81,10 +60,9 @@ struct AuthView: View {
         }
         .background(Palette.canvas)
         .toolbar(.hidden, for: .navigationBar)
-        // Екран живе в шиті, а банер кореня лишається під ним: помилки й відповіді показуємо тут.
+        // У шиті банер кореня під ним не видно: помилки й відповіді показуємо тут.
         .notice(model.state?.notice?.presented) { model.app.clearNotice() }
-        // Закриваємось, коли вхід доїхав до кінця: після Google чи Apple спільний шар ще питає, чи є
-        // дата народження, і без неї екран лишається на кроці дати. Лист відновлення веде на профіль.
+        // Лише коли вхід доїхав до кінця: після Google чи Apple ще може бути крок віку, а лист відновлення веде на профіль.
         .onChange(of: finished) { _, finished in if finished { dismiss() } }
         .onAppear {
             guard !walled, let action = reason.wall else { return }
@@ -92,13 +70,9 @@ struct AuthView: View {
             model.app.authWall(action: action)
         }
         .onDisappear { model.app.dismissConfirmationStep() }
-        // Лист пішов — повертаємось до входу, банер скаже решту.
         .onChange(of: (model.state?.notice as? AppNoticeTold)?.message) { _, message in
             if message == .recoverySent { resetting = false }
         }
-        // Нова реєстрація чекає на лист — знову крок «перевірте пошту».
-        .onChange(of: model.state?.session.awaitingConfirmation) { _, email in if email != nil { confirmedLogin = false } }
-        // Код пішов (і на іншу пошту): поле коду, порожнє.
         .onChange(of: model.state?.session.awaitingCode) { _, email in
             guard email != nil else { return }
             codeMode = true
@@ -106,10 +80,7 @@ struct AuthView: View {
         }
     }
 
-    private var confirmingEmail: String? { confirmedLogin ? nil : model.state?.session.awaitingConfirmation }
     private var sentCode: String? { codeMode ? model.state?.session.awaitingCode : nil }
-    private var confirming: Bool { confirmingEmail != nil }
-    /// Навіщо профіль саме зараз: гість прийшов з дією, і перший рядок під заголовком — про неї.
     private var subtitle: String {
         switch reason {
         case .general: Copy.auth_guest_note
@@ -125,28 +96,26 @@ struct AuthView: View {
         return !state.mutating && !state.session.askBirthDate && !state.session.passwordRecovery
     }
 
-    /// Скидання пароля, вхід паролем чи поле коду: «назад» замість «закрити».
-    private var inSubstep: Bool { (resetting || passwordMode || sentCode != nil) && !confirming && !askingBirthDate }
+    private var inSubstep: Bool { (resetting || passwordMode || sentCode != nil) && !askingBirthDate }
 
-    /// Знак застосунку й назва по центру, як вхід в Apple ID. У кутку — закрити аркуш; «назад» — з підкроків.
     private var header: some View {
-        let coding = sentCode.flatMap { confirming || askingBirthDate || passwordMode ? nil : $0 }
+        let coding = sentCode.flatMap { askingBirthDate || passwordMode ? nil : $0 }
         return VStack(spacing: Space.md) {
             IconPill(glyph: inSubstep ? PoruchIcons.chevronLeft : PoruchIcons.close, label: inSubstep ? Copy.back : Copy.close, size: 40) {
                 if resetting { resetting = false } else if passwordMode { passwordMode = false }
                 else if coding != nil { codeMode = false } else { dismiss() }
             }
                 .frame(maxWidth: .infinity, alignment: .leading)
-            // Знак 64: на першому екрані SE над поштою мають уміститись Apple й Google.
-            PoruchIcon(glyph: confirming ? PoruchIcons.checkCircle : resetting ? PoruchIcons.lock : askingBirthDate ? PoruchIcons.person
+            // 64: на першому екрані SE над поштою мають уміститись Apple й Google.
+            PoruchIcon(glyph: resetting ? PoruchIcons.lock : askingBirthDate ? PoruchIcons.person
                        : coding != nil ? PoruchIcons.mail : PoruchIcons.pin, size: 28)
                 .foregroundStyle(Palette.onBrand)
                 .frame(width: 64, height: 64).background(Palette.brand, in: Circle())
                 .decorative()
-            Text(confirming ? Copy.auth_check_email_title : resetting ? Copy.auth_reset_title : askingBirthDate ? Copy.auth_birth_date_title
+            Text(resetting ? Copy.auth_reset_title : askingBirthDate ? Copy.auth_birth_date_title
                  : coding != nil ? Copy.auth_code_field : Copy.auth_welcome)
                 .font(PoruchFont.brandTitle1).kerning(-0.4).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
-            Text(confirming ? Copy.auth_check_email_subtitle : resetting ? Copy.auth_reset_subtitle
+            Text(resetting ? Copy.auth_reset_subtitle
                  : askingBirthDate ? Copy.auth_adult_subtitle : coding.map { Copy.auth_code_sent($0) } ?? subtitle)
                 .font(PoruchFont.subhead).foregroundStyle(Palette.inkSecondary).multilineTextAlignment(.center)
                 .padding(.horizontal, Space.lg)
@@ -155,42 +124,6 @@ struct AuthView: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// Наступний крок після реєстрації без сесії: куди пішов лист і що з ним робити. Той самий
-    /// екран, а не банер: людина має побачити адресу й зрозуміти, що профіль ще не працює.
-    private func confirmation(_ email: String) -> some View {
-        VStack(alignment: .leading, spacing: Space.lg) {
-            VStack(alignment: .leading, spacing: Space.md) {
-                PoruchIcon(glyph: PoruchIcons.mail, size: 20)
-                    .font(.system(size: 20, weight: .semibold)).foregroundStyle(Palette.onBrandContainer)
-                    .frame(width: 48, height: 48).background(Palette.brandContainer, in: Circle())
-                Text(Copy.auth_check_email_body("\(email)"))
-                    .font(PoruchFont.bodyText).foregroundStyle(Palette.ink)
-                Text(Copy.auth_check_email_hint)
-                    .font(PoruchFont.caption).foregroundStyle(Palette.inkTertiary)
-            }
-            .padding(Space.xl).frame(maxWidth: .infinity, alignment: .leading)
-            .cardSurface(radius: Corner.md, elevation: Elevation.card)
-            // Не лише Apple Mail: хто читає пошту в Gmail чи Outlook, обирає свій. Нема жодного — нема й кнопки.
-            let apps = mailApps
-            if !apps.isEmpty {
-                PrimaryButton(title: Copy.auth_open_mail, glyph: PoruchIcons.mail) {
-                    if apps.count > 1 { choosingMail = true } else { UIApplication.shared.open(apps[0].url) }
-                }
-                .confirmationDialog(Copy.auth_open_mail, isPresented: $choosingMail) {
-                    ForEach(apps, id: \.name) { app in Button(app.name) { UIApplication.shared.open(app.url) } }
-                }
-            }
-            SecondaryButton(title: Copy.auth_confirmed_login) {
-                // Лист підтверджено: пошта вже в полі, лишається пароль.
-                confirmedLogin = true
-                passwordMode = true
-                form.password = ""
-            }
-            .frame(maxWidth: .infinity)
-        }.padding(.horizontal, Space.page)
-    }
-
-    /// Скидання пароля: лише пошта, вже вписана переноситься з форми входу. Лист веде назад у застосунок.
     private var reset: some View {
         VStack(alignment: .leading, spacing: Space.lg) {
             LabelledField(label: Copy.email, text: $form.email, placeholder: "you@example.com")
@@ -203,7 +136,6 @@ struct AuthView: View {
         }.padding(.horizontal, Space.page)
     }
 
-    /// Apple й Google — найкоротший шлях, тож над формою; для них вхід і реєстрація — одне й те саме.
     private var providers: some View {
         VStack(spacing: Space.md) {
             SignInWithAppleButton(.continue) { request in
@@ -221,7 +153,7 @@ struct AuthView: View {
                 }
             }
             .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
-            // Напис Apple росте з висотою кнопки: без цього поруч із більшим Google він лишався дрібним.
+            // Напис Apple росте лише з висотою кнопки.
             .frame(height: providerHeight).clipShape(buttonShape)
             .disabled(model.state?.mutating == true)
             if SocialSignIn.googleAvailable {
@@ -243,8 +175,7 @@ struct AuthView: View {
                 Text(providerError).font(PoruchFont.caption).foregroundStyle(Palette.danger)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            // Згода одразу під Apple й Google: дотик до них уже створює профіль, тож її видно до нього й на SE. Під
-            // «Надіслати код» вона йшла за згин.
+            // Згода видна до дотику до Apple й Google (він уже створює профіль), і на SE теж.
             consent.frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: Space.md) {
                 Rectangle().fill(Palette.hairline).frame(height: 1)
@@ -268,9 +199,8 @@ struct AuthView: View {
         }
     }
 
-    /// Лист з кодом; відлік до наступного — з самого тапу. Повтор на ту саму пошту `awaitingCode` не міняє, тож поле
-    /// коду відкриваємо самі: код на неї вже йшов. Пошту — без пробілів, як її зберігає спільний шар: QuickType лишає
-    /// пробіл у кінці, і без цього поле коду після «Інша пошта» не з'являлось.
+    /// Повтор на ту саму пошту `awaitingCode` не міняє, тож поле коду відкриваємо самі. Пошту обрізаємо, як спільний
+    /// шар: QuickType лишає пробіл у кінці, і тоді поле коду після «Інша пошта» не з'являлось.
     private func send(_ email: String) {
         let email = email.trimmingCharacters(in: .whitespacesAndNewlines)
         resendAt = Date().addingTimeInterval(codeResendDelay)
@@ -283,8 +213,7 @@ struct AuthView: View {
         providerError = Copy.provider_sign_in_failed("\(provider)")
     }
 
-    /// Після входу через Google, Apple чи код: провайдер вік не каже, а «Поряд» — для повнолітніх. Та сама
-    /// галочка, що при реєстрації поштою; «назад» лишає людину в акаунті, картка віку чекатиме в профілі.
+    /// Провайдер вік не каже, а «Поряд» — для повнолітніх; «назад» лишає людину в акаунті.
     private var adultStep: some View {
         VStack(alignment: .leading, spacing: Space.lg) {
             AdultCheckbox(checked: $form.adult)
@@ -294,8 +223,7 @@ struct AuthView: View {
         }.padding(.horizontal, Space.page)
     }
 
-    /// Перший екран: Apple, Google, згода, пошта й «Надіслати код» — ті самі `/auth/v1/otp` і `/verify`, що на сайті.
-    /// Пароль — посиланням для тих, хто його має.
+    /// Код — ті самі `/auth/v1/otp` і `/verify`, що на сайті.
     private var start: some View {
         VStack(alignment: .leading, spacing: Space.lg) {
             providers
@@ -313,7 +241,6 @@ struct AuthView: View {
         }.padding(.horizontal, Space.page)
     }
 
-    /// Код з листа: великими цифрами, як на сайті, з автозаповненням з «Пошти». Під «Увійти» — повтор і інша пошта.
     private func codeEntry(_ sent: String) -> some View {
         let mutating = model.state?.mutating == true
         let submit = { model.app.verifySignInCode(email: sent, code: code.trimmingCharacters(in: .whitespaces)) }
@@ -326,7 +253,7 @@ struct AuthView: View {
                 .padding(.horizontal, Space.lg).frame(minHeight: 64)
                 .background(Palette.surface, in: RoundedRectangle(cornerRadius: Corner.md, style: .continuous))
             PrimaryButton(title: Copy.login, loading: mutating, enabled: AccountRules.shared.isCode(value: code)) { submit() }
-            // Відлік щосекунди лише в цьому рядку, а не у всьому екрані. Текстом в один ряд; на великому шрифті — стовпчиком.
+            // TimelineView лише на цьому рядку, щоб щосекунди не перемальовувати весь екран.
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 let left = Int(resendAt.timeIntervalSince(context.date).rounded(.up))
                 ViewThatFits(in: .horizontal) {
@@ -351,7 +278,6 @@ struct AuthView: View {
             .disabled(mutating)
     }
 
-    /// «Увійти з паролем»: пошта, пароль, «Забули пароль?».
     private var passwordForm: some View {
         VStack(alignment: .leading, spacing: Space.lg) {
             LabelledField(label: Copy.email, text: $form.email, placeholder: "you@example.com")
@@ -361,7 +287,7 @@ struct AuthView: View {
                 PasswordRevealToggle(revealed: $form.revealed)
             }
             .textContentType(.password)
-            // Під час запиту кнопка лишається кольоровою зі спінером: сама блокує дотик, поки `loading`.
+            // `PrimaryButton` сам блокує дотик, поки `loading`.
             PrimaryButton(title: Copy.login, loading: model.state?.mutating == true, enabled: form.canSubmit) {
                 model.app.signIn(email: form.email, password: form.password)
             }
@@ -372,8 +298,7 @@ struct AuthView: View {
         }.padding(.horizontal, Space.page)
     }
 
-    /// Згода під Apple й Google: назви документів — посилання, але в чорнилі, а не в
-    /// системному синьому, щоб рядок лишався підписом, а не закликом. Адреси спільні з Android.
+    /// Адреси спільні з Android (`LegalLinks`).
     private var consent: some View {
         var text = AttributedString(Copy.auth_consent_prefix)
         text.append(legalLink(Copy.auth_consent_terms, LegalLinks.shared.TERMS))
@@ -394,7 +319,6 @@ struct AuthView: View {
     }
 }
 
-/// Стан форми з тими самими правилами валідності, що в спільному модулі.
 @MainActor final class AuthFormModel: ObservableObject {
     @Published var email = ""
     @Published var password = ""
@@ -422,8 +346,7 @@ struct PasswordRevealToggle: View {
 /// Supabase Auth шле код не частіше за раз на хвилину.
 private let codeResendDelay: TimeInterval = 60
 
-/// Дата народження їде як календарний день, без часу й поясу. День — той, що людина бачила в
-/// пікері, тобто в поясі пристрою: у UTC локальна північ Києва — ще вчора.
+/// Календарний день у поясі пристрою, як у пікері: у UTC локальна північ Києва — ще вчора.
 func isoDay(_ date: Date) -> String {
     let formatter = DateFormatter()
     formatter.calendar = Calendar(identifier: .gregorian)

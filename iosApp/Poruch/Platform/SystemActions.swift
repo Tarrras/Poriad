@@ -3,21 +3,17 @@ import EventKitUI
 import SwiftUI
 import Shared
 
-/// Передача в системні застосунки, поза view, що їх викликають.
 enum SystemActions {
-    /// Поділитись через будь-який застосунок; своїх запрошень не тримаємо.
-    /// Посилання в кінці: Telegram і месенджери розгортають з нього прев'ю сторінки події.
+    /// Посилання в кінці: месенджери розгортають з нього прев'ю.
     static func shareText(for event: Event) -> String {
         "\(event.title) · \(eventDate(event)) · \(event.city), \(event.address)\n\(EventLinks.shared.url(eventId: event.id))"
     }
 
-    /// «Покликати» (docs/invites.md): те саме, але голосом людини й з посиланням, яке дав спільний шар.
     static func inviteText(for event: Event, link: String) -> String {
         Copy.invite_share_text(event.displayTitle, eventDate(event), "\(event.city), \(event.address)", link)
     }
 
-    /// Файли події для системного меню («Пост для Threads») у теку [folder]: адреса в меню стала б посиланням, а не фото.
-    /// Що не завантажилось — без нього. Теку прибирає той, хто показав меню.
+    /// Файлами, бо адреса в меню стала б посиланням, а не фото. Теку прибирає той, хто показав меню.
     static func download(_ urls: [String], into folder: URL) async -> [URL] {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         var files: [URL] = []
@@ -30,7 +26,6 @@ enum SystemActions {
         return files
     }
 
-    /// Меню не чекає довше, ніж людина згодна дивитись на неактивну кнопку: файл, що завис, просто пропускаємо.
     private static let downloads: URLSession = {
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = 15
@@ -38,7 +33,6 @@ enum SystemActions {
         return URLSession(configuration: config)
     }()
 
-    /// Маршрут будує системна мапа.
     @MainActor static func openInMaps(_ event: Event) {
         openInMaps(latitude: event.latitude, longitude: event.longitude, label: event.title)
     }
@@ -50,8 +44,6 @@ enum SystemActions {
     }
 }
 
-/// Редактор EventKit: вибір календаря, нагадування й підтвердження лишаються в Apple. Копія в
-/// системному календарі переживає наші локальні сповіщення.
 struct CalendarEditor: UIViewControllerRepresentable {
     let title: String
     let notes: String?
@@ -70,7 +62,6 @@ struct CalendarEditor: UIViewControllerRepresentable {
         )
     }
 
-    /// Щойно опублікована подія («Подію створено»): картки ще нема, поля дає `PublishedEvent`.
     init(title: String, notes: String?, location: String, timeZone: String, start: Date, end: Date, store: EKEventStore) {
         self.title = title; self.notes = notes; self.location = location; self.timeZone = timeZone
         self.start = start; self.end = end; self.store = store
@@ -104,5 +95,4 @@ struct CalendarEditor: UIViewControllerRepresentable {
     }
 }
 
-/// Тривалість для календаря, якщо кінець не розібрався.
 private let defaultDuration: TimeInterval = 3600

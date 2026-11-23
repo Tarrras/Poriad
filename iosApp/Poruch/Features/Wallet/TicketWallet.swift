@@ -6,7 +6,6 @@ import PhotosUI
 import UniformTypeIdentifiers
 import CryptoKit
 
-/// Квиток, що прийшов файлом і чекає підтвердження (docs/ticket-wallet.md). Файл уже скопійовано до себе.
 struct TicketImport: Identifiable {
     let id: String
     let file: String
@@ -18,12 +17,10 @@ struct TicketImport: Identifiable {
     let source: String
     /// SHA-256 файлу: той самий квиток удруге не додається.
     let fingerprint: String
-    /// Подія, з якої додають («Купили квиток?»): її пропонуємо, коли розбір не знайшов іншої (знімок без тексту).
     var event: String? = nil
 }
 
 extension TicketImport {
-    /// «Редагувати»: квиток з телефона в тій самій шторці. Без прев'ю й без розбору — поля з того, що збережено.
     init(editing ticket: WalletTicket) {
         self.init(
             id: ticket.id, file: ticket.file, kind: ticket.kind,
@@ -33,29 +30,24 @@ extension TicketImport {
     }
 }
 
-/// Шторка квитка від файлу до «Додати»: відкривається одразу з «Читаємо квиток…», далі — розібраний, дубль чи помилка.
 struct TicketIntake: Identifiable {
     enum Stage { case reading, ready(TicketImport), duplicate(String), failed }
     let id = UUID()
     var stage = Stage.reading
-    /// Шторку показує сторінка події (`ticketPicker` з подією), а не корінь: деталі з мапи — самі в шторці, і з кореня
-    /// друга не відкрилась би.
+    /// Шторку показує сторінка події, а не корінь: деталі з мапи — самі в шторці, і з кореня друга не відкрилась би.
     var local = false
 }
 
-/// Що показати на весь екран: код квитка великим або сторінку, де коду не знайшли.
 struct TicketSlide: Hashable {
     let page: Int
     /// Код у частках сторінки (0…1, згори зліва); nil — показуємо сторінку.
     let code: CGRect?
 }
 
-/// Маршрут до квитка для `sheet(item:)`: у Kotlin-класу нема `Identifiable`. `invite` — щойно додано квиток на кількох:
-/// перегляд підказує гортати на вході або надіслати.
+/// Для `sheet(item:)`: у Kotlin-класу нема `Identifiable`.
 struct TicketRoute: Identifiable, Hashable {
     let id: String
     var invite = false
-    /// Квиток, з якого екран виростає (`morphSource`): «Мої події» чи «Квитки на сьогодні».
     var morph: String? = nil
 }
 
@@ -72,16 +64,11 @@ enum TicketFiles {
 
     static func remove(_ file: String) { try? FileManager.default.removeItem(at: url(file)) }
 
-    /**
-     * Шторка — одразу, ще до розбору: людина бачить, що файл дійшов. Далі `load` скаже, що це: квиток, той самий
-     * квиток удруге чи не квиток.
-     */
     @MainActor static func intake(_ model: AppModel, local: Bool = false, _ load: @escaping () async -> TicketImport?) {
         let intake = TicketIntake(local: local)
         model.root.ticketIntake = intake
         Task {
             let ticket = await load()
-            // Шторку закрили, поки читали: копія нікому не потрібна.
             guard model.root.ticketIntake?.id == intake.id else { if let ticket { remove(ticket.file) }; return }
             guard let ticket else { model.root.ticketIntake?.stage = .failed; return }
             if let existing = model.app.ticketWithFingerprint(fingerprint: ticket.fingerprint) {
@@ -93,7 +80,7 @@ enum TicketFiles {
         }
     }
 
-    /// Файл з «Поділитися» чи з вибору: копія до себе, потім читання. Nil — не PDF і не знімок або не відкрився.
+    /// Nil — не PDF і не знімок або не відкрився.
     static func load(_ source: URL, app: PoruchApp, origin: String, event: String? = nil) async -> TicketImport? {
         let scoped = source.startAccessingSecurityScopedResource()
         defer { if scoped { source.stopAccessingSecurityScopedResource() } }
@@ -105,7 +92,6 @@ enum TicketFiles {
         return await read(id: id, file: file, pdf: pdf, app: app, origin: origin, event: event)
     }
 
-    /// Знімок квитка з галереї.
     static func load(image data: Data, app: PoruchApp, origin: String, event: String? = nil) async -> TicketImport? {
         let id = UUID().uuidString.lowercased()
         let file = id + ".jpg"
@@ -121,7 +107,6 @@ enum TicketFiles {
                 guard let document = PDFDocument(url: target), document.pageCount > 0 else { return ("", 0, nil) }
                 let first = document.page(at: 0).map { trimmed(image($0, width: 900)) }
                 var text = document.string ?? ""
-                // Скан без текстового шару: читаємо першу сторінку, як знімок.
                 if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let cg = first?.cgImage { text = await recognize(cg) }
                 return (text, document.pageCount, first)
             }
@@ -138,36 +123,25 @@ enum TicketFiles {
         )
     }
 
-    /// Сторінки квитка: знімок — одна, PDF, що не відкрився, — нуль.
     static func pageCount(_ ticket: WalletTicket) -> Int {
         ticket.kind == .pdf ? PDFDocument(url: url(ticket.file))?.pageCount ?? 0 : 1
     }
 
-    /**
-     * Що гортати на вході: кожен код квитка окремо й великим (на аркуші їх буває кілька — по одному на людину), а
-     * сторінку без коду — цілою. Квиток часто — кут аркуша A4 з умовами й рекламою, і цілою сторінкою QR на екрані
-     * виходив міліметрів сім. Коди шукає Vision на растрі 1600: QR у кутку A4 там ще читається. По сторінці:
-     * переглядач показує першу, щойно її пораховано, а не чекає, поки Vision обійде весь PDF.
-     */
+    /// Кожен код — окремим слайдом, сторінка без коду — цілою. Vision шукає коди на растрі 1600: QR у кутку A4 там ще читається. По сторінці, щоб переглядач показав першу, не чекаючи весь PDF.
     static func slides(_ ticket: WalletTicket, page index: Int) -> [TicketSlide] {
         func slides(_ cg: CGImage?) -> [TicketSlide] {
             let codes = cg.map(codeBoxes) ?? []
             return codes.isEmpty ? [TicketSlide(page: index, code: nil)] : codes.map { TicketSlide(page: index, code: $0) }
         }
         guard ticket.kind == .pdf else { return slides(upright(ticket)) }
-        // Повернута сторінка — без вирізок: так менше шансів помилитися з координатами, а таких квитків майже нема.
+        // Повернута сторінка — без вирізок: менше шансів помилитися з координатами.
         let page = PDFDocument(url: url(ticket.file))?.page(at: index).flatMap { $0.rotation == 0 ? $0 : nil }
         return slides(page.flatMap { image($0, width: 1600).cgImage })
     }
 
-    /// Межі кодів уже порахованих квитків за відбитком файлу: з нагадування чи вдруге на касі — одразу, без Vision.
     /// ponytail: лише в пам'яті до перезапуску; у модель гаманця — коли перше відкриття після запуску стане проблемою.
     @MainActor static var slideCache: [String: [TicketSlide]] = [:]
 
-    /**
-     * Слайд на весь екран — коли до нього догорнули, а не всі разом. Код — вектором PDF чи вирізкою зі знімка;
-     * [whole] чи коду нема — сторінка без білих полів, намальована наново.
-     */
     static func slideImage(_ ticket: WalletTicket, _ slide: TicketSlide, whole: Bool) -> UIImage? {
         guard ticket.kind == .pdf else {
             guard let cg = upright(ticket) else { return nil }
@@ -182,7 +156,7 @@ enum TicketFiles {
         return render(page, box: box, width: 1600)
     }
 
-    /// Код на білому з тихою зоною в 12% ширини: вирізка щільна, тож сусідній текст у поле коду не лізе.
+    /// Тиха зона 12% ширини: вирізка щільна, тож сусідній текст у поле коду не лізе.
     private static func quiet(_ code: UIImage) -> UIImage {
         let margin = code.size.width * 0.12
         let size = CGSize(width: code.size.width + margin * 2, height: code.size.height + margin * 2)
@@ -205,7 +179,7 @@ enum TicketFiles {
         return UIGraphicsImageRenderer(size: image.size, format: format).image { _ in image.draw(at: .zero) }.cgImage
     }
 
-    /// Коди квитка (QR, Aztec, DataMatrix, PDF417) у частках (0…1, згори зліва), щільно, згори вниз і зліва направо.
+    /// У частках (0…1, згори зліва), згори вниз і зліва направо.
     private static func codeBoxes(_ cg: CGImage) -> [CGRect] {
         let request = VNDetectBarcodesRequest()
         request.symbologies = [.qr, .aztec, .dataMatrix, .pdf417]
@@ -229,7 +203,7 @@ enum TicketFiles {
         return boxes.sorted { abs($0.minY - $1.minY) > 0.05 ? $0.minY < $1.minY : $0.minX < $1.minX }
     }
 
-    /// Частина сторінки [box] (0…1, згори зліва) з ширини [width]: вектор PDF, а не збільшений растр, тож QR різкий.
+    /// [box] у частках (0…1, згори зліва); вектор PDF, а не збільшений растр, тож QR різкий.
     private static func render(_ page: PDFPage, box: CGRect, width: CGFloat) -> UIImage {
         let media = page.bounds(for: .mediaBox)
         // PDF рахує знизу, `box` — згори.
@@ -252,10 +226,6 @@ enum TicketFiles {
         }
     }
 
-    /**
-     * Одна сторінка як окремий файл (хвиля 2): з PDF на кількох той, з ким ідеш, отримує лише свій квиток. Знімок
-     * іде як є.
-     */
     static func single(_ ticket: WalletTicket, page: Int) -> URL? {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("send", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -276,7 +246,6 @@ enum TicketFiles {
         return page.thumbnail(of: CGSize(width: width, height: width * box.height / max(box.width, 1)), for: .mediaBox)
     }
 
-    /// Прев'ю без білих полів: квиток часто — смужка на аркуші A4, і в шторці інакше видно лише папір.
     private static func trimmed(_ image: UIImage) -> UIImage {
         guard let cg = image.cgImage, let box = contentBox(cg) else { return image }
         let rect = CGRect(
@@ -286,7 +255,7 @@ enum TicketFiles {
         return cg.cropping(to: rect).map { UIImage(cgImage: $0, scale: image.scale, orientation: image.imageOrientation) } ?? image
     }
 
-    /// Де на сторінці вміст: прямокутник у частках (0…1, згори зліва) з полем 1/30 ширини. Nil — сторінка біла.
+    /// Прямокутник у частках (0…1, згори зліва) з полем 1/30 ширини. Nil — сторінка біла.
     private static func contentBox(_ cg: CGImage) -> CGRect? {
         let width = cg.width, height = cg.height
         var pixels = [UInt8](repeating: 0, count: width * height * 4)
@@ -332,21 +301,17 @@ enum TicketFiles {
     }
 }
 
-/// Що йде разом із файлом: що, коли й де, а для афіші — посилання на подію.
 func ticketShareText(_ ticket: WalletTicket) -> String {
     let when = [ticketWhen(ticket), ticket.place].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
-    // Кіно без афіші — посилання на сайт: той, кому квиток, дізнається, звідки він.
     let link = "\n" + (ticket.eventId.map { EventLinks.shared.url(eventId: $0) } ?? StoreLinks.shared.SHARE)
     return Copy.wallet_send_text(ticket.title, when) + link
 }
 
-/// Аркуш «Поділитися» з файлом квитка: `sheet(item:)` потребує identity.
 struct TicketShare: Identifiable {
     let id = UUID()
     let items: [Any]
 }
 
-/// «пт 30.10, 19:40» у поясі квитка.
 func ticketWhen(_ ticket: WalletTicket) -> String {
     guard let date = parseEventDate(ticket.startsAt) else { return "" }
     return formatter(zone: ticket.timeZone, "EE d.MM, HH:mm").string(from: date)
@@ -358,15 +323,13 @@ func ticketSeats(_ ticket: WalletTicket) -> String? {
     ticket.seats.isEmpty ? nil : ticket.seats.map(ticketSeat).joined(separator: " · ")
 }
 
-/// Місце на сторінці [page], коли сторінок стільки ж, скільки місць (Multiplex: сторінка — квиток). Інакше — nil:
-/// на одній сторінці кілька місць.
+/// Лише коли сторінок стільки ж, скільки місць (Multiplex: сторінка — квиток); інакше nil.
 func pageSeat(_ ticket: WalletTicket, page: Int, pages: Int) -> TicketSeat? {
     ticket.seats.count == pages && page < pages ? ticket.seats[page] : nil
 }
 
 // MARK: - Підтвердження
 
-/// Шторка від файлу до квитка: поки читаємо — так і кажемо; той самий квиток удруге — показуємо той, що вже є.
 struct TicketIntakeSheet: View {
     @EnvironmentObject private var model: AppModel
     let intake: TicketIntake
@@ -392,7 +355,6 @@ struct TicketIntakeSheet: View {
         }
     }
 
-    /// `short` — помилка й дубль: два рядки, пів екрана. Читання — на всю висоту, як шторка, що за ним відкриється.
     private func note(_ title: String, short: Bool = true, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: Space.lg) {
             Text(title).font(PoruchFont.brandTitle1).kerning(-0.4).foregroundStyle(Palette.ink)
@@ -406,13 +368,12 @@ struct TicketIntakeSheet: View {
     }
 }
 
-/// Шторка «Квиток»: прев'ю, знайдена подія афіші або поля, заповнені розбором. Одна дія — «Додати квиток».
-/// Закрили без «Додати» — файл стирається: квиток не потрапив до людини.
+/// Закрили без «Додати» — файл стирається.
 struct TicketImportSheet: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
     let ticket: TicketImport
-    /// «Редагувати» з перегляду: поля з квитка, «Зберегти» замість «Додати», файл після закриття лишається.
+    /// Редагування: «Зберегти» замість «Додати», файл після закриття лишається.
     var editing: WalletTicket?
     @State private var title = ""
     @State private var place = ""
@@ -421,7 +382,7 @@ struct TicketImportSheet: View {
     @State private var matchID: String?
     @State private var linked = true
     @State private var added = false
-    /// Сповіщення не заборонено: інакше «нагадаємо» — порожня обіцянка, а iOS удруге не питає.
+    /// Сповіщення не заборонено: iOS удруге не питає, тож інакше «нагадаємо» — порожня обіцянка.
     @State private var remindable = true
 
     private var matched: Event? { matchID.flatMap { model.cardsByID[$0] } }
@@ -440,7 +401,6 @@ struct TicketImportSheet: View {
                         .clipShape(RoundedRectangle(cornerRadius: Corner.md, style: .continuous))
                         .accessibilityHidden(true)
                 }
-                // Не прочитали, але подію знаємо («Купили квиток?»): полів нема, тож і «напишіть» ні до чого.
                 if ticket.draft.parsed == "none" && !onListing {
                     Text(Copy.wallet_unreadable).font(PoruchFont.subhead).foregroundStyle(Palette.inkSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -465,7 +425,6 @@ struct TicketImportSheet: View {
                     }
                 }
                 PrimaryButton(title: editing == nil ? Copy.wallet_save : Copy.wallet_update, glyph: PoruchIcons.ticket, enabled: canSave) { add() }
-                // Що буде далі: нагадування перед сеансом. Одразу за ним система спитає дозвіл, тож причина вже ясна.
                 if editing == nil, remindable, model.state?.remindersEnabled == true {
                     Text(Copy.wallet_remind_hint).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
                         .multilineTextAlignment(.center).frame(maxWidth: .infinity)
@@ -496,7 +455,6 @@ struct TicketImportSheet: View {
             hasStart = true
         }
         matchID = model.app.ticketMatch(draft: ticket.draft) ?? ticket.event
-        // Картку події видача могла ще не завантажити: доїде в `cardsByID`, і рядок «Квиток на цю подію» зʼявиться.
         if let matchID, model.cardsByID[matchID] == nil { model.app.loadCards(ids: [matchID]) }
     }
 
@@ -520,12 +478,9 @@ struct TicketImportSheet: View {
             fingerprint: ticket.fingerprint
         )
         added = true
-        // Квиток — у «Моїх подіях»: туди й ведемо, щоб людина бачила, де він тепер. Зі сторінки події лишаємось на ній і
-        // показуємо квиток: він уже тут, на вході — звідси ж.
         if ticket.event == nil { model.root.ticketAdded = true } else { model.root.ticketNext = TicketRoute(id: ticket.id, invite: ticket.count > 1) }
         // Кіно без афіші закладки не ставить, тож питання після першої закладки могло й не прозвучати.
         ReminderPrompt.offer(model.app)
-        // Квитків кілька — людина йде не сама: одразу квиток на весь екран, на другому, з «Надіслати».
         if ticket.count > 1 { model.root.ticketNext = TicketRoute(id: ticket.id, invite: true) }
         dismiss()
     }
@@ -533,39 +488,32 @@ struct TicketImportSheet: View {
 
 // MARK: - Показ
 
-/// Квиток на весь екран: сторінки гортаються, яскравість угору, поки на екрані QR.
 struct TicketViewer: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
     let ticketID: String
     var invite = false
     @State private var slides: [TicketSlide] = []
-    /// Намальоване: «номер слайда/весь квиток».
     @State private var images: [String: UIImage] = [:]
-    /// «Весь квиток» замість коду — коли касир хоче бачити місце й зал.
     @State private var whole = false
     @State private var brightness: CGFloat?
     @State private var deleting = false
     @State private var page = 0
     @State private var sharing: TicketShare?
     @State private var editing = false
-    /// «Ви йдете не самі» — до першого «Надіслати».
     @State private var sent = false
-    /// Vision ще обходить сторінки: поки слайдів нема — індикатор, а не порожній екран.
     @State private var finding = true
-    /// Слайди, що не намалювались (файл зник чи зіпсований): замість вічного індикатора — помилка.
     @State private var unreadable: Set<String> = []
     @Environment(\.scenePhase) private var scenePhase
 
     private var ticket: WalletTicket? { model.state?.tickets.first { $0.id == ticketID } }
     private var count: Int { slides.count }
 
-    /// Місце слайда — лише коли код на сторінці один: «Надіслати місце 13» віддає всю сторінку.
+    /// Місце слайда — лише коли код на сторінці один: «Надіслати» віддає всю сторінку.
     private func alone(_ index: Int) -> Bool {
         index < count && slides.filter { $0.page == slides[index].page }.count == 1
     }
 
-    /// «Квиток 2 з 2 · Ряд 7, місце 13»: у PDF на двох видно, яка сторінка чия.
     private func pageLabel(_ ticket: WalletTicket, _ index: Int) -> String {
         let seat = pageSeat(ticket, page: index, pages: count).map { " · " + ticketSeat($0) } ?? ""
         return Copy.wallet_page("\(index + 1)", "\(count)") + seat
@@ -585,7 +533,7 @@ struct TicketViewer: View {
                             Text(seats).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
                         }
                     }
-                    // Код ділить висоту з шапкою й кнопками: на AX5 рядки шапки обрізались до «нд 1.11, 17:0…».
+                    // На AX5 рядки шапки обрізались: код ділить з ними висоту.
                     .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
@@ -596,7 +544,6 @@ struct TicketViewer: View {
                 .buttonStyle(.plain).accessibilityLabel(Copy.close)
             }
             if slides.isEmpty {
-                // Поки шукаються коди — індикатор із підписом; не знайшлось жодної сторінки — помилка, «Редагувати» нижче.
                 VStack(spacing: Space.md) {
                     if finding {
                         ProgressView().tint(Palette.ink)
@@ -616,11 +563,9 @@ struct TicketViewer: View {
                                 unreadableNote.frame(maxWidth: .infinity, maxHeight: .infinity)
                             } else if let image = images["\(index)/\(whole)"] {
                                 VStack(spacing: Space.sm) {
-                                    // Квиток — папір: білий під ним і вночі, інакше QR на темному тлі сканер не бере. Вирізку
-                                    // зі знімка збільшуємо без згладжування: модулі коду лишаються чіткими квадратами.
+                                    // Білий під квитком і вночі: QR на темному тлі сканер не бере. Вирізку зі знімка збільшуємо без згладжування.
                                     ZoomableImage(image: image, crisp: code && ticket?.kind == .image).aspectRatio(image.size, contentMode: .fit)
                                         .clipShape(RoundedRectangle(cornerRadius: Corner.md, style: .continuous))
-                                    // Під карткою, а не на ній: на коді кнопка закрила б модулі.
                                     if code {
                                         Button { whole.toggle() } label: {
                                             Text(whole ? Copy.wallet_code : Copy.wallet_whole).font(PoruchFont.button).foregroundStyle(Palette.ink).tapTarget()
@@ -628,7 +573,6 @@ struct TicketViewer: View {
                                         .buttonStyle(.plain)
                                     }
                                 }
-                                // Код проявляється на папері, що щойно розгорнувся з квитка, а не вискакує.
                                 .transition(.opacity)
                             } else {
                                 ProgressView().tint(Palette.ink).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -651,8 +595,7 @@ struct TicketViewer: View {
                     }
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
-                // Крапки сторінок свої, чорнилом: системні білі на денному полотні не видно навіть із підкладкою.
-                // Номер сторінки читає VoiceOver із заголовка («Квиток 2 з 2»).
+                // Свої крапки чорнилом: системні білі на денному полотні не видно. Номер сторінки VoiceOver читає з заголовка.
                 .overlay(alignment: .bottom) {
                     if count > 1 {
                         HStack(spacing: Space.sm) {
@@ -665,14 +608,12 @@ struct TicketViewer: View {
                     }
                 }
             }
-            // Квиток тому, з ким ідеш: лише сторінка, яку видно, і що-коли-де з посиланням (docs/ticket-wallet.md, хвиля 2).
             if let ticket {
                 if invite && !sent && count > 1 {
                     Text(Copy.wallet_together).font(PoruchFont.subhead).foregroundStyle(Palette.inkSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 let seat = alone(page) ? pageSeat(ticket, page: page, pages: count) : nil
-                // Без слайдів надсилати нічого: кнопка вимкнена, а не мовчить.
                 SecondaryButton(title: seat.map { Copy.wallet_send_seat($0.seat) } ?? Copy.wallet_send, glyph: PoruchIcons.share, enabled: page < count) {
                     guard page < count, let file = TicketFiles.single(ticket, page: slides[page].page) else { return }
                     model.app.ticketSent(id: ticket.id)
@@ -680,7 +621,7 @@ struct TicketViewer: View {
                     sharing = TicketShare(items: [ticketShareText(ticket), file])
                 }
             }
-            // Не вміщаються в ряд (великий шрифт) — одна під одною, а не «Реда-гувати» по складах.
+            // Великий шрифт: кнопки одна під одною.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: Space.xl) { editButton; deleteButton }
                 VStack(spacing: 0) { editButton; deleteButton }
@@ -688,7 +629,7 @@ struct TicketViewer: View {
             .buttonStyle(.plain).frame(maxWidth: .infinity)
         }
         .padding(.horizontal, Space.page).padding(.top, Space.lg).padding(.bottom, Space.md)
-        // Головне тут — код на касі: на AX5 шапка й кнопки лишали йому смужку в 120 pt. Текст росте до AX2.
+        // Код на касі — головне: на AX5 шапка й кнопки лишали йому 120 pt, тож текст росте лише до AX2.
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .background(Palette.canvas.ignoresSafeArea())
         .task {
@@ -698,7 +639,6 @@ struct TicketViewer: View {
             if let cached = TicketFiles.slideCache[key] {
                 slides = cached
             } else {
-                // Спершу перша сторінка: її показуємо одразу, решту дораховуємо, поки людина дивиться на першу.
                 let pages = await Task.detached { TicketFiles.pageCount(ticket) }.value
                 for index in 0..<pages {
                     slides += await Task.detached { TicketFiles.slides(ticket, page: index) }.value
@@ -708,7 +648,7 @@ struct TicketViewer: View {
             }
             finding = false
         }
-        // Яскравість — лише поки квиток на екрані: згорнули застосунок — повертаємо, повернулись — знову на повну.
+        // Яскравість — лише поки квиток на екрані: згорнули застосунок — повертаємо.
         .onAppear(perform: brighten)
         .onDisappear(perform: restoreBrightness)
         .onChange(of: scenePhase) { _, phase in if phase == .active { brighten() } else { restoreBrightness() } }
@@ -765,13 +705,9 @@ struct TicketViewer: View {
     }
 }
 
-/**
- * Квиток із наближенням двома пальцями й подвійним дотиком, як у «Фото»: на касі QR можна ще збільшити. Без
- * наближення внутрішній скрол не гортає, і сторінки перемикаються як раніше.
- */
+/// Без наближення внутрішній скрол не гортає, тож сторінки перемикаються як раніше.
 private struct ZoomableImage: UIViewRepresentable {
     let image: UIImage
-    /// Вирізка коду зі знімка: збільшення без згладжування.
     var crisp = false
 
     func makeUIView(context: Context) -> UIScrollView {
@@ -808,7 +744,6 @@ private struct ZoomableImage: UIViewRepresentable {
 
         func viewForZooming(in scrollView: UIScrollView) -> UIView? { view }
 
-        /// Подвійний дотик: удвічі з половиною туди, куди торкнулись; ще раз — назад.
         @objc func doubleTap(_ gesture: UITapGestureRecognizer) {
             guard let scroll = gesture.view as? UIScrollView, let view else { return }
             if scroll.zoomScale > 1 { return scroll.setZoomScale(1, animated: true) }
@@ -821,7 +756,6 @@ private struct ZoomableImage: UIViewRepresentable {
 
 // MARK: - Головна
 
-/// День події: квиток першим на головній — його відкривають на вході. І в гостя, і в кіно без афіші.
 struct TodayTickets: View {
     @Environment(\.appModel) private var appModel
     let tickets: [WalletTicket]
@@ -830,7 +764,6 @@ struct TodayTickets: View {
         VStack(alignment: .leading, spacing: Space.md) {
             SectionHeader(title: Copy.wallet_today)
             ForEach(tickets, id: \.id) { ticket in
-                // Квиток розгортається в екран із кодом і згортається назад у свій корінець.
                 let morph = "today/\(ticket.id)"
                 Button { appModel?.root.shownTicket = TicketRoute(id: ticket.id, morph: morph) } label: {
                     WalletTicketCard(ticket: ticket).morphSource(morph)
@@ -844,18 +777,14 @@ struct TodayTickets: View {
 
 // MARK: - «Мої події»
 
-/// Розріз «Квитки» в «Моїх подіях»: що попереду, з датою й місцем, під ними — «Додати квиток». Жодного — порожній стан, що
-/// вчить обидва шляхи: звідси файлом чи фото, з Telegram чи пошти — «Поділитися».
 struct TicketsSection: View {
     @Environment(\.appModel) private var appModel
     private var model: AppModel { appModel! }
     let tickets: [WalletTicket]
-    /// Минулі — пробиті й згорнуті під рядком: квиток на згадку, а не в черзі з тими, що попереду.
     var past: [WalletTicket] = []
     @State private var choosing = false
     @State private var showsPast = false
 
-    /// Квиток розгортається в екран із кодом і згортається назад у свій корінець (`morphSource`).
     private func ticketButton(_ ticket: WalletTicket, punched: Bool = false) -> some View {
         let morph = "mine/\(ticket.id)"
         return Button { model.root.shownTicket = TicketRoute(id: ticket.id, morph: morph) } label: {
@@ -873,7 +802,6 @@ struct TicketsSection: View {
                 ) { choosing = true }
             } else {
                 VStack(alignment: .leading, spacing: Space.md) {
-                    // Чипа «Квитки» над ними нема — назва каже, де людина.
                     SectionHeader(title: Copy.wallet_title)
                     ForEach(tickets, id: \.id) { ticketButton($0) }
                     LinkRow(glyph: PoruchIcons.ticket, title: Copy.wallet_add_title, subtitle: Copy.wallet_add_hint) { choosing = true }
@@ -903,7 +831,6 @@ struct TicketsSection: View {
 }
 
 extension View {
-    /// «Додати квиток»: файл (PDF чи знімок) або фото з галереї → шторка квитка. [event] — подія, з якої додають.
     func ticketPicker(_ choosing: Binding<Bool>, source: String = "picker", event: String? = nil) -> some View {
         modifier(TicketPicker(choosing: choosing, source: source, event: event))
     }
@@ -917,10 +844,9 @@ private struct TicketPicker: ViewModifier {
     @State private var files = false
     @State private var photos = false
     @State private var photo: PhotosPickerItem?
-    /// Щойно доданий квиток на весь екран — коли шторка закрилась: два показу разом SwiftUI не тримає.
+    /// Показуємо, коли шторка закрилась: два показу разом SwiftUI не тримає.
     @State private var shown: TicketRoute?
 
-    /// Зі сторінки події шторка квитка — своя, не коренева (`TicketIntake.local`).
     private var local: Bool { event != nil }
 
     func body(content: Content) -> some View {
@@ -951,14 +877,11 @@ private struct TicketPicker: ViewModifier {
     }
 }
 
-/// Квиток з телефона квитком «Корінця»: назва, місце й кількість на поверхні, час і день — на чорнильному корінці.
-/// Чорнило, а не колір жанру: це вже не афіша, а квиток у руці, і в кіно жанру нема.
 struct WalletTicketCard: View {
     let ticket: WalletTicket
-    /// Минулий: пробитий, як минулі події афіші.
     var punched = false
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// На великому шрифті корінець ширшає в півтора раза: два рядки обрізали б назву й місце на «Частина др…».
+    /// На великому шрифті корінець ширшає в півтора раза: два рядки обрізали б назву й місце.
     private var lines: Int? { typeSize.isAccessibilitySize ? nil : 2 }
 
     var body: some View {
@@ -987,7 +910,7 @@ struct WalletTicketCard: View {
             .foregroundStyle(Palette.onBrand).padding(.horizontal, Space.sm)
         }
         .accessibilityElement(children: .combine)
-        // Те саме, що надруковано: місце (ряд і місце), а минулий — словами, бо пробиття видно лише оком.
+        // Минулий — словами для VoiceOver: пробиття видно лише оком.
         .accessibilityLabel(
             [ticket.title, ticketWhen(ticket), ticket.place ?? "", ticketSeats(ticket) ?? Copy.wallet_count(Int(ticket.count)), punched ? Copy.event_ended : ""]
                 .filter { !$0.isEmpty }.joined(separator: ", ")

@@ -41,13 +41,11 @@ import app.poruch.android.ui.*
 import app.poruch.domain.Crowd
 import app.poruch.domain.TimeSlot
 
-/** Онбординг: три питання, кожне одним рішенням. «Пропустити» на кожному кроці, вгорі праворуч. */
 @Composable
 fun OnboardingScreen(state: OnboardingState, onIntent: (OnboardingIntent) -> Unit) {
     val colors = Poruch.colors
     BackHandler(state.step != OnboardingStep.WELCOME) { onIntent(OnboardingIntent.Back) }
     Column(
-        // Клавіатура пошуку артистів піднімає кнопку, а не ховає її.
         Modifier.fillMaxSize().background(colors.canvas).statusBarsPadding().navigationBarsPadding().imePadding()
             .padding(horizontal = Spacing.page)
     ) {
@@ -61,7 +59,7 @@ fun OnboardingScreen(state: OnboardingState, onIntent: (OnboardingIntent) -> Uni
             val scroll = rememberScrollState()
             BoxWithConstraints(Modifier.fillMaxSize().moreBelow(scroll, colors.canvas)) {
                 Column(
-                    // Вміст не нижчий за вікно, інакше центрувати нема в чому: вітання — по центру, питання — від верху.
+                    // heightIn(min = maxHeight): інакше вітання нема в чому центрувати.
                     Modifier.fillMaxWidth().verticalScroll(scroll).heightIn(min = maxHeight).padding(top = Spacing.lg),
                     verticalArrangement = if (step == OnboardingStep.WELCOME) Arrangement.Center
                     else Arrangement.spacedBy(Spacing.xl)
@@ -75,11 +73,9 @@ fun OnboardingScreen(state: OnboardingState, onIntent: (OnboardingIntent) -> Uni
                 }
             }
         }
-        // Одна дія внизу: «Пропустити» живе вгорі праворуч і не сперечається з нею.
         PrimaryButton(
             when {
                 state.step == OnboardingStep.WELCOME -> stringResource(R.string.onboarding_start)
-                // Артисти й райони — одна підписка на кроці: «Стежити за 3», як у шторці радару.
                 state.step == OnboardingStep.FOLLOW && state.followCount > 0 ->
                     stringResource(R.string.radar_picker_follow, state.followCount.toString())
                 state.isLast -> stringResource(R.string.onboarding_finish)
@@ -90,7 +86,6 @@ fun OnboardingScreen(state: OnboardingState, onIntent: (OnboardingIntent) -> Uni
     }
 }
 
-/** Назад, прогрес сегментом на кожне питання і «Пропустити». На вітанні прогресу ще нема чого показувати. */
 @Composable
 private fun TopRow(state: OnboardingState, onIntent: (OnboardingIntent) -> Unit) {
     val colors = Poruch.colors
@@ -119,7 +114,6 @@ private fun TopRow(state: OnboardingState, onIntent: (OnboardingIntent) -> Unit)
     }
 }
 
-/** Вітання: перший квиток «Поряд» — слоган надруковано, решта ще порожня, корінці фарбують жанри. */
 @Composable
 private fun Welcome() {
     val colors = Poruch.colors
@@ -141,10 +135,6 @@ private fun Welcome() {
     }
 }
 
-/**
- * Перший квиток: вертикальний, як «Від людей». Слоган надруковано, нижче — незадруковані рядки: решту допишуть відповіді.
- * Корінець розрізано на п'ять, кожен залитий кольором жанру з його гліфом — видно, про що застосунок.
- */
 @Composable
 private fun WelcomeTicket() {
     val colors = Poruch.colors
@@ -176,7 +166,6 @@ private val welcomeGenres = listOf(
     EventCategory.MUSIC, EventCategory.FOOD, EventCategory.SOCIAL, EventCategory.OUTDOORS, EventCategory.GAMES
 )
 
-/** Нижче є ще вміст — край над кнопкою тане в полотно, щоб останній ряд не здавався кінцем. */
 private fun Modifier.moreBelow(scroll: ScrollState, canvas: Color) = drawWithContent {
     drawContent()
     if (scroll.canScrollForward) {
@@ -202,8 +191,7 @@ private fun Question(title: String, hint: String, content: @Composable ColumnSco
 @Composable
 private fun Interests(state: OnboardingState, onIntent: (OnboardingIntent) -> Unit) {
     Question(stringResource(R.string.onboarding_interests_title), stringResource(R.string.onboarding_interests_hint)) {
-        // Ті самі плитки, що в шторці категорій. Плитка сама тримає 8 dp ціллю зверху й знизу, тож рядам проміжок не
-        // потрібен: на 360 dp чотири в ряд — усі видно без прокрутки.
+        // Плитка сама тримає 8 dp цілі зверху й знизу, тож рядам проміжок не потрібен: на 360 dp усі видно без прокрутки.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             // ponytail: «Кіно» сховане, поки прапорець `cinema` вимкнений (1.5 без кіно, рішення ліда 02.11): вибір нічого не
             // дав би. Повернути плитку, щойно прапорець увімкнемо.
@@ -214,10 +202,6 @@ private fun Interests(state: OnboardingState, onIntent: (OnboardingIntent) -> Un
     }
 }
 
-/**
- * «Коли вам зручно?» і під ним «Який формат?» — один екран: чотири рядки часу квадратами (можна кілька) і три чипи
- * формату (рівно один, за замовчуванням «Будь-який»), під чипами — що означає обраний. На 360 × 640 dp — без прокрутки.
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Times(state: OnboardingState, onIntent: (OnboardingIntent) -> Unit) {
@@ -250,23 +234,16 @@ private fun Times(state: OnboardingState, onIntent: (OnboardingIntent) -> Unit) 
     }
 }
 
-/**
- * «Про що сказати?»: за ким стежити й де ви буваєте — один крок з двома секціями, а не два прохання поспіль (критика 29.10).
- * Артисти — ті, хто гастролює країною (місто ще не відоме); райони — міста, що відкрите зараз, з його назвою над чипами.
- * Секції без даних нема. Уже в підписках — позначені й неактивні.
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FollowStep(state: OnboardingState, onIntent: (OnboardingIntent) -> Unit) {
     Question(stringResource(R.string.onboarding_follow_title), stringResource(R.string.onboarding_follow_hint)) {
-        // Над підписом секції простору більше, ніж під ним: секція відходить від пояснення кроку.
         if (state.hasArtists) Column(Modifier.padding(top = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             GroupLabel(stringResource(R.string.onboarding_follow_artists))
             PoruchSearchField(
                 state.query, { onIntent(OnboardingIntent.SearchArtists(it)) }, stringResource(R.string.radar_search), Modifier.fillMaxWidth()
             )
-            // На низькому екрані (до 700 dp) — вісім популярних: інакше «Райони» з містом ішли за згин. Решту знаходить
-            // поле вище.
+            // До 700 dp заввишки — вісім популярних: інакше «Райони» йшли за згин.
             val shownArtists = if (LocalConfiguration.current.screenHeightDp <= 700) state.artists?.take(ARTISTS_ON_SHORT_SCREEN) else state.artists
             PopularArtistChips(shownArtists, state.matches, state.query, { it in state.followed }, state.picked, dates = false) {
                 onIntent(OnboardingIntent.ToggleArtist(it))
@@ -291,14 +268,13 @@ private fun FollowStep(state: OnboardingState, onIntent: (OnboardingIntent) -> U
     }
 }
 
-/** Одна відповідь рядком групового списку. Квадрат — можна кілька, коло — рівно одну. */
 @Composable
 private fun ChoiceRow(title: String, hint: String, selected: Boolean, multiple: Boolean, onClick: () -> Unit) {
     val colors = Poruch.colors
     Row(
         Modifier.fillMaxWidth()
             .selectable(selected, role = if (multiple) Role.Checkbox else Role.RadioButton, onClick = onClick)
-            // Вертикально 8, а не 16: під чотирма рядками часу ще формат, і на 360 × 640 dp усе — без прокрутки. Ціль 58 dp.
+            // Вертикально 8, а не 16: на 360 × 640 dp час і формат — без прокрутки. Ціль 58 dp.
             .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)
     ) {
@@ -310,7 +286,7 @@ private fun ChoiceRow(title: String, hint: String, selected: Boolean, multiple: 
         val mark = if (multiple) RoundedCornerShape(7.dp) else Radius.pill
         Box(
             Modifier.size(24.dp)
-                // Невибране — контуром: тиха заливка вночі зливалась із рядком (1,2:1), і не було видно, що тут щось обирають.
+                // Невибране — контуром: тиха заливка вночі мала контраст 1,2:1 з рядком.
                 .then(if (selected) Modifier.background(colors.brand, mark) else Modifier.border(1.5.dp, colors.inkTertiary, mark)),
             contentAlignment = Alignment.Center
         ) {
@@ -319,7 +295,6 @@ private fun ChoiceRow(title: String, hint: String, selected: Boolean, multiple: 
     }
 }
 
-/** Слоти зі спільного модуля з підписами, у порядку тижня: будні, потім вихідні, у кожних — день, потім вечір. */
 private val timeSlots = listOf(
     TimeSlot.WEEKDAY_DAY to (R.string.slot_weekday_day to R.string.slot_weekday_day_hint),
     TimeSlot.WEEKDAY_EVENING to (R.string.slot_weekday_evening to R.string.slot_weekday_evening_hint),
@@ -333,5 +308,4 @@ private val crowds = listOf(
     Crowd.ANY to (R.string.crowd_any to R.string.crowd_any_hint)
 )
 
-/** Скільки популярних артистів показує «Про що сказати?» на екрані до 700 dp заввишки. */
 private const val ARTISTS_ON_SHORT_SCREEN = 8

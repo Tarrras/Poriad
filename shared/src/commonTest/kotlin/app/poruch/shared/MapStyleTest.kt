@@ -3,7 +3,6 @@ package app.poruch.shared
 import kotlinx.serialization.json.*
 import kotlin.test.*
 
-/** Стиль збирається як текст, тож перевіряємо, що це досі стиль: валідний JSON, унікальні шари, відомі джерела. */
 class MapStyleTest {
     private val tokens = MapTokens(
         canvas = "#F2F0EA", canvasTint = "#EAE6DA", surface = "#FFFFFF", surfaceMuted = "#EDEBE4",
@@ -37,7 +36,6 @@ class MapStyleTest {
         }
     }
 
-    /** Підписи спершу українською. */
     @Test fun labelsPreferUkrainian() {
         val labels = style(false).getValue("layers").jsonArray
             .map { it.jsonObject }.filter { it.getValue("type").jsonPrimitive.content == "symbol" }
@@ -48,7 +46,6 @@ class MapStyleTest {
         }
     }
 
-    /** Тло з токенів платформи, вода й зелень — власні кольори стилю. */
     @Test fun schemesDifferInTheirOwnHues() {
         fun water(dark: Boolean) = style(dark).getValue("layers").jsonArray
             .map { it.jsonObject }.first { it.getValue("id").jsonPrimitive.content == "water" }

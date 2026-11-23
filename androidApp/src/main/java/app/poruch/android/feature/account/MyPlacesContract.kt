@@ -5,15 +5,11 @@ import app.poruch.domain.DistrictHit
 import app.poruch.domain.Zone
 import app.poruch.domain.ZoneRules
 
-/** «Мої місця» (docs/my-places.md): райони й кола, про нові зустрічі в яких скажемо пушем. */
 data class MyPlacesState(
     val zones: List<Zone> = emptyList(),
-    /** Райони відкритого міста: чи зона — місцевість, і що є в «Додати район». */
     val districts: List<District> = emptyList(),
-    /** Райони з числами подій для шторки «Додати район»; рахуються, лише поки вона відкрита. */
     val hits: List<DistrictHit> = emptyList(),
     val city: String = "",
-    /** Звідки починається коло: центр міста. */
     val latitude: Double = 0.0,
     val longitude: Double = 0.0,
     val addingDistrict: Boolean = false,

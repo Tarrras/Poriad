@@ -1,16 +1,12 @@
 import SwiftUI
 import Shared
 
-// ---- Квиток («Корінець»)
-
-/// Форма квитка: скруглений прямокутник із двома півкруглими вирізами на лінії відриву. `stub` — довжина корінця від
-/// кінцевого краю: праворуч у горизонтального квитка, знизу у вертикального.
+/// `stub` — довжина корінця від кінцевого краю: праворуч у горизонтального квитка, знизу у вертикального.
 struct TicketShape: Shape {
     var vertical = false
     var stub: CGFloat
     var radius: CGFloat = Corner.md
     var notch: CGFloat = 7
-    /// Пробитий корінець — подія минула: кругла дірка в корінці.
     var punched = false
     func path(in rect: CGRect) -> Path {
         var cuts = Path()
@@ -28,7 +24,6 @@ struct TicketShape: Shape {
     }
 }
 
-/// Перфорація на лінії відриву: крапки кольору полотна, ніби дірочки наскрізь.
 private struct Perforation: Shape {
     var vertical: Bool
     var stub: CGFloat
@@ -46,13 +41,10 @@ private struct Perforation: Shape {
     }
 }
 
-/// Штрих перфорації: крапки кольору полотна на кроці 6.
 private let perforation = StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [0.1, 6])
 
-/// Лінія відриву поза квитком: та сама перфорація ділить поле «Коли» на день і годину. Завширшки зі штрих, лінія
-/// посередині: вигляд нульової ширини SwiftUI не малює.
+/// Завширшки зі штрих, лінія посередині: вигляд нульової ширини SwiftUI не малює.
 struct TearLine: View {
-    /// Поперек поля: на великому шрифті день стоїть над годиною.
     var across = false
     var body: some View {
         if across {
@@ -63,18 +55,15 @@ struct TearLine: View {
     }
 }
 
-/// Квиток — головний предмет застосунку: основна частина на поверхні й корінець, залитий кольором жанру, за перфорацією.
-/// Афішна подія — надрукований квиток із часом на корінці, зустріч від людей — квиток ще й з місцями. Обидві частини
-/// тягнуться на висоту довшої, тож висоту задає вміст, а не місце виклику.
+/// Обидві частини тягнуться на висоту довшої: висоту задає вміст, а не місце виклику.
 struct Ticket<Main: View, Stub: View>: View {
     var vertical = false
     let stubColor: Color
-    /// Довжина корінця при стандартному тексті; з Dynamic Type росте разом із цифрами, до півтора раза.
+    /// При стандартному тексті; з Dynamic Type росте до 1,5×.
     var stubLength: CGFloat = 84
     var radius: CGFloat = Corner.md
     var punched = false
     var surface: Color = Palette.surface
-    /// Контур поверх квитка тією ж формою: пунктир порожнього квитка, рамка вибраного на мапі.
     var outline: (Color, StrokeStyle)? = nil
     @ViewBuilder let main: () -> Main
     @ViewBuilder let stub: () -> Stub
@@ -105,15 +94,12 @@ struct Ticket<Main: View, Stub: View>: View {
     }
 }
 
-/// Друк корінця: велика година табличними цифрами, під нею день, а в зустрічі від людей — місця «3/8».
-/// `row` — розкладка нижнього корінця вертикального квитка: година ліворуч, день і місця праворуч.
+/// `row` — нижній корінець вертикального квитка: година ліворуч, день і місця праворуч.
 struct StubTime: View {
     let event: Event
     var compact = false
     var row = false
     var showsSeats = true
-    /// Жанр словами над часом: колір корінця сам по собі нічого не каже, поки не підписаний. Малий корінець рядка його
-    /// не друкує — там жанр стоїть текстом поруч.
     var showsGenre = true
     private var genre: String? {
         let name = categoryName(event.category)
@@ -155,8 +141,6 @@ struct StubTime: View {
                     }
                 }
                 .padding(.horizontal, Space.md)
-                // Під цифрами години лишається порожнє місце нижніх виносних, і центрований друк прилипав жанром до
-                // перфорації (4 зверху проти 12 знизу). Відступ зверху опускає його на 4 — видимі поля рівні.
                 .padding(.top, Space.sm)
             } else {
                 VStack(spacing: 2) {
@@ -169,20 +153,17 @@ struct StubTime: View {
             }
         }
         .foregroundStyle(.white)
-        // Корінець росте лише до 1,5×, тож і друк на ньому — не більше: на AX5 «ЗАВТРА» й день обрізались. Повністю
-        // дату читає VoiceOver і квиток поруч.
+        // Корінець росте лише до 1,5×, тож і друк на ньому обмежено (на AX5 обрізався); повну дату читає VoiceOver.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
     }
 }
 
-/// Малий корінець у рядку списку: година й день на плитці кольору жанру з вирізами з боків. Стовпець корінців вирівнює
-/// рядки, як розклад. Минулу подію пробито.
 struct StubTile: View {
     let event: Event
     var size: CGFloat = 60
-    /// Росте з текстом до 1,5×, як корінець квитка: на великому шрифті «18:00» стискалось до «18…».
+    /// Росте з текстом до 1,5×, як корінець квитка.
     @ScaledMetric(relativeTo: .title) private var textScale: CGFloat = 1
     private var side: CGFloat { size * min(max(textScale, 1), 1.5) }
     var body: some View {
@@ -190,23 +171,18 @@ struct StubTile: View {
             .frame(width: side, height: side)
             .background(ticketStub(event))
             .clipShape(TicketShape(vertical: true, stub: side / 2, radius: Corner.sm, notch: 4))
-            // Минулу подію пробито: дірка в куті плитки, а не через цифри.
             .overlay(alignment: .topTrailing) {
                 if event.hasEnded(now: nowInstant()) { Circle().fill(Palette.canvas).frame(width: 9, height: 9).padding(6) }
             }
     }
 }
 
-/// Маленька ілюстрація з квитків замість сірої плитки з гліфом (10.11, «Папір»): там, де екран кличе до дії, а показати
-/// ще нічого. Крихітні квитки тієї ж форми, корінці — кольорами жанрів; лише прикраса. `deck` — три вертикальні картки
-/// віялом, як стос «Ваш тиждень»; `pair` — квиток і порожнє місце поруч: на подію ще ніхто не шукає компанію.
 struct MiniTickets: View {
     enum Kind { case deck, pair }
     let kind: Kind
     let genres: [EventCategory]
     var side: CGFloat = 52
 
-    /// Квиток-крихітка; без жанру — порожнє місце пунктиром.
     private func card(_ category: EventCategory?, width: CGFloat, height: CGFloat, vertical: Bool) -> some View {
         let stub = (vertical ? height : width) * 0.34
         let shape = TicketShape(vertical: vertical, stub: stub, radius: 3, notch: 1.5)
@@ -248,7 +224,6 @@ struct MiniTickets: View {
     }
 }
 
-/// Штамп стану на квитку: контур тоном і легкий нахил, як гумовий штамп на касі. На фото й корінці — білий по затемненню.
 struct TicketStamp: View {
     let text: String
     var tone: BadgeTone = .neutral
@@ -277,13 +252,11 @@ struct TicketStamp: View {
     }
 }
 
-/// Штамп, що падає з розмаху (docs/design-wow-1.5.md, «Рух»): ×2.4 і −16° → удар ×0.92, −3° → ×1.04 → ×1, −4° за
-/// 0,52 с, і важкий тактильний відгук саме в мить удару. Б'є лише на зміну `hit`, тож повторний показ стоїть спокійно.
-/// «Зменшити рух» — проявляється в сталому масштабі, як «ЗБЕРЕЖЕНО» у стосі.
+/// Б'є лише на зміну `hit`: повторний показ стоїть спокійно. Reduce Motion — без масштабу й нахилу.
 struct StampDrop: View {
     let stamp: TicketStamp
     let hit: Int
-    /// Удар уже чекає (`hit` зміниться наступним оновленням): до нього штамп прозорий, а не кадр у спокої перед ×2.4.
+    /// `hit` зміниться наступним оновленням: до удару штамп прозорий, а не кадр у спокої.
     var armed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var impact = 0
@@ -325,6 +298,6 @@ private struct StampPose {
     var opacity: Double = 1
 }
 
-/// Розгін до удару й відскок — ті самі криві, що на сайті (`cubic-bezier(.55, 0, .9, .45)` і `(.2, .8, .3, 1)`).
+/// Ті самі криві, що на сайті: `cubic-bezier(.55, 0, .9, .45)` і `(.2, .8, .3, 1)`.
 private let stampSwing = UnitCurve.bezier(startControlPoint: UnitPoint(x: 0.55, y: 0), endControlPoint: UnitPoint(x: 0.9, y: 0.45))
 private let stampRebound = UnitCurve.bezier(startControlPoint: UnitPoint(x: 0.2, y: 0.8), endControlPoint: UnitPoint(x: 0.3, y: 1))

@@ -1,6 +1,5 @@
 package app.poruch.shared
 
-/** Кольори, які стиль мапи бере з дизайн-системи платформи. Свої лише в води, зелені й рейок. */
 data class MapTokens(
     val canvas: String,
     val canvasTint: String,
@@ -13,16 +12,12 @@ data class MapTokens(
     val dark: Boolean
 )
 
-/** Звідки беруться тайли і шрифти. Прості `val`, щоб iOS теж їх читав. Атрибуція їде в TileJSON сервера. */
+/** Прості `val`, не `const`: їх читає iOS. Атрибуцію віддає TileJSON сервера. */
 object MapEndpoints {
     val TILES = "https://tiles.openfreemap.org/planet"
     val GLYPHS = "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf"
 }
 
-/**
- * Власний стиль мапи замість готового: тло — той самий папір, що й екрани, дороги — поверхня
- * карток, і лише піни мають право кричати. Схема OpenMapTiles, тож підійде будь-який її сервер.
- */
 fun poruchMapStyle(
     tokens: MapTokens,
     tilesUrl: String = MapEndpoints.TILES,
@@ -59,7 +54,6 @@ fun poruchMapStyle(
     """.trimIndent()
 }
 
-/** Кольори лише для мапи: у палітрі застосунку немає води й зелені. */
 private class MapColors(
     val land: String, val landTint: String, val green: String, val water: String, val waterLine: String,
     val building: String, val buildingLine: String, val roadFill: String, val roadCasing: String,
@@ -79,7 +73,6 @@ private fun mapColors(t: MapTokens) = if (t.dark) MapColors(
     label = t.ink, labelMuted = t.inkSecondary, labelFaint = t.inkTertiary, labelHalo = t.canvas, waterLabel = "#6E858F"
 )
 
-/** Спершу українська назва, потім будь-яка з тайла. */
 private const val NAME = """["coalesce", ["get", "name:uk"], ["get", "name"]]"""
 private const val REGULAR = """["Noto Sans Regular"]"""
 private const val BOLD = """["Noto Sans Bold"]"""
@@ -115,7 +108,6 @@ private fun waterway(c: MapColors) = """
       "filter": $LINES,
       "paint": { "line-color": "${c.waterLine}", "line-width": ${zoom(9 to 0.6, 16 to 3.5)} } }"""
 
-/** Будинки з'являються лише на зумі, де вони щось означають. */
 private fun buildings(c: MapColors) = """
     { "id": "building", "type": "fill", "source": "openmaptiles", "source-layer": "building", "minzoom": 13,
       "paint": { "fill-color": "${c.building}", "fill-outline-color": "${c.buildingLine}",
@@ -165,7 +157,6 @@ private fun boundary(c: MapColors) = """
       "paint": { "line-color": "${c.boundary}", "line-opacity": 0.45, "line-dasharray": [4, 3],
                  "line-width": ${zoom(3 to 0.8, 10 to 1.6)} } }"""
 
-/** Назви вулиць з'являються пізно, провулки ще пізніше: нижче пішохідного зуму текст змагається з пінами. */
 private fun roadLabels(c: MapColors) = """
     { "id": "label-road-major", "type": "symbol", "source": "openmaptiles", "source-layer": "transportation_name", "minzoom": 14,
       "filter": ["match", ["get", "class"], ["motorway", "trunk", "primary", "secondary", "tertiary"], true, false],
@@ -178,17 +169,14 @@ private fun roadLabels(c: MapColors) = """
                   "text-size": ${zoom(16 to 10.0, 19 to 11.5)}, "text-letter-spacing": 0.02, "text-rotation-alignment": "map" },
       "paint": { "text-color": "${c.labelFaint}", "text-halo-color": "${c.labelHalo}", "text-halo-width": 1.1 } }"""
 
-/** Ріки й озера підписані, лише поки в кадрі все місто: ближче тайли віддають кожен фонтан як `lake`. */
+/** Лише поки в кадрі все місто: ближче тайли віддають кожен фонтан як `lake`. */
 private fun waterLabels(c: MapColors) = """
     { "id": "label-water", "type": "symbol", "source": "openmaptiles", "source-layer": "water_name", "minzoom": 8, "maxzoom": 12.5,
       "layout": { "text-field": $NAME, "text-font": $ITALIC, "text-max-width": 6, "text-letter-spacing": 0.1,
                   "text-size": ${zoom(8 to 11.0, 12 to 13.0)} },
       "paint": { "text-color": "${c.waterLabel}", "text-halo-color": "${c.labelHalo}", "text-halo-width": 1.2 } }"""
 
-/**
- * Райони набрані як заголовок секції в застосунку: капітель, широкий трекінг. Лише ті, які
- * назвуть, домовляючись про зустріч: `rank` до 25, інакше підписи ховають піни.
- */
+/** `rank` до 25: інакше підписи районів ховають піни. */
 private fun districtLabels(c: MapColors) = """
     { "id": "label-district", "type": "symbol", "source": "openmaptiles", "source-layer": "place", "minzoom": 12.5,
       "filter": ["all", ["match", ["get", "class"], ["suburb", "quarter"], true, false], ["<=", ["get", "rank"], 25]],
@@ -203,7 +191,6 @@ private fun settlementLabels(c: MapColors) = """
                   "text-size": ${zoom(8 to 11.0, 13 to 13.0)} },
       "paint": { "text-color": "${c.labelMuted}", "text-halo-color": "${c.labelHalo}", "text-halo-width": 1.3 } }"""
 
-/** Назва міста згасає до того, як мапа на ньому відкриється: місто вже назване в контролі зверху. */
 private fun cityLabels(c: MapColors) = """
     { "id": "label-city", "type": "symbol", "source": "openmaptiles", "source-layer": "place", "minzoom": 4,
       "filter": ["match", ["get", "class"], ["city", "state", "country"], true, false],

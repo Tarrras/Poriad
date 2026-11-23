@@ -73,27 +73,18 @@ import app.poruch.domain.RatingTag
 import app.poruch.domain.ReportReason
 import app.poruch.domain.ShelterKind
 
-// Обкладинка деталей і її геометрія. Розрізано з DetailScreen.kt.
-
-/**
- * Обкладинка на весь верх екрана — та сама афіша, що й велика картка головної ([EventArt]): без фото
- * насичений градієнт категорії, а не бліда пастель. Назва й стан лежать на затемненні внизу: одна сцена,
- * а не фото з підписом. Низ на [HERO_OVERLAP] ховається під аркушем секцій.
- */
 @Composable
 internal fun Hero(event: Event, state: DetailState, scroll: ScrollState, onIntent: (DetailIntent) -> Unit) {
     val room = state.screen.room
-    // Фото й відео від організатора — каруселлю замість обкладинки; без них — та сама афіша, що й на головній.
     val media = event.media
     val pager = rememberPagerState { media.size }
     Box(Modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().height(heroHeight())) {
-            // Відео грає, лише поки обкладинку видно: прокрутили під аркуш — стоїть.
             val visibleUntil = with(LocalDensity.current) { (heroHeight() - HERO_OVERLAP).toPx() }
             val onScreen by remember(visibleUntil) { derivedStateOf { scroll.value < visibleUntil } }
             if (media.isNotEmpty()) MediaCarousel(media, pager, Modifier.fillMaxSize(), onScreen)
             else EventArt(event, Modifier.fillMaxSize(), glyph = 260.dp, glyphDrop = 120.dp)
-            // Обкладинка довільна, тож тонка тінь зверху тримає смугу статусу читабельною.
+            // Обкладинка довільна: тінь зверху тримає смугу статусу читабельною.
             Box(
                 Modifier.fillMaxWidth().align(Alignment.TopCenter)
                     .windowInsetsTopHeight(WindowInsets.statusBars.add(WindowInsets(top = Spacing.lg)))
@@ -111,24 +102,20 @@ internal fun Hero(event: Event, state: DetailState, scroll: ScrollState, onInten
         }
         Column(
             Modifier.align(Alignment.BottomStart).padding(horizontal = Spacing.page).padding(bottom = HERO_OVERLAP + Spacing.xl)
-                // Текст їде зі стрічкою, а смуга статусу з'являється лише з аркушем: назва гасне, поки не дійшла до годинника.
+                // Назва гасне, поки не дійшла до годинника: смуга статусу з'являється лише з аркушем.
                 .graphicsLayer {
                     // Читання в шарі, а не в композиції: прокрутка не перескладає обкладинку.
                     val faded = 1f - (scroll.value - HERO_TEXT_FADE_FROM.toPx()) / HERO_TEXT_FADE.toPx()
-                    // Скасування каже штамп над назвою; приглушена до 70 % біла назва на затемненні втрачала контраст.
+                    // Скасування каже штамп, а не приглушена назва: біла на 70 % на затемненні втрачала контраст.
                     alpha = faded.coerceIn(0f, 1f)
                 },
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
-            // Стан квитка — штампом над назвою, лише коли з ним щось сталось (як на квитках стрічки). Жанр і джерело
-            // афіші — тихим рядком під назвою: пігулки були окремою мовою міток, а жанр ще й надрукований на корінці панелі.
             val stamp: Triple<String, BadgeTone, ImageVector?>? = when {
                 state.screen.cancelled -> Triple(stringResource(R.string.cancelled_short), BadgeTone.Danger, null)
                 state.screen.listing != null -> listingStamp(state.screen.listing!!)?.let { Triple(it.first, it.second, null) }
-                // Своя прихована: «За посиланням» з ланкою — що «Ви організатор», і так видно з дій нижче.
                 state.screen.organizer && room?.linkOnly == true -> Triple(stringResource(R.string.link_only_stamp), BadgeTone.Neutral, PoruchIcons.link)
                 state.screen.organizer -> Triple(stringResource(R.string.you_organize), BadgeTone.Neutral, null)
-                // Після кінця лишається лише факт участі: черга й місця вже нічого не значать.
                 state.screen.ended -> if (room?.joined == true) Triple(stringResource(R.string.went), BadgeTone.Neutral, PoruchIcons.check) else null
                 room?.joined == true -> Triple(stringResource(R.string.going), BadgeTone.Success, PoruchIcons.check)
                 state.screen.waitlisted -> Triple(stringResource(R.string.in_queue), BadgeTone.Accent, PoruchIcons.queue)
@@ -136,7 +123,6 @@ internal fun Hero(event: Event, state: DetailState, scroll: ScrollState, onInten
                 room?.isScarce == true -> Triple(stringResource(R.string.seats_left, room.seatsLeft), BadgeTone.Accent, null)
                 else -> null
             }
-            // Хто кличе приходить окремою відповіддю: рядок проявляється, назва піднімається пружиною, а не стрибком.
             val reduced = Poruch.reducedMotion
             AnimatedVisibility(
                 state.screen.inviter != null,
@@ -144,7 +130,7 @@ internal fun Hero(event: Event, state: DetailState, scroll: ScrollState, onInten
                 exit = fadeOut(Motion.quick(reduced)) + shrinkVertically(if (reduced) snap() else Motion.spring())
             ) { state.screen.inviter?.let { InviterLine(it) } }
             stamp?.let { (text, tone, icon) -> TicketStamp(text, tone, icon, onFill = true) }
-            // «Стендап · Афіша · Badseller»: афіша завжди підписана джерелом — атрибуція обов'язкова.
+            // Афіша завжди підписана джерелом — атрибуція обов'язкова.
             val meta = listOfNotNull(
                 stringResource(categoryLabel(event.category)).takeIf { it.isNotBlank() },
                 state.screen.listing?.let {
@@ -152,7 +138,6 @@ internal fun Hero(event: Event, state: DetailState, scroll: ScrollState, onInten
                 }
             ).joinToString(" · ")
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                // Дата й час — на корінці квитка внизу екрана, тож над назвою їх не повторюємо.
                 Text(event.displayTitle, style = PoruchType.brandDisplay, color = Color.White)
                 Text(
                     meta, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.8f),
@@ -163,30 +148,22 @@ internal fun Hero(event: Event, state: DetailState, scroll: ScrollState, onInten
     }
 }
 
-/**
- * «Тарас кличе тебе» (docs/invites.md): подію відкрили з посилання-запрошення. Над усім іншим на обкладинці — це
- * відповідь на «чому я тут», як рядок причини на квитках стрічки, лише голосом друга.
- */
 @Composable
 private fun InviterLine(inviter: Inviter) {
     Row(
         Modifier.semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically
     ) {
-        // Аватар росте разом із підписом, до 1,5×.
         val avatar = 28.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.5f)
         Avatar(inviter.name, inviter.avatarUrl, avatar, Modifier.border(1.5.dp, Color.White.copy(alpha = 0.85f), CircleShape))
         Text(stringResource(R.string.invite_from, inviter.name), style = MaterialTheme.typography.labelLarge, color = Color.White, maxLines = 2)
     }
 }
 
-/** Висота обкладинки й скільки її низу ховається під аркушем секцій. */
-/** Висота обкладинки: 480 dp, але не більше 60 % вікна — у ландшафті вона інакше була вища за екран. */
+// Не більше 60 % вікна: у ландшафті 480 dp були вищі за екран.
 @Composable
 internal fun heroHeight(): Dp = minOf(480.dp, (LocalConfiguration.current.screenHeightDp * 0.6f).dp)
 internal val HERO_OVERLAP = 28.dp
-/** Звідки й за скільки гасне текст на обкладинці при прокрутці. */
 internal val HERO_TEXT_FADE_FROM = 100.dp
 internal val HERO_TEXT_FADE = 140.dp
-/** За скільки проявляється смуга під статусом, поки аркуш під'їжджає до неї. */
 internal val SCRIM_FADE = 40.dp

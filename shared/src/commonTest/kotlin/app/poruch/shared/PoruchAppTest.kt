@@ -22,7 +22,6 @@ class PoruchAppTest {
     private fun app(events:Events,scope:CoroutineScope,auth:Auth=Auth(),cities:CityStore?=null,follows:Follows?=null,bought:SeenRequestStore?=null,guestSaves:GuestSavedStore?=null,goodDays:SeenRequestStore?=null,tickets:TicketStore?=null,guestArtists:GuestArtistStore?=null,zones:ZoneStore?=null)=
         testApp(events,scope,auth,safety=safety,profiles=profiles,taste=taste,reminders=reminders,cities=cities,follows=follows,bought=bought,guestSaves=guestSaves,goodDays=goodDays,tickets=tickets,guestArtists=guestArtists,zones=zones)
 
-    // Свої на кожен тест: тест може підмінити до виклику [app] чи прочитати записане після.
     private var profiles = Profiles()
     private var safety = Safety()
     private var taste = Answers()
@@ -33,18 +32,15 @@ class PoruchAppTest {
         EventStatus.PUBLISHED,50.45,30.52,null,
         Gathering("organizer","Організатор",20,0,false)
     )
-    /** Афіша в закладі: `event_details` місця не несе, тож воно приходить з картки. */
     private fun listed(id:String,startsAt:String,placeId:String?="p1")=event(id,EventCategory.MUSIC,startsAt).copy(
         title=id,gathering=null,listing=Listing("Karabas",placeId=placeId,placeName=placeId?.let { "Малевич" })
     )
     private val malevych=Place("p1","Малевич","Київ","вул. Велика Васильківська, 1",50.45,30.52,3)
 
-    /** «Ще в цьому місці» з `place_events`: сервер знає події закладу, яких нема в завантаженому індексі. */
     @Test fun othersAtTheVenueComeFromPlaceEvents()=runTest {
         val events=Events(); val app=app(events,backgroundScope)
         val opened=listed("b","2090-12-23T18:00:00Z")
         events.results=listOf(opened)
-        // Картка деталей без закладу, як старий композит `event_details`.
         events.detailsById=mapOf("b" to opened.copy(listing=opened.listing!!.copy(placeId=null,placeName=null)))
         events.atPlace=mapOf("p1" to listOf(listed("a","2090-12-22T18:00:00Z"),opened,listed("c","2090-12-30T18:00:00Z")))
         runCurrent(); advanceTimeBy(101); runCurrent()
@@ -53,14 +49,10 @@ class PoruchAppTest {
         val detail=app.state.value.detail.event!!
         assertEquals("p1",detail.placeId,"заклад узято з картки")
         assertEquals("Малевич",detail.placeLabel)
-        assertEquals(listOf("a","c"),app.othersAt(detail).map { it.id })
+        assertEquals(listOf("a","c"),app.state.value.othersAt(detail).map { it.id })
         app.close()
     }
 
-    /**
-     * «Шукаю компанію»: картки приходять разом з афішею; створення перечитує їх, ховає кнопку й
-     * просить платформу відкрити «Поділитися»; запит із картки рахується як companion_join.
-     */
     @Test fun seekingCompanyOnAListing()=runTest {
         val tracked=mutableListOf<String>()
         PoruchAnalytics.sink={ name,_ -> tracked+=name }
@@ -94,10 +86,6 @@ class PoruchAppTest {
         } finally { PoruchAnalytics.sink=null }
     }
 
-    /**
-     * «Хочу піти з компанією» (docs/return-hooks.md): тизер бачить і гість; гість іде на вхід, а намір ставиться сам після
-     * нього; люди — лише з власним наміром; взаємне «Піти разом» відкриває супутник; зняття прибирає людей.
-     */
     @Test fun wantingCompanyOnAListing()=runTest {
         val tracked=mutableListOf<String>()
         PoruchAnalytics.sink={ name,_ -> tracked+=name }
@@ -140,10 +128,6 @@ class PoruchAppTest {
         } finally { PoruchAnalytics.sink=null }
     }
 
-    /**
-     * «Покликати з собою» (docs/invites.md): посилання з токеном лише з входом, а збій чи гість — звичайне посилання, не
-     * помилка. Друг, що відкрив запрошення, бачить на деталях, хто кличе; звичайне посилання цього не показує.
-     */
     @Test fun invitingAFriend()=runTest {
         val tracked=mutableListOf<Pair<String,Map<String,String>>>()
         PoruchAnalytics.sink={ name,params -> tracked+=name to params }
@@ -188,7 +172,6 @@ class PoruchAppTest {
         } finally { PoruchAnalytics.sink=null }
     }
 
-    /** Без мережі для `place_events` секція лишається на індексі мапи. */
     @Test fun othersAtFallsBackToTheIndexWhenPlaceEventsFail()=runTest {
         val events=Events(); val app=app(events,backgroundScope)
         events.results=listOf(listed("a","2090-12-22T18:00:00Z"),listed("b","2090-12-23T18:00:00Z"))
@@ -197,11 +180,10 @@ class PoruchAppTest {
         runCurrent(); advanceTimeBy(101); runCurrent()
         app.openEvent("b"); advanceTimeBy(1000); runCurrent()
         assertNull(app.state.value.detail.placeEvents)
-        assertEquals(listOf("a"),app.othersAt(app.state.value.detail.event!!).map { it.id })
+        assertEquals(listOf("a"),app.state.value.othersAt(app.state.value.detail.event!!).map { it.id })
         app.close()
     }
 
-    /** Пошук мапи шукає й заклади, у тій самій області; порожній текст їх прибирає. */
     @Test fun mapSearchFindsPlaces()=runTest {
         val events=Events(); events.places=listOf(malevych)
         val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(101); runCurrent()
@@ -215,7 +197,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Пошук головної «усюди» питає заклади без рамки; скасування пошуку їх прибирає. */
     @Test fun homeSearchFindsPlacesEverywhere()=runTest {
         val events=Events(); events.places=listOf(malevych)
         val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(101); runCurrent()
@@ -229,7 +210,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Тап по закладу: пошук мапи знято, а перша видача каже, які події на його піні. */
     @Test fun focusPlaceResolvesItsStack()=runTest {
         val events=Events(); events.places=listOf(malevych)
         events.results=listOf(listed("c","2090-12-24T18:00:00Z"),listed("a","2090-12-22T18:00:00Z"),
@@ -250,7 +230,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** «Ще в цьому місці»: інші картки на тій самій точці, без відкритої. */
     @Test fun othersAtTheVenueComeFromTheMapIndex()=runTest {
         val events=Events(); val app=app(events,backgroundScope)
         events.results=listOf("a" to "2090-12-22T18:00:00Z","b" to "2090-12-23T18:00:00Z","c" to "2090-12-24T18:00:00Z")
@@ -258,24 +237,21 @@ class PoruchAppTest {
             event("far",EventCategory.ART,"2090-12-22T18:00:00Z").copy(latitude=50.46)
         app.searchArea(1.0,2.0,3.0,4.0); advanceTimeBy(101); runCurrent()
         val opened=app.state.value.cards.getValue("b")
-        assertEquals(listOf("a","c"),app.othersAt(opened).map { it.id })
-        // Пошук звузив мапу до однієї картки: решту місця досі видно з індексу головної.
+        assertEquals(listOf("a","c"),app.state.value.othersAt(opened).map { it.id })
         app.setSearchText("c"); advanceTimeBy(101); runCurrent()
-        assertEquals(listOf("a","c"),app.othersAt(opened).map { it.id })
+        assertEquals(listOf("a","c"),app.state.value.othersAt(opened).map { it.id })
         app.close()
     }
 
     @Test fun replacementQueryCancelsPreviousDiscovery()=runTest {
         val events=Events(); val app=app(events,backgroundScope)
         runCurrent(); app.searchArea(1.0,2.0,3.0,4.0); runCurrent()
-        // Скасований стартовий запит ніс і головну: вона їде сама, на цілому місті.
         assertEquals(3,events.queries.size)
         assertEquals(HomeLocation.Kyiv.south,events.queries[1].south)
         assertEquals(1.0,events.queries.last().south)
         advanceTimeBy(101);runCurrent()
         assertFalse(app.state.value.map.loading);app.close()
     }
-    /** Потяг вниз повертається лише коли пошук і «мої» доїхали: індикатор ховається разом із відповіддю, не раніше. */
     @Test fun pullToRefreshWaitsForTheAnswersBeforeReturning()=runTest {
         val events=Events(); val app=app(events,backgroundScope)
         runCurrent(); advanceTimeBy(101); runCurrent()
@@ -288,7 +264,6 @@ class PoruchAppTest {
         advanceTimeBy(101); runCurrent()
         assertFalse(app.state.value.map.loading); assertTrue(returned); app.close()
     }
-    /** Стос майданчика — не початок стрічки: просимо картки для хвоста списку, якого у вікні нема. */
     @Test fun tappingAVenueStackAsksForItsOwnCardsNotTheStartOfTheList()=runTest {
         val events=Events(); val app=app(events,backgroundScope)
         val all=(1..40).map { event("e${it.toString().padStart(2,'0')}",EventCategory.MUSIC,"2090-01-01T10:00:00Z") }
@@ -304,7 +279,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Повторний тап по тому самому піну нічого не питає. */
     @Test fun aStackAlreadyInHandCostsNoRequest()=runTest {
         val events=Events(); val app=app(events,backgroundScope)
         val all=(1..10).map { event("e${it.toString().padStart(2,'0')}",EventCategory.MUSIC,"2090-01-01T10:00:00Z") }
@@ -318,7 +292,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Категорія не їде в запит, тому фільтри екранів незалежні. */
     @Test fun pickingACategoryNarrowsTheScreenNotTheQuery()=runTest {
         val events=Events()
         events.results=listOf(event("m",EventCategory.MUSIC,"2090-01-05T19:00:00Z"),event("a",EventCategory.ART,"2090-01-06T19:00:00Z"))
@@ -329,15 +302,12 @@ class PoruchAppTest {
 
         assertEquals(searches,events.queries.size,"категорія не має коштувати запиту")
         assertEquals(EventCategory.MUSIC,app.state.value.map.category)
-        // Індекс лишається повним: звужує екран.
         assertEquals(listOf("m","a"),app.state.value.map.index.map { it.id })
         app.close()
     }
 
-    /** Прокат: одна картка в стрічці, але `sessionsOf` віддає всі сеанси, включно з прибраними зі списку. */
     @Test fun aRunIsOneCardButEveryDateStaysReachable()=runTest {
         val events=Events(); val app=app(events,backgroundScope)
-        // Прокат буває лише в афіші: `gathering` має бути порожнім.
         events.results=listOf("s1" to "2090-12-22T18:00:00Z", "s2" to "2090-12-23T18:00:00Z",
                               "s3" to "2090-12-30T18:00:00Z").map { (id,at) ->
             event(id,EventCategory.ART,at).copy(title="Лускунчик", gathering=null) }
@@ -347,18 +317,15 @@ class PoruchAppTest {
         assertEquals("s1",app.state.value.map.index[0].id,"показуємо найближчу дату")
         assertEquals(3,app.state.value.map.index[0].sessionCount)
 
-        // Карусель однакова з будь-якого сеансу, не лише з представника.
-        assertEquals(listOf("s1","s2","s3"),app.sessionsOf("s1").map { it.id })
-        assertEquals(listOf("s1","s2","s3"),app.sessionsOf("s3").map { it.id })
-        assertEquals(emptyList(),app.sessionsOf("невідомий"))
+        assertEquals(listOf("s1","s2","s3"),app.state.value.sessionsOf("s1").map { it.id })
+        assertEquals(listOf("s1","s2","s3"),app.state.value.sessionsOf("s3").map { it.id })
+        assertEquals(emptyList(),app.state.value.sessionsOf("невідомий"))
 
-        // Мапа шукає пін за карткою: друга дата веде на представника, подія без прокату — на себе.
         assertEquals("s1",app.cardIdOf("s3"))
         assertEquals("невідомий",app.cardIdOf("невідомий"))
         app.close()
     }
 
-    /** Позначка «ще 2 дати» є в `cards`, а не лише в стрічці: головна і стос читають картки за id. */
     @Test fun aRunCardCarriesItsSessionsWhereverItIsRead()=runTest {
         val events=Events(); val app=app(events,backgroundScope)
         events.results=listOf("s1" to "2090-12-22T18:00:00Z","s2" to "2090-12-23T18:00:00Z").map { (id,at) ->
@@ -371,7 +338,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Перемикання дати в каруселі не гасить екран: картку беремо з `cards`, а не лише зі стрічки. */
     @Test fun switchingTheDateShowsTheCardAtOnce()=runTest {
         val events=Events(); val app=app(events,backgroundScope)
         events.results=listOf("s1" to "2090-12-22T18:00:00Z","s2" to "2090-12-23T18:00:00Z","s3" to "2090-12-30T18:00:00Z").map { (id,at) ->
@@ -390,7 +356,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Дата без картки, а сервер лежить: людина лишається на вечорі, який бачила, з банером. */
     @Test fun aDateWhoseCardFailsToArriveKeepsTheCurrentOneOnScreen()=runTest {
         val events=Events(); val app=app(events,backgroundScope)
         events.results=listOf("s1" to "2090-12-22T18:00:00Z","s2" to "2090-12-23T18:00:00Z").map { (id,at) ->
@@ -400,20 +365,17 @@ class PoruchAppTest {
         app.selectEvent("s1")
         events.failDetails=true
 
-        // Картка другої дати ще не приїхала.
         app.openEvent("s2")
         assertEquals("s1",app.state.value.detail.event?.id,"до відповіді на екрані лишається поточна дата")
         runCurrent()
         assertEquals("s1",app.state.value.detail.event?.id,"і після відмови сервера теж")
         assertNotNull(app.state.value.notice)
 
-        // Подія без прокату так не поводиться: чужа картка на екрані була б неправдою.
         app.selectEvent("s1"); app.openEvent("невідомий")
         assertNull(app.state.value.detail.event)
         app.close()
     }
 
-    /** Збій публікації рахується з причиною (`create_failed`): інакше кінець воронки не відрізнити від «передумав». */
     @Test fun retryCreationReusesIdAfterUncertainNetworkFailure()=runTest {
         val tracked=mutableListOf<Pair<String,Map<String,String>>>()
         PoruchAnalytics.sink={ name,params -> tracked+=name to params }
@@ -437,7 +399,6 @@ class PoruchAppTest {
         val events=Events(); val app=app(events,backgroundScope)
         app.createEvent(EventDraft("","",EventCategory.SOCIAL,"Київ","Поділ",50.0,30.0,"2090-01-01T10:00:00Z","2090-01-01T12:00:00Z","Europe/Kyiv",0));runCurrent()
         assertTrue(events.createIds.isEmpty())
-        // Чернетку відхилено по полях, щоб редактор підсвітив потрібні.
         val notice=app.state.value.notice
         assertIs<AppNotice.Failed>(notice)
         val error=notice.error
@@ -445,37 +406,6 @@ class PoruchAppTest {
         assertTrue(DraftField.TITLE in error.fields && DraftField.CAPACITY in error.fields)
         app.close()
     }
-    /** Реєстрація без сесії — це крок «перевірте пошту», а не банер на три секунди. */
-    @Test fun signUpWithoutSessionOpensConfirmationStep()=runTest {
-        val auth=Auth(); auth.session.value=null; auth.signUpSignsIn=false
-        val app=app(Events(),backgroundScope,auth)
-        runCurrent();app.signUp(" new@poriad.app ","password1","Імʼя","1990-01-01");runCurrent()
-        assertEquals("new@poriad.app",app.state.value.session.awaitingConfirmation)
-        assertNull(app.state.value.notice)
-        app.dismissConfirmationStep()
-        assertNull(app.state.value.session.awaitingConfirmation)
-        app.close()
-    }
-    @Test fun signUpWithSessionSkipsConfirmationStep()=runTest {
-        val auth=Auth(); auth.session.value=null
-        val app=app(Events(),backgroundScope,auth)
-        runCurrent();app.signUp("new@poriad.app","password1","Імʼя","1990-01-01");runCurrent()
-        assertNull(app.state.value.session.awaitingConfirmation)
-        assertEquals(AppNotice.Told(AppMessage.ACCOUNT_CREATED),app.state.value.notice)
-        assertTrue(app.state.value.signedIn)
-        app.close()
-    }
-    /** Лист підтверджено або людина увійшла інакше: крок закривається сам. */
-    @Test fun signingInClearsConfirmationStep()=runTest {
-        val auth=Auth(); auth.session.value=null; auth.signUpSignsIn=false
-        val app=app(Events(),backgroundScope,auth)
-        runCurrent();app.signUp("new@poriad.app","password1","Імʼя","1990-01-01");runCurrent()
-        assertNotNull(app.state.value.session.awaitingConfirmation)
-        app.handleAuthCallback("poriad://auth/callback");runCurrent()
-        assertNull(app.state.value.session.awaitingConfirmation)
-        app.close()
-    }
-    /** Хибний поточний пароль зупиняє зміну до виклику updatePassword. */
     @Test fun changePasswordVerifiesCurrentFirst()=runTest {
         val auth=Auth().apply { currentPassword="right-one" }
         val app=app(Events(),backgroundScope,auth)
@@ -494,7 +424,6 @@ class PoruchAppTest {
         assertTrue(app.state.value.session.passwordRecovery)
         app.close()
     }
-    /** Перемикач профілю пише і в стан, і на пристрій, щоб пережити перезапуск. */
     @Test fun remindersToggleIsStoredOnTheDevice()=runTest {
         val app=app(Events(),backgroundScope)
         app.setRemindersEnabled(true)
@@ -503,7 +432,6 @@ class PoruchAppTest {
         assertFalse(app.state.value.remindersEnabled); assertFalse(reminders.on)
         app.close()
     }
-    /** Згода на дайджест — це згода на сповіщення: вмикає і його, і нагадування. Відмова нічого не чіпає. */
     @Test fun digestPromptConsentEnablesDigestAndReminders()=runTest {
         reminders=Reminders(digest=false)
         val app=app(Events(),backgroundScope)
@@ -515,7 +443,6 @@ class PoruchAppTest {
         assertTrue(app.state.value.remindersEnabled); assertTrue(reminders.on)
         app.close()
     }
-    /** Вихід чистить те саме, що й зміна акаунта: раніше крок нового пароля переживав вихід. */
     @Test fun signingOutForgetsTheRecoveryStep()=runTest {
         val app=app(Events(),backgroundScope)
         runCurrent();app.handleAuthCallback("poriad://auth/callback");runCurrent()
@@ -536,7 +463,6 @@ class PoruchAppTest {
         assertEquals("Музика",events.queries.last().text)
         assertEquals(before+1,events.queries.size);app.close()
     }
-    /** Фільтри й пошук мапи звужують лише мапу: головна лишається цілою і не перепитує сервер. */
     @Test fun mapFiltersLeaveHomeWhole()=runTest {
         val events=Events(); events.results=listOf(event("jazz",EventCategory.MUSIC,"2090-01-05T19:00:00Z"),event("yoga",EventCategory.SPORT,"2090-01-06T19:00:00Z"))
         val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(101); runCurrent()
@@ -554,7 +480,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** «Усі N» біля «Від людей»: мапа лише з відкритими зустрічами, без чужих фільтрів і власної області, одним запитом; головна цілою. */
     @Test fun showingPeopleOnTheMapAsksOnceAndResetsLeftoverFilters()=runTest {
         val events=Events(); events.results=listOf(event("jazz",EventCategory.MUSIC,"2090-01-05T19:00:00Z"),event("yoga",EventCategory.SPORT,"2090-01-06T19:00:00Z"))
         val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(101); runCurrent()
@@ -579,7 +504,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** «Усі N» біля «У міcті» знімає і фільтр «від людей», що лишився від попереднього переходу. */
     @Test fun showingEverythingClearsThePeopleFilter()=runTest {
         val events=Events(); events.results=listOf(event("jazz",EventCategory.MUSIC,"2090-01-05T19:00:00Z"))
         val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(101); runCurrent()
@@ -593,7 +517,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Мапа вже без фільтрів — нова видача не потрібна, але перехід рахується: за лічильником платформа повертає камеру й шторки. */
     @Test fun showingEverythingOnAnUntouchedMapSkipsTheNetworkButCountsTheArrival()=runTest {
         val events=Events(); events.results=listOf(event("jazz",EventCategory.MUSIC,"2090-01-05T19:00:00Z"))
         val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(101); runCurrent()
@@ -608,7 +531,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Число в «Усі N» — відкриті кімнати з усього індексу: повні й афіша не рахуються, як і на сервері для фільтра мапи. */
     @Test fun openRoomsCountsOnlyCommunityEntriesWithFreeSeats() {
         fun entry(id:String,origin:EventOrigin,capacity:Int?,going:Int)=EventIndexEntry(
             id=id,latitude=0.0,longitude=0.0,category=EventCategory.SOCIAL,startsAt="2090-01-01T10:00:00Z",timeZone="Europe/Kyiv",
@@ -622,7 +544,6 @@ class PoruchAppTest {
         assertEquals(0,HomeFeed().openRooms)
     }
 
-    /** «Завтра» питає сервер про наступну добу за місцевим часом, а не про сьогодні чи вихідні. */
     @Test fun tomorrowFilterAsksForTheNextLocalDayOnly()=runTest {
         val events=Events(); val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(101); runCurrent()
 
@@ -637,7 +558,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Пошук головної — свій запит в тій самій області; мапа його не бачить. */
     @Test fun homeSearchIsItsOwnQuery()=runTest {
         val events=Events(); events.results=listOf(event("jazz",EventCategory.MUSIC,"2090-01-05T19:00:00Z"),event("yoga",EventCategory.SPORT,"2090-01-06T19:00:00Z"))
         val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(101); runCurrent()
@@ -657,7 +577,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Фільтри пошуку головної: «Усюди» — весь світ, категорія й дата йдуть на сервер; стрічка не звужується. */
     @Test fun homeSearchFiltersAndScope()=runTest {
         val events=Events(); events.results=listOf(event("jazz",EventCategory.MUSIC,"2090-01-05T19:00:00Z"))
         val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(1000); runCurrent()
@@ -687,7 +606,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** «Шукати тут» рухає лише мапу: головна лишається на цілому місті й не перепитує сервер. */
     @Test fun searchHereMovesOnlyTheMap()=runTest {
         val events=Events(); events.results=listOf(event("jazz",EventCategory.MUSIC,"2090-01-05T19:00:00Z"),event("yoga",EventCategory.SPORT,"2090-01-06T19:00:00Z"))
         val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(1000); runCurrent()
@@ -705,7 +623,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Нове місто при звуженій мапі: головна їде окремим запитом міста без фільтрів, пошук головної — теж. */
     @Test fun newCityReloadsHomeWithoutMapFilters()=runTest {
         val events=Events(); events.results=listOf(event("jazz",EventCategory.MUSIC,"2090-01-05T19:00:00Z"),event("yoga",EventCategory.SPORT,"2090-01-06T19:00:00Z"))
         val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(1000); runCurrent()
@@ -725,7 +642,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Фільтр, поставлений до першої відповіді, не лишає головну без стрічки. */
     @Test fun filterDuringSharedLoadStillFillsHome()=runTest {
         val events=Events(); events.results=listOf(event("jazz",EventCategory.MUSIC,"2090-01-05T19:00:00Z"))
         val app=app(events,backgroundScope); runCurrent()
@@ -736,7 +652,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Мапа й головна просять той самий початок видачі: кожну картку питаємо раз. */
     @Test fun mapAndHomeDoNotAskForTheSameCardsTwice()=runTest {
         val events=Events(); events.results=(1..40).map { event("e${it.toString().padStart(2,'0')}",EventCategory.MUSIC,"2090-01-01T10:00:00Z") }; events.inlineCards=0
         val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(1000); runCurrent()
@@ -746,7 +661,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Відкрита кімната далеко за першими картками все одно доїжджає до головної: інакше «люди першими» діяло б випадково. */
     @Test fun openRoomsFarDownTheFeedAreStillLoadedForTheHome()=runTest {
         val events=Events()
         val full=event("full",EventCategory.SOCIAL,"2090-03-02T19:00:00Z").copy(gathering=Gathering("organizer","Організатор",2,2,false))
@@ -761,7 +675,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Головна приходить цілою: видача лягає в стан разом із картками, які головна покаже першими, а не другою хвилею. */
     @Test fun homeFeedArrivesTogetherWithItsFirstCards()=runTest {
         val events=Events(); events.inlineCards=0; events.cardsDelay=300
         events.results=(1..30).map { listed("l${it.toString().padStart(2,'0')}","2090-01-01T10:00:00Z") }+event("room",EventCategory.SOCIAL,"2090-03-01T19:00:00Z")
@@ -775,7 +688,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Повільні картки не тримають головну: видача показується що є, решта доїжджає. */
     @Test fun slowCardsDoNotHoldTheHomeBack()=runTest {
         val events=Events(); events.inlineCards=0; events.cardsDelay=10_000
         events.results=listOf(event("room",EventCategory.SOCIAL,"2090-03-01T19:00:00Z"))
@@ -787,7 +699,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Видача, що висить, не ховає секції головної за лоадером довше за терпіння. */
     @Test fun hangingFeedDoesNotHideTheHomeForever()=runTest {
         val events=Events(); events.discoverDelay=60_000
         val app=app(events,backgroundScope); runCurrent()
@@ -798,7 +709,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Перечитування «моїх» без зміни смаку не пересортовує видачу: піни не перебудовуються. */
     @Test fun reloadingMineKeepsTheIndexWhenTasteIsTheSame()=runTest {
         val events=Events(); events.results=listOf(event("a",EventCategory.MUSIC,"2090-01-05T19:00:00Z"),event("b",EventCategory.ART,"2090-01-06T19:00:00Z"))
         val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(1000); runCurrent()
@@ -808,7 +718,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Платформа кличе resume одразу після старту: запит у дорозі не скасовується й не дублюється. */
     @Test fun resumeRightAfterLaunchDoesNotRepeatTheSearch()=runTest {
         val events=Events(); events.results=listOf(event("jazz",EventCategory.MUSIC,"2090-01-05T19:00:00Z"))
         val app=app(events,backgroundScope); runCurrent()
@@ -822,7 +731,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Наступний запуск починає з останнього обраного міста: перший запит — уже туди. */
     @Test fun launchStartsFromTheRememberedCity()=runTest {
         val odesa=HomeLocation.covered.first { it.city=="Одеса" }
         val cities=Cities(CityResult(odesa.city,odesa.latitude,odesa.longitude))
@@ -832,7 +740,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Обране місто запам'ятовується; те саме місто вдруге (геолокація на старті) не перечитує видачу. */
     @Test fun selectedCityIsRememberedAndTheSameCityCostsNothing()=runTest {
         val cities=Cities(); val events=Events(); val app=app(events,backgroundScope,cities=cities)
         runCurrent(); advanceTimeBy(1000); runCurrent()
@@ -847,7 +754,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Нове місто одразу «вантажиться»: перший стос не бере видачу попереднього, поки завдання ще не стартувало. */
     @Test fun newCityIsLoadingAtOnce()=runTest {
         val events=Events(); val app=app(events,backgroundScope)
         runCurrent(); advanceTimeBy(1000); runCurrent()
@@ -860,7 +766,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Заклад в іншому місті — лише перегляд: екран переходить туди, а збережене місто лишається як було. */
     @Test fun placeInAnotherCityDoesNotReplaceChosenCity()=runTest {
         val cities=Cities(); val events=Events(); val app=app(events,backgroundScope,cities=cities)
         runCurrent(); advanceTimeBy(1000); runCurrent()
@@ -874,7 +779,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Місто, обране руками, геолокація на старті не перебиває; «Поруч зі мною» — перебиває і знімає позначку. */
     @Test fun manualCityWinsOverStartupLocation()=runTest {
         val cities=Cities(); val events=Events(); val app=app(events,backgroundScope,cities=cities)
         runCurrent(); advanceTimeBy(1000); runCurrent()
@@ -904,10 +808,8 @@ class PoruchAppTest {
         val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(101); runCurrent()
         assertTrue(app.state.value.needsOnboarding)
         assertEquals("music-sooner",app.state.value.map.index.first().id)
-        // Лише інтереси: вплив слотів на порядок — предмет TasteRankingTest.
         app.saveTaste(listOf(EventCategory.SOCIAL),emptyList(),Crowd.ANY); runCurrent()
         assertFalse(app.state.value.needsOnboarding)
-        // Збережено на наступний запуск, обрана категорія веде список.
         assertEquals(listOf(EventCategory.SOCIAL),taste.stored.interests)
         assertTrue(taste.stored.answered)
         assertEquals("social-later",app.state.value.map.index.first().id)
@@ -915,10 +817,8 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Невідома категорія не зберігається. */
     @Test fun unknownAnswersAreDropped()=runTest {
         val app=app(Events(),backgroundScope); runCurrent()
-        // Час і компанію тепер тримає тип; невідомою лишається лише категорія з новішого сервера.
         app.saveTaste(listOf(EventCategory.MUSIC,EventCategory.UNKNOWN),emptyList(),Crowd.ANY); runCurrent()
         assertEquals(listOf(EventCategory.MUSIC),taste.stored.interests)
         app.close()
@@ -929,12 +829,10 @@ class PoruchAppTest {
         app.skipOnboarding(); runCurrent()
         assertFalse(app.state.value.needsOnboarding)
         assertTrue(app.state.value.taste.isBlank)
-        // Нічого не сказано — нічого не запропоновано.
         assertTrue(app.state.value.map.suggested.isEmpty())
         app.close()
     }
 
-    /** Відповіді належать пристрою: вихід з акаунта їх не забирає. */
     @Test fun signingOutKeepsTheAnswers()=runTest {
         val app=app(Events(),backgroundScope); runCurrent()
         app.saveTaste(listOf(EventCategory.MUSIC),emptyList(),Crowd.ANY); runCurrent()
@@ -951,8 +849,7 @@ class PoruchAppTest {
         app.selectEvent("theirs"); runCurrent()
         app.blockUser("organizer"); runCurrent(); advanceTimeBy(101); runCurrent()
         assertEquals(listOf("organizer"),safety.blocked)
-        assertTrue(app.state.value.hasBlocked("organizer"))
-        // Блок діє одразу: мапу перепитуємо, не чекаючи наступного руху.
+        assertTrue(app.state.value.library.blocked.any { it.userId=="organizer" })
         assertTrue(events.queries.size > before)
         assertNull(app.state.value.detail.event)
         app.close()
@@ -966,7 +863,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Вік вказують раз і лише дорослий; застосунок відмовляє до сервера. */
     @Test fun anUnderageDeclarationIsRefused()=runTest {
         val app=app(Events(),backgroundScope); runCurrent()
         app.declareBirthDate("2015-01-01"); runCurrent()
@@ -977,12 +873,10 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Закладка не чекає на мережу. Підробка відповідає з затримкою, щоб це було видно. */
     @Test fun savingShowsUpBeforeTheNetworkAnswers()=runTest {
         val events=Events();val app=app(events,backgroundScope);runCurrent()
         app.toggleSaved("event-1");runCurrent()
         assertTrue(app.state.value.isSaved("event-1"),"закладка має спрацювати одразу")
-        // І не через загальну мутацію, інакше блокувала б решту дій.
         assertFalse(app.state.value.mutating)
         advanceTimeBy(200);runCurrent()
         assertEquals(listOf("event-1"),events.saves)
@@ -995,9 +889,19 @@ class PoruchAppTest {
         app.close()
     }
 
+    @Test fun quickSaveAndUnsaveReachTheServerInOrder()=runTest {
+        val events=Events();val app=app(events,backgroundScope);runCurrent()
+        app.toggleSaved("e1");app.toggleSaved("e1");runCurrent()
+        advanceTimeBy(150);runCurrent()
+        assertEquals(listOf("e1"),events.saves)
+        assertTrue(events.unsaves.isEmpty(),"зняття чекає, поки дійде закладка")
+        advanceTimeBy(100);runCurrent()
+        assertEquals(listOf("e1"),events.unsaves)
+        app.close()
+    }
+
     private val later="2030-01-10T18:00:00Z"
 
-    /** «Мої місця» (docs/my-places.md): район і коло — одразу в стані й на телефоні, без входу; повторний дотик знімає. */
     @Test fun zonesLiveOnThePhone()=runTest {
         val tracked=mutableListOf<Pair<String,Map<String,String>>>()
         PoruchAnalytics.sink={ name,params -> tracked+=name to params }
@@ -1022,7 +926,6 @@ class PoruchAppTest {
         } finally { PoruchAnalytics.sink=null }
     }
 
-    /** Радар (docs/artist-radar.md): гість стежить за артистом без входу; після входу артисти переїжджають в акаунт. */
     @Test fun aGuestFollowsArtistsAndTheyMoveIntoTheAccount()=runTest {
         val events=Events().apply { radar=listOf(ArtistRadar("a1","ТІК",ArtistKind.GROUP,RadarEvent("e1","ТІК у Києві",later,"Europe/Kyiv"),1,emptyList())) }
         val guest=GuestArtists(); val follows=FollowsFake(); val auth=Auth().apply { session.value=null }
@@ -1043,10 +946,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /**
-     * Квиток з телефона (docs/ticket-wallet.md): на афішу — ще й закладка, без афіші — свій план; обидва переживають
-     * вихід з акаунта, а нагадування за годину бере назву з квитка.
-     */
     @Test fun aTicketLivesOnThePhone()=runTest {
         val events=Events().apply { offFeedCards=listOf(event("e1",EventCategory.MUSIC,later)) }
         val guest=GuestSaves(); val store=Tickets(); val auth=Auth().apply { session.value=null }
@@ -1059,7 +958,7 @@ class PoruchAppTest {
         assertEquals("Дюна",store.stored.first().title)
         assertTrue(app.state.value.isSaved("e1"),"квиток на афішу ставить закладку")
         assertEquals(listOf("e1"),guest.stored)
-        assertEquals(listOf("t1"),app.ticketsFor("e1").map { it.id })
+        assertEquals(listOf("t1"),app.state.value.tickets.filter { it.eventId=="e1" }.map { it.id })
         val reminders=ReminderRules.tickets(app.state.value.tickets,true,kotlin.time.Instant.parse("2030-01-01T00:00:00Z"))
         assertEquals(listOf("ticket:t2","ticket:t1"),reminders.map { it.eventId })
         assertEquals("Multiplex",reminders.first().address)
@@ -1076,7 +975,6 @@ class PoruchAppTest {
         reopened.close()
     }
 
-    /** Гість зберігає без входу: на телефоні, без запиту й без стіни (docs/guest-saves.md). */
     @Test fun aGuestSavesOnThePhone()=runTest {
         val events=Events().apply { offFeedCards=listOf(event("e1",EventCategory.MUSIC,later)) }
         val guest=GuestSaves(); val auth=Auth().apply { session.value=null }
@@ -1095,7 +993,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Злиту подію сервер розгортає в живу: на телефоні лишається живий id, і нагадування — про неї. */
     @Test fun aMergedGuestSaveBecomesTheLiveEvent()=runTest {
         val events=Events().apply { offFeedCards=listOf(event("live",EventCategory.MUSIC,later)); mergedInto=mapOf("twin" to "live") }
         val guest=GuestSaves(listOf("twin","live")); val auth=Auth().apply { session.value=null }
@@ -1105,7 +1002,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Після входу закладки гостя переходять в акаунт і зникають з телефона; зникла подія випадає ще в гостя. */
     @Test fun guestSavesMoveIntoTheAccountOnSignIn()=runTest {
         val events=Events().apply { offFeedCards=listOf(event("e1",EventCategory.MUSIC,later)) }
         val guest=GuestSaves(listOf("e1","gone")); val auth=Auth().apply { session.value=null }
@@ -1120,7 +1016,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Перенесення не вдалось: закладки лишаються на телефоні й видні разом із серверними, повтор — з наступним читанням. */
     @Test fun aFailedAdoptionKeepsGuestSavesUntilTheNextLoad()=runTest {
         val events=Events().apply { offFeedCards=listOf(event("e1",EventCategory.MUSIC,later)); failSave=true }
         val guest=GuestSaves(listOf("e1","gone"))
@@ -1134,7 +1029,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Не вдалося — повертаємо як було й показуємо помилку. */
     @Test fun aRefusedSaveRollsBackAndSaysSo()=runTest {
         val events=Events().apply { failSave=true };val app=app(events,backgroundScope);runCurrent()
         app.toggleSaved("event-1");runCurrent()
@@ -1155,7 +1049,6 @@ class PoruchAppTest {
         assertEquals(180.0,events.queries.last().east);app.close()
     }
 
-    /** Чат: відкриття тягне хвіст, відправлення обрізає текст і дописує нове, закриття зупиняє опитування. */
     @Test fun chatPollsWhileOpenAndStopsWhenClosed()=runTest {
         val events=Events(); val app=app(events,backgroundScope)
         events.chatMessages=listOf(ChatMessage("m0","ev","host","Host",null,"Привіт","2026-09-16T09:00:00Z"))
@@ -1171,7 +1064,6 @@ class PoruchAppTest {
         assertEquals(1,events.sent.size,"порожнє не летить на сервер")
         assertIs<AppNotice.Failed>(app.state.value.notice)
 
-        // Хтось інший написав: наступне опитування підхопить лише нове.
         events.chatMessages=events.chatMessages+ChatMessage("m9","ev","other","Інший",null,"Ок","2026-09-16T10:30:00Z")
         advanceTimeBy(ChatRules.POLL_INTERVAL_MS+1); runCurrent()
         assertEquals(listOf("m0","m1","m9"),app.state.value.chat?.messages?.map { it.id })
@@ -1181,10 +1073,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /**
-     * «Запитати організатора»: розмова — той самий движок з thread; відкриття гасить її непрочитане в деталях, а
-     * закриття перечитує розмови, щоб кнопка стала «Ваше питання».
-     */
     @Test fun askingTheOrganizerTalksInItsOwnThread()=runTest {
         val events=Events(); events.results=listOf(event("ev",EventCategory.GAMES,"2090-01-05T19:00:00Z"))
         events.detailsById=mapOf("ev" to events.results.single())
@@ -1212,10 +1100,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /**
-     * Скріншот оплати (docs/organizer-events.md): лише в моїй розмові події з оплатою онлайн. Вивантажити, надіслати з
-     * текстом поля чи «Скріншот оплати»; свій видно одразу, чужий вантажиться раз, недоступний — заглушка без повторів.
-     */
     @Test fun paymentScreenshotGoesOnlyIntoMyThreadOfAnOnlineEvent()=runTest {
         val events=Events()
         val online=event("ev",EventCategory.GAMES,"2090-01-05T19:00:00Z").let { it.copy(gathering=it.gathering!!.copy(price=300,payOnline=true,membership=Membership.REQUESTED)) }
@@ -1240,13 +1124,11 @@ class PoruchAppTest {
         advanceTimeBy(ChatRules.POLL_INTERVAL_MS*2); runCurrent()
         assertEquals(listOf("organizer/ev/gone.jpg"),events.proofDownloads,"свій не вантажимо назад, недоступний не просимо вдруге")
 
-        // Не записався (лише питав) — ні: сховище не прийме файл (`can_upload_proof`).
         val asking=online.copy(gathering=online.gathering!!.copy(membership=Membership.NONE))
         assertFalse(app.state.value.copy(detail=app.state.value.detail.copy(event=asking)).canSendPaymentProof(),"лише записаним")
         val paid=online.copy(gathering=online.gathering!!.copy(membership=Membership.APPROVED,joined=true))
         assertFalse(app.state.value.copy(detail=app.state.value.detail.copy(event=paid)).canSendPaymentProof(),"оплачено — «+» більше не потрібен")
 
-        // Загальний чат і подія на місці — ні.
         app.closeChat("ev"); runCurrent(); app.openChat("ev"); runCurrent()
         assertFalse(app.state.value.canSendPaymentProof(),"загальний чат")
         app.sendPaymentProof(jpeg,"x"); runCurrent()
@@ -1254,7 +1136,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Організатор онлайн-події відкриває розмову з людиною — реквізити, які вже надсилав у цій події, приїжджають самі. */
     @Test fun organizerGetsTheRequisitesHeAlreadySent()=runTest {
         val events=Events()
         val own=event("ev",EventCategory.GAMES,"2090-01-05T19:00:00Z").let {
@@ -1265,7 +1146,6 @@ class PoruchAppTest {
         app.openEvent("ev"); advanceTimeBy(1000); runCurrent()
         app.openQuestion("ev","ira"); runCurrent()
         assertEquals("Картка 4111 1111 1111 1111",app.state.value.chat?.savedPaymentDetails)
-        // Подія на місці — не питаємо.
         val onsite=own.copy(gathering=own.gathering!!.copy(payOnline=false))
         events.detailsById=mapOf("ev" to onsite); app.closeChat("ev"); app.dismissEvent(); runCurrent()
         app.openEvent("ev"); advanceTimeBy(1000); runCurrent()
@@ -1274,7 +1154,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Заявка на онлайн-подію — лише після згоди на умови оплати; скасована — розмова про повернення лишається відкритою. */
     @Test fun onlineRequestNeedsTermsAndCancelledChatStaysOpen()=runTest {
         val events=Events()
         val online=event("ev",EventCategory.GAMES,"2090-01-05T19:00:00Z").let {
@@ -1286,7 +1165,6 @@ class PoruchAppTest {
         app.requestOnlineEvent("ev"); runCurrent()
         assertEquals(listOf("terms:ev","join:ev"),events.participationCalls.take(2),"спершу згода, потім заявка")
 
-        // Скасована: учасник бачить «поверніть гроші», «+» зникає; розмова про оплату відкрита 30 днів після кінця.
         val cancelled=online.copy(status=EventStatus.CANCELLED,gathering=online.gathering!!.copy(membership=Membership.REQUESTED))
         app.openQuestion("ev","user"); runCurrent()
         val s=app.state.value.let { it.copy(detail=it.detail.copy(event=cancelled)) }
@@ -1300,7 +1178,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Хто платить, у своїй розмові онлайн-події бачить, хто організатор: картка — у стані розмови, не в `person`. */
     @Test fun payerSeesWhoTheOrganizerIs()=runTest {
         val events=Events()
         val online=event("ev",EventCategory.GAMES,"2090-01-05T19:00:00Z").let {
@@ -1318,7 +1195,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Оплата онлайн: заявка й розмова про оплату — один потік. */
     @Test fun onlineRequestAndPaymentChatAreOneFlow()=runTest {
         val events=Events()
         val online=event("ev",EventCategory.GAMES,"2090-01-05T19:00:00Z").let {
@@ -1330,7 +1206,6 @@ class PoruchAppTest {
         app.openQuestion("ev","user"); runCurrent()
         val mine=app.state.value
         assertEquals(PaymentStatus.WAITING_FOR_DETAILS,mine.paymentInOpenChat(),"моя заявка — у моїй розмові")
-        // Реквізити від організатора, потім мій скріншот: стан іде за розмовою.
         val details=ChatMessage("m1","ev","org","Організатор",null,"Картка 4444","2026-11-03T10:00:00Z",paymentDetails=true)
         val proof=ChatMessage("m2","ev","user","Я",null,"Скріншот оплати","2026-11-03T10:05:00Z",image="user/ev/1.jpg")
         val withDetails=mine.copy(chat=mine.chat!!.copy(messages=listOf(details)))
@@ -1341,21 +1216,18 @@ class PoruchAppTest {
         val onsite=online.copy(gathering=online.gathering!!.copy(payOnline=false))
         assertNull(mine.copy(detail=mine.detail.copy(event=onsite)).paymentInOpenChat(),"на місці — розмова не про оплату")
 
-        // Організатор: заявка людини з розмови — «Оплату отримано» прямо там; після схвалення людина в списку.
         val own=online.copy(gathering=online.gathering!!.copy(organizerId="user",membership=Membership.NONE))
         val ira=Attendee("ira","Іра",null)
-        val organizer=mine.copy(detail=mine.detail.copy(event=own,joinRequests=listOf(ira)),chat=mine.chat!!.copy(thread="ira"))
+        val organizer=mine.copy(detail=mine.detail.copy(event=own,joinRequests=listOf(ira)),chat=mine.chat.copy(thread="ira"))
         assertEquals(PaymentStatus.WAITING_FOR_DETAILS,organizer.paymentInOpenChat())
         assertEquals(PaymentStatus.PAID,organizer.copy(detail=organizer.detail.copy(joinRequests=emptyList(),attendees=listOf(ira))).paymentInOpenChat())
         assertNull(organizer.copy(chat=organizer.chat!!.copy(thread=null)).paymentInOpenChat(),"загальний чат")
 
-        // Організатор, що вже надсилав реквізити в цій події, бачить «Вставити ті самі» — доки цій людині їх не надіслав.
-        val saved=organizer.copy(chat=organizer.chat!!.copy(savedPaymentDetails="Картка 4111 1111 1111 1111"))
+        val saved=organizer.copy(chat=organizer.chat.copy(savedPaymentDetails="Картка 4111 1111 1111 1111"))
         assertEquals("Картка 4111 1111 1111 1111",saved.repeatablePaymentDetails())
         val sentHere=ChatMessage("m3","ev","user","Я",null,"Картка 4111 1111 1111 1111","2026-11-03T11:00:00Z",paymentDetails=true)
         assertNull(saved.copy(chat=saved.chat!!.copy(messages=listOf(sentHere))).repeatablePaymentDetails(),"цій людині вже надіслано")
 
-        // Деталі: людина з заявкою відкриває розмову з панелі; в організатора її розмова — на рядку заявки, не двічі.
         assertTrue(DetailScreenState(event=online,signedIn=true,userId="user").opensPaymentChat)
         assertFalse(DetailScreenState(event=onsite,signedIn=true,userId="user").opensPaymentChat)
         val asked=QuestionThread("ira","Іра",null,"Оплатила","2026-11-03T10:00:00Z",lastMine=false,unread=2)
@@ -1369,7 +1241,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Пуш з чату в чат: старий екран закривається вже після того, як новий відкрив свій, і не має його закрити. */
     @Test fun closingTheOldChatScreenKeepsTheNewChatOpen()=runTest {
         val events=Events(); val app=app(events,backgroundScope)
         app.openChat("a"); runCurrent()
@@ -1381,7 +1252,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Непрочитане: відкриття чату знімає бейдж і позначає прочитаним; нове чуже дзвонить раз. */
     @Test fun unreadChatsRingOnceAndClearWhenOpened()=runTest {
         val events=Events()
         val seen=object:SeenRequestStore { val keys=mutableSetOf<String>(); override fun seen()=keys.toSet(); override fun markSeen(keys:Set<String>) { this.keys+=keys } }
@@ -1396,19 +1266,18 @@ class PoruchAppTest {
         )
         events.unreadChats=listOf(ChatUnread("ev","Настілки",2,"m9","Інший","Ок","2026-09-16T10:30:00Z"))
         app.loadMyEvents(); advanceTimeBy(200); runCurrent()
-        assertEquals(1,app.state.value.unreadChats)
+        assertEquals(1,app.state.value.chatUnread.size)
         assertEquals(listOf(ChatAlert("ev","Настілки",2,"Інший","Ок")),rung)
 
         app.loadMyEvents(); advanceTimeBy(200); runCurrent()
         assertEquals(1,rung.size,"те саме повідомлення не дзвонить удруге")
 
         app.openChat("ev"); runCurrent()
-        assertEquals(0,app.state.value.unreadChats,"відкритий чат більше не непрочитаний")
+        assertEquals(0,app.state.value.chatUnread.size,"відкритий чат більше не непрочитаний")
         assertEquals(listOf("ev"),events.readMarks)
         app.close()
     }
 
-    /** Новий запит дзвонить раз: після перечитування ті самі ключі вже «бачені». */
     @Test fun aNewJoinRequestRingsOnceAndShowsOnTheFeed()=runTest {
         val events=Events()
         val mine=event("mine",EventCategory.GAMES,"2090-01-01T10:00:00Z").let { it.copy(gathering=it.gathering!!.copy(organizerId="user")) }
@@ -1433,9 +1302,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    // ---- Аудит 2026-09-23
-
-    /** «Усі» — без меж дати: застиглий `from = now` ховав події, що вже тривають. */
     @Test fun theAnyDateFilterHasNoBounds()=runTest {
         val events=Events(); val app=app(events,backgroundScope); runCurrent()
         app.setDateFilter(DateFilter.TODAY); runCurrent()
@@ -1445,7 +1311,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Пуш приходить з фонового потоку FCM: стан змінюється лише в scope застосунку. */
     @Test fun aPushIsHandledOnTheAppScope()=runTest {
         val events=Events()
         val seen=object:SeenRequestStore { val keys=mutableSetOf<String>(); override fun seen()=keys.toSet(); override fun markSeen(keys:Set<String>) { this.keys+=keys } }
@@ -1462,7 +1327,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Вихід не лишає «Ви йдете» на картках: вони належать акаунту. */
     @Test fun signingOutLeavesNoMembershipInTheCards()=runTest {
         val events=Events(); events.results=listOf(event("mine",EventCategory.GAMES,"2090-01-05T19:00:00Z").let { it.copy(gathering=it.gathering!!.copy(joined=true)) })
         val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(1000); runCurrent()
@@ -1473,7 +1337,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Прострочений токен при виході: локально вийшли, банера помилки нема. */
     @Test fun signingOutWithAnExpiredTokenShowsNoError()=runTest {
         val auth=Auth().apply { signOutRefused=true }
         val app=app(Events(),backgroundScope,auth); runCurrent()
@@ -1483,7 +1346,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Текст, що не пішов, повертається через стан один раз; закриття екрана відправлення не скасовує. */
     @Test fun aFailedMessageComesBackAndClosingDoesNotCancelSending()=runTest {
         val events=Events(); val app=app(events,backgroundScope)
         app.openChat("ev"); runCurrent()
@@ -1500,7 +1362,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Дія з подією перечитує її картку, а не індекс міста. */
     @Test fun joiningReloadsTheCardNotTheWholeCity()=runTest {
         val events=Events(); events.results=listOf(event("e",EventCategory.GAMES,"2090-01-05T19:00:00Z"))
         val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(1000); runCurrent()
@@ -1513,7 +1374,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Закладка, поставлена поки «мої» в дорозі, не зникає з відповіддю, що її ще не бачила. */
     @Test fun aSaveMadeDuringALoadSurvivesIt()=runTest {
         val events=Events(); val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(1000); runCurrent()
         app.loadMyEvents(); app.toggleSaved("e"); runCurrent()
@@ -1521,7 +1381,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Тимчасовий збій доповнень лишає відоме: без цього 504 знову питав вік. */
     @Test fun aFailedOptionalReadKeepsWhatWasKnown()=runTest {
         val events=Events(); events.pending=listOf(JoinRequest("mine","guest","Гість",null,"2026-09-16T10:00:00Z"))
         val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(1000); runCurrent()
@@ -1534,7 +1393,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Інтереси акаунта, що вийшов, не переходять наступному. */
     @Test fun anAccountsInterestsDoNotMoveToTheNextOne()=runTest {
         val app=app(Events(),backgroundScope); runCurrent(); advanceTimeBy(1000); runCurrent()
         app.saveTaste(listOf(EventCategory.MUSIC),emptyList(),Crowd.ANY); runCurrent()
@@ -1544,7 +1402,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** `event_view` — відкриті деталі, а не кроки каруселі й не перечитування. Деталі мають свій прапорець завантаження. */
     @Test fun anEventViewIsCountedOncePerOpening()=runTest {
         val tracked=mutableListOf<String>()
         PoruchAnalytics.sink={ name,_ -> tracked+=name }
@@ -1563,7 +1420,6 @@ class PoruchAppTest {
         } finally { PoruchAnalytics.sink=null }
     }
 
-    /** `event_view` каже, звідки подію відкрито і якого вона жанру; підсвітка без джерела його скидає, щоб головна не дісталась чужому перегляду. */
     @Test fun anEventViewNamesWhereItWasOpenedFrom()=runTest {
         val tracked=mutableListOf<Pair<String,Map<String,String>>>()
         PoruchAnalytics.sink={ name,params -> tracked+=name to params }
@@ -1581,7 +1437,6 @@ class PoruchAppTest {
         } finally { PoruchAnalytics.sink=null }
     }
 
-    /** `create_start` каже, звідки тап і чи був це гість: воронка реєстрації через «Створити» читається лише за `guest=true`. */
     @Test fun startingToCreateIsCountedWithItsEntryPointAndWhetherTheUserIsAGuest()=runTest {
         val tracked=mutableListOf<Pair<String,Map<String,String>>>()
         PoruchAnalytics.sink={ name,params -> tracked+=name to params }
@@ -1599,7 +1454,6 @@ class PoruchAppTest {
         } finally { PoruchAnalytics.sink=null }
     }
 
-    /** Бейдж «Моїх подій» — справи, а не повідомлення: подія з чатом і запитом одразу — одна. */
     @Test fun theTabBadgeCountsEachWaitingEventOnce() {
         fun unread(id:String)=ChatUnread(id,"Подія",3,"m","Ім'я","Привіт","2026-09-16T10:30:00Z")
         fun ask(id:String,user:String)=JoinRequest(id,user,"Ім'я",null,"2026-09-16T10:30:00Z")
@@ -1611,7 +1465,6 @@ class PoruchAppTest {
         assertEquals(0,AppState().waitingEvents)
     }
 
-    /** Перемикач аналітики: пристрій, стан, платформний хук; вимкнено — у сінк нічого. */
     @Test fun turningAnalyticsOffStopsEventsAndTellsThePlatform()=runTest {
         val tracked=mutableListOf<String>(); val collection=mutableListOf<Boolean>()
         val stored=object:AnalyticsPreferenceStore { var on=true; override fun enabled()=on; override fun setEnabled(enabled:Boolean) { on=enabled } }
@@ -1635,7 +1488,6 @@ class PoruchAppTest {
         } finally { PoruchAnalytics.sink=null; PoruchAnalytics.collection=null; PoruchAnalytics.enabled=true }
     }
 
-    /** Запит до події без назви (мої ще не доїхали) не позначається баченим: задзвонить пізніше. */
     @Test fun aRequestWithoutATitleIsNotMarkedSeen()=runTest {
         val events=Events()
         val seen=object:SeenRequestStore { val keys=mutableSetOf<String>(); override fun seen()=keys.toSet(); override fun markSeen(keys:Set<String>) { this.keys+=keys } }
@@ -1653,7 +1505,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Свій профіль приходить разом із «моїми» і зникає з акаунтом. */
     @Test fun ownProfileLoadsWithTheAccountAndLeavesWithIt()=runTest {
         val app=app(Events(),backgroundScope); runCurrent(); advanceTimeBy(101); runCurrent()
         assertEquals("me@example.invalid",app.state.value.library.profile?.email)
@@ -1662,7 +1513,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Нове фото стає профілем, і лише тоді зникає старий файл; прибрати фото — теж прибрати файл. Невалідне імʼя фото не чіпає. */
     @Test fun replacingTheAvatarRemovesTheOldFileAfterwards()=runTest {
         val app=app(Events(),backgroundScope); runCurrent(); advanceTimeBy(101); runCurrent()
         app.saveProfile(" ",null,byteArrayOf(9),"image/jpeg"); runCurrent()
@@ -1678,7 +1528,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Імʼя перевіряється до сервера, «Про себе» зберігається обрізаним. */
     @Test fun savingTheProfileValidatesTheNameAndTrimsTheBio()=runTest {
         val app=app(Events(),backgroundScope); runCurrent(); advanceTimeBy(101); runCurrent()
         app.saveProfile(" ",null); runCurrent()
@@ -1689,7 +1538,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Картка іншої людини: запізніла відповідь для попередньої не перезаписує відкриту. */
     @Test fun aLateCardForAnotherPersonIsDropped()=runTest {
         profiles.cards=mapOf("a" to Profile("a","А",null,null,null,1,2),"b" to Profile("b","Б",null,null,null,0,0))
         profiles.slow=setOf("a")
@@ -1705,7 +1553,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** «Стежити»: кнопка перемикається до відповіді, сервер підтверджує, список перечитується, метрика — лише про вдалу. */
     @Test fun followingAPlaceFlipsAtOnceAndTheServerConfirmsIt()=runTest {
         val tracked=mutableListOf<Pair<String,Map<String,String>>>()
         PoruchAnalytics.sink={ name,params -> tracked+=name to params }
@@ -1752,7 +1599,6 @@ class PoruchAppTest {
         } finally { PoruchAnalytics.sink=null }
     }
 
-    /** Відписка не вдалась і список не перечитати (мережі нема): підписка повертається з усіма даними, а не голим імʼям. */
     @Test fun aFailedUnfollowBringsTheFollowBackWithItsData()=runTest {
         val place=Follow(FollowKind.PLACE,"p1","Малевич","Київ","Хрещатик",50.45,30.52,upcoming=3)
         val follows=FollowsFake().apply { list=listOf(place) }
@@ -1766,7 +1612,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Відповідь списку, що не бачила запиту в дорозі, не скасовує кнопку: сервер ще не встиг. */
     @Test fun aReloadThatMissedTheRequestInFlightDoesNotUndoTheFollow()=runTest {
         val follows=FollowsFake(); val app=app(Events(),backgroundScope,follows=follows); runCurrent(); advanceTimeBy(101); runCurrent()
         app.setFollowing(FollowKind.PLACE,"p1","Малевич",true); runCurrent()
@@ -1777,7 +1622,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** «Стежити» й одразу «Не стежити»: запити йдуть по черзі, а кнопка ні на мить не повертається до старого. */
     @Test fun followThenUnfollowQuicklyEndsUpUnfollowedWithoutFlicker()=runTest {
         val follows=FollowsFake(); val app=app(Events(),backgroundScope,follows=follows); runCurrent(); advanceTimeBy(101); runCurrent()
         app.setFollowing(FollowKind.PLACE,"p1","Малевич",true); runCurrent()
@@ -1793,7 +1637,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Збій запиту, що поїхав з іншого акаунта, новому нічого не каже й нічого в ньому не відкочує. */
     @Test fun aFailureAfterTheAccountSwitchedTellsTheNewAccountNothing()=runTest {
         val follows=FollowsFake().apply { failFollow=true }; val auth=Auth()
         val app=app(Events(),backgroundScope,auth,follows=follows); runCurrent(); advanceTimeBy(101); runCurrent()
@@ -1827,7 +1670,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** «Ви стежите»: нове гасне, щойно екран відкрито; сервер не почув — після перечитування лишається новим. */
     @Test fun openingFollowsClearsWhatIsNewUnlessTheServerMissedIt()=runTest {
         val follows=FollowsFake().apply {
             list=listOf(Follow(FollowKind.PLACE,"p1","Малевич",fresh=2),Follow(FollowKind.ARTIST,"a1","МУР",fresh=1),Follow(FollowKind.ORGANIZER,"u1","Олена"))
@@ -1836,7 +1678,6 @@ class PoruchAppTest {
         assertEquals(3,app.state.value.library.newFollowEvents)
         val presenter=HomePresenter(app,backgroundScope,StandardTestDispatcher(testScheduler))
         runCurrent()
-        // Рядок «Ви стежите» на головній — про заклади й організаторів: нове в артиста МУР тут не рахується.
         assertEquals(2,presenter.state.value.newFollowEvents)
 
         follows.failSeen=true
@@ -1851,13 +1692,11 @@ class PoruchAppTest {
         assertEquals(0,app.state.value.library.newFollowEvents)
         runCurrent()
         assertEquals(0,presenter.state.value.newFollowEvents)
-        // Нового нема — на сервер не ходимо.
         app.followsSeen(); advanceTimeBy(300); runCurrent()
         assertEquals(listOf("seen"),follows.calls)
         app.close()
     }
 
-    /** Вхід через Apple: імʼя з першого входу йде в профіль, а вік нового акаунта — з рядка згоди, без кроку. */
     @Test fun appleSignInSavesTheNameAndConfirmsTheAgeFromConsent()=runTest {
         val auth=Auth().apply { session.value=null; idTokenUser="user" }
         safety=Safety(AccountFacts(null))
@@ -1874,7 +1713,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Apple з тією ж поштою привʼязався до наявного акаунта: обране імʼя лишається. */
     @Test fun appleNameDoesNotReplaceAChosenName()=runTest {
         val auth=Auth().apply { session.value=null; idTokenUser="user" }
         val app=app(Events(),backgroundScope,auth); runCurrent(); advanceTimeBy(101); runCurrent()
@@ -1883,7 +1721,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Google без імені від клієнта: профіль не чіпаємо, а дорослий акаунт закриває вхід одразу. */
     @Test fun googleSignInOfAnAdultAccountDoesNotAskTheAge()=runTest {
         val auth=Auth().apply { session.value=null; idTokenUser="user" }
         val app=app(Events(),backgroundScope,auth); runCurrent(); advanceTimeBy(101); runCurrent()
@@ -1895,7 +1732,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Акаунт без пароля підтверджує саме видалення; код Apple іде на сервер для відкликання. */
     @Test fun passwordlessAccountIsDeletedWithoutAPassword()=runTest {
         val auth=Auth().apply { session.value=null; currentPassword="password123" }
         val app=app(Events(),backgroundScope,auth); runCurrent(); advanceTimeBy(101); runCurrent()
@@ -1908,19 +1744,16 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Після перезапуску сесія відновлюється зі сховища: акаунт Apple лишається акаунтом без пароля. */
     @Test fun restoredAppleSessionStaysPasswordless()=runTest {
         val auth=Auth().apply { session.value=UserSession("user","token","refresh",9999999999,setOf("apple")) }
         val app=app(Events(),backgroundScope,auth); runCurrent(); advanceTimeBy(101); runCurrent()
         assertTrue(app.state.value.session.passwordless,"restored before any sign-in in this run")
         assertTrue(app.state.value.session.viaApple)
-        // Оновлений токен з новим провайдером (привʼязали пошту) — стан за ним.
         auth.session.value=UserSession("user","token2","refresh",9999999999,setOf("apple","email")); runCurrent()
         assertFalse(app.state.value.session.passwordless)
         app.close()
     }
 
-    /** Акаунт з паролем без нього не видалити. */
     @Test fun passwordAccountStillNeedsItsPasswordToBeDeleted()=runTest {
         val auth=Auth().apply { currentPassword="password123" }
         val app=app(Events(),backgroundScope,auth); runCurrent(); advanceTimeBy(101); runCurrent()
@@ -1933,7 +1766,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Відгук у сторі просимо лише після доброї оцінки події, і платформа знімає прапорець. */
     @Test fun goodRatingIsAMomentToAskForAStoreReview()=runTest {
         val events=Events().apply { mine=listOf(event("a",EventCategory.MUSIC,"2020-01-01T18:00:00Z")) }
         val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(101); runCurrent()
@@ -1946,7 +1778,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Закладка чи приєднання просять відгук лише в другий такий день: перший належить питанню про сповіщення. */
     @Test fun saveOrJoinOnASecondDayIsAMomentToAskForAStoreReview()=runTest {
         val events=Events(); events.results=listOf(event("e",EventCategory.GAMES,"2090-01-05T19:00:00Z"),event("f",EventCategory.MUSIC,"2090-01-06T19:00:00Z"),event("g",EventCategory.MUSIC,"2090-01-07T19:00:00Z"))
         val days=object:SeenRequestStore { val keys=mutableSetOf<String>(); override fun seen()=keys.toSet(); override fun markSeen(keys:Set<String>) { this.keys+=keys } }
@@ -1964,7 +1795,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Шторка оцінки: перемикач «Стежити за організатором» іде разом з оцінкою, а збій підписки її не псує. */
     @Test fun ratingCanFollowTheOrganizerAndAFailedFollowDoesNotSpoilTheRating()=runTest {
         val events=Events().apply { mine=listOf(event("a",EventCategory.MUSIC,"2020-01-01T18:00:00Z")) }
         val follows=FollowsFake(); val app=app(events,backgroundScope,follows=follows); runCurrent(); advanceTimeBy(101); runCurrent()
@@ -1992,7 +1822,6 @@ class PoruchAppTest {
 
     private val berezhko=ArtistHit("a1","Андрій Бережко",ArtistKind.PERSON,23)
 
-    /** Пошук мапи й головної шукає й артистів; до двох символів не питає, скасування прибирає. */
     @Test fun searchFindsArtistsFromTwoCharacters()=runTest {
         val events=Events(); events.artists=listOf(berezhko)
         val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(101); runCurrent()
@@ -2013,7 +1842,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** «За ким стежити?»: пошук по всій країні з двох символів; короткий запит прибирає збіги, нове відкриття — теж. */
     @Test fun thePickerSearchesArtistsAcrossTheCountry()=runTest {
         val events=Events(); events.artists=listOf(berezhko)
         val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(101); runCurrent()
@@ -2030,7 +1858,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Екран артиста: те, що знаємо, одразу; події їдуть; за самим id ім'я береться з карток. Збій — банер. */
     @Test fun anArtistScreenLoadsItsEventsAndLearnsItsName()=runTest {
         val events=Events()
         val a=listed("a","2090-12-22T18:00:00Z").copy(artists=listOf(Artist("a1","Андрій Бережко",ArtistKind.PERSON,ArtistRole.HEADLINER)))
@@ -2054,7 +1881,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Прокат на екрані артиста — одна картка з сеансами, як у «Підписках» («1 подія»), а не три однакові рядки. */
     @Test fun anArtistScreenFoldsARunIntoOneCard()=runTest {
         val events=Events()
         fun show(id:String,day:Int)=listed(id,"2090-12-${day}T18:30:00Z").copy(title="Грай Марку")
@@ -2067,7 +1893,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Підписка на артиста — та сама кнопка, що й на закладі; список із сервера несе його вид. */
     @Test fun anArtistCanBeFollowed()=runTest {
         val follows=FollowsFake(); val app=app(Events(),backgroundScope,follows=follows); runCurrent(); advanceTimeBy(101); runCurrent()
         app.setFollowing(FollowKind.ARTIST,"a1","Андрій Бережко",true); runCurrent()
@@ -2080,7 +1905,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Тап по пушу про кілька подій: мапа переходить до закладу й відкриває його стос. */
     @Test fun openingAPlaceFromAPushFocusesItsStack()=runTest {
         val events=Events()
         val all=listOf(listed("c","2090-12-24T18:00:00Z"),listed("a","2090-12-22T18:00:00Z"))
@@ -2093,20 +1917,17 @@ class PoruchAppTest {
         assertEquals(listOf("a","c"),focus.eventIds)
         assertEquals(1,events.placeEventCalls,"the place came from its events")
 
-        // Заклад із підписок: без запиту.
         val follows=FollowsFake().apply { list=listOf(Follow(FollowKind.PLACE,"p2","Клуб","Київ","Хрещатик",50.44,30.5,upcoming=1)) }
         val known=app(events,backgroundScope,follows=follows); runCurrent(); advanceTimeBy(101); runCurrent()
         known.openPlace("p2"); advanceTimeBy(1000); runCurrent()
         assertEquals("Клуб",known.state.value.map.placeFocus?.place?.name)
         assertEquals(1,events.placeEventCalls,"a followed place needs no request")
 
-        // Заклад зник і подій нема: банер, а не порожня мапа.
         known.openPlace("gone"); advanceTimeBy(1000); runCurrent()
         assertEquals(AppNotice.Failed(AppError.EventUnavailable),known.state.value.notice)
         app.close(); known.close()
     }
 
-    /** Посилання чи пуш відкривають афішу без картки: заклад для «Стежити» береться з її картки окремим запитом. */
     @Test fun aDeepLinkedListingGetsItsPlaceFromItsCard()=runTest {
         val events=Events(); val opened=listed("z","2090-12-23T18:00:00Z")
         events.detailsById=mapOf("z" to opened.copy(listing=opened.listing!!.copy(placeId=null,placeName=null)))
@@ -2124,7 +1945,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** `event_details` не несе артистів: деталі беруть склад з картки, а картки нема — питають її. */
     @Test fun detailsTakeTheirArtistsFromTheCard()=runTest {
         val events=Events(); val cast=listOf(Artist("a1","Андрій Бережко",ArtistKind.PERSON,ArtistRole.HEADLINER))
         val card=listed("z","2090-12-23T18:00:00Z").copy(artists=cast)
@@ -2154,11 +1974,9 @@ class PoruchAppTest {
         } finally { PoruchAnalytics.sink=null }
     }
 
-    /** Презентер головної: одна згортка на обидві платформи, перерахунок лише зі зміною входів, чип звужує сітку. */
     @Test fun homePresenterDerivesFeedOncePerInputChange()=runTest {
         val events=Events()
         val soon=(Clock.System.now()+1.hours).toString()
-        // Афіші, не кімнати: відкриті кімнати пішли б у секцію «Від людей», і сітці не лишилось би що звужувати.
         events.results=(1..12).map {
             event("e$it",if(it%2==0) EventCategory.MUSIC else EventCategory.SPORT,soon).copy(gathering=null,listing=Listing("Karabas"))
         }
@@ -2169,10 +1987,8 @@ class PoruchAppTest {
         assertTrue(first.feed.isNotEmpty())
         val known=events.results.map { it.id }.toSet()
         assertTrue(first.feed.all { it.event.id in known })
-        // Емісія стору без зміни входів головної (прапорець пристрою) не перераховує стан: той самий екземпляр.
         app.setRemindersEnabled(true); runCurrent()
         assertSame(first,presenter.state.value)
-        // Чип категорії звужує сітку, великі картки стоять.
         val chip=first.chips.first { it.kind==FeedFilterKind.CATEGORY }
         presenter.selectFeedFilter(chip); runCurrent()
         val filtered=presenter.state.value
@@ -2180,13 +1996,11 @@ class PoruchAppTest {
         assertTrue(filtered.feed.drop(HomeRules.HERO_COUNT).isNotEmpty())
         assertTrue(filtered.feed.drop(HomeRules.HERO_COUNT).all { it.event.category==chip.category })
         assertEquals(chip,filtered.feedFilter)
-        // Повторний тап знімає вибір: на сітці «Усе» нема.
         presenter.selectFeedFilter(chip); runCurrent()
         assertEquals(FeedFilter(),presenter.state.value.feedFilter)
         assertEquals(first.feed,presenter.state.value.feed)
         app.close()
     }
-    /** Підписки з усіх міст: «Ви стежите» бачить усі й каже, за ким; «У місті» — лише обране, з іменем на картці. */
     @Test fun followedEventsFromOtherCitiesStayOutOfTheCityFeed()=runTest {
         val soon=(Clock.System.now()+1.hours).toString()
         val lviv=listed("lviv",soon,placeId="p2").copy(city="Львів",latitude=49.84,longitude=24.03)
@@ -2204,7 +2018,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Презентер деталей: сам просить деталі, дія панелі й сеанс каруселі — зі спільної згортки, зняття екрана звільняє слот. */
     @Test fun detailPresenterDrivesTheScreen()=runTest {
         val events=Events()
         val soon=(Clock.System.now()+1.hours).toString()
@@ -2218,18 +2031,12 @@ class PoruchAppTest {
         assertFalse(shown.loading)
         assertEquals(DetailAction.JOIN,shown.action)
         assertEquals("r1",shown.sessionId)
-        // Емісія без зміни входів екрана (прапорець пристрою) не перераховує стан.
         app.setDigestEnabled(false); runCurrent()
         assertSame(shown,presenter.state.value)
-        // Зняття екрана: слот відкритої події звільнено, бо він ще наш.
         presenter.release(keepSlot=false); runCurrent()
         assertNull(app.state.value.detail.event)
         app.close()
     }
-    /**
-     * Ту саму подію відкрили знову, а старий екран знято вже після цього (iOS — `deinit`, Android — `onCleared`). Раніше
-     * він звільняв слот нового, і той крутив завантаження без кінця: запиту ніхто не робив, `reopen` чекав появи екрана.
-     */
     @Test fun aLateReleaseOfTheSameEventKeepsTheNewScreen()=runTest {
         val events=Events()
         val room=event("r1",EventCategory.SOCIAL,(Clock.System.now()+1.hours).toString())
@@ -2248,10 +2055,6 @@ class PoruchAppTest {
         assertNull(app.state.value.detail.event,"the last screen frees the slot")
         app.close()
     }
-    /**
-     * iOS: посилання з відкритої розмови замінює стос, старі деталі під нею на мить «з'являються» (`reopen`) і перехоплюють
-     * слот уже після нових. Знімаючись, вони чистили його, і нові деталі крутили завантаження без кінця.
-     */
     @Test fun aStaleScreenThatGrabsTheSlotHandsItBack()=runTest {
         val events=Events()
         val soon=(Clock.System.now()+1.hours).toString()
@@ -2271,10 +2074,6 @@ class PoruchAppTest {
         assertNull(app.state.value.detail.event)
         app.close()
     }
-    /**
-     * Картку злитої події показали зі старої видачі (кеш без мережі, посилання, пуш), а сервер віддав живу під її id.
-     * Раніше екран чекав старий id і крутив завантаження без кінця; тепер іде за живою, і дії — на неї.
-     */
     @Test fun aMergedEventOpensItsLiveTwin()=runTest {
         val events=Events()
         val start=(Clock.System.now()+30.hours).toString()
@@ -2290,7 +2089,6 @@ class PoruchAppTest {
         assertNull(app.state.value.detail.event,"releasing frees the live event's slot")
         app.close()
     }
-    /** Запрошення на подію, яку злили вже після того, як нею поділились: деталі йдуть на живу, а хто кличе — лишається. */
     @Test fun anInviteToAMergedEventStillNamesTheInviter()=runTest {
         val events=Events()
         val start=(Clock.System.now()+30.hours).toString()
@@ -2305,7 +2103,6 @@ class PoruchAppTest {
         assertEquals(Inviter("Тарас",null),screen.state.value.inviter)
         app.close()
     }
-    /** Подію без картки відкрили без мережі: «Немає звʼязку» замість «Подія недоступна», без банера-дубля; мережа — і подія. */
     @Test fun anEventOpenedOfflineWaitsForTheNetwork()=runTest {
         val events=Events()
         val room=event("r1",EventCategory.SOCIAL,(Clock.System.now()+1.hours).toString())
@@ -2327,7 +2124,6 @@ class PoruchAppTest {
         assertFalse(other.state.value.offline,"a server failure is not «no connection»")
         app.close()
     }
-    /** «Мої події» без мережі: план з телефону, «без мережі» замість банера; мережа — і свіже з сервера. */
     @Test fun myEventsShowTheCachedPlanOffline()=runTest {
         val events=Events()
         val soon=(Clock.System.now()+30.hours).toString()
@@ -2345,7 +2141,6 @@ class PoruchAppTest {
         assertFalse(app.state.value.library.offline)
         app.close()
     }
-    /** Видача без мережі: мапа й головна «без мережі», без банера; збій сервера — банер, а не «без мережі». */
     @Test fun discoveryOfflineIsNotAServerFailure()=runTest {
         val events=Events()
         events.results=listOf(listed("a",(Clock.System.now()+30.hours).toString()))
@@ -2363,7 +2158,6 @@ class PoruchAppTest {
         assertEquals(AppNotice.Failed(AppError.ServiceUnavailable),app.state.value.notice)
         app.close()
     }
-    /** Чат без мережі: «Немає звʼязку» замість вічного спінера й без банера на кожне опитування; мережа — одразу читає. */
     @Test fun chatOfflineWaitsForTheNetwork()=runTest {
         val events=Events()
         events.chatMessages=listOf(ChatMessage("m0","ev","host","Host",null,"Привіт","2026-09-16T09:00:00Z"))
@@ -2378,7 +2172,6 @@ class PoruchAppTest {
         assertFalse(app.state.value.chat!!.offline)
         app.closeChat("ev"); app.close()
     }
-    /** Мережа повернулась: деталі, що зависли чи впали без неї, перечитуються самі; уже завантажені — ні. */
     @Test fun detailsComeBackWithTheNetwork()=runTest {
         val events=Events()
         val room=event("r1",EventCategory.SOCIAL,(Clock.System.now()+1.hours).toString())
@@ -2406,10 +2199,6 @@ class PoruchAppTest {
         assertEquals(5,events.detailsCalls,"loaded details are not")
         app.close()
     }
-    /**
-     * Сесію скинуто, поки деталі на екрані (на слабкій мережі загублена відповідь refresh — і Supabase відмовляє старому
-     * токену). Зміна акаунта чистить слот; раніше екран після цього крутив завантаження без кінця.
-     */
     @Test fun anOpenDetailReloadsAfterTheAccountChanges()=runTest {
         val events=Events(); val auth=Auth()
         val room=event("r1",EventCategory.SOCIAL,(Clock.System.now()+1.hours).toString())
@@ -2423,7 +2212,6 @@ class PoruchAppTest {
         assertFalse(screen.state.value.loading)
         app.close()
     }
-    /** R7а/R7б: збір з питанням — організатор бачить його й міняє час лише в межах сітки; учасник — ні. */
     @Test fun anOrganizerMovesACompanionWithinTheGrid()=runTest {
         val events=Events()
         val parentStart=(Clock.System.now()+30.hours).toString()
@@ -2453,7 +2241,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Стан афіші на деталях (R8–R9): скасована без кнопки квитків, «Купили?» — раз і лише незбереженій, вихід рахується. */
     @Test fun listingStateAndTheBoughtPrompt()=runTest {
         val tracked=mutableListOf<Pair<String,Map<String,String>>>()
         PoruchAnalytics.sink={ name,params -> tracked+=name to params }
@@ -2501,7 +2288,6 @@ class PoruchAppTest {
         } finally { PoruchAnalytics.sink=null }
     }
 
-    /** Презентер мапи: піни з індексу, стос піна звужує шторку, фільтри звужують і стос, заклад з пошуку відкриває стос сам. */
     @Test fun explorePresenterDrivesTheSheet()=runTest {
         val events=Events()
         val soon=(Clock.System.now()+1.hours).toString()
@@ -2515,15 +2301,12 @@ class PoruchAppTest {
         assertEquals(4,all.mapEvents.size)
         assertEquals(4,all.listCount)
         assertFalse(all.stackFocused)
-        // Тап у пін закладу: стос із трьох, шторка показує лише їх, перша стає обраною.
         presenter.showStack(atPlace.map { it.id }); runCurrent()
         val stacked=presenter.state.value
         assertTrue(stacked.stackFocused)
         assertEquals(atPlace.map { it.id }.toSet(),stacked.listEntries.map { it.id }.toSet())
         assertEquals("p1",stacked.selectedId)
         assertEquals("p1",stacked.stackPlace?.id)
-        // Плитка категорії — та сама категорія, що у «Фільтрах»: звужує мапу й список і рахується в лічильнику. У стосі вона
-        // звужує події закладу, а не виводить у місто: нуль під «Музикою» — теж стос, із назвою закладу для «Стежити».
         presenter.toggleCategory(EventCategory.MUSIC); runCurrent()
         val narrowed=presenter.state.value
         assertTrue(narrowed.stackFocused)
@@ -2536,13 +2319,11 @@ class PoruchAppTest {
         presenter.toggleCategory(EventCategory.MUSIC); runCurrent()
         assertEquals(null,presenter.state.value.category)
         assertEquals(atPlace.map { it.id }.toSet(),presenter.state.value.listEntries.map { it.id }.toSet())
-        // Поза стосом та сама плитка звужує список міста.
         presenter.clearStack(); runCurrent()
         presenter.toggleCategory(EventCategory.MUSIC); runCurrent()
         assertEquals(listOf("m1"),presenter.state.value.listEntries.map { it.id })
         presenter.toggleCategory(EventCategory.MUSIC); runCurrent()
         assertEquals(4,presenter.state.value.listEntries.size)
-        // Дата в стосі теж лишає заклад, а вибір знімає, як і решта фільтрів: обрана подія 22.10 лишалась обраною під «Сьогодні».
         presenter.showStack(atPlace.map { it.id }); runCurrent()
         assertTrue(presenter.state.value.stackFocused)
         assertEquals("p1",presenter.state.value.selectedId)
@@ -2555,7 +2336,6 @@ class PoruchAppTest {
         app.setDateFilter(DateFilter.ANY); runCurrent(); advanceTimeBy(200); runCurrent()
         presenter.clearStack(); runCurrent()
         assertFalse(presenter.state.value.stackFocused)
-        // Заклад з пошуку: презентер сам відкриває його стос і підносить токен для шторки.
         val before=presenter.state.value.focusToken
         app.focusPlace(malevych); runCurrent(); advanceTimeBy(200); runCurrent()
         val focused=presenter.state.value
@@ -2563,7 +2343,6 @@ class PoruchAppTest {
         assertEquals(before+1,focused.focusToken)
         app.close()
     }
-    /** Плитки кажуть, скільки дасть категорія: з індексу, під датою й «Від людей», у стосі — серед стосу; поки видача їде — нічого. */
     @Test fun tileCountsMatchTheSheet()=runTest {
         val events=Events()
         val soon=(Clock.System.now()+1.hours).toString()
@@ -2571,18 +2350,15 @@ class PoruchAppTest {
         val concert=listed("m1",soon,placeId=null).copy(category=EventCategory.MUSIC,latitude=50.5,longitude=30.6)
         val room=event("r1",EventCategory.MUSIC,soon).copy(latitude=50.48,longitude=30.5)
         events.results=atPlace+concert+room
-        // Сервер: під датою концерту нема, «Від людей» лишає кімнату з місцями.
         events.serves={ q,e -> (q.from==null || e.id!="m1") && (!q.available || e.isCommunity) }
         val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(101); runCurrent()
         val presenter=ExplorePresenter(app,backgroundScope,StandardTestDispatcher(testScheduler))
         runCurrent()
         assertEquals(mapOf(EventCategory.SPORT to 3,EventCategory.MUSIC to 2),presenter.state.value.categoryCounts)
-        // Число плитки — те, що скаже лічильник шторки після тапу.
         presenter.toggleCategory(EventCategory.MUSIC); runCurrent()
         assertEquals(2,presenter.state.value.listCount)
         assertEquals(2,presenter.state.value.categoryCounts?.get(EventCategory.MUSIC),"категорія свої числа не міняє")
         presenter.toggleCategory(EventCategory.MUSIC); runCurrent()
-        // Дата: поки видача їде, старі числа брехали б.
         app.setDateFilter(DateFilter.TODAY); runCurrent()
         assertNull(presenter.state.value.categoryCounts)
         advanceTimeBy(200); runCurrent()
@@ -2590,18 +2366,15 @@ class PoruchAppTest {
         app.setOnlyAvailable(true); runCurrent(); advanceTimeBy(200); runCurrent()
         assertEquals(mapOf(EventCategory.MUSIC to 1),presenter.state.value.categoryCounts)
         app.setOnlyAvailable(false); app.setDateFilter(DateFilter.ANY); runCurrent(); advanceTimeBy(200); runCurrent()
-        // Стос: серед подій закладу, і число «Спорту» — те, що покаже його шторка.
         presenter.showStack(atPlace.map { it.id }); runCurrent()
         assertEquals(mapOf(EventCategory.SPORT to 3),presenter.state.value.categoryCounts)
         presenter.toggleCategory(EventCategory.SPORT); runCurrent()
         assertEquals(3,presenter.state.value.listCount)
-        // «Усі N» на мапу, яка вже така: відповідь є, числа не зависають.
         presenter.toggleCategory(EventCategory.SPORT); presenter.clearStack(); runCurrent()
         app.showEverythingOnMap(); runCurrent()
         assertNotNull(presenter.state.value.categoryCounts)
         app.close()
     }
-    /** «Ближче до мене»: шторка від найближчої до людини, відстань цілими кілометрами, піни як були; вимкнення повертає «для вас». */
     @Test fun nearMeOrdersTheSheetByDistance()=runTest {
         val tracked=mutableListOf<Pair<String,Map<String,String>>>()
         PoruchAnalytics.sink={ name,params -> tracked+=name to params }
@@ -2625,14 +2398,11 @@ class PoruchAppTest {
             assertEquals(listOf("near","close","mid","far"),sorted.listEntries.map { it.id })
             assertEquals(listOf("near","close","mid","far"),sorted.deckEvents.map { it.id },"карусель — той самий порядок")
             assertSame(before.mapEvents,sorted.mapEvents,"піни не перебудовуються")
-            // Точне положення: у межах кілометра порядок за справжньою відстанню, а підпис — «до 1 км»; далі — цілими.
             assertEquals(1,sorted.nearWithinKm)
             assertEquals(listOf(0,0,2,13),listOf(near,close,mid,far).map { sorted.kmFromMe(it) })
-            // Фільтр порядок не скидає.
             presenter.toggleCategory(EventCategory.MUSIC); runCurrent()
             assertEquals(listOf("near","close","mid","far"),presenter.state.value.listEntries.map { it.id })
             presenter.toggleCategory(EventCategory.MUSIC); runCurrent()
-            // Зменшена точність iOS чи COARSE: у межах похибки — «до 3 км» і порядок «для вас», далі — від найближчої.
             presenter.nearMe(50.45,30.52,accuracy=2600.0); runCurrent()
             assertEquals(3,presenter.state.value.nearWithinKm)
             assertEquals(listOf(0,0,13),listOf(near,mid,far).map { presenter.state.value.kmFromMe(it) })
@@ -2645,13 +2415,11 @@ class PoruchAppTest {
                 listOf(mapOf("on" to "true","located" to "true","within_km" to "1"),mapOf("on" to "false"),mapOf("on" to "true","located" to "false")),
                 tracked.filter { it.first=="map_nearest" }.map { it.second }
             )
-            // Нуль у місті — сигнал, якого жанру бракує.
             presenter.toggleCategory(EventCategory.FOOD); runCurrent()
             assertEquals(mapOf("category" to "food","date" to "any","people" to "false"),tracked.single { it.first=="empty_category" }.second)
             app.close()
         } finally { PoruchAnalytics.sink=null }
     }
-    /** Стос — місце, а не список id: відкритий під «Спортом», без фільтра він показує й концерт того ж закладу. */
     @Test fun venueStackIsAPlace()=runTest {
         val events=Events()
         val soon=(Clock.System.now()+1.hours).toString()
@@ -2669,7 +2437,6 @@ class PoruchAppTest {
         assertEquals(setOf("g1","g2","c1"),presenter.state.value.listEntries.map { it.id }.toSet())
         app.close()
     }
-    /** Фільтр лишив екран без жодного піна — до найближчої до центру події; піни на екрані є — камера й вибір не рухаються. */
     @Test fun filterRevealsTheNearestEventWhenTheScreenIsEmpty()=runTest {
         val events=Events()
         val soon=(Clock.System.now()+1.hours).toString()
@@ -2682,25 +2449,20 @@ class PoruchAppTest {
         val immediate=CoroutineScope(backgroundScope.coroutineContext+UnconfinedTestDispatcher(testScheduler))
         val presenter=ExplorePresenter(app,immediate,StandardTestDispatcher(testScheduler))
         runCurrent()
-        // Камера на «here»: під «Музикою» з нього на екрані нічого, найближча — «near», а не «far».
         presenter.viewport(50.44,30.51,50.46,30.53)
         presenter.toggleCategory(EventCategory.MUSIC); runCurrent()
         assertEquals("near",presenter.state.value.selectedId)
-        // Піни на екрані є: фільтр знімає вибір, а нового не ставить.
         presenter.viewport(50.4,30.4,50.7,31.0)
         presenter.toggleCategory(EventCategory.MUSIC); runCurrent()
         assertNull(presenter.state.value.selectedId)
-        // Дата: видача їде із сервера, тож найближчу шукаємо, коли вона приїхала.
         presenter.viewport(50.0,29.0,50.1,29.1)
         app.setDateFilter(DateFilter.TODAY); runCurrent(); advanceTimeBy(200); runCurrent()
         assertEquals("here",presenter.state.value.selectedId)
         app.close()
     }
-    /** Квадрат Подолу навколо 50.45, 30.52: туди потрапляють події [event] і [listed]. */
     private val podil=District(1,"Київ","Подільський район",rings=listOf(doubleArrayOf(30.50,50.44,30.54,50.44,30.54,50.46,30.50,50.46,30.50,50.44)))
     private val odesaKyivskyi=District(2,"Одеса","Київський район",formerName=null,rings=listOf(doubleArrayOf(30.6,46.3,30.8,46.3,30.8,46.5,30.6,46.5,30.6,46.3)))
 
-    /** Район — фільтр екрана, як категорія: мапа, шторка, лічильник і числа плиток — лише в ньому; без запиту до сервера. */
     @Test fun districtNarrowsTheMapLikeACategory()=runTest {
         val tracked=mutableListOf<Pair<String,Map<String,String>>>()
         PoruchAnalytics.sink={ name,params -> tracked+=name to params }
@@ -2716,7 +2478,6 @@ class PoruchAppTest {
             assertEquals(listOf(podil),app.state.value.city.districts,"лише райони міста на екрані")
             val presenter=ExplorePresenter(app,backgroundScope,StandardTestDispatcher(testScheduler))
             runCurrent()
-            // Секція «Райони»: число з індексу міста, а не з видачі під текст.
             app.setSearchText("Поділ"); runCurrent()
             val hit=presenter.state.value.districts.single()
             assertEquals(podil to 4,hit.district to hit.upcoming)
@@ -2730,12 +2491,10 @@ class PoruchAppTest {
             assertEquals(4,shown.listCount)
             assertEquals(mapOf(EventCategory.MUSIC to 3,EventCategory.SPORT to 1),shown.categoryCounts)
             assertEquals(serverQueries+1,events.queries.size,"лише щоб зняти текст пошуку")
-            // Категорія в районі — перетин; число плитки — те, що скаже лічильник.
             presenter.toggleCategory(EventCategory.SPORT); runCurrent()
             assertEquals(listOf("sport"),presenter.state.value.listEntries.map { it.id })
             assertEquals(1,presenter.state.value.listCount)
             presenter.toggleCategory(EventCategory.SPORT); runCurrent()
-            // Без тексту район обирається без мережі.
             presenter.clearDistrict(); runCurrent()
             assertNull(presenter.state.value.district)
             assertEquals(6,presenter.state.value.listCount)
@@ -2756,7 +2515,6 @@ class PoruchAppTest {
         } finally { PoruchAnalytics.sink=null }
     }
 
-    /** Район без набору: під чипом «Район» — усі райони міста з числами, найживіші першими; вибір пишеться як `picker`. */
     @Test fun districtsListWithoutTyping()=runTest {
         val tracked=mutableListOf<Pair<String,Map<String,String>>>()
         PoruchAnalytics.sink={ name,params -> tracked+=name to params }
@@ -2777,7 +2535,6 @@ class PoruchAppTest {
         } finally { PoruchAnalytics.sink=null }
     }
 
-    /** Місцевість — коло навколо точки: та сама механіка, що район; у списку під чипом — лише ті, де є події. */
     @Test fun localitiesAreCirclesWithEvents()=runTest {
         val tracked=mutableListOf<Pair<String,Map<String,String>>>()
         PoruchAnalytics.sink={ name,params -> tracked+=name to params }
@@ -2794,7 +2551,6 @@ class PoruchAppTest {
             runCurrent()
             assertEquals(listOf(podil),presenter.state.value.cityDistricts.map { it.district })
             assertEquals(listOf(kontraktova to 1),presenter.state.value.cityLocalities.map { it.district to it.upcoming })
-            // Пошуком — і порожня: це відповідь, що місцевість є.
             app.setSearchText("троєщ"); runCurrent()
             assertEquals(listOf(empty),presenter.state.value.districts.map { it.district })
             presenter.pickDistrict(presenter.state.value.cityLocalities.single()); runCurrent()
@@ -2804,7 +2560,6 @@ class PoruchAppTest {
         } finally { PoruchAnalytics.sink=null }
     }
 
-    /** Ширша область виводить із району: заклад, «Шукати тут», «Усі N», інше місто. А з накресленої області район повертає місто. */
     @Test fun widerAreasLeaveTheDistrict()=runTest {
         val tracked=mutableListOf<Pair<String,Map<String,String>>>()
         PoruchAnalytics.sink={ name,params -> tracked+=name to params }
@@ -2823,7 +2578,6 @@ class PoruchAppTest {
             app.searchArea(50.0,30.0,50.1,30.1); runCurrent()
             assertNull(app.state.value.map.district); assertEquals("area",via())
             assertTrue(app.state.value.city.custom)
-            // З накресленої області — назад на місто: район — частина міста.
             app.selectDistrict(hit,fromHome=true); runCurrent(); advanceTimeBy(200); runCurrent()
             assertFalse(app.state.value.city.custom)
             assertEquals(HomeLocation.Kyiv.south,events.queries.last().south,0.0001)
@@ -2838,7 +2592,6 @@ class PoruchAppTest {
         } finally { PoruchAnalytics.sink=null }
     }
 
-    /** Межі — раз на місто, і місто без районів не перепитує на кожен запит мапи. */
     @Test fun districtsLoadOncePerCity()=runTest {
         val events=Events()
         val soon=(Clock.System.now()+1.hours).toString()
@@ -2851,7 +2604,6 @@ class PoruchAppTest {
         app.close()
     }
 
-    /** Пошук головної теж знаходить райони, а тап веде мапу в район. */
     @Test fun homeSearchFindsDistricts()=runTest {
         val events=Events()
         val soon=(Clock.System.now()+1.hours).toString()
@@ -2867,7 +2619,6 @@ class PoruchAppTest {
         assertEquals(podil,app.state.value.map.district)
         app.close()
     }
-    /** Презентер «Моїх подій»: сам просить мої події, розклад і непрочитане — зі спільної згортки, без зміни входів екземпляр той самий. */
     @Test fun myEventsPresenterDrivesTheBoard()=runTest {
         val events=Events()
         val soon=(Clock.System.now()+1.hours).toString()

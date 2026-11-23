@@ -1,7 +1,7 @@
 import Foundation
 import Shared
 
-/// Єдине місце, де іменований випадок стає текстом. Друга мова — зміна лише тут.
+/// Єдине місце, де `AppNotice` / `AppError` стає текстом.
 extension AppNotice {
     var text: String {
         if let failed = self as? AppNoticeFailed { return failed.error.text }
@@ -46,7 +46,6 @@ extension AppError {
         case is AppErrorInvalidName: "Вкажіть імʼя від 2 до 60 символів"
         case is AppErrorWeakPassword: "Пароль має містити щонайменше 8 символів"
         case is AppErrorSamePassword: "Новий пароль збігається з поточним"
-        // Відхилена чернетка називає поля, тож повідомлення каже правило кожного.
         case let draft as AppErrorInvalidDraft:
             draft.fields.map(\.text).joined(separator: ". ")
         default: "Не вдалося виконати дію. Спробуйте ще раз"
@@ -55,10 +54,9 @@ extension AppError {
 }
 
 extension DraftField {
-    /// Правило поля одним реченням. Межі з `EventRules`, тими самими, що перевіряє `EventDraft.validate`.
+    /// Межі з `EventRules`, тих самих, що перевіряє `EventDraft.validate`.
     var text: String { text(length: nil) }
 
-    /// З довжиною набраного кажемо, в який бік помилка: «щонайменше» чи «не більше».
     func text(length: Int?) -> String {
         let rules = EventRules.shared
         switch name {
@@ -66,7 +64,7 @@ extension DraftField {
         case "DESCRIPTION": return lengthRule("Опис", low: Int(rules.descriptionLength.first), high: Int(rules.descriptionLength.last), length)
         case "CATEGORY": return "Оберіть категорію"
         case "ADDRESS": return "Вкажіть місто й адресу"
-        // Той самий рядок, що на Android: нема точки — одне прохання за обидва поля (`QuickEvent.placeProblems`).
+        // Той самий рядок, що на Android (`QuickEvent.placeProblems`).
         case "LOCATION": return Copy.field_location
         case "CAPACITY": return "Кількість місць — від \(rules.capacity.first) до \(rules.capacity.last)"
         case "STARTS_AT": return "Початок має бути в майбутньому"
@@ -92,8 +90,6 @@ extension AppMessage {
         case "JOINED_EVENT": "Ви приєдналися до події"
         case "JOINED_WAITLIST": "Ви в черзі. Місце звільниться — додамо вас автоматично"
         case "SIGNED_IN": "Ви увійшли"
-        case "ACCOUNT_CREATED": "Профіль створено"
-        case "CONFIRM_EMAIL_FIRST": "Підтвердьте email за посиланням у листі, потім увійдіть"
         case "EVENT_PUBLISHED": "Подію опубліковано"
         case "CHANGES_SAVED": "Зміни збережено"
         case "PHOTO_ADDED": "Фото додано"

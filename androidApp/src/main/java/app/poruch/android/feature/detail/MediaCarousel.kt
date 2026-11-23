@@ -44,16 +44,9 @@ import app.poruch.domain.EventMedia
 import app.poruch.domain.MediaKind
 import coil3.compose.AsyncImage
 
-// Фото й відео події замість обкладинки (docs/organizers-1.5.md, «Фото й відео в редакторі», «Показ»).
-
-/**
- * Карусель на всю обкладинку. Відео на екрані грає без звуку в циклі, лише поки його сторінка зупинилась, а тап
- * відкриває його на весь екран зі звуком. Зі зменшеним рухом — кадр і ▶, без автозапуску.
- */
 @Composable
 internal fun MediaCarousel(
     media: List<EventMedia>, pager: PagerState, modifier: Modifier = Modifier,
-    /** Обкладинка ще на екрані: прокрутили під неї — відео стоїть. */
     onScreen: Boolean = true
 ) {
     var opened by remember { mutableStateOf<EventMedia?>(null) }
@@ -76,7 +69,6 @@ internal fun MediaCarousel(
     opened?.let { FullScreenVideo(it) { opened = null } }
 }
 
-/** Крапки сторінок у верхньому ряду обкладинки, між «назад» і закладкою. */
 @Composable
 internal fun PagerDots(pager: PagerState, modifier: Modifier = Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -86,7 +78,6 @@ internal fun PagerDots(pager: PagerState, modifier: Modifier = Modifier) {
     }
 }
 
-/** Відео на весь екран зі звуком: тап — пауза й далі, хрестик — назад. */
 @Composable
 private fun FullScreenVideo(media: EventMedia, onClose: () -> Unit) {
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
@@ -101,10 +92,7 @@ private fun FullScreenVideo(media: EventMedia, onClose: () -> Unit) {
     }
 }
 
-/**
- * Плеєр на час, поки відео на екрані: без звуку не бере аудіофокус і не спиняє музику людини, зі звуком — бере.
- * Застосунок у фоні — пауза.
- */
+// Без звуку не бере аудіофокус і не спиняє музику людини; зі звуком — бере.
 @OptIn(UnstableApi::class)
 @Composable
 private fun rememberVideoPlayer(url: String, muted: Boolean): ExoPlayer {
@@ -125,10 +113,8 @@ private fun rememberVideoPlayer(url: String, muted: Boolean): ExoPlayer {
     return player
 }
 
-/**
- * Один кеш відео на застосунок (LRU, [MAX_BYTES]): цикл, гортання каруселі й повторні відкриття беруть файл з диска, а не
- * зі Storage — це наш платний трафік (docs/organizers-1.5.md, 1.3), і перевищення спиняє весь проєкт.
- */
+// Один SimpleCache на папку й процес. Цикл і повторні відкриття беруть файл з диска, а не зі Storage: це наш платний
+// трафік (docs/organizers-1.5.md, 1.3), і перевищення спиняє весь проєкт.
 @OptIn(UnstableApi::class)
 private object VideoCache {
     private const val MAX_BYTES = 200L * 1024 * 1024
@@ -146,10 +132,7 @@ private object VideoCache {
     }
 }
 
-/**
- * Кадри плеєра в TextureView: [crop] — заповнити, обрізавши краї (обкладинка), інакше вписати (весь екран). Поки перший
- * кадр не прийшов, видно постер під ним.
- */
+// [crop] — заповнити з обрізанням (обкладинка), інакше вписати. До першого кадру прозорий: видно постер під ним.
 @Composable
 private fun VideoSurface(player: ExoPlayer, crop: Boolean, modifier: Modifier) {
     var aspect by remember(player) { mutableFloatStateOf(0f) }

@@ -4,10 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * Прокат збирається в одну картку, жоден сеанс не зникає. Найдорожча помилка — зліпити дві
- * різні вистави одного театру, тому половина перевірок про те, що НЕ збирається.
- */
 class EventSeriesTest {
 
     private fun entry(
@@ -52,7 +48,6 @@ class EventSeriesTest {
 
     @Test
     fun `a pinned session stands for its run`() {
-        // Пін і промокод — на вечірньому сеансі: картка першою в «У місті» веде на нього, а не на ранній.
         val folded = EventSeries.fold(
             listOf(
                 entry("early", "Музика при свічках", "2026-11-13T16:00:00Z"),
@@ -87,7 +82,6 @@ class EventSeriesTest {
 
     @Test
     fun `different programmes sharing a series name stay apart`() {
-        // Вкладеність назв дала б цій парі одиницю, а це різні концерти. Тому порога схожості нема.
         val events = listOf(
             entry("a", "The ROCK SYMPHONY Orchestra. 8 солістів", "2026-10-09T18:00:00Z"),
             entry("b", "The ROCK SYMPHONY Orchestra. Нова Програма", "2026-10-11T18:00:00Z"),
@@ -97,7 +91,6 @@ class EventSeriesTest {
 
     @Test
     fun `acts of one festival stay apart`() {
-        // Спільні слова — назва майданчика, а не події: на «Feels Garden Beer #9» різні гурти.
         val events = listOf(
             entry("a", "O.Torvald на Feels Garden Beer #9", "2026-09-20T17:00:00Z"),
             entry("b", "Epolets на Feels Garden Beer #9", "2026-09-21T17:00:00Z"),
@@ -108,7 +101,6 @@ class EventSeriesTest {
 
     @Test
     fun `genre words and theatre abbreviations do not break a run`() {
-        // Зведення назви спільне з DuplicateEvents: жанр і дужки знімаються.
         val folded = EventSeries.fold(
             listOf(
                 entry("a", "Балет \"Баядерка\"", "2026-10-01T18:00:00Z"),
@@ -130,7 +122,6 @@ class EventSeriesTest {
 
     @Test
     fun `community rooms are never collapsed`() {
-        // Дві зустрічі спільноти на різні дні — не прокат.
         val events = listOf(
             entry("a", "Йога в парку", "2026-10-01T07:00:00Z", origin = EventOrigin.COMMUNITY, source = null),
             entry("b", "Йога в парку", "2026-10-08T07:00:00Z", origin = EventOrigin.COMMUNITY, source = null),
@@ -149,7 +140,6 @@ class EventSeriesTest {
 
     @Test
     fun `a title that survives normalisation empty is never folded`() {
-        // Від «Концерт» і «Шоу» після зведення нічого не лишається; порожні набори не збираються.
         val events = listOf(
             entry("a", "Концерт", "2026-10-01T18:00:00Z"),
             entry("b", "Шоу", "2026-10-02T18:00:00Z"),
@@ -183,16 +173,12 @@ class EventSeriesTest {
         assertEquals(2, folded[0].sessionCount, "два вечори, а не три рядки")
     }
 
-    // ---- Карусель на екрані деталей
-
-    /** Картка афіші, як її віддає `event_details`. */
     private fun card(id: String, title: String, startsAt: String, status: EventStatus = EventStatus.PUBLISHED) = Event(
         id, title, "", EventCategory.ART, "Київ", "Хрещатик", startsAt, startsAt, "Europe/Kyiv", status, 50.45, 30.53
     )
 
     @Test
     fun `a cancelled session stays in the carousel and is marked`() {
-        // Скасований вечір в індексі відсутній, але відкритий зі «Збережених» має показати інші дати.
         val index = EventSeries.fold(
             listOf(
                 entry("a", "Лускунчик", "2026-12-22T18:00:00Z"),
@@ -223,7 +209,6 @@ class EventSeriesTest {
     fun `an event without a run has no carousel`() {
         val index = listOf(entry("x", "Лебедине озеро", "2026-12-22T18:00:00Z"))
         assertEquals(emptyList(), EventSeries.sessionsOf(card("a", "Лускунчик", "2026-12-23T18:00:00Z"), index))
-        // Карусель з одного елемента обіцяє вибір, якого немає.
         val alone = listOf(entry("a", "Лускунчик", "2026-12-23T18:00:00Z"))
         assertEquals(emptyList(), EventSeries.sessionsOf(card("a", "Лускунчик", "2026-12-23T18:00:00Z"), alone))
     }
@@ -231,9 +216,7 @@ class EventSeriesTest {
     @Test
     fun `other days count days not sessions`() {
         fun session(id: String, at: String) = EventSession(id, at, "Europe/Kyiv")
-        // Два сеанси одного дня — «ще 1 дата» збрехало б.
         assertEquals(0, EventSeries.otherDays(listOf(session("m", "2026-10-27T13:30:00Z"), session("e", "2026-10-27T16:30:00Z"))))
-        // Прокат з розривами: число днів, а не проміжок.
         assertEquals(2, EventSeries.otherDays(listOf(
             session("a", "2026-10-05T16:00:00Z"), session("b", "2026-10-12T16:00:00Z"), session("c", "2026-10-27T16:00:00Z"))))
     }

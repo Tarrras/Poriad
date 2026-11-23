@@ -6,7 +6,6 @@ import kotlinx.serialization.json.*
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-/** Свої події: створити, змінити, скасувати, фото й відео. Лише організатор і лише `origin = 'community'`. */
 internal class SupabaseEventAuthoring(
     private val rpc: EventRpc,
     private val auth: AuthRepository,
@@ -33,7 +32,6 @@ internal class SupabaseEventAuthoring(
 
     @OptIn(ExperimentalUuidApi::class)
     override suspend fun uploadImage(eventId: String, bytes: ByteArray, contentType: String): String {
-        // Тип і розмір перевіряємо до завантаження, щоб не ганяти трафік дарма.
         val extension = ImageRules.extensions[contentType]
             ?: fail(AppError.InvalidDraft(listOf(DraftField.IMAGE_URL)))
         if (bytes.isEmpty() || bytes.size > ImageRules.MAX_BYTES) {
@@ -57,7 +55,7 @@ internal class SupabaseEventAuthoring(
     override suspend fun copyMedia(url: String, eventId: String): String {
         val uid = auth.session.value?.userId ?: fail(AppError.SessionRequired)
         val token = auth.accessToken() ?: fail(AppError.SessionRequired)
-        // Нове ім'я, а не старе: повтор публікації тієї ж події не впирається в «файл уже є».
+        // Нове ім'я: повтор публікації тієї ж події не впирається в «файл уже є».
         val extension = url.substringAfterLast('/').substringAfterLast('.', "jpg")
         return storage.copy(url, "$uid/$eventId/${Uuid.random()}.$extension", token)
     }
@@ -70,7 +68,7 @@ internal class SupabaseEventAuthoring(
         val answer = rpc.function("parse-announcement", buildJsonObject {
             put("text", text); put("city", city); put("today", today); put("tz", timeZone)
         })
-        // Відповідь не за схемою — той самий збій, що й 502: клієнт бере перший рядок сам.
+        // Відповідь не за схемою — як 502: запасну назву клієнт бере з тексту сам.
         val dto = runCatching { rpc.json.decodeFromJsonElement<AnnouncementDto>(answer) }.getOrNull() ?: fail(AppError.ServiceUnavailable)
         return dto.domain(timeZone)
     }
@@ -87,21 +85,19 @@ internal class SupabaseEventAuthoring(
         put("p_min_age", d.minAge); d.maxAge?.let { put("p_max_age", it) } ?: put("p_max_age", JsonNull)
         put("p_approval_required", d.approvalRequired)
         put("p_image_url", d.imageUrl?.let(::JsonPrimitive) ?: JsonNull)
-        // Null — не чіпати: `update_event` лишає медіа й бере обкладинку з `p_image_url`, `create_event` ставить `[]`.
-        // Список — лише те, що вже в теці цієї події: нове спільний шар вантажить після створення й шле наступним
-        // `update_event`, і тоді обкладинку сервер ставить сам.
+        // Null — не чіпати (`update_event` бере обкладинку з `p_image_url`). Список — лише файли, що вже в теці події:
+        // нове shared вантажить після створення й шле наступним `update_event`.
         put("p_media", d.media?.let { media ->
             JsonArray(media.mapNotNull { (it as? DraftMedia.Remote)?.media }.map { m ->
                 buildJsonObject { put("kind", m.kind.key); put("url", m.url); m.poster?.let { put("poster", it) } }
             })
         } ?: JsonNull)
-        // Завжди: 0 — безкоштовно (правка прибирає ціну). Null сервер читає як старий клієнт і ціну лишає.
+        // Завжди: 0 прибирає ціну, а null сервер читає як старий клієнт і ціну лишає.
         put("p_price", d.price ?: 0)
-        // Теж завжди: false повертає «на зустрічі». Сервер без 20261125190000 цього параметра не знає — спершу міграція.
+        // Завжди, але сервер без 20261125190000 / 20261203120000 цих параметрів не знає — спершу міграція.
         put("p_prepay", d.prepay && d.price != null)
-        // Теж завжди: правку відкривають з деталей, де сервер віддає `link_only`. Без 20261203120000 — спершу міграція.
         put("p_link_only", d.linkOnly)
-        // Лише коли є: сервер без міграції чату не знає цього параметра, а відсутній означає «без чату».
+        // Лише коли є: старий сервер параметра не знає, а відсутній означає «без чату».
         ContactRules.normalize(d.contactUrl)?.let { put("p_contact_url", it) }
     }
 }

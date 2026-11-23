@@ -127,7 +127,7 @@ poriad://auth/callback
 androidApp (Compose / Navigation 3)    iosApp (SwiftUI / NavigationStack)
                  \                    /
                     shared / AppGraph
-                  Koin + StateFlow facade
+               PoruchApp: StateFlow store
                     /              \
            feature/events      feature/account
                     \              /
@@ -138,7 +138,7 @@ androidApp (Compose / Navigation 3)    iosApp (SwiftUI / NavigationStack)
               Ktor / Supabase / SQLDelight
 ```
 
-`core/domain` не залежить від UI чи Supabase. Feature use cases перевіряють бізнес-правила через інтерфейси репозиторіїв; data реалізує ці інтерфейси. `shared` збирає ізольований Koin container і керує станом, скасуванням запитів та Swift bridge. Кожен нативний UI має власні системні адаптери й навігацію.
+`core/domain` не залежить від UI чи Supabase. Feature use cases перевіряють бізнес-правила через інтерфейси репозиторіїв; data реалізує ці інтерфейси. `shared` збирає залежності вручну в `AppGraph` (Koin лишився тільки в androidApp) і керує станом, скасуванням запитів та Swift bridge. Кожен нативний UI має власні системні адаптери й навігацію.
 
 **Помилки** — типізовані: `sealed interface AppError` у `core/domain`, який кидається єдиним `AppFailure`. Жодного тексту для користувача в бізнес-логіці: назву випадку перекладає презентація (`androidApp/ui/Wording.kt`, `iosApp/App/Wording.swift`). Межі й константи, які раніше були вписані в код, зібрані в `core/domain/Rules.kt`, а стартове місто — у `AppConfig.home`.
 
@@ -154,7 +154,7 @@ Composable ──Intent──▶ ViewModel ──▶ PoruchApp (спільне �
 
 **iOS** — `iosApp/Poruch/{App,DesignSystem,Features/<screen>,Platform}`. Екран із власним станом має `ObservableObject` (`EventEditorModel`, `AuthFormModel`, `EventActionsModel`), екран без нього — `struct`-проєкцію спільного стану (`HomePresentation`, `EventDetailPresentation`).
 
-Версії: Kotlin 2.4.0, Gradle 9.1.0, AGP 9.0.1, Ktor 3.2.3, Koin 4.2.2, SQLDelight 2.1.0, Navigation 3 1.0.1. MapLibre Android 11.11.0, iOS 6.28.0 (SPM resolved file включено).
+Версії: Kotlin 2.4.0, Gradle 9.1.0, AGP 9.0.1, Ktor 3.2.3, Koin 4.2.2 (Android), SQLDelight 2.1.0, Navigation 3 1.0.1. MapLibre Android 11.11.0, iOS 6.28.0 (SPM resolved file включено).
 
 ## Перевірки
 

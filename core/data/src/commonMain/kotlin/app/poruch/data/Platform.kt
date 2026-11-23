@@ -3,5 +3,5 @@ import app.cash.sqldelight.db.SqlDriver
 import io.ktor.client.HttpClient
 expect fun platformHttpClient(): HttpClient
 expect fun platformDatabaseDriver(): SqlDriver
-/** Випадкові байти криптографічної якості для PKCE. */
+/** Лише криптографічно стійкий генератор: з цього PKCE verifier і nonce входу. */
 internal expect fun secureRandomBytes(count: Int): ByteArray

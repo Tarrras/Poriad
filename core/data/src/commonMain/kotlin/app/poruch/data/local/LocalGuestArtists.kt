@@ -5,10 +5,7 @@ import app.poruch.domain.GuestArtist
 import app.poruch.domain.GuestArtistStore
 import kotlinx.serialization.json.*
 
-/**
- * Артисти гостя під префіксом `device:`: як закладки гостя, вони переживають `clearPrivateDevice` при вході й
- * переїжджають в акаунт уже після нього (docs/artist-radar.md).
- */
+/** `device:` — переживають `clearPrivateDevice` при вході й переїжджають в акаунт уже після нього. */
 class LocalGuestArtists(private val database: PoruchDatabase) : GuestArtistStore {
     override fun artists(): List<GuestArtist> {
         val stored = database.cacheQueries.readDevice(KEY).executeAsOneOrNull() ?: return emptyList()

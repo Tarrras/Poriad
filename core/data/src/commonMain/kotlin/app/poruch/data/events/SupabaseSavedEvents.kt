@@ -4,9 +4,10 @@ import app.poruch.data.api.ApiClient
 import app.poruch.data.api.string
 import app.poruch.domain.*
 import io.ktor.http.HttpMethod
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
 
-/** Закладки ходять у таблицю напряму, а не через RPC: єдине правило «рядок належить власнику» вже в RLS. */
 internal class SupabaseSavedEvents(
     private val api: ApiClient,
     private val auth: AuthRepository,
@@ -17,11 +18,12 @@ internal class SupabaseSavedEvents(
 
     override suspend fun savedIds(): List<String> {
         val owner = userId()
-        return api.request(
+        val ids = api.request(
             TABLE, token = auth.accessToken(),
             query = mapOf("select" to "event_id", "user_id" to "eq.$owner")
         ).jsonArray.map { it.jsonObject.string("event_id") }
-            .also { ids -> mine?.write(MineCache.SAVED, owner, JsonArray(ids.map(::JsonPrimitive)).toString()) }
+        mine?.let { withContext(Dispatchers.Default) { it.write(MineCache.SAVED, owner, JsonArray(ids.map(::JsonPrimitive)).toString()) } }
+        return ids
     }
 
     override suspend fun save(id: String) {
@@ -30,12 +32,10 @@ internal class SupabaseSavedEvents(
             buildJsonObject { put("user_id", userId()); put("event_id", id) },
             auth.accessToken(),
             query = mapOf("on_conflict" to "user_id,event_id"),
-            // Повторне збереження — не помилка.
             prefer = "resolution=ignore-duplicates,return=representation"
         )
     }
 
-    /** Один запит масивом: RLS перевіряє кожен рядок, а наявні пропускає `ignore-duplicates`. */
     override suspend fun saveAll(ids: List<String>) {
         if (ids.isEmpty()) return
         val uid = userId()

@@ -6,7 +6,6 @@ import io.ktor.http.*
 import kotlinx.coroutines.test.runTest
 import kotlin.test.*
 
-/** Росії в пошуку немає. Перевіряємо обидва шляхи: міста й адреси. */
 class PhotonExclusionTest {
     private fun repo(body: String) = PhotonGeoSearchRepository(
         HttpClient(MockEngine { respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json")) }),
@@ -18,7 +17,6 @@ class PhotonExclusionTest {
          "properties":{"type":"city","name":"$name","street":"$name","housenumber":"1","city":"$name","country":"$country","countrycode":"$code"}}
     """.trimIndent()
 
-    /** На «Lviv» Photon віддає ще вокзал, область, університет і аеропорт: лишаємо місто. */
     @Test fun citySearchKeepsOnlySettlements() = runTest {
         val body = """{"features":[
          {"geometry":{"coordinates":[24.03,49.84]},"properties":{"type":"city","name":"Львів","countrycode":"UA"}},
@@ -40,7 +38,6 @@ class PhotonExclusionTest {
         assertEquals(listOf("Фролівська, 1"), found.map { it.label })
     }
 
-    /** Без `countrycode` місце не ховаємо. */
     @Test fun placeWithoutCountryCodeSurvives() = runTest {
         val body = """{"features":[{"geometry":{"coordinates":[30.5,50.4]},"properties":{"name":"Безіменна","street":"Безіменна","housenumber":"2"}}]}"""
         assertEquals(listOf("Безіменна, 2"), repo(body).places("без", 50.45, 30.52).map { it.label })

@@ -19,7 +19,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 
-/** Системний Photo Picker: читає обраний файл, перекодовує в JPEG без метаданих з довшою стороною до [maxSide]. */
 class ImagePicker internal constructor(val reading: Boolean, val failed: Boolean, val open: () -> Unit)
 
 @Composable
@@ -42,10 +41,8 @@ fun rememberImagePicker(maxSide: Int = MAX_SIDE, onPicked: (ByteArray, String) -
 }
 
 /**
- * Файл із галереї не йде на сервер як є: бакет публічний, а EXIF несе GPS і модель телефона.
- * Перекодування через bitmap лишає лише пікселі; заодно вкорочує довшу сторону до [MAX_SIDE].
- * Джерело — будь-яке зображення, яке декодує система (HEIC, AVIF з камери теж): на сервер однаково
- * йде JPEG. Ліміт розміру — до вже перекодованих байтів.
+ * Файл із галереї не йде на сервер як є: бакет публічний, а EXIF несе GPS і модель телефона. Перекодування через bitmap
+ * лишає лише пікселі. Ліміт розміру — до вже перекодованих байтів.
  */
 internal fun Context.readImage(uri: Uri, maxSide: Int = MAX_SIDE): Pair<ByteArray, String> {
     require(contentResolver.getType(uri).orEmpty().startsWith("image/")) { "not an image" }
@@ -71,8 +68,7 @@ private fun Context.decodeBounded(uri: Uri, maxSide: Int): Bitmap? =
             decoder.isMutableRequired = false
         }
     } else {
-        // API 26–27: BitmapFactory. Грубо зменшуємо ще при декодуванні (inSampleSize), решту й поворот
-        // з EXIF — однією матрицею. Самі метадані в bitmap не потрапляють.
+        // API 26–27: грубо зменшуємо при декодуванні (inSampleSize), решту й поворот з EXIF — однією матрицею.
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
         var sample = 1
@@ -94,6 +90,5 @@ private fun Context.decodeBounded(uri: Uri, maxSide: Int): Bitmap? =
         }
     }
 
-/** Довша сторона після перекодування: досить для картки й екрана деталей. */
 private const val MAX_SIDE = 2048
 private const val JPEG_QUALITY = 85

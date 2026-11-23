@@ -4,7 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/** Номер з реквізитів — той самий, що розпізнає сервер (`private.has_payment_details`), групами по чотири. */
 class PaymentNumberTest {
     @Test fun cardFromAnyWriting() {
         assertEquals("4111 1111 1111 1111", ChatRules.paymentNumber("Картка 4111111111111111, Олена"))

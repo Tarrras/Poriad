@@ -63,10 +63,8 @@ data class PoruchColors(
     val surfaceMuted: Color,
     val canvas: Color,
     val canvasTint: Color,
-    /** Шапка того ж тону, що й полотно: екран — один аркуш. */
     val heroTop: Color,
     val heroBottom: Color,
-    /** Тінь є лише в того, що плаває: мʼяка, нейтральна. */
     val shadowAmbient: Color,
     val shadowSpot: Color,
     val hairline: Color,
@@ -76,11 +74,6 @@ data class PoruchColors(
     val dark: Boolean
 )
 
-/**
- * Оболонка «Корінця» — одна нейтральна шкала з теплим відтінком паперу («Папір», 10.11): денне полотно й паперові квитки, нічне графітове полотно
- * й трохи світліші квитки з волосиною по краю. Колір на екрані мають лише корінці квитків і стани. Головна дія — чорнило
- * вдень, папір уночі.
- */
 val LightPoruchColors = PoruchColors(
     brand = Color(0xFF1B1712),
     brandPressed = Color(0xFF35302A),
@@ -145,10 +138,7 @@ val DarkPoruchColors = PoruchColors(
     dark = true
 )
 
-/**
- * Палітра категорії: [hue] — глибокий відтінок для гліфів і тексту, [wash] — пастель плиток і пінів,
- * [partner] — другий відтінок пари для градієнта обкладинки.
- */
+/** [hue] — гліфи й текст, [wash] — пастель плиток, [partner] — другий відтінок градієнта обкладинки. */
 private class CategoryPalette(val hue: Color, val wash: Color, val partner: Color)
 
 private fun palette(category: EventCategory) = when (category) {
@@ -159,47 +149,30 @@ private fun palette(category: EventCategory) = when (category) {
     EventCategory.GAMES -> CategoryPalette(Color(0xFF2F63C4), Color(0xFFE1EAFB), Color(0xFF0F7F73))
     EventCategory.OUTDOORS -> CategoryPalette(Color(0xFF3E7D3A), Color(0xFFE4F1E2), Color(0xFF0F7F73))
     EventCategory.SOCIAL -> CategoryPalette(Color(0xFFB8562F), Color(0xFFFAE5DA), Color(0xFFC96A1E))
-    // Палітру будували на сім категорій. Золото й бірюза підібрані вручну за контрастом,
-    // варті погляду дизайнера.
     EventCategory.COMEDY -> CategoryPalette(Color(0xFFA07813), Color(0xFFF7ECD2), Color(0xFFC43B6B))
     EventCategory.KIDS -> CategoryPalette(Color(0xFF1F8A8A), Color(0xFFD9EFEF), Color(0xFF2F63C4))
-    // Олива й пурпур — середини найбільших вільних проміжків на колі відтінків, контраст у нормі.
     EventCategory.TOURS -> CategoryPalette(Color(0xFF5F7F1F), Color(0xFFECF0E4), Color(0xFF3E7D3A))
     EventCategory.CONFERENCE -> CategoryPalette(Color(0xFF933FA8), Color(0xFFF2E8F5), Color(0xFF6D4AC9))
-    // Кіно — пурпурово-рожевий у проміжку між пурпуром конференцій і малиною мистецтва (288°–340°), контраст 6,2:1.
     EventCategory.CINEMA -> CategoryPalette(Color(0xFFA6308A), Color(0xFFF6E5F1), Color(0xFF2F63C4))
     EventCategory.UNKNOWN -> CategoryPalette(Color(0xFF6B675E), Color(0xFFEDEBE4), Color(0xFF6B675E))
 }
 
 fun categoryColor(category: EventCategory): Color = palette(category).hue
 
-/**
- * Заливка корінця квитка: відтінок категорії на 12 % ближче до чорного в обох темах. Сам відтінок у їжі, стендапу
- * й дитячого дає білому дрібному тексту лише 3,7–4,2:1, а день під часом набраний 11 sp.
- */
+/** На 12 % темніший за відтінок: сирий дає білому дрібному тексту (11 sp) лише 3,7–4,2:1 у їжі, стендапу й дитячого. */
 fun categoryStub(category: EventCategory): Color =
     palette(category).hue.let { Color(it.red * 0.88f, it.green * 0.88f, it.blue * 0.88f) }
 
-/**
- * Відтінок категорії для тексту й гліфів. У темній темі освітлюється до контрасту 4.5:1.
- * `categoryColor` лишається сирим відтінком для пінів і заливок.
- */
+/** Для тексту й гліфів; `categoryColor` — сирий відтінок для пінів і заливок. Уночі освітлюється до контрасту 4,5:1. */
 @Composable
 fun categoryInk(category: EventCategory): Color =
-    // Удень — на 20 % темніший за сирий: той давав їжі, стендапу й дитячому на білому 3,8–4,2:1, а з 20 % найслабша
-    // (їжа) тримає 4,76:1 на паперовому полотні й 4,51:1 на тихій поверхні.
+    // Удень — на 20 % темніший: з ним найслабша (їжа) тримає 4,51:1 на тихій поверхні.
     if (Poruch.colors.dark) lerp(categoryColor(category), Color.White, 0.45f)
     else palette(category).hue.let { Color(it.red * 0.80f, it.green * 0.80f, it.blue * 0.80f) }
 
-/** Корінець квитка: колір жанру, а в скасованої події — погашений сірий. */
 @Composable
 fun ticketStub(event: Event): Color = if (event.isCalledOff) Poruch.colors.voidStub else categoryStub(event.category)
 
-@Composable
-fun categoryWash(category: EventCategory): Color =
-    if (Poruch.colors.dark) categoryColor(category).copy(alpha = 0.22f) else palette(category).wash
-
-/** Заливка обкладинки: пастель у світлій темі, тонка вуаль у темній. Два відтінки, щоб стіна обкладинок не зливалась. */
 @Composable
 fun categoryGradient(category: EventCategory): Brush {
     val p = palette(category)
@@ -210,18 +183,16 @@ fun categoryGradient(category: EventCategory): Brush {
     )
 }
 
-/** Заливка великої картки без фото: глибокий відтінок категорії веде до сусіднього, текст поверх білий. */
 fun categoryHeroGradient(category: EventCategory): Brush {
     val p = palette(category)
     return Brush.linearGradient(listOf(p.hue, p.partner))
 }
 
-/** Заливка шапки: тепле світло вгорі, папір унизу. */
 @Composable
 fun heroGradient(): Brush =
     Poruch.colors.let { Brush.verticalGradient(listOf(it.heroTop, it.heroBottom)) }
 
-/** Головна дія: рівна заливка чорнилом. Лишилось [Brush], щоб місця виклику не змінювались. */
+/** [Brush], а не колір: місця виклику передають його в `background(brush)`. */
 @Composable
 fun brandGradient(): Brush = SolidColor(Poruch.colors.brand)
 
@@ -236,7 +207,6 @@ object Spacing {
     val page = 16.dp
 }
 
-/** Кути квитка: скруглені, але зібрані — предмет із картону, а не мʼяка подушка. */
 object Corner {
     val xs = 10.dp
     val sm = 12.dp
@@ -251,12 +221,11 @@ object Radius {
     val md = RoundedCornerShape(Corner.md)
     val lg = RoundedCornerShape(Corner.lg)
     val xl = RoundedCornerShape(Corner.xl)
-    /** Верх шторки — `xl`, як шторка мапи на iOS; 28 лишилось від «Спокійного аркуша». */
+    /** Як шторка мапи на iOS. */
     val sheet: Shape = RoundedCornerShape(topStart = Corner.xl, topEnd = Corner.xl)
     val pill: Shape = CircleShape
 }
 
-/** Усе в потоці лежить пласко (`card` = 0, картку робить різниця тону з полотном); плаває лише таббар, карусель, банер. */
 object Elevation {
     val flat = 0.dp;
     val card = 0.dp;
@@ -264,7 +233,6 @@ object Elevation {
     val overlay = 24.dp
 }
 
-/** Інтерфейс — системний гротеск: ієрархію несуть кегль і вага. Заголовки й назви подій — [PoruchType.brandDisplay] і його брати. */
 private val PoruchTypography = Typography(
     headlineMedium = TextStyle(
         fontSize = 28.sp,
@@ -290,7 +258,6 @@ private val PoruchTypography = Typography(
         fontWeight = FontWeight.SemiBold,
         letterSpacing = (-0.2).sp
     ),
-    // Назва картки звичайним регістром.
     titleSmall = TextStyle(
         fontSize = 17.sp,
         lineHeight = 22.sp,
@@ -301,7 +268,7 @@ private val PoruchTypography = Typography(
     bodyMedium = TextStyle(fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Normal),
     bodySmall = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Normal),
     labelLarge = TextStyle(fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold),
-    // Label 15/20, як у DESIGN.md і на iOS: 14/18 лишалось від старого світу.
+    // 15/20, як у DESIGN.md і на iOS.
     labelMedium = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium),
     labelSmall = TextStyle(
         fontSize = 11.sp,
@@ -312,11 +279,8 @@ private val PoruchTypography = Typography(
 )
 
 /**
- * Голос квитка — Sofia Sans Condensed (SIL OFL, статичні накреслення в `res/font/`): назви подій і заголовки екранів та
- * секцій. Цифри корінця — Sofia Sans Extra Condensed, табличні. Правило за змістом: назва події
- * ([app.poruch.domain.Event.displayTitle]), заголовок, час на корінці й штамп — так; місце, чипи, кнопки, підписи й службові
- * рядки — системний шрифт. Вужчий шрифт тримає довгі українські назви в двох рядках, тому кегль на щабель більший, ніж був
- * у засічок.
+ * Sofia Sans Condensed (SIL OFL, статичні накреслення в `res/font/`): назви подій, заголовки, час на корінці й штамп. Решта —
+ * системний шрифт. Цифри корінця — Extra Condensed, табличні.
  */
 private val SofiaCondensed = FontFamily(
     Font(R.font.sofia_sans_condensed_bold, FontWeight.Bold),
@@ -334,54 +298,35 @@ private fun numeral(size: TextUnit, lineHeight: TextUnit) = TextStyle(
     fontFeatureSettings = "tnum"
 )
 
-/** Стилі поза шкалою Material: голос квитка, підпис категорії під назвою, лід деталей. */
 object PoruchType {
-    /** «Що поруч». */
     val brandDisplay = condensed(38.sp, 42.sp, (-0.5).sp, heavy = true)
-    /** Назва великого квитка. */
     val brandTitle1 = condensed(30.sp, 33.sp, (-0.2).sp)
-    /** Заголовок секції й назва плану. */
     val brandTitle2 = condensed(24.sp, 28.sp, (-0.1).sp)
-    /** Назва події в квитку, постері й рядку. */
     val brandTitle3 = condensed(20.sp, 23.sp)
-    /** Час на корінці: «19:30». */
     val numeral = numeral(34.sp, 36.sp)
-    /** Час на малому корінці рядка. */
     val numeralSmall = numeral(24.sp, 26.sp)
-    /** Штамп стану: «ВИ ЙДЕТЕ», «СКАСОВАНО». */
     val stamp = condensed(13.sp, 15.sp, 0.8.sp, heavy = true)
 
     val descriptor = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
     val lead = TextStyle(fontSize = 17.sp, lineHeight = 25.sp, fontWeight = FontWeight.Normal)
 
-    // Сансові ролі з таблиці дизайн-системи (docs/design-system.md, «Типографіка») — ті самі стилі, що й
-    // шкала Material вище, під іменами з документа, як `PoruchFont` на iOS. Екрани беруть роль, а не слот.
-    /** Цифри й значення: лічильники, «12 як організатор». Не заголовки. */
+    // Ролі з docs/design-system.md — ті самі стилі, що й шкала Material вище, як `PoruchFont` на iOS.
     val title1 get() = PoruchTypography.headlineMedium
     val title2 get() = PoruchTypography.titleLarge
-    /** Службові рядки й підписи: значення «Коли / Де», опції онбордингу. */
     val title3 get() = PoruchTypography.titleMedium
     val cardName get() = PoruchTypography.titleSmall
-    /** Текст у формах і листах. */
     val body get() = PoruchTypography.bodyLarge
-    /** Підзаголовок шапки. */
     val subhead get() = PoruchTypography.bodyMedium
-    /** Адреса, метадані, час у чаті. */
     val caption get() = PoruchTypography.bodySmall
-    /** Чипи. */
     val label get() = PoruchTypography.labelMedium
     val button get() = PoruchTypography.labelLarge
-    /** Дата, бейджі, підписи полів: UPPERCASE з розрядкою. */
     val overline get() = PoruchTypography.labelSmall
 }
 
 val LocalPoruchColors = staticCompositionLocalOf { LightPoruchColors }
 val LocalReducedMotion = staticCompositionLocalOf { false }
 
-/**
- * Рух: один швидкий крок і одна пружина на весь застосунок (DS: ≤220 мс, easeInOut). При «зменшити рух»
- * крок стає миттєвим; екрани беруть токен, а не власну тривалість.
- */
+/** Один швидкий крок і одна пружина на весь застосунок (DS: ≤220 мс). При «зменшити рух» крок миттєвий. */
 object Motion {
     const val QUICK_MS = 200
     fun <T> quick(reducedMotion: Boolean): FiniteAnimationSpec<T> = if (reducedMotion) snap() else tween(QUICK_MS)
@@ -392,7 +337,6 @@ object Poruch {
     val colors: PoruchColors
         @Composable @ReadOnlyComposable get() = LocalPoruchColors.current
 
-    /** Система просить менше руху: екрани згасають замість ковзати. */
     val reducedMotion: Boolean
         @Composable @ReadOnlyComposable get() = LocalReducedMotion.current
 }

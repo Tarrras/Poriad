@@ -10,11 +10,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-/**
- * Дзвонить про нові запити на участь. Пушів нема, тож «нове» — те, що зʼявилось у
- * [LibraryState.pendingRequests] після останнього перечитування і чого ще нема у [SeenRequestStore].
- * Слухає лише склад запитів: інші зміни стану сюди не доходять.
- */
 internal class RequestAlertSync(
     private val state: StateFlow<AppState>,
     private val seen: SeenRequestStore,
@@ -23,8 +18,7 @@ internal class RequestAlertSync(
 ) {
     fun start() {
         scope.launch {
-            // Лише запити до подій, чию назву вже знаємо: без назви сповіщення нема, а позначене
-            // баченим не задзвонило б і тоді, коли «мої події» доїдуть.
+            // Лише запити до подій із назвою: позначене баченим без назви не задзвонило б і тоді, коли «мої події» доїдуть.
             state.map { s ->
                 val titled = s.library.myEvents.mapTo(HashSet()) { it.id }
                 s.library.pendingRequests.filter { it.eventId in titled }.map { request -> request.key }
@@ -42,7 +36,7 @@ internal class RequestAlertSync(
                         PoruchLog.i("requests") { "${alerts.sumOf { it.count }} new across ${alerts.size} events" }
                         notifier.notify(alerts)
                     }
-                    // Бачені — усі поточні, навіть без сповіщення: вмикання пізніше не має дзвонити про давнє.
+                    // Бачені — усі поточні: вмикання пізніше не має дзвонити про давнє.
                     seen.markSeen(keys.toSet())
                 }
         }

@@ -13,59 +13,38 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 
-/**
- * Локальне нагадування про подію: що сказати і коли. Час в epoch-мілісекундах, бо його
- * читають AlarmManager і UNUserNotificationCenter, а не бізнес-логіка. [tomorrowAt] — початок
- * завтра («19:00») у нагадуванні напередодні про збережену; null — «за годину» про свою чи «йду».
- */
+/** [tomorrowAt] — «19:00» у нагадуванні напередодні про збережену; null — «за годину». */
 data class EventReminder(
     val eventId: String,
     val title: String,
     val address: String,
     val fireAtEpochMillis: Long,
     val tomorrowAt: String? = null,
-    /**
-     * Квиток: година початку «19:40». Текст — «Початок о 19:40», а не «за годину»: без точних будильників Android
-     * ставить нагадування про квиток раніше, щоб неточне не прийшло вже на початок.
-     */
+    /** Квиток: «19:40». Текст «Початок о …», а не «за годину»: без точних будильників Android ставить його раніше. */
     val startsAt: String? = null
 )
 
-/**
- * Системний планувальник нагадувань. Реалізує платформа; отримує повний список і сама
- * вирішує, що скасувати, а що лишити. Порожній список означає «нічого не нагадувати».
- */
+/** Отримує повний список і сама вирішує, що скасувати; порожній — нічого не нагадувати. */
 interface ReminderScheduler {
     fun replace(reminders: List<EventReminder>)
 
-    /** Драбина дайджестів вихідних: новий план замінює весь старий, порожній знімає. */
+    /** Новий план замінює весь старий, порожній знімає. */
     fun replaceDigests(digests: List<WeekendDigest>)
 }
 
-/** Прапорець «нагадувати» на пристрої. Переживає вихід з акаунта, як і відповіді онбордингу. */
 interface ReminderPreferenceStore {
     fun enabled(): Boolean
     fun setEnabled(enabled: Boolean)
 
-    /** Дайджест вихідних. За замовчуванням так: без дозволу системи він однаково мовчить. */
     fun digestEnabled(): Boolean
     fun setDigestEnabled(enabled: Boolean)
 }
 
-/** Про що дайджест: будні (понеділок) чи вихідні (четвер). [key] — у `digest_open`. */
 enum class DigestKind(val key: String) { WEEKDAYS("weekdays"), WEEKEND("weekend") }
 
-/** Чому подію в дайджесті варто помітити (docs/return-hooks.md). Порядок — сила причини. */
-/** [NEAR] — подія в «Моїх місцях» (docs/my-places.md). */
+/** Порядок — сила причини. */
 enum class DigestReason { FOLLOWED, COMPANY, NEAR, ONE_NIGHT, FOR_YOU }
 
-/**
- * Дайджест у вільний час людини. Текст рахується з видачі при останньому відкритті, тож працює без сервера й для гостя.
- * [city] null — область «Шукати тут», кажемо «поруч». [week] — котрий тиждень від останнього відкриття
- * (1–[DigestRules.WEEKS]): від нього заголовок і `digest_open`. [lead] — одна подія, яку варто назвати, з причинами
- * [reasons] ([followName] — за ким стежу); null — лише кількість і [titles]. [personal] — [count] і [titles] лише з
- * подій «для вас» (інтереси й ті, за ким стежу), а не з усього вільного часу.
- */
 data class WeekendDigest(
     val city: String?,
     val count: Int,
@@ -78,7 +57,7 @@ data class WeekendDigest(
     val followName: String? = null,
     val personal: Boolean = false
 ) {
-    /** Ключ сповіщення й будильника: вихідні — 1–4, будні — 11–14. Старі версії знали лише 1–4, тож ті — вихідні. */
+    /** Вихідні — 1–4, будні — 11–14. Старі версії знали лише 1–4, тож ті — вихідні. */
     val id: Int get() = week + if (kind == DigestKind.WEEKDAYS) WEEKDAYS_OFFSET else 0
 
     companion object {
@@ -88,31 +67,18 @@ data class WeekendDigest(
     }
 }
 
-/**
- * Коли дзвонити й про що (docs/return-hooks.md, хвиля 2). Чисте правило: видача, смак, час і пояс приходять ззовні.
- * Дзвонимо тоді, коли людина сказала, що вільна: про вихідні — у четвер (план на вихідні складають до пʼятниці), про
- * будні — у понеділок, лише якщо обрано будні.
- */
 object DigestRules {
     const val WEEKEND_HOUR = 18
     const val WEEKDAYS_HOUR = 17
 
-    /** Менше — мовчимо: «одна подія на вихідних» радше відштовхне, ніж поверне. */
     const val MIN_EVENTS = 3
 
-    /** Скільки назв у тексті без вирізненої події: більше не влазить у рядок сповіщення. */
     const val TITLES = 2
 
-    /** Причин у тексті: третя вже не читається. */
     const val REASONS = 2
 
-    /**
-     * Скільки тижнів наперед. Кожне відкриття переписує драбину з нуля; хто не відкрив за чотири —
-     * тиша: повертає подія, а не наполегливість.
-     */
     const val WEEKS = 4
 
-    /** Вихідні — завжди, коли їх обрано або не обрано нічого; будні — лише коли обрано. */
     fun kinds(times: List<TimeSlot>): List<DigestKind> {
         val weekdays = TimeSlot.WEEKDAY_DAY in times || TimeSlot.WEEKDAY_EVENING in times
         val weekend = TimeSlot.WEEKEND_DAY in times || TimeSlot.WEEKEND_EVENING in times
@@ -122,23 +88,17 @@ object DigestRules {
         }
     }
 
-    /** Лише будні: питання про дозвіл каже про понеділок, а не «перед вихідними». */
     fun weekdaysOnly(times: List<TimeSlot>) = DigestKind.WEEKEND !in kinds(times)
 
     /**
-     * До [WEEKS] дзвінків кожного виду з [kinds]. Вихідні — четвер о [WEEKEND_HOUR] про пт 17:00 – нд; будні — понеділок о
-     * [WEEKDAYS_HOUR] про пн 17:00 – пт 17:00. Подія рахується, якщо хоч один її сеанс у вікні й у вільному слоті
-     * людини. Тиждень з менш ніж [MIN_EVENTS] випадає, решта тримає свій номер. Число, назви й вирізнена подія — з подій
-     * «для вас» ([mine]), коли їх хоч [MIN_EVENTS]; інакше з усього вікна, щоб вузькі інтереси не глушили дайджест.
-     * [index] уже склеєний і ранжований за смаком. [followed] — id події → за ким людина стежить (заклад чи артист);
-     * [near] — id подій у «Моїх місцях».
+     * Вихідні — четвер о [WEEKEND_HOUR] про пт 17:00 – пн 00:00; будні — понеділок о [WEEKDAYS_HOUR] про пн 17:00 – пт 17:00.
+     * Подія рахується, якщо хоч один її сеанс у вікні й у вільному слоті. [index] уже склеєний і ранжований за смаком.
      */
     fun plan(
         index: List<EventIndexEntry>, city: String?, enabled: Boolean, now: Instant, zone: TimeZone,
         taste: Taste = Taste(), followed: Map<String, String> = emptyMap(), near: Set<String> = emptySet()
     ): List<WeekendDigest> {
         if (!enabled) return emptyList()
-        // Прокат рахуємо, якщо хоч один сеанс у вікні: картка стоїть під найближчим, а він може бути раніше.
         val starts = index.filter { taste.curates(it.category) }.map { entry ->
             entry to entry.sessions.map { it.startsAt }.ifEmpty { listOf(entry.startsAt) }
                 .mapNotNull { runCatching { Instant.parse(it) }.getOrNull() }
@@ -188,18 +148,9 @@ object DigestRules {
         }
     }
 
-    /**
-     * Події «для вас»: категорія з інтересів або той, за ким людина стежить. Без інтересів і підписок — порожньо:
-     * вільний час уже врахований вікном, а «для вас» без жодного сигналу було б неправдою.
-     */
     fun mine(window: List<EventIndexEntry>, taste: Taste, followed: Map<String, String>): List<EventIndexEntry> =
         window.filter { it.category in taste.interests || it.id in followed }
 
-    /**
-     * «Цікаве = рідкісне + твоє»: серед подій вікна, що відповідають смаку, і тих, за ким людина стежить (без жодної під
-     * смак — серед усіх), та, де найбільше причин;
-     * рівні — у порядку видачі, тобто за смаком. Без жодної причини, але під смак — «під ваші інтереси»; інакше null.
-     */
     fun lead(
         window: List<EventIndexEntry>, taste: Taste, followed: Map<String, String>, near: Set<String> = emptySet()
     ): Pair<EventIndexEntry, List<DigestReason>>? {
@@ -214,27 +165,18 @@ object DigestRules {
         if (entry.id in followed) add(DigestReason.FOLLOWED)
         if (entry.companyCount > 0) add(DigestReason.COMPANY)
         if (entry.id in near) add(DigestReason.NEAR)
-        // Не прокат: у серії видачі один показ (EventSeries склеїв би решту в sessions).
         if (entry.origin == EventOrigin.IMPORT && entry.sessions.size <= 1) add(DigestReason.ONE_NIGHT)
     }
 }
 
-/** Кому і коли нагадувати. Чисте правило: без часу пристрою, без дозволів, без платформи. */
 object ReminderRules {
-    /** За скільки до початку нагадуємо про свою подію чи «йду». */
     val LEAD = 1.hours
 
-    /** Збережене нагадуємо напередодні о цій порі: лишається вечір, щоб вирішити й покликати когось. */
     const val SAVED_HOUR = 18
 
-    /** Стеля на кількість запланованих: iOS тримає лише 64 локальних сповіщення на застосунок, ще до 8 — дайджести. */
+    /** iOS тримає лише 64 локальних сповіщення на застосунок, ще до 8 — дайджести. */
     const val MAX_SCHEDULED = 52
 
-    /**
-     * Нагадування для [events] людини [userId] (усе з `my_events`, у гостя — картки його закладок). Опубліковані,
-     * де вона організатор або схвалений учасник, — за [LEAD]; збережені ([savedIds]) — напередодні о [SAVED_HOUR] за
-     * поясом телефона [zone]. Час, що вже минув, випадає. Гостю — лише збережені: участь — з акаунтом.
-     */
     fun plan(
         events: List<Event>,
         savedIds: Collection<String>,
@@ -249,7 +191,7 @@ object ReminderRules {
             .filter { it.isPublished }
             .mapNotNull { event ->
                 val start = event.startInstant ?: return@mapNotNull null
-                // Одне нагадування на подію: «йду» сильніше за закладку, тож своя чи «йду» — за годину, навіть збережена.
+                // Одне нагадування на подію: «йду» сильніше за закладку.
                 val reminder = when {
                     userId != null && event.concerns(userId) -> EventReminder(event.id, event.title, event.address, (start - LEAD).toEpochMilliseconds())
                     event.id in saved -> {
@@ -267,10 +209,7 @@ object ReminderRules {
             .toList()
     }
 
-    /**
-     * Квиток — це «йду»: нагадування за [LEAD], як про свою подію, з назвою й місцем із квитка (docs/ticket-wallet.md).
-     * Id — `ticket:…`: окремо від нагадування про збережену афішу (напередодні), і тап відкриває сам квиток.
-     */
+    /** Id з [TICKET_PREFIX]: окремо від нагадування про збережену афішу, і тап відкриває квиток. */
     fun tickets(
         tickets: List<WalletTicket>, enabled: Boolean, now: Instant, zone: TimeZone = TimeZone.currentSystemDefault()
     ): List<EventReminder> {
@@ -284,7 +223,6 @@ object ReminderRules {
         }
     }
 
-    /** Нагадування про квиток, а не про подію: платформа відкриває квиток. */
     const val TICKET_PREFIX = "ticket:"
 
     private fun Event.concerns(userId: String): Boolean {

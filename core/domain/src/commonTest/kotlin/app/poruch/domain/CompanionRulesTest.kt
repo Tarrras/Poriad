@@ -3,7 +3,6 @@ package app.poruch.domain
 import kotlin.test.*
 import kotlin.time.Instant
 
-/** «Шукаю компанію»: коли пропонувати, який час зустрічі і що сервер відхилить. */
 class CompanionRulesTest {
     private val start = "2026-10-04T16:00:00Z"
     private val now = Instant.parse("2026-10-04T10:00:00Z")

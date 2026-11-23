@@ -3,19 +3,15 @@ import AVKit
 import SwiftUI
 import Shared
 
-/// Фото й відео організатора замість обкладинки (docs/organizers-1.5.md, «Показ»): гортаються вбік, відео грає без
-/// звуку в циклі, тап по ньому — на весь екран зі звуком. Сторінка заввишки з обкладинку й від краю екрана, як
-/// `HeroBackdrop` під нею: на першій сторінці шви не видно, а смугу під годинником малює він же з тією сторінкою, що зараз.
+/// Сторінка — розміром з обкладинку й від краю екрана, як `HeroBackdrop`: смугу під годинником малює він із поточною сторінкою.
 struct MediaCarousel: View {
     let media: [EventMedia]
     let scroll: DetailScroll
     @State private var playing: PlayingVideo?
-    /// Зверху відкрили інший екран: відео під ним не грає.
     @State private var onScreen = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Без автозапуску (Reduce Motion чи вимкнений «Автовідтворення відео») — лише постер; тап однаково відкриває відео.
-    /// Грає, лише поки обкладинку видно й екран зверху.
+    /// Reduce Motion чи вимкнене «Автовідтворення відео» — лише постер. Грає, лише поки обкладинку видно й екран зверху.
     private var autoplay: Bool {
         !reduceMotion && UIAccessibility.isVideoAutoplayEnabled && onScreen && scroll.heroVisible && playing == nil
     }
@@ -24,7 +20,7 @@ struct MediaCarousel: View {
         ScrollView(.horizontal) {
             LazyHStack(spacing: 0) {
                 ForEach(Array(media.enumerated()), id: \.offset) { index, item in
-                    // Грає й вантажить лише поточна сторінка: сусідні LazyHStack створює наперед, а кожен перегляд — трафік Storage.
+                    // Лише поточна сторінка: сусідні LazyHStack створює наперед, а кожен перегляд — трафік Storage.
                     page(item, playing: autoplay && index == scroll.mediaPage)
                         .containerRelativeFrame(.horizontal)
                         .frame(height: heroHeight).clipped()
@@ -36,9 +32,7 @@ struct MediaCarousel: View {
         .scrollTargetBehavior(.paging)
         .scrollIndicators(.hidden)
         .scrollPosition(id: Binding(get: { scroll.mediaPage }, set: { scroll.mediaPage = $0 ?? 0 }))
-        // Назва лежить на затемненні, як на обкладинці. Дотиків не забирає.
         .overlay(photoScrim.allowsHitTesting(false))
-        // З диска, якщо кеш уже наповнився: повний перегляд не тягне файл зі Storage вдруге.
         .fullScreenCover(item: $playing) { FullScreenVideo(url: VideoCache.cached($0.url) ?? $0.url) }
         .onAppear { onScreen = true }
         .onDisappear { onScreen = false }
@@ -46,7 +40,6 @@ struct MediaCarousel: View {
 
     @ViewBuilder private func page(_ item: EventMedia, playing live: Bool) -> some View {
         if item.kind == .video, let url = URL(string: item.url) {
-            // Постер під відео: перші кадри ще в дорозі, а чорна сторінка виглядала б зламаною.
             ZStack {
                 if let poster = item.poster.flatMap(URL.init(string:)) { CachedImage(url: poster, maxDimension: heroHeight, fill: true) }
                 if live { CachedVideo(remote: url) }
@@ -63,7 +56,6 @@ struct MediaCarousel: View {
     }
 }
 
-/// Крапки сторінок каруселі: між «назад» і закладкою, де їх не перекриває назва.
 struct MediaDots: View {
     let count: Int
     let scroll: DetailScroll
@@ -84,7 +76,6 @@ private struct PlayingVideo: Identifiable {
     var id: URL { url }
 }
 
-/// Відео сторінки: з диска, якщо вже в кеші, інакше — одразу з мережі, а кеш наповнюється у фоні для наступних разів.
 private struct CachedVideo: View {
     let remote: URL
     var body: some View {
@@ -93,26 +84,20 @@ private struct CachedVideo: View {
     }
 }
 
-/// Відео каруселі файлом у Caches: повернення на сторінку, повторне відкриття події й повний перегляд грають з диска, а
-/// не тягнуть файл зі Storage знову — кожен перегляд там наш трафік, а Spend Cap обмежує весь проєкт
-/// (docs/organizers-1.5.md, 1.3). Коли разом понад [limit], геть те, що грало найдавніше.
-///
-/// Першого разу відео грає з мережі одразу, а файл качається окремо: одне завантаження на адресу, без скасування при
-/// прокрутці, з `resumeData` після обриву — відео з кабінету (до 50 МБ) на повільній мережі колись таки ляже на диск.
+/// Відео каруселі файлом у Caches: кожен перегляд зі Storage — наш трафік, а Spend Cap обмежує весь проєкт. Понад [limit] — геть найдавніше зігране.
+/// Одне завантаження на адресу, без скасування при прокрутці, з `resumeData` після обриву.
 /// ponytail: перший перегляд — два потоки (плеєр і кеш); один потік — через `AVAssetResourceLoader`, якщо трафік болітиме.
 @MainActor enum VideoCache {
-    /// З запасом на кілька відео з кабінету (до 50 МБ без стиснення) і на десятки з застосунку (до 8 МБ).
+    /// Кілька відео з кабінету (до 50 МБ без стиснення) і десятки з застосунку (до 8 МБ).
     private static let limit = 100 * 1024 * 1024
-    /// Довгі таймаути: повільна мережа не повинна вбивати завантаження, яке нікого не тримає.
+    /// Довгі таймаути: повільна мережа не повинна вбивати фонове завантаження.
     private static let session: URLSession = {
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = 60
         config.timeoutIntervalForResource = 60 * 60
         return URLSession(configuration: config)
     }()
-    /// Завантаження в дорозі — по одному на адресу.
     private static var inFlight: Set<URL> = []
-    /// Що вже встигло доїхати до обриву: наступна спроба продовжує звідти.
     private static var resumeData: [URL: Data] = [:]
 
     private static var directory: URL {
@@ -122,12 +107,12 @@ private struct CachedVideo: View {
         return directory
     }
 
-    /// Подія й імʼя файлу: імена — uuid, тож збігу між подіями нема, а адреса бакета лишається поза іменем.
+    /// Тека події й імʼя файлу (uuid): між подіями не збігаються, адреса бакета в імʼя не потрапляє.
     private static func file(for remote: URL) -> URL {
         directory.appendingPathComponent(remote.pathComponents.suffix(2).joined(separator: "-"))
     }
 
-    /// Файл з кешу, якщо вже є (і він тепер «грав найпізніше»). Нема — nil: граємо з мережі.
+    /// Оновлює дату файлу: для `prune()` він «грав найпізніше». Нема — nil: граємо з мережі.
     static func cached(_ remote: URL) -> URL? {
         let file = file(for: remote)
         guard FileManager.default.fileExists(atPath: file.path) else { return nil }
@@ -135,7 +120,6 @@ private struct CachedVideo: View {
         return file
     }
 
-    /// Покласти відео в кеш у фоні. Уже є чи вже качається — нічого. Обірвалось — наступний виклик продовжить.
     static func prefetch(_ remote: URL) {
         let target = file(for: remote)
         guard !inFlight.contains(remote), !FileManager.default.fileExists(atPath: target.path) else { return }
@@ -173,7 +157,7 @@ private struct CachedVideo: View {
     }
 }
 
-/// Відео без звуку в циклі, без елементів керування. Чужої музики не перебиває: сесія `ambient`.
+/// Сесія `ambient`: чужої музики не перебиває.
 struct LoopingVideo: UIViewRepresentable {
     let url: URL
 
@@ -182,7 +166,7 @@ struct LoopingVideo: UIViewRepresentable {
         let view = PlayerView()
         let player = AVQueuePlayer()
         player.isMuted = true
-        // Не тягнути весь файл наперед: кожен перегляд — трафік Storage (1.3).
+        // Не тягнути весь файл наперед: кожен перегляд — трафік Storage.
         player.automaticallyWaitsToMinimizeStalling = true
         context.coordinator.looper = AVPlayerLooper(player: player, templateItem: AVPlayerItem(url: url))
         view.player.player = player
@@ -210,8 +194,7 @@ struct LoopingVideo: UIViewRepresentable {
     }
 }
 
-/// Відео на весь екран зі звуком: системний плеєр і «закрити». Сесія `playback`, щоб звук був і з вимкненим дзвінком;
-/// після — сесію віддаємо, і музика людини грає далі. Плеєр — з появою екрана, а не в `init`, який SwiftUI кличе часто.
+/// Сесія `playback` — звук і з вимкненим дзвінком; після — віддаємо її. Плеєр — з появою екрана, а не в `init`, який SwiftUI кличе часто.
 private struct FullScreenVideo: View {
     let url: URL
     @Environment(\.dismiss) private var dismiss

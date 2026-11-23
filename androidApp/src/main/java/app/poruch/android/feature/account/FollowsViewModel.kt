@@ -8,7 +8,7 @@ class FollowsViewModel(private val app: PoruchApp) :
     MviViewModel<FollowsState, FollowsIntent, FollowsEffect>(FollowsState()) {
 
     init {
-        // Модель живе, поки екран у стеку: повернення з артиста — той самий візит, знімок не перезнімаємо.
+        // Знімок «нового» до `followsSeen()`: він гасить лічильники, а екран показує їх до виходу.
         val fresh = app.state.value.library.follows.associate { it.targetId to it.fresh }
         observe(app) { shared -> copy(follows = shared.library.follows, person = shared.person, fresh = fresh, radar = shared.radar.associateBy { it.artistId }) }
         app.followsSeen()

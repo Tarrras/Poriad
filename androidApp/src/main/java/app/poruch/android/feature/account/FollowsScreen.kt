@@ -31,10 +31,6 @@ import app.poruch.domain.Follow
 import app.poruch.domain.FollowKind
 import org.koin.compose.koinInject
 
-/**
- * Підписки окремим екраном: список може бути довгим, і в профілі йому не місце. Рядок відкриває заклад на мапі чи
- * картку організатора, «Не стежити» — відписка.
- */
 @Composable
 fun FollowsScreen(state: FollowsState, onIntent: (FollowsIntent) -> Unit) {
     val colors = Poruch.colors
@@ -58,7 +54,6 @@ fun FollowsScreen(state: FollowsState, onIntent: (FollowsIntent) -> Unit) {
             }
             HorizontalDivider(color = colors.hairline)
         }
-        // Підписок нема — вибір артистів з тих, хто скоро виступає в місті (docs/artist-radar.md).
         if (state.follows.isEmpty()) EmptyState(
             PoruchIcons.bell, stringResource(R.string.follows_empty_title), stringResource(R.string.follows_empty_hint),
             Modifier.padding(top = Spacing.section), actionLabel = stringResource(R.string.radar_pick), onAction = { picking = true }
@@ -75,11 +70,9 @@ fun FollowsScreen(state: FollowsState, onIntent: (FollowsIntent) -> Unit) {
                     )
                 }
             }
-            // Головна більше не має «Додати» біля артистів: вибір — тут, під списком.
             SecondaryButton(stringResource(R.string.radar_pick), { picking = true }, Modifier.fillMaxWidth().padding(top = Spacing.lg), icon = PoruchIcons.person)
         }
     }
-    // Картка організатора з підписки: лише «Стежити», решту дій дає картка в самій події.
     state.person?.let { person ->
         PersonSheet(
             person, isMe = false, onDismiss = { onIntent(FollowsIntent.ClosePerson) }, onBlock = null,
@@ -97,7 +90,6 @@ private fun FollowRow(follow: Follow, fresh: Int, radar: ArtistRadar?, onOpen: (
     val caption = when (follow.kind) {
         FollowKind.PLACE -> if (follow.city.isBlank()) count else stringResource(R.string.follows_place_caption, follow.city, count)
         FollowKind.ORGANIZER -> stringResource(R.string.follows_organizer_caption, count)
-        // Артист — з радару: дата в місті, тур чи «без анонсів».
         FollowKind.ARTIST -> radar?.let { radarLine(it) } ?: stringResource(R.string.follows_artist_caption, count)
     }
     Row(

@@ -2,7 +2,6 @@ package app.poruch.domain
 
 import kotlin.test.*
 
-/** Instagram у профілі для «Хочу піти з компанією»: що людина вставляє — і що з того лишається (docs/return-hooks.md). */
 class CompanyRulesTest {
     @Test fun aPastedHandleOrLinkBecomesTheHandle() {
         assertEquals("taras.v", CompanyRules.normalizeInstagram(" @Taras.V "))

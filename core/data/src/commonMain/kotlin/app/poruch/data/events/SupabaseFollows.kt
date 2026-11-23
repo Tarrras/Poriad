@@ -8,7 +8,6 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.put
 
-/** Підписки через RPC `follow` / `unfollow` / `my_follows` / `follow_events` / `follows_seen`. Усе лише з акаунтом. */
 internal class SupabaseFollows(private val rpc: EventRpc) : Follows {
     override suspend fun mine(): List<Follow> =
         rpc.json.decodeFromJsonElement<List<FollowDto>>(rpc.read("my_follows")).mapNotNull { it.domain() }
@@ -28,7 +27,6 @@ internal class SupabaseFollows(private val rpc: EventRpc) : Follows {
     }
 
     private companion object {
-        /** Скільки карток підписок несе головна: секція — добірка, а не каталог. */
         const val UPCOMING_LIMIT = 20
     }
 }

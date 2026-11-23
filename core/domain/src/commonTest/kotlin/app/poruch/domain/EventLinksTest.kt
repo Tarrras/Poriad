@@ -44,7 +44,6 @@ class EventLinksTest {
         assertNull(EventLinks.invite("https://poriad.app/e/$id?nearby=AbCdEfGhIjKlMnOpQrSt_-"))
         assertNull(EventLinks.invite("https://poriad.app/e/$id#by=AbCdEfGhIjKlMnOpQrSt_-"))
         assertNull(EventLinks.invite("https://evil.example/e/$id?by=AbCdEfGhIjKlMnOpQrSt_-"))
-        // Зіпсований токен не ламає саме посилання: подія відкривається звичайною.
         assertEquals(id, EventLinks.eventId("https://poriad.app/e/$id?by=short"))
     }
 }

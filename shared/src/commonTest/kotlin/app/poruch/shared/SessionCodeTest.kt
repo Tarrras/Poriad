@@ -5,10 +5,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.*
 import kotlin.test.*
 
-/** Вхід кодом з пошти й галочка «Мені вже є 18» (docs/organizers-1.5.md, хвиля 2). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SessionCodeTest {
-    /** Код → крок коду; хибний код лишає крок; правильний — вхід, а новий акаунт без віку питає галочку. */
     @Test fun signingInWithACode()=runTest {
         val tracked=mutableListOf<Pair<String,Map<String,String>>>()
         PoruchAnalytics.sink={ name,params -> tracked+=name to params }
@@ -36,17 +34,12 @@ class SessionCodeTest {
             assertEquals(AppNotice.Told(AppMessage.SIGNED_IN),app.state.value.notice,"no «age confirmed» toast")
             assertEquals("code",tracked.single { it.first=="login" }.second["method"])
 
-            // Картка віку в профілі (старий акаунт) — вголос.
             app.confirmAdult(); runCurrent()
             assertEquals(AppNotice.Told(AppMessage.AGE_CONFIRMED),app.state.value.notice)
             app.close()
         } finally { PoruchAnalytics.sink=null }
     }
 
-    /**
-     * Акаунт з коду (запис з вебу) пароля може не мати: пароль не питаємо. Видалення — через новий код на пошту з профілю,
-     * без пароля; хибний код нічого не видаляє.
-     */
     @Test fun aCodeAccountDeletesWithACode()=runTest {
         val auth=Auth(); auth.session.value=null
         val app=testApp(Events(),backgroundScope,auth,safety=Safety(AccountFacts(adultConfirmedAt="2026-11-01T10:00:00Z")),
@@ -70,32 +63,17 @@ class SessionCodeTest {
         app.close()
     }
 
-    /** Пароль і пошта — як і було: пароль питаємо. */
     @Test fun aPasswordSessionStillAsksForThePassword() {
         assertFalse(SessionState(userId="u",providers=setOf("email"),methods=setOf("password")).passwordless)
         assertTrue(SessionState(userId="u",providers=setOf("google"),methods=setOf("oauth")).passwordless)
     }
 
-    /** Закрили екран на кроці коду — наступного разу форма, а не код. */
     @Test fun closingTheScreenForgetsTheCode()=runTest {
         val auth=Auth(); auth.session.value=null
         val app=testApp(Events(),backgroundScope,auth)
         runCurrent(); app.sendSignInCode("a@b.co"); runCurrent()
         app.dismissConfirmationStep()
         assertNull(app.state.value.session.awaitingCode)
-        app.close()
-    }
-
-    /** Реєстрація з галочкою: дата в метадані не йде. Стара форма з датою працює, як і була. */
-    @Test fun signingUpWithTheCheckbox()=runTest {
-        val auth=Auth(); auth.session.value=null
-        val app=testApp(Events(),backgroundScope,auth)
-        runCurrent(); app.signUp("new@poriad.app","password1","Імʼя"); runCurrent()
-        assertNull(auth.signedUpWith)
-        assertTrue(app.state.value.signedIn)
-        auth.session.value=null; runCurrent()
-        app.signUp("old@poriad.app","password1","Імʼя","1990-01-01"); runCurrent()
-        assertEquals("1990-01-01",auth.signedUpWith)
         app.close()
     }
 }

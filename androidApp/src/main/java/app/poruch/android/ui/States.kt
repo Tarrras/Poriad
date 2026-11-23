@@ -46,11 +46,7 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 
-/**
- * Потяг стрічки вниз. Вміст має вміти прокручуватись, інакше жест нікуди не дійде.
- * [underStatusBar] — вміст заходить під смугу статусу (хедер із градієнтом, обкладинка): тоді
- * індикатор відступає від неї, інакше коло висіло б на годиннику.
- */
+/** Вміст має вміти прокручуватись, інакше жест нікуди не дійде. [underStatusBar] — індикатор відступає від смуги статусу. */
 @Composable
 fun PullToRefresh(
     refreshing: Boolean,
@@ -76,7 +72,6 @@ fun PullToRefresh(
     )
 }
 
-/** Заголовок секції: як написано в ресурсі, читабельного розміру. Капітель лишається там, де несе дані: дати, бейджі, підписи полів. */
 @Composable
 fun SectionHeader(
     title: String,
@@ -146,15 +141,13 @@ fun PageHeader(
     }
 }
 
-/** Фірмова Lottie-анімація в циклі; темний варіант лежить у raw-night. Малюнки — tools/generate_lottie.py. */
+/** Темний варіант лежить у raw-night. Малюнки — tools/generate_lottie.py. */
 @Composable
 fun BrandAnimation(@RawRes res: Int, modifier: Modifier = Modifier, still: Boolean = false) {
     val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(res))
-    // [still] — стоп-кадр першого кадру: «зменшити рух».
     LottieAnimation(composition, modifier, isPlaying = !still, iterations = LottieConstants.IterateForever)
 }
 
-/** Лоадер екрана чи секції: шпилька з іконки підстрибує. Кнопки й дрібні підвантаження лишаються з системним. */
 @Composable
 fun PoruchLoader(modifier: Modifier = Modifier) {
     if (Poruch.reducedMotion) CircularProgressIndicator(modifier, color = Poruch.colors.ink)
@@ -165,7 +158,7 @@ fun PoruchLoader(modifier: Modifier = Modifier) {
 fun EmptyState(
     icon: ImageVector, title: String, message: String, modifier: Modifier = Modifier,
     actionLabel: String? = null, onAction: (() -> Unit)? = null,
-    /** Lottie з генератора замість порожнього квитка (240×140). Зараз — лише `R.raw.offline`, див. [OfflineState]. */
+    /** Lottie 240×140 замість віяла квитків. */
     @RawRes animation: Int? = null
 ) {
     val colors = Poruch.colors
@@ -178,7 +171,6 @@ fun EmptyState(
     ) {
         if (animation != null) BrandAnimation(animation, Modifier.size(240.dp, 140.dp).clearAndSetSemantics {}, still = Poruch.reducedMotion)
         else TicketFan(icon, Modifier.padding(bottom = Spacing.sm))
-        // Довгі рядки переносяться: по центру, як і значок над ними.
         Text(
             title,
             style = PoruchType.brandTitle2,
@@ -199,16 +191,11 @@ fun EmptyState(
     }
 }
 
-/**
- * «Немає звʼязку»: порожній стан без мережі — корінець порожнього квитка на ниточці (Lottie `offline`). Заголовок і
- * анімація свої, екран дає лише підказку «Покажемо …, щойно повернеться мережа.» і, де є що зробити, дію. Екран
- * відкривається сам, щойно мережа повернеться (`PoruchApp.networkChanged`). Збій сервера — банер, а не це.
- */
+/** Екран оновлюється сам, щойно мережа повернеться (`PoruchApp.networkChanged`). Збій сервера — банер, а не це. */
 @Composable
 fun OfflineState(message: String, modifier: Modifier = Modifier, actionLabel: String? = null, onAction: (() -> Unit)? = null) =
     EmptyState(PoruchIcons.wifiOff, stringResource(R.string.offline_title), message, modifier, actionLabel, onAction, animation = R.raw.offline)
 
-/** «Без мережі · показуємо збережене»: над тим, що показано з телефону. Гліф «нема мережі» — штампова фарба (DESIGN.md). */
 @Composable
 fun OfflineNote(modifier: Modifier = Modifier) {
     val colors = Poruch.colors
@@ -218,7 +205,6 @@ fun OfflineNote(modifier: Modifier = Modifier) {
     }
 }
 
-/** Без [subtitle] банер тонкий: гліф, один рядок і стрілка. */
 @Composable
 fun BannerCard(
     title: String,
@@ -270,15 +256,11 @@ fun BannerCard(
     }
 }
 
-/**
- * Порожній стан — віяло з трьох квитків із корінцями різних жанрів замість сірого пунктирного контуру (10.11, «Папір»):
- * тут будуть ваші квитки. Передній несе гліф екрана на корінці, задні — лише колір. Віяло розкривається раз пружиною;
- * з вимкненими анімаціями стоїть розкрите. Квитки лежать один на одному, тож мають тінь. Лише прикраса.
- */
+/** Віяло з трьох квитків; лише прикраса. З вимкненими анімаціями стоїть розкрите. */
 @Composable
 fun TicketFan(
     icon: ImageVector, modifier: Modifier = Modifier,
-    /** Задній, середній і передній квиток. Шапка профілю гостя бере жанри зустрічей від людей. */
+    /** Задній, середній і передній квиток. */
     genres: Triple<EventCategory, EventCategory, EventCategory> = Triple(EventCategory.FOOD, EventCategory.SPORT, EventCategory.MUSIC)
 ) {
     val colors = Poruch.colors
@@ -320,7 +302,6 @@ fun TicketFan(
     }
 }
 
-/** Банер під статус-баром, а не над таббаром. Тон несе зміст: червоний для помилки, зелений для успіху. */
 @Composable
 fun NoticeBanner(
     text: String,

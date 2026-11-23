@@ -1,16 +1,13 @@
 import SwiftUI
 import Shared
 
-/// Маршрут екрана артиста. [name] і [kind] — що знаємо з пошуку чи підписок; з пуша лише [id], решту довозять картки подій.
+/// [name] і [kind] — з пошуку чи підписок; з пуша лише [id].
 struct ArtistRoute: Hashable {
     let id: String
     var name: String?
     var kind: ArtistKind?
 }
 
-/// Екран артиста: ім'я, вид словом, «Стежити» і найближчі події тими самими рядками, що видача пошуку. Порожньо —
-/// «Поки нічого не заплановано»: підписка якраз для цього. Стан живе в `AppState.artist`, один слот на весь застосунок,
-/// тож після повернення з іншого екрана артиста екран забирає його назад (див. `.task`).
 struct ArtistView: View {
     let route: ArtistRoute
     @EnvironmentObject var model: AppModel
@@ -38,7 +35,7 @@ struct ArtistView: View {
                             Text(kind).font(PoruchFont.subhead).foregroundStyle(Palette.inkSecondary)
                         }
                         FollowPill(following: following) {
-                            // Радар (docs/artist-radar.md): за артистом гість стежить без входу.
+                            // Гість стежить за артистом без входу.
                             model.app.setFollowing(kind: .artist, targetId: route.id, name: name, following: !following)
                         }
                         Text(Copy.follow_artist_hint).font(PoruchFont.caption).foregroundStyle(Palette.inkTertiary)

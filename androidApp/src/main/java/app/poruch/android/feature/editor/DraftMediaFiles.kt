@@ -43,8 +43,8 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /**
- * Фото й відео чернетки на телефоні (docs/organizers-1.5.md, «Фото й відео в редакторі»): сховище пускає файл лише до
- * наявної події, тож до публікації вони лежать тут, уже стиснені. Імʼя файлу — ключ [DraftMedia.Local.key].
+ * Сховище пускає файл лише до наявної події, тож до публікації медіа лежать тут, уже стиснені. Імʼя файлу — ключ
+ * [DraftMedia.Local.key].
  */
 class DraftMediaFiles(private val context: Context) {
     private val dir get() = File(context.filesDir, DIR).apply { mkdirs() }
@@ -52,14 +52,12 @@ class DraftMediaFiles(private val context: Context) {
     fun file(key: String, kind: MediaKind) = File(dir, if (kind == MediaKind.VIDEO) "$key.mp4" else "$key.jpg")
     private fun poster(key: String) = File(dir, "$key-poster.jpg")
 
-    /** Файл чернетки з ключа: байти читаються лише під час вивантаження. */
     fun local(key: String, kind: MediaKind): DraftMedia.Local {
         val main = file(key, kind)
         val cover = poster(key).takeIf { kind == MediaKind.VIDEO }
         return DraftMedia.Local(key, kind, MediaBytes { main.readBytes() }, cover?.let { MediaBytes { it.readBytes() } })
     }
 
-    /** Що показати на мініатюрі: файл на телефоні чи адреса, для відео — кадр-обкладинка. */
     fun thumbnail(media: DraftMedia): Any = when (media) {
         is DraftMedia.Local -> if (media.kind == MediaKind.VIDEO) poster(media.key) else file(media.key, media.kind)
         is DraftMedia.Remote -> media.media.preview
@@ -71,20 +69,18 @@ class DraftMediaFiles(private val context: Context) {
         poster(key).delete()
     }
 
-    /** Лишає тільки файли [keep]: решта — з прибраних, опублікованих чи покинутих чернеток. */
     fun prune(keep: Set<String>) {
         dir.listFiles()?.filter { it.name.substringBefore('.').removeSuffix("-poster") !in keep }?.forEach { it.delete() }
     }
 
     class Imported(val media: DraftMedia.Local, val trimmed: Boolean)
 
-    /** Обране в системному виборі → стиснений файл чернетки. Null — не вдалося: файл не читається чи відео не стиснулось. */
     suspend fun import(uri: Uri): Imported? = oneAtATime.withLock {
         val key = UUID.randomUUID().toString()
         try {
             if (context.contentResolver.getType(uri).orEmpty().startsWith("video/")) video(uri, key)
             else withContext(Dispatchers.IO) {
-                // Той самий шлях, що й аватар: JPEG без метаданих, довша сторона до 2048.
+                // Той самий шлях, що й аватар: JPEG без метаданих.
                 file(key, MediaKind.PHOTO).writeBytes(context.readImage(uri).first)
                 Imported(local(key, MediaKind.PHOTO), trimmed = false)
             }
@@ -186,5 +182,4 @@ class DraftMediaFiles(private val context: Context) {
     }
 }
 
-/** Мініатюра файлу з події: у відео — кадр-обкладинка. */
 val EventMedia.preview: String get() = poster ?: url

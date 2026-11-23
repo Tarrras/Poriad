@@ -80,34 +80,25 @@ private const val DistrictSource = "poruch-district"
 private const val DistrictCasingLayer = "poruch-district-casing"
 private const val DistrictLayer = "poruch-district-line"
 private const val DistrictDotIcon = "poruch-district-dot"
-/**
- * Радіус кластера в dp, той самий, що на iOS: під ширину квитка-кластера (46 × до 1,3). З 40 сусідні квитки
- * налазили й ховали числа; значно більший перетворював місто на кілька бульбашок.
- */
+/** Радіус кластера в dp, той самий, що на iOS: під ширину квитка-кластера (46 × до 1,3). */
 private const val ClusterRadius = 60
-/** Керування зумом з екрана: на виборі точки масштаб має бути й кнопкою, не лише щипком. */
+
 class MapController {
     internal var apply: ((Double) -> Unit)? = null
     fun zoomIn() = apply?.invoke(1.0)
     fun zoomOut() = apply?.invoke(-1.0)
 }
 
-/** Масштаби, спільні для мапи й редактора. */
 object MapZoom {
-    /** Видно ціле місто. */
     const val city = 12.0
-    /** Видно будинок. */
     const val street = 15.0
 }
 
-
 /**
- * MapView, що живе стільки, скільки Activity: створення MapView і розбір стилю — найдорожче на
- * головному потоці, і робити це на кожен вхід у вкладку не можна. [styledDark] пам'ятає, для
- * якої теми зібрано стиль. Лише для вкладки: міні-мапа деталей і редактор створюють власні.
+ * MapView вкладки на час життя кореня: створення MapView і розбір стилю — найдорожче на головному потоці. [styledDark] —
+ * для якої теми зібрано стиль. Міні-мапи деталей і редактора створюють власні.
  */
 class SharedMapView(private val context: Context) {
-    // Ліниво: платить лише запуск, у якому мапу справді відкрили.
     private var created: MapView? = null
     val view: MapView
         get() = created ?: run { MapLibre.getInstance(context); MapView(context).apply { onCreate(Bundle()) } }.also { created = it }
@@ -115,33 +106,26 @@ class SharedMapView(private val context: Context) {
     fun destroy() { created?.apply { onPause(); onStop(); onDestroy() }; created = null }
 }
 
-/** Спільна мапа вкладки. Корінь створює її і руйнує разом із собою. */
 val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
 
 /** Мапа подій. Кластеризацію робить MapLibre всередині стилю, тож панорамування не перебудовує маркери. */
 @Composable fun EventMap(
-    /** Індекс, а не картки: мапі досить координат і категорії, а індекс повний з першої відповіді. */
     events: List<EventIndexEntry>,
     latitude: Double,
     longitude: Double,
     modifier: Modifier = Modifier,
     selectedId: String? = null,
-    /** Поставлена крапка. Мапа лише малює її; джерело одне — екран, бо крапку ставить і підказка адреси. */
     chosenPoint: Pair<Double, Double>? = null,
-    /** Зум, коли центр змінився ззовні. */
     centerZoom: Double = MapZoom.city,
-    /** Керування зумом кнопками. */
     controller: MapController? = null,
     topInset: Dp = 0.dp,
     bottomInset: Dp = 0.dp,
     centerToken: Int = 0,
     /** Інкремент завантажує стиль знову: повтор після збою. */
     retryToken: Int = 0,
-    /** Район, до якого звужено мапу: межа перфорацією, і камера стає на неї замість центру міста. */
     district: District? = null,
     interactive: Boolean = true,
     onSelect: (String) -> Unit = {},
-    /** Тап у місце з кількома подіями: усі id під пальцем. */
     onSelectStack: (List<String>) -> Unit = { ids -> ids.firstOrNull()?.let(onSelect) },
     onAreaChanged: (MapBounds) -> Unit = {},
     /** Центр камери, а не середина видимих меж: у Меркаторі це різні числа. */
@@ -149,11 +133,10 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
     /** Видимі межі після кожної зупинки камери, хоч від жесту, хоч від вибору; [onAreaChanged] — лише від жесту. */
     onViewportChanged: (MapBounds) -> Unit = {},
     onLoadFailed: (Boolean) -> Unit = {},
-    /** Спільна мапа вкладки або null для власної. Див. [SharedMapView]. */
     shared: SharedMapView? = null,
     /** Мапу накрито (повна шторка): TalkBack її не бачить, інакше фокус ішов на невидиме. */
     hiddenFromAccessibility: Boolean = false,
-    /** Метрів на dp у центрі камери — на кожен кадр руху: коло «Моїх місць» поверх мапи росте й меншає з нею. */
+    /** Метрів на dp у центрі камери, на кожен кадр руху. */
     onScaleChanged: ((Double) -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -213,7 +196,10 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
             m.cameraPosition.target?.let { latestScale?.invoke(m.projection.getMetersPerPixelAtLatitude(it.latitude)) }
         }
         val move = MapLibreMap.OnCameraMoveListener { ready?.let(scale) }
+        // getMapAsync чекає на поверхню: на спільній мапі колбек може прийти вже після виходу й повісити слухачі, яких ніхто не зніме.
+        var disposed = false
         view.getMapAsync { m ->
+            if (disposed) return@getMapAsync
             ready = m
             map = m
             m.uiSettings.isRotateGesturesEnabled = false
@@ -225,12 +211,12 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
             if (interactive) m.addOnMapClickListener(click)
             if (onScaleChanged != null) { m.addOnCameraMoveListener(move); scale(m) }
             controller?.apply = { delta ->
-                // Обмежуємо межами мапи, щоб кнопка лишалась живою.
                 val target = (m.cameraPosition.zoom + delta).coerceIn(m.minZoomLevel, m.maxZoomLevel)
                 m.animateCamera(CameraUpdateFactory.zoomTo(target), 200)
             }
         }
         onDispose {
+            disposed = true
             controller?.apply = null
             lifecycle.removeObserver(observer)
             view.removeOnDidFailLoadingMapListener(failListener)
@@ -244,7 +230,7 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
         }
     }
 
-    // Зміна теми перезавантажує стиль з іконками й шарами, тому підіймає ревізію.
+    // Новий стиль — нові джерела й шари: ревізія перезапускає ефекти, що їх наповнюють.
     LaunchedEffect(map, colors.dark, retryToken) {
         val ready = map ?: return@LaunchedEffect
         // Спільна мапа вже має стиль для цієї теми: лише повідомляємо ефекти нижче.
@@ -257,7 +243,7 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
             }
             PoruchLog.d("map") { "shared map restyled: styledDark=${shared.styledDark} style=${style != null} source=${style?.getSource(EventSource) != null}" }
         }
-        // Логотип рендерера прибираємо, атрибуцію даних лишаємо у тихому кольорі палітри.
+        // Логотип рендерера прибираємо, атрибуцію даних (ліцензія тайлів) — лишаємо.
         ready.uiSettings.isLogoEnabled = false
         ready.uiSettings.setAttributionTintColor(colors.inkTertiary.toArgb())
         ready.setStyle(Style.Builder().fromJson(poruchMapStyle(colors.mapTokens(), tilesUrl(), glyphsUrl()))) { style ->
@@ -334,13 +320,11 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
         )
     }
 
-    // Відступи тримають обраний пін над каруселлю і під пошуком.
     LaunchedEffect(map, topInset, bottomInset) {
         val ready = map ?: return@LaunchedEffect
         val top = (topInset.value * density).toInt()
         val bottom = (bottomInset.value * density).toInt()
         ready.setPadding(0, top, 0, bottom)
-        // Атрибуція в лівому нижньому куті, який ніщо не перекриває.
         ready.uiSettings.apply {
             attributionGravity = android.view.Gravity.BOTTOM or android.view.Gravity.START
             setAttributionMargins((8 * density).toInt(), 0, 0, bottom + (8 * density).toInt())
@@ -348,12 +332,10 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
         }
     }
 
-    // Район — межі району з полями, і «до міста» в районі теж повертає до них; вихід із району — назад до міста.
     LaunchedEffect(map, latitude, longitude, centerToken, district?.id) {
         val ready = map ?: return@LaunchedEffect
         val update = district?.let {
-            // Межі з одним відступом підміняють відступи мапи: район ставав посеред усього екрана, і низ ховався під
-            // каруселлю. Тому відступи — свої з кожного боку: під пошуком і над каруселлю.
+            // newLatLngBounds з одним відступом підміняє відступи мапи, і низ району ховався під каруселлю: тож свої з кожного боку.
             val margin = (DistrictMargin * density).toInt()
             CameraUpdateFactory.newLatLngBounds(
                 LatLngBounds.from(it.north, it.east, it.south, it.west),
@@ -380,9 +362,8 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
 }
 
 /**
- * Тап шукає спершу пін, потім кластер, і віддає всі події під пальцем: події одного закладу
- * стоять на одній точці й не розходяться за жодного зуму. Кластер, який зум не розділить,
- * розкриваємо списком.
+ * Спершу пін, потім кластер; віддає всі події під пальцем. Події одного закладу стоять на одній точці й не розходяться за
+ * жодного зуму, тож кластер, який зум не розділить, розкриваємо списком.
  */
 private fun tap(map: MapLibreMap, point: LatLng, selectStack: (List<String>) -> Unit): Boolean {
     val screen = map.projection.toScreenLocation(point)
@@ -401,7 +382,6 @@ private fun tap(map: MapLibreMap, point: LatLng, selectStack: (List<String>) -> 
     val zoom = runCatching { source.getClusterExpansionZoom(cluster).toDouble() }.getOrNull()
     val current = map.cameraPosition.zoom
 
-    // Наближаємо лише якщо це справді змінює зум, інакше показуємо вміст.
     if (zoom == null || zoom <= current + 0.1 || zoom > 19.0) {
         val leaves = runCatching { source.getClusterLeaves(cluster, CLUSTER_LEAF_LIMIT, 0) }.getOrNull()
         val ids = leaves?.features().orEmpty().flatMap { it.idsProperty() }.distinct()
@@ -420,18 +400,15 @@ private fun tap(map: MapLibreMap, point: LatLng, selectStack: (List<String>) -> 
     return true
 }
 
-/** Максимум подій зі стосу для каруселі. */
 private const val CLUSTER_LEAF_LIMIT = 60L
 
-/** Події місця, як їх записав `VenuePin.toFeature`. */
 private fun Feature.idsProperty(): List<String> =
     getStringProperty("ids")?.split(",")?.filter { it.isNotBlank() }
         ?: listOfNotNull(getStringProperty("id"))
 
 /**
- * Одна фіча — одне місце. Усі події місця їдуть у властивості `ids`, щоб тап читав готовий список.
- * Коми з обох боків — щоб шар шукав обрану подію як `,id,`, а не підрядок чужого id. Від вибору
- * фіча не залежить: його малює вираз шару.
+ * Одна фіча — одне місце, усі його події в `ids`. Коми з обох боків — щоб шар шукав обрану подію як `,id,`, а не підрядок
+ * чужого id. Від вибору фіча не залежить: його малює вираз шару.
  */
 private fun VenuePin.toFeature(): Feature =
     Feature.fromGeometry(Point.fromLngLat(longitude, latitude)).apply {
@@ -443,11 +420,9 @@ private fun VenuePin.toFeature(): Feature =
 
 private fun iconName(category: EventCategory, selected: Boolean) = "poruch-pin-${category.key}" + if (selected) "-on" else ""
 
-/** Збірка може вказати інший сервер тайлів; порожньо — звичний. */
 private fun tilesUrl() = BuildConfig.MAP_TILES_URL.ifBlank { MapEndpoints.TILES }
 private fun glyphsUrl() = BuildConfig.MAP_GLYPHS_URL.ifBlank { MapEndpoints.GLYPHS }
 
-/** Токени палітри для стилю мапи. MapLibre читає кольори як hex. */
 private fun PoruchColors.mapTokens() = MapTokens(
     canvas = canvas.hex(), canvasTint = canvasTint.hex(), surface = surface.hex(),
     surfaceMuted = surfaceMuted.hex(), hairline = hairline.hex(), ink = ink.hex(),
@@ -456,7 +431,6 @@ private fun PoruchColors.mapTokens() = MapTokens(
 
 private fun androidx.compose.ui.graphics.Color.hex() = "#%06X".format(toArgb() and 0xFFFFFF)
 
-/** Кластер — квиток із числом, у мові решти застосунку, а не чорне коло з ореолом. Більший кластер — трохи більший квиток. */
 private fun clusterLayer(colors: PoruchColors) = SymbolLayer(ClusterLayer, EventSource).withProperties(
     PropertyFactory.iconImage(ClusterIcon),
     PropertyFactory.iconSize(
@@ -474,11 +448,9 @@ private fun clusterLayer(colors: PoruchColors) = SymbolLayer(ClusterLayer, Event
     PropertyFactory.textIgnorePlacement(true)
 ).withFilter(Expression.has("point_count"))
 
-/** Значок і порядок залежать від обраної події: їх ставить ефект вибору в [EventMap]. */
 /**
- * Межа району — перфорацією, як лінія відриву квитка: круглі крапки чорнилом уздовж межі. Крапки — символами, а не
- * `line-dasharray`: пунктирний шар на Android часом не малювався зовсім, і лишалась сама підкладка. Під ними — паперова
- * підкладка, бо на вулицях і воді тонка лінія губилась.
+ * Крапки межі району — символами, а не `line-dasharray`: пунктирний шар на Android часом не малювався зовсім. Під ними —
+ * підкладка [districtCasingLayer], бо на вулицях і воді тонка лінія губилась.
  */
 private fun districtLayer() = SymbolLayer(DistrictLayer, DistrictSource).withProperties(
     PropertyFactory.symbolPlacement(Property.SYMBOL_PLACEMENT_LINE),
@@ -495,20 +467,18 @@ private fun districtCasingLayer(colors: PoruchColors) = LineLayer(DistrictCasing
     PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND)
 )
 
-/** Крапка перфорації межі й крок між крапками, dp. */
 private const val DistrictDot = 3.5f
 private const val DistrictDotSpacing = 8f
 
-/** Поле між межею району й краєм видимої мапи, dp: межа не липне до пошуку й каруселі. */
 private const val DistrictMargin = 24
 
+/** Значок і порядок ставить ефект вибору в [EventMap]. */
 private fun pinLayer() = SymbolLayer(PinLayer, EventSource).withProperties(
     PropertyFactory.iconAnchor(Property.ICON_ANCHOR_BOTTOM),
     PropertyFactory.iconAllowOverlap(true),
     PropertyFactory.iconIgnorePlacement(true)
 ).withFilter(Expression.not(Expression.has("point_count")))
 
-/** Підпис з кількістю подій біля піна: значок лишається впізнаваним, стос не прикидається однією подією. */
 private fun pinCountLayer(colors: PoruchColors) = SymbolLayer(PinCountLayer, EventSource).withProperties(
     PropertyFactory.textField(Expression.toString(Expression.get("count"))),
     PropertyFactory.textFont(arrayOf("Noto Sans Bold")),
@@ -546,7 +516,6 @@ private fun registerImages(context: Context, style: Style, colors: PoruchColors,
     style.addImage(DistrictDotIcon, dotBitmap(colors.ink.toArgb(), density))
 }
 
-/** Крапка перфорації межі району. */
 private fun dotBitmap(color: Int, density: Float): Bitmap {
     val size = (DistrictDot * density).toInt().coerceAtLeast(2)
     return Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { bitmap ->
@@ -554,10 +523,7 @@ private fun dotBitmap(color: Int, density: Float): Bitmap {
     }
 }
 
-/**
- * Кластер — класичний квиток: скруглений прямокутник із півкруглими вирізами з боків, чорнилом (уночі папером)
- * з краєм кольору картки. Число друкує шар поверх. 46×28 dp вміщують «999».
- */
+/** Квиток кластера; число друкує шар поверх. 46×28 dp вміщують «999». */
 private fun clusterTicketBitmap(context: Context, fill: Int, edge: Int, density: Float): Bitmap {
     val pad = 5f * density
     val w = 46f * density
@@ -583,7 +549,6 @@ private fun clusterTicketBitmap(context: Context, fill: Int, edge: Int, density:
     return bitmap
 }
 
-/** Значок піна, один на категорію, кешується стилем: кільце на диску в спокої, інверсія у фокусі. */
 private fun pinBitmap(context: Context, glyph: ImageVector, hue: Int, surface: Int, selected: Boolean, density: Float): Bitmap {
     val disc = (if (selected) 46f else 38f) * density
     val pointer = 9f * density

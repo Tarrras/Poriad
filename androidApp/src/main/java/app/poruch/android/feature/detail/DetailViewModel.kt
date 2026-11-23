@@ -14,10 +14,6 @@ import app.poruch.shared.DetailPresenter
 import app.poruch.shared.PoruchApp
 import kotlinx.coroutines.launch
 
-/**
- * Тонка обгортка над [DetailPresenter]: стан екрана складає спільний код, тут — листи й прапорці цього
- * екрана, переклад інтентів у дії стору та навігацію.
- */
 class DetailViewModel(
     private val app: PoruchApp,
     private val notifications: NotificationPermission,
@@ -25,32 +21,28 @@ class DetailViewModel(
 ) : MviViewModel<DetailState, DetailIntent, DetailEffect>(DetailState()) {
     private val presenter = DetailPresenter(app, openedId, viewModelScope)
 
-    /** На кого скарга з картки: картка вже закрита, коли людина обирає причину. */
+    // Картка людини вже закрита, коли обирають причину скарги.
     private var reportedUser: String? = null
 
-    /** «На мапі»: слот відкритої події переходить мапі як фокус, і при знятті екрана ми його не чистимо. */
+    // «На мапі»: слот відкритої події переходить мапі як фокус, і при знятті екрана ми його не чистимо.
     private var handedOff = false
 
-    /** Запис з цього екрана, який сервер може спинити `AGE_REQUIRED`: повторюємо його, щойно дату збережено. */
+    // Запис, який сервер може спинити `AGE_REQUIRED`: повторюємо його, щойно дату збережено.
     private var join: (() -> Unit)? = null
     private var declaring = false
-    /** Банер, що вже висів до запису: він не відповідь на нього. */
+    // Банер, що вже висів до запису, — не відповідь на нього.
     private var staleNotice: AppNotice? = null
 
     init {
         viewModelScope.launch {
             presenter.state.collect { screen ->
-                // Супутник створено: «Поділитися» один раз, прапорець гасимо в сторі.
                 val created = screen.createdCompanion
                 val event = screen.event
                 if (created != null && event != null) {
                     app.clearCreatedCompanion(); send(DetailEffect.ShareCompanion(event, created))
                 }
-                // Збіг «Піти разом»: сервер уже записав обох у супутник — відкриваємо його, там чат.
                 screen.matchedCompanion?.let { app.clearMatchedCompanion(); send(DetailEffect.OpenEvent(it)) }
-                // Записались (чи в черзі, чи запит пішов): повтор більше не потрібен.
                 if (screen.room?.joined == true || screen.room?.awaitingApproval == true || screen.waitlisted) join = null
-                // Заявка на онлайн-подію пройшла (і після дати народження теж) — тепер розмова з організатором.
                 if (chatAfterRequest && screen.opensPaymentChat) {
                     chatAfterRequest = false
                     screen.userId?.let { send(DetailEffect.OpenChat(eventId, it)) }
@@ -62,30 +54,28 @@ class DetailViewModel(
         }
         viewModelScope.launch {
             app.state.collect { shared ->
-                // Помилку не показуємо банером «вкажіть у профілі»: шторка дати тут же, і запис іде після неї.
+                // Замість банера «вкажіть у профілі» — шторка дати тут же, і запис іде після неї.
                 val notice = shared.notice
                 if (join != null && !declaring && notice != staleNotice) when {
                     notice == AppNotice.Failed(AppError.AgeRequired) -> {
                         app.clearNotice()
                         reduce { copy(askingBirthDate = true) }
                     }
-                    // Запис відмовлено з іншої причини: повторювати нема чого (і інший екран деталей не перехопить чужу помилку).
+                    // Інша відмова: повтору нема (і інший екран деталей не перехопить чужу помилку).
                     notice is AppNotice.Failed -> { join = null; chatAfterRequest = false; reduce { copy(stampPending = false) } }
                 }
                 if (declaring && shared.notice == AppNotice.Told(AppMessage.AGE_CONFIRMED)) {
                     declaring = false
                     join?.invoke()
                 }
-                // Дату не прийняли (молодше 18, уже вказана): банер скаже чому, повтору не буде.
                 if (declaring && shared.notice is AppNotice.Failed) { declaring = false; join = null; reduce { copy(stampPending = false) } }
             }
         }
     }
 
-    /** Погодився на умови оплати онлайн: розмову відкриваємо, коли заявка справді з'явиться, а не одразу. */
+    // Після згоди на умови оплати розмову відкриваємо, коли заявка справді з'явиться, а не одразу.
     private var chatAfterRequest = false
 
-    /** Запис, що пам'ятає себе для повтору після дати народження. */
     private fun joining(action: () -> Unit) {
         join = action
         staleNotice = app.state.value.notice
@@ -96,10 +86,7 @@ class DetailViewModel(
     private val eventId get() = presenter.sessionId
     private val screen get() = state.value.screen
 
-    /**
-     * Перше приєднання — природний момент спитати про сповіщення: без них нагадування за годину не прийде.
-     * Хто вимкнув нагадування в профілі, того не питаємо: його вибір лишається.
-     */
+    // Хто вимкнув нагадування в профілі, того не питаємо.
     private fun offerReminders() {
         if (!app.state.value.remindersEnabled || notifications.granted()) return
         send(DetailEffect.AskNotificationPermission)
@@ -123,7 +110,7 @@ class DetailViewModel(
                 presenter.pickSession(intent.id)
             }
 
-            // Квитки на афішу купують у джерела: акаунт не потрібен, тому до перевірки входу.
+            // Квитки купують у джерела: акаунт не потрібен, тому до перевірки входу.
             DetailIntent.PrimaryAction -> if (screen.action == DetailAction.TICKETS) {
                 event?.listing?.let { listing ->
                     listing.canonicalUrl?.let {
@@ -132,9 +119,7 @@ class DetailViewModel(
                 }
             } else authenticated(AuthReason.JOIN) {
                 when (screen.action) {
-                    // Штамп — відповідь на цей тап: панель перемкнеться, коли сервер підтвердить.
                     DetailAction.JOIN, DetailAction.REQUEST ->
-                        // Заявка на онлайн-подію — спершу умови оплати напряму й правила повернення.
                         if (screen.action == DetailAction.REQUEST && screen.payOnline) reduce { copy(confirmingPayTerms = true) }
                         else { reduce { copy(stampPending = true) }; joining { app.joinEvent(eventId) } }
 
@@ -168,7 +153,6 @@ class DetailViewModel(
             is DetailIntent.BoughtPromptAnswered -> if (state.value.boughtPrompt) {
                 reduce { copy(boughtPrompt = false) }
                 app.boughtPromptAnswered(intent.saved, intent.ticket)
-                // Гість теж: закладка лягає на телефон (docs/guest-saves.md).
                 if (intent.saved && !intent.ticket && !screen.saved) app.toggleSaved(eventId)
             }
 
@@ -176,7 +160,7 @@ class DetailViewModel(
             DetailIntent.Share -> event?.let {
                 if (!screen.canInvite) send(DetailEffect.ShareEvent(it))
                 else if (!state.value.inviting) viewModelScope.launch {
-                    // Посилання дає спільний шар — особисте з входом, звичайне гостю чи при збої — і сам рахує `share`.
+                    // Спільний шар дає посилання (гостю чи при збої — звичайне) і сам рахує `share`.
                     reduce { copy(inviting = true) }
                     val link = app.inviteLink(it.id)
                     reduce { copy(inviting = false) }
@@ -213,11 +197,11 @@ class DetailViewModel(
             }
 
             is DetailIntent.JoinCompanion -> authenticated(AuthReason.JOIN) { joining { app.joinEvent(intent.id) } }
-            // Гостю намір ставить спільний шар після входу, тож спершу кажемо йому, а тоді ведемо на вхід.
+            // Спершу wantCompany: гостю намір ставить спільний шар уже після входу.
             DetailIntent.WantCompany -> { app.wantCompany(); authenticated(AuthReason.COMPANY) { offerReminders() } }
             DetailIntent.DropCompany -> app.dropCompany()
             is DetailIntent.SayCompanyYes -> authenticated { app.sayCompanyYes(intent.userId) }
-            // ON_RESUME: і повернення з іншого екрана, і з сайту продавця — тоді, можливо, «Купили?» (раз на подію).
+            // ON_RESUME — і повернення з сайту продавця: тоді, можливо, «Купили?» (раз на подію).
             DetailIntent.Reopen -> {
                 presenter.reopen()
                 if (app.takeBoughtPrompt(eventId)) reduce { copy(boughtPrompt = true) }
@@ -252,7 +236,6 @@ class DetailViewModel(
 
             DetailIntent.Edit -> if (state.value.detailed) send(DetailEffect.Edit(eventId))
             is DetailIntent.ConfirmCancel -> reduce { copy(confirmingCancel = intent.open) }
-            // Погодився — заявка зі згодою (accept_pay_terms) і одразу розмова з організатором: заявка — це вона.
             is DetailIntent.PayTermsAnswered -> {
                 reduce { copy(confirmingPayTerms = false, stampPending = intent.agreed) }
                 if (intent.agreed) {
@@ -280,7 +263,6 @@ class DetailViewModel(
                             intent.details
                         )
                     }
-                    // В афіші організатора нема; на саму подію скаржаться через ReportTarget.EVENT.
                     ReportTarget.ORGANIZER -> event?.organizerId?.let {
                         app.reportUser(
                             it,
@@ -328,7 +310,6 @@ class DetailViewModel(
             is DetailIntent.ApproveRequest -> app.approveMember(eventId, intent.userId)
             is DetailIntent.DeclineRequest -> app.declineMember(eventId, intent.userId)
             is DetailIntent.DeclareBirthDate -> {
-                // Без дати запису не буде — і штампа теж.
                 reduce { copy(askingBirthDate = false, stampPending = stampPending && intent.date != null) }
                 if (intent.date == null) join = null
                 else { declaring = true; app.declareBirthDate(intent.date.toString()) }
@@ -349,7 +330,6 @@ class DetailViewModel(
         super.onCleared()
     }
 
-    /** Гостя ведемо на вхід, а не на дію, яку сервер відхилить. */
     private inline fun authenticated(reason: AuthReason = AuthReason.GENERAL, block: () -> Unit) {
         if (screen.signedIn) block() else send(DetailEffect.RequireSignIn(reason))
     }

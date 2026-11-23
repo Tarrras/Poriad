@@ -8,7 +8,7 @@ class ArtistViewModel(private val app: PoruchApp, private val artistId: String) 
     MviViewModel<ArtistUiState, ArtistIntent, ArtistEffect>(ArtistUiState(artistId)) {
 
     init {
-        // Той, хто відкриває (пошук, підписки), вже кликав `openArtist` з ім'ям; без нього (пуш) питаємо тут.
+        // Пошук і підписки вже кликали `openArtist` з ім'ям; пуш — ні.
         if (app.state.value.artist?.id != artistId) app.openArtist(artistId)
         observe(app) { shared ->
             val artist = shared.artist?.takeIf { it.id == artistId }
@@ -24,7 +24,6 @@ class ArtistViewModel(private val app: PoruchApp, private val artistId: String) 
     override fun onIntent(intent: ArtistIntent) {
         when (intent) {
             ArtistIntent.Back -> send(ArtistEffect.Back)
-            // Гість теж: артисти лежать на телефоні й після входу переїжджають в акаунт (docs/artist-radar.md).
             ArtistIntent.ToggleFollow -> app.setFollowing(FollowKind.ARTIST, artistId, state.value.name, !state.value.following)
             is ArtistIntent.OpenEvent -> {
                 app.selectEvent(intent.id, "artist")
@@ -35,7 +34,7 @@ class ArtistViewModel(private val app: PoruchApp, private val artistId: String) 
     }
 
     override fun onCleared() {
-        // Слот один на всіх: не закриваємо чужий екран артиста, якщо той уже перебрав його.
+        // Слот один на всіх: не закриваємо екран артиста, що вже перебрав його.
         if (app.state.value.artist?.id == artistId) app.closeArtist()
         super.onCleared()
     }

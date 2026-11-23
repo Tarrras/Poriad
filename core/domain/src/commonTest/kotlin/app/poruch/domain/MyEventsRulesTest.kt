@@ -55,7 +55,6 @@ class MyEventsRulesTest {
         assertEquals(mapOf(MyEventsGroup.PAST to listOf("fresh", "old")), board(events).ids(MyEventsTab.GOING))
     }
 
-    /** Організатор без власних планів відкриває «Організовую»; лише минулі — «попереду нічого», а не порожній розріз. */
     @Test fun opensWhereSomethingIsAhead() {
         val mineAhead = room("mine", "2026-10-02T16:00:00Z", organizer = "me")
         val wentBefore = room("went", "2026-09-20T16:00:00Z", joined = true)
@@ -105,7 +104,6 @@ class MyEventsRulesTest {
         assertEquals(1, b.savedThisWeek)
     }
 
-    /** Гість лише зберігає (docs/guest-saves.md): імпортовані без організатора не стають «своїми». */
     @Test fun guestSeesOnlySaved() {
         val listing = room("listing", "2026-09-26T15:00:00Z").copy(gathering = null, listing = Listing(sourceName = "Karabas"))
         val events = listOf(room("x", "2026-09-26T15:00:00Z", joined = true), listing)
@@ -117,7 +115,6 @@ class MyEventsRulesTest {
         assertEquals(MyEventsBoard(), MyEventsRules.board(events, null, emptyList(), emptyList(), emptyList(), emptyList(), now, kyiv))
     }
 
-    /** Квитки з гаманця — свій розріз: «Іду» рахує лише події, «Квитки» — усе попереду, і минулий не рахується. */
     @Test fun walletTicketsHaveTheirOwnTab() {
         val events = listOf(room("tonight", "2026-09-25T16:30:00Z", joined = true))
         fun ticket(id: String, eventId: String?, startsAt: String) =

@@ -7,7 +7,6 @@ import kotlinx.serialization.json.*
 import kotlin.uuid.Uuid
 import kotlin.uuid.ExperimentalUuidApi
 
-/** Відбиток чернетки з її ключем ідемпотентності, що переживає смерть процесу. */
 class PersistentCreationIdentity(
     private val database: PoruchDatabase,
     private val auth: AuthRepository
@@ -16,9 +15,8 @@ class PersistentCreationIdentity(
 
     @OptIn(ExperimentalUuidApi::class)
     override fun idFor(draft: EventDraft): String {
-        // Уся чернетка, а не перелік полів: вік, схвалення й контакт колись випадали з відбитка, і
-        // повтор після збою мережі публікував подію без змін безпеки. `toString` data-класу бачить
-        // кожне поле, включно з майбутніми.
+        // Уся чернетка, не перелік полів: `toString` data-класу бачить кожне поле, включно з майбутніми.
+        // Поля, що випадали з відбитка, давали повтор публікації без змін безпеки.
         val fingerprint = draft.toString()
         val previous = database.cacheQueries.readDevice(key()).executeAsOneOrNull()
             ?.let { runCatching { Json.parseToJsonElement(it).jsonObject }.getOrNull() }

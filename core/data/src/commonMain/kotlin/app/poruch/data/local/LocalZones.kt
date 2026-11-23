@@ -5,7 +5,6 @@ import app.poruch.domain.Zone
 import app.poruch.domain.ZoneStore
 import kotlinx.serialization.json.*
 
-/** «Мої місця» під префіксом `device:`: зони пристрою переживають вихід з акаунта (docs/my-places.md). */
 class LocalZones(private val database: PoruchDatabase) : ZoneStore {
     override fun zones(): List<Zone> {
         val stored = database.cacheQueries.readDevice(KEY).executeAsOneOrNull() ?: return emptyList()

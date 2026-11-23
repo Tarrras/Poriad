@@ -51,8 +51,6 @@ class HomeRulesTest {
         assertTrue(feed().isEmpty())
     }
 
-    // ---- Зустрічі від людей
-
     private fun room(id: String, seatsLeft: Int = 3, status: EventStatus = EventStatus.PUBLISHED) =
         event(id, gathering = Gathering("u", "Оксана", 8, 8 - seatsLeft, false), status = status)
 
@@ -70,7 +68,6 @@ class HomeRulesTest {
         val listings = (1..5).map { event("c$it") }
         val ids = feedOf(city = listings + rooms)
         assertEquals(listOf("r1", "r2", "r3"), ids.take(HomeRules.HERO_COUNT))
-        // Далі по колу: кімната, афіша, кімната, афіша… Кімнати не витісняють афішу зовсім.
         assertEquals(listOf("r4", "c1", "r5", "c2"), ids.drop(HomeRules.HERO_COUNT).take(4))
         assertEquals(10, ids.size)
     }
@@ -91,8 +88,6 @@ class HomeRulesTest {
         assertEquals(listOf("mine", "other"), ids.take(2))
     }
 
-    // ---- Пін (docs/promo-pins-2026-11.md)
-
     @Test fun pinnedGoFirstEvenBeforeRoomsAndTheRestKeepsItsOrder() {
         val city = listOf(event("c1"), room("r1"), event("p"), event("c2"))
         val ids = HomeRules.feed(emptyList(), city, emptyList(), pinned = setOf("p")).map { it.event.id }
@@ -101,12 +96,9 @@ class HomeRulesTest {
     }
 
     @Test fun aPinOnlyAppliesToWhatIsListedAndNotShownAbove() {
-        // Пін на подію, якої нема в списках (не проходить фільтри) чи вже вище («Ваше»), нічого не тягне.
         assertEquals(listOf("c1"), HomeRules.feed(emptyList(), listOf(event("c1")), emptyList(), pinned = setOf("gone")).map { it.event.id })
         assertEquals(listOf("c1"), HomeRules.feed(emptyList(), listOf(event("c1"), event("p")), emptyList(), skip = setOf("p"), pinned = setOf("p")).map { it.event.id })
     }
-
-    // ---- Секція «Від людей»
 
     private fun rooms(count: Int, prefix: String = "r") = (1..count).map { room("$prefix$it") }
     private fun people(city: List<Event> = emptyList(), forYou: List<Event> = emptyList(), skip: Set<String> = emptySet()) =
@@ -142,7 +134,6 @@ class HomeRulesTest {
         val city = listOf(event("c1"), event("c2"), event("c3")) + rooms(6)
         val shown = people(city = city).map { it.event.id }.toSet()
         val ids = HomeRules.feed(emptyList(), city, emptyList(), skip = shown, roomsFirst = false).map { it.event.id }
-        // Секція взяла вісім із шести — усі шість; у стрічці лишились лише афіші, кімнати не повторюються.
         assertEquals(listOf("c1", "c2", "c3"), ids)
     }
 
@@ -150,7 +141,6 @@ class HomeRulesTest {
         val city = listOf(event("c1")) + rooms(HomeRules.PEOPLE_SECTION_MAX + 2)
         val shown = people(city = city).map { it.event.id }.toSet()
         val ids = HomeRules.feed(emptyList(), city, emptyList(), skip = shown, roomsFirst = false).map { it.event.id }
-        // Дві зайві кімнати не рвуться вперед великими картками: ідуть у порядку списку міста.
         assertEquals(listOf("c1", "r${HomeRules.PEOPLE_SECTION_MAX + 1}", "r${HomeRules.PEOPLE_SECTION_MAX + 2}"), ids)
     }
 
@@ -160,8 +150,6 @@ class HomeRulesTest {
             feedOf(forYou = listOf(event("a1"), event("a2")), city = listOf(event("c1"), event("c2")), following = listOf(event("f1")))
         )
     }
-
-    // ---- Найближчий план
 
     @Test fun planIsLeadWhenSoonOrWaitedFor() {
         val today = event("t", "2026-09-29T15:00:00Z", "2026-09-29T17:00:00Z")
@@ -189,8 +177,6 @@ class HomeRulesTest {
     @Test fun planThatIsUnderwayIsLead() {
         assertTrue(HomeRules.isLead(event("u", "2026-09-29T08:00:00Z", "2026-09-29T11:00:00Z"), false, now, zone))
     }
-
-    // ---- Чипи
 
     private fun entries(vararg events: Event) = events.map { FeedEntry(it, FeedSource.CITY) }
 
@@ -228,7 +214,6 @@ class HomeRulesTest {
         )
         val index = listOf(
             entry("today", todayAt), entry("tomorrow", tomorrowAt),
-            // Прокат, чий перший сеанс уже минув, а наступний — завтра.
             entry("run", "2026-09-20T15:00:00Z", listOf("2026-09-20T15:00:00Z", tomorrowAt))
         )
         fun ids(kind: FeedFilterKind) = HomeRules.startingWithin(index, FeedFilter(kind), now, zone).map { it.id }
@@ -251,7 +236,6 @@ class HomeRulesTest {
     @Test fun timeFiltersOverlapTheDay() {
         val today = event("today", todayAt, todayAt)
         val tomorrow = event("tomorrow", tomorrowAt, tomorrowAt)
-        // Виставка з понеділка до наступного вівторка: і сьогодні, і завтра, і на вихідних.
         val exhibition = event("show", "2026-09-28T07:00:00Z", "2026-10-06T18:00:00Z")
         val all = entries(today, tomorrow, exhibition)
         fun ids(kind: FeedFilterKind) = HomeRules.apply(all, FeedFilter(kind), now, zone).map { it.event.id }
@@ -279,13 +263,11 @@ class HomeRulesTest {
         val paid = event("paid", listing = Listing("Афіша", priceMin = 300.0))
         val meetup = event("meetup", gathering = room(false))
         val companion = event("companion", gathering = room(true))
-        // Зустріч з ціною (1.7) — не безкоштовна.
         val pricedMeetup = event("priced", gathering = room(false).copy(price = 300))
         val hits = HomeRules.apply(entries(freeListing, unknownPrice, paid, meetup, companion, pricedMeetup), FeedFilter(FeedFilterKind.FREE), now, zone)
         assertEquals(listOf("free", "meetup"), hits.map { it.event.id })
     }
 
-    /** «Шукають компанію»: лише афіші з наміром, найбільше бажаючих першими, рівні — у порядку видачі, без своїх. */
     @Test fun theCompanyRailTakesListingsPeopleWantToJoin() {
         fun entry(id: String, count: Int) = EventIndexEntry(id, 0.0, 0.0, EventCategory.MUSIC, "2026-09-30T16:00:00Z", zone, id,
             EventOrigin.IMPORT, companyCount = count)

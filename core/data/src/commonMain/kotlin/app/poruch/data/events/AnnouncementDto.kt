@@ -9,10 +9,7 @@ import kotlinx.datetime.toInstant
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/**
- * Відповідь `parse-announcement` (`supabase/functions/parse-announcement/announce.ts`): назва й опис завжди, решта — лише
- * якщо є в тексті. Час — місцевий `YYYY-MM-DDTHH:MM` у поясі форми; тут він стає ISO в UTC, як у чернетці.
- */
+/** `supabase/functions/parse-announcement`: час — місцевий `YYYY-MM-DDTHH:MM` у поясі форми, тут він стає ISO в UTC. */
 @Serializable
 internal data class AnnouncementDto(
     val title: String,
@@ -34,7 +31,6 @@ internal data class AnnouncementDto(
             description = description.trim().takeIf { it.isNotEmpty() },
             category = EventCategory.fromKey(category).takeIf { it != EventCategory.UNKNOWN },
             startsAt = start,
-            // Кінець без початку нічого не каже.
             endsAt = instant(endsAt).takeIf { start != null },
             address = place?.trim()?.takeIf { it.isNotEmpty() },
             capacity = capacity,

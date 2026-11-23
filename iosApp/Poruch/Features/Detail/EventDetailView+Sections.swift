@@ -3,27 +3,17 @@ import PhotosUI
 import EventKit
 import Shared
 
-/// Маршрут деталей події: для шляху стосу й для шторки.
-
-// Секції деталей: усе між обкладинкою й нижньою панеллю дії. Розрізано з EventDetailView.swift.
-
 extension EventDetailView {
-    /// Місце обкладинки у стрічці: саму картинку малює тло під нею (див. `detail`). Стрічка
-    /// починається під верхнім відступом, тож тут лише решта висоти. Кнопки згори, бейджі внизу,
-    /// на фото, де вже темніє градієнт: тому вони в стилі «на фото».
+    /// Лише місце під обкладинку: картинку малює тло стрічки (`HeroBackdrop`), а стрічка починається під верхнім відступом.
     func hero(_ event: Event, _ view: DetailScreenState) -> some View {
         Color.clear
             // Низ обкладинки на `Corner.xl` ховається під аркушем секцій.
             .frame(height: max(heroHeight - topInset - Corner.xl, 0)).frame(maxWidth: .infinity)
-            // Фото й відео організатора — каруселлю тут, у стрічці, щоб гортались і тапались. Від краю екрана, як тло під
-            // нею: першу сторінку не відрізнити від обкладинки.
             .background(alignment: .top) {
                 if !event.media.isEmpty {
                     MediaCarousel(media: event.media, scroll: scroll).frame(height: heroHeight).offset(y: -topInset)
                 }
             }
-            // Назва лежить на затемненні обкладинки, як на великій картці головної: одна сцена, а не фото з підписом.
-            // Текст їде зі стрічкою, а смуга статусу з'являється лише з аркушем: назва гасне, поки не дійшла до годинника.
             .overlay(alignment: .bottomLeading) {
                 HeroTextFade(scroll: scroll) {
                     VStack(alignment: .leading, spacing: Space.md) {
@@ -32,14 +22,12 @@ extension EventDetailView {
                             TicketStamp(text: stamp.0, tone: stamp.1, glyph: stamp.2, onFill: true)
                         }
                         VStack(alignment: .leading, spacing: Space.sm) {
-                            // Дата й час — на корінці квитка внизу екрана, тож над назвою їх не повторюємо.
                             Text(event.displayTitle).font(PoruchFont.brandDisplay).kerning(-0.5).foregroundStyle(.white)
                                 .fixedSize(horizontal: false, vertical: true)
                             Text(coverMeta(event, view)).font(PoruchFont.subhead).foregroundStyle(.white.opacity(0.8)).lineLimit(1)
                         }
                     }
                     .padding(.horizontal, Space.page).padding(.bottom, Space.xl)
-                    // Хто кличе приходить окремою відповіддю: назва піднімається пружиною, а не стрибком.
                     .motion(Motion.spring, value: view.inviter != nil)
                 }
             }
@@ -56,15 +44,11 @@ extension EventDetailView {
             }
     }
 
-    /// Стан квитка — штампом над назвою, лише коли з ним щось сталось (як на квитках стрічки). Жанр і джерело афіші —
-    /// тихим рядком під назвою (`coverMeta`): пігулки були окремою мовою міток, а жанр ще й надрукований на корінці панелі.
     func coverState(_ event: Event, _ view: DetailScreenState) -> (String, BadgeTone, PoruchGlyph?)? {
         if view.cancelled { return (Copy.cancelled_short, .danger, nil) }
         if let listing = view.listing { return listingStamp(listing) }
-        // Своя прихована: «За посиланням» з ланкою — що «Ви організатор», і так видно з дій нижче.
         if view.organizer, view.room?.linkOnly == true { return (Copy.link_only_stamp, .neutral, PoruchIcons.link) }
         if view.organizer { return (Copy.you_organize, .neutral, nil) }
-        // Після кінця лишається лише факт участі: черга й місця вже нічого не значать.
         if view.ended { return view.room?.joined == true ? (Copy.went, .neutral, PoruchIcons.check) : nil }
         if view.room?.joined == true { return (Copy.going, .success, PoruchIcons.check) }
         if view.waitlisted { return (Copy.in_queue, .accent, PoruchIcons.queue) }
@@ -73,7 +57,7 @@ extension EventDetailView {
         return nil
     }
 
-    /// «Стендап · Афіша · Badseller»: афіша завжди підписана джерелом — атрибуція обов'язкова.
+    /// Афіша завжди підписана джерелом: атрибуція обов'язкова.
     func coverMeta(_ event: Event, _ view: DetailScreenState) -> String {
         var parts = [categoryName(event.category)]
         if let listing = view.listing {
@@ -82,7 +66,6 @@ extension EventDetailView {
         return parts.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
-    /// Для кого подія, на картці, а не через відмову сервера.
     func restrictions(_ room: Gathering) -> some View {
         HStack(spacing: Space.sm) {
             if let limit = ageLimitLabel(room) { StatusBadge(text: limit, tone: .brand, glyph: PoruchIcons.person) }
@@ -90,7 +73,6 @@ extension EventDetailView {
         }
     }
 
-    /// Дати прокату. Лише коли сеансів більше одного. Скасований лишається на місці, позначеним.
     func sessionRail(_ event: Event, _ sessions: [EventSession]) -> some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             SectionHeader(title: Copy.sessions_title)
@@ -102,10 +84,8 @@ extension EventDetailView {
                         }
                     }
                 }
-                // Смуга від краю до краю, відступ несе вміст.
                 .railContentPadding()
                 .padding(.horizontal, -Space.page)
-                // Обраний сеанс має бути видно одразу, навіть якщо він шостий.
                 .onAppear { proxy.scrollTo(event.id, anchor: .center) }
             }
         }
@@ -141,7 +121,6 @@ extension EventDetailView {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    /// Хто виступає: імена тапаються й ведуть на екран артиста стеком; ведучий підписаний. Повний склад, без «та ще N» картки.
     func lineup(_ event: Event) -> some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             SectionHeader(title: Copy.lineup_title)
@@ -160,10 +139,6 @@ extension EventDetailView {
         }
     }
 
-    /**
-     * Радар (docs/artist-radar.md): на збереженій афіші (чи з квитком) — склад чипами, кожен зі своїм «Стежити», гостю
-     * теж. Дотик стежить одразу, повторний — знімає; картка лишається й тоді, коли стежать за всіма: видно, за ким.
-     */
     @ViewBuilder
     func radarRow(_ view: DetailScreenState) -> some View {
         if !view.radarLineup.isEmpty {
@@ -187,7 +162,6 @@ extension EventDetailView {
         }
     }
 
-    /// Факти про подію сіткою два на два, як картка дня в Moonly: підпис над значенням, без гліфів.
     func facts(_ event: Event) -> some View {
         var cells: [(String, String)] = [
             (Copy.date, eventDate(event)),
@@ -196,7 +170,6 @@ extension EventDetailView {
         if let room = event.gathering {
             cells.append((Copy.organizer_short, room.organizerName.isEmpty ? Copy.organizer_short : room.organizerName))
             cells.append((Copy.capacity_label, Copy.attendees_short("\(room.attendeeCount)", "\(room.capacity)")))
-            // «Вхід: 300 ₴» і як платити — на місці чи онлайн організатору.
             if let price = gatheringPrice(room) { cells.append((Copy.price_fact, price)) }
         }
         return LazyVGrid(columns: [GridItem(.flexible(), alignment: .topLeading), GridItem(.flexible(), alignment: .topLeading)], spacing: Space.xl) {
@@ -204,7 +177,6 @@ extension EventDetailView {
                 VStack(alignment: .leading, spacing: Space.xs) {
                     Text(cell.0.uppercased()).font(PoruchFont.overline).kerning(1.0).foregroundStyle(Palette.inkTertiary)
                     if cell.0 == Copy.price_fact {
-                        // Як платити — за ⓘ біля ціни, у спливному вікні, а не текстом під сумою (власник 05.11).
                         HStack(spacing: Space.xs) {
                             Text(cell.1).font(PoruchFont.title3).foregroundStyle(Palette.ink)
                             Button { payInfoShown = true } label: {
@@ -215,7 +187,6 @@ extension EventDetailView {
                             .buttonStyle(.plain)
                             .accessibilityLabel(Copy.pay_info_a11y)
                             .popover(isPresented: $payInfoShown, arrowEdge: .bottom) {
-                                // Онлайн — ще й правила повернення: людина бачить їх до заявки.
                                 Text(event.gathering?.payOnline == true ? [Copy.price_pay_online_hint, refundText(event.gathering?.refundPolicy)].compactMap { $0 }.joined(separator: " ")
                                     : event.gathering?.prepay == true ? Copy.price_prepay_hint : Copy.price_pay_hint)
                                     .font(PoruchFont.subhead).foregroundStyle(Palette.ink)
@@ -225,7 +196,6 @@ extension EventDetailView {
                                     .presentationCompactAdaptation(.popover)
                             }
                         }
-                        // Коли платять — одразу під ціною; решта — за ⓘ.
                         if let room = event.gathering {
                             Text(payWhenText(room)).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
                         }
@@ -239,8 +209,7 @@ extension EventDetailView {
         }.padding(Space.xl).cardSurface()
     }
 
-    /// Люди події: організатор і ті, хто йде. Рядок відкриває картку людини — так організатор і
-    /// учасники бачать одне одного. Ростер віддає лише своїм, решта бачить тільки організатора.
+    /// Ростер сервер віддає лише своїм; решта бачить тільки організатора.
     func people(_ room: Gathering, _ view: DetailScreenState) -> some View {
         let organizerAvatar = view.organizerAvatar
         let shown = showAllPeople ? view.attendees : Array(view.attendees.prefix(rosterCollapsed))
@@ -290,9 +259,7 @@ extension EventDetailView {
         .accessibilityLabel(Copy.person_open("\(name)"))
     }
 
-    /// Ряд круглих дій із підписами, як панель під картою дня в Moonly.
     func externalActions(_ event: Event, _ view: DetailScreenState) -> some View {
-        // За верхом: підпис у два рядки не зсуває свого кола вище за сусідні.
         HStack(alignment: .top, spacing: Space.sm) {
             Button { actions.openCalendar() } label: {
                 RoundAction(title: Copy.calendar_short, enabled: !view.cancelled) { PoruchIcon(glyph: PoruchIcons.calendar, size: 20) }
@@ -300,9 +267,6 @@ extension EventDetailView {
             Button { SystemActions.openInMaps(event) } label: {
                 RoundAction(title: Copy.rate_tag_route) { PoruchIcon(glyph: PoruchIcons.directions, size: 20) }
             }.buttonStyle(PressableStyle())
-            // Хто чим ділиться (1.6, `shareMode`): організатор своєї події — «Поширити анонс» (пост для Threads з
-            // посиланням для запису, лише з повними деталями); усі інші — «Поділитися з другом», особисте посилання, як
-            // «Покликати» (docs/invites.md). Скасовану чи минулу — просто поділитися.
             if sharesOnPanel(view) {
                 // Поширення — на панелі дії.
             } else if view.canInvite && view.shareMode == .promote {
@@ -318,7 +282,6 @@ extension EventDetailView {
                         if inviting { ProgressView() } else { PoruchIcon(glyph: PoruchIcons.personAdd, size: 20) }
                     }
                 }.buttonStyle(PressableStyle())
-                // Підказка лише з входом: посилання гостя не несе імені, і пояснювати нема що.
                 .coachTarget(view.signedIn ? .invite : nil)
             } else {
                 ShareLink(item: SystemActions.shareText(for: event)) {
@@ -332,7 +295,7 @@ extension EventDetailView {
         }
     }
 
-    /// Посилання дає спільний шар — особисте з входом, звичайне гостю чи при збої — і сам рахує `share`.
+    /// Посилання дає спільний шар, і він же рахує `share`.
     func invite(_ event: Event) {
         guard !inviting else { return }
         inviting = true
@@ -343,10 +306,8 @@ extension EventDetailView {
         }
     }
 
-    /// Місце події. Мініатюра без жестів, тап веде на велику мапу.
     func venue(_ event: Event, _ view: DetailScreenState) -> some View {
         VStack(alignment: .leading, spacing: Space.sm) {
-            // В афіші це адреса залу, а не «місце зустрічі».
             SectionHeader(title: event.isCommunity ? Copy.venue : Copy.rate_tag_place)
             ZStack(alignment: .bottomTrailing) {
                 EventMapSnapshot(latitude: event.latitude, longitude: event.longitude, category: event.category)
@@ -357,9 +318,7 @@ extension EventDetailView {
             }
             .contentShape(Rectangle())
             .onTapGesture {
-                // Вибір до переходу, щоб мапа навелась. Для другої дати прокату — картка представника.
-                // Без `dismiss()`: деталі закриває `openMap` разом зі стеком. Pop лише верхніх деталей
-                // показував нижчі, і їхній `.task` знову обирав свою подію замість цієї.
+                // Вибір до переходу, щоб мапа навелась. Без `dismiss()`: деталі закриває `openMap` разом зі стеком, а pop лише верхніх показував нижчі, і їхній `.task` знову обирав свою подію.
                 model.app.selectEvent(id: model.app.cardIdOf(id: event.id))
                 screen.handedOff = true; openMap()
             }
@@ -372,7 +331,6 @@ extension EventDetailView {
         }
     }
 
-    /// «Стежити» за закладом афіші: пуш, коли тут зʼявиться нове. Гостя — на вхід, пуш прив'язаний до акаунта.
     func followPlace(_ event: Event, _ placeId: String, _ view: DetailScreenState) -> some View {
         let following = view.followingPlace
         return HStack(spacing: Space.md) {
@@ -391,8 +349,7 @@ extension EventDetailView {
         .cardSurface()
     }
 
-    /// Безпека: чи встигнеш до комендантської і куди йти під час тривоги. Правила Мінкульту з 11.09.2026
-    /// вимагають заздалегідь казати учасникам про найближче укриття. Нема даних міста — нема секції.
+    /// Правила Мінкульту вимагають заздалегідь казати учасникам про найближче укриття. Нема даних міста — нема секції.
     @ViewBuilder
     func safety() -> some View {
         let shelters = screen.state.safety?.shelters ?? []
@@ -402,7 +359,6 @@ extension EventDetailView {
                 SectionHeader(title: Copy.safety_title)
                 VStack(spacing: 0) {
                     if let curfew {
-                        // Година й менше до комендантської — уже привід планувати дорогу, тож колір попередження.
                         let tight = curfew.minutesLeft <= 60
                         HStack(spacing: Space.md) {
                             PoruchIcon(glyph: PoruchIcons.moon, size: 19)
@@ -467,12 +423,9 @@ extension EventDetailView {
         return rest == 0 ? Copy.duration_hours("\(hours)") : Copy.duration_hours("\(hours)") + " " + Copy.duration_minutes("\(rest)")
     }
 
-    /// Інші події на цій точці. Заголовок — місце (назва закладу, коли є), тому рядку досить дати й назви.
-    /// Окремий екран поверх, а не підміна: «назад» має повертати сюди; `.task` вище перечитає подію після повернення.
-    /// Згорнуто після опису: у великого закладу десятки подій, і розгорнутий список відсував би решту сторінки.
+    /// Окремий екран поверх, а не підміна: «назад» має повертати сюди.
     func othersHereSection(_ othersHere: [EventIndexEntry], placeName: String?) -> some View {
-        // Значенням, не через `self`: вигляд `Equatable` за id, тож замикання підпису кнопки, яке читає лише
-        // `self.showOthersHere`, SwiftUI вважає незмінним і шеврон не повертає.
+        // Значенням, не через `self`: вигляд `Equatable` за id, тож замикання, що читає лише `self.showOthersHere`, SwiftUI вважає незмінним.
         let expanded = showOthersHere
         return VStack(alignment: .leading, spacing: Space.sm) {
             Button { withMotion { showOthersHere.toggle() } } label: {
@@ -518,13 +471,11 @@ extension EventDetailView {
             .cardSurface()
     }
 
-    /// Чат учасників. Кнопка веде не в браузер, а на попередження: посилання чуже, ми його не
-    /// перевіряли, і людина має це знати до того, як вийде із застосунку.
+    /// Кнопка веде на попередження, а не в браузер: посилання чуже, ми його не перевіряли.
     func contact(_ view: DetailScreenState) -> some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             SectionHeader(title: Copy.contact_section)
             if view.hasChat {
-                // Повний екран у стеку, а не шторка: чат читають довго.
                 NavigationLink(value: ChatRoute(id: view.event?.id ?? "")) {
                     HStack(spacing: Space.sm) {
                         PoruchIcon(glyph: PoruchIcons.chat, size: 18)
@@ -547,8 +498,6 @@ extension EventDetailView {
         }
     }
 
-    /// «Запитати організатора» (1.4): розмова на двох для того, хто ще вирішує, чи йти, — не в загальний чат, куди
-    /// його й не пустить. Гостю — вхід, далі та сама кнопка.
     func askOrganizer(_ view: DetailScreenState) -> some View {
         let mine = view.myQuestion
         let label = HStack(spacing: Space.sm) {
@@ -573,7 +522,6 @@ extension EventDetailView {
         .accessibilityElement(children: .combine)
     }
 
-    /// Питання до організатора: розмова з кожним, хто питав, свіжіші першими. Рядок відкриває розмову.
     func questions(_ event: Event, _ view: DetailScreenState) -> some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             SectionHeader(title: Copy.questions_section)
@@ -603,14 +551,11 @@ extension EventDetailView {
         }
     }
 
-    /// Запити на участь. На екрані деталей, бо організатор відповідає, дивлячись на свою подію.
     func joinRequests(_ event: Event, _ view: DetailScreenState) -> some View {
         VStack(alignment: .leading, spacing: Space.md) {
             SectionHeader(title: Copy.request_notification_channel)
             ForEach(view.requests, id: \.userId) { person in
-                // Два рядки: імʼя цілим (поруч із двома кнопками воно обрізалось), під ним — дії.
                 VStack(alignment: .leading, spacing: Space.md) {
-                    // Імʼя й фото — вхід у картку: вирішувати, дивлячись на людину, а не на імʼя.
                     Button { openPerson(person.userId) } label: {
                         HStack(spacing: Space.md) {
                             Avatar(name: person.name, url: person.avatarUrl, size: 36)
@@ -633,7 +578,6 @@ extension EventDetailView {
                                 .tapTarget()
                         }.buttonStyle(.plain)
                         if view.payOnline {
-                            // Рішення про оплату — у розмові з людиною, поруч із реквізитами й скріншотом.
                             let unread = Int(view.unreadInThread(userId: person.userId))
                             Button { writingTo = ChatRoute(id: event.id, thread: person.userId) } label: {
                                 HStack(spacing: Space.xs) {
@@ -660,13 +604,11 @@ extension EventDetailView {
         }
     }
 
-    /// Скарга й блокування внизу сторінки, не в меню: важка скарга — неподана скарга.
     func safetyActions(_ view: DetailScreenState) -> some View {
         VStack(alignment: .leading, spacing: Space.md) {
             Divider().overlay(Palette.hairline)
             HStack(spacing: Space.lg) {
                 Button { if view.signedIn { reporting = .event } else { auth = .general } } label: { Text(Copy.chat_report).tapTarget() }
-                // Блокувати нема кого без людини; скарга на афішу лишається.
                 if view.event?.organizerId != nil {
                     Button { if view.signedIn { blocking = true } else { auth = .general } } label: { Text(Copy.block_user).tapTarget() }
                 }
@@ -678,30 +620,24 @@ extension EventDetailView {
     func organizerActions(_ view: DetailScreenState) -> some View {
         VStack(alignment: .leading, spacing: Space.md) {
             Divider().overlay(Palette.hairline)
-            // Час, місце й місткість супутника тримає сервер; після початку сервер не приймає правок. Лишається скасувати.
+            // Супутник і почату подію сервер правити не дає: лишається скасувати.
             let editable = view.companionOf == nil && !view.started
-            // Фото й відео — у редакторі; пост для Threads — «Поширити анонс» у ряду дій угорі (1.6).
-            // Збір: організатор міняє лише час (R7б).
             if view.canMoveMeet, let event = view.event {
                 SecondaryButton(title: Copy.meet_change, glyph: PoruchIcons.clock) { movingMeet = MeetTarget(at: event.startsAt) }
             }
             HStack(spacing: Space.md) {
-                // Лише з повними деталями: з картки (media = []) правка стерла б фото й відео. Не доїхали — теж неактивна.
+                // Лише з повними деталями: з картки (`media = []`) правка стерла б фото й відео.
                 if editable { SecondaryButton(title: Copy.edit, glyph: PoruchIcons.edit, enabled: screen.detailsLoaded) { editing = true } }
                 SecondaryButton(title: Copy.delete_account_cancel, glyph: PoruchIcons.close, tone: Palette.danger) { cancelling = true }
             }
         }
     }
 
-    /// Панель дії — квиток у руці: місця чи ціна й дії на поверхні, а корінець із часом, днем і кольором жанру — справа.
-    /// Дата на екрані одна, тут; обкладинка її не повторює.
     func stickyBar(_ event: Event, _ view: DetailScreenState) -> some View {
         Ticket(stubColor: ticketStub(event), stubLength: 84, radius: Corner.xl, surface: Palette.surfaceRaised) {
             VStack(alignment: .leading, spacing: Space.md) {
                 if view.canWantCompany || view.canSeekCompany {
-                    // Афіша: ціна й квиток в один рядок — квиток купують на чужому сайті, тож він другорядний.
-                    // На великому шрифті — одне під одним: кнопка з fixedSize розпирала панель, і вся сторінка
-                    // ставала ширшою за екран («назад» і назва йшли за край).
+                    // На великому шрифті — одне під одним: кнопка з fixedSize розпирала панель ширше за екран.
                     if typeSize.isAccessibilitySize {
                         summary(view)
                         if view.action != .none { secondaryAction(event, view) }
@@ -713,10 +649,7 @@ extension EventDetailView {
                         }
                     }
                 } else {
-                    // Зустріч: пояснення («Організатор підтверджує кожного», «Лишилось 2 місця») — окремим рядком на всю
-                    // ширину, а дія під ним. Поруч із кнопкою воно обрізалось саме в момент рішення. Записались — перед
-                    // ним штамп стану, що падає з розмаху (вау №1, docs/design-wow-1.5.md). На великому шрифті — штамп над
-                    // поясненням: поруч воно знову обрізалось.
+                    // На великому шрифті штамп — над поясненням: поруч воно обрізалось.
                     let stampLayout = typeSize.isAccessibilitySize
                         ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.sm)) : AnyLayout(HStackLayout(spacing: Space.sm))
                     stampLayout {
@@ -731,18 +664,14 @@ extension EventDetailView {
                         joinTapped = false
                         stampHit += 1
                     }
-                    // Кнопки може не бути: у знятої афіші й афіші без посилання нема куди вести.
                     if view.action != .none { primaryAction(event, view) }
                 }
-                // Серце продукту — люди: на афіші головна дія — «Хочу піти з компанією», на всю ширину під ціною й квитком.
-                // Після наміру панель її ховає: стан і люди — у секції «Шукають компанію» (docs/return-hooks.md).
                 if view.canWantCompany && view.companyTeaser?.mine == true {
-                    // Після наміру кнопка не зникає мовчки: на її місці стан, а тап — до людей, що теж шукають.
                     companySearchingRow(view)
                 } else if view.canWantCompany {
-                    // На великому шрифті без гліфа: поруч із корінцем він лишав від напису «Хочу піти з к…».
+                    // На великому шрифті без гліфа: поруч із корінцем напис обрізався.
                     PrimaryButton(title: Copy.company_want, glyph: typeSize.isAccessibilitySize ? nil : PoruchIcons.social, enabled: !view.mutating) {
-                        // Гість спершу входить: намір поставить спільний шар, щойно вхід відбудеться.
+                        // Гостя спільний шар веде на вхід і ставить намір після нього.
                         model.app.wantCompany()
                         companyAsked = true
                         if !view.signedIn { auth = .company }
@@ -754,26 +683,22 @@ extension EventDetailView {
         } stub: {
             StubTime(event: event)
         }
-        // Плаває над сторінкою: дія під пальцем, а не смуга на всю ширину.
         .lifted(Elevation.overlay)
         .padding(.horizontal, Space.md)
     }
 }
 
 extension EventDetailView {
-    /// Прокрутити до «Шукають компанію»: до людей, коли вони є й просять саме їх, інакше до секції з моїм станом.
     func focusCompany(people: Bool) {
         companyFocusTarget = people && !screen.state.companyPeople.isEmpty ? companyPeopleID : companySectionID
         companyFocusTick += 1
     }
 
-    /// Стан наміру в панелі дії замість «Хочу піти з компанією»: «Ви шукаєте компанію», тап — до людей.
     func companySearchingRow(_ view: DetailScreenState) -> some View {
         let large = typeSize.isAccessibilitySize
         return Button { focusCompany(people: true) } label: {
             HStack(spacing: Space.md) {
-                // Гліф без плитки, як на кнопці, що тут стояла: з плиткою «Ви шукаєте компанію» переносилось поруч із
-                // корінцем. На великому шрифті — без гліфа й шеврона: поруч із корінцем 1,5× лишався стовпчик по складах.
+                // На великому шрифті — без гліфа й шеврона: поруч із корінцем лишався стовпчик по складах.
                 if !large { PoruchIcon(glyph: PoruchIcons.social, size: 20).foregroundStyle(Palette.ink) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(Copy.company_searching).font(PoruchFont.cardName).kerning(-0.2).foregroundStyle(Palette.ink)
@@ -787,15 +712,12 @@ extension EventDetailView {
             .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading).contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle(pressedScale: 1))
-        // Панель плаває над сторінкою: на AX5 рядок займав увесь екран. Кнопка, що тут стояла, теж не росла далі двох
-        // рядків напису — рядок стану росте до AX2.
+        // Панель плаває над сторінкою: на AX5 рядок займав увесь екран, тож росте лише до AX2.
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
 
-    /// Головна дія панелі. Організатору — «Поширити анонс» замість неактивної «Ви організатор» (стан і так каже штамп
-    /// на обкладинці). Записаним — тонова кнопка: головну дію вже зроблено, стан несе штамп поруч.
     @ViewBuilder func primaryAction(_ event: Event, _ view: DetailScreenState) -> some View {
         if view.opensPaymentChat, let me = view.userId {
             SecondaryButton(title: Copy.pay_chat_open, glyph: PoruchIcons.chat, lines: 3) { writingTo = ChatRoute(id: event.id, thread: me) }
@@ -808,7 +730,7 @@ extension EventDetailView {
                     loading: threadsEvent != nil, enabled: screen.detailsLoaded && threadsEvent == nil
                 ) { threadsEvent = event }
             } else {
-                // «Лише за посиланням»: публічного поста нема — особисте посилання другу, як на Android.
+                // «Лише за посиланням»: особисте посилання другу, як на Android.
                 PrimaryButton(title: Copy.share_friend, glyph: PoruchIcons.personAdd, loading: inviting) { invite(event) }
             }
         } else if participationStamp(view) != nil {
@@ -816,31 +738,25 @@ extension EventDetailView {
                 if !actions.perform(view.action, on: event, signedIn: view.signedIn) { auth = .join }
             }
             .frame(maxWidth: .infinity)
-            // «Ви берете участь · вийти» поруч із корінцем на AX3 обрізалось до «Ви берет…»: як рядок стану компанії,
-            // кнопка росте до AX1, а там вміщається в три рядки.
+            // На AX3 напис поруч із корінцем обрізався; до AX1 вміщається в три рядки.
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         } else {
             PrimaryButton(title: view.action.title, loading: view.mutating, enabled: view.action.isEnabled && !view.mutating) {
                 let joining = view.action == .join || view.action == .request || view.action == .joinWaitlist
-                // Гість іде у вхід: штамп після нього не його дотик, тож прапорець — лише коли запит справді пішов.
-                // Заявка на онлайн-подію — спершу умови оплати напряму й правила повернення (PayTermsSheet).
+                // Прапорець — лише коли запит справді пішов: штамп після входу гостя — не його дотик.
                 if view.payOnline && view.action == .request && view.signedIn { payTermsFor = PayTermsTarget(event: event); return }
                 if actions.perform(view.action, on: event, signedIn: view.signedIn) {
                     joinTapped = joining
-                    // Заявка на онлайн-подію — це розмова з організатором: відкриваємо її одразу.
                     if view.payOnline && view.action == .request, let me = view.userId { writingTo = ChatRoute(id: event.id, thread: me) }
                 } else { auth = .join }
             }
         }
     }
 
-    /// Поширення своєї події — на панелі дії, а не круглою дією: одна функція — одне місце. Пост для Threads чи, для
-    /// «лише за посиланням», особисте посилання другу.
     func sharesOnPanel(_ view: DetailScreenState) -> Bool {
         view.action == .organizer && view.canInvite
     }
 
-    /// Штамп участі на панелі: записався, чекає підтвердження чи в черзі.
     func participationStamp(_ view: DetailScreenState) -> (String, BadgeTone, PoruchGlyph?)? {
         switch view.action {
         case .leave: (Copy.going, .success, PoruchIcons.check)
@@ -852,11 +768,9 @@ extension EventDetailView {
 
     private func summary(_ view: DetailScreenState) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            // Ціна — на панелі, де вирішують: «300 ₴».
             if let price = view.room.flatMap(gatheringPrice) {
                 Text(price).font(PoruchFont.cardName).foregroundStyle(Palette.ink).lineLimit(1)
             }
-            // Платна й ще не минула — спершу коли платять: «Передоплата · Вільних місць: 3».
             Text([view.room.flatMap { $0.price != nil && !view.ended && !view.cancelled ? payWhenText($0) : nil }, view.seatsSummary]
                 .compactMap { $0 }.joined(separator: " · ")).font(PoruchFont.subhead)
                 .foregroundStyle(view.event?.isCalledOff == true ? Palette.danger : Palette.inkSecondary)
@@ -865,15 +779,12 @@ extension EventDetailView {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Та сама дія, що `primaryAction`, тихішою кнопкою: квиток поруч із «Шукаю компанію».
     func secondaryAction(_ event: Event, _ view: DetailScreenState) -> some View {
         SecondaryButton(title: view.action.title, enabled: view.action.isEnabled && !view.mutating) {
             if !actions.perform(view.action, on: event, signedIn: view.signedIn) { auth = .join }
         }
     }
 
-    /// Квитки афіші (R8–R10): стан, коли з подією щось сталось, і продавці — кожен своїм рядком з ціною й посиланням.
-    /// Не в силі — «Якщо купили квиток» з усіма продавцями, де могли купити. Під ними «Перевірено…» і обіцянка «Зберегти».
     func tickets(_ event: Event, _ listing: Listing, _ view: DetailScreenState) -> some View {
         let refund = listing.isWithdrawn
         let sellers = refund ? listing.sellers : listing.sellers.filter { $0.live }
@@ -912,7 +823,6 @@ extension EventDetailView {
             if let checked = view.checked {
                 Text(checkedText(checked)).font(PoruchFont.caption).foregroundStyle(Palette.inkTertiary)
             }
-            // Обіцянка «Зберегти» (R9): зберегти = стежити за змінами, з квитком чи без.
             if !refund && !view.ended {
                 Divider().overlay(Palette.hairline)
                 Button { actions.toggleSaved(event) } label: {
@@ -934,8 +844,6 @@ extension EventDetailView {
         .padding(Space.lg).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
     }
 
-    /// Афішу перенесли, збір чекає рішення (R7а). Організатор — три відповіді; учасник — що рішення за організатором.
-    /// Інша дата — «Скасувати збір» помітніше: вільного вечора може не бути.
     func meetDecision(_ event: Event, _ parent: CompanionParent, _ pending: PendingMeet, _ view: DetailScreenState) -> some View {
         let zone = event.timeZone
         let newStart = parent.startsAt.map { meetWhen($0, ref: nil, zone: zone) } ?? ""
@@ -969,15 +877,12 @@ extension EventDetailView {
         .padding(Space.lg).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
     }
 
-    /// Продавці разом зі своїм квитком: свій — вище (на вході його дістають звідси, а не купують ще раз), «Вже маєте
-    /// квиток?» — одразу під ними, хоч би де блок стояв.
     @ViewBuilder func ticketsBlock(_ event: Event, _ listing: Listing, _ view: DetailScreenState) -> some View {
         if !view.myTickets.isEmpty { yourTickets(view.myTickets) }
         tickets(event, listing, view)
         if view.canAddTicket { haveTicket() }
     }
 
-    /// Квиток з телефона на цю подію: той самий квиток гаманця, тап — на весь екран із кодом (docs/ticket-wallet.md).
     func yourTickets(_ tickets: [WalletTicket]) -> some View {
         VStack(alignment: .leading, spacing: Space.md) {
             SectionHeader(title: tickets.count == 1 ? Copy.wallet_yours_one : Copy.wallet_yours)
@@ -988,8 +893,6 @@ extension EventDetailView {
         }
     }
 
-    /// «Вже маєте квиток?» під продавцями: купили раніше, на касі чи отримали від друга. Картка «Купили квиток?» про них
-    /// не знає — вона лише після нашого продавця.
     func haveTicket() -> some View {
         LinkRow(glyph: PoruchIcons.ticket, title: Copy.wallet_have, subtitle: Copy.wallet_have_hint) {
             ticketSource = "detail"
@@ -998,8 +901,6 @@ extension EventDetailView {
         .cardSurface()
     }
 
-    /// «Купили квиток?» після повернення від продавця (R9): раз на подію без квитка в телефоні, над панеллю дії. Головне —
-    /// «Додати квиток» (PDF чи фото, одразу на цю подію); незбережену можна й просто зберегти.
     func boughtCard(_ event: Event, _ view: DetailScreenState) -> some View {
         VStack(alignment: .leading, spacing: Space.md) {
             HStack(alignment: .top, spacing: Space.sm) {
@@ -1014,7 +915,7 @@ extension EventDetailView {
                 }.accessibilityLabel(Copy.close)
             }
             HStack(spacing: Space.sm) {
-                // Закладку ставить сам квиток на подію: збереження тут покликало б системне питання про оцінку поверх вибору.
+                // Закладку ставить сам квиток: збереження тут покликало б системне питання про оцінку поверх вибору.
                 Button {
                     boughtPrompt = false
                     model.app.boughtPromptAnswered(saved: true, ticket: true)
@@ -1046,8 +947,6 @@ extension EventDetailView {
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
-    /// Хто вже шукає компанію на цю афішу. Без імен: організатора видно на сторінці супутника, туди
-    /// й веде рядок. «Долучитися» — запит організатору прямо звідси.
     func companionsSection(_ view: DetailScreenState) -> some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             SectionHeader(title: Copy.companions_title)
@@ -1055,8 +954,6 @@ extension EventDetailView {
         }
     }
 
-    /// «Хочу піти з компанією» (docs/return-hooks.md): тизер без імен, мій стан, люди з наміром — лише з власним, нижче —
-    /// повний режим: супутники й «Або зібрати компанію самому».
     func companySection(_ view: DetailScreenState) -> some View {
         let teaser = view.companyTeaser
         let mine = teaser?.mine == true
@@ -1064,7 +961,6 @@ extension EventDetailView {
             SectionHeader(title: Copy.companions_title)
             VStack(alignment: .leading, spacing: Space.md) {
                 if let teaser, teaser.count > 0 { companyTeaserLine(teaser) }
-                // Нікого — стан словами, а не самий дисклеймер: дія поруч, у панелі внизу.
                 else if !mine { companyLine(Copy.company_none, Copy.company_none_note, lonely: view.event?.category) }
                 if mine {
                     HStack(alignment: .center, spacing: Space.md) {
@@ -1101,7 +997,6 @@ extension EventDetailView {
             }
             if !view.companions.isEmpty { companionRows(view) }
             if view.canSeekCompany {
-                // Рядком із шевроном, як інші переходи: голий жирний текст читався підписом, а не дією.
                 LinkRow(glyph: PoruchIcons.edit, title: Copy.company_by_yourself, subtitle: Copy.company_by_yourself_note) {
                     if view.signedIn { seekingCompany = true } else { auth = .company }
                 }
@@ -1110,7 +1005,6 @@ extension EventDetailView {
         }
     }
 
-    /// Коротке обведення чорнилом після прокрутки сюди — як вибраний квиток на мапі.
     func companyFlashRing(_ id: String) -> some View {
         RoundedRectangle(cornerRadius: Corner.lg, style: .continuous)
             .strokeBorder(Palette.ink, lineWidth: 2)
@@ -1123,7 +1017,7 @@ extension EventDetailView {
                     teaser.shared.isEmpty ? nil : Copy.company_shared(teaser.shared.map { categoryName($0).lowercased() }.joined(separator: ", ")))
     }
 
-    /// `lonely` — жанр події, коли компанії ще ніхто не шукає: замість гліфа квиток цієї події й порожнє місце поруч.
+    /// `lonely` — жанр події, коли компанії ще ніхто не шукає: тоді замість гліфа квиток і порожнє місце поруч.
     private func companyLine(_ title: String, _ detail: String?, lonely: EventCategory? = nil) -> some View {
         HStack(alignment: .center, spacing: Space.md) {
             if let lonely {
@@ -1144,14 +1038,13 @@ extension EventDetailView {
         .accessibilityElement(children: .combine)
     }
 
-    /// Людина з наміром: тап — картка (там Instagram, скарга, блок), справа — «Піти разом» чи стан.
     private func companyPersonRow(_ person: CompanyPerson, _ view: DetailScreenState) -> some View {
         let together = person.companionId.flatMap { id in view.companions.first { $0.id == id } }
         let joined = together.map { $0.mine || $0.membership == .approved } ?? false
         let asked = person.theySaidYes && !joined
         var traits: [String] = []
         if !person.shared.isEmpty { traits.append(Copy.company_shared(person.shared.map { categoryName($0).lowercased() }.joined(separator: ", "))) }
-        // На великому шрифті дія стає під рядок: поруч вона стискала імʼя й «спільне з вами» у вузький стовпець.
+        // На великому шрифті дія — під рядком: поруч вона стискала імʼя у вузький стовпець.
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.sm)) : AnyLayout(HStackLayout(alignment: .center, spacing: Space.md))
         return layout {
@@ -1181,7 +1074,7 @@ extension EventDetailView {
     @ViewBuilder
     private func companyAction(_ person: CompanyPerson, _ together: CompanionCard?, _ joined: Bool, _ view: DetailScreenState) -> some View {
         if joined, let together {
-            // Перехід до спільного чату — ціль 44, хоч бейдж і менший.
+            // Ціль дотику 44 pt, хоч бейдж і менший.
             NavigationLink(value: EventRoute(id: together.id)) {
                 StatusBadge(text: Copy.company_together, tone: .success, glyph: PoruchIcons.check).tapTarget()
             }
@@ -1189,7 +1082,6 @@ extension EventDetailView {
             .accessibilityLabel(Copy.company_open_a11y)
             .accessibilityValue(Copy.company_together)
         } else if let id = person.companionId {
-            // Людина вже в компанії на цю подію: проситися туди, а не збирати другу.
             if together?.membership == .requested { StatusBadge(text: Copy.request_pending, tone: .accent, glyph: PoruchIcons.queue) }
             else if together?.isFull == true { StatusBadge(text: Copy.full) }
             else {
@@ -1206,7 +1098,6 @@ extension EventDetailView {
         }
     }
 
-    /// Супутники афіші без імен; «Долучитися» — запит організатору прямо звідси.
     func companionRows(_ view: DetailScreenState) -> some View {
             VStack(spacing: 0) {
                 ForEach(Array(view.companions.enumerated()), id: \.element.id) { index, card in
@@ -1242,13 +1133,8 @@ extension EventDetailView {
     }
 }
 
-/// Текст для системного «Поділитися», відкритого не кнопкою, а подією стану.
-
-/// «Тарас кличе тебе» (docs/invites.md): подію відкрили з посилання-запрошення. Над усім іншим на обкладинці — це
-/// відповідь на «чому я тут», як рядок причини на квитках стрічки, лише голосом друга.
 private struct InviterLine: View {
     let inviter: Inviter
-    /// Аватар росте разом із підписом, як у `HostLine`.
     @ScaledMetric(relativeTo: .body) private var avatar: CGFloat = 28
     var body: some View {
         HStack(spacing: Space.sm) {
@@ -1261,8 +1147,7 @@ private struct InviterLine: View {
     }
 }
 
-/// Промокод на квитки (docs/promo-pins-2026-11.md): квиток з корінцем «Скопіювати» біля квитків. Після тапу під кодом —
-/// «Скопійовано, вставте на сайті квитків», і VoiceOver чує те саме. На картках списку промокоду нема.
+/// Після тапу під кодом — «Скопійовано…», і VoiceOver чує те саме.
 struct PromoTicket: View {
     let event: Event
     let code: String
@@ -1287,7 +1172,6 @@ struct PromoTicket: View {
             } stub: {
                 VStack(spacing: Space.xs) {
                     PoruchIcon(glyph: copied ? PoruchIcons.check : PoruchIcons.copy, size: 22)
-                    // Довге слово на вузькому корінці стискається, а не обрізається — як день на корінці часу.
                     Text((copied ? Copy.chat_copied : Copy.chat_copy).uppercased())
                         .font(PoruchFont.stamp).kerning(0.6).lineLimit(1).minimumScaleFactor(0.6)
                 }

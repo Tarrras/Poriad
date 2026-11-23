@@ -2,15 +2,14 @@ import Foundation
 import UserNotifications
 import Shared
 
-/// Дозвіл на сповіщення. Питає система, відповідь іде в спільний стор через перемикач у профілі.
 enum NotificationPermission {
-    /// З `provisional` система не питає: дозвіл тихий, сповіщення лягають у Центр сповіщень без банера й звуку,
-    /// з кнопками «Залишити» / «Вимкнути». Запит без нього з тихого дозволу показує звичайне системне вікно.
+    /// `provisional`: система не питає, сповіщення тихо лягають у Центр сповіщень. Запит без нього з тихого дозволу
+    /// показує звичайне системне вікно.
     static func request(provisional: Bool = false, _ completion: @escaping (Bool) -> Void) {
         let options: UNAuthorizationOptions = provisional ? [.alert, .sound, .provisional] : [.alert, .sound]
         UNUserNotificationCenter.current().requestAuthorization(options: options) { granted, _ in
             DispatchQueue.main.async {
-                // План міг прийти, поки висіло системне вікно, а без дозволу iOS запити відкидає.
+                // План міг прийти, поки висіло вікно, а без дозволу iOS запити відкидає.
                 if granted { LocalReminderScheduler.shared.reschedule() }
                 completion(granted)
             }
@@ -21,14 +20,11 @@ enum NotificationPermission {
         await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
     }
 
-    /// Чи є ще що спитати: система не питала або дала лише тихий дозвіл першого запуску.
     static func askable() async -> Bool {
         let status = await status()
         return status == .notDetermined || status == .provisional
     }
 
-    /// Перший запуск: тихий дозвіл без вікна, щоб дайджест вихідних дійшов і до того, хто відкрив раз і забув.
-    /// Справжнє питання лишається на другому запуску (`DigestPrompt`) чи першій підписці.
     static func provisional() {
         Task {
             guard await status() == .notDetermined else { return }
@@ -39,8 +35,7 @@ enum NotificationPermission {
     }
 }
 
-/// Питання про сповіщення після першої підписки: «Стежити» без них марне, пуші про нове не дійдуть. Система питає
-/// один раз і лише поки не питала, тож далі це нічого не робить. Дозвіл дає й реєстрацію в APNs.
+/// Система питає лише раз, тож повторні виклики нічого не роблять.
 enum FollowPrompt {
     static func ask() {
         Task {
@@ -52,10 +47,8 @@ enum FollowPrompt {
     }
 }
 
-/// Приєднання чи своя нова подія — природний момент спитати про сповіщення: без них нагадування за годину
-/// не прийде. Хто вимкнув нагадування в профілі, того не питаємо; система й так питає лише раз.
 enum ReminderPrompt {
-    /// Відкрито стос «Ваш тиждень»: про сповіщення питає його кінець, а не перша закладка в ньому.
+    /// Ставить `DeckView`: у стосі про сповіщення питає його кінець.
     static var paused = false
 
     static func offer(_ app: PoruchApp) {
@@ -69,9 +62,7 @@ enum ReminderPrompt {
     }
 }
 
-/// Системне вікно відгуку після оцінки події 4–5 чи закладки й приєднання в другий день (`AppState.reviewMoment`),
-/// раз на версію.
-/// Чи показати його, вирішує iOS (до трьох разів на рік), і чи людина відповіла, не каже.
+/// Раз на версію. Чи показати вікно, вирішує iOS (до трьох разів на рік), і відповіді не каже.
 enum ReviewPrompt {
     static func due() -> Bool {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
@@ -82,8 +73,6 @@ enum ReviewPrompt {
     }
 }
 
-/// Мʼяке питання про дайджест: на другому запуску, раз, лише поки система ще не питала вікном
-/// (тихий дозвіл першого запуску — не відповідь). Перший запуск належить онбордингу й геолокації.
 enum DigestPrompt {
     private static var counted = false
 
@@ -100,23 +89,20 @@ enum DigestPrompt {
     }
 }
 
-/// Локальні сповіщення за планом зі спільного шару: що і коли вирішено там, тут лише центр
-/// сповіщень. Делегат потрібен, щоб банер показувався й у відкритому застосунку: без нього
-/// iOS у фореграунді мовчить. Один на застосунок: делегатом його ставить `PushDelegate` при запуску.
+/// Без делегата iOS у фореграунді банер не показує. Делегатом його ставить `PushDelegate` при запуску.
 final class LocalReminderScheduler: NSObject, ReminderScheduler, RequestNotifier, ChatNotifier, UNUserNotificationCenterDelegate {
     static let shared = LocalReminderScheduler()
     private let center = UNUserNotificationCenter.current()
     private let prefix = "poruch.event."
     private let chatPrefix = "poruch.chat."
     private let requestPrefix = "poruch.request."
-    /// Префікс драбини дайджестів: `poruch.digest.1`…`4`; голий `poruch.digest` — єдиний дайджест старих версій.
+    /// `poruch.digest.<id>`; голий `poruch.digest` — старі версії, теж знімається за префіксом.
     private let digestID = "poruch.digest"
     /// Останній план: `shared` шле лише зміни, а без дозволу iOS запити відкидає.
     private var lastReminders: [EventReminder] = []
     private var lastDigests: [WeekendDigest] = []
     private var planned = false
 
-    /// Сповіщення дозволили, вікном чи в Налаштуваннях: ставимо останній план знову, інакше він чекав би зміни.
     func reschedule() {
         center.getNotificationSettings { settings in
             guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
@@ -157,7 +143,7 @@ final class LocalReminderScheduler: NSObject, ReminderScheduler, RequestNotifier
         }
     }
 
-    /// Драбина дайджестів: запит на тиждень під `poruch.digest.<id>` (вихідні 1–4, будні 11–14), новий план знімає весь старий.
+    /// Новий план знімає весь старий.
     func replaceDigests(digests: [WeekendDigest]) {
         lastDigests = digests
         center.getPendingNotificationRequests { [center, digestID] requests in
@@ -188,7 +174,6 @@ final class LocalReminderScheduler: NSObject, ReminderScheduler, RequestNotifier
         }
     }
 
-    /// Нові запити на участь: негайно, без тригера. «Нове» вже вирішив спільний шар; тут лише показ.
     func notify(alerts: [RequestAlert]) {
         for alert in alerts {
             let content = UNMutableNotificationContent()
@@ -196,12 +181,11 @@ final class LocalReminderScheduler: NSObject, ReminderScheduler, RequestNotifier
             content.body = requestBody(Int(alert.count))
             content.sound = .default
             content.userInfo = ["eventId": alert.eventId]
-            // Інший префікс, ніж у нагадувань: запит і нагадування про ту саму подію — два сповіщення.
+            // Свій префікс: запит і нагадування про ту саму подію — два сповіщення.
             center.add(UNNotificationRequest(identifier: requestPrefix + alert.eventId, content: content, trigger: nil))
         }
     }
 
-    /// Нові повідомлення в чаті: одне сповіщення на подію, з іменем і початком останнього.
     func notifyMessages(alerts: [ChatAlert]) {
         for alert in alerts {
             let content = UNMutableNotificationContent()
@@ -223,7 +207,6 @@ final class LocalReminderScheduler: NSObject, ReminderScheduler, RequestNotifier
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        // Пуш у відкритому застосунку: стан перечитуємо, а банер показуємо, як і локальні.
         let info = notification.request.content.userInfo
         if let kind = info["kind"] as? String {
             PushDelegate.app?.pushReceived(kind: kind, key: info["key"] as? String ?? "")
@@ -231,9 +214,7 @@ final class LocalReminderScheduler: NSObject, ReminderScheduler, RequestNotifier
         completionHandler([.banner, .list, .sound])
     }
 
-    /// Тап по сповіщенню, локальному чи пушу: відкрити подію, про яку воно, а про повідомлення — її чат.
-    /// Пуш про кілька нових подій закладу веде на мапу, до його стосу, а про артиста — на його екран.
-    /// «Хтось шукає компанію» (`companion`) несе найближчий збір як `eventId`: звичайний шлях на подію.
+    /// Пуш `companion` несе найближчий збір як `eventId`: звичайний шлях на подію.
     func userNotificationCenter(
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
@@ -247,24 +228,22 @@ final class LocalReminderScheduler: NSObject, ReminderScheduler, RequestNotifier
                 PushDelegate.open(eventId: nil, chat: false)
             }
         } else if info["kind"] as? String == "winback" {
-            // Пуш повернення з сервера — як дайджест: без події, на головну (docs/guest-channel.md).
             let step = info["step"] as? Int ?? 1
             DispatchQueue.main.async {
                 PushDelegate.winbackOpened(step: Int32(step))
                 PushDelegate.open(eventId: nil, chat: false)
             }
         } else {
-            // Пуш з сервера каже, що він, у `kind`; локальне сповіщення — префікс ідентифікатора. Дайджест — свій `digest_open`.
+            // Пуш з сервера каже, що він, у `kind`; локальне сповіщення — префіксом ідентифікатора.
             let id = request.identifier
             let reason = info["kind"] as? String
                 ?? (id.hasPrefix(chatPrefix) ? "chat" : id.hasPrefix(requestPrefix) ? "request"
                     : id.hasPrefix(prefix) ? (info["saved"] != nil ? "saved" : "reminder") : nil)
             let eventId = info["eventId"] as? String, placeId = info["placeId"] as? String, artistId = info["artistId"] as? String
-            // «Запитати організатора»: тап відкриває саме розмову (`threadId` — хто питає).
+            // `question`: `threadId` — хто питає.
             let thread = info["kind"] as? String == "question" ? info["threadId"] as? String : nil
             let chat = info["kind"] as? String == "chat" || id.hasPrefix(chatPrefix) || thread != nil
             DispatchQueue.main.async {
-                // Метрика лише разом із переходом: пуш без цілі не «повернув людину».
                 guard eventId != nil || placeId != nil || artistId != nil else { return }
                 if let reason { PushDelegate.opened(reason: reason) }
                 PushDelegate.open(eventId: eventId, chat: chat, placeId: placeId, artistId: artistId, thread: thread)
@@ -274,7 +253,6 @@ final class LocalReminderScheduler: NSObject, ReminderScheduler, RequestNotifier
     }
 }
 
-/// Тіло дайджесту: вирізнена подія з причинами («Стендап — один вечір у місті · і ще 6»), інакше назви й «та ще N».
 private func digestBody(_ digest: WeekendDigest) -> String {
     let more = Int(digest.count) - (digest.lead == nil ? digest.titles.count : 1)
     guard let lead = digest.lead else {

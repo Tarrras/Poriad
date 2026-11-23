@@ -4,10 +4,6 @@ import kotlin.test.*
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 
-/**
- * Дайджест у вільний час (docs/return-hooks.md, хвиля 2): про вихідні — до чотирьох четвергів о 18:00, про пт-вечір–нд;
- * про будні — понеділок о 17:00, лише коли будні обрано; не менше трьох подій; одна вирізнена подія з причинами.
- */
 class DigestRulesTest {
     private val kyiv = TimeZone.of("Europe/Kyiv")
     // Середа, 23 вересня 2026, полудень у Києві. Четвер — 24-го, пʼятниця — 25-го, вихідні — 26–27-го.
@@ -73,7 +69,6 @@ class DigestRulesTest {
         )
     }
 
-    /** Будні вечори: понеділок о 17:00 про вечори пн–пт; денна подія середи — не в обраний слот. */
     @Test fun weekdaysOnlyWhenChosenAndOnlyInChosenSlots() {
         val evenings = (1..3).map { entry("eve$it", "2026-09-29T16:00:00Z") } // вівторок, 19:00
         val day = entry("day", "2026-09-30T07:00:00Z") // середа, 10:00
@@ -89,7 +84,6 @@ class DigestRulesTest {
         assertEquals(listOf(DigestKind.WEEKEND, DigestKind.WEEKDAYS), both.map { it.kind }.distinct())
     }
 
-    /** Лише вечори вихідних: денна субота й ніч на суботу (00:30 — денний слот) випадають, вечір пʼятниці лишається. */
     @Test fun weekendSlotsNarrowTheWindow() {
         val fridayEvening = entry("fri-eve", "2026-09-25T17:00:00Z")
         val saturdayEvening = entry("sat-eve", "2026-09-26T16:00:00Z") // 19:00
@@ -99,7 +93,6 @@ class DigestRulesTest {
         assertEquals(listOf("Подія b", "Подія fri-eve"), digest.titles)
     }
 
-    /** Вирізнена подія: найбільше причин, рівні — за смаком (порядком видачі); прокат — не «один вечір». */
     @Test fun leadIsTheRarestOfWhatFits() {
         val run = entry("run", "2026-09-26T10:00:00Z", listOf("2026-09-26T10:00:00Z", "2026-10-03T10:00:00Z"))
         val single = entry("single", "2026-09-26T12:00:00Z")
@@ -116,7 +109,6 @@ class DigestRulesTest {
         assertEquals(listOf(DigestReason.FOLLOWED, DigestReason.ONE_NIGHT), reasons)
     }
 
-    /** «Біля вас» — ще одна причина: з рівних причин виграє подія в «Моїх місцях». */
     @Test fun nearIsAReason() {
         val single = entry("single", "2026-09-26T12:00:00Z")
         val near = entry("near", "2026-09-26T14:00:00Z")
@@ -132,7 +124,6 @@ class DigestRulesTest {
         assertNull(DigestRules.lead(rooms, Taste(), emptyMap()), "nothing stands out — just the count")
     }
 
-    /** Число й назви — з інтересів і тих, за ким стежу, а не з усього вільного часу. */
     @Test fun countsOnlyEventsForYou() {
         val music = (1..2).map { entry("m$it", "2026-09-26T12:00:00Z", category = EventCategory.MUSIC) }
         val followedGame = entry("g", "2026-09-26T13:00:00Z")
@@ -144,7 +135,6 @@ class DigestRulesTest {
         assertEquals("Подія g", digest.lead, "вирізнена — теж з «для вас»")
     }
 
-    /** Менше трьох «для вас» — рахуємо весь вільний час, як без відповідей: вузькі інтереси не глушать дайджест. */
     @Test fun fewForYouFallsBackToTheWholeWindow() {
         val music = entry("m", "2026-09-26T12:00:00Z", category = EventCategory.MUSIC)
         val taste = Taste(interests = listOf(EventCategory.MUSIC), answered = true)

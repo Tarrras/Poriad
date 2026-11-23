@@ -12,12 +12,10 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-/** Тримає відповіді до останнього кроку і пише в стор усе разом. Потік завершує стор, тому ефектів тут нема. */
 class OnboardingViewModel(private val app: PoruchApp) :
     MviViewModel<OnboardingState, OnboardingIntent, Nothing>(OnboardingState()) {
 
     init {
-        // Відкрито з профілю: починаємо з минулих відповідей і одразу з питань — знайомі вже знайомі.
         val taste = app.state.value.taste
         val answered = taste.interests.isNotEmpty() || taste.times.isNotEmpty() || taste.crowd != Crowd.ANY
         reduce {
@@ -28,7 +26,7 @@ class OnboardingViewModel(private val app: PoruchApp) :
                 interests = taste.interests - EventCategory.CINEMA, times = taste.times, crowd = taste.crowd
             )
         }
-        // Місто ще не відоме (геолокацію питаємо одразу після питань), тож артисти — ті, хто гастролює країною.
+        // Місто ще не відоме (геолокація — після питань), тож артисти з усієї країни.
         app.loadPopularArtists(true)
         viewModelScope.launch {
             app.state.map { shared ->
@@ -37,7 +35,6 @@ class OnboardingViewModel(private val app: PoruchApp) :
                 reduce { copy(artists = artists, matches = matches, followed = followed) }
             }
         }
-        // Секція «Райони»: райони міста, що відкрите зараз; місцевості — у «Моїх місцях» профілю, тут їх забагато.
         viewModelScope.launch {
             app.state.map { shared ->
                 Triple(shared.city.districts.filter { !it.isLocality }, shared.zones.mapNotNullTo(HashSet()) { (it as? Zone.Area)?.districtId }, shared.city.name)
@@ -71,12 +68,11 @@ class OnboardingViewModel(private val app: PoruchApp) :
     }
 
     private fun finish(current: OnboardingState) {
-        // Останній крок — «Про що сказати?»: артисти й райони з нього стежимо разом.
         if (current.step == OnboardingStep.FOLLOW && current.artists?.isNotEmpty() == true) {
             app.followArtists(current.picked.values.toList(), "onboarding")
             app.radarPickerClosed(current.artists.orEmpty().size, current.picked.size, "onboarding")
         }
-        // `toggleDistrictZone` — перемикач: ті, за якими вже стежать, на кроці не знімаються й сюди не потрапляють.
+        // `toggleDistrictZone` — перемикач: уже відстежені сюди не пускаємо, інакше він їх зняв би.
         current.districts.filter { it.id in current.pickedDistricts && it.id !in current.followedDistricts }
             .forEach { app.toggleDistrictZone(it, "onboarding") }
         app.saveTaste(current.interests, current.times, current.crowd)

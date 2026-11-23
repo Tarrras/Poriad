@@ -44,11 +44,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
-/**
- * Стос «Ваш тиждень» (docs/return-hooks.md, хвиля 2): «так/ні» по найближчих подіях «Для вас», «так» — закладка.
- * Наприкінці — «Нагадати мені» з системним питанням під зрозумілу обіцянку (Android 13+). Змах — лише прискорювач:
- * кнопки «Ні» й «Так» завжди є, а «вимкнути анімації» прибирає політ картки.
- */
 @SuppressLint("InlinedApi") // POST_NOTIFICATIONS питаємо лише коли NotificationPermission.required (API 33+).
 @Composable
 fun DeckScreen(app: PoruchApp, cards: List<Event>, onDone: () -> Unit) {
@@ -56,19 +51,16 @@ fun DeckScreen(app: PoruchApp, cards: List<Event>, onDone: () -> Unit) {
     val context = LocalContext.current
     val reducedMotion = LocalReducedMotion.current
     val scope = rememberCoroutineScope()
-    // Поворот і зміна вікна перестворюють активність: місце в стосі й закладки — у збереженому стані, а не з картки 1.
+    // Збережені: поворот перестворює активність, і стос почався б з картки 1.
     var index by rememberSaveable { mutableIntStateOf(0) }
     var keptIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val kept = remember(cards, keptIds) { cards.filter { it.id in keptIds } }
     val drag = remember { Animatable(0f) }
-    // Картка ще летить: другий тап у цей час — подвійний тап, а не відповідь на наступну.
+    // Поки картка летить, другий тап — подвійний тап, а не відповідь на наступну.
     var flying by remember { mutableStateOf(false) }
-    // Штамп «ЗБЕРЕЖЕНО» на квитку: 0 — нема, 1 — поставлено. Пружина дає штампу «удар» з легким відскоком.
     val stamp = remember { Animatable(0f) }
-    // Шторка з повним описом поточної картки: стос під нею чекає на тій самій картці.
     var reading by rememberSaveable { mutableStateOf(false) }
     val finished = index >= cards.size
-    // Систему вже питали або дозволено (чи Android до 13, де питати нема про що): тоді наприкінці лише «Готово».
     val askable = remember { NotificationPermission(context).let { it.required && !it.granted() } }
 
     fun close(skipped: Boolean) {
@@ -102,18 +94,16 @@ fun DeckScreen(app: PoruchApp, cards: List<Event>, onDone: () -> Unit) {
     BackHandler { close(skipped = !finished) }
     if (reading && !finished) DeckDescriptionSheet(cards[index]) { reading = false }
 
-    // На широкому вікні — колонка по центру, як решта екранів (ContentColumn): квиток на всю ширину планшета розтягувався.
     Box(Modifier.fillMaxSize().background(colors.canvas), contentAlignment = Alignment.TopCenter) { Column(
         Modifier.widthIn(max = ContentMaxWidth).fillMaxSize().systemBarsPadding()
             .padding(horizontal = Spacing.page, vertical = Spacing.md),
         verticalArrangement = Arrangement.spacedBy(Spacing.lg)
     ) {
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-            // Лічильник — живий регіон: після «Так» чи «Ні» фокус лишається на кнопці, і TalkBack без нього не чув, що
-            // під нею вже інша картка. Наприкінці той самий вузол каже, що тиждень переглянуто.
+            // Живий регіон: фокус TalkBack лишається на «Так»/«Ні», і без нього не чути, що картка вже інша.
             val announce = if (finished) stringResource(R.string.deck_a11y_done)
             else stringResource(R.string.deck_a11y_card, index + 1, cards.size, cards[index].displayTitle)
-            // Наприкінці лічильник лишається («10 з 10»): вузол без тексту TalkBack не бачить і не озвучує.
+            // Наприкінці лічильник лишається: вузол без тексту TalkBack не бачить і не озвучує.
             Text(
                 stringResource(R.string.deck_progress, minOf(index + 1, cards.size), cards.size),
                 style = MaterialTheme.typography.bodyMedium, color = colors.inkTertiary,
@@ -123,8 +113,7 @@ fun DeckScreen(app: PoruchApp, cards: List<Event>, onDone: () -> Unit) {
             if (!finished) GhostButton(stringResource(R.string.onboarding_skip), { close(skipped = true) }, tone = colors.inkSecondary)
         }
         if (!finished) {
-            // Квиток по центру вільної висоти, а коли не вміщається (великий шрифт, альбомна) — прокрутка над кнопками:
-            // без неї Column віддавав «Так» і «Ні» лише залишок висоти, тобто нуль.
+            // Прокрутка над кнопками: коли квиток не вміщається, без неї Column віддавав «Так» і «Ні» нуль висоти.
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 val fill = maxHeight
                 Column(
@@ -136,7 +125,6 @@ fun DeckScreen(app: PoruchApp, cards: List<Event>, onDone: () -> Unit) {
                         Text(stringResource(R.string.deck_subtitle), style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary)
                     }
                     Spacer(Modifier.weight(1f))
-                    // Квиток і під ним — що це за подія: людина має розуміти, що їй пропонують, а не вгадувати з назви.
                     key(cards[index].id) {
                         Column(
                             Modifier.fillMaxWidth()
@@ -151,21 +139,19 @@ fun DeckScreen(app: PoruchApp, cards: List<Event>, onDone: () -> Unit) {
                                 },
                             verticalArrangement = Arrangement.spacedBy(Spacing.md)
                         ) {
-                            // Тут квиток — не кнопка: TalkBack читає його текстом, а відповідь — «Так» і «Ні». Без фото
-                            // «що це», опис і ціна надруковані на квитку — у підписі вони теж, бо квиток читається одним вузлом.
+                            // Квиток тут не кнопка, а один вузол TalkBack: без фото опис надруковано на ньому, тож він і в підписі.
                             val event = cards[index]
                             val printed = !event.hasCover
                             val label = ticketA11yLabel(event).let { base ->
                                 if (!printed) base else listOfNotNull(base, event.about.line, event.about.excerpt, deckPrice(event)).joinToString(". ")
                             }
                             Box {
-                                // Без фото квиток — за вмістом, а не 300 з порожньою половиною: опис друкується на ньому.
+                                // height 0 — за вмістом: без фото опис друкується на квитку.
                                 EventHeroCard(
                                     event, Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = label },
                                     height = if (printed) 0.dp else 300.dp,
                                     body = if (printed) ({ AboutText(event) }) else null
                                 ) {}
-                                // «Так» штампує квиток, як касир, — стан мовою «Корінця»; посередині обкладинки, а не корінця.
                                 if (stamp.value > 0f) TicketStamp(
                                     stringResource(R.string.deck_saved), BadgeTone.Success, PoruchIcons.bookmarkFilled,
                                     onFill = cards[index].hasCover,
@@ -227,7 +213,6 @@ fun DeckScreen(app: PoruchApp, cards: List<Event>, onDone: () -> Unit) {
     } }
 }
 
-/** Що це за подія: речення «що це», уривок опису й ціна — щоб «так» було рішенням, а не вгадуванням з назви. */
 @Composable
 private fun AboutText(event: Event) {
     val colors = Poruch.colors
@@ -247,7 +232,6 @@ private fun AboutText(event: Event) {
 private fun deckPrice(event: Event): String? =
     event.listing?.takeIf { it.isFree == true || it.priceMin != null }?.let { listingPrice(it) }
 
-/** «Детальніше ›»: уривок обрізаний, а опис агента ховає опис продавця — повністю їх видно в шторці. */
 @Composable
 private fun MoreButton(event: Event, onMore: () -> Unit) {
     if (event.displayDescription.isNotBlank()) {
@@ -255,7 +239,6 @@ private fun MoreButton(event: Event, onMore: () -> Unit) {
     }
 }
 
-/** Повний опис картки стосу: «що це», опис агента й дозволений опис продавця з посиланням на джерело — як на деталях. */
 @Composable
 private fun DeckDescriptionSheet(event: Event, onDismiss: () -> Unit) {
     val colors = Poruch.colors

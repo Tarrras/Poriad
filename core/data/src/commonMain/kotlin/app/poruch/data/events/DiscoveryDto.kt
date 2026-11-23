@@ -13,11 +13,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 
-/**
- * Відповідь `public.discover_events`: повний індекс, загальна кількість і перше вікно карток.
- * Індекс — масив масивів, а не об'єктів: назви полів важили більше за значення. Позиції мають
- * збігатися з міграцією `20260911070031`, тому вони в [Column].
- */
+/** Відповідь `public.discover_events`. Індекс — масив кортежів: назви полів важили більше за значення. */
 @Serializable
 internal data class DiscoveryEnvelope(
     val total: Int = 0,
@@ -26,7 +22,6 @@ internal data class DiscoveryEnvelope(
     val cards: List<EventDto> = emptyList()
 ) {
     fun domain() = DiscoveryPage(
-        // Зіпсований кортеж — одна відсутня подія, а не порожня мапа.
         index = index.mapNotNull { it.indexEntry() },
         total = total,
         truncated = truncated,
@@ -34,7 +29,7 @@ internal data class DiscoveryEnvelope(
     )
 }
 
-/** Позиції в кортежі індексу. Порядок той самий, що в `jsonb_build_array` міграції. */
+/** Мусить збігатися з порядком `jsonb_build_array` у `discover_events` (з міграції `20260911070031`). */
 private object Column {
     const val ID = 0
     const val LATITUDE = 1
@@ -47,14 +42,13 @@ private object Column {
     const val SOURCE = 8
     const val CAPACITY = 9
     const val ATTENDEE_COUNT = 10
-    /** З 20261110120000; старий сервер її не шле — тоді нуль. */
     const val COMPANY_COUNT = 11
-    /** З 20261112120000: назва кінотеатру кіносеансу, решті null. */
     const val PLACE = 12
-    /** З 20261112120000: сеанси кінопрокату `[[id, starts_at], …]` за часом, включно з власним; решті null. */
+    /** `[[id, starts_at], …]` за часом, включно з власним. */
     const val SESSIONS = 13
-    /** З 20261204120000: `1` — закріплена подія, решті null. Старий сервер позиції не шле. */
+    /** `1` — закріплена. */
     const val PINNED = 14
+    /** Обов'язкові позиції; новіших (з 11) старий сервер не шле. */
     const val WIDTH = 11
 }
 
@@ -82,7 +76,7 @@ private fun JsonArray.indexEntry(): EventIndexEntry? {
     )
 }
 
-/** Сеанси прокату, які сервер уже зібрав (кіно). Один сеанс — прокату нема, як після `EventSeries.fold`. */
+/** Один сеанс — прокату нема, як після `EventSeries.fold`. */
 private fun JsonArray.sessions(timeZone: String): List<EventSession> {
     val runs = getOrNull(Column.SESSIONS) as? JsonArray ?: return emptyList()
     val sessions = runs.mapNotNull { pair ->

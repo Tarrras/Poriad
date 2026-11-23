@@ -9,7 +9,6 @@ import kotlin.test.assertTrue
 class LocalReminderPreferenceTest {
     private val database = PoruchDatabase(platformDatabaseDriver())
 
-    /** Нагадування за годину — з першого дозволу системи, звідки б він не прийшов; «ні» людини пам'ятається. */
     @Test
     fun remindersAreOnUntilTurnedOff() {
         assertTrue(LocalReminderPreference(database).enabled())

@@ -13,32 +13,24 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** [reason] — з чим прийшов гість: підзаголовок каже, навіщо профіль саме зараз. */
 class AuthViewModel(private val app: PoruchApp, reason: AuthReason = AuthReason.GENERAL) :
     MviViewModel<AuthState, AuthIntent, AuthEffect>(
         AuthState(reason = reason, googleAvailable = googleSignInAvailable)
     ) {
-    /**
-     * Кроки «перевірте пошту» й «код з листа», з яких людина повернулась до форми. Ховаємо їх тут, а не
-     * `dismissConfirmationStep()`: той скасовує й відкладену публікацію гостя, а людина ще входить.
-     */
-    private var dismissedConfirmation: String? = null
+    // Покинутий крок «код з листа» ховаємо тут, а не `dismissConfirmationStep()`: той скасовує
+    // й відкладену публікацію гостя, а людина ще входить.
     private var dismissedCode: String? = null
     private var countdown: Job? = null
 
     init {
         reason.wall?.let(app::authWall)
         observe(app) { shared ->
-            // Закриваємось, коли вхід доїхав до кінця: після Google чи коду спільний шар ще питає, чи є вік, і без нього
-            // екран лишається на галочці. Так само тримає вхід і гостьова публікація (`publishAfterSignIn`). Лист
-            // відновлення веде на профіль.
+            // Після Google чи коду спільний шар ще питає вік (і тримає `publishAfterSignIn`): до того екран не закриваємо.
             val done = shared.signedIn && !shared.mutating && !shared.session.askBirthDate && !shared.session.passwordRecovery
             if (done && !finished) send(AuthEffect.SignedIn)
             copy(
                 mutating = shared.mutating, finished = finished || done, askAdult = shared.session.askBirthDate,
-                awaitingConfirmation = shared.session.awaitingConfirmation?.takeIf { it != dismissedConfirmation },
                 awaitingCode = shared.session.awaitingCode?.takeIf { it != dismissedCode },
-                // Лист пішов — повертаємось до входу, банер скаже решту.
                 resetting = resetting && shared.notice != AppNotice.Told(AppMessage.RECOVERY_SENT)
             )
         }
@@ -50,16 +42,12 @@ class AuthViewModel(private val app: PoruchApp, reason: AuthReason = AuthReason.
             is AuthIntent.SetPassword -> reduce { copy(password = intent.value) }
             is AuthIntent.SetAdult -> reduce { copy(adult = intent.value) }
             AuthIntent.TogglePasswordReveal -> reduce { copy(passwordRevealed = !passwordRevealed) }
-            AuthIntent.Submit -> state.value.let {
-                dismissedConfirmation = null
-                app.signIn(it.email.trim(), it.password)
-            }
+            AuthIntent.Submit -> state.value.let { app.signIn(it.email.trim(), it.password) }
             AuthIntent.SignInWithGoogle -> send(AuthEffect.RequestGoogleToken(app.idTokenNonce()))
             is AuthIntent.GoogleToken -> app.signInWithIdToken(IdProvider.GOOGLE, intent.idToken)
             AuthIntent.ConfirmAdult -> app.confirmAdult()
-            // Пароль не переживає повернення до коду.
             is AuthIntent.ShowPassword -> reduce { copy(passwordMode = intent.show, password = "") }
-            // Лише цифри: вставлений з листа код буває з пробілами.
+            // Вставлений з листа код буває з пробілами.
             is AuthIntent.SetCode -> reduce { copy(code = intent.value.filter(Char::isDigit).take(AuthState.CODE_LENGTH.last)) }
             AuthIntent.SendCode -> {
                 dismissedCode = null
@@ -73,12 +61,6 @@ class AuthViewModel(private val app: PoruchApp, reason: AuthReason = AuthReason.
             }
             is AuthIntent.ShowReset -> reduce { copy(resetting = intent.show) }
             AuthIntent.ResetPassword -> app.requestPasswordReset(state.value.email.trim())
-            // Лист підтверджено: пошта вже в полі, лишається пароль.
-            AuthIntent.ConfirmedGoLogin -> {
-                dismissedConfirmation = state.value.awaitingConfirmation
-                reduce { copy(awaitingConfirmation = null, passwordMode = true, password = "") }
-            }
-            AuthIntent.OpenMail -> send(AuthEffect.OpenMail)
             AuthIntent.OpenTerms -> send(AuthEffect.OpenLink(LegalLinks.TERMS))
             AuthIntent.OpenPrivacy -> send(AuthEffect.OpenLink(LegalLinks.PRIVACY))
             AuthIntent.Back -> state.value.let {
@@ -86,7 +68,6 @@ class AuthViewModel(private val app: PoruchApp, reason: AuthReason = AuthReason.
                     it.resetting -> reduce { copy(resetting = false) }
                     it.passwordMode && !it.askAdult -> onIntent(AuthIntent.ShowPassword(false))
                     it.awaitingCode != null && !it.askAdult -> onIntent(AuthIntent.OtherEmail)
-                    // Закрили вхід: гість лишається в редакторі з чернеткою, а сама публікація скасована (спільний шар).
                     else -> { app.dismissConfirmationStep(); send(AuthEffect.Close) }
                 }
             }
@@ -104,6 +85,7 @@ class AuthViewModel(private val app: PoruchApp, reason: AuthReason = AuthReason.
     }
 
     private companion object {
+        // Supabase шле код не частіше за раз на хвилину.
         const val RESEND_SECONDS = 60
     }
 }

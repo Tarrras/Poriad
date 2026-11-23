@@ -70,10 +70,9 @@ import java.time.LocalDateTime
 @Composable
 fun EditorScreen(state: EditorState, onIntent: (EditorIntent) -> Unit) {
     val colors = Poruch.colors
-    // Типовий опис за шаблоном: ним публікація заповнює порожнє поле (сервер без опису подію не прийме).
     val about = stringResource(state.form.template.about)
-    // «Назад» перехоплюємо, лише коли є що берегти: поки публікується (ковтаємо) і в зміненій правці (питаємо). Решту
-    // закриває сам NavDisplay з передбачуваним «назад» — хрестик веде туди ж (чернетка нової зберігається й так).
+    // Перехоплюємо лише під час публікації (ковтаємо) і в зміненій правці (питаємо): решту закриває NavDisplay з
+    // передбачуваним «назад», а чернетка нової зберігається й так.
     BackHandler(state.publishing || state.mutating || state.changed) { if (!state.publishing) onIntent(EditorIntent.Close) }
     EditorBody(state, about, onIntent)
 
@@ -100,9 +99,7 @@ fun EditorScreen(state: EditorState, onIntent: (EditorIntent) -> Unit) {
                 PickerRequest.STARTS -> startsAt ?: LocalDateTime.now().plusDays(1).withMinute(0)
                 PickerRequest.ENDS -> state.form.parse(state.form.ends) ?: startsAt?.plusHours(2) ?: LocalDateTime.now().plusDays(1).withMinute(0)
             },
-            // Кінець не раніше початку.
             minimum = if (request == PickerRequest.ENDS) startsAt else null,
-            // Шторка закриває поля, тож заголовок каже, яке з них міняють.
             title = stringResource(
                 when (request) {
                     PickerRequest.STARTS -> if (state.pickerTime) R.string.start_time else R.string.start_date
@@ -116,10 +113,7 @@ fun EditorScreen(state: EditorState, onIntent: (EditorIntent) -> Unit) {
     }
 }
 
-/**
- * Куди веде відмова «Опублікувати»: розділ першого поля з помилкою — у видиму частину, а назва чи адреса ще й
- * отримують фокус (клавіатура одразу там, де треба набирати). Решта полів — без фокусу, щоб клавіатура не закривала їх.
- */
+// Після відмови «Опублікувати» фокус отримують лише назва й адреса: для решти клавіатура закривала б поле.
 @OptIn(ExperimentalFoundationApi::class)
 private class EditorFocus {
     val title = FocusRequester()
@@ -131,7 +125,6 @@ private class EditorFocus {
     val more = BringIntoViewRequester()
 }
 
-/** Шапка, форма й кнопка публікації. Окремо від шторок і системного «назад»: так її малює прев'ю. */
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 private fun EditorBody(state: EditorState, about: String, onIntent: (EditorIntent) -> Unit) {
@@ -148,8 +141,7 @@ private fun EditorBody(state: EditorState, about: String, onIntent: (EditorInten
             else -> { focusManager.clearFocus(); focus.more.bringIntoView() }
         }
     }
-    // Адреса з фокусом і відкритою клавіатурою — розділ «Де» вгору цілком: інакше поле лягало на край клавіатури,
-    // а рядок під ним і підказки, що з'являються під полем, опинялись під нею.
+    // Адреса у фокусі з клавіатурою — розділ «Де» вгору цілком: інакше підказки під полем опинялись під клавіатурою.
     var placeFocused by remember { mutableStateOf(false) }
     val imeVisible = WindowInsets.isImeVisible
     LaunchedEffect(imeVisible, placeFocused, state.addressSuggestions.size) {
@@ -161,45 +153,38 @@ private fun EditorBody(state: EditorState, about: String, onIntent: (EditorInten
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(Spacing.page),
             verticalArrangement = Arrangement.spacedBy(Spacing.xxl)
         ) {
-            // Квиток друкується згори, поки людина відповідає: той самий, що побачать у «Від людей».
             DraftTicket(state)
-            // Готовий пост з Threads заповнює все одразу — тож над назвою, а не під «Ще». Лише для нової.
             if (!state.editing) AnnounceCard(state, onIntent)
-            // Чотири питання на одному екрані — хвилина від «+» до посилання; решта під «Ще».
             Box(Modifier.bringIntoViewRequester(focus.what)) { WhatSection(state, onIntent, focus.title) }
             Box(Modifier.bringIntoViewRequester(focus.time)) { WhenSection(state, onIntent) }
             Box(Modifier.bringIntoViewRequester(focus.place)) { WhereSection(state, onIntent, focus.address) { placeFocused = it } }
             Box(Modifier.bringIntoViewRequester(focus.people)) { PeopleSection(state, onIntent) }
             Box(Modifier.bringIntoViewRequester(focus.more)) { MoreSection(state, about, onIntent) }
-            // Правка: застосунок показує прості поля, а склад, серію й оплату онлайн веде кабінет — і не стирає їх.
             state.cabinet?.let { url -> CabinetLine(R.string.quick_full_settings) { onIntent(EditorIntent.OpenCabinet(url)) } }
         }
-        // Поки відкрита клавіатура, кнопки нема: удвох вони лишали формі чверть екрана, а підказки адрес ховались під
-        // кнопкою. «Готово» на клавіатурі ховає її — і кнопка повертається.
+        // Поки відкрита клавіатура, кнопки нема: удвох вони лишали формі чверть екрана й ховали підказки адрес.
         if (!imeVisible) Column(
             Modifier.fillMaxWidth().background(colors.surface).navigationBarsPadding().padding(Spacing.page),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
-            // Файл ще стискається: «Опублікувати» чекає на нього.
             if (state.importing > 0) Text(
                 stringResource(R.string.media_compressing), style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary
             )
-            // Публікація вантажить файли по черзі: без рядка спінер на кнопці висів би мовчки.
             state.upload?.let {
                 Text(
                     stringResource(R.string.media_uploading, it.current, it.total), style = MaterialTheme.typography.bodyMedium,
                     color = colors.inkSecondary, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                 )
             }
-            // Над кнопкою, бо поле з помилкою може бути за краєм або під клавіатурою.
+            // Над кнопкою: поле з помилкою може бути за краєм або під клавіатурою.
             (state.failure?.text() ?: state.problems.firstOrNull()?.takeIf { state.showProblems }?.rule())?.let {
-                // Червоний рядок TalkBack сам не помітить: кажемо його, щойно він з'явився чи змінився.
+                // Живий регіон: червоний рядок TalkBack сам не помітить.
                 Text(
                     it, style = MaterialTheme.typography.bodyMedium, color = colors.danger,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                 )
             }
-            // Активна й з помилками: тап показує, що виправити, замість мовчазної сірої кнопки.
+            // Активна й з помилками: тап показує, що виправити.
             PrimaryButton(
                 stringResource(if (state.editing) R.string.apply else R.string.publish), { onIntent(EditorIntent.Submit(about)) },
                 Modifier.fillMaxWidth(), enabled = !state.mutating && state.importing == 0, loading = state.mutating
@@ -211,7 +196,7 @@ private fun EditorBody(state: EditorState, about: String, onIntent: (EditorInten
 private fun EditorForm.parse(value: String) =
     runCatching { LocalDateTime.parse(value, EditorForm.LOCAL_FORMAT) }.getOrNull()
 
-/** Закрити, назва режиму і «Почати заново». Шапка — хром: шрифт росте до 1.3, як xxLarge на iOS. */
+// Шапка — хром: шрифт росте лише до 1.3, як xxLarge на iOS.
 @Composable
 private fun EditorHeader(state: EditorState, onIntent: (EditorIntent) -> Unit) {
     val colors = Poruch.colors
@@ -236,7 +221,6 @@ private fun EditorHeader(state: EditorState, onIntent: (EditorIntent) -> Unit) {
     }
 }
 
-/** Питання секції тим самим голосом, що назва на квитку, і відповідь під ним. */
 @Composable
 private fun Section(question: Int, content: @Composable ColumnScope.() -> Unit) =
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -244,7 +228,6 @@ private fun Section(question: Int, content: @Composable ColumnScope.() -> Unit) 
         content()
     }
 
-/** «Що»: назва й шаблони. Шаблон одним тапом ставить назву, жанр (колір корінця), місця й тривалість. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WhatSection(state: EditorState, onIntent: (EditorIntent) -> Unit, focus: FocusRequester? = null) = Section(R.string.editor_about_title) {
@@ -270,7 +253,6 @@ private fun WhatSection(state: EditorState, onIntent: (EditorIntent) -> Unit, fo
     }
 }
 
-/** «Коли»: день одним тапом — сьогодні, завтра, найближчий вихідний чи інша дата — і година поруч. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WhenSection(state: EditorState, onIntent: (EditorIntent) -> Unit) = Section(R.string.editor_schedule_title) {
@@ -278,7 +260,6 @@ private fun WhenSection(state: EditorState, onIntent: (EditorIntent) -> Unit) = 
     val now = remember(form.starts) { System.currentTimeMillis() }
     val days = remember(now, form.timeZone) { QuickEvent.days(now, form.timeZone) }
     val picked = form.startMillis?.let { QuickEvent.dayOf(it, now, form.timeZone) }
-    // «Пт, 20 лист.» і «19:00»: 24 години, як на корінці квитка над формою й скрізь у застосунку.
     val dates = remember { java.time.format.DateTimeFormatter.ofPattern("EEE, d MMM", java.util.Locale.forLanguageTag("uk")) }
     val hours = remember { java.time.format.DateTimeFormatter.ofPattern(HOUR_FORMAT) }
     val start = form.parse(form.starts)
@@ -291,7 +272,6 @@ private fun WhenSection(state: EditorState, onIntent: (EditorIntent) -> Unit) = 
             }
             PoruchChip(stringResource(label), picked == day.kind, { onIntent(EditorIntent.PickDay(day)) })
         }
-        // Інша дата — чип із самим днем, коли його обрано: «Пт, 20 лист.».
         PoruchChip(
             start?.takeIf { picked == null }?.format(dates)?.replaceFirstChar { it.uppercase() } ?: stringResource(R.string.quick_other_date),
             start != null && picked == null, { onIntent(EditorIntent.ShowPicker(PickerRequest.STARTS)) },
@@ -305,7 +285,6 @@ private fun WhenSection(state: EditorState, onIntent: (EditorIntent) -> Unit) = 
     state.problem(DraftField.STARTS_AT)?.let { FieldError(it) }
 }
 
-/** «Де»: адреса з підказками або точка на мапі. Мапа — лише підтвердження вибраного, тож з'являється з крапкою. */
 @Composable
 private fun WhereSection(
     state: EditorState, onIntent: (EditorIntent) -> Unit, focus: FocusRequester? = null, onFocus: (Boolean) -> Unit = {}
@@ -320,14 +299,13 @@ private fun WhereSection(
         error = state.problem(DraftField.ADDRESS), focusRequester = focus,
         modifier = Modifier.onFocusChanged { onFocus(it.hasFocus) }
     )
-    // Підказки одразу під полем, як продовження набору.
     if (state.addressSuggestions.isNotEmpty()) Column(
         Modifier.fillMaxWidth().cardSurface(), verticalArrangement = Arrangement.spacedBy(0.dp)
     ) {
         state.addressSuggestions.forEachIndexed { index, place ->
             if (index > 0) HairLine()
             Row(
-                // Адресу обрано — клавіатура більше не потрібна: вона закривала мапу з точкою й «Опублікувати».
+                // Клавіатура закривала мапу з точкою й «Опублікувати».
                 Modifier.fillMaxWidth().clickable(role = Role.Button) { focusManager.clearFocus(); onIntent(EditorIntent.PickAddress(place)) }
                     .padding(Spacing.lg),
                 verticalAlignment = Alignment.CenterVertically,
@@ -344,17 +322,16 @@ private fun WhereSection(
             }
         }
     }
-    // Мапа лише показує вибране: жести на такій висоті коштували б точності.
+    // Без жестів: на такій висоті вони коштували б точності.
     if (state.pointChosen) Box(Modifier.fillMaxWidth().height(140.dp).clip(Radius.md)) {
         EventMap(emptyList(), state.mapLatitude, state.mapLongitude, chosenPoint = state.point, interactive = false, centerZoom = MapZoom.street)
     }
-    // Один рядок про місце: що зробити, що вже є, або — після «Опублікувати» — чого бракує, на тому ж місці.
     state.problem(DraftField.LOCATION)?.let { FieldError(it) } ?: Text(
         stringResource(if (state.pointChosen) R.string.address_point_set else R.string.address_or_map),
         style = MaterialTheme.typography.bodySmall,
         color = if (state.pointChosen) colors.success else colors.inkTertiary
     )
-    // «Мої місця»: скільки людей поруч почують про зустріч. Менше трьох — мовчимо; прихована — нікому не кажемо.
+    // Прихованої зустрічі сервер нікому поруч не анонсує.
     state.audience?.takeUnless { form.linkOnly }?.let { count ->
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
             Icon(PoruchIcons.bell, null, Modifier.size(16.dp), tint = colors.inkSecondary)
@@ -368,13 +345,12 @@ private fun WhereSection(
         stringResource(if (state.pointChosen) R.string.change_point else R.string.choose_point),
         { onIntent(EditorIntent.ShowPointPicker(true)) }, Modifier.fillMaxWidth(), icon = PoruchIcons.pin
     )
-    // Тут, а не в «Ще»: про приватність адреси думають, коли її вводять («Настолки вдома»).
     SwitchCard(R.string.link_only_label, R.string.link_only_hint, form.linkOnly) { value ->
         onIntent(EditorIntent.Edit { copy(linkOnly = value) })
     }
 }
 
-/** Перемикач на всю картку: TalkBack читає підпис разом зі станом, а ціль дотику — уся картка. */
+// Перемикач на всю картку: TalkBack читає підпис разом зі станом.
 @Composable
 private fun SwitchCard(label: Int, hint: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
     val colors = Poruch.colors
@@ -390,7 +366,6 @@ private fun SwitchCard(label: Int, hint: Int, checked: Boolean, onChange: (Boole
     }
 }
 
-/** «Скільки людей»: число великими цифрами, як на корінці, і «−» / «+» для дрібних поправок. Понад 30 — підказка про кабінет. */
 @Composable
 private fun PeopleSection(state: EditorState, onIntent: (EditorIntent) -> Unit) = Section(R.string.quick_people) {
     val colors = Poruch.colors
@@ -408,19 +383,17 @@ private fun PeopleSection(state: EditorState, onIntent: (EditorIntent) -> Unit) 
         ZoomButton(PoruchIcons.plus, R.string.quick_seats_more) { onIntent(EditorIntent.Seats(1)) }
     }
     state.problem(DraftField.CAPACITY)?.let { FieldError(it) }
-    // Підказка, не заборона: великій події зручніше в кабінеті, але й тут її можна опублікувати.
     if (QuickEvent.isLarge(form.capacity.toIntOrNull() ?: 0)) CabinetLine(R.string.quick_large_hint) {
         onIntent(EditorIntent.OpenCabinet(LegalLinks.CABINET))
     }
 }
 
-/** Тихий рядок із посиланням на кабінет: підказка великої події й «Повні налаштування» у правці. */
 @Composable
 private fun CabinetLine(text: Int, onClick: () -> Unit) {
     val colors = Poruch.colors
     Row(
         Modifier.fillMaxWidth().background(colors.surfaceMuted, Radius.md).clip(Radius.md)
-            // Увесь рядок — посилання; куди воно веде, TalkBack каже назвою дії.
+            // Куди веде рядок, TalkBack каже назвою дії.
             .clickable(onClickLabel = stringResource(R.string.quick_open_cabinet), role = Role.Button, onClick = onClick)
             .padding(horizontal = Spacing.lg, vertical = Spacing.md),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)
@@ -430,10 +403,7 @@ private fun CabinetLine(text: Int, onClick: () -> Unit) {
     }
 }
 
-/**
- * «Ще» — згорнуто: опис, фото, «За підтвердженням», чат і вхід, а під ними те, що за планом лишиться тільки сайту
- * (кілька фото й відео, вік, коли платять) — поки тут, щоб правка події з сайту нічого не губила.
- */
+// Поля, що за планом лишаться тільки сайту (кілька медіа, вік, коли платять), поки тут: щоб правка події з сайту нічого не губила.
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MoreSection(state: EditorState, about: String, onIntent: (EditorIntent) -> Unit) {
@@ -471,7 +441,6 @@ private fun MoreSection(state: EditorState, about: String, onIntent: (EditorInte
         SwitchCard(R.string.approval_label, R.string.approval_hint, form.approvalRequired) { value ->
             onIntent(EditorIntent.Edit { copy(approvalRequired = value) })
         }
-        // Чат — єдиний канал до учасників. Лише https: решту відкидає і чернетка, і сервер.
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             LabelledField(
                 stringResource(R.string.contact_label), form.contactUrl,
@@ -488,7 +457,6 @@ private fun MoreSection(state: EditorState, about: String, onIntent: (EditorInte
                 stringResource(R.string.category_single).uppercase(), style = MaterialTheme.typography.labelSmall,
                 color = colors.inkTertiary
             )
-            // Ті самі плитки, що в шторці категорій пошуку: жанр обирають однаково скрізь.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 categories.forEach { key ->
                     CategoryTile(key, form.category == key) { onIntent(EditorIntent.Edit { copy(category = key) }) }
@@ -496,7 +464,6 @@ private fun MoreSection(state: EditorState, about: String, onIntent: (EditorInte
             }
             state.problem(DraftField.CATEGORY)?.let { FieldError(it) }
         }
-        // Кінець ставить шаблон (тривалість) і їде за початком; тут — коли треба інакше.
         val days = remember { java.time.format.DateTimeFormatter.ofPattern("EEE, d MMM", java.util.Locale.forLanguageTag("uk")) }
         val hours = remember { java.time.format.DateTimeFormatter.ofPattern(HOUR_FORMAT) }
         DateTimeField(
@@ -508,7 +475,6 @@ private fun MoreSection(state: EditorState, about: String, onIntent: (EditorInte
         TimeZoneNote(form.timeZone, form.city, form.parse(form.starts))
         state.problem(DraftField.TIME_ZONE)?.let { FieldError(it) }
         AgeFields(state, onIntent)
-        // Місто їде за адресою з підказки чи крапкою; поле — коли геокодер помилився.
         LabelledField(
             stringResource(R.string.city), form.city, { value -> onIntent(EditorIntent.Edit { copy(city = value) }) },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done)
@@ -516,7 +482,6 @@ private fun MoreSection(state: EditorState, about: String, onIntent: (EditorInte
     }
 }
 
-/** Правило поля, якщо людина вже натиснула «Опублікувати», а воно не пройшло. */
 @Composable
 private fun EditorState.problem(field: DraftField): String? =
     if (showProblems && field in problems) field.rule() else null
@@ -525,7 +490,6 @@ private fun EditorState.problem(field: DraftField): String? =
 private fun FieldError(text: String) =
     Text(text, style = MaterialTheme.typography.bodySmall, color = Poruch.colors.danger)
 
-/** Кругла кнопка масштабу поверх мапи. */
 @Composable
 internal fun ZoomButton(icon: ImageVector, label: Int, onClick: () -> Unit) {
     val colors = Poruch.colors
@@ -538,14 +502,12 @@ internal fun ZoomButton(icon: ImageVector, label: Int, onClick: () -> Unit) {
     }
 }
 
-/** Повноекранна мапа з ціллю в центрі: рухається світ під нею, крапку не затуляє палець. */
 @Composable
 private fun PointPicker(state: EditorState, onIntent: (EditorIntent) -> Unit) {
     val colors = Poruch.colors
     val start = state.point ?: (state.mapLatitude to state.mapLongitude)
     var center by remember { mutableStateOf(start) }
     val controller = remember { MapController() }
-    // Від краю до краю, як коло в «Моїх місцях»: мапа йде під системні смуги, а не стоїть вікном у сірій рамці.
     Dialog(
         onDismissRequest = { onIntent(EditorIntent.ShowPointPicker(false)) },
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
@@ -562,14 +524,12 @@ private fun PointPicker(state: EditorState, onIntent: (EditorIntent) -> Unit) {
                     onIntent(EditorIntent.AimAt(latitude, longitude))
                 }
             )
-            // Ціль не приймає дотиків: мапа під нею має тягтися.
             Icon(
                 PoruchIcons.pin, null,
                 Modifier.align(Alignment.Center).size(36.dp).offset(y = (-18).dp),
                 tint = colors.brand
             )
             Column(Modifier.fillMaxWidth().statusBarsPadding()) {
-                // Модальний екран: «Скасувати» справа, а не стрілка «назад».
                 PageHeader(
                     stringResource(R.string.choose_point_title),
                     trailing = {
@@ -589,7 +549,6 @@ private fun PointPicker(state: EditorState, onIntent: (EditorIntent) -> Unit) {
                     .navigationBarsPadding().padding(Spacing.page),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md)
             ) {
-                // Адреса тут головна, тож і виглядає як головна.
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically) {
                     Icon(PoruchIcons.pin, null, Modifier.size(18.dp), tint = colors.inkSecondary)
                     Column(Modifier.weight(1f)) {
@@ -615,11 +574,8 @@ private fun PointPicker(state: EditorState, onIntent: (EditorIntent) -> Unit) {
     }
 }
 
-/**
- * Пояс події, коли година на телефоні була б іншою: тоді години вище йдуть за чужим годинником, і це треба сказати.
- * Свій час — норма, про нього мовчимо. Порівнюємо зсув на дату події, а не назви: Kiev і Kyiv — один годинник,
- * а літній і зимовий час різняться. Те саме, що `TimeZoneNote` на iOS.
- */
+// Порівнюємо зсув на дату події, а не назви поясів: Kiev і Kyiv — один годинник, а літній і зимовий час різняться.
+// Як `TimeZoneNote` на iOS.
 @Composable
 private fun TimeZoneNote(zone: String, city: String, at: LocalDateTime?) {
     val colors = Poruch.colors
@@ -627,7 +583,7 @@ private fun TimeZoneNote(zone: String, city: String, at: LocalDateTime?) {
     val instant = (at ?: LocalDateTime.now()).atZone(resolved).toInstant()
     val offset = resolved.rules.getOffset(instant)
     if (offset == java.time.ZoneId.systemDefault().rules.getOffset(instant)) return
-    // «GMT+1», «GMT+5:30»: ZoneOffset пише «+05:30», а людина звіряє з годинником.
+    // «GMT+5:30», а не «+05:30» від ZoneOffset: людина звіряє з годинником.
     val seconds = offset.totalSeconds
     val gmt = "GMT${if (seconds < 0) "−" else "+"}${kotlin.math.abs(seconds) / 3600}" +
         (kotlin.math.abs(seconds) % 3600 / 60).takeIf { it > 0 }?.let { ":%02d".format(it) }.orEmpty()
@@ -647,7 +603,6 @@ private fun TimeZoneNote(zone: String, city: String, at: LocalDateTime?) {
     }
 }
 
-/** Вхід: спершу безкоштовно чи платно (власник 05.11). Платно — ціна й коли платять; безкоштовно прибирає обидва. */
 @Composable
 private fun EntryFields(state: EditorState, onIntent: (EditorIntent) -> Unit) {
     val colors = Poruch.colors
@@ -659,7 +614,6 @@ private fun EntryFields(state: EditorState, onIntent: (EditorIntent) -> Unit) {
             { index -> onIntent(EditorIntent.Edit { if (index == 1) copy(paid = true) else copy(paid = false, price = "", prepay = false) }) }
         )
     }
-    // Онлайн застосунок не вмикає (лише кабінет на сайті), а коли платять — обирає.
     if (form.paid) LabelledField(
         stringResource(R.string.price_label), form.price, { value -> onIntent(EditorIntent.Edit { copy(price = value.filter(Char::isDigit).take(6)) }) },
         placeholder = stringResource(R.string.price_placeholder),
@@ -668,7 +622,6 @@ private fun EntryFields(state: EditorState, onIntent: (EditorIntent) -> Unit) {
         // Платно без ціни — після спроби опублікувати; поза межами — одразу.
         error = DraftField.PRICE.rule().takeIf { form.price.isNotEmpty() && form.price.toInt() !in EventRules.price } ?: state.problem(DraftField.PRICE)
     )
-    // Коли платять: людина бачить це під ціною й на панелі. Онлайн-подію змінюють у кабінеті.
     if (form.paid && !state.payOnline) Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Text(stringResource(R.string.pay_when_label).uppercase(), style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary)
         SegmentedPill(
@@ -682,7 +635,6 @@ private fun EntryFields(state: EditorState, onIntent: (EditorIntent) -> Unit) {
     }
 }
 
-/** Вікові межі: за планом — лише сайт, поки лишаються під «Ще». */
 @Composable
 private fun AgeFields(state: EditorState, onIntent: (EditorIntent) -> Unit) {
     val form = state.form
@@ -708,12 +660,7 @@ private fun AgeFields(state: EditorState, onIntent: (EditorIntent) -> Unit) {
     }
 }
 
-/**
- * Квиток «Від людей», що друкується з форми: незаповнене — сірі смуги, як на порожньому квитку, заповнене проступає
- * текстом. Корінець одразу кольору жанру (його ставить шаблон), на ньому година, день і місця. Смужкою: повний квиток
- * забирав чверть екрана, а тут чотири питання мають стояти поруч. Для TalkBack він повтор форми, тож прихований.
- * Те саме, що `DraftTicket` на iOS.
- */
+// Для TalkBack квиток — повтор форми, тож прихований. Як `DraftTicket` на iOS.
 @Composable
 private fun DraftTicket(state: EditorState) {
     val colors = Poruch.colors
@@ -757,15 +704,14 @@ private fun DraftTicket(state: EditorState) {
     }
 }
 
-/** Ще не надрукований рядок квитка. */
 @Composable
 private fun Blank(width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp) =
     Box(Modifier.padding(vertical = 3.dp).size(width, height).background(Poruch.colors.hairline, Radius.pill))
 
-/** Звідки кнопки підвалу стають одна під одною: 1.3 — найбільший системний шрифт без «екстра». */
+// 1.3 — найбільший системний шрифт без «екстра».
 private const val LARGE_FONT_SCALE = 1.3f
 
-/** Година на чипах форми — 24 години, як `HOUR` у Format.kt; пікер часу лишається за налаштуванням телефона. */
+// 24 години, як `HOUR` у Format.kt; пікер часу лишається за налаштуванням телефона.
 private const val HOUR_FORMAT = "HH:mm"
 
 private val MeetupTemplate.label: Int
@@ -778,7 +724,6 @@ private val MeetupTemplate.label: Int
         MeetupTemplate.SPORT -> R.string.sport
     }
 
-/** Типовий опис: шаблону чи, без нього, загальний. */
 private val MeetupTemplate?.about: Int
     get() = when (this) {
         MeetupTemplate.CINEMA -> R.string.quick_about_cinema

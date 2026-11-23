@@ -6,7 +6,6 @@ import io.ktor.http.*
 import kotlinx.coroutines.test.runTest
 import kotlin.test.*
 
-/** Адреса для крапки на мапі: найближчим часто є парк, тому перевіряється порядок вибору. */
 class PhotonReverseTest {
     private fun repo(body: String) = PhotonGeoSearchRepository(
         HttpClient(MockEngine { respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json")) }),
@@ -30,7 +29,6 @@ class PhotonReverseTest {
         assertEquals("Притисько-Микільська вулиця", repo("""{"features":[$park,$street]}""").placeAt(50.4, 30.5)?.label)
     }
 
-    /** Без вулиці й будинку — назва місця, а не порожнє поле. */
     @Test fun fallsBackToName() = runTest {
         assertEquals("Терапевтичний сад", repo("""{"features":[$park]}""").placeAt(50.4, 30.5)?.label)
     }

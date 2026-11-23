@@ -13,7 +13,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Тонка обгортка над [MyEventsPresenter]: розклад збирає спільний код, тут — розріз, «Минулі», шторка оцінки й навігація. */
 class MyEventsViewModel(private val app: PoruchApp) :
     MviViewModel<MyEventsState, MyEventsIntent, MyEventsEffect>(MyEventsState()) {
     private val presenter = MyEventsPresenter(app, viewModelScope)
@@ -24,10 +23,9 @@ class MyEventsViewModel(private val app: PoruchApp) :
         viewModelScope.launch {
             presenter.state.collect { screen ->
                 reduce {
-                    // Відкриваємося там, де щось попереду: організатор без власних планів не бачить порожнє «Іду».
-                    // Рішення — з першою дошкою, де щось є; порожній знімок до завантаження інакше закріпив би «Іду».
+                    // Відкриваємося там, де щось попереду, — з першою непорожньою дошкою: порожній знімок до завантаження
+                    // інакше закріпив би «Іду».
                     val b = screen.board
-                    // Гість лише зберігає й додає квитки (docs/guest-saves.md): «Іду» й «Організовую» в нього нема.
                     val tabs = if (screen.signedIn) MyEventsTab.entries else MyEventsTab.guest
                     when {
                         !tabChosen && b.anythingAhead && b.openingTab in tabs -> copy(screen = screen, tab = b.openingTab, tabChosen = true)
@@ -39,7 +37,7 @@ class MyEventsViewModel(private val app: PoruchApp) :
         }
     }
 
-    /** Попередній відхилений іде одразу: «Повернути» — лише для останнього. */
+    // Попередній відхилений іде одразу: «Повернути» — лише для останнього.
     private fun commitDecline() {
         declineJob?.cancel()
         val request = state.value.declining ?: return
@@ -48,7 +46,7 @@ class MyEventsViewModel(private val app: PoruchApp) :
     }
 
     override fun onCleared() {
-        // Екран пішов — відмова, яку не повернули, іде зараз.
+        // declineJob скасовано разом зі scope: відмова, яку не повернули, іде зараз.
         state.value.declining?.let { app.declineMember(it.eventId, it.userId) }
         super.onCleared()
     }
@@ -57,14 +55,14 @@ class MyEventsViewModel(private val app: PoruchApp) :
         when (intent) {
             is MyEventsIntent.PickTab -> reduce { copy(tab = intent.tab, allPast = false, tabChosen = true) }
             MyEventsIntent.ToggleTickets -> reduce {
-                // Гостю «Іду» нема: квитки він міг відкрити не кнопкою, а першою дошкою чи щойно доданим квитком.
+                // Гостю «Іду» нема, а квитки він міг відкрити не кнопкою (перша дошка, щойно доданий квиток).
                 val back = beforeTickets.takeIf { screen.signedIn || it in MyEventsTab.guest } ?: MyEventsTab.SAVED
                 if (tab == MyEventsTab.TICKETS) copy(tab = back, tabChosen = true)
                 else copy(tab = MyEventsTab.TICKETS, beforeTickets = tab, allPast = false, tabChosen = true)
             }
             MyEventsIntent.Refresh -> refresh({ refreshing }, { copy(refreshing = it) }) { app.reloadMyEvents() }
             is MyEventsIntent.OpenEvent -> {
-                // Людина вже в розрізі: розріз за замовчуванням більше не перемикаємо під нею.
+                // Розріз за замовчуванням більше не перемикаємо під людиною.
                 reduce { copy(tabChosen = true) }
                 app.selectEvent(intent.id)
                 send(MyEventsEffect.OpenDetail(intent.id))
@@ -94,18 +92,17 @@ class MyEventsViewModel(private val app: PoruchApp) :
             is MyEventsIntent.Unsave -> app.toggleSaved(intent.id)
             MyEventsIntent.SignIn -> send(MyEventsEffect.SignIn)
             MyEventsIntent.CreateEvent -> { app.createStarted("mine"); send(MyEventsEffect.CreateEvent) }
-            // Картка «Моїх подій» медіа може не нести: спершу повні деталі, інакше повтор вийде без фото й відео.
             is MyEventsIntent.Repeat -> withMedia(intent.event) { send(MyEventsEffect.Repeat(it.id)) }
             is MyEventsIntent.ThreadsPost -> withMedia(intent.event) { send(MyEventsEffect.ThreadsPost(it, app.threadsPost(it))) }
             is MyEventsIntent.Share -> intent.event.let { event ->
                 if (ShareRules.mode(event, app.state.value.session.userId, Clock.System.now()) == ShareMode.PROMOTE) onIntent(MyEventsIntent.ThreadsPost(event))
-                // Посилання дає спільний шар — особисте, а при збої звичайне — і сам рахує `share`.
+                // Спільний шар дає посилання (при збої — звичайне) і сам рахує `share`.
                 else viewModelScope.launch { send(MyEventsEffect.Invite(event, app.inviteLink(event.id))) }
             }
         }
     }
 
-    /** Деталі дозавантажуються: повторний тап не починає ще одне. Не вдалось — банер спільного шару, дія не йде. */
+    // Повторний тап, поки деталі дозавантажуються, не починає ще одне.
     private var loadingMedia: Job? = null
 
     private fun withMedia(event: app.poruch.domain.Event, then: (app.poruch.domain.Event) -> Unit) {
@@ -114,7 +111,6 @@ class MyEventsViewModel(private val app: PoruchApp) :
     }
 
     private companion object {
-        /** Скільки чекає відхилений запит, поки його можна повернути. */
         const val DECLINE_UNDO_MS = 5_000L
     }
 }

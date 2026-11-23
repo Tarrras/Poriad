@@ -1,15 +1,13 @@
 import SwiftUI
 import Shared
 
-/// Новий пароль після листа відновлення: один крок у шторці, та сама шапка, що на вході.
-/// Шторка живе, поки `passwordRecovery`; профіль лишається запасним шляхом, якщо її змахнути.
+/// Шторка живе, поки `passwordRecovery`; якщо її змахнути, запасний шлях — профіль.
 struct NewPasswordView: View {
     @EnvironmentObject var model: AppModel
     @State private var password = ""
     @State private var confirm = ""
     @State private var revealed = false
 
-    /// Помилку показуємо лише коли в повторі вже щось є: порожнє поле — ще не помилка.
     private var mismatch: Bool { !confirm.isEmpty && confirm != password }
     private var canSave: Bool { AccountRules.shared.isPassword(value: password) && confirm == password }
 
@@ -29,7 +27,6 @@ struct NewPasswordView: View {
                         PasswordRevealToggle(revealed: $revealed)
                     }
                     .textContentType(.newPassword)
-                    // Один перемикач на обидва поля: показує або ховає пароль разом із повтором.
                     LabelledField(label: Copy.password_confirm_label, text: $confirm, secure: !revealed)
                         .textContentType(.newPassword)
                     if mismatch {
@@ -42,7 +39,7 @@ struct NewPasswordView: View {
             }.padding(.bottom, Space.section)
         }
         .background(Palette.canvas)
-        // Банер кореня лишається під шторкою: слабкий пароль чи відмову показуємо тут.
+        // Банер кореня лишається під шторкою: помилки показуємо тут.
         .notice(model.state?.notice?.presented) { model.app.clearNotice() }
     }
 }

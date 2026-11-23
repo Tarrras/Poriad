@@ -11,11 +11,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/**
- * «Стежити» на закладі, організаторі й артисті (docs/follows.md). Кнопка перемикається одразу, а запит іде
- * окремо, як у закладки: при збої повертаємо як було й кажемо про помилку. Заклад і організатор — лише з акаунтом:
- * гостя ведемо на вхід, як у `join`. За артистом гість стежить без акаунта — радар (docs/artist-radar.md).
- */
 internal class FollowUseCases(
     private val follows: Follows?,
     private val events: EventDiscovery,
@@ -27,7 +22,6 @@ internal class FollowUseCases(
     /** Запити на сервер — по черзі: швидкі «Стежити» і «Не стежити» не мають розминутись на дорозі. */
     private val serial = Mutex()
 
-    /** [from] — звідки «Стежити» для аналітики: `hint`, `picker`; null — кнопка на екрані. */
     fun set(kind: FollowKind, targetId: String, name: String, following: Boolean, from: String? = null) {
         if (!store.value.signedIn) {
             if (kind == FollowKind.ARTIST) return setGuestArtist(targetId, name, following, from)
@@ -38,25 +32,16 @@ internal class FollowUseCases(
         change(repository, kind, targetId, name, following, report = true, from = from)
     }
 
-    /**
-     * Артист гостя: стан одразу, список на телефоні. Сервер дізнається від [PushSync] разом із токеном пуша, а після входу
-     * артисти переїжджають в акаунт ([UserLibrary.load]).
-     */
     private fun setGuestArtist(artistId: String, name: String, following: Boolean, from: String?) {
         if (store.value.isFollowing(FollowKind.ARTIST, artistId) == following) return
         PoruchLog.i("action") { "guest follow artist ${artistId.shortId()} on=$following" }
         library.setFollow(FollowKind.ARTIST, artistId, name, following)
         guestArtists?.saveArtists(store.value.library.follows.filter { it.kind == FollowKind.ARTIST }.map { GuestArtist(it.targetId, it.name) })
         if (!following) return
-        // Платформа бачить першу підписку й питає дозвіл на сповіщення: радар без пушів марний.
         library.followMade()
         PoruchAnalytics.track("follow", "target" to FollowKind.ARTIST.key, "from" to (from ?: "artist"), "guest" to true)
     }
 
-    /**
-     * Підписка з шторки оцінки. Оцінку вже надіслано, і збій підписки її не псує: кнопка просто повертається як була,
-     * без помилки для людини.
-     */
     fun afterRating(organizerId: String, name: String, following: Boolean) {
         val repository = follows ?: return
         if (!store.value.signedIn || store.value.isFollowing(FollowKind.ORGANIZER, organizerId) == following) return
@@ -68,7 +53,6 @@ internal class FollowUseCases(
     ) {
         PoruchLog.i("action") { "follow ${kind.key} ${targetId.shortId()} on=$following" }
         val uid = store.value.session.userId
-        // Що було: відкат відписки повертає підписку з її даними (місто, координати, фото), а не голе ім'я.
         val before = store.value.library.follows.firstOrNull { it.kind == kind && it.targetId == targetId }
         library.setFollow(kind, targetId, name, following)
         library.followStarted()
@@ -81,7 +65,6 @@ internal class FollowUseCases(
             } catch (e: Exception) {
                 val error = e.asAppError()
                 PoruchLog.w("action") { "follow ${kind.key} failed: $error" }
-                // Інший акаунт уже бачить свій стан: чужий збій йому нічого не каже.
                 if (store.value.session.userId == uid) {
                     // Назад лише якщо з того часу ніхто не перемкнув: інакше відкотили б чужу зміну.
                     if (store.value.isFollowing(kind, targetId) == following) library.setFollow(kind, targetId, name, !following, before)
@@ -93,10 +76,6 @@ internal class FollowUseCases(
         }
     }
 
-    /**
-     * Екран «Ви стежите» відкрито: лічильник нового гасне одразу, сервер дізнається окремо. Збій нічого не каже людині:
-     * [UserLibrary.followFinished] перечитає підписки, і непереглянуте лишиться новим до наступного разу.
-     */
     fun seen() {
         val repository = follows ?: return
         if (!store.value.signedIn || store.value.library.newFollowEvents == 0) return
@@ -118,16 +97,11 @@ internal class FollowUseCases(
     private suspend fun send(repository: Follows, kind: FollowKind, targetId: String, following: Boolean, from: String?) {
         if (following) {
             repository.follow(kind, targetId)
-            // Метрика лише про успішну підписку: чи є на що повертати людей (docs/analytics.md).
             if (from != null) PoruchAnalytics.track("follow", "target" to kind.key, "from" to from)
             else PoruchAnalytics.track("follow", "target" to kind.key)
         } else repository.unfollow(kind, targetId)
     }
 
-    /**
-     * «Ваші артисти» (docs/artist-radar.md): перечитуємо, коли змінився список артистів чи місто. Збій лишає що було:
-     * секція тоді покаже імена з підписок без дат.
-     */
     fun startRadar() {
         store.scope.launch {
             store.state.map { s -> s.library.follows.filter { it.kind == FollowKind.ARTIST }.map { it.targetId }.sorted() to radarCity(s) }
@@ -146,16 +120,11 @@ internal class FollowUseCases(
         }
     }
 
-    /**
-     * «За ким стежити?»: хто їде в місто людини; [everywhere] — по країні, хто виступає в найбільшій кількості міст
-     * (онбординг: геолокацію ще не питали, місто — Київ за замовчуванням). Своє місце на мапі чи збій — порожньо.
-     */
     fun loadPopular(everywhere: Boolean) {
         val city = if (everywhere) null else radarCity(store.value) ?: return store.update { it.copy(popularArtists = emptyList()) }
-        // Країна й місто — різні списки: поки їде новий, старий не показуємо. Збіги минулого відкриття теж.
         searched = false
         store.update { it.copy(popularArtists = null, artistMatches = null) }
-        store.scope.launch {
+        popularJob.launch {
             val list = try {
                 events.popularArtists(city)
             } catch (e: CancellationException) {
@@ -168,15 +137,11 @@ internal class FollowUseCases(
         }
     }
 
-    /** Чи шукали в «За ким стежити?» з останнього [loadPopular]: для аналітики шторки й кроку онбордингу. */
     var searched = false
         private set
     private val artistSearch = LatestJob(store.scope)
+    private val popularJob = LatestJob(store.scope)
 
-    /**
-     * Пошук у «За ким стежити?»: по всій країні, а не лише в місті, щоб стежити й за тим, хто сюди ще не їде.
-     * Закороткий запит прибирає збіги; попередні лишаються, поки не прийдуть нові.
-     */
     fun searchArtists(text: String) {
         if (text.trim().length < DiscoveryRules.MIN_ARTIST_QUERY) {
             artistSearch.cancel()
@@ -190,10 +155,6 @@ internal class FollowUseCases(
         }
     }
 
-    /**
-     * Тап по пушу про кілька подій закладу: мапа переходить до нього й відкриває його стос. Заклад беремо з
-     * підписок, а коли їх ще не завантажено (холодний старт) — з карток його подій.
-     */
     fun openPlace(placeId: String) {
         store.scope.launch {
             val known = store.value.library.follows.firstOrNull { it.kind == FollowKind.PLACE && it.targetId == placeId }?.place
@@ -211,10 +172,6 @@ internal class FollowUseCases(
 
     private var artistJob: Job? = null
 
-    /**
-     * Екран артиста в [AppState.artist]: що знаємо (з пошуку, підписок) показуємо одразу, події їдуть окремо. Лише за [artistId]
-     * (пуш) ім'я й вид беремо з підписок, а коли їх нема — з карток подій, де артист названий.
-     */
     fun openArtist(artistId: String, name: String? = null, kind: ArtistKind? = null) {
         artistJob?.cancel()
         val known = store.value.library.follows.firstOrNull { it.kind == FollowKind.ARTIST && it.targetId == artistId }
@@ -249,10 +206,7 @@ internal class FollowUseCases(
         if (store.value.artist != null) store.update { it.copy(artist = null) }
     }
 
-    /**
-     * Прокат — одна картка, як на мапі й головній: інакше три сеанси однієї вистави стоять трьома рядками, а «Підписки»
-     * рахують її однією подією. Спершу дублі між продавцями, потім прокат (порядок обов'язковий, див. [EventSeries]).
-     */
+    /** Спершу дублі між продавцями, потім прокат: порядок обов'язковий, див. [EventSeries]. */
     private fun List<Event>.foldedRuns(): List<Event> {
         val byId = associateBy { it.id }
         return EventSeries.fold(DuplicateEvents.fold(map { it.asIndexEntry() })).mapNotNull { entry ->
@@ -266,6 +220,5 @@ internal class FollowUseCases(
         }
 }
 
-/** Місто радару: обране з п'яти міст афіші; своє місце на мапі — null (сервер тоді не фільтрує за містом). */
 internal fun radarCity(state: AppState): String? =
     state.city.name.takeIf { name -> !state.city.custom && HomeLocation.covered.any { it.city == name } }

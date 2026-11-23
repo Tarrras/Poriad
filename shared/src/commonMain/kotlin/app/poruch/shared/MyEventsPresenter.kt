@@ -21,28 +21,19 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** Стан «Моїх подій»: три розрізи з секціями за часом (docs/my-events.md) і все, що рядкам треба поруч. */
 data class MyEventsScreenState(
     val board: MyEventsBoard = MyEventsBoard(),
-    /** Свої події як є: шторка оцінки бере подію за id звідси. */
     val myEvents: List<Event> = emptyList(),
     val waitlistedIds: List<String> = emptyList(),
-    /** Мої бали за id події: «Оцінити» чи «Ваша оцінка ★ N». */
     val myRatings: Map<String, Int> = emptyMap(),
-    /** Запити на участь до моїх подій: перший — на панелі найближчої. */
     val requests: List<JoinRequest> = emptyList(),
     val signedIn: Boolean = false,
     val loading: Boolean = false,
-    /** Останнє читання впало без мережі: розрізи — з телефону, а порожні — «Немає звʼязку». */
     val offline: Boolean = false,
     val mutating: Boolean = false,
-    /** Непрочитані повідомлення за id події: бейдж на рядку. */
     val unread: Map<String, Int> = emptyMap(),
-    /** Люди, за якими стежу: початковий стан перемикача в шторці оцінки. */
     val followedOrganizers: Set<String> = emptySet(),
-    /** Квитки з телефона, що попереду (docs/ticket-wallet.md): секція «Квитки» згори, і в гостя теж. */
     val tickets: List<WalletTicket> = emptyList(),
-    /** Минулі квитки, свіжі першими: пробиті під «Минулі квитки», нічого не зникає. */
     val pastTickets: List<WalletTicket> = emptyList()
 ) {
     fun isWaitlisted(id: String): Boolean = id in waitlistedIds
@@ -54,17 +45,12 @@ data class MyEventsScreenState(
     }
 }
 
-/**
- * Згортає [PoruchApp.state] у [MyEventsScreenState] — та сама логіка на Android та iOS. Розклад рахує
- * `MyEventsRules` лише коли змінились `library`, `session`, `chatUnread` або минула хвилина (секції йдуть за часом).
- */
 class MyEventsPresenter(
     private val app: PoruchApp,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main),
     compute: CoroutineDispatcher = Dispatchers.Default,
     private val clock: Clock = Clock.System
 ) {
-    /** Для iOS: без диспетчерів і годинника. */
     constructor(app: PoruchApp) : this(app, CoroutineScope(SupervisorJob() + Dispatchers.Main))
 
     private val minutes = flow { while (true) { emit(Unit); delay(MINUTE_MS) } }
@@ -79,7 +65,6 @@ class MyEventsPresenter(
         .flowOn(compute)
         .stateIn(scope, SharingStarted.Eagerly, MyEventsScreenState.Empty)
 
-    /** Для iOS: колбек на кожну зміну стану екрана, на головному потоці. */
     fun observe(onChange: (MyEventsScreenState) -> Unit): Subscription {
         val job = scope.launch { state.collect { onChange(it) } }
         return Subscription { job.cancel() }

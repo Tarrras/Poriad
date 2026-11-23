@@ -5,12 +5,10 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.*
 import kotlin.test.*
 
-/** «Подію створено» і хто чим ділиться (docs/organizers-1.5.md, 1.6). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PublishedTest {
     private val walk=EventDraft("Прогулянка","Зустріч у центрі міста",EventCategory.OUTDOORS,"Київ","Поділ",50.45,30.5,"2090-01-06T17:00:00Z","2090-01-06T19:00:00Z","Europe/Kyiv",10)
 
-    /** Після публікації — і з файлами: посилання, текст анонсу й календар; «Готово» закриває й рахується. */
     @Test fun aPublishedEventOpensTheScreen()=runTest {
         val tracked=mutableListOf<Pair<String,Map<String,String>>>()
         PoruchAnalytics.sink={ name,params -> tracked+=name to params }
@@ -41,7 +39,6 @@ class PublishedTest {
         } finally { PoruchAnalytics.sink=null }
     }
 
-    /** Рядок про кабінет — лише коли це вже не перша власна звичайна подія; чужа подія й супутник не рахуються. */
     @Test fun theCabinetLineIsForThoseWhoAlreadyRanAnEvent()=runTest {
         fun event(id:String,organizer:String,companion:Boolean=false)=Event(id,"Клуб","Опис",EventCategory.SOCIAL,"Київ","Поділ","2090-01-05T17:00:00Z",
             "2090-01-05T19:00:00Z","Europe/Kyiv",EventStatus.PUBLISHED,50.45,30.52,null,
@@ -65,7 +62,6 @@ class PublishedTest {
         assertEquals("https://poriad.app/kabinet?from=app",LegalLinks.CABINET)
     }
 
-    /** Гість: екран — після входу, коли подія сама опублікувалась; вихід з акаунта його закриває. */
     @Test fun aGuestSeesItAfterSigningIn()=runTest {
         val events=Events(); val auth=Auth(); auth.session.value=null
         val app=testApp(events,backgroundScope,auth)
@@ -78,7 +74,6 @@ class PublishedTest {
         app.close()
     }
 
-    /** Деталі кажуть, яку «Поширити» показати: тим самим правилом, що й «Подію створено». */
     @Test fun theDetailScreenKnowsTheShareMode() {
         val mine=Event("e1","Клуб","Опис",EventCategory.SOCIAL,"Київ","Поділ","2090-01-06T17:00:00Z","2090-01-06T19:00:00Z","Europe/Kyiv",
             EventStatus.PUBLISHED,50.45,30.52,null,Gathering("me","Я",10,0,false))

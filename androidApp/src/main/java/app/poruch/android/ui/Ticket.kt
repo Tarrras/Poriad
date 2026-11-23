@@ -80,10 +80,7 @@ import app.poruch.domain.Event
 import com.amplitude.android.sessionreplay.compose.ampBlock
 import coil3.compose.AsyncImage
 
-/**
- * Форма квитка: скруглений прямокутник із двома півкруглими вирізами на лінії відриву. [stub] — довжина корінця від
- * кінцевого краю: праворуч у горизонтального квитка, знизу у вертикального. [punched] — подія минула: кругла дірка в корінці.
- */
+/** [stub] — довжина корінця від кінцевого краю: праворуч у горизонтального квитка, знизу у вертикального. */
 data class TicketShape(
     val stub: Dp,
     val vertical: Boolean = false,
@@ -111,16 +108,11 @@ data class TicketShape(
 
 enum class MiniTicketsKind { Deck, Pair }
 
-/**
- * Маленька ілюстрація з квитків замість сірої плитки з гліфом (10.11, «Папір»): там, де екран кличе до дії, а показати
- * ще нічого. Крихітні квитки тієї ж форми, корінці — кольорами жанрів; лише прикраса. `Deck` — три вертикальні картки
- * віялом, як стос «Ваш тиждень»; `Pair` — квиток і порожнє місце поруч: на подію ще ніхто не шукає компанію.
- */
+/** Ілюстрація з крихітних квитків; лише прикраса, для TalkBack її нема. */
 @Composable
 fun MiniTickets(kind: MiniTicketsKind, genres: List<EventCategory>, modifier: Modifier = Modifier, side: Dp = 52.dp) {
     val colors = Poruch.colors
 
-    /** Квиток-крихітка; без жанру — порожнє місце пунктиром. */
     @Composable
     fun Card(category: EventCategory?, width: Dp, height: Dp, vertical: Boolean, turn: Float, x: Dp, y: Dp) {
         val stub = (if (vertical) height else width) * 0.34f
@@ -165,11 +157,7 @@ fun MiniTickets(kind: MiniTicketsKind, genres: List<EventCategory>, modifier: Mo
     }
 }
 
-/**
- * Квиток — головний предмет застосунку: основна частина на поверхні й корінець, залитий кольором жанру, за перфорацією.
- * Афішна подія — надрукований квиток із часом на корінці, зустріч від людей — квиток ще й з місцями. Обидві частини
- * тягнуться на висоту довшої, тож висоту задає вміст, а не місце виклику.
- */
+/** Основна частина й корінець за перфорацією. Обидві тягнуться на висоту довшої: висоту задає вміст, а не місце виклику. */
 @Composable
 fun Ticket(
     stubColor: Color,
@@ -180,9 +168,8 @@ fun Ticket(
     radius: Dp = Corner.md,
     punched: Boolean = false,
     surface: Color = Poruch.colors.surface,
-    /** Тінь того, що плаває: каруселі над мапою, панелі дії. */
     elevation: Dp = 0.dp,
-    /** Контур тією ж формою: пунктир порожнього квитка (1,5 dp) чи суцільна рамка вибраного на мапі (2 dp). */
+    /** Контур тією ж формою: пунктир 1,5 dp чи суцільна рамка 2 dp. */
     outline: Color? = null,
     dashed: Boolean = true,
     onClick: (() -> Unit)? = null,
@@ -201,7 +188,6 @@ fun Ticket(
         // Уночі край тримає волосина: квиток лише трохи світліший за полотно.
         .then(if (colors.dark) Modifier.border(1.dp, colors.hairline, shape) else Modifier)
         .clip(shape)
-        // Перфорація на лінії відриву: крапки кольору полотна, ніби дірочки наскрізь.
         .drawWithContent {
             drawContent()
             val inset = 11.dp.toPx()
@@ -230,13 +216,12 @@ fun Ticket(
     }
 }
 
-/** Перфорація на лінії відриву: крапки кольору полотна на кроці 6, ніби дірочки наскрізь. */
 internal fun DrawScope.perforation(color: Color, start: Offset, end: Offset) = drawLine(
     color, start, end, strokeWidth = 2.5.dp.toPx(), cap = StrokeCap.Round,
     pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.1.dp.toPx(), 6.dp.toPx()))
 )
 
-/** Лінія відриву поза квитком: та сама перфорація ділить поле «Коли» на день і годину. Нульової ширини — стоїть між частинами. */
+/** Нульової ширини: стоїть між частинами ряду, тягнеться на його висоту. */
 @Composable
 fun TearLine() {
     val canvas = Poruch.colors.canvas
@@ -248,7 +233,6 @@ fun TearLine() {
     )
 }
 
-/** Чому квиток тут — тихим рядком: «Для вас», за ким стежите, «Від людей». Штамп лишається лише для стану квитка. */
 @Composable
 fun ReasonLine(text: String, icon: ImageVector, modifier: Modifier = Modifier) {
     val color = Poruch.colors.inkTertiary
@@ -258,12 +242,10 @@ fun ReasonLine(text: String, icon: ImageVector, modifier: Modifier = Modifier) {
     }
 }
 
-/** «Збирає Тарас» — хто друкує квиток зустрічі. Нема імені (організатор без публічного профілю) — рядка нема. */
 @Composable
 fun hostLine(event: Event): String? =
     event.gathering?.organizerName?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.hosted_by, it) }
 
-/** Рядок «видавця» на квитку зустрічі: аватар і «Збирає Тарас». Від людей — отже, з людиною на квитку. */
 @Composable
 fun HostLine(event: Event, modifier: Modifier = Modifier) {
     val line = hostLine(event) ?: return
@@ -275,9 +257,8 @@ fun HostLine(event: Event, modifier: Modifier = Modifier) {
 }
 
 /**
- * Що читає TalkBack на квитку: одне речення в незмінному порядку — назва, жанр, місце, коли, місця, стан.
- * Порядок накладок (штамп, «Зберегти», ціна) на нього не впливає, а жанр звучить словом: колір корінця не озвучується.
- * Те саме, що `ticketA11yLabel` на iOS.
+ * Одне речення для TalkBack у незмінному порядку — назва, жанр, місце, коли, місця, стан; жанр словом, бо колір корінця
+ * не озвучується. Те саме, що `ticketA11yLabel` на iOS.
  */
 @Composable
 fun ticketA11yLabel(event: Event, state: String? = null): String {
@@ -286,14 +267,14 @@ fun ticketA11yLabel(event: Event, state: String? = null): String {
     val category = stringResource(categoryLabel(event.category))
     val seats = event.gathering?.takeIf { !event.hasEnded(kotlin.time.Clock.System.now()) }
         ?.let { stringResource(R.string.attendees, it.attendeeCount, it.capacity) }
-    // Ціна зустрічі видна на картках текстом, а квиток для TalkBack — одна кнопка зі своїм підписом: без неї вона б зникла.
+    // Квиток для TalkBack — одна кнопка: без ціни в підписі вона б зникла.
     return listOfNotNull(event.displayTitle, hostLine(event), category, event.placeLabel, time, seats, peoplePrice(event), state)
         .filter { it.isNotBlank() }.joinToString(", ")
 }
 
 /**
- * Квиток для TalkBack — одна кнопка з [ticketA11yLabel], а «Зберегти» — власна дія, а не окрема зупинка між штампом
- * і назвою. [status] — непрочитане чи інший стан, що змінюється без зміни самого квитка.
+ * Квиток для TalkBack — одна кнопка з [ticketA11yLabel], а «Зберегти» — власна дія, а не окрема зупинка. [status] — стан, що
+ * змінюється без зміни квитка (непрочитане).
  */
 @SuppressLint("ComposableModifierFactory")
 @Composable
@@ -316,14 +297,10 @@ fun Modifier.ticketSemantics(
     }
 }
 
-/**
- * Друк корінця: велика година табличними цифрами, під нею день, а в зустрічі від людей — місця «3/8». [row] — розкладка
- * нижнього корінця вертикального квитка: година ліворуч, день і місця праворуч. TalkBack читає дату повністю.
- */
+/** [row] — розкладка нижнього корінця вертикального квитка: година ліворуч, день і місця праворуч. */
 @Composable
 fun StubTime(
     event: Event, modifier: Modifier = Modifier, compact: Boolean = false, row: Boolean = false, showsSeats: Boolean = true,
-    /** Жанр словами над часом: колір корінця сам по собі нічого не каже. Малий корінець рядка його не друкує — там жанр поруч текстом. */
     showsGenre: Boolean = true
 ) {
     val words = dateWords()
@@ -361,8 +338,7 @@ fun StubTime(
         }
     }
     val semantics = modifier.clearAndSetSemantics { contentDescription = label }
-    // Друк корінця росте з кеглем не більше ніж у півтора раза, як і сам корінець: при 2.0 година забирала ширину, і день
-    // обрізався до «С», а місця «0/3» переносились по символу. TalkBack читає повний [label] і так.
+    // Друк росте з кеглем не більше ніж у 1,5 раза, як і сам корінець: при 2.0 день обрізався до «С». TalkBack читає [label].
     val density = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.5f))) {
         // Під цифрами години лишається порожнє місце нижніх виносних, і центрований друк прилипав жанром до перфорації
@@ -386,10 +362,6 @@ fun StubTime(
     }
 }
 
-/**
- * Малий корінець у рядку списку: година й дата на плитці кольору жанру з вирізами з боків. Стовпець корінців вирівнює
- * рядки, як розклад. Минулу подію пробито: дірка в куті плитки, а не через цифри.
- */
 @Composable
 fun StubTile(event: Event, size: Dp = 60.dp) {
     // Росте з текстом до 1,5×, як корінець квитка: на великому шрифті «18:00» стискалось до «18…».
@@ -408,7 +380,6 @@ fun StubTile(event: Event, size: Dp = 60.dp) {
     }
 }
 
-/** Штамп стану на квитку: контур тоном і легкий нахил, як гумовий штамп на касі. На фото й корінці — білий по затемненню. */
 @Composable
 fun TicketStamp(
     text: String,
@@ -422,7 +393,6 @@ fun TicketStamp(
         BadgeTone.Success -> colors.success
         BadgeTone.Accent -> colors.accentText
         BadgeTone.Danger -> colors.danger
-        // «ВАША ПОДІЯ» на квитку плану — чорнилом, як дія; нейтральні стани — тихіше.
         BadgeTone.Brand -> colors.brand
         BadgeTone.Neutral -> colors.inkSecondary
     }
@@ -437,8 +407,7 @@ fun TicketStamp(
         verticalAlignment = Alignment.CenterVertically
     ) {
         icon?.let { Icon(it, null, Modifier.size(12.dp), tint = color) }
-        // Довгий текст стискається до 70 %, а не обрізається («ЛИШИЛ…»): штамп — стан, його читають цілим. Росте з
-        // кеглем до 1,5×, як друк корінця; трикрапка — лише крайній випадок на найвужчому квитку.
+        // Стискається до 70 %, а не обрізається; росте з кеглем до 1,5×, як друк корінця.
         val fontScale = LocalDensity.current.fontScale
         val shrink = fontScale.coerceAtMost(1.5f) / fontScale
         val base = PoruchType.stamp
@@ -453,9 +422,8 @@ fun TicketStamp(
 }
 
 /**
- * [TicketStamp], що падає з розмаху (docs/design-wow-1.5.md, «Рух «Друк і штамп»»): ×2.4 −16° → удар ×0.92 на 45 % →
- * відскок ×1.04 → спокій −4°, 520 мс, тактильний удар у мить удару. [play] читається в першій композиції з новим [key]:
- * штамп одразу в стартовій позі, а не на кадр на місці. Без анімацій — просто стоїть. Запис на деталях і план на головній.
+ * Удар штампа (docs/design-wow-1.5.md): ×2.4 −16° → удар ×0.92 на 45 % → відскок ×1.04 → спокій −4°, 520 мс, тактильний
+ * удар у мить удару. [play] читається в першій композиції з новим [key]: штамп одразу в стартовій позі, а не на кадр на місці.
  */
 @Composable
 fun SlamStamp(text: String, tone: BadgeTone, key: Any?, play: Boolean, modifier: Modifier = Modifier, icon: ImageVector? = null) {
@@ -496,7 +464,6 @@ fun SlamStamp(text: String, tone: BadgeTone, key: Any?, play: Boolean, modifier:
 private const val STAMP_MS = 520
 private const val STAMP_HIT_MS = 234
 
-/** Фото людини або перша літера імені, поки фото нема чи воно ще їде. */
 @Composable
 fun Avatar(name: String, url: String?, size: Dp, modifier: Modifier = Modifier) {
     val colors = Poruch.colors
@@ -525,35 +492,6 @@ fun Avatar(name: String, url: String?, size: Dp, modifier: Modifier = Modifier) 
                 modifier = Modifier.fillMaxSize()
             )
         }
-    }
-}
-
-/** Аватари внапуск. */
-@Composable
-fun AvatarStack(
-    attendees: List<Attendee>,
-    modifier: Modifier = Modifier,
-    total: Int = attendees.size,
-    size: Dp = 32.dp
-) {
-    val colors = Poruch.colors
-    val shown = attendees.take(5)
-    val hidden = (total - shown.size).coerceAtLeast(0)
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        shown.forEachIndexed { index, attendee ->
-            Avatar(
-                attendee.name, attendee.avatarUrl, size,
-                Modifier
-                    .offset(x = -(index * 10).dp)
-                    .border(2.dp, colors.surface, CircleShape)
-            )
-        }
-        if (hidden > 0) Text(
-            stringResource(R.string.attendees_more, hidden),
-            style = MaterialTheme.typography.labelMedium,
-            color = colors.inkSecondary,
-            modifier = Modifier.offset(x = -(shown.size * 10 - 4).dp)
-        )
     }
 }
 

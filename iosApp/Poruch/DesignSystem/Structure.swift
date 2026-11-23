@@ -3,15 +3,11 @@ import Shared
 import Lottie
 import AmplitudeSessionReplay
 
-// ---- Структура
-
-/// Заголовок секції читабельного розміру, як написано. Капітель лишається там, де несе дані.
 struct SectionHeader: View {
     let title: String
     var actionLabel: String?
     var action: (() -> Void)?
     var body: some View {
-        // Заголовок і дія не влазять в один рядок (великий шрифт) — дія стає під заголовком, а не стискає обох у два вузькі стовпці.
         ViewThatFits(in: .horizontal) {
             HStack {
                 heading
@@ -29,7 +25,6 @@ struct SectionHeader: View {
         Text(title).font(PoruchFont.brandTitle2).kerning(-0.2).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
     }
 
-    /// Праворуч дію впізнають за місцем, як «Усі 246»; під заголовком вона читалась би як підзаголовок, тож бере шеврон.
     @ViewBuilder private func actionButton(stacked: Bool) -> some View {
         if let actionLabel, let action {
             Button(action: action) {
@@ -37,7 +32,7 @@ struct SectionHeader: View {
                     Text(actionLabel)
                     if stacked { PoruchIcon(glyph: PoruchIcons.chevronRight, size: 13) }
                 }
-                // «Усі 6», «Додати» — ключові переходи: ціль 44, а не висота рядка тексту.
+                // Ключові переходи: ціль 44 pt, а не висота рядка тексту.
                 .tapTarget()
             }
             .font(PoruchFont.label).foregroundStyle(Palette.ink)
@@ -68,15 +63,14 @@ extension PageHeader where Trailing == EmptyView {
     init(title: String, back: (() -> Void)? = nil) { self.init(title: title, back: back) { EmptyView() } }
 }
 
-/// Фірмова Lottie-анімація з Assets: `<name>Light` або `<name>Dark` за темою. Малюнки — tools/generate_lottie.py.
+/// Lottie з Assets: `<name>Light` або `<name>Dark` за темою; малюнки генерує tools/generate_lottie.py.
 struct BrandAnimation: View {
     let name: String
     var loop = true
-    /// Стоп-кадр: «зменшити рух».
+    /// Стоп-кадр для «зменшити рух».
     var still = false
-    /// Де стоїть стоп-кадр: 0 — перший, 1 — останній («Подію створено»: штамп уже стоїть).
     var stillAt: AnimationProgressTime = 0
-    /// Колір корінця (шар `Stub`, запечений кольором музики) — жанр події. Nil — як запечено.
+    /// Перефарбовує шар `Stub` (запечений кольором музики); nil — як запечено.
     var stub: Color?
     var onFinish: (() -> Void)?
     @Environment(\.colorScheme) private var scheme
@@ -93,7 +87,6 @@ struct BrandAnimation: View {
     }
 }
 
-/// Лоадер екрана чи секції: шпилька з іконки підстрибує. Кнопки й дрібні підвантаження лишаються з системним.
 struct PoruchLoader: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
@@ -106,7 +99,6 @@ struct EmptyState: View {
     let title: String
     let message: String
     var compact: Bool = false
-    /// Lottie з генератора замість порожнього квитка (240×140). Зараз — лише «Offline», див. [OfflineState].
     var animation: String?
     var actionLabel: String?
     var action: (() -> Void)?
@@ -127,9 +119,7 @@ struct EmptyState: View {
     }
 }
 
-/// «Немає звʼязку»: порожній стан без мережі — корінець порожнього квитка на ниточці (Lottie «Offline»). Заголовок і
-/// анімація свої, екран дає лише підказку «Покажемо …, щойно повернеться мережа.» і, де є що зробити, дію. Екран
-/// відкривається сам, щойно мережа повернеться (`PoruchApp.networkChanged`). Збій сервера — банер, а не це.
+/// Лише без мережі (збій сервера — банер); екран оновлюється сам через `PoruchApp.networkChanged`.
 struct OfflineState: View {
     let message: String
     var actionLabel: String?
@@ -140,7 +130,6 @@ struct OfflineState: View {
     }
 }
 
-/// «Без мережі · показуємо збережене»: над тим, що показано з телефону. Гліф «нема мережі» — штампова фарба (DESIGN.md).
 struct OfflineNote: View {
     var body: some View {
         HStack(spacing: Space.sm) {
@@ -151,14 +140,9 @@ struct OfflineNote: View {
     }
 }
 
-/// Порожній квиток над порожнім станом: пунктирний контур, два незадруковані рядки й гліф на сірому корінці.
-/// Порожній стан — віяло з трьох квитків із корінцями різних жанрів замість сірого пунктирного контуру (10.11,
-/// «Папір»): тут будуть ваші квитки. Передній несе гліф екрана на корінці, задні — лише колір. Віяло розкривається
-/// раз пружиною застосунку; зі «зменшити рух» стоїть розкрите. Квитки лежать один на одному, тож мають тінь.
 struct TicketFan: View {
     let glyph: PoruchGlyph
     var compact = false
-    /// Задній, середній і передній квиток. Шапка профілю гостя бере жанри зустрічей від людей.
     var genres: (EventCategory, EventCategory, EventCategory) = (.food, .sport, .music)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var open = false
@@ -199,7 +183,6 @@ struct TicketFan: View {
 
 struct BannerCard: View {
     let title: String
-    /// Без підпису банер тонкий: гліф, один рядок і стрілка.
     var subtitle: String?
     var glyph: PoruchGlyph = PoruchIcons.sparkle
     let action: () -> Void
@@ -226,7 +209,6 @@ struct BannerCard: View {
     }
 }
 
-/// Фото людини або перша літера імені, поки фото нема чи воно ще їде.
 struct Avatar: View {
     let name: String
     let url: String?
@@ -237,7 +219,7 @@ struct Avatar: View {
             Text(name.trimmingCharacters(in: .whitespaces).prefix(1).uppercased())
                 .font(size >= 56 ? PoruchFont.title1 : PoruchFont.label).foregroundStyle(Palette.inkSecondary)
             if let url, let source = URL(string: url), source.scheme == "https" {
-                // Той самий кеш, що в картках: `AsyncImage` нічого не пам'ятає.
+                // Не `AsyncImage`: той нічого не кешує.
                 CachedImage(url: source, maxDimension: size).clipShape(Circle())
             }
         }
@@ -247,7 +229,6 @@ struct Avatar: View {
     }
 }
 
-/// Аватари внапуск.
 struct AvatarStack: View {
     let attendees: [Attendee]
     var total: Int
@@ -275,7 +256,6 @@ struct MetaLine: View {
     var tone: Color?
     @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
-        // Великий шрифт переносить рядок, а не обрізає підказку на півслові.
         HStack(alignment: typeSize.isAccessibilitySize ? .firstTextBaseline : .center, spacing: Space.sm) {
             PoruchIcon(glyph: glyph, size: 15).foregroundStyle(tone ?? Palette.inkTertiary).frame(width: 15)
             Text(text).font(PoruchFont.caption).foregroundStyle(tone ?? Palette.inkSecondary)

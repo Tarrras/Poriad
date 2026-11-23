@@ -884,8 +884,6 @@
   <string name="msg_joined_event">Ви приєдналися до події</string>
   <string name="msg_joined_waitlist">Ви в черзі. Місце звільниться — додамо вас автоматично</string>
   <string name="msg_signed_in">Ви увійшли</string>
-  <string name="msg_account_created">Обліковий запис створено</string>
-  <string name="msg_confirm_email_first">Підтвердьте email за посиланням у листі, потім увійдіть</string>
   <string name="msg_event_published">Подію опубліковано</string>
   <string name="msg_changes_saved">Зміни збережено</string>
   <string name="msg_photo_added">Фото додано</string>
@@ -894,12 +892,6 @@
   <string name="msg_set_new_password">Вкажіть новий пароль у профілі</string>
   <string name="msg_email_confirmed">Email підтверджено</string>
   <!-- Крок після реєстрації: лист пішов, профіль запрацює після посилання в ньому. -->
-  <string name="auth_check_email_title">Перевірте пошту</string>
-  <string name="auth_check_email_subtitle">Лишився один крок — підтвердити адресу.</string>
-  <string name="auth_check_email_body">Ми надіслали лист на %1$s. Відкрийте посилання в ньому&#160;— і профіль готовий, застосунок відкриється сам.</string>
-  <string name="auth_check_email_hint">Немає листа? Зачекайте хвилину й загляньте в «Спам».</string>
-  <string name="auth_open_mail">Відкрити пошту</string>
-  <string name="auth_confirmed_login">Уже підтвердили? Увійти</string>
   <string name="msg_zoom_in">Збільшіть масштаб мапи, щоб побачити всі події в цій області</string>
   <!-- Після «На подію з афіші» людина на мапі: інструкція зі шторки, яка вже закрилась. -->
   <string name="msg_pick_afisha_event">Оберіть подію й натисніть «Хочу піти з компанією»</string>

@@ -27,19 +27,13 @@ import app.poruch.domain.DistrictHit
 import app.poruch.domain.HomeLocation
 import app.poruch.shared.DateFilter
 
-/**
- * Кожен вибір діє одразу, як чипи над мапою: за шторкою видно, що змінилось, а кнопка каже, скільки знайдеться.
- * Скасування не треба — вибір знімається тим самим тапом, «Скинути» прибирає все.
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun FilterSheet(state: ExploreState, onIntent: (ExploreIntent) -> Unit, onDone: () -> Unit) {
     val colors = Poruch.colors
     val screen = state.screen
-    // «Показати» прикріплене під прокруткою, як на iOS: з плитками категорій вміст вищий за екран, і кнопка йшла за край.
+    // «Показати» прикріплене під прокруткою: з плитками вміст вищий за екран, і кнопка йшла за край.
     Column(Modifier.padding(bottom = Spacing.section)) {
-        // Заголовок шторки — заголовок, а не надрядок: інакше він менший за секції під ним. Закріплений над прокруткою,
-        // як на iOS: «Скинути» лишається під рукою, коли плитки вже прокручено.
         Row(
             Modifier.padding(horizontal = Spacing.page).padding(bottom = Spacing.lg),
             verticalAlignment = Alignment.CenterVertically
@@ -75,8 +69,6 @@ internal fun FilterSheet(state: ExploreState, onIntent: (ExploreIntent) -> Unit,
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             SectionHeader(stringResource(R.string.categories))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                // Ті самі плитки, що в шторці мапи й у редакторі: жанр обирають однаково скрізь. Повторний тап знімає вибір.
-                // Число під назвою — що дасть вибір під цю дату й «Від людей»: нуль видно до тапу.
                 categories.forEach { value ->
                     CategoryTile(value, screen.category == value, counted = true, count = screen.countOf(value)) {
                         onIntent(ExploreIntent.ToggleCategory(value))
@@ -84,8 +76,7 @@ internal fun FilterSheet(state: ExploreState, onIntent: (ExploreIntent) -> Unit,
                 }
             }
         }
-        // Та сама назва, що в чипа над мапою: один фільтр — одне ім'я, а що він робить — підписом. Перемикає весь рядок:
-        // TalkBack читає назву разом зі станом, а не «Вимкнено, перемикач» окремо від підпису.
+        // Перемикає весь рядок: TalkBack читає назву разом зі станом, а не перемикач окремо від підпису.
         Row(
             Modifier.toggleable(screen.onlyAvailable, role = Role.Switch) { onIntent(ExploreIntent.OnlyAvailable(it)) },
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)
@@ -97,16 +88,14 @@ internal fun FilterSheet(state: ExploreState, onIntent: (ExploreIntent) -> Unit,
             PoruchSwitch(screen.onlyAvailable, null)
         }
     }
-        // Кнопка каже, що вийде: «Показати 23 події», а не «Готово» навмання.
         val result = when {
             screen.loading -> stringResource(R.string.searching)
             screen.listCount == 0 -> stringResource(R.string.show_nothing)
             else -> pluralStringResource(R.plurals.show_events, screen.listCount, screen.listCount)
         }.let {
-            // Без мережі — словами, як лічильник шторки: «Нічого не знайдено» з порожнього кешу не правда про місто.
             if (screen.offline && !screen.loading) stringResource(R.string.offline_count, it) else it
         }
-        // Під час пошуку кнопка каже «Шукаємо…», але закриває: після кожного тапу у «Фільтрах» вона на мить глухла.
+        // Не вимикаємо під час пошуку: після кожного тапу у «Фільтрах» кнопка на мить глухла.
         PrimaryButton(
             result, onDone,
             Modifier.fillMaxWidth().padding(horizontal = Spacing.page).padding(top = Spacing.lg)
@@ -114,7 +103,6 @@ internal fun FilterSheet(state: ExploreState, onIntent: (ExploreIntent) -> Unit,
     }
 }
 
-/** Вибір міста: спільний для мапи й головної. [suggestions] — відповідь геопошуку на набране в [onQuery]. */
 @Composable
 internal fun CitySearchSheet(
     current: String, suggestions: List<CityResult>,
@@ -122,13 +110,11 @@ internal fun CitySearchSheet(
 ) {
     val colors = Poruch.colors
     var query by rememberSaveable { mutableStateOf("") }
-    // Шторка існує заради одного поля, тож фокусує його одразу.
     val field = remember { FocusRequester() }
     LaunchedEffect(Unit) { field.requestFocus() }
     LaunchedEffect(query) { onQuery(query) }
     PoruchSheet(onClose) { sheet ->
         Column(
-            // Поле піднімає клавіатуру, шторка стає на неї.
             Modifier.padding(horizontal = Spacing.page).padding(bottom = Spacing.section).imePadding(),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
@@ -140,7 +126,6 @@ internal fun CitySearchSheet(
                 GhostButton(stringResource(R.string.close), { sheet.close() }, tone = colors.inkSecondary)
             }
             PoruchField(query, { query = it }, stringResource(R.string.city), focusRequester = field)
-            // Поки нічого не набрано, пропонуємо міста, де події справді є.
             if (query.isBlank()) FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm)
@@ -169,16 +154,10 @@ internal fun CitySearchSheet(
     }
 }
 
-/** Скільки підказок міст показуємо. */
 private const val CITY_SUGGESTIONS = 6
 
-/** Смуга підказок над клавіатурою; довший список гортається всередині. */
 private val SUGGESTION_BAND = 300.dp
 
-/**
- * Райони міста під чипом «Район»: вибір без набору, найживіші першими. Порожні теж — «Поки без подій» чесно каже, що район
- * є, а подій нема. Рядки — ті самі, що в секції «Райони» пошуку.
- */
 @Composable
 internal fun DistrictSheet(state: ExploreState, onPick: (DistrictHit) -> Unit, onFollow: (DistrictHit) -> Unit) {
     val colors = Poruch.colors
@@ -200,7 +179,6 @@ internal fun DistrictSheet(state: ExploreState, onPick: (DistrictHit) -> Unit, o
                     DistrictRow(hit, following = hit.district.id in state.zoneDistricts, onFollow = { onFollow(hit) }) { onPick(hit) }
                 }
             }
-            // Місцевості — точки OSM з колом навколо: лише ті, де є події, інакше десятки порожніх затуляли б живі.
             if (state.screen.cityLocalities.isNotEmpty()) {
                 DistrictsGroup(
                     state.screen.cityLocalities, title = stringResource(R.string.search_localities_group),

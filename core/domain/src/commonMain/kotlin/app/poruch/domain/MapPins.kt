@@ -2,18 +2,11 @@ package app.poruch.domain
 
 import kotlin.math.roundToLong
 
-/**
- * Пін на мапі — це місце, а не подія. Імпортовані події беруть координати з кеша майданчиків,
- * тож усі події закладу стоять на одній точці й окремими пінами перекривали б одна одну за
- * будь-якого зуму. Групуємо тут, щоб Android та iOS показували ту саму мапу, і над
- * [EventIndexEntry], бо піну досить координат і категорії.
- */
+/** Пін — місце, а не подія: події закладу стоять на одній точці кеша майданчиків. */
 data class VenuePin(
     val latitude: Double,
     val longitude: Double,
-    /** Усі події цього місця, від найближчої до найдальшої. */
     val eventIds: List<String>,
-    /** Найближча за часом подія: її значок і категорія на піні. */
     val representative: EventIndexEntry
 ) {
     val count get() = eventIds.size
@@ -38,7 +31,6 @@ object MapPins {
 
     internal fun placeOf(entry: EventIndexEntry) = key(entry.latitude, entry.longitude)
 
-    /** Групує події в піни місць. Піни й події всередині — за часом початку, як у каруселі. */
     fun group(events: List<EventIndexEntry>): List<VenuePin> {
         if (events.isEmpty()) return emptyList()
         val byPlace = LinkedHashMap<Place, MutableList<EventIndexEntry>>()
@@ -51,10 +43,6 @@ object MapPins {
         }
     }
 
-    /**
-     * Інші картки на точці [event], за часом: «що ще в цьому закладі». Власна картка й сеанси її
-     * прокату не рахуються — вони вже в каруселі дат.
-     */
     fun othersAt(event: Event, index: List<EventIndexEntry>): List<EventIndexEntry> {
         val place = key(event.latitude, event.longitude)
         return index

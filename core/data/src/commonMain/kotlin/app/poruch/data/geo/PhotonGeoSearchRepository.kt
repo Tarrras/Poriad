@@ -10,10 +10,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.*
 import kotlin.time.TimeSource
 
-/**
- * Геокодер Photon. Адреса й User-Agent — з конфігу збірки (`AppConfig`): поки власного сервера
- * нема, це публічний komoot, і UA з контактом — умова його чесного використання.
- */
+/** Публічний komoot Photon: User-Agent з контактом (з `AppConfig`) — умова його використання. */
 class PhotonGeoSearchRepository(
     private val client: HttpClient,
     private val endpoint: String,
@@ -21,7 +18,7 @@ class PhotonGeoSearchRepository(
 ) : GeoSearchRepository, AddressSearch {
     override suspend fun search(query: String): List<CityResult> {
         if (query.trim().length < 2) return emptyList()
-        // У лог іде лише довжина запиту, не сам текст.
+        // У лог — лише довжина запиту, не сам текст.
         val started = TimeSource.Monotonic.markNow()
         try {
             val response = client.get(endpoint) {
@@ -37,7 +34,6 @@ class PhotonGeoSearchRepository(
                 if (props.isExcluded()) return@mapNotNull null
                 if (!props.isSettlement()) return@mapNotNull null
                 val coords = obj["geometry"]!!.jsonObject["coordinates"]!!.jsonArray
-                // Лише назва, без країни: поле йде в заголовки виду «Плани у місті Львів».
                 val name = props.string("name")
                 if (name.isBlank()) null else CityResult(
                     name,
@@ -49,6 +45,8 @@ class PhotonGeoSearchRepository(
             }
         } catch (e: CancellationException) {
             throw e
+        } catch (e: AppFailure) {
+            throw e
         } catch (e: Exception) {
             PoruchLog.e(
                 "geo",
@@ -58,10 +56,7 @@ class PhotonGeoSearchRepository(
         }
     }
 
-    /**
-     * Пошук адреси з пріоритетом біля міста події. Порожній список — не помилка, і мережеві
-     * збої теж тихі: крапку завжди можна поставити на мапі рукою.
-     */
+    /** Збої тихі: крапку завжди можна поставити на мапі рукою. */
     override suspend fun places(
         query: String,
         latitude: Double,
@@ -74,7 +69,6 @@ class PhotonGeoSearchRepository(
             val response = client.get(endpoint) {
                 parameter("q", text)
                 parameter("limit", LIMIT * OVERFETCH)
-                // Пріоритет, а не фільтр: однакова вулиця є в десятку міст.
                 parameter("lat", latitude); parameter("lon", longitude)
                 header("User-Agent", userAgent)
             }
@@ -95,10 +89,7 @@ class PhotonGeoSearchRepository(
         }
     }
 
-    /**
-     * Адреса в точці. Просимо кілька відповідей, бо найближчим часто є парк: шукаємо спершу
-     * будинок, потім вулицю, потім будь-яку назву.
-     */
+    /** Кілька відповідей, бо найближчим часто є парк: спершу будинок, потім вулиця, потім будь-яка назва. */
     override suspend fun placeAt(latitude: Double, longitude: Double): PlaceResult? {
         val started = TimeSource.Monotonic.markNow()
         return try {
@@ -137,7 +128,6 @@ class PhotonGeoSearchRepository(
         val coords = this["geometry"]?.jsonObject?.get("coordinates")?.jsonArray ?: return null
         val street = props.string("street")
         val house = props.string("housenumber")
-        // Вулиця з будинком, інакше власна назва: заклад теж адреса.
         val label = when {
             street.isNotBlank() && house.isNotBlank() -> "$street, $house"
             street.isNotBlank() -> street
@@ -158,35 +148,23 @@ class PhotonGeoSearchRepository(
         )
     }
 
-    /** Виключені країни — рішення продукту. Порівнюємо за кодом: назва залежить від мови запиту. */
+    /** За кодом: назва країни залежить від мови запиту. */
     private fun JsonObject.isExcluded() = string("countrycode").uppercase() in EXCLUDED_COUNTRIES
 
-    /** Лише населений пункт: на «Lviv» Photon віддає ще вокзал, область, університет і аеропорт. */
+    /** На «Lviv» Photon віддає ще вокзал, область, університет і аеропорт. */
     private fun JsonObject.isSettlement() = string("type") in SETTLEMENT_TYPES
 
-    /** `/reverse` виводимо з `/api`, щоб у налаштуваннях була одна адреса. */
     private val reverseEndpoint =
         endpoint.trimEnd('/').removeSuffix("/api") + "/reverse"
 
     private companion object {
         val EXCLUDED_COUNTRIES = setOf("RU")
-
-        /** Значення `type` у Photon для населених пунктів. */
         val SETTLEMENT_TYPES = setOf("city", "town", "village")
-
-        /** Скільки відповідей переглядаємо, шукаючи будинок. */
         const val REVERSE_LIMIT = 5
-
-        /** Просимо із запасом: Photon рахує `limit` до нашого фільтра, і відкинуті рядки з'їдали б місця. */
+        /** Photon рахує `limit` до нашого фільтра, і відкинуті рядки з'їдали б місця. */
         const val OVERFETCH = 2
-
-        /** Коротший запит нічого не звужує, а мережі коштує. */
         const val MIN_QUERY = 3
-
-        /** Скільки підказок показуємо. */
         const val LIMIT = 6
-
-        /** Скільки міст показуємо. */
         const val CITY_LIMIT = 8
     }
 }

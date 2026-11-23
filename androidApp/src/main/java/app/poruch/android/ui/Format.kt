@@ -23,7 +23,6 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
-/** Те, що людина може обрати, у порядку домену. */
 val categories = EventCategory.selectable
 
 fun categoryLabel(category: EventCategory) = when (category) {
@@ -69,21 +68,17 @@ private val patterns = ConcurrentHashMap<String, DateTimeFormatter>()
 private fun pattern(value: String): DateTimeFormatter =
     patterns.getOrPut(value) { DateTimeFormatter.ofPattern(value, ukrainian) }
 
-/** Слова для дат, зібрані один раз. Форматування без Context, тож служить і composable, і шерингу. */
+/** Слова для дат: форматування без Context, тож служить і composable, і шерингу. */
 data class DateWords(
     val today: String, val tomorrow: String, val underway: String,
-    /** «до 30 вересня» — підпис картки прокату. */
     val until: String,
     val weekdayOn: List<String>,
-    /** «і о 19:30» — другий сеанс того самого вечора. */
     val alsoAt: String = "+%1\$s",
-    /** «ще 2 дати» — решта днів прокату. */
     val moreDates: (Int) -> String = { "+$it" },
-    /** «ще 3 сеанси» — решта сеансів того самого дня. */
     val moreShowings: (Int) -> String = { "+$it" }
 )
 
-/** Слова з ресурсів раз на композицію, а не на картку: `getStringArray` будує новий масив щоразу. */
+/** Раз на конфігурацію, а не на картку: `getStringArray` будує новий масив щоразу. */
 @Composable
 fun dateWords(): DateWords {
     val context = LocalContext.current
@@ -112,7 +107,6 @@ private fun dayLabel(at: ZonedDateTime, now: ZonedDateTime, words: DateWords, sh
     return when {
         days == 0L -> words.today
         days == 1L -> words.tomorrow
-        // До тижня досить назви дня, далі потрібна дата.
         days in 2L..6L -> words.weekdayOn.getOrElse(at.dayOfWeek.value - 1) {
             at.format(pattern(if (short) "EEE, d MMM" else "EEEE, d MMMM"))
         }
@@ -123,11 +117,10 @@ private fun dayLabel(at: ZonedDateTime, now: ZonedDateTime, words: DateWords, sh
     }
 }
 
-/** Дата прокату числом: «30 вересня». Не через [dayLabel], бо «до у суботу» — не речення. */
+/** Не через [dayLabel], бо «до у суботу» — не речення. */
 private fun plainDate(at: ZonedDateTime, withYear: Boolean): String =
     at.format(pattern(if (withYear) "d MMMM yyyy" else "d MMMM"))
 
-/** Проміжок прокату: «16 липня – 30 вересня». Рік для обох кінців разом. */
 private fun rangeLabel(start: ZonedDateTime, end: ZonedDateTime, now: ZonedDateTime): String {
     val year = now.toLocalDate().year
     val withYear = start.year != year || end.year != year
@@ -160,9 +153,8 @@ fun eventOverline(event: Event, words: DateWords, now: Instant = Instant.now()):
 }
 
 /**
- * Довга форма для екрана деталей. Пояс називаємо лише коли він відрізняється від поясу читача.
- * Сеанс: «Четвер, 16 липня · 18:00». Прокат: «16 липня – 30 вересня», без години, бо вона
- * читалась би як щоденний час відкриття.
+ * Пояс називаємо лише коли він відрізняється від поясу читача. Прокат — без години: вона читалась би як щоденний час
+ * відкриття.
  */
 fun eventTime(event: Event, words: DateWords, now: Instant = Instant.now()): String {
     val at = zoned(event) ?: return event.startsAt
@@ -180,17 +172,13 @@ fun eventTime(event: Event, words: DateWords, now: Instant = Instant.now()): Str
     return "$prefix$day · $hour$zoneSuffix"
 }
 
-/** Надрядок картки: дата найближчого сеансу і, для прокату, згадка про решту. На деталях решту показує карусель. */
 fun cardOverline(event: Event, words: DateWords, now: Instant = Instant.now()): String {
     val base = eventOverline(event, words, now)
     val note = seriesNote(event, words) ?: return base
     return "$base · ${note.uppercase(ukrainian)}"
 }
 
-/**
- * Решта сеансів прокату: «ще 2 дати», «ще 3 сеанси», «і о 19:30». Число, а не проміжок, бо
- * прокат буває з розривами. Дні, а не сеанси, коли днів кілька.
- */
+/** Число, а не проміжок: прокат буває з розривами. Дні, а не сеанси, коли днів кілька. */
 fun seriesNote(event: Event, words: DateWords): String? {
     if (!event.isSeries) return null
     val days = event.otherSessionDays
@@ -204,21 +192,20 @@ fun seriesNote(event: Event, words: DateWords): String? {
     return words.moreShowings(others)
 }
 
-/**
- * Що друкується на корінці квитка: велике й мале. Сеанс — година й день («19:30», «СЬОГОДНІ»); те, що вже йде, — кінець
- * прокату («ДО 30.11», «ТРИВАЄ») чи «ЗАРАЗ»; минуле — година й дата числом. [compact] — малий корінець 56–60 dp: «СЬОГОДНІ» туди
- * не влазить, тож і майбутнє датою числом. Слова ті самі, що в iOS `stubParts`.
- */
-/** Корінець зустрічі, якої ще нема (редактор): година й день, як у нижньому корінці [stubParts] з `medium`. */
+/** Корінець зустрічі, якої ще нема (редактор): як [stubParts] з `medium`. */
 fun draftStubParts(at: ZonedDateTime, words: DateWords, now: Instant = Instant.now()): Pair<String, String> {
     val days = ChronoUnit.DAYS.between(now.atZone(at.zone).toLocalDate(), at.toLocalDate())
     val day = if (days in 0L..6L) dayLabel(at, now.atZone(at.zone), words, short = true) else at.format(pattern("EE dd.MM"))
     return at.format(pattern(HOUR)) to day.uppercase(ukrainian)
 }
 
+/**
+ * Велике й мале на корінці квитка. [compact] — малий корінець 56–60 dp: «СЬОГОДНІ» туди не влазить, тож і майбутнє датою
+ * числом. Слова ті самі, що в iOS `stubParts`.
+ */
 fun stubParts(
     event: Event, words: DateWords, compact: Boolean = false,
-    /** Нижній корінець постера: день словом лише на найближчий тиждень, далі коротко «ЧТ 12.11». */
+    /** День словом лише на найближчий тиждень, далі коротко «ЧТ 12.11». */
     medium: Boolean = false, now: Instant = Instant.now()
 ): Pair<String, String> {
     val at = zoned(event) ?: return "—" to ""
@@ -238,7 +225,6 @@ fun stubParts(
     return at.format(pattern(HOUR)) to day
 }
 
-/** Сеанс у каруселі дат: день і година окремо, бо два сеанси одного вечора інакше були б однаковими кнопками. */
 fun sessionLabel(session: EventSession, words: DateWords, now: Instant = Instant.now()): Pair<String, String> {
     val at = zoned(session) ?: return session.startsAt to ""
     return dayLabel(at, now.atZone(at.zone), words, short = true) to at.format(pattern(HOUR))
@@ -247,19 +233,17 @@ fun sessionLabel(session: EventSession, words: DateWords, now: Instant = Instant
 private fun zoned(session: EventSession) =
     runCatching { Instant.parse(session.startsAt).atZone(ZoneId.of(session.timeZone)) }.getOrNull()
 
-/** java.time.Instant → kotlin.time.Instant, щоб користуватись предикатами домену. */
 private fun Instant.toKotlin(): kotlin.time.Instant = kotlin.time.Instant.fromEpochSeconds(epochSecond, nano)
 
-/** Ціна одним рядком: «безкоштовно», «від N» або «джерело не сказало». Останнє — не нуль. */
+/** Невідома ціна — «джерело не сказало», а не нуль. */
 @Composable
 fun listingPrice(listing: Listing): String = priceLabel(listing.isFree, listing.priceMin)
 
-/** Ціна події від людей (docs/organizers-1.5.md, 1.7): «300 ₴» — точна, без «від». Null — безкоштовна чи афіша. */
+/** Ціна зустрічі точна, без «від». Null — безкоштовна чи афіша. */
 @Composable
 fun peoplePrice(event: Event): String? =
     event.gathering?.price?.let { stringResource(R.string.price_value, EventRules.formatPrice(it)) }
 
-/** Ціна одного продавця: «від 400 ₴» у рядку «Квитки». */
 @Composable
 fun offerPrice(offer: Offer): String = priceLabel(offer.isFree, offer.priceMin)
 
@@ -270,10 +254,7 @@ private fun priceLabel(isFree: Boolean?, priceMin: Double?): String = when {
     else -> stringResource(R.string.listing_price_unknown)
 }
 
-/**
- * Стара й нова дата перенесеної афіші, «пт 21.11, 19:00», у поясі події (питання 6, варіант Б: стара — на квитку,
- * перекреслена; нова — та, що на корінці). Null — не перенесена.
- */
+/** Стара й нова дата перенесеної афіші в поясі події. Null — не перенесена. */
 fun movedDates(event: Event): Pair<String, String>? {
     val listing = event.listing?.takeIf { it.isMoved } ?: return null
     val zone = runCatching { ZoneId.of(event.timeZone) }.getOrNull() ?: return null
@@ -282,13 +263,12 @@ fun movedDates(event: Event): Pair<String, String>? {
     return old.format(pattern(MOVED)) to new.format(pattern(MOVED))
 }
 
-/** Час збору для питання R7а: «21:30», коли день той самий, що [ref], інакше «пт, 7 листопада о 21:30». Пояс — події. */
+/** Лише година, коли день той самий, що [ref]. Пояс — події. */
 fun meetWhen(raw: String, ref: String?, zone: String): String {
     val at = zonedAt(raw, zone) ?: return raw
     return if (ref != null && sameDay(raw, ref, zone)) at.format(pattern(HOUR)) else at.format(pattern("EE, d MMMM 'о' HH:mm"))
 }
 
-/** Той самий календарний день у поясі [zone]. */
 fun sameDay(a: String, b: String, zone: String): Boolean {
     val x = zonedAt(a, zone) ?: return false
     val y = zonedAt(b, zone) ?: return false
@@ -298,7 +278,6 @@ fun sameDay(a: String, b: String, zone: String): Boolean {
 private fun zonedAt(raw: String, zone: String) =
     runCatching { java.time.OffsetDateTime.parse(raw).toInstant().atZone(ZoneId.of(zone)) }.getOrNull()
 
-/** Стара дата довгою формою для банера деталей: «пт, 21 листопада, 19:00». */
 fun previousDate(event: Event): String? {
     val raw = event.listing?.previousStartsAt ?: return null
     val zone = runCatching { ZoneId.of(event.timeZone) }.getOrNull() ?: return null
@@ -307,7 +286,6 @@ fun previousDate(event: Event): String? {
 
 private const val MOVED = "EE dd.MM, HH:mm"
 
-/** Копійки в афішах нічого не додають. */
 private fun hryvnia(amount: Double): String =
     if (amount == amount.toLong().toDouble()) amount.toLong().toString()
     else "%.2f".format(ukrainian, amount)

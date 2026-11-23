@@ -4,17 +4,14 @@ import app.poruch.domain.*
 import kotlinx.serialization.json.*
 
 /**
- * Перекладає відмову PostgREST / GoTrue в доменну помилку. Збігаємо точні імена з
- * `raise exception 'NAME'` (поле `message` PostgREST) і `error_code` GoTrue, а не підрядки:
- * `"capacity" in body` колись робило з CAPACITY_BELOW_ATTENDANCE «Подія заповнена».
- * Окремо від транспорту, бо росте разом із серверними правилами. [request] — «метод шлях» без id,
- * для звіту про невпізнану відмову.
+ * Лише точні імена з `raise exception 'NAME'` (поле `message` PostgREST) і `error_code` GoTrue, не підрядки:
+ * `"capacity" in body` колись робило з CAPACITY_BELOW_ATTENDANCE «Подія заповнена». [request] — «метод шлях» без id.
  */
 internal fun apiFailure(status: Int, body: String, request: String): AppFailure {
     val parsed = runCatching { Json.parseToJsonElement(body).jsonObject }.getOrNull()
     val name = parsed?.string("message")?.trim()?.uppercase()
     val authCode = parsed?.string("error_code")?.takeIf { it.isNotEmpty() } ?: parsed?.string("error")
-    // Старі відповіді GoTrue без `error_code` мають лише текст.
+    // Старі відповіді GoTrue без `error_code` несуть лише текст.
     val authText = (parsed?.string("msg")?.takeIf { it.isNotEmpty() } ?: parsed?.string("error_description")).orEmpty().lowercase()
     val named = SERVER_ERRORS[name] ?: AUTH_ERRORS[authCode] ?: when {
         "invalid login" in authText -> AppError.InvalidCredentials
@@ -22,10 +19,8 @@ internal fun apiFailure(status: Int, body: String, request: String): AppFailure 
         "different from the old password" in authText -> AppError.SamePassword
         else -> null
     }
-    // Код сервера потрібен для сумісності (чи знає база функцію), а не для тексту людині.
     val code = authCode?.takeIf { it.isNotEmpty() } ?: serverCode(parsed)
-    // Відмову не впізнали: нове правило сервера, RLS, збій бази. Це баг або розбіжність версій —
-    // у звіт. Ім'я з `raise exception` — константа, йому можна; вільний текст Postgres — ні, там значення.
+    // У звіт: ім'я з `raise exception` — константа, йому можна; вільний текст Postgres — ні, там значення.
     if (named == null && status != 401 && status != 429) {
         val constant = name?.takeIf { RAISED_NAME.matches(it) }
         PoruchLog.report("http", listOfNotNull(request, status.toString(), code, constant).joinToString(" "))
@@ -42,7 +37,6 @@ internal fun apiFailure(status: Int, body: String, request: String): AppFailure 
 
 private val RAISED_NAME = Regex("[A-Z][A-Z_]{2,40}")
 
-/** Імена з `raise exception` у міграціях. Невідоме ім'я падає до статусу. */
 private val SERVER_ERRORS: Map<String, AppError> = mapOf(
     "AUTH_REQUIRED" to AppError.SessionRequired,
     "AGE_REQUIRED" to AppError.AgeRequired,
@@ -56,7 +50,6 @@ private val SERVER_ERRORS: Map<String, AppError> = mapOf(
     "TOO_MANY_EVENTS" to AppError.TooManyEvents,
     "TOO_MANY_MESSAGES" to AppError.TooManyMessages,
     "TOO_MANY_JOINS" to AppError.TooManyAttempts,
-    // Організатор переніс початок події (чи збір супутника) понад 5 разів за добу.
     "TOO_MANY_MOVES" to AppError.TooManyAttempts,
     "INVALID_MESSAGE" to AppError.InvalidMessage,
     "PAYMENT_DETAILS" to AppError.PaymentDetails,
@@ -79,17 +72,14 @@ private val SERVER_ERRORS: Map<String, AppError> = mapOf(
     "EVENT_CANCELLED" to AppError.EventCancelled,
     "EVENT_NOT_FOUND" to AppError.EventUnavailable,
     "NOT_ORGANIZER" to AppError.NotOwner,
-    // Супутник «Йдемо разом»: афіша вже почалась чи знята, форма поза правилами CompanionRules.
     "COMPANION_UNAVAILABLE" to AppError.EventUnavailable,
     "COMPANION_LOCKED" to AppError.Rejected,
-    // «Хочу піти з компанією»: людина зняла намір, поки на неї дивились; частота; клієнт пропустив нікнейм.
     "NOT_IN_COMPANY" to AppError.EventUnavailable,
     "TOO_MANY_INTENTS" to AppError.TooManyAttempts,
     "INVALID_INSTAGRAM" to AppError.Rejected,
     "INVALID_MEET_TIME" to AppError.InvalidDraft(listOf(DraftField.STARTS_AT)),
     "INVALID_CAPACITY" to AppError.InvalidDraft(listOf(DraftField.CAPACITY)),
     "INVALID_MEET_NOTE" to AppError.InvalidDraft(listOf(DraftField.DESCRIPTION)),
-    // Підписки: заклад чи організатор зник або перестав бути таким, поки людина дивилась на екран; двісті підписок — стеля.
     "FOLLOW_UNAVAILABLE" to AppError.Rejected,
     "INVALID_FOLLOW" to AppError.Rejected,
     "TOO_MANY_FOLLOWS" to AppError.Rejected
@@ -98,24 +88,21 @@ private val SERVER_ERRORS: Map<String, AppError> = mapOf(
 /** `error_code` GoTrue і `error` наших Edge Functions. */
 private val AUTH_ERRORS: Map<String?, AppError> = mapOf(
     "invalid_credentials" to AppError.InvalidCredentials,
-    // Зміна пароля з «Require current password when updating»: поточний пароль хибний чи його нема.
+    // GoTrue з «Require current password when updating».
     "current_password_mismatch" to AppError.InvalidCredentials,
     "current_password_required" to AppError.InvalidCredentials,
-    // `delete-account`: пароль акаунта не підійшов або його не передали.
+    // Edge Function `delete-account`.
     "password" to AppError.InvalidCredentials,
-    // `delete-account`: організатор має майбутню онлайн-подію, на яку вже записались (20261125170000).
     "paid_events" to AppError.PaidEventsActive,
     "email_not_confirmed" to AppError.EmailNotConfirmed,
     "same_password" to AppError.SamePassword,
     "over_request_rate_limit" to AppError.TooManyAttempts,
     "over_email_send_rate_limit" to AppError.TooManyAttempts,
-    // PKCE: код прострочено або вже обміняно.
     "flow_state_expired" to AppError.LinkExpired,
     "flow_state_not_found" to AppError.LinkExpired,
     "otp_expired" to AppError.LinkExpired
 )
 
-/** Витягає `code` з тіла відповіді, напр. `PGRST202`. */
 private fun serverCode(body: JsonObject?): String? = body?.get("code")?.jsonPrimitive?.contentOrNull
 
 internal fun JsonObject.string(key: String) = this[key]?.jsonPrimitive?.contentOrNull.orEmpty()

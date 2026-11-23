@@ -3,28 +3,21 @@ import PhotosUI
 import EventKit
 import Shared
 
-/// Маршрут деталей події: для шляху стосу й для шторки.
-
-// Листи й дрібні view деталей: скарга, оцінка, «Шукаю компанію», кнопки на скримі. Розрізано з EventDetailView.swift.
-
 struct ShareText: Identifiable {
     let text: String
     var id: String { text }
 }
 
-/// Що віддати системному меню: текст і файли.
 struct ShareItems: Identifiable {
     let id = UUID()
     let items: [Any]
 }
 
-/// «Пост для Threads» (docs/organizers-1.5.md, 1.5): текст — у буфер і «Текст скопійовано», бо Threads з меню бере лише
-/// медіа; далі системне меню з текстом, фото й відео події. Ставлять [event] — меню відкривається, щойно файли доїхали.
+/// Threads із системного меню бере лише медіа, тож текст — у буфер. Ставлять [event] — меню відкривається, щойно файли доїхали.
 private struct ThreadsShare: ViewModifier {
     @Binding var event: Event?
     @Environment(\.appModel) private var model
     @State private var share: ShareItems?
-    /// Тимчасова тека файлів меню: прибираємо, щойно меню закрили.
     @State private var folder: URL?
     @State private var copied = false
 
@@ -32,14 +25,13 @@ private struct ThreadsShare: ViewModifier {
         content
             .task(id: event?.id) {
                 guard let model, let picked = event else { return }
-                // Деталі не доїхали — без меню: пост без фото й відео був би не тим, що організатор просив. Збій каже банер.
+                // nil — деталі не доїхали; збій уже каже банер.
                 guard let full = await model.withMedia(picked) else { event = nil; return }
                 let text = model.app.threadsPost(event: full)
                 UIPasteboard.general.string = text
                 copied = true
                 let files = FileManager.default.temporaryDirectory.appendingPathComponent("threads-\(UUID().uuidString)", isDirectory: true)
                 let downloaded = await SystemActions.download(full.media.isEmpty ? full.imageUrl.map { [$0] } ?? [] : full.media.map(\.url), into: files)
-                // Екран зняли, поки вантажилось: меню вже нікому показати.
                 guard !Task.isCancelled else { try? FileManager.default.removeItem(at: files); return }
                 folder = files
                 share = ShareItems(items: [text] + downloaded)
@@ -57,8 +49,7 @@ extension View {
     func threadsShare(_ event: Binding<Event?>) -> some View { modifier(ThreadsShare(event: event)) }
 }
 
-/// `AGE_REQUIRED`: галочки «Мені вже є 18» досить для більшості подій, а ця — з віком від 19 чи верхньою межею — просить
-/// дату. Дату ніхто не бачить; після неї [onSaved] повторює дію, на якій спинились.
+/// `AGE_REQUIRED`: подія просить дату народження (її ніхто не бачить); після неї [onSaved] повторює перервану дію.
 struct AgeDateSheet: View {
     let onSaved: () -> Void
     @EnvironmentObject var model: AppModel
@@ -87,7 +78,7 @@ struct AgeDateSheet: View {
         }
         .background(Palette.canvas)
         .presentationDetents([.large])
-        // Банер кореня під шторкою: відмову («вже вказано», «замолодий») показуємо тут.
+        // Банер кореня лишається під шторкою, тож відмову показуємо тут.
         .notice(model.state?.notice?.presented) { model.app.clearNotice() }
         .onChange(of: model.state?.library.account.birthDate) { _, saved in
             guard saved != nil else { return }
@@ -97,7 +88,7 @@ struct AgeDateSheet: View {
     }
 }
 
-/// Системний аркуш «Поділитися». `ShareLink` — лише кнопка, а тут його відкриває створення супутника.
+/// `ShareLink` — лише кнопка; тут аркуш відкриваємо програмно.
 struct ActivitySheet: UIViewControllerRepresentable {
     let items: [Any]
     func makeUIViewController(context: Context) -> UIActivityViewController {
@@ -106,15 +97,13 @@ struct ActivitySheet: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
-/// Коротка шторка замість повного редактора: лише час зустрічі, де зустрітись і скільки людей.
-/// Назву, місце й кінець сервер бере з афіші.
 struct CompanionSheet: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     private let title: String
     private let parentId: String
     private let timeZone: String
-    /// Збір, час якого міняємо (R7б): тоді шторка — лише час.
+    /// Збір, час якого міняємо: тоді шторка — лише час.
     private let moving: String?
     private let times: [String]
     @State private var at: Int
@@ -130,7 +119,6 @@ struct CompanionSheet: View {
         _at = State(initialValue: fallback.flatMap { times.firstIndex(of: $0) } ?? 0)
     }
 
-    /// Новий час збору [companion] на афішу [parent], спершу — [target] (пропозиція R7а чи поточний час).
     init(moving companion: Event, parent: CompanionParent, startsAt: String, to target: String) {
         title = TitleRules.shared.display(title: parent.title); parentId = parent.id; timeZone = companion.timeZone
         moving = companion.id
@@ -192,7 +180,7 @@ struct CompanionSheet: View {
         return rest == 0 ? Copy.duration_hours("\(hours)") : Copy.duration_hours("\(hours)") + " " + Copy.duration_minutes("\(rest)")
     }
 
-    /// Значення з кнопками «−» і «+». Підписи кнопок — для VoiceOver.
+    /// Підписи кнопок «−» і «+» — для VoiceOver.
     private func stepper(_ label: String, value: String, caption: String?,
                          minus: (String, Bool, () -> Void), plus: (String, Bool, () -> Void)) -> some View {
         HStack(spacing: Space.md) {
@@ -231,8 +219,7 @@ struct CalendarSession: Identifiable {
 struct ScrimGlyph: View {
     let glyph: PoruchGlyph
     var body: some View {
-        // Коло завжди біле, бо лежить на довільному фото, тож і гліф завжди темний: `Palette.ink`
-        // у темній темі майже білий, і кнопки «назад» та «зберегти» ставали порожніми колами.
+        // Гліф завжди темний: коло біле на будь-якому фото, а `Palette.ink` у темній темі майже білий.
         PoruchIcon(glyph: glyph, size: 19).foregroundStyle(Color(light: 0x1D1D1F, dark: 0x1D1D1F))
             .frame(width: 40, height: 40).background(.white.opacity(0.92), in: Circle())
             .overlay(Circle().strokeBorder(.black.opacity(0.06), lineWidth: 1))
@@ -250,7 +237,6 @@ struct ScrimButton: View {
     }
 }
 
-/// На що скарга: на подію чи на того, хто її опублікував.
 enum ReportTarget: String, Identifiable {
     case event, organizer, message, person
     var id: String { rawValue }
@@ -264,8 +250,6 @@ enum ReportTarget: String, Identifiable {
     }
 }
 
-/// Скарга: іменована причина для сортування черги модерації плюс необов'язковий текст.
-/// Кнопка замість форми: сама оцінка — у `RateSheet`, як у «Моїх подіях».
 struct RateEventSection: View {
     let event: Event
     let mine: EventRating?
@@ -283,8 +267,6 @@ struct RateEventSection: View {
     }
 }
 
-/// «Як пройшло?»: бал 1–5, що сподобалось, кілька слів організатору. Повторна відправка
-/// замінює попередню. Спільна для деталей і «Моїх подій».
 struct RateSheet: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
@@ -293,7 +275,7 @@ struct RateSheet: View {
     @State private var score: Int
     @State private var tags: Set<String>
     @State private var comment: String
-    /// Перемикач «Стежити за організатором». Nil — не чіпали: тоді початкове значення дає стан підписок.
+    /// Nil — не чіпали: значення дає стан підписок.
     @State private var follow: Bool?
 
     init(event: Event, mine: EventRating?) {
@@ -304,11 +286,8 @@ struct RateSheet: View {
     }
 
     private var mutating: Bool { model.state?.mutating == true }
-    /// Теги за категорією події: спершу про суть, далі загальні.
     private var offered: [RatingTag] { RatingRules.shared.tagsFor(category: event.category) }
-    /// Організатор, за яким можна стежити: у афіші його нема, а за собою не стежать.
     private var organizerId: String? { event.organizerId.flatMap { $0 == model.state?.session.userId ? nil : $0 } }
-    /// Що показує перемикач. Нова оцінка — увімкнено, змінена — як є, щоб не підписати знову того, від кого відписались.
     private var followOrganizer: Bool {
         guard let organizerId else { return false }
         return follow ?? FollowRules.shared.followOnRating(
@@ -381,7 +360,7 @@ struct RateSheet: View {
             VStack(spacing: Space.xs) {
                 PrimaryButton(title: mine == nil ? Copy.rate_send : Copy.rate_update, loading: mutating,
                               enabled: score > 0 && !mutating) {
-                    // Порядок шторки, не порядок тапів.
+                    // Теги в порядку шторки, не тапів.
                     model.app.rateEvent(id: event.id, score: Int32(score), comment: comment,
                                         tags: offered.filter { tags.contains($0.key) },
                                         followOrganizer: organizerId == nil ? nil : KotlinBoolean(bool: followOrganizer))
@@ -431,7 +410,6 @@ func ratingTagTitle(_ tag: RatingTag) -> String {
     }
 }
 
-/// Відгуки для організатора: середнє, що сподобалось, коментарі — без імен.
 struct RatingsSummary: View {
     let ratings: [EventRating]
     var body: some View {
@@ -462,7 +440,6 @@ struct RatingsSummary: View {
     }
 }
 
-/// Пʼять зірок у відгуку організатора.
 struct Stars: View {
     let score: Int
     var size: CGFloat

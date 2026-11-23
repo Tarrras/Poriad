@@ -5,21 +5,14 @@ import app.poruch.domain.PushPlatform
 import app.poruch.domain.PushTokens
 import app.poruch.domain.Zone
 import kotlinx.serialization.json.addJsonObject
-import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
-/** Токени через RPC. Сервер без міграції пушів — тиша: застосунок і так працює на локальних сповіщеннях. */
+/** Сервер без міграції пушів — тиша ([quiet]): застосунок і так працює на локальних сповіщеннях. */
 internal class SupabasePushTokens(private val rpc: EventRpc) : PushTokens {
-    /**
-     * З позначками того, що цей застосунок уміє: `companion_decision` — питання про час збору (R7а), тож сервер питає
-     * організатора, а не зсуває збір одразу; `companion` — пуш «Хтось шукає компанію на вашу збережену подію»
-     * (docs/companions.md), якого Android 1.3.1 не показав би; `company` — пуші «Хочу піти з компанією» (1.4,
-     * docs/return-hooks.md). Сервер без R7а третього параметра не знає — тоді
-     * реєструємо без нього.
-     */
+    /** `p_features` — які пуші ця збірка вміє показати; сервер шле лише їх. Старий сервер параметра не знає — без нього. */
     override suspend fun register(token: String, platform: PushPlatform) = quiet {
         try {
             rpc.call("register_push_token", buildJsonObject {
@@ -76,13 +69,11 @@ internal class SupabasePushTokens(private val rpc: EventRpc) : PushTokens {
         const val COMPANION_DECISION = "companion_decision"
         const val COMPANION = "companion"
         const val COMPANY = "company"
-        /** Бачить «Запитати організатора» (1.4): на цьому пристрої організатор побачить питання. */
         const val QUESTIONS = "questions"
-        /** Показує пуші про рішення організатора (1.5): `approved`, `declined`, `promoted`. */
         const val DECISION = "decision"
     }
 
     private suspend inline fun quiet(block: () -> Unit) {
-        try { block() } catch (e: CancellationException) { throw e } catch (e: AppFailure) { if (!e.isMissingFunction()) throw e }
+        try { block() } catch (e: AppFailure) { if (!e.isMissingFunction()) throw e }
     }
 }

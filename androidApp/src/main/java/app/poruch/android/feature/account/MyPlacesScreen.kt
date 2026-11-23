@@ -38,10 +38,6 @@ import app.poruch.domain.DistrictHit
 import app.poruch.domain.Zone
 import app.poruch.domain.ZoneRules
 
-/**
- * «Мої місця» (docs/my-places.md): райони й кола, де людина буває. Нова зустріч від людей у них — пуш «Біля вас»,
- * афіша поруч — у дайджесті. Рядок нікуди не веде: зону лише прибирають, а додають кнопками під списком.
- */
 @Composable
 fun MyPlacesScreen(state: MyPlacesState, onIntent: (MyPlacesIntent) -> Unit) {
     val colors = Poruch.colors
@@ -75,7 +71,6 @@ fun MyPlacesScreen(state: MyPlacesState, onIntent: (MyPlacesIntent) -> Unit) {
             if (state.zones.isEmpty()) EmptyState(
                 PoruchIcons.pin, stringResource(R.string.places_empty_title), stringResource(R.string.places_empty_hint)
             ) else GroupedRows {
-                // Новіші — останніми, як у списку на телефоні: понад десять іде найстаріше, тобто верхнє.
                 state.zones.forEachIndexed { index, zone ->
                     if (index > 0) HairLine(Modifier.padding(start = Spacing.lg + 40.dp + Spacing.md))
                     ZoneRow(zone, state.districts, state.city) { onIntent(MyPlacesIntent.Remove(zone.key)) }
@@ -85,7 +80,6 @@ fun MyPlacesScreen(state: MyPlacesState, onIntent: (MyPlacesIntent) -> Unit) {
                 stringResource(R.string.places_full, ZoneRules.MAX), style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary
             )
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                // Місто без районів — лише коло.
                 if (state.districts.isNotEmpty()) SecondaryButton(
                     stringResource(R.string.places_add_district), { onIntent(MyPlacesIntent.ShowDistricts(true)) },
                     Modifier.fillMaxWidth(), icon = PoruchIcons.district
@@ -101,7 +95,6 @@ fun MyPlacesScreen(state: MyPlacesState, onIntent: (MyPlacesIntent) -> Unit) {
     if (state.pickingCircle) CirclePicker(state, onIntent)
 }
 
-/** Район: назва й «Район» чи «Місцевість»; коло: «Коло 2 км» і район центру. Праворуч — «×», що прибирає зону. */
 @Composable
 private fun ZoneRow(zone: Zone, districts: List<District>, city: String, onRemove: () -> Unit) {
     val colors = Poruch.colors
@@ -111,7 +104,6 @@ private fun ZoneRow(zone: Zone, districts: List<District>, city: String, onRemov
         is Zone.Area -> {
             title = zone.name
             val locality = districts.firstOrNull { it.id == zone.districtId }?.isLocality == true
-            // Зона з іншого міста — з назвою міста: район «Центральний» є не в одному.
             subtitle = listOfNotNull(
                 stringResource(if (locality) R.string.places_locality else R.string.places_district),
                 zone.city.takeIf { it.isNotBlank() && it != city }
@@ -146,7 +138,6 @@ private fun ZoneRow(zone: Zone, districts: List<District>, city: String, onRemov
     }
 }
 
-/** Райони й місцевості міста з дзвінками: тап по рядку чи дзвінку — стежити чи перестати, шторка лишається. */
 @Composable
 private fun DistrictPickerSheet(state: MyPlacesState, onIntent: (MyPlacesIntent) -> Unit) {
     val colors = Poruch.colors
@@ -167,7 +158,6 @@ private fun DistrictPickerSheet(state: MyPlacesState, onIntent: (MyPlacesIntent)
             ) {
                 val (localities, districts) = state.hits.partition { it.district.isLocality }
                 if (districts.isNotEmpty()) DistrictsGroup(districts, followed = followed, onFollow = toggle, onOpen = toggle)
-                // Усі місцевості, а не лише з подіями, як на мапі: стежать і за тихим районом, де живуть.
                 if (localities.isNotEmpty()) DistrictsGroup(
                     localities, title = stringResource(R.string.search_localities_group),
                     followed = followed, onFollow = toggle, onOpen = toggle
@@ -177,20 +167,15 @@ private fun DistrictPickerSheet(state: MyPlacesState, onIntent: (MyPlacesIntent)
     }
 }
 
-/**
- * Коло навколо точки: мапа рухається під шпилькою в центрі, коло поверх неї росте й меншає з масштабом. Радіус — 1, 2
- * чи 3 км, як приймає сервер. Як вибір точки в редакторі, але без адреси: точніше за ~100 м сервер і не зберігає.
- */
 @Composable
 private fun CirclePicker(state: MyPlacesState, onIntent: (MyPlacesIntent) -> Unit) {
     val colors = Poruch.colors
     var center by remember { mutableStateOf(state.latitude to state.longitude) }
     var radius by rememberSaveable { mutableIntStateOf(ZoneRules.RADIUS) }
-    /** Метрів на dp у центрі; 0 — мапа ще не сказала. */
+    // 0 — мапа ще не сказала масштаб.
     var metersPerDp by remember { mutableDoubleStateOf(0.0) }
     val controller = remember { MapController() }
     val close = { onIntent(MyPlacesIntent.ShowCircle(false)) }
-    // Від краю до краю, як стос і квиток: мапа йде під системні смуги, а не стоїть вікном у сірій рамці.
     Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Box(Modifier.fillMaxSize().background(colors.canvas)) {
             EventMap(
@@ -199,8 +184,7 @@ private fun CirclePicker(state: MyPlacesState, onIntent: (MyPlacesIntent) -> Uni
                 onCenterChanged = { latitude, longitude -> center = latitude to longitude },
                 onScaleChanged = { metersPerDp = it }
             )
-            // Коло й шпилька не приймають дотиків: мапа під ними має тягтися. Межа — перфорацією, як межа району на мапі
-            // (EventMap: крапки 3,5 чорнилом через 8 на паперовій підкладці): зона — лінія відриву, а не суцільний контур.
+            // Перфорація як межа району в EventMap: крапки 3,5 чорнилом через 8 на паперовій підкладці.
             val fill = colors.brand.copy(alpha = 0.12f)
             val casing = colors.surface.copy(alpha = 0.7f)
             val dots = colors.ink
@@ -238,7 +222,6 @@ private fun CirclePicker(state: MyPlacesState, onIntent: (MyPlacesIntent) -> Uni
                     .navigationBarsPadding().padding(Spacing.page),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md)
             ) {
-                // Той самий підпис, що ляже в список: район центру або «Точка на мапі».
                 val label = state.districts.firstOrNull { !it.isLocality && it.contains(center.first, center.second) }?.name
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically) {
                     Icon(PoruchIcons.pin, null, Modifier.size(18.dp), tint = colors.inkSecondary)

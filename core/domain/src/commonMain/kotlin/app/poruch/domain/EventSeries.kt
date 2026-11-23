@@ -4,23 +4,10 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
-/**
- * Прокат — одна картка, скільки б сеансів у ньому не було: без згортання близько чверті стрічки
- * була б тим самим рядком з іншою датою.
- *
- * На відміну від [DuplicateEvents], сеанси не дублікати: на кожен окремий квиток. Тому вони не
- * ховаються, а збираються в [EventIndexEntry.sessions]: картка показує найближчий, екран деталей
- * дає вибір дати. У базі нічого не зливається, збережена подія вказує на конкретний вечір.
- *
- * Викликати після [DuplicateEvents.fold], інакше той самий сеанс від двох продавців стане двома
- * сеансами прокату.
- */
+/** Викликати після [DuplicateEvents.fold], інакше той самий сеанс від двох продавців стане двома сеансами прокату. */
 object EventSeries {
 
-    /**
-     * Збирає сеанси прокату в одну картку. Представник — найраніший сеанс, а закріплений ([EventIndexEntry.pinned]) — сам:
-     * пін і промокод стоять на конкретному вечорі, і картка першою в «У місті» має вести саме на нього. Решта в `sessions` за часом.
-     */
+    /** Представник — найраніший сеанс, а закріплений ([EventIndexEntry.pinned]) — сам: пін і промокод стоять на конкретному вечорі. */
     fun fold(events: List<EventIndexEntry>): List<EventIndexEntry> {
         if (events.size < 2) return events
 
@@ -57,14 +44,8 @@ object EventSeries {
     }
 
     /**
-     * Сеанси прокату для каруселі на екрані деталей, за часом. Порожньо, якщо вибору немає.
-     *
-     * Скасований сеанс в індекс не потрапляє, тож за id його прокат не знайти. Такий (відкритий,
-     * наприклад, зі «Збережених») зводимо до прокату за тим самим ключем, що й [fold]: місце
-     * плюс зведена назва, і показуємо в каруселі позначеним.
-     *
-     * Карусель показує лише те, що є в поточному індексі: під фільтром «Сьогодні» будуть
-     * сьогоднішні сеанси. Окремий запит на кожне відкриття того не вартий.
+     * Скасованого сеансу в індексі нема, тож його прокат шукаємо за ключем [fold]. Лише з поточного індексу: під фільтром
+     * «Сьогодні» — сьогоднішні сеанси.
      */
     fun sessionsOf(event: Event, index: List<EventIndexEntry>): List<EventSession> {
         val own = EventSession(event.id, event.startsAt, event.timeZone, cancelled = event.isCancelled)
@@ -87,7 +68,7 @@ object EventSeries {
             .sortedWith(compareBy({ it.startInstant?.epochSeconds ?: Long.MAX_VALUE }, { it.id }))
     }
 
-    /** Скільки днів у прокаті, крім першого. День рахуємо в поясі сеансу, а не в UTC. */
+    /** День у поясі сеансу, а не в UTC. */
     fun otherDays(sessions: List<EventSession>): Int {
         if (sessions.size < 2) return 0
         val days = sessions.mapNotNullTo(HashSet()) { session ->
@@ -98,7 +79,6 @@ object EventSeries {
         return maxOf(days.size - 1, 0)
     }
 
-    /** Ключ місця або null для того, що не збирається: кімнати спільноти й нерозбірного часу. */
     private fun EventIndexEntry.seriesPlace(): Long? {
         if (isCommunity) return null
         if (startsAtInstant() == null) return null
@@ -110,18 +90,14 @@ object EventSeries {
         runCatching { Instant.parse(startsAt) }.getOrNull()?.epochSeconds
 
     /**
-     * Розбиває події однієї точки на прокати за точним збігом зведеної назви. Порога схожості
-     * немає навмисно: вкладеність з [DuplicateEvents.similarity] зліпила б «Feels Garden Beer #9»
-     * і «O.Torvald на Feels Garden Beer #9» в один прокат і сховала б справжній концерт.
-     * Зведення назви спільне з [DuplicateEvents], тож «Балет "Баядерка"» і «Баядерка (ОНАТОБ)» —
-     * один прокат.
+     * За точним збігом зведеної назви. Порога схожості навмисно нема: вкладеність зліпила б «Feels Garden Beer #9» і
+     * «O.Torvald на Feels Garden Beer #9».
      */
     private fun List<EventIndexEntry>.runs(): List<List<EventIndexEntry>> {
         val runs = LinkedHashMap<Set<String>, MutableList<EventIndexEntry>>()
         val alone = mutableListOf<List<EventIndexEntry>>()
         for (event in sortedBy { it.id }) {
             val tokens = with(DuplicateEvents) { event.title.tokens() }
-            // Назва без токенів («Концерт», «Шоу») не збирається ні з чим.
             if (tokens.isEmpty()) alone += listOf(event)
             else runs.getOrPut(tokens) { mutableListOf() } += event
         }

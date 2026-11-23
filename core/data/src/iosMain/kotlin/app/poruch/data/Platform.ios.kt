@@ -6,7 +6,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.darwin.Darwin
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
-// Darwin за замовчуванням чекає хвилину: `mutating` тримав би екран стільки ж.
+// Darwin за замовчуванням чекає хвилину, і екран дії висів би стільки ж.
 actual fun platformHttpClient() = HttpClient(Darwin) { install(io.ktor.client.plugins.HttpTimeout) { connectTimeoutMillis = 10_000; requestTimeoutMillis = 30_000; socketTimeoutMillis = 30_000 } }
 actual fun platformDatabaseDriver(): SqlDriver = NativeSqliteDriver(PoruchDatabase.Schema, "poruch.db")
 

@@ -8,17 +8,11 @@ import app.poruch.domain.TimeSlot
 import app.poruch.data.cache.PoruchDatabase
 import kotlinx.serialization.json.*
 
-/**
- * Відповіді онбордингу на пристрої. Живуть під префіксом `device:`, який не чистить вихід
- * з акаунта. З акаунтом категорії їдуть і на сервер (`SupabasePreferencesRepository`), а ця
- * копія відповідає миттєво на старті.
- */
 class LocalTasteStore(private val database: PoruchDatabase) : TasteStore {
     override fun read(): Taste {
         val stored = database.cacheQueries.readDevice(KEY).executeAsOneOrNull() ?: return Taste()
         val json =
             runCatching { Json.parseToJsonElement(stored).jsonObject }.getOrNull() ?: return Taste()
-        // Невідомі значення відкидаємо: застаріле ранжувало б проти нічого.
         return Taste(
             interests = json.strings("interests").map(EventCategory::fromKey).filter { it != EventCategory.UNKNOWN },
             times = json.strings("times").mapNotNull(TimeSlot::fromKey),

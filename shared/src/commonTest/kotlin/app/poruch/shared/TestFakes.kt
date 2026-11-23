@@ -6,40 +6,25 @@ import app.poruch.events.EventActions
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 
-// Підробки для тестів [PoruchApp]: усе в пам'яті, з лічильниками викликів і перемикачами збоїв.
-
 internal class Auth: AuthRepository {
     override val session=MutableStateFlow<UserSession?>(UserSession("user","token","refresh",9999999999))
     override suspend fun signIn(email:String,password:String) {}
-    /** Чи повертає бекенд сесію одразу; без підтвердження пошти — ні. */
-    var signUpSignsIn=true
-    /** Дата, з якою пішла реєстрація; null — галочка. */
-    var signedUpWith:String?="unset"
-    override suspend fun signUp(email:String,password:String,name:String,birthDate:String?):Boolean {
-        signedUpWith=birthDate
-        if(signUpSignsIn) session.value=UserSession("fresh","token","refresh",9999999999)
-        return signUpSignsIn
-    }
     val codesSent=mutableListOf<String>()
     override suspend fun sendCode(email:String) { codesSent+=email }
-    /** Єдиний код, який підробка приймає; вхід ним дає сесію [codeUser]. */
     var validCode="123456"
     var codeUser="code-user"
     override suspend fun verifyCode(email:String,code:String) {
         if(code!=validCode) fail(AppError.InvalidCode)
         session.value=UserSession(codeUser,"token","refresh",9999999999,setOf("email"),setOf("otp"))
     }
-    /** Сервер не впізнав прострочений токен: локально вихід усе одно відбувся. */
     var signOutRefused=false
     override suspend fun signOut() { session.value=null; if(signOutRefused) fail(AppError.SessionRequired) }
     override suspend fun accessToken()=session.value?.accessToken
     override suspend fun requestPasswordReset(email:String) {}
     var updated=false
-    /** Поточний пароль, з яким пішла зміна: його звіряє й сервер. */
     var updatedWithCurrent:String?=null
     override suspend fun updatePassword(password:String,current:String?) { updated=true; updatedWithCurrent=current }
     override suspend fun handleCallback(url:String):Boolean { session.value=UserSession("recovered","new","refresh",9999999999); return true }
-    /** Єдиний пароль, який підробка вважає правильним; null — приймає будь-який. */
     var currentPassword:String?=null
     override suspend fun verifyPassword(password: String) { if(currentPassword!=null&&password!=currentPassword) fail(AppError.InvalidCredentials) }
     var deletedWithAppleCode:String?=null
@@ -47,12 +32,10 @@ internal class Auth: AuthRepository {
     var deleted=false
     override suspend fun deleteAccount(password:String?,appleAuthorizationCode:String?) { deleted=true; deletedWithPassword=password; deletedWithAppleCode=appleAuthorizationCode; session.value = null }
     override fun idTokenNonce()="hashed-nonce"
-    /** Сесія, яку дасть вхід ID-токеном: провайдер — з неї. */
     var idTokenUser="oauth-user"
     override suspend fun signInWithIdToken(provider:IdProvider,idToken:String) { session.value=UserSession(idTokenUser,"token","refresh",9999999999,setOf(provider.key)) }
 }
 
-/** Підробка реалізує всі п'ять інтерфейсів, бо [PoruchApp] користується всіма. */
 internal class Events: EventDiscovery, SavedEvents, EventAuthoring, EventParticipation, EventRequests, EventChat {
     val sent=mutableListOf<Pair<String,String>>()
     var chatMessages=emptyList<ChatMessage>()
@@ -89,30 +72,21 @@ internal class Events: EventDiscovery, SavedEvents, EventAuthoring, EventPartici
     var failSave=false
     var failDetails=false
     var results=emptyList<Event>()
-    /** Скільки карток сервер кладе у відповідь одразу. Решта окремим запитом. */
     var inlineCards=Int.MAX_VALUE
-    /** Що сервер відбирає за датою й «Від людей». За замовчуванням — нічого, як раніше. */
     var serves:(EventQuery,Event)->Boolean={ _,_ -> true }
-    /** Чим падає видача; null — не падає. */
     var discoverError:AppError?=null
-    /** Скільки їде видача. */
     var discoverDelay=100L
     override suspend fun discover(query:EventQuery):DiscoveryPage { queries+=query; delay(discoverDelay); discoverError?.let { fail(it) }; return page(results.filter { e -> query.text.let { it==null || it in e.title } && serves(query,e) },inlineCards) }
     override fun cached(query:EventQuery)=DiscoveryPage.Empty
-    /** Картки, яких нема у видачі, але сервер їх віддає за id: подія, відкрита посиланням. */
     var offFeedCards=emptyList<Event>()
-    /** Надгробок → жива подія, як `private.live_event_id` у `event_cards_by_ids`. */
     var mergedInto=emptyMap<String,String>()
-    /** Скільки їде запит карток за id. */
     var cardsDelay=0L
     override suspend fun cards(ids:List<String>):List<Event> { cardRequests+=ids; delay(cardsDelay); val live=ids.map { mergedInto[it]?:it }; return (results+offFeedCards).filter { it.id in live } }
     var failPending=false
     var failFacts=false
     var detailsById=emptyMap<String,Event>()
-    /** Запит на мертвому з'єднанні: висить, доки його не скасують. */
     var hangDetails=false
     var detailsCalls=0
-    /** Деталі щойно створеної події: без них відкриття після публікації каже «подія недоступна» і перебиває банер. */
     var detailsOfCreated=false
     override suspend fun details(id:String):Event? {
         detailsCalls++; if(hangDetails) awaitCancellation(); if(failDetails) fail(detailsError)
@@ -140,7 +114,6 @@ internal class Events: EventDiscovery, SavedEvents, EventAuthoring, EventPartici
     override suspend fun safety(id:String):EventSafety? = null
     var companionCards=emptyList<CompanionCard>()
     override suspend fun companions(parentId:String)=companionCards
-    /** «Хочу піти з компанією»: тизер, мої наміри по черзі, [mutual] — друга сторона вже сказала «Піти разом». */
     var teaser:CompanyTeaser?=null
     val intents=mutableListOf<Pair<String,Boolean>>()
     var mutual=false
@@ -150,7 +123,6 @@ internal class Events: EventDiscovery, SavedEvents, EventAuthoring, EventPartici
         if(intends(eventId)) listOf(CompanyPerson("anna","Анна",null,null,null,emptyList(),0,false,mutual,null)) else emptyList()
     override suspend fun setCompanyIntent(id:String,on:Boolean):Int { intents+=id to on; return teaser?.count?:0 }
     override suspend fun companyYes(id:String,userId:String)=CompanyMatch(mutual,if(mutual) "c9" else null)
-    /** Запрошення: токен → (подія, хто кличе), як `invite_inviter`; [failInvite] — сервер відмовив створити. */
     var invites=mapOf<String,Pair<String,Inviter>>()
     var failInvite=false
     val invited=mutableListOf<String>()
@@ -177,22 +149,17 @@ internal class Events: EventDiscovery, SavedEvents, EventAuthoring, EventPartici
     override suspend fun savedIds()=emptyList<String>()
     override suspend fun save(id:String) { delay(100); saves+=id; if(failSave) fail(AppError.Network) }
     override suspend fun unsave(id:String) { delay(100); unsaves+=id; if(failSave) fail(AppError.Network) }
-    /** Чернетки, з якими пішли `create_event` і `update_event`, по черзі. */
     val createdDrafts=mutableListOf<EventDraft>()
     val updatedDrafts=mutableListOf<EventDraft>()
     var failUpdate=false
-    /** Чим відмовляє `update_event`, коли [failUpdate]: мережа — відповіді не дочекались, інше — явна відмова. */
     var updateError:AppError=AppError.Network
-    /** Чим відмовляє `create_event`; null — не відмовляє. */
     var createError:AppError?=null
     override suspend fun create(id:String,draft:EventDraft):String { createIds+=id; createdDrafts+=draft; if(failCreate) fail(AppError.Network); createError?.let { fail(it) }; return id }
     override suspend fun update(id:String,draft:EventDraft):String { updatedDrafts+=draft; if(failUpdate) fail(updateError); return id }
     override suspend fun cancel(id:String) {}
-    /** Що й куди вантажили (`photo:…`, `video:…`, `copy:…`), по черзі; [failUploads] — ключі, на яких сховище падає. */
     val uploads=mutableListOf<String>()
     var failUploads=emptySet<String>()
     val deletedFiles=mutableListOf<String>()
-    /** Прогрес, який бачила кожна завантажка: [AppState.mediaUpload] на її початку. */
     var progress:(()->MediaUpload?)?=null
     val progressSeen=mutableListOf<MediaUpload?>()
     private fun stored(key:String,eventId:String):String {
@@ -204,7 +171,6 @@ internal class Events: EventDiscovery, SavedEvents, EventAuthoring, EventPartici
     override suspend fun uploadVideo(eventId:String,bytes:ByteArray)=stored("video:${bytes.decodeToString()}",eventId)
     override suspend fun copyMedia(url:String,eventId:String)=stored("copy:$url",eventId)
     override suspend fun deleteImage(url:String) { deletedFiles+=url }
-    /** Що відповідає `parse-announcement`; [announceError] — чим падає. */
     var announced=AnnouncementFill("Клуб","Читаємо разом",EventCategory.SOCIAL)
     var announceError:AppError?=null
     val announceCalls=mutableListOf<List<String>>()
@@ -228,13 +194,11 @@ internal class Events: EventDiscovery, SavedEvents, EventAuthoring, EventPartici
     override suspend fun declineMember(eventId:String,userId:String) {}
 }
 
-/** Місто в пам'яті замість бази пристрою. */
 internal class Cities(var stored:CityResult?=null, var manual:Boolean=false): CityStore {
     override fun read()=stored
     override fun write(city:CityResult, manual:Boolean) { stored=city; this.manual=manual }
     override fun manual()=manual
 }
-/** Підписки в пам'яті: сервер приймає з паузою, а список і стрічку віддає, як записав. */
 internal class FollowsFake: Follows {
     var list=emptyList<Follow>()
     var feed=emptyList<Event>()
@@ -259,7 +223,6 @@ internal class FollowsFake: Follows {
     }
 }
 
-/** Профілі в пам'яті: свій — [mine], чужі — [cards]; видалені файли записуються. */
 internal class Profiles: ProfileRepository {
     var mine=Profile("user","Я",null,null,"2026-09-01T00:00:00Z",0,0,"me@example.invalid")
     var cards=mapOf<String,Profile>()
@@ -274,7 +237,6 @@ internal class Profiles: ProfileRepository {
     override suspend fun deleteImage(url:String) { deleted+=url }
 }
 
-/** Скарги й блокування записуються, а не надсилаються. */
 internal class Safety(var facts: AccountFacts = AccountFacts("1990-01-01")): SafetyRepository {
     var fail=false
     val reports=mutableListOf<Triple<String,ReportReason,String?>>()
@@ -283,7 +245,6 @@ internal class Safety(var facts: AccountFacts = AccountFacts("1990-01-01")): Saf
     override suspend fun account()=if(fail) fail(AppError.ServiceUnavailable) else facts
     override suspend fun declareBirthDate(date:String) { declared=date; facts=facts.copy(birthDate=date) }
     var adultConfirmations=0
-    /** Галочка не дійшла (мережа): лишається запасний крок. */
     var adultFails=false
     override suspend fun confirmAdult() {
         if(adultFails) fail(AppError.Network)
@@ -297,13 +258,11 @@ internal class Safety(var facts: AccountFacts = AccountFacts("1990-01-01")): Saf
     override suspend fun blocked()=this.blocked.map { Attendee(it,"Заблокований",null) }
 }
 
-/** Копія відповідей на пристрої. Поле, щоб тест міг прочитати записане. */
 internal class Answers(var stored: Taste = Taste()): TasteStore {
     override fun read() = stored
     override fun write(taste: Taste) { stored = taste }
 }
 
-/** Прапорець нагадувань пристрою в пам'яті. */
 internal class Reminders(var on: Boolean = false, var digest: Boolean = true): ReminderPreferenceStore {
     override fun enabled() = on
     override fun setEnabled(enabled: Boolean) { on = enabled }
@@ -311,7 +270,6 @@ internal class Reminders(var on: Boolean = false, var digest: Boolean = true): R
     override fun setDigestEnabled(enabled: Boolean) { digest = enabled }
 }
 
-/** Закладки гостя в пам'яті замість `device:saved`. */
 internal class GuestSaves(var stored:List<String> = emptyList()): GuestSavedStore {
     override fun ids()=stored
     override fun write(ids:List<String>) { stored=ids }
@@ -332,7 +290,6 @@ internal class Tickets(var stored:List<WalletTicket> = emptyList()): TicketStore
     override fun write(tickets:List<WalletTicket>) { stored=tickets }
 }
 
-/** [PoruchApp] на підробках. Безпека, профілі, смак і нагадування — свої на кожен виклик, якщо тест не дав власних. */
 internal fun testApp(
     events:Events, scope:CoroutineScope, auth:Auth=Auth(), creationIdentity:CreationIdentityStore?=null,
     safety:SafetyRepository?=Safety(), profiles:ProfileRepository?=Profiles(), taste:TasteStore?=Answers(), reminders:ReminderPreferenceStore?=Reminders(),
@@ -346,7 +303,6 @@ internal fun testApp(
     safety=safety, profiles=profiles, tasteStore=taste, reminderStore=reminders, creationIdentity=creationIdentity, scope=scope
 )
 
-/** Ключ ідемпотентності в пам'яті, як `PersistentCreationIdentity`: той самий відбиток — той самий id, доки не [clear]. */
 internal class Identities: CreationIdentityStore {
     private var pending:Pair<String,String>?=null
     var clears=0
@@ -357,7 +313,6 @@ internal class Identities: CreationIdentityStore {
     override fun clear() { clears++; pending=null }
 }
 
-/** Підробка віддає індекс і перші картки однією відповіддю, як сервер. */
 internal fun page(events: List<Event>, inlineCards: Int = Int.MAX_VALUE) = DiscoveryPage(
     index = events.map {
         EventIndexEntry(

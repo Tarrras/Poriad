@@ -48,7 +48,6 @@ import app.poruch.android.R
 fun PoruchSearchField(
     value: String, onValueChange: (String) -> Unit, placeholder: String,
     modifier: Modifier = Modifier, activeFilters: Int = 0, onFilters: (() -> Unit)? = null,
-    /** Поле з'явилося на вимогу людини (іконка пошуку): курсор одразу в ньому. */
     autoFocus: Boolean = false
 ) {
     val colors = Poruch.colors
@@ -124,7 +123,7 @@ fun PoruchSearchField(
 fun PoruchField(
     value: String, onValueChange: (String) -> Unit, label: String, modifier: Modifier = Modifier,
     singleLine: Boolean = true, error: String? = null, supporting: String? = null,
-    /** Фокус для екрана, що відкривається заради цього поля. [modifier] лягає на колонку, а фокус потрібен введенню. */
+    /** [modifier] лягає на колонку, а фокус потрібен введенню. */
     focusRequester: FocusRequester? = null
 ) {
     val colors = Poruch.colors
@@ -163,25 +162,18 @@ fun PoruchField(
     }
 }
 
-/** Поле з малим підписом над рамкою замість плаваючого плейсхолдера Material: форма читається як список названих речей. */
 @Composable
 fun LabelledField(
     label: String, value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier,
     placeholder: String = "", singleLine: Boolean = true, hint: String? = null,
-    /** Багаторядкове поле відкривається цієї висоти, щоб читалось як місце для абзацу. */
     minLines: Int = if (singleLine) 1 else 4,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    /** Що робить клавіша дії клавіатури («Надіслати»). */
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
-    /** Фокус для екрана, що відкривається заради цього поля. */
     focusRequester: FocusRequester? = null,
-    /** Що не так із полем: під ним, кольором помилки. */
     error: String? = null,
     trailing: @Composable (() -> Unit)? = null,
-    /** Свій голос поля замість тексту інтерфейсу: цифри коду з листа. */
     textStyle: TextStyle? = null,
-    /** Що це за поле для автозаповнення системи: код з SMS чи листа. */
     contentType: ContentType? = null
 ) {
     val colors = Poruch.colors
@@ -196,12 +188,10 @@ fun LabelledField(
             modifier = Modifier.clearAndSetSemantics { }
         )
         Row(
-            // Висота вміщує 48 dp ціль кінцевого контролу, не переростаючи сусіднє поле.
             Modifier
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = 56.dp)
-                // Біле поле на сірому полотні: `surfaceMuted` відрізнявся від полотна на два тони і поле зникало.
-                // У шторці навпаки — див. [LocalFieldSurface].
+                // Біле поле на сірому полотні, у шторці — тихе: див. [LocalFieldSurface].
                 .background(LocalFieldSurface.current ?: colors.surface, Radius.sm)
                 .padding(horizontal = Spacing.lg, vertical = if (singleLine) 0.dp else Spacing.md),
             verticalAlignment = if (singleLine) Alignment.CenterVertically else Alignment.Top,
@@ -248,10 +238,7 @@ fun LabelledField(
     }
 }
 
-/**
- * Перемикач видимості пароля для [LabelledField]. Іконка — стан, як у системному полі Android:
- * відкрите око, коли пароль видно, перекреслене — коли приховано. Підпис для TalkBack — дія.
- */
+/** Іконка — стан, як у системному полі Android; підпис для TalkBack — дія. */
 @Composable
 fun PasswordRevealIcon(revealed: Boolean, onToggle: () -> Unit) {
     Icon(
@@ -266,55 +253,9 @@ fun PasswordRevealIcon(revealed: Boolean, onToggle: () -> Unit) {
     )
 }
 
-/** Поле з вибором замість введення: дата, місце. Виглядає як [LabelledField], щоб форма лишалась одним списком. */
-@Composable
-fun PickerField(
-    label: String, value: String, onClick: () -> Unit, modifier: Modifier = Modifier,
-    placeholder: String = "", hint: String? = null, icon: ImageVector? = null
-) {
-    val colors = Poruch.colors
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        Text(
-            label.uppercase(),
-            style = MaterialTheme.typography.labelSmall,
-            color = colors.inkTertiary
-        )
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .defaultMinSize(minHeight = 56.dp)
-                // Біле поле на сірому полотні: `surfaceMuted` відрізнявся від полотна на два тони і поле зникало.
-                // У шторці навпаки — див. [LocalFieldSurface].
-                .background(LocalFieldSurface.current ?: colors.surface, Radius.sm)
-                .clip(Radius.sm)
-                .pressable(onClick = onClick)
-                .padding(horizontal = Spacing.lg),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
-        ) {
-            Text(
-                value.ifEmpty { placeholder },
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (value.isEmpty()) colors.inkTertiary else colors.ink,
-                modifier = Modifier.weight(1f)
-            )
-            icon?.let { Icon(it, null, Modifier.size(18.dp), tint = colors.inkTertiary) }
-        }
-        hint?.let {
-            Text(
-                it,
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.inkTertiary
-            )
-        }
-    }
-}
-
 /**
- * «Коли» одним полем: день і година — дві цілі й дві шторки, між ними перфорація, як лінія відриву на квитку. Годину
- * видно й міняють одним дотиком, а не шукають за «Далі» після календаря. Поле, а не квиток: корінець кольору жанру
- * належить квитку події згори, і поле, вбране так само, з ним зливалось. Частина години сталої ширини, тож поля
- * початку й кінця стоять колонками. Відгук на дотик — ripple у межах частини. Те саме, що `DateTimeField` на iOS.
+ * День і година — дві цілі й дві шторки. Частина години сталої ширини, тож поля початку й кінця стоять колонками. Те саме,
+ * що `DateTimeField` на iOS.
  */
 @Composable
 fun DateTimeField(label: String, date: String, time: String, error: String?, onDate: () -> Unit, onTime: () -> Unit) {
@@ -346,7 +287,6 @@ fun DateTimeField(label: String, date: String, time: String, error: String?, onD
     }
 }
 
-/** Частина [DateTimeField]: гліф і значення, відкриває свою шторку. */
 @Composable
 private fun FieldPart(
     icon: ImageVector, text: String, blank: Boolean, description: String, error: String?, modifier: Modifier, onClick: () -> Unit
@@ -366,7 +306,7 @@ private fun FieldPart(
     }
 }
 
-/** Частина [DateTimeField] для TalkBack: кнопка з назвою поля й значенням, помилка — станом. */
+/** Для TalkBack — кнопка з назвою поля й значенням, помилка — станом. */
 private fun Modifier.partSemantics(description: String, error: String?, onClick: () -> Unit) = clearAndSetSemantics {
     contentDescription = description; role = Role.Button
     onClick { onClick(); true }
@@ -374,9 +314,8 @@ private fun Modifier.partSemantics(description: String, error: String?, onClick:
 }
 
 /**
- * Буфер для поля, чиє значення живе у ViewModel: відлуння зі стору приходить на кадр пізніше і
- * при швидкому наборі губило б символи. Буфер приймає вхідне значення лише коли це не відлуння
- * останньої правки (скидання, відновлена чернетка).
+ * Буфер для поля, чиє значення живе у ViewModel: відлуння зі стору приходить на кадр пізніше і при швидкому наборі губило б
+ * символи. Вхідне значення приймаємо лише коли це не відлуння останньої правки (скидання, відновлена чернетка).
  */
 @Composable
 fun rememberBufferedText(value: String, onValueChange: (String) -> Unit): BufferedText {
@@ -394,10 +333,7 @@ fun rememberBufferedText(value: String, onValueChange: (String) -> Unit): Buffer
 
 class BufferedText(val text: String, val onChange: (String) -> Unit)
 
-/**
- * Перемикач у кольорах токенів. Стандартний вимкнений стан бере `surfaceContainerHighest`, якого
- * в нашій схемі нема, і на теплому папері виглядав як сіра пляма без бігунка.
- */
+/** Стандартний вимкнений стан бере `surfaceContainerHighest`, якого в нашій схемі нема: сіра пляма без бігунка. */
 @Composable
 fun PoruchSwitch(
     checked: Boolean,

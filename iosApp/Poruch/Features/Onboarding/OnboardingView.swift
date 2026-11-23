@@ -1,22 +1,17 @@
 import SwiftUI
 import Shared
 
-/// Онбординг: питання, «Пропустити» на кожному кроці. Відповіді пишуться в стор усі разом наприкінці, артисти й райони —
-/// підписками там же; потік завершує стор.
+/// Відповіді пишуться в стор усі разом наприкінці (артисти й райони — підписками там же); потік завершує стор.
 struct OnboardingView: View {
     @EnvironmentObject var model: AppModel
     @State private var step = OnboardingStep.welcome
     @State private var interests: [EventCategory] = []
     @State private var times: [TimeSlot] = []
     @State private var crowd = Crowd.any
-    /// Артисти кроку «Про що сказати?»: підписки ставимо разом з рештою відповідей, на «Готово».
     @State private var artists: [String: PopularArtist] = [:]
-    /// Райони того самого кроку: у «Мої місця» — теж на «Готово».
     @State private var places: Set<Int64> = []
-    /// Шторка міст з кроку «Про що сказати?»: місто ще типове (геолокацію питаємо після «Готово»), а райони — його.
     @State private var citySearch = false
-    /// Невисокий екран (SE): артистів менше, щоб «Райони» з чипом міста були на першому екрані. Перший замір: клавіатура
-    /// поля «Знайти артиста» стискає корінь, і чипи інакше зникали б посеред вибору.
+    /// Лише перший замір: клавіатура поля «Знайти артиста» стискає корінь, і чипи інакше зникали б посеред вибору.
     @State private var short: Bool?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -34,15 +29,12 @@ struct OnboardingView: View {
                         }
                     }
                     .padding(.top, Space.lg)
-                    // Вітання — по центру вільного місця, питання — від верху.
                     .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: step == .welcome ? .center : .topLeading)
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .scrollDismissesKeyboard(.interactively)
-                // Нижче є ще вміст (великий шрифт, малий екран) — індикатор блимає, щоб це було видно.
                 .scrollIndicatorsFlash(trigger: step)
             }
-            // Одна дія внизу: «Пропустити» живе вгорі праворуч і не сперечається з нею.
             PrimaryButton(title: actionLabel) { advance() }.padding(.vertical, Space.lg)
         }
         .padding(.horizontal, Space.page)
@@ -50,13 +42,11 @@ struct OnboardingView: View {
         .onGeometryChange(for: Bool.self) { $0.size.height <= 700 } action: { if short == nil { short = $0 } }
         .background(Palette.canvas.ignoresSafeArea())
         .motion(value: step)
-        // Місто ще не відоме (геолокацію питаємо після «Готово»), тож артисти — ті, хто гастролює країною.
+        // Геолокацію питаємо після «Готово», тож артисти — по країні.
         .task { model.app.loadPopularArtists(everywhere: true) }
         .sheet(isPresented: $citySearch) { CitySearchView().presentationDetents([.medium, .large]) }
-        // Інше місто — інші райони: обрані в попередньому не переносимо.
         .onChange(of: model.state?.city.name) { _, _ in places = [] }
         .onAppear {
-            // Відкрито з профілю: починаємо з минулих відповідей і одразу з питань — знайомі вже знайомі.
             guard let taste = model.state?.taste else { return }
             // ponytail: «Кіно» сховане з вибору, поки вимкнений прапорець `cinema`, тож і зі збереженого смаку його знімаємо —
             // інакше його не прибрати. Повернути разом з плиткою.
@@ -67,7 +57,6 @@ struct OnboardingView: View {
         }
     }
 
-    /// Назад, прогрес трьома сегментами і «Пропустити». На вітанні прогресу ще нема чого показувати.
     private var topRow: some View {
         HStack(spacing: Space.md) {
             if step != .welcome {
@@ -93,7 +82,6 @@ struct OnboardingView: View {
         }.frame(height: 56)
     }
 
-    /// Вітання: перший квиток «Поряд» — слоган надруковано, решта ще порожня, корінці фарбують жанри.
     private var welcome: some View {
         VStack(spacing: Space.section) {
             WelcomeTicket()
@@ -108,7 +96,6 @@ struct OnboardingView: View {
 
     private var interestsStep: some View {
         question(Copy.onboarding_interests_title, Copy.onboarding_interests_hint) {
-            // Ті самі плитки й сітка, що в шторці категорій: чотири в ряд — усі одинадцять видно без прокрутки.
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 76), spacing: Space.sm)], spacing: Space.lg) {
                 // ponytail: «Кіно» сховане, поки прапорець `cinema` вимкнений (1.5) — вибір нічого б не дав. Повернути з прапорцем.
                 ForEach(categories.filter { $0.0 != .cinema }, id: \.0) { entry in
@@ -120,8 +107,6 @@ struct OnboardingView: View {
         }
     }
 
-    /// «Коли вам зручно?» і під ним «Який формат?» — один екран замість двох (рішення власника 02.11): відповіді й
-    /// ранжування ті самі. Формат — чипи одного вибору, за замовчуванням «Будь-який»; під ними — що він означає.
     private var timesStep: some View {
         question(Copy.onboarding_times_title, Copy.onboarding_times_hint) {
             GroupedRows {
@@ -147,20 +132,16 @@ struct OnboardingView: View {
         }
     }
 
-    /// Артисти ще вантажаться (nil) чи є: секція стоїть. Порожньо чи збій — секції нема.
+    /// nil (ще вантажаться) теж рахується; порожньо чи збій — секції нема.
     private var hasArtists: Bool { model.state?.popularArtists?.isEmpty != true }
 
-    /// Райони міста, а не місцевості: адміністративних кілька, і їх знають на ім'я.
     private var districts: [District] {
         (model.state?.city.districts ?? []).filter { !$0.isLocality }.sorted { $0.name < $1.name }
     }
 
-    /// «Про що сказати?» — одне прохання стежити замість двох поспіль (критика 1.4): артисти, що гастролюють (поле й
-    /// чипи, як у шторці радару), і райони міста. Секції без даних нема. Уже обрані з профілю позначені й не знімаються.
     private var followStep: some View {
         let followed = model.root.followedDistricts
         return question(Copy.onboarding_follow_title, Copy.onboarding_follow_hint) {
-            // Надрядок секції одразу під поясненням читався його продовженням: відступ, як між секціями.
             VStack(alignment: .leading, spacing: Space.section) {
                 if hasArtists {
                     VStack(alignment: .leading, spacing: Space.md) {
@@ -170,7 +151,6 @@ struct OnboardingView: View {
                 }
                 if !districts.isEmpty {
                     VStack(alignment: .leading, spacing: Space.md) {
-                        // Місто ще може бути типовим (геолокацію питаємо після «Готово»): чип каже, чиї це райони, і міняє місто.
                         ViewThatFits(in: .horizontal) {
                             HStack(spacing: Space.sm) { GroupLabel(title: Copy.onboarding_follow_places); cityChip }
                             VStack(alignment: .leading, spacing: Space.sm) { GroupLabel(title: Copy.onboarding_follow_places); cityChip }
@@ -191,7 +171,6 @@ struct OnboardingView: View {
         }
     }
 
-    /// До 8 артистів на невисокому екрані, 12 — на решті: решту знаходить поле «Знайти артиста».
     private var artistLimit: Int { short == true ? 8 : onboardingArtists }
 
     private var cityChip: some View {
@@ -201,7 +180,6 @@ struct OnboardingView: View {
         .fixedSize()
     }
 
-    /// Кроки, які є: без артистів (збій, порожньо) і без районів міста кроку «Про що сказати?» нема.
     private var steps: [OnboardingStep] {
         OnboardingStep.allCases.filter { $0 != .follow || hasArtists || !districts.isEmpty }
     }
@@ -226,7 +204,6 @@ struct OnboardingView: View {
     }
 
     private func advance() {
-        // Крок без даних (артистів чи районів нема) пропускаємо: останнім стає попередній.
         if let next = steps.first(where: { $0.rawValue > step.rawValue }) {
             step = next
             return
@@ -236,7 +213,7 @@ struct OnboardingView: View {
             let shown = min(model.state?.popularArtists?.count ?? 0, artistLimit)
             model.app.radarPickerClosed(shown: Int32(shown), picked: Int32(artists.count), from: "onboarding")
         }
-        // Перемикач: уже обрані з профілю лишаються, бо в `places` їх не буває.
+        // `toggleDistrictZone` — перемикач: уже обрані з профілю в `places` не потрапляють, тож лишаються.
         for district in districts where places.contains(district.id) {
             model.app.toggleDistrictZone(district: district, from: "onboarding")
         }
@@ -244,16 +221,12 @@ struct OnboardingView: View {
     }
 }
 
-/// Кроки онбордингу: те, що читає ранжування, і одне «стежити» (артисти й райони) — привід повернутись. Кожен зайвий
-/// екран — привід піти.
 private enum OnboardingStep: Int, CaseIterable {
     case welcome, interests, times, follow
 }
 
-/// Скільки популярних артистів показати в онбордингу: під ними ще райони, решту знаходить поле.
 private let onboardingArtists = 12
 
-/// Одна відповідь рядком групового списку; квадрат — можна кілька. Один вибір («Формат») — чипами.
 private struct ChoiceRow: View {
     let title: String
     let hint: String
@@ -278,10 +251,10 @@ private struct ChoiceRow: View {
     }
 
     @ViewBuilder private var mark: some View {
-        // Радіус явний, не токен: `Corner.xs` = 12 робив із квадрата 24 pt коло, і «кілька» не відрізнялось від «одну».
+        // Не токен: `Corner.xs` = 12 робив із квадрата 24 pt коло.
         let shape = RoundedRectangle(cornerRadius: 7, style: .continuous)
         ZStack {
-            // Невибране — контуром: тиха заливка вночі зливалась із рядком (1,2:1), і не було видно, що тут щось обирають.
+            // Невибране — контуром: заливка вночі мала контраст 1,2:1.
             if selected { shape.fill(Palette.brand) } else { shape.strokeBorder(Palette.inkTertiary, lineWidth: 1.5) }
             if selected {
                 PoruchIcon(glyph: PoruchIcons.check, size: 15).foregroundStyle(Palette.onBrand)
@@ -290,7 +263,6 @@ private struct ChoiceRow: View {
     }
 }
 
-/// Слоти зі спільного модуля з підписами, у порядку тижня: будні, потім вихідні, у кожних — день, потім вечір.
 private let timeSlots: [(slot: TimeSlot, title: String, hint: String)] = [
     (.weekdayDay, Copy.slot_weekday_day, Copy.slot_weekday_day_hint),
     (.weekdayEvening, Copy.slot_weekday_evening, Copy.slot_weekday_evening_hint),
@@ -304,8 +276,6 @@ private let crowdOptions: [(value: Crowd, title: String, hint: String)] = [
     (.any, Copy.crowd_any, Copy.crowd_any_hint)
 ]
 
-/// Перший квиток: вертикальний, як «Від людей». Слоган надруковано, нижче — незадруковані рядки: решту допишуть відповіді.
-/// Корінець розрізано на п'ять, кожен залитий кольором жанру з його гліфом — видно, про що застосунок.
 private struct WelcomeTicket: View {
     private let genres: [EventCategory] = [.music, .food, .social, .outdoors, .games]
     var body: some View {

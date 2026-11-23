@@ -1,15 +1,12 @@
 import SwiftUI
 import Shared
 
-/// Набір карток для `fullScreenCover(item:)`: сам стос — масив, а шторці потрібен ідентифікатор.
 struct DeckCards: Identifiable {
     let id = UUID()
     let events: [Event]
 }
 
-/// Стос «Ваш тиждень» (docs/return-hooks.md, хвиля 2): «так/ні» по найближчих подіях «Для вас», «так» — закладка.
-/// Наприкінці — «Нагадати мені» з системним питанням про сповіщення під зрозумілу обіцянку. Змах — лише прискорювач:
-/// кнопки «Ні» й «Так» завжди є, а «зменшити рух» прибирає політ картки.
+/// Змах — лише прискорювач: кнопки «Ні» й «Так» мають лишатися завжди (доступність).
 struct DeckView: View {
     @Environment(\.appModel) private var appModel
     private var model: AppModel { appModel! }
@@ -19,13 +16,10 @@ struct DeckView: View {
     @State private var index = 0
     @State private var kept: [Event] = []
     @State private var drag: CGFloat = 0
-    /// Картка ще летить: другий тап у цей час — подвійний тап, а не відповідь на наступну.
+    /// Картка ще летить: другий тап у цей час не має стати відповіддю на наступну.
     @State private var flying = false
-    /// Штамп «ЗБЕРЕЖЕНО» на квитку: 0 — нема, 1 — поставлено. Пружина дає штампу «удар» з легким відскоком.
     @State private var stamp: CGFloat = 0
-    /// Систему вже питали або дозволено: тоді наприкінці лише «Готово».
     @State private var askable = false
-    /// Шторка з повним описом поточної картки: стос під нею чекає на тій самій картці.
     @State private var reading = false
 
     private var finished: Bool { index >= cards.count }
@@ -39,7 +33,7 @@ struct DeckView: View {
                 Spacer()
                 if !finished {
                     Button { close(skipped: true) } label: {
-                        // Цілим словом: на AX5 «Пропу-стити» переносилось по складах, хоч місця поруч з «1 з 9» досить.
+                        // fixedSize: на AX5 слово переносилось по складах.
                         Text(Copy.onboarding_skip).font(PoruchFont.button).foregroundStyle(Palette.inkSecondary).fixedSize().tapTarget()
                     }.buttonStyle(.plain)
                 }
@@ -50,15 +44,14 @@ struct DeckView: View {
         .background(Palette.canvas.ignoresSafeArea())
         .task { askable = await NotificationPermission.askable() }
         .sheet(isPresented: $reading) { if index < cards.count { DeckDescription(event: cards[index]) } }
-        // Стос із головної теж: інакше перше «Так» відкривало системне питання посеред стосу.
+        // Інакше перше «Так» відкриває системне питання про сповіщення посеред стосу.
         .onAppear { ReminderPrompt.paused = true }
         .onDisappear { ReminderPrompt.paused = false }
     }
 
     private var stack: some View {
         VStack(alignment: .leading, spacing: Space.lg) {
-            // Не вміщається (великий шрифт, SE) — прокрутка над кнопками, а не «Так» і «Ні» за краєм екрана. Там змаху нема:
-            // він забирав вертикальну прокрутку, а відповісти й так можна кнопками.
+            // Великий шрифт / SE: прокрутка над кнопками; у ній без змаху — він забирав вертикальну прокрутку.
             ViewThatFits(in: .vertical) {
                 question(swipes: true)
                 ScrollView { question(swipes: false) }
@@ -72,7 +65,6 @@ struct DeckView: View {
 
     private func question(swipes: Bool) -> some View {
         let event = cards[index]
-        // Без фото квиток друкований: «що це» й уривок — на самому квитку, і висота за вмістом, а не 300 з порожнім полем.
         let printed = !event.hasCover
         return VStack(alignment: .leading, spacing: Space.lg) {
             VStack(alignment: .leading, spacing: Space.xs) {
@@ -80,14 +72,12 @@ struct DeckView: View {
                 Text(Copy.deck_subtitle).font(PoruchFont.subhead).foregroundStyle(Palette.inkSecondary)
             }
             Spacer(minLength: 0)
-            // Квиток і під ним — що це за подія: людина має розуміти, що їй пропонують, а не вгадувати з назви.
             VStack(alignment: .leading, spacing: Space.md) {
-                // Тут квиток — не кнопка: VoiceOver читає його текстом, а відповідь — «Так» і «Ні».
+                // Не кнопка для VoiceOver: відповідь — «Так» і «Ні».
                 EventHeroCard(event: event, height: printed ? 0 : 300, extra: printed ? AnyView(about(event)) : nil) {}
                     .allowsHitTesting(false)
                     .accessibilityRemoveTraits(.isButton)
                     .accessibilityValue(printed ? aboutText(event) : "")
-                    // «Так» штампує квиток, як касир, — стан мовою «Корінця»; посередині обкладинки, а не корінця.
                     // Зі «зменшити рух» штамп лише проявляється, без удару масштабом.
                     .overlay(alignment: .top) {
                         TicketStamp(text: Copy.deck_saved, tone: .success, glyph: PoruchIcons.bookmarkFilled, onFill: !printed)
@@ -110,7 +100,6 @@ struct DeckView: View {
         }
     }
 
-    /// Змах — прискорювач відповіді: праворуч «так», ліворуч «ні».
     private var swipe: some Gesture {
         DragGesture()
             .onChanged { drag = $0.translation.width }
@@ -120,7 +109,6 @@ struct DeckView: View {
             }
     }
 
-    /// Що це за подія: речення «що це», уривок опису й ціна — щоб «так» було рішенням, а не вгадуванням з назви.
     @ViewBuilder
     private func about(_ event: Event) -> some View {
         let about = event.about
@@ -139,13 +127,12 @@ struct DeckView: View {
         }
     }
 
-    /// Те саме, що `about`, одним рядком для VoiceOver: на друкованому квитку воно всередині, а квиток читається одним реченням.
+    /// `about` одним рядком для VoiceOver: на друкованому квитку воно всередині, а квиток читається одним реченням.
     private func aboutText(_ event: Event) -> String {
         let price = event.listing.flatMap { $0.isFree?.boolValue == true || $0.priceMin != nil ? listingPrice($0) : nil }
         return [event.about.line, event.about.excerpt, price].compactMap { $0 }.joined(separator: ". ")
     }
 
-    /// «Детальніше ›» під квитком: уривок обрізаний, а опис агента ховає опис продавця — повністю їх видно в шторці.
     @ViewBuilder
     private func more(_ event: Event) -> some View {
         if !event.displayDescription.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -190,7 +177,7 @@ struct DeckView: View {
                         close(skipped: false)
                     }
                 }
-                // «Не зараз» — теж відповідь: без позначки наступний запуск питав про дайджест удруге.
+                // «Не зараз» теж ставить позначку, інакше наступний запуск питає про дайджест удруге.
                 Button {
                     UserDefaults.standard.set(true, forKey: "poruch.digestAsked")
                     model.app.digestPromptAnswered(granted: false, from: "deck"); close(skipped: false)
@@ -234,7 +221,6 @@ struct DeckView: View {
     }
 }
 
-/// Повний опис картки стосу: «що це», опис агента й дозволений опис продавця з посиланням на джерело — як на деталях.
 private struct DeckDescription: View {
     let event: Event
     var body: some View {

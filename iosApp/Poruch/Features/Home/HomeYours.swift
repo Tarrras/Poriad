@@ -1,16 +1,10 @@
 import SwiftUI
 import Shared
 
-/// «Ваше»: усе особисте одним блоком у [HomeRules.YOURS_ROWS] рядки — найближчий план карткою з діями, решта планів,
-/// «Ваш тиждень», дати артистів у місті й «Ви стежите». Кожен новий гачок дістає рядок тут, а не секцію над афішею.
-/// Гостю — те, що в нього є без входу: стос і артисти на телефоні. Порожньо — блоку нема: створити подію пропонує «З ким піти».
 struct HomePersonalSection: View {
     let view: HomeScreenState
-    /// «Ваш тиждень» цього тижня ще не відкривали (тиждень відкриття — на телефоні).
     let deckDue: Bool
-    /// Деталі події; другий аргумент — звідки тап, для аналітики.
     let open: (String, String) -> Void
-    /// «Запити · N» на квитку плану: деталі, прокручені до запитів.
     let openRequests: (String) -> Void
     let openChat: (Event) -> Void
     let openMyEvents: () -> Void
@@ -24,7 +18,6 @@ struct HomePersonalSection: View {
     }
 
     private func block(_ slots: YoursSlots) -> some View {
-        // Велика картка — першому плану, що скоро чи чекає на людину; минула чи далека подія лишається рядком.
         let now = nowInstant()
         let zone = TimeZone.current.identifier
         let personal = Array(view.personal.prefix(Int(slots.plans)))
@@ -46,7 +39,7 @@ struct HomePersonalSection: View {
                 action: view.personal.isEmpty ? nil : openMyEvents
             )
             if let lead {
-                // Свій стан на кожен план: штамп падає раз, коли найближчим став інший план.
+                // .id: свій @State на кожен план, щоб штамп падав і для нового найближчого.
                 NextPlanCard(row: lead, open: { open(lead.event.id, "home_your") }, requests: { openRequests(lead.event.id) }, chat: { openChat(lead.event) })
                     .id(lead.event.id)
                     .morphSource("home_your/\(lead.event.id)")
@@ -63,7 +56,6 @@ struct HomePersonalSection: View {
     }
 
     private var yourDivider: some View {
-        // На великому шрифті текст рядка під плиткою, від краю: волосина теж.
         Divider().overlay(Palette.hairline).padding(.leading, typeSize.isAccessibilitySize ? Space.lg : Space.lg + yourTile + Space.md)
     }
 
@@ -71,15 +63,12 @@ struct HomePersonalSection: View {
         PoruchIcon(glyph: PoruchIcons.chevronRight, size: 16).foregroundStyle(Palette.inkTertiary)
     }
 
-    /// «Ваш тиждень» (docs/return-hooks.md): раз на тиждень, поки стос цього тижня не відкривали.
     private var deckRow: some View {
         YourRow(overline: nil, title: Copy.deck_title, subtitle: Copy.deck_row_subtitle, open: openDeck) {
-            // Стос — три картки віялом, а не сіра плитка з іскрою: рядок і є запрошенням погортати квитки.
             MiniTickets(kind: .deck, genres: [.food, .art, .music], side: yourTile)
         } trailing: { chevron }
     }
 
-    /// Вечір «Ваших артистів» у місті (docs/artist-radar.md): дата, назва події, хто з артистів — усі, а не рядок на кожного.
     private func dateRow(_ date: RadarDate) -> some View {
         let day = parseEventDate(date.event.startsAt).map {
             formatter(zone: date.event.timeZone, "EE d.MM").string(from: $0).uppercased(with: Locale(identifier: "uk_UA"))
@@ -93,7 +82,6 @@ struct HomePersonalSection: View {
         .morphSource("radar/\(date.event.eventId)")
     }
 
-    /// Плитка дати — кольору й гліфа жанру, як корінець квитка: три дати поспіль не зливаються в однакові рядки.
     private func categoryTile(_ category: EventCategory) -> some View {
         ZStack {
             categoryGradient(category)
@@ -103,10 +91,7 @@ struct HomePersonalSection: View {
         .clipShape(RoundedRectangle(cornerRadius: Corner.sm, style: .continuous))
     }
 
-    /// «Ви стежите» і за ким — двома першими іменами, як і веде тап: на екран «Ви стежите». Спершу артисти дат, що не
-    /// влізли вище, далі заклади й організатори. Імен нема (список не доїхав) — назва події.
     private func followsRow(_ names: [String]) -> some View {
-        // Лише артисти дат, що не влізли: одне ім'я й «та ще 5 артистів» — число не читається подіями й влазить у рядок.
         let artistsOnly = view.followNames.isEmpty
         let lead = artistsOnly ? 1 : 2
         let shown = names.isEmpty ? (view.followed.first?.displayTitle ?? "") : names.prefix(lead).joined(separator: ", ")
@@ -118,7 +103,6 @@ struct HomePersonalSection: View {
         ) {
             YourGlyphTile(glyph: PoruchIcons.bellActive)
         } trailing: {
-            // Нове ще не переглянуте — бейдж замість шеврона: рядок тепер про те, що чекає.
             if view.newFollowEvents > 0 {
                 StatusBadge(text: Copy.follows_new(Int(view.newFollowEvents)), tone: .accent)
             } else {
@@ -127,7 +111,6 @@ struct HomePersonalSection: View {
         }
     }
 
-    /// Ті, що чекають відповіді, але в «Ваше» не влізли: їх видно лише в «Моїх подіях».
     private func waitingRow(_ count: Int) -> some View {
         YourRow(
             overline: nil, title: Copy.home_waiting_more("\(count)"), subtitle: Copy.home_waiting_more_hint, open: openMyEvents
@@ -137,7 +120,6 @@ struct HomePersonalSection: View {
     }
 }
 
-/// Гліф у плитці службового рядка «Ваше»: тиждень, артисти, підписки, «чекають ще».
 private struct YourGlyphTile: View {
     let glyph: PoruchGlyph
     var body: some View {
@@ -147,24 +129,20 @@ private struct YourGlyphTile: View {
     }
 }
 
-/// Обкладинка-плитка блоку «Ваше».
 private let yourTile: CGFloat = 52
 
-/// Рядок блоку «Ваше»: плитка, надрядок, назва, підпис. `trailing` лежить у тапі рядка, а лічильник чату — окремою кнопкою.
 private struct YourRow<Tile: View, Trailing: View>: View {
     let overline: String?
     let title: String
     let subtitle: String?
     let open: () -> Void
-    /// Непрочитане: кнопка праворуч, що веде просто в чат. Тоді `trailing` не малюється.
+    /// Окрема кнопка в чат; тоді `trailing` не малюється.
     var chat: (count: Int, open: () -> Void)?
-    /// Назва події (а не службового рядка) — кондензом, як у постері.
     var brandTitle = false
     @ViewBuilder let tile: Tile
     @ViewBuilder let trailing: Trailing
-    /// На accessibility-розмірах надрядок і підпис переносяться до трьох рядків: в один від «Арсен Пучков» лишалось
-    /// «Арсен Пу…», а рядок радару для того й існує, щоб сказати, хто грає (аудит 1.4). Плитка й стан стають рядком
-    /// над текстом: поруч вони стискали назву до «Музика всесв…».
+    /// На accessibility-розмірах надрядок і підпис — до трьох рядків, а плитка й стан — рядком над текстом,
+    /// бо поруч вони стискали назву.
     @Environment(\.dynamicTypeSize) private var typeSize
     private var metaLines: Int { typeSize.isAccessibilitySize ? 3 : 1 }
 
@@ -216,7 +194,6 @@ private struct YourRow<Tile: View, Trailing: View>: View {
     }
 }
 
-/// Кнопка-пігулка картки плану. Підсвічена (чорнилом), коли за нею є що робити: нове в чаті, запити.
 private struct PlanButton: View {
     let title: String
     let glyph: PoruchGlyph
@@ -236,8 +213,6 @@ private struct PlanButton: View {
     }
 }
 
-/// «Ваш наступний квиток» (вау головної, docs/design-wow-1.5.md): найближчий план — квитком «Корінця» з корінцем часу й
-/// дня кольору жанру, на ньому штамп ролі, як на деталях після запису. Під квитком дії — маршрут, чат, запити.
 private struct NextPlanCard: View {
     let row: PersonalRow
     let open: () -> Void
@@ -248,10 +223,9 @@ private struct NextPlanCard: View {
     /// Системне питання (геолокація, сповіщення) робить застосунок неактивним: удар під ним не видно.
     @Environment(\.scenePhase) private var phase
     @ScaledMetric(relativeTo: .body) private var ticketHeight: CGFloat = 132
-    /// Штамп ще не впав: план новий для головної. Рух — раз на план, а не на кожне відкриття, інакше він читався б затримкою.
     @State private var armed: Bool
     @State private var hit = 0
-    /// Квиток над таббаром: удар, якого не видно, пішов би в порожнечу, а план уже вважався б показаним.
+    /// Удар, якого не видно (квиток під таббаром), однаково позначив би план показаним.
     @State private var onScreen = false
 
     init(row: PersonalRow, open: @escaping () -> Void, requests: @escaping () -> Void, chat: @escaping () -> Void) {
@@ -267,10 +241,9 @@ private struct NextPlanCard: View {
 
     private var today: Bool { parseEventDate(event.startsAt).map(Calendar.current.isDateInToday) == true }
 
-    /// На великому шрифті квиток вертикальний, корінець знизу: праворуч він стискав назву до складів.
+    /// На великому шрифті квиток вертикальний: корінець праворуч стискав назву до складів.
     private var upright: Bool { typeSize.isAccessibilitySize }
 
-    /// Остання репліка чату, коли є нове; інакше місце.
     private var subtitle: String {
         if let unread = row.chat, !unread.lastBody.isEmpty {
             let author = unread.lastAuthorName.isEmpty ? Copy.chat_member : unread.lastAuthorName
@@ -279,8 +252,7 @@ private struct NextPlanCard: View {
         return event.placeLabel
     }
 
-    /// Роль штампом, як на деталях: «Ваша подія», «Ви йдете»; запити, що чекають, важливіші. Скасованої тут не буває:
-    /// `HomeRules.isLead` її не пропускає.
+    /// Скасованої тут не буває: `HomeRules.isLead` її не пропускає.
     private var stamp: TicketStamp {
         if row.requests > 0 { return TicketStamp(text: Copy.home_requests_short("\(row.requests)"), tone: .accent, glyph: PoruchIcons.personAdd) }
         return row.organizing
@@ -294,7 +266,6 @@ private struct NextPlanCard: View {
                 Ticket(vertical: upright, stubColor: ticketStub(event), stubLength: upright ? 64 : 80, radius: Corner.lg, surface: Palette.surfaceRaised) {
                     VStack(alignment: .leading, spacing: Space.sm) {
                         HStack(alignment: .top, spacing: Space.sm) {
-                            // Відлік лише сьогодні: «через 25 год» про завтрашнє нічого не каже, а день — на корінці.
                             if today {
                                 Text(countdownOverline(event)).font(PoruchFont.overline).kerning(1.0).foregroundStyle(Palette.accentText)
                                     .lineLimit(1)
@@ -317,22 +288,21 @@ private struct NextPlanCard: View {
             }
             .buttonStyle(PressableStyle(pressedScale: 1))
             .accessibilityElement(children: .ignore)
-            // Квиток — одне речення; відлік і нове в чаті — те, що на ньому видно понад звичайний квиток.
+            // VoiceOver: квиток одним реченням, плюс відлік і нове в чаті.
             .accessibilityLabel(
                 [ticketA11yLabel(event, state: stamp.text), today ? countdownOverline(event) : nil, row.chat != nil ? subtitle : nil]
                     .compactMap { $0 }.joined(separator: ", ")
             )
             .accessibilityAddTraits(.isButton)
-            // Видно — коли центр квитка над таббаром: цілком на SE він часто не вміщається під «З ким піти».
+            // Видно — коли центр над таббаром: цілком на SE квиток часто не вміщається.
             .onGeometryChange(for: Bool.self) { proxy in
                 let frame = proxy.frame(in: .scrollView)
                 let height = proxy.bounds(of: .scrollView)?.height ?? .infinity
                 return frame.midY > 0 && frame.midY < height - tabBarClearance
             } action: { onScreen = $0 }
-            // Великий шрифт: дії одна під одною, як у «Моїх подіях», — три в ряд обрізали б «Маршрут» до «Ма…».
+            // Великий шрифт: дії одна під одною, три в ряд обрізались.
             let actions = upright ? AnyLayout(VStackLayout(spacing: Space.sm)) : AnyLayout(HStackLayout(spacing: Space.sm))
             actions {
-                // Маршрут — головна дія, поки подія сьогодні й ще не почалась; далі — звичайна.
                 PlanButton(
                     title: Copy.open_in_maps, glyph: PoruchIcons.directions,
                     highlight: today && !event.hasStarted(now: nowInstant())
@@ -346,11 +316,11 @@ private struct NextPlanCard: View {
                 }
             }
         }
-        // Стрічка не лінива: `.task` спрацював би на вставці, поза екраном. Удар — коли квиток видно, а головну нічим не
-        // закрито; зникло посеред паузи — завдання скасовується, і план лишається новим.
+        // Стрічка не лінива: `.task` спрацював би на вставці, поза екраном. Зникло посеред паузи — завдання
+        // скасовується, і план лишається новим.
         .task(id: onScreen && !covered && phase == .active) {
             guard onScreen, !covered, phase == .active, !PlanStamps.shown(event.id) else { return }
-            // Хай головна спершу ляже: удар у першому ж кадрі губився б у появі стрічки.
+            // Удар у першому ж кадрі губився б у появі стрічки.
             if armed { guard (try? await Task.sleep(for: .milliseconds(350))) != nil else { return } }
             PlanStamps.remember(event.id)
             if armed { armed = false; hit += 1 }
@@ -359,14 +329,14 @@ private struct NextPlanCard: View {
 }
 
 extension EnvironmentValues {
-    /// Головну закриває інший екран чи лист (`RootView`): рух на ній ніхто не побачить.
+    /// Головну закриває інший екран чи лист (ставить `RootView`).
     @Entry var homeCovered = false
 }
 
 /// Таббар плаває над низом стрічки: квиток під ним не видно.
 private let tabBarClearance: CGFloat = 92
 
-/// Плани, на які штамп уже падав: A → B → A — без другого удару. Останні 20, щоб список не ріс.
+/// Плани, на які штамп уже падав (A → B → A — без другого удару); останні 20.
 private enum PlanStamps {
     private static let key = "poruch.home.shownPlans"
     static func shown(_ id: String) -> Bool { (UserDefaults.standard.stringArray(forKey: key) ?? []).contains(id) }
@@ -376,8 +346,6 @@ private enum PlanStamps {
     }
 }
 
-/// Своя подія: категорія плиткою, час, назва, роль першим словом підпису («Ваша подія · Будинок Актора»). Праворуч — лише
-/// лічильник чату чи шеврон: бейдж ролі з'їдав ~110 pt і рвав назву на SE.
 private struct PlanRow: View {
     let row: PersonalRow
     let open: () -> Void
@@ -385,13 +353,11 @@ private struct PlanRow: View {
 
     private var event: Event { row.event }
 
-    /// Моя роль у події; скасована чи минула — ролі вже нема.
     private var role: String? {
         if event.isCancelled || event.hasEnded(now: nowInstant()) { return nil }
         return row.organizing ? Copy.home_role_organizer : Copy.going
     }
 
-    /// Роль першим словом, далі те, що чекає: запити, нове в чаті, інакше місце.
     private var subtitle: String? {
         let detail: String
         if row.requests > 0 {
@@ -406,7 +372,6 @@ private struct PlanRow: View {
         return [role, detail].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
-    /// Лічильник — кнопка в чат, поки праворуч не зайняли запити: на них теж чекає людина, і вони важливіші.
     private var chatButton: (count: Int, open: () -> Void)? {
         guard let unread = row.chat, row.requests == 0 else { return nil }
         return (Int(unread.unread), chat)
@@ -418,7 +383,6 @@ private struct PlanRow: View {
                 .frame(width: yourTile, height: yourTile)
                 .clipShape(RoundedRectangle(cornerRadius: Corner.sm, style: .continuous))
         } trailing: {
-            // Скасовану гасить штамп, як скрізь; решта — шеврон.
             if event.isCancelled {
                 TicketStamp(text: Copy.cancelled_short, tone: .danger)
             } else {

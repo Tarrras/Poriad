@@ -10,10 +10,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-/**
- * Дзвонить про нові повідомлення в чатах. Як і [RequestAlertSync], без пушів: «нове» — це
- * подія, чиє останнє чуже повідомлення зʼявилось у [AppState.chatUnread] і ще не бачене.
- */
 internal class ChatAlertSync(
     private val state: StateFlow<AppState>,
     private val seen: SeenRequestStore,

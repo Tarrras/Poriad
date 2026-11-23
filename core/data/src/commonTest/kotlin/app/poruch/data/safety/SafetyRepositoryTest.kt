@@ -8,7 +8,6 @@ import io.ktor.http.*
 import kotlinx.coroutines.test.runTest
 import kotlin.test.*
 
-/** Галочка «Мені вже є 18»: вік заявлено датою або галочкою, і галочку ставить `confirm_adult`. */
 class SafetyRepositoryTest {
     @Test fun theCheckboxCountsAsADeclaredAge()=runTest {
         val api=ApiClient(HttpClient(MockEngine { request ->

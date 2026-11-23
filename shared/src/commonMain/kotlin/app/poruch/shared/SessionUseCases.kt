@@ -3,11 +3,7 @@ package app.poruch.shared
 import app.poruch.account.AccountActions
 import app.poruch.domain.*
 import kotlinx.coroutines.CancellationException
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
 
-/** Вхід, реєстрація, паролі й вихід. Перевірка полів — в [AccountActions], тут — стан і прибирання. */
 internal class SessionUseCases(
     private val auth: AuthRepository,
     private val account: AccountActions,
@@ -21,26 +17,20 @@ internal class SessionUseCases(
         PoruchLog.i("auth") { "sign in requested" }
         account.signIn(email, password)
         PoruchAnalytics.track("login", "method" to "email")
-        // Одразу, не чекаючи слухача сесії: мапа й «мої» перечитуються там, один раз.
+        // Одразу, не чекаючи слухача сесії: тоді він побачить той самий акаунт і нічого не повторить.
         identity.synchronize(auth.session.value?.userId)
         store.tell(AppMessage.SIGNED_IN)
     }
 
     fun idTokenNonce() = auth.idTokenNonce()
 
-    /**
-     * Вхід ID-токеном Google чи Apple, виданим з nonce від [AuthRepository.idTokenNonce]. Новий акаунт
-     * з'являється тут же (тригер бази бере імʼя з профілю Google). Провайдер не каже вік — його підтверджує рядок згоди під
-     * кнопками входу ([askAgeIfMissing]).
-     */
     fun signInWithIdToken(provider: IdProvider, idToken: String, name: String?) = store.mutate {
         PoruchLog.i("auth") { "sign in with ${provider.key} requested" }
         auth.signInWithIdToken(provider, idToken)
         PoruchAnalytics.track("login", "method" to provider.key)
         identity.synchronize(auth.session.value?.userId)
-        // Apple дає імʼя лише при першому вході і не в токені: не збережемо зараз — лишиться «Учасник».
-        // Лише замість імені за замовчуванням: Apple з тією ж поштою GoTrue привʼязує до наявного
-        // акаунта, і обране людиною імʼя не має мінятися на імʼя з Apple ID.
+        // Apple дає ім'я лише при першому вході й не в токені. Лише замість імені за замовчуванням: Apple з тією ж поштою
+        // GoTrue прив'язує до наявного акаунта, і обране людиною ім'я не має мінятися.
         val uid = auth.session.value?.userId
         name?.trim()?.takeIf(AccountRules::isName)?.let { name ->
             try {
@@ -53,17 +43,10 @@ internal class SessionUseCases(
         store.tell(AppMessage.SIGNED_IN)
     }
 
-    /** Ставить [PoruchApp]: підтвердження віку без «Вік підтверджено» ([SafetyUseCases.confirmed]). */
     var confirmAdult: (suspend () -> Unit)? = null
 
-    /**
-     * Акаунт без віку (новий через Google, Apple чи код з пошти). Вік підтверджує рядок згоди під кнопками входу
-     * («Продовжуючи, ви підтверджуєте, що вам уже є 18…»), тож ставимо його мовчки, без окремого кроку й без галочки
-     * (власник 02.11: окремий крок про вік лякає). Не вийшло (мережа) — запасний крок галочки ([SessionState.askBirthDate]).
-     */
     private suspend fun askAgeIfMissing() {
-        // Не вдалось дізнатись — не питаємо: картка віку в профілі й сервер при приєднанні підстрахують.
-        val ageDeclared = try { safety?.account()?.ageDeclared } catch (e: CancellationException) { throw e } catch (e: Exception) { null } ?: true
+        val ageDeclared = optional { safety?.account()?.ageDeclared } ?: true
         if (!ageDeclared) {
             try {
                 confirmAdult?.let { return it() }
@@ -76,17 +59,12 @@ internal class SessionUseCases(
         store.update { it.copy(session = it.session.copy(askBirthDate = !ageDeclared)) }
     }
 
-    /** Код входу на [email]: далі екран входу питає код ([SessionState.awaitingCode]). Повтор — новий лист. */
     fun sendSignInCode(email: String) = store.mutate {
         PoruchLog.i("auth") { "sign-in code requested" }
         account.sendCode(email)
         store.update { it.copy(session = it.session.copy(awaitingCode = email.trim())) }
     }
 
-    /**
-     * Код з листа. Новий акаунт з'являється тут же, як на сайті; вік — з рядка згоди, як після Google.
-     * Хибний чи прострочений код — [AppError.InvalidCode], крок коду лишається.
-     */
     fun verifySignInCode(email: String, code: String) = store.mutate {
         PoruchLog.i("auth") { "sign-in code entered" }
         account.verifyCode(email, code)
@@ -96,27 +74,8 @@ internal class SessionUseCases(
         store.tell(AppMessage.SIGNED_IN)
     }
 
-    /** [birthDate] — ISO-8601. Платформа лише для дорослих, і перевірка починається тут. */
-    fun signUp(email: String, password: String, name: String, birthDate: String) = signUp(email) {
-        account.signUp(email, password, name, birthDate, Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date)
-    }
-
-    /** Реєстрація з галочкою «Мені вже є 18» замість дати (хвиля 2). */
-    fun signUp(email: String, password: String, name: String) = signUp(email) { account.signUp(email, password, name) }
-
-    private fun signUp(email: String, request: suspend () -> Boolean) = store.mutate {
-        PoruchLog.i("auth") { "sign up requested" }
-        val signedIn = request()
-        PoruchAnalytics.track("sign_up", "confirmed" to signedIn)
-        PoruchLog.i("auth") { "sign up ${if (signedIn) "signed in immediately" else "awaiting email confirmation"}" }
-        // Без сесії відповідь — не банер, а окремий крок: екран входу показує, куди пішов лист і що далі.
-        if (signedIn) store.tell(AppMessage.ACCOUNT_CREATED)
-        else store.update { it.copy(session = it.session.copy(awaitingConfirmation = email.trim())) }
-    }
-
-    /** Людина повернулась до форми або закрила екран: крок «перевірте пошту» більше не показуємо. */
     fun dismissConfirmationStep() = store.update {
-        it.copy(session = it.session.copy(awaitingConfirmation = null, awaitingCode = null, askBirthDate = false))
+        it.copy(session = it.session.copy(awaitingCode = null, askBirthDate = false))
     }
 
     fun signOut() = store.mutate {
@@ -125,20 +84,16 @@ internal class SessionUseCases(
         try {
             auth.signOut()
         } catch (e: AppFailure) {
-            // Токен уже прострочений: сервер не впізнав сесію, а локально вихід відбувся. Банер тут збрехав би.
+            // Сесію сервер уже не впізнав, а локально вихід відбувся: банер збрехав би.
             if (e.error != AppError.SessionRequired) throw e
         } finally {
-            // Чистимо навіть якщо сервер відмовив: людина попросила вийти.
             identity.synchronize(null)
         }
     }
 
     /**
-     * Пароль підтверджує, що телефон у руках власника, — тут і ще раз на сервері: чужий токен без пароля
-     * акаунт не видалить. Сервер (Edge Function) видаляє все каскадом, далі — те саме прибирання, що при
-     * виході. Мережевий збій лишає людину в акаунті: вона ще існує на сервері, і видалення можна повторити.
-     * Акаунт без пароля (Google/Apple) підтверджує саме видалення; для Apple платформа ще дає свіжий код,
-     * щоб сервер відкликав токени Apple.
+     * Пароль перевіряється тут і ще раз на сервері: чужий токен без пароля акаунт не видалить. Мережевий збій лишає
+     * людину в акаунті, і видалення можна повторити.
      */
     fun deleteAccount(password: String?, appleAuthorizationCode: String?) = store.mutate {
         PoruchLog.i("auth") { "account deletion requested" }
@@ -150,21 +105,17 @@ internal class SessionUseCases(
         delete(password.takeUnless { passwordless }, appleAuthorizationCode)
     }
 
-    /**
-     * Код на пошту акаунта перед видаленням: акаунт з коду (запис з вебу) пароля не має, а сервер без пароля видаляє лише
-     * одразу після входу. Пошта — з профілю, тож код підтвердить саме цей акаунт.
-     */
+    /** Пошта — з профілю, тож код підтвердить саме цей акаунт. */
     fun sendDeletionCode() = store.mutate {
         PoruchLog.i("auth") { "deletion code requested" }
         account.sendCode(accountEmail())
     }
 
-    /** Код з листа — свіжий вхід (`amr` не старший за 10 хв), і сервер видаляє акаунт без пароля. Хибний код — нічого не видаляє. */
     fun deleteAccountWithCode(code: String) = store.mutate {
         PoruchLog.i("auth") { "account deletion with a code requested" }
         val uid = auth.session.value?.userId ?: fail(AppError.SessionRequired)
         account.verifyCode(accountEmail(), code)
-        // Та сама пошта — той самий акаунт; інший тут означав би, що профіль показував чужу пошту.
+        // Інший акаунт тут означав би, що профіль показував чужу пошту.
         if (auth.session.value?.userId != uid) fail(AppError.Rejected)
         delete(null, null)
     }
@@ -193,17 +144,12 @@ internal class SessionUseCases(
         store.tell(AppMessage.RECOVERY_SENT)
     }
 
-    /** Новий пароль після відновлення з листа. */
     fun updatePassword(password: String) = store.mutate {
         if (!AccountRules.isPassword(password)) fail(AppError.WeakPassword)
         auth.updatePassword(password)
         store.update { it.copy(session = it.session.copy(passwordRecovery = false), notice = AppNotice.Told(AppMessage.PASSWORD_CHANGED)) }
     }
 
-    /**
-     * Зміна пароля з профілю: поточний пароль доводить, що телефон у руках власника, як і при видаленні.
-     * Перевірка тут дає зрозумілу відмову до запиту, а сервер звіряє той самий пароль ще раз.
-     */
     fun changePassword(current: String, password: String) = store.mutate {
         if (!AccountRules.isPassword(password)) fail(AppError.WeakPassword)
         auth.verifyPassword(current)
@@ -211,7 +157,6 @@ internal class SessionUseCases(
         store.tell(AppMessage.PASSWORD_CHANGED)
     }
 
-    /** Посилання з листа: підтвердження пошти або відновлення пароля. */
     fun handleAuthCallback(url: String) = store.mutate(queued = true) {
         PoruchLog.i("auth") { "handling auth callback" }
         val recovery = auth.handleCallback(url)

@@ -6,10 +6,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-/**
- * Свій профіль (імʼя, «Про себе», фото) і картка чужої людини. Свій профіль вантажить [UserLibrary]
- * разом із «моїми»; тут — зміни й відкрита картка.
- */
 internal class ProfileUseCases(
     private val profiles: ProfileRepository?,
     private val store: AppStore,
@@ -21,15 +17,11 @@ internal class ProfileUseCases(
         if (!store.value.signedIn) fail(AppError.SessionRequired)
     }
 
-    /**
-     * Імʼя, «Про себе» й фото однією дією: «Скасувати» в шторці нічого не лишає напівзбереженим.
-     * Текст іде першим — стоп-словник сервера може відмовити, і тоді фото не міняється. Нове фото
-     * спершу стає профілем, потім зникає старий файл, інакше збій лишив би профіль без фото.
-     */
+    /** Текст першим: стоп-словник може відмовити, і фото тоді не міняється. Старий файл — лише після нового фото. */
     fun save(name: String, bio: String?, photo: ByteArray?, photoType: String?, removePhoto: Boolean, instagram: String? = null) = store.mutate {
         val repository = repository()
         if (!AccountRules.isName(name)) fail(AppError.InvalidName)
-        // Instagram — до всього: зіпсований нікнейм не має лишити ім'я збереженим, а поле — ні.
+        // Instagram — до всього: зіпсований нікнейм не має лишити ім'я збереженим.
         val handle = instagram?.let(CompanyRules::normalizeInstagram)
         if (handle != null && !CompanyRules.isValidInstagram(handle)) fail(AppError.Rejected)
         repository.update(name, bio)
@@ -51,7 +43,6 @@ internal class ProfileUseCases(
         store.tell(AppMessage.CHANGES_SAVED)
     }
 
-    /** Картка людини. Запізніла відповідь для іншої людини відкидається; невидима людина — порожня картка. */
     fun open(userId: String) {
         personJob?.cancel()
         store.update { it.copy(person = PersonState(userId)) }

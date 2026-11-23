@@ -42,7 +42,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 
-/** Квиток, що прийшов файлом і чекає підтвердження (docs/ticket-wallet.md). Файл уже скопійовано до себе. */
 data class TicketImport(
     val id: String,
     val file: String,
@@ -50,15 +49,14 @@ data class TicketImport(
     val draft: TicketDraft,
     val count: Int,
     val preview: Bitmap?,
-    /** `share` — «Поділитися» чи «Відкрити за допомогою», `picker` — вибір у «Моїх подіях», `bought` — з «Купили квиток?». */
+    /** Аналітика: `share`, `picker` чи `bought`. */
     val source: String,
     /** SHA-256 файлу: той самий квиток удруге не додається. */
     val fingerprint: String,
-    /** Подія, з якої додають («Купили квиток?»): її пропонуємо, коли розбір не знайшов іншої (знімок без тексту). */
+    /** Подія, з якої додають: її пропонуємо, коли розбір не знайшов іншої. */
     val event: String? = null,
 )
 
-/** Що показати на весь екран: код квитка великим або сторінку, де коду не знайшли. */
 data class TicketSlide(
     val page: Int,
     /** Код у частках сторінки (0…1, згори зліва), щільно; null — показуємо сторінку. */
@@ -66,8 +64,8 @@ data class TicketSlide(
 )
 
 /**
- * Файли квитків — лише на телефоні: копія в `filesDir/tickets`, текст — `PdfRenderer` з Android 15. Старіший Android і
- * знімок (ML Kit не читає кирилицю) — без тексту: людина заповнює поля сама. Сервер файлів не бачить.
+ * Файли квитків — лише на телефоні (`filesDir/tickets`), сервер їх не бачить. Текст PDF — `PdfRenderer` з Android 15, до
+ * нього pdfbox; зі знімка тексту не читаємо (ML Kit не читає кирилицю).
  */
 object TicketFiles {
     private fun folder(context: Context) = File(context.filesDir, "tickets").apply { mkdirs() }
@@ -80,7 +78,6 @@ object TicketFiles {
         synchronized(slideJobs) { slideJobs.remove(name) }
     }
 
-    /** Файл квитка з вхідного інтенту: «Поділитися» (`SEND`) чи «Відкрити за допомогою» (`VIEW`). Null — не квиток. */
     fun uriOf(intent: Intent): Uri? {
         val type = intent.type.orEmpty()
         if (!type.startsWith("application/pdf") && !type.startsWith("image/")) return null
@@ -92,7 +89,6 @@ object TicketFiles {
         }
     }
 
-    /** Копія до себе й читання. Null — не PDF і не знімок або файл не відкрився. */
     suspend fun load(context: Context, uri: Uri, app: PoruchApp, source: String, event: String? = null): TicketImport? = withContext(Dispatchers.IO) {
         val type = context.contentResolver.getType(uri).orEmpty()
         val pdf = type == "application/pdf" || uri.lastPathSegment?.endsWith(".pdf", ignoreCase = true) == true
@@ -135,26 +131,21 @@ object TicketFiles {
             }
         }
 
-    /**
-     * Текст PDF на Android 8–14: `PdfRenderer` читає його лише з 15, тож тут pdfbox. Не вийшло — порожньо, і людина
-     * заповнює поля сама, як зі знімком.
-     */
+    /** Текст PDF на Android 8–14: `PdfRenderer` читає його лише з 15. Не вийшло — порожньо. */
     private fun legacyText(context: Context, file: File): String = runCatching {
         PDFBoxResourceLoader.init(context.applicationContext)
         PDDocument.load(file).use { PDFTextStripper().getText(it) }
     }.onFailure { PoruchLog.report("wallet", "pdfbox failed", it) }.getOrDefault("")
 
     /**
-     * Що гортати на вході: кожен код квитка окремо й великим (на аркуші їх буває кілька — по одному на людину), а
-     * сторінку без коду — цілою. Квиток часто — кут аркуша A4 з умовами й рекламою, і цілою сторінкою QR на екрані
-     * виходив міліметрів сім. Коди шукає ZXing на растрі 1600: QR у кутку A4 там ще читається.
+     * Кожен код квитка окремим слайдом, сторінка без коду — цілою. Коди шукає ZXing на растрі 1600: QR у кутку A4 там ще
+     * читається.
      *
      * Розбір — секунди на сторінку, тож він один на файл: рамки лягають поруч із квитком (`.codes`) і в пам'ять, а
      * паралельні виклики (прогрів після «Додати» й відкриття квитка) чекають той самий розбір. Порожньо — файл не відкрився.
      */
     suspend fun slides(context: Context, ticket: WalletTicket): List<TicketSlide> = slidesAsync(context, ticket.file, ticket.kind).await()
 
-    /** Прогрів після «Додати квиток»: на вході квиток відкривається одразу, а не через секунди розбору. */
     fun warm(context: Context, file: String, kind: TicketKind) {
         slidesAsync(context, file, kind)
     }
@@ -205,10 +196,7 @@ object TicketFiles {
         })
     }
 
-    /**
-     * Слайд на весь екран — коли до нього догорнули, а не всі разом. Код — наново з PDF (вектор, різкий) чи вирізкою
-     * зі знімка; [whole] чи коду нема — сторінка без білих полів.
-     */
+    /** Код — наново з PDF (вектор, різкий) чи вирізкою зі знімка; [whole] чи коду нема — сторінка без білих полів. */
     suspend fun slideImage(context: Context, ticket: WalletTicket, slide: TicketSlide, whole: Boolean, width: Int): Bitmap? =
         withContext(Dispatchers.IO) {
             val target = file(context, ticket.file)
@@ -234,7 +222,6 @@ object TicketFiles {
             }.onFailure { PoruchLog.report("wallet", "slide failed", it) }.getOrNull()
         }
 
-    /** Ціла сторінка: її й надсилаємо — з місцем, залом і умовами. */
     private suspend fun page(context: Context, ticket: WalletTicket, index: Int, width: Int): Bitmap? = withContext(Dispatchers.IO) {
         val target = file(context, ticket.file)
         runCatching {
@@ -320,10 +307,7 @@ object TicketFiles {
         }
     }
 
-    /**
-     * Одна сторінка окремим файлом (хвиля 2): з PDF на кількох той, з ким ідеш, отримує лише свій квиток. PDF — растр
-     * сторінки (QR читається), знімок — як є. Null — не вийшло.
-     */
+    /** Одна сторінка окремим файлом: PDF — растр сторінки (QR читається), знімок — як є. */
     suspend fun share(context: Context, ticket: WalletTicket, page: Int, text: String): Boolean {
         val file = withContext(Dispatchers.IO) {
             runCatching {
@@ -372,7 +356,7 @@ object TicketFiles {
         return listOfNotNull("Назва: ${ticket.title}", start?.let { "Початок: $it" }, ticket.place?.let { "Майданчик: $it" }, seat)
     }
 
-    /** Прев'ю без білих полів: квиток часто — смужка на аркуші A4, і в шторці інакше видно лише папір. */
+    /** Без білих полів: квиток часто — смужка на аркуші A4. */
     private fun trimmed(bitmap: Bitmap): Bitmap {
         val box = contentBox(bitmap) ?: return bitmap
         val x0 = (box.left * bitmap.width).toInt()

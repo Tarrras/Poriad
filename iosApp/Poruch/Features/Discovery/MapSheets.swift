@@ -1,8 +1,6 @@
 import SwiftUI
 import Shared
 
-/// Кожен вибір діє одразу, як чипи над мапою: за шторкою видно, що змінилось, а кнопка каже, скільки знайдеться.
-/// Скасування не треба — вибір знімається тим самим тапом, «Скинути» прибирає все.
 struct FiltersView: View {
     /// Без підписки на весь `AppModel`: шторка стежить лише за `ExploreScreenState`, як і мапа.
     @Environment(\.appModel) private var appModel
@@ -25,8 +23,6 @@ struct FiltersView: View {
                         }
                     }
                     section(Copy.categories) {
-                        // Ті самі плитки, що в шторці мапи й у редакторі: жанр обирають однаково скрізь. Повторний тап знімає вибір.
-                        // Число під назвою — що дасть вибір під цю дату й «Від людей»: нуль видно до тапу.
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 76), spacing: Space.sm)], spacing: Space.md) {
                             ForEach(categories, id: \.0) { entry in
                                 CategoryTile(category: entry.0, selected: explore.category == entry.0, counted: true,
@@ -36,7 +32,6 @@ struct FiltersView: View {
                             }
                         }
                     }
-                    // Та сама назва, що в чипа над мапою: один фільтр — одне ім'я, а що він робить — підписом.
                     Toggle(isOn: Binding(get: { explore.onlyAvailable }, set: { model.app.setOnlyAvailable(available: $0) })) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(Copy.home_with_whom).font(PoruchFont.bodyText).foregroundStyle(Palette.ink)
@@ -52,20 +47,18 @@ struct FiltersView: View {
         .background(Palette.canvas)
     }
 
-    /// Заголовок шторки — заголовок, а не надрядок, інакше він менший за секції під ним.
     private var header: some View {
         HStack(alignment: .firstTextBaseline) {
             Text(Copy.filters).font(PoruchFont.brandTitle2).kerning(-0.2).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: Space.sm)
-            // Лише коли є що скидати (DESIGN.md), як на Android; ціль 44, а не висота рядка тексту.
+            // Лише коли є що скидати, як на Android; ціль 44, а не висота рядка тексту.
             if explore.activeFilters > 0 {
                 Button(Copy.reset_filters) { reset() }
                     .font(PoruchFont.label).foregroundStyle(Palette.inkSecondary)
                     .tapTarget()
             }
         }
-        // Висота цілі «Скинути» і без неї: інакше рядок підскакував, щойно з'являвся перший фільтр.
         .frame(minHeight: 44)
         .padding(.horizontal, Space.page)
         .padding(.top, Space.lg)
@@ -77,8 +70,6 @@ struct FiltersView: View {
         if explore.onlyAvailable { model.app.setOnlyAvailable(available: false) }
     }
 
-    /// Кнопка каже, що вийде: «Показати 23 події», а не «Готово» навмання. Прикріплена, не в скролі: у середньому
-    /// положенні вона ховалась за згином.
     private var actions: some View {
         // Під час пошуку кнопка каже «Шукаємо…», але закриває: після кожного тапу у «Фільтрах» вона на мить глухла.
         PrimaryButton(title: resultTitle) { dismiss() }
@@ -92,7 +83,6 @@ struct FiltersView: View {
         if explore.loading { return Copy.searching }
         let count = Int(explore.listCount)
         let title = count == 0 ? Copy.show_nothing : Copy.show_events(count)
-        // Без мережі — словами, як лічильник шторки: «Нічого не знайдено» з порожнього кешу не правда про місто.
         return explore.offline ? Copy.offline_count(title) : title
     }
 
@@ -106,7 +96,6 @@ struct FiltersView: View {
     }
 }
 
-/// Чипи з переносом за шириною, як `FlowRow` на Android.
 struct FlexibleChips: View {
     /// (ключ, підпис, категорія для крапки або nil).
     let items: [(String, String, EventCategory?)]
@@ -121,7 +110,6 @@ struct FlexibleChips: View {
     }
 }
 
-/// Рядки зліва направо; що не влазить — з нового рядка. Вбудованого flow layout у SwiftUI нема.
 struct FlowLayout: Layout {
     var spacing: CGFloat
 
@@ -141,8 +129,7 @@ struct FlowLayout: Layout {
         var x: CGFloat = 0, y: CGFloat = 0, row: CGFloat = 0
         for subview in subviews {
             var size = subview.sizeThatFits(.unspecified)
-            // Чип, довший за рядок («Національний академічний духовий оркестр України»), переноситься в межах
-            // ширини, а не розпирає контейнер — інакше весь екран деталей ширшав за дисплей.
+            // Чип, довший за рядок, переноситься в межах ширини: інакше розпирав контейнер, і екран деталей ширшав за дисплей.
             if size.width > width {
                 size = subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
                 size.width = min(size.width, width)
@@ -157,13 +144,11 @@ struct FlowLayout: Layout {
 }
 
 struct CitySearchView: View {
-    /// Без підписки на весь `AppModel`: підказки міст — з `ExploreScreenState`.
     @Environment(\.appModel) private var appModel
     private var model: AppModel { appModel! }
     @Environment(\.dismiss) var dismiss
     @State private var query = ""
 
-    /// Поки нічого не набрано, пропонуємо міста, де події справді є.
     private var covered: [HomeLocation] { HomeLocation.companion.covered }
 
     private func open(_ city: CityResult) {
@@ -209,9 +194,7 @@ struct CitySearchView: View {
     }
 }
 
-/// Райони міста під чипом «Район»: вибір без набору, найживіші першими. Порожні теж — «Поки без подій» чесно каже, що
-/// район є, а подій нема. Рядки — ті самі, що в секції «Райони» пошуку, з дзвінком «Моїх місць» справа.
-/// З «Моїх місць» (`from: "places"`) тап по рядку теж стежить: мапи за шторкою там нема.
+/// `from: "places"` («Мої місця»): тап по рядку теж стежить — мапи за шторкою там нема.
 struct DistrictsView: View {
     var from = "map"
     @Environment(\.appModel) private var appModel
@@ -238,7 +221,6 @@ struct DistrictsView: View {
                             DistrictRow(hit: hit, following: followed.contains(hit.district.id), toggleFollow: { follow(hit) }) { pick(hit) }
                         }
                     }
-                    // Місцевості — точки OSM з колом навколо: лише ті, де є події, інакше десятки порожніх затуляли б живі.
                     if !explore.cityLocalities.isEmpty {
                         DistrictsGroup(
                             districts: explore.cityLocalities, title: Copy.search_localities_group,

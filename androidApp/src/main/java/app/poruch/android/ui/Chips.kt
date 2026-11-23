@@ -69,7 +69,6 @@ fun IconPill(
     }
 }
 
-/** Чип: біла пігулка на сірому; обраний заливається чорнилом. */
 @Composable
 fun PoruchChip(
     label: String,
@@ -77,13 +76,9 @@ fun PoruchChip(
     onClick: () -> Unit,
     icon: ImageVector? = null,
     dot: EventCategory? = null,
-    /** Гліф після підпису: шеврон каже, що чип відкриває вибір, а не перемикає фільтр. */
     trailingIcon: ImageVector? = null,
-    /** Скільки непрочитаних чатів у цьому розрізі. */
     badge: Int = 0,
-    /** Фільтр — один рядок; довге імʼя у складі переноситься, а не обрізається. */
     maxLines: Int = 1,
-    /** Вже обраний і не знімається тут (артист у підписках, район у «Моїх місцях»): позначений і неактивний. */
     enabled: Boolean = true
 ) {
     val colors = Poruch.colors
@@ -144,10 +139,6 @@ fun PoruchChip(
     }
 }
 
-/**
- * «Стежити» / «Ви стежите»: чип-перемикач біля закладу чи організатора. Гліф — дзвінок, бо пуш про нове
- * і є суттю підписки. Стан приходить зі спільного шару, тап лише просить його змінити.
- */
 @Composable
 fun FollowPill(
     following: Boolean,
@@ -168,7 +159,6 @@ fun FollowPill(
     }
 }
 
-/** Сегментований перемикач-пігулка: тиха доріжка, біла пластина під обраним. Два-три рівноправні режими одного екрана. */
 @Composable
 fun SegmentedPill(
     items: List<String>,
@@ -204,9 +194,8 @@ fun SegmentedPill(
 }
 
 /**
- * Плитка категорії: скруглений квадрат у пастелі категорії. На мапі ([counted]) під назвою — скільки подій вона дасть:
- * [count] null — видача ще їде, рядок лишається порожнім, а не бреше старим числом. Нуль — тиха плитка, але натискна:
- * жанр обирають і до дати («музика — а коли?»), а вибрана мусить зніматись.
+ * [counted] — під назвою число подій; [count] null — видача ще їде, рядок порожній, а не старе число. Нуль — тиха плитка, але
+ * натискна: вибрана мусить зніматись.
  */
 @Composable
 fun CategoryTile(
@@ -233,7 +222,6 @@ fun CategoryTile(
         Box(
             Modifier
                 .size(60.dp)
-                // Нуль — тиха поверхня, як порожній квиток, а не пастель жанру.
                 .then(if (empty) Modifier.background(colors.surfaceMuted, Radius.md) else Modifier.background(categoryGradient(category), Radius.md))
                 .border(2.dp, if (selected) colors.ink else Color.Transparent, Radius.md),
             contentAlignment = Alignment.Center
@@ -249,7 +237,6 @@ fun CategoryTile(
         val density = LocalDensity.current
         CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.24f))) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                // «Конференції» в 76 dp стискаються, а не обрізаються.
                 val label = MaterialTheme.typography.labelMedium.copy(color = ink)
                 BasicText(
                     name, quiet, style = label, maxLines = 1,
@@ -285,12 +272,11 @@ fun StatusBadge(text: String, tone: BadgeTone = BadgeTone.Neutral, icon: ImageVe
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
     ) {
         icon?.let { Icon(it, null, Modifier.size(13.dp), tint = foreground) }
-        // Overline — капсом, як на iOS: «від 100 ₴» поруч зі «СЬОГОДНІ» на корінці читалось іншим голосом.
+        // Капсом, як на iOS.
         Text(text.uppercase(), style = MaterialTheme.typography.labelSmall, color = foreground)
     }
 }
 
-/** Число на акцентній пігулці: бейдж вкладки, рядка й чипа однаковий. */
 @Composable
 fun CountBadge(count: Int, modifier: Modifier = Modifier) {
     val colors = Poruch.colors

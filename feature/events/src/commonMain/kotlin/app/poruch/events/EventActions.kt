@@ -3,7 +3,6 @@ package app.poruch.events
 import app.poruch.domain.*
 import kotlin.time.Clock
 
-/** Перевірка чернетки до мережі: сервер перевіряє те саме, але тут редактор отримує назви полів. */
 class EventActions(
     private val authoring: EventAuthoring,
     private val participation: EventParticipation,
@@ -16,7 +15,6 @@ class EventActions(
     suspend fun leave(id: String) { requireUser(); participation.leave(id) }
     suspend fun cancel(id: String) { requireUser(); authoring.cancel(id) }
 
-    /** Публічна, бо спільний шар перевіряє правку до завантаження файлів: інакше вантажив би їх до відмови. */
     fun validate(draft: EventDraft) {
         val invalid = draft.validate(Clock.System.now().toString())
         if (invalid.isNotEmpty()) fail(AppError.InvalidDraft(invalid))

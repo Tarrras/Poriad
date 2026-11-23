@@ -2,11 +2,9 @@ import UIKit
 import UserNotifications
 import Shared
 
-/// Пуші через APNs. Токен просимо, щойно система дозволила сповіщення; hex-рядок іде в стор і
-/// реєструється під поточним акаунтом. Симулятор на Apple silicon отримує справжні токени.
+/// Симулятор на Apple silicon отримує справжні APNs-токени.
 final class PushDelegate: NSObject, UIApplicationDelegate {
-    /// Стор підключається після старту: делегат створюється раніше за `AppModel`, а токен від
-    /// APNs може прийти ще раніше. Тому токен тримаємо і віддаємо, щойно стор зʼявився.
+    /// Делегат створюється раніше за `AppModel`, а токен APNs може прийти ще раніше: тримаємо його до появи стору.
     static var app: PoruchApp? {
         didSet {
             if let token = pendingToken { app?.pushTokenChanged(token: token, platform: PushPlatform.ios) }
@@ -15,10 +13,8 @@ final class PushDelegate: NSObject, UIApplicationDelegate {
         }
     }
     private static var pendingToken: String?
-    /// Тап по сповіщенню: подія, яку відкрити, і чи в її чат; без події — заклад, чий стос показати на мапі, чи артист,
-    /// чий екран відкрити (пуш про кілька нових подій), а без них — дайджест, лише головна. Останнє — розмова «Запитати
-    /// організатора» (хто питає): чат події відкривається саме нею.
-    /// Ставить корінь, коли застосунок уже на екрані.
+    /// (eventId, chat, placeId, artistId, thread). Без події — заклад на мапі чи артист; без нічого — головна.
+    /// thread — розмова «Запитати організатора» (хто питає). Ставить корінь.
     static var openEvent: ((String?, Bool, String?, String?, String?) -> Void)? {
         didSet {
             if let openEvent, let pending = pendingOpen {
@@ -26,14 +22,14 @@ final class PushDelegate: NSObject, UIApplicationDelegate {
             }
         }
     }
-    /// Тап при холодному старті приходить раніше, ніж корінь готовий: чекає тут.
+    /// Тап при холодному старті приходить раніше за корінь.
     private static var pendingOpen: (id: String?, chat: Bool, placeId: String?, artistId: String?, thread: String?)?
 
     static func open(eventId: String?, chat: Bool, placeId: String? = nil, artistId: String? = nil, thread: String? = nil) {
         if let openEvent { openEvent(eventId, chat, placeId, artistId, thread) } else { pendingOpen = (eventId, chat, placeId, artistId, thread) }
     }
 
-    /// Що це було, для аналітики (`push_open`, `digest_open`). Так само чекає на `app`: при холодному старті його ще нема.
+    /// Чекає на `app`: при холодному старті його ще нема.
     private static var pendingMetric: ((PoruchApp) -> Void)?
 
     static func opened(reason: String) { metric { $0.pushOpened(reason: reason) } }
@@ -47,15 +43,13 @@ final class PushDelegate: NSObject, UIApplicationDelegate {
     }
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
-        // Делегат центру — до кінця запуску, інакше тап, що запустив застосунок, губиться.
+        // До кінця запуску, інакше тап, що запустив застосунок, губиться.
         UNUserNotificationCenter.current().delegate = LocalReminderScheduler.shared
         NotificationPermission.provisional()
         PushDelegate.registerIfAllowed()
         return true
     }
 
-    /// Канал повернення (docs/guest-channel.md): на кожне відкриття спільний шар чує, чи є дозвіл, і каже серверу,
-    /// що пристрій живий, або просить його забути.
     static func reportPermission() {
         UNUserNotificationCenter.current().getNotificationSettings { settings in
             let allowed = settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
@@ -63,7 +57,7 @@ final class PushDelegate: NSObject, UIApplicationDelegate {
         }
     }
 
-    /// Реєструємо лише з дозволом: без нього токен є, а сповіщень нема, і сервер даремно шле.
+    /// Лише з дозволом: без нього токен є, а сповіщень нема.
     static func registerIfAllowed() {
         UNUserNotificationCenter.current().getNotificationSettings { settings in
             NSLog("Poruch/push: notification authorization status %d", settings.authorizationStatus.rawValue)
@@ -77,7 +71,7 @@ final class PushDelegate: NSObject, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         let token = deviceToken.map { String(format: "%02x", $0) }.joined()
-        // NSLog, а не PoruchLog: цю подію треба бачити в системному журналі й без консолі Xcode.
+        // NSLog, а не PoruchLog: видно в системному журналі без Xcode.
         NSLog("Poruch/push: apns token received (%d bytes)", deviceToken.count)
         PushDelegate.pendingToken = token
         PushDelegate.app?.pushTokenChanged(token: token, platform: PushPlatform.ios)
@@ -85,7 +79,7 @@ final class PushDelegate: NSObject, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
         NSLog("Poruch/push: apns registration failed: %@", error.localizedDescription)
-        // Без токена пуші мовчать: у звіт, з доменом і кодом системної помилки, без її тексту.
+        // Лише домен і код, без тексту помилки.
         let failure = error as NSError
         PoruchLog.shared.report(tag: "push", issue: "apns registration failed \(failure.domain) \(failure.code)", error: nil)
     }

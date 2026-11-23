@@ -8,49 +8,32 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 
-/**
- * Розрізи вкладки «Мої події» (docs/my-events.md). [TICKETS] — квитки з телефона (docs/ticket-wallet.md): окремо, а не згори
- * «Іду», де вони змішувались з подіями.
- */
 enum class MyEventsTab {
     GOING, ORGANIZING, SAVED, TICKETS;
 
     companion object {
-        /** Гість лише зберігає й додає квитки: розрізів «Іду» й «Організовую» в нього нема. */
         val guest = listOf(SAVED, TICKETS)
     }
 }
 
-/**
- * Секція розрізу. [UPCOMING] в «Іду» — «Далі», в «Організовую» — усе попереду: першу подію екран
- * показує панеллю «Найближча», решту — «Далі».
- */
 enum class MyEventsGroup { TODAY, UPCOMING, THIS_WEEK, LATER, PAST }
 
 data class MyEventsSection(val group: MyEventsGroup, val events: List<Event>)
 
-/** Уся вкладка одним знімком: секції трьох розрізів і лічильники для підзаголовка й бейджів. */
 data class MyEventsBoard(
     val going: List<MyEventsSection> = emptyList(),
     val organizing: List<MyEventsSection> = emptyList(),
     val saved: List<MyEventsSection> = emptyList(),
-    /** Попереду в «Іду», з тими, що чекають підтвердження чи в черзі. */
     val goingAhead: Int = 0,
-    /** Скільки з [goingAhead] ще чекає відповіді організатора. */
     val awaiting: Int = 0,
     val organizingAhead: Int = 0,
-    /** Запити на участь до моїх подій, що ще не почались. */
     val requests: Int = 0,
     val savedAhead: Int = 0,
     val savedThisWeek: Int = 0,
-    /** Бейдж чипа «Іду»: події з непрочитаним чатом, і минулі теж. */
     val goingBadge: Int = 0,
-    /** Бейдж чипа «Організовую»: непрочитані чати плюс запити на участь. */
     val organizingBadge: Int = 0,
-    /** Квитки з телефона, що ще попереду. */
     val ticketsAhead: Int = 0
 ) {
-    /** Секції подій розрізу; у «Квитках» подій нема — там гаманець. */
     fun sections(tab: MyEventsTab) = when (tab) {
         MyEventsTab.GOING -> going
         MyEventsTab.ORGANIZING -> organizing
@@ -60,10 +43,6 @@ data class MyEventsBoard(
 
     fun isEmpty(tab: MyEventsTab) = sections(tab).isEmpty()
 
-    /**
-     * Попереду в розрізі нічого, хоч минулі є: екран веде порожнім квитком з дією («Знайти подію поруч», «Організувати
-     * подію»), а не трьома сірими минулими. У «Збережених» минулих нема, тож там це звичайний порожній стан.
-     */
     fun nothingAhead(tab: MyEventsTab) = when (tab) {
         MyEventsTab.GOING -> goingAhead == 0
         MyEventsTab.ORGANIZING -> organizingAhead == 0
@@ -71,10 +50,9 @@ data class MyEventsBoard(
         MyEventsTab.TICKETS -> ticketsAhead == 0
     }
 
-    /** Чи є попереду хоч щось: доти розріз за замовчуванням не обираємо — порожній знімок до завантаження закріпив би «Іду». */
+    /** Доти розріз за замовчуванням не обираємо: порожній знімок до завантаження закріпив би «Іду». */
     val anythingAhead: Boolean get() = goingAhead + organizingAhead + savedAhead + ticketsAhead > 0
 
-    /** Розріз, на якому вкладка відкривається: де щось попереду. Організатор без власних планів не бачить порожнє «Іду». */
     val openingTab: MyEventsTab
         get() = when {
             goingAhead > 0 -> MyEventsTab.GOING
@@ -86,17 +64,11 @@ data class MyEventsBoard(
 }
 
 object MyEventsRules {
-    /** Скільки минулих видно одразу; решта — за «Показати всі». */
     const val PAST_PREVIEW = 3
 
-    /** Відлік «через N год» — лише в межах доби. Далі дата в надрядку каже більше, ніж «через 644 год». */
     const val COUNTDOWN_MAX_MINUTES = 24 * 60
 
-    /**
-     * Розкладає «мої» події з `my_events` (у гостя — картки закладок) по розрізах і секціях. Порядок усередині — як прийшов
-     * (за початком), минулі — свіжіші першими. «Сьогодні» і «цього тижня» — за поясом телефона [zone]:
-     * це про день людини, а не події. Квитки з гаманця [tickets] рахує свій розріз: «Іду» — лише події.
-     */
+    /** «Сьогодні» і «цього тижня» — за поясом телефона [zone]: це про день людини, а не події. */
     fun board(
         events: List<Event>,
         userId: String?,
@@ -125,7 +97,6 @@ object MyEventsRules {
         val (todays, next) = goingAhead.partition { event ->
             event.isUnderway(now) || startDate(event)?.let { it <= today } == true
         }
-        // Минуле — лише де людина справді була: запит і черга після кінця нічого не значать.
         val goingPast = going.filter { past(it) && it.gathering?.joined == true && !it.isCancelled }.asReversed()
 
         val mineAhead = mine.filterNot(::past)

@@ -1,31 +1,22 @@
 import SwiftUI
 import Shared
 
-/// «З ким піти»: зустрічі з вільним місцем і афіші, на які шукають компанію, однією рейкою квитків; останній квиток —
-/// порожній «Організувати подію». Рейки нема — він на всю ширину: секція є завжди й каже, що свою можна зібрати.
-/// Гостю під рейкою лише тихий рядок входу (без картки): дві картки поспіль товпились би.
 struct HomePeopleSection: View {
     let view: HomeScreenState
-    /// Деталі події; другий аргумент — звідки тап, для аналітики.
     let open: (String, String) -> Void
     let showPeople: () -> Void
     let createEvent: (String) -> Void
     let openProfile: () -> Void
     @Environment(\.appModel) private var appModel
     private var model: AppModel { appModel! }
-    /// На accessibility-розмірах рейка стає стовпцем квитків на всю ширину: у 176 pt назви рвались посеред слова, а
-    /// причина й день на корінці обрізались (аудит 1.4, P1).
+    /// На accessibility-розмірах рейка стає стовпцем: у 176 pt назви рвались посеред слова.
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// Порядок за щільністю (`HomeScreenState.peopleFirst`): зустрічей мало — не рейка над афішею, а рядки під великими
-    /// квитками «У місті» й порожній квиток. Без заголовка й рядка входу: чому рядок тут, каже його підпис, а вхід і так
-    /// з'являється на «Приєднатися».
     var compact = false
 
     var body: some View {
         if compact { rows } else { rail }
     }
 
-    /// Зустрічі й афіші з компанією рядками видачі, під ними порожній квиток.
     private var rows: some View {
         let entries: [(event: Event, from: String, reason: String)] =
             view.people.map { ($0.event, "home_people", Copy.from_people) }
@@ -53,14 +44,12 @@ struct HomePeopleSection: View {
                 title: Copy.home_with_whom, actionLabel: view.openRooms > 0 ? Copy.home_all_count("\(view.openRooms)") : nil,
                 action: view.openRooms > 0 ? showPeople : nil
             ).padding(.horizontal, Space.page)
-            // Одна рейка «З ким піти»: спершу зустрічі з вільним місцем, далі афіші, на які хтось шукає компанію.
-            // Дві секції поруч про одне питання плутали: чим «Йдемо разом» відрізняється від «Шукають компанію».
             if !view.people.isEmpty || !view.company.isEmpty {
                 if typeSize.isAccessibilitySize {
                     VStack(spacing: Space.md) { cards(width: nil) }.padding(.horizontal, Space.page)
                 } else {
                     ScrollView(.horizontal, showsIndicators: false) {
-                        // Квитки рейки за найвищим: корінці на одній лінії.
+                        // fixedSize + maxHeight .infinity: квитки за найвищим, корінці на одній лінії.
                         HStack(alignment: .top, spacing: Space.md) { cards(width: peopleCardWidth) }
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -78,13 +67,9 @@ struct HomePeopleSection: View {
         }
     }
 
-    /// Квитки рейки: зустрічі з вільним місцем, далі афіші, на які шукають компанію, і порожній «Організувати подію».
-    /// `width` — ширина в рейці; nil — стовпець на всю ширину (accessibility-розміри).
     @ViewBuilder private func cards(width: CGFloat?) -> some View {
         ForEach(view.people, id: \.event.id) { entry in
             let id = entry.event.id
-            // Друкований, як і афіші з компанією: одна обкладинка 4:5 тягнула всю рейку до ~410 pt з порожнім полем.
-            // Фото події — у деталях.
             PosterCard(
                 entry: entry, saved: view.isSaved(entry.event), waitlisted: view.isWaitlisted(entry.event),
                 showsOrigin: false, printedOnly: true, morph: "home_people", onSave: { model.app.toggleSaved(id: id) }
@@ -101,7 +86,6 @@ struct HomePeopleSection: View {
             ) { open(id, "home_company") }
             .frame(width: width).frame(maxHeight: .infinity)
         }
-        // Кінцем рейки, а не окремим блоком під нею: менше гортати до афіші (критика довжини 28.10).
         createCard(vertical: width != nil).frame(width: width).frame(maxHeight: .infinity)
     }
 
@@ -112,7 +96,6 @@ struct HomePeopleSection: View {
         )
     }
 
-    /// Рядок входу для гостя: плашка вгорі — єдина головна дія, а вхід — для тих, хто вже має профіль, тож без картки й заливки.
     private var guestLoginRow: some View {
         Button(action: openProfile) {
             HStack(spacing: Space.sm) {
@@ -130,33 +113,26 @@ struct HomePeopleSection: View {
     }
 }
 
-/// «У місті»: три великі картки, що гортаються (сусідня визирає), чипи, далі сітка постерів у дві колонки.
 struct HomeCityFeed: View {
     let view: HomeScreenState
-    /// Скільки рядків показано (`HomeView.feedLimit`): чип скидає, «Показати ще» додає.
     @Binding var feedLimit: Int
-    /// Деталі події; другий аргумент — звідки тап, для аналітики.
     let open: (String, String) -> Void
-    /// «Усі N»: мапа з усім містом.
     let showCity: () -> Void
     let openMap: () -> Void
-    /// Ряд чипів пішов за верх, а сітка ще на екрані: `HomeView` показує його закріпленим угорі.
+    /// Ряд чипів за верхом, а сітка ще на екрані: `HomeView` показує його закріпленим угорі.
     @Binding var chipsPinned: Bool
-    /// Тап по чипу: звузити сітку (і, коли ряд закріплений, повернутись до її початку).
     let selectChip: (FeedFilter) -> Void
-    /// Між великими квитками й чипами: «З ким піти» рядками, коли зустрічей мало (`HomeScreenState.peopleFirst`).
     var afterHeroes: AnyView? = nil
     @Environment(\.appModel) private var appModel
     private var model: AppModel { appModel! }
     /// На accessibility-розмірах сітка в одну колонку: у дві назви рвались посеред слова.
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// Екран до 375 pt (SE): назві великого квитка — три рядки, у два «Вечір Імпровізації н…» обривався.
     @State private var narrow = false
 
     var body: some View {
         if !view.feed.isEmpty {
             let picks = Array(view.feed.prefix(homeHeroCount))
-            // Сітку вже звузив презентер обраним чипом (`view.feedFilter`).
+            // Сітку вже звузив презентер обраним чипом.
             let shown = Array(view.feed.dropFirst(homeHeroCount))
             VStack(alignment: .leading, spacing: Space.md) {
                 if view.offline { OfflineNote().padding(.horizontal, Space.page) }
@@ -166,14 +142,13 @@ struct HomeCityFeed: View {
                 ).padding(.horizontal, Space.page)
                 heroPager(picks)
                 if let afterHeroes { afterHeroes.padding(.top, Space.lg).padding(.bottom, Space.sm) }
-                // Чипи й сітка — один блок: поки він під верхом екрана, ряд чипів закріплений угорі (критика довжини 28.10).
+                // Один блок: поки він під верхом екрана, ряд чипів закріплений угорі.
                 VStack(alignment: .leading, spacing: Space.md) {
                     if !view.chips.isEmpty {
                         FeedChipsRow(chips: view.chips, selected: view.feedFilter, select: selectChip)
                             .opacity(chipsPinned ? 0 : 1).accessibilityHidden(chipsPinned)
                     }
                     if !shown.isEmpty {
-                        // Ряди по два квитки однакової висоти: корінці в ряду стоять на одній лінії, хоч би скільки рядків мав підпис.
                         let visible = Array(shown.prefix(feedLimit))
                         LazyVStack(spacing: Space.xl) {
                             // Ряд за першою подією, а не за номером: після «Зберегти» чи чипа ряди не перебудовуються з нуля.
@@ -201,10 +176,8 @@ struct HomeCityFeed: View {
                 } action: { chipsPinned = $0 }
             }
         } else if view.loading {
-            // Стрічка ще їде: лоадер і тоді, коли вище вже є плани чи «З ким піти», — інакше «У місті» просто нема.
             PoruchLoader().frame(maxWidth: .infinity).padding(.vertical, Space.section)
         } else if view.offline {
-            // Без мережі «тихо» було б неправдою: афіша є, її не видно. Відкриється сама, щойно мережа повернеться.
             OfflineState(message: Copy.offline_home_hint)
         } else if view.isEmpty {
             EmptyState(
@@ -225,7 +198,6 @@ struct HomeCityFeed: View {
         .frame(maxHeight: .infinity)
     }
 
-    /// Гортана стрічка великих карток: наступна визирає з-за краю, як у Moonly.
     private func heroPager(_ picks: [FeedEntry]) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Space.md) {
@@ -239,7 +211,6 @@ struct HomeCityFeed: View {
                     .frame(maxHeight: .infinity)
                 }
             }
-            // Великі квитки за найвищим: з великим текстом корінці стоять на одній лінії.
             .fixedSize(horizontal: false, vertical: true)
             .scrollTargetLayout()
         }
@@ -251,11 +222,8 @@ struct HomeCityFeed: View {
     }
 }
 
-/// Мітка блоку чипів і сітки «У місті»: туди повертає тап по закріпленому чипу.
 let homeFeedChips = "home-feed-chips"
 
-/// Ряд чипів «У місті»: час — у шапці під містом (звужує всю афішу), безкоштовне й найбільші категорії — над сіткою
-/// (лише її). Ряд сітки липне вгорі, поки вона гортається (`HomeView`).
 struct FeedChipsRow: View {
     let chips: [FeedFilter]
     let selected: FeedFilter
@@ -271,8 +239,6 @@ struct FeedChipsRow: View {
     }
 }
 
-/// Без фільтра: усе, що є в сітці.
-
 private func feedChipLabel(_ chip: FeedFilter) -> String {
     switch chip.kind {
     case .today: Copy.today
@@ -284,7 +250,6 @@ private func feedChipLabel(_ chip: FeedFilter) -> String {
     }
 }
 
-/// Підпис джерела в стрічці: «Для вас», «Ви стежите · МУР». Афіша міста без підпису.
 private func lane(_ entry: FeedEntry) -> String? {
     switch entry.source {
     case .forYou: Copy.picked_for_you
@@ -293,23 +258,15 @@ private func lane(_ entry: FeedEntry) -> String? {
     }
 }
 
-/// Ширина постера в рейці «Від людей»: як в одній колонці сітки, щоб третій визирав із-за краю.
 private let peopleCardWidth: CGFloat = 176
 
-/// Вертикальний квиток у сітці «У місті» й рейці «Від людей»: обкладинка 4:5 і назва вгорі, а за перфорацією корінець
-/// кольору жанру з годиною, днем і, для зустрічі, місцями «3/8». Ціна — плашкою на фото, стан кімнати («Ви йдете»,
-/// «Лишилось 2») — штампом нагорі замість підпису «Для вас».
 private struct PosterCard: View {
     let entry: FeedEntry
     let saved: Bool
     let waitlisted: Bool
-    /// Підпис «Від людей» на кімнаті без стану: у секції «Від людей» він зайвий.
     var showsOrigin = true
-    /// Причина від рейки, а не від джерела: «2 хочуть піти з компанією».
     var because: String? = nil
-    /// Друкований квиток без фото й з афіші: у рейці «З ким піти» всі квитки однієї висоти, без порожнього поля.
     var printedOnly = false
-    /// Звідки тап (`home_people`, `home_poster`): з нього квиток морфиться в деталі (`morphSource`).
     var morph: String? = nil
     let onSave: () -> Void
     let open: () -> Void
@@ -317,7 +274,6 @@ private struct PosterCard: View {
     private var event: Event { entry.event }
     private var printed: Bool { printedOnly || !event.hasCover }
 
-    /// «Від 390 ₴» лише коли джерело сказало ціну; зустріч — точна ціна «300 ₴». Місця зустрічі — на корінці.
     private var price: String? {
         if let room = event.gathering { return gatheringPrice(room) }
         guard let listing = event.listing,
@@ -325,13 +281,12 @@ private struct PosterCard: View {
         return listingPrice(listing)
     }
 
-    /// Стан: скасоване — штампом (корінець тоді погашений), для кімнати — «Ви йдете», «Лишилось 2». Знята афіша сказана підписом.
     private var state: (String, BadgeTone, PoruchGlyph?)? {
         if event.isCancelled { return (Copy.cancelled_short, .danger, nil) }
         return event.gathering == nil ? nil : eventState(event, waitlisted: waitlisted)
     }
 
-    /// Афіша завжди підписана джерелом (docs/event-ingestion.md §8).
+    /// Афіша завжди підписана джерелом.
     private var note: (String, Color)? {
         guard let listing = event.listing else { return nil }
         if listing.isWithdrawn, let stamp = listingStamp(listing) { return (stamp.0, Palette.inkTertiary) }
@@ -339,22 +294,15 @@ private struct PosterCard: View {
     }
 
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// На accessibility-розмірах квиток на всю ширину стовпця (`HomePeopleSection`, сітка в одну колонку): у 176 pt
-    /// назва рвалась посеред слова. Корінець лишається знизу — так назва має всю ширину, а не дві третини поруч із
-    /// корінцем 1,5× (горизонтальний квиток на AX5 рвав «П'ЯТНИЦЮ» і так само).
+    /// На accessibility-розмірах квиток на всю ширину, корінець знизу: у 176 pt назва рвалась посеред слова.
     private var wide: Bool { typeSize.isAccessibilitySize }
 
-    /// Квиток рейки (`printedOnly`) — три рядки назви, щоб рейка була ~270 pt; інший без фото — чотири; квиток на всю
-    /// ширину на великому шрифті — без стелі.
     private var titleLines: Int? { wide ? nil : printedOnly ? 3 : printed ? 4 : 2 }
 
-    /// Штамп — лише стан квитка: скасовано, «Ви йдете», «Лишилось 2». Чому квиток тут — [reason], тихим рядком.
     @ViewBuilder private func stampView(onFill: Bool) -> some View {
         if let state { TicketStamp(text: state.0, tone: state.1, glyph: state.2, onFill: onFill) }
     }
 
-    /// Чому квиток у стрічці: за ким стежите (дзвіночок і ім'я), «Для вас», «Від людей». Не штамп, бо нічого з
-    /// квитком не сталось — штамп поруч зі «Скасовано» й «Лишилось 2» мав би однакову вагу.
     private var reason: (String, PoruchGlyph)? {
         if let because { return (because, PoruchIcons.social) }
         if entry.source == .following { return (entry.followName ?? Copy.following, PoruchIcons.bell) }
@@ -365,12 +313,11 @@ private struct PosterCard: View {
 
     var body: some View {
         Button(action: open) {
-            // 64: жанр над часом — два рядки, і в 52 вони впирались у перфорацію та нижній край.
+            // 64: жанр над часом — два рядки, у 52 вони впирались у перфорацію.
             Ticket(vertical: true, stubColor: ticketStub(event), stubLength: 64) {
                 VStack(alignment: .leading, spacing: 0) {
                     if !printed {
-                        // Пріоритет: у ряду однакової висоти фото бере свої 4:5 першим, а запас іде полю під назвою.
-                        // На всю ширину 4:5 зайняло б екран — смуга 180, як фото квитка стрічки.
+                        // layoutPriority: у ряду однакової висоти фото бере свої 4:5 першим, запас іде полю під назвою.
                         Group {
                             if wide { Color.clear.frame(maxWidth: .infinity).frame(height: 180) }
                             else { Color.clear.aspectRatio(4.0 / 5.0, contentMode: .fit) }
@@ -387,7 +334,6 @@ private struct PosterCard: View {
                                 if let price { StatusBadge(text: price, onPhoto: true).padding(Space.sm) }
                             }
                     } else {
-                        // Без фото — друкована сторона квитка: штамп і «Зберегти» вгорі, назва великим кеглем.
                         HStack(alignment: .top) {
                             stampView(onFill: false).padding(.top, Space.xs)
                             Spacer(minLength: Space.xs)
@@ -395,7 +341,6 @@ private struct PosterCard: View {
                         }
                         .padding([.top, .horizontal], Space.sm)
                     }
-                    // Як на друкованому квитку: місце й підписи притиснуті до перфорації, вільне поле лишається під назвою.
                     VStack(alignment: .leading, spacing: Space.xs) {
                         Text(event.cardTitle)
                             .font(printed ? PoruchFont.brandTitle2 : PoruchFont.brandTitle3).foregroundStyle(Palette.ink)

@@ -3,20 +3,17 @@ package app.poruch.domain
 import kotlin.test.*
 import kotlin.time.Instant
 
-/** «Швидка подія» (docs/creation-platform-plan-2026-11.md, етап 2): шаблони, чипи дня, година й підказка про кабінет. */
 class QuickEventTest {
     private val kyiv = "Europe/Kyiv"
     private fun at(iso: String) = Instant.parse(iso).toEpochMilliseconds()
     private fun iso(millis: Long) = Instant.fromEpochMilliseconds(millis).toString()
 
-    /** Маленька компанія — до 12 місць включно; 13 і більше — вже анонс першим. */
     @Test fun smallUpToTwelveSeats() {
         assertTrue(QuickEvent.isSmall(2)); assertTrue(QuickEvent.isSmall(12))
         assertFalse(QuickEvent.isSmall(13)); assertFalse(QuickEvent.isSmall(0))
         assertTrue(MeetupTemplate.entries.all { QuickEvent.isSmall(it.seats) }, "шаблони — маленькі зустрічі")
     }
 
-    /** Нема ні адреси, ні точки — одне прохання про точку; точка є, а адреси нема — прохання про адресу. */
     @Test fun placeProblemsAskOnce() {
         val all = listOf(DraftField.TITLE, DraftField.ADDRESS, DraftField.LOCATION, DraftField.CAPACITY)
         assertEquals(listOf(DraftField.TITLE, DraftField.LOCATION, DraftField.CAPACITY), QuickEvent.placeProblems(all))
@@ -25,7 +22,6 @@ class QuickEventTest {
         assertEquals(emptyList(), QuickEvent.placeProblems(emptyList()))
     }
 
-    /** Кіно 4, настолки 6, майстер-клас 8 — а не 20; жанр кіно — «зустрічі», бо `cinema` ховається з добірок. */
     @Test fun templatesSetGenreSeatsAndDuration() {
         assertEquals(listOf(4, 6, 6, 4, 8, 8), MeetupTemplate.entries.map { it.seats })
         assertEquals(EventCategory.SOCIAL, MeetupTemplate.CINEMA.category)
@@ -85,7 +81,6 @@ class QuickEventTest {
         val start = at("2026-11-12T17:00:00Z")
         assertEquals("2026-11-12T19:00:00Z", iso(QuickEvent.end(start)))
         assertEquals("2026-11-12T20:00:00Z", iso(QuickEvent.end(start, minutes = MeetupTemplate.BOARD_GAMES.minutes)))
-        // Подія з сайту на три години лишається тригодинною, коли в застосунку пересунули початок.
         assertEquals("2026-11-12T20:00:00Z", iso(QuickEvent.end(start, at("2026-11-10T10:00:00Z"), at("2026-11-10T13:00:00Z"))))
         assertEquals("2026-11-12T19:00:00Z", iso(QuickEvent.end(start, at("2026-11-10T10:00:00Z"), at("2026-11-10T09:00:00Z"))), "зіпсована пара")
     }

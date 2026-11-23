@@ -9,11 +9,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.serialization.json.Json
 import kotlin.test.*
 
-/**
- * Квиток Multiplex проти справжньої видачі dev 28.10 (`discover_events(Київ, p_cinema=>true)`, рядки «Праймтайм»):
- * розбір рядків, згортання, як у застосунку, і `TicketMatch`. 30.10 о 19:20 той самий фільм іде в Respublika Park,
- * Lavina й Komod — квиток має знайти свій зал (docs/cinema-import.md, рішення 4).
- */
+/** Рядки — справжня видача dev (`discover_events(Київ, p_cinema=>true)`, «Праймтайм»): 30.10 о 19:20 той самий фільм у трьох залах. */
 class CinemaTicketTest {
     private val json = Json { ignoreUnknownKeys = true }
     private val kyiv = TimeZone.of("Europe/Kyiv")
@@ -41,7 +37,6 @@ class CinemaTicketTest {
         """["77941958-4612-50ad-96bf-cbde7b545e98",50.486248,30.519073,"cinema","2026-10-30T17:00:00+00:00","Europe/Kyiv","Праймтайм","import","planeta_kino",null,0,0,"Планета Кіно Блокбастер"]""",
     )
 
-    /** Індекс, як його бачить `PoruchApp.ticketMatch`: дублі продавців, потім прокати. */
     private val index = EventSeries.fold(DuplicateEvents.fold(
         json.decodeFromString<DiscoveryEnvelope>("""{"total":${rows.size},"truncated":false,"index":[${rows.joinToString(",")}],"cards":[]}""")
             .domain().index
@@ -68,10 +63,7 @@ class CinemaTicketTest {
         assertNull(TicketMatch.match(ticket(null), index, kyiv), "10 залів у межах 45 хвилин — не вгадуємо")
     }
 
-    /**
-     * Сервер віддає кінопрокат уже зібраним: рядок на «фільм × зал», сеанси — 14-та позиція. Справжня відповідь dev
-     * 28.10 на `p_text=>'Праймтайм'`, `p_from`/`p_to` — 30.10 за Києвом: фільтр дати звужує й сеанси.
-     */
+    // Справжня відповідь dev на `p_text=>'Праймтайм'`, `p_from`/`p_to` — 30.10 за Києвом.
     private val serverRows = listOf(
         """["e3f0e53f-7b5c-532b-9460-eca48d676b91",50.453408,30.598488,"cinema","2026-10-30T11:40:00+00:00","Europe/Kyiv","Праймтайм","import","multiplex",null,0,0,"Multiplex Komod",[["e3f0e53f-7b5c-532b-9460-eca48d676b91","2026-10-30T11:40:00+00:00"],["7c98587f-1590-5a0e-b64b-0b6a2c2a3a6f","2026-10-30T17:20:00+00:00"]]]""",
         """["513187e3-a9a2-55fa-b831-3ec1d0d43b5a",50.496766,30.357806,"cinema","2026-10-30T12:40:00+00:00","Europe/Kyiv","Праймтайм","import","multiplex",null,0,0,"Multiplex Lavina",[["513187e3-a9a2-55fa-b831-3ec1d0d43b5a","2026-10-30T12:40:00+00:00"],["3e527b9c-51d7-5472-9bbc-6c7377986f50","2026-10-30T15:00:00+00:00"],["f60ea17f-0990-5ff6-af5d-e432bfc01083","2026-10-30T16:10:00+00:00"],["1b57d14d-b9eb-53f3-bdff-6279e01262b7","2026-10-30T17:20:00+00:00"]]]""",

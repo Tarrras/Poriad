@@ -30,8 +30,6 @@ class ApiClientTest {
         client.close()
     }
 
-    // ---- Повтор після збою шлюзу: 504 на закритому з'єднанні, який база навіть не помітила.
-
     private fun counting(vararg answers: HttpStatusCode, calls: IntArray) = HttpClient(MockEngine {
         val answer = answers[minOf(calls[0], answers.lastIndex)]
         calls[0]++
@@ -48,7 +46,6 @@ class ApiClientTest {
     }
 
     @Test fun aWriteIsNeverRetried() = runTest {
-        // `join_event` із загубленою відповіддю вдруге дав би дубль.
         val calls = IntArray(1)
         val client = ApiClient(counting(HttpStatusCode.GatewayTimeout, HttpStatusCode.OK, calls = calls), "https://test.invalid", "public")
         val error = assertFailsWith<AppFailure> { client.request("/rest/v1/rpc/join_event", HttpMethod.Post) }
@@ -58,7 +55,6 @@ class ApiClientTest {
     }
 
     @Test fun aDatabaseErrorIsNotRetried() = runTest {
-        // 500 — відповідь самої бази; повтор лише подвоїв би навантаження.
         val calls = IntArray(1)
         val client = ApiClient(counting(HttpStatusCode.InternalServerError, HttpStatusCode.OK, calls = calls), "https://test.invalid", "public")
         assertFailsWith<AppFailure> { client.request("/rest/v1/events") }
@@ -93,7 +89,6 @@ class ApiClientTest {
         assertEquals(1, writes[0])
         writer.close()
     }
-    /** Точні імена з `raise exception`: CAPACITY_BELOW_ATTENDANCE — не «подія заповнена». */
     @Test fun serverErrorsAreMatchedByExactName() {
         fun error(message: String, status: Int = 400) = apiFailure(status, """{"code":"P0001","message":"$message","details":null,"hint":null}""", "POST /rpc").error
         assertEquals(AppError.CapacityBelowAttendance, error("CAPACITY_BELOW_ATTENDANCE"))
@@ -106,7 +101,6 @@ class ApiClientTest {
         assertEquals(AppError.InvalidCredentials, apiFailure(400, """{"error":"invalid_grant","error_description":"Invalid login credentials"}""", "POST /token").error)
     }
 
-    /** У звіт — лише відмова, яку не впізнали; вільний текст Postgres (зі значеннями) туди не йде. */
     @Test fun onlyUnrecognizedFailuresAreReported() {
         val issues = mutableListOf<String>()
         PoruchLog.reporter = { issue, _ -> issues += issue }
@@ -131,7 +125,6 @@ class ApiClientTest {
 
     @kotlinx.serialization.Serializable private data class Row(val id: String, val note: String?, val count: Int = 0)
 
-    /** Відсутнє nullable-поле й null у полі з дефолтом не валять розбір. */
     @Test fun lenientDecodingKeepsDefaults() {
         val client = ApiClient(HttpClient(MockEngine { respond("[]", HttpStatusCode.OK) }), "https://test.invalid", "public")
         assertEquals(Row("a", null, 0), client.json.decodeFromString(Row.serializer(), """{"id":"a","count":null}"""))

@@ -19,10 +19,7 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneOffset
 
-/**
- * День або година події в шторці на наших токенах — що саме, вирішує частина квитка, яку торкнули; [title] називає
- * поле, бо шторка його закриває. Системний `DatePickerDialog` був би зеленим і англійським.
- */
+// Своя шторка: системний `DatePickerDialog` був би зеленим і англійським.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DateTimeSheet(
@@ -30,27 +27,24 @@ fun DateTimeSheet(
 ) {
     val colors = Poruch.colors
     PoruchSheet(onDismiss) { sheet ->
-        // Календар вищий за телефон у ландшафті й на великому шрифті: кнопки підтвердження мають бути досяжні.
-        // Поля — лише в заголовку й кнопок: календарю Material потрібні всі 360 dp, інакше неділю обрізало краєм.
+        // Прокрутка: у ландшафті й на великому шрифті календар вищий за екран. Поля — лише в заголовку й кнопок: календарю
+        // Material потрібні всі 360 dp, інакше неділю обрізало краєм.
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(bottom = Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
             Text(title, style = PoruchType.brandTitle2, color = colors.ink, modifier = Gutter.semantics { heading() })
-            // Друга половина значення лишається як була: день не чіпає годину, і навпаки.
+            // День не чіпає годину, і навпаки.
             val keptTime = LocalTime.of(initial.hour, initial.minute)
             if (!time) {
                 val dateState = rememberDatePickerState(
                     initialSelectedDateMillis = initial.toLocalDate().atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli(),
                     selectableDates = object : SelectableDates {
-                        // Минула дата для події недійсна; сервер її теж відхилить.
                         override fun isSelectableDate(utcTimeMillis: Long) =
                             utcTimeMillis >= (minimum ?: LocalDateTime.now()).toLocalDate().atStartOfDay()
                                 .toInstant(ZoneOffset.UTC).toEpochMilli()
                     }
                 )
-                // Заголовок уже в шторці.
-                // Перемикач на введення цифрами: гортати календар до весни довше, ніж набрати дату.
                 DatePicker(dateState, title = null, showModeToggle = true, colors = poruchDatePickerColors())
                 SheetActions(
                     confirm = stringResource(R.string.apply),
@@ -79,7 +73,6 @@ fun DateTimeSheet(
     }
 }
 
-/** Підвал кроку: далі — кнопка, назад — тихий підпис поруч. */
 @Composable
 private fun SheetActions(confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     Row(Gutter, verticalAlignment = Alignment.CenterVertically) {
@@ -118,12 +111,10 @@ private fun poruchTimePickerColors() = Poruch.colors.let { colors ->
     )
 }
 
-/** Дата народження. Відкривається на році, коли народився той, кому щойно 18, і пізніше не дає обрати. Сервер перевіряє ще раз. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BirthDateSheet(
     initial: LocalDate?, onDismiss: () -> Unit,
-    /** Заголовок, пояснення й кнопка: подія з віковими межами каже, навіщо дата саме тут. */
     title: String = stringResource(R.string.birth_date), body: String? = null, confirm: String = stringResource(R.string.apply),
     onPicked: (LocalDate) -> Unit
 ) {
@@ -141,8 +132,7 @@ fun BirthDateSheet(
         }
     )
     PoruchSheet(onDismiss) { sheet ->
-        // Календар вищий за телефон у ландшафті й на великому шрифті: кнопки підтвердження мають бути досяжні.
-        // Поля — лише в заголовку й кнопок: календарю Material потрібні всі 360 dp, інакше неділю обрізало краєм.
+        // Як у DateTimeSheet: прокрутка й поля лише навколо календаря.
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(bottom = Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
@@ -162,5 +152,4 @@ fun BirthDateSheet(
     }
 }
 
-/** Поля шторки для заголовка й кнопок; календар іде від краю до краю. */
 private val Gutter = Modifier.padding(horizontal = Spacing.page)

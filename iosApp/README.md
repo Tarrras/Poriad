@@ -22,7 +22,7 @@ For an iPhone, first run `./gradlew :shared:linkDebugFrameworkIosArm64`, open `P
 - MapLibre map, zoom-sensitive geographic grouping, bottom event preview, accessible list alternative, category/date/available-space filters, city search and opt-in location.
 - Event details with capacity, server-backed membership and saving, organizer editing and cancellation confirmation.
 - Three-step event editor, local draft persistence, map point selection, UTC dates with an explicit event time zone, optional image URL.
-- Organized/joined/saved lists and email/password sign-in/sign-up.
+- Organized/joined/saved lists and sign-in by emailed code, Google, Apple or password.
 - Opt-in local reminders one hour before joined events, reconciled on server refresh and removed on logout.
 
 ## Remaining product verification

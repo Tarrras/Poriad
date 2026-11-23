@@ -22,7 +22,6 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Фото, імʼя, дата приходу й лічильники по центру. Спільне для власної шапки й картки людини. */
 @Composable
 fun ProfileSummary(profile: Profile, modifier: Modifier = Modifier, avatarSize: androidx.compose.ui.unit.Dp = 88.dp) {
     val colors = Poruch.colors
@@ -36,7 +35,7 @@ fun ProfileSummary(profile: Profile, modifier: Modifier = Modifier, avatarSize: 
         memberSince(profile.memberSince)?.let {
             Text(stringResource(R.string.profile_member_since, it), style = MaterialTheme.typography.bodySmall, color = colors.inkTertiary)
         }
-        // Лише ненульові: «0 / 0» під іменем новачка нічого не каже. Плитки однакової висоти, навіть коли підпис переноситься.
+        // Плитки однакової висоти, навіть коли підпис переноситься.
         val stats = listOf(profile.organized to R.plurals.profile_organized, profile.attended to R.plurals.profile_attended)
             .filter { it.first > 0 }
         if (stats.isNotEmpty()) Row(
@@ -63,14 +62,9 @@ internal fun memberSince(iso: String?): String? = remember(iso) {
         ?.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("uk")))
 }
 
-/** «Стежити» на картці організатора: поточний стан і що робити на тап. Немає — кнопки нема. */
 class FollowAction(val following: Boolean, val onToggle: () -> Unit)
 
-/**
- * Картка людини. [actions] — дії контексту (прийняти запит); скарга й блокування — для всіх, крім себе.
- * [follow] — «Стежити», лише коли людина вже проводить події й це не ви (див. [FollowRules]).
- * Блокування в два кроки прямо в шторці: друга шторка поверх цієї губила б контекст.
- */
+/** Блокування в два кроки прямо в шторці: друга шторка поверх цієї губила б контекст. */
 @Composable
 fun PersonSheet(
     person: PersonState,

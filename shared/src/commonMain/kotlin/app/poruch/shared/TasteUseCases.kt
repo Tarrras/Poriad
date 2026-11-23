@@ -2,10 +2,6 @@ package app.poruch.shared
 
 import app.poruch.domain.*
 
-/**
- * Відповіді онбордингу, інтереси й нагадування. Зберігаються на пристрої, щоб мав і гість; акаунт
- * переносить лише категорії на інший пристрій.
- */
 internal class TasteUseCases(
     private val tasteStore: TasteStore?,
     private val preferences: PreferencesRepository?,
@@ -27,13 +23,11 @@ internal class TasteUseCases(
         if (store.value.signedIn) preferences?.setInterests(answered.interests)
     }
 
-    /** «Не зараз»: питання закриті, ранжуємо лише за часом. */
     fun skipOnboarding() {
         PoruchLog.i("taste") { "onboarding skipped" }
         apply(store.value.taste.copy(answered = true))
     }
 
-    /** Знову відкриває питання з профілю, з поточними відповідями як початковими. */
     fun restartOnboarding() = apply(store.value.taste.copy(answered = false))
 
     fun toggleInterest(category: EventCategory) = store.mutate {
@@ -44,7 +38,6 @@ internal class TasteUseCases(
         if (store.value.signedIn) preferences?.setInterests(next)
     }
 
-    /** Дозвіл системи — справа платформи: сюди приходить уже результат, план рахує [ReminderSync]. */
     fun setRemindersEnabled(enabled: Boolean) {
         PoruchLog.i("reminders") { if (enabled) "enabled" else "disabled" }
         reminderStore?.setEnabled(enabled)
@@ -57,7 +50,6 @@ internal class TasteUseCases(
         store.update { it.copy(digestEnabled = enabled) }
     }
 
-    /** Згода на аналітику: пристрій, стан і платформний перемикач збору одним рухом. */
     fun setAnalyticsEnabled(enabled: Boolean) {
         PoruchLog.i("analytics") { if (enabled) "enabled" else "disabled" }
         analyticsStore?.setEnabled(enabled)

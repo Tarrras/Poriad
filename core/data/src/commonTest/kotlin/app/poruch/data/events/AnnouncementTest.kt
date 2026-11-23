@@ -11,7 +11,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.*
 import kotlin.test.*
 
-/** Клієнт `parse-announcement` (docs/organizers-1.5.md, 1.4): що йде у функцію і як відповідь стає полями чернетки. */
 class AnnouncementTest {
     private fun authoring(status: HttpStatusCode, body: String, check: suspend (io.ktor.client.request.HttpRequestData) -> Unit = {}) =
         HttpClient(MockEngine { request ->
@@ -22,7 +21,6 @@ class AnnouncementTest {
             SupabaseEventAuthoring(EventRpc(ApiClient(http, "https://test.invalid", "public"), auth), auth, ImageStorage(http, "https://test.invalid", "public"))
         }
 
-    /** Без сесії (функцію кличе й гість), місцевий час форми — в UTC, адреса — рядком. */
     @Test fun fieldsComeBackInDraftTerms() = runTest {
         val fill = authoring(HttpStatusCode.OK, """{"title":"Книжковий клуб","description":"Читаємо разом","category":"social",
             "starts_at":"2026-11-07T19:00","ends_at":"2026-11-07T21:30","place":"Пекарня Протісто","capacity":20,"min_age":18,

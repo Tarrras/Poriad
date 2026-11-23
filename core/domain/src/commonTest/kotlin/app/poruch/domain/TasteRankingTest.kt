@@ -3,7 +3,6 @@ package app.poruch.domain
 import kotlin.test.*
 import kotlin.time.Instant
 
-/** Обіцянка ранжування: інтерес перемагає, нічого не ховається, порожній смак не змінює порядок. */
 class TasteRankingTest {
     private val now = Instant.parse("2030-09-04T09:00:00Z")
 
@@ -20,7 +19,6 @@ class TasteRankingTest {
         )
     )
 
-    /** Афіша: та сама подія без кімнати. */
     private fun listing(id: String, category: EventCategory = EventCategory.MUSIC, startsAt: String = "2030-09-06T19:00:00+03:00") = Event(
         id = id, title = id, description = "", category = category, city = "Київ", address = "Поділ",
         startsAt = startsAt, endsAt = startsAt, timeZone = "Europe/Kyiv", status = EventStatus.PUBLISHED,
@@ -46,7 +44,6 @@ class TasteRankingTest {
         assertEquals("art", ranked.first().id)
     }
 
-    /** Кіно в «Для вас» — лише за інтересом: сотні сеансів на вільний вечір витіснили б усе (docs/cinema-import.md). */
     @Test fun cinemaIsCuratedOnlyByInterest() {
         val evenings = Taste(times = listOf(TimeSlot.WEEKDAY_EVENING), answered = true)
         val film = listing("film", EventCategory.CINEMA, fridayEvening)
@@ -55,7 +52,6 @@ class TasteRankingTest {
         assertTrue(TasteRanking.matches(film, evenings.copy(interests = listOf(EventCategory.CINEMA))))
     }
 
-    /** Дитяче — теж лише тим, хто обрав «Дітям»: у Дніпрі це половина афіші, а обирає його кожен п'ятий. */
     @Test fun kidsAreCuratedOnlyByInterest() {
         val evenings = Taste(times = listOf(TimeSlot.WEEKDAY_EVENING), answered = true)
         val show = listing("show", EventCategory.KIDS, fridayEvening)
@@ -130,7 +126,6 @@ class TasteRankingTest {
         assertFalse(TasteRanking.matches(event("d", category = EventCategory.ART, status = EventStatus.CANCELLED), taste))
     }
 
-    /** docs/event-discovery.md §4.2: імпорт — тло. Виходить само собою, бо бали за місця отримує лише кімната. */
     @Test fun aListingNeverOutranksACommunityEventItTies() {
         val taste = Taste(interests = listOf(EventCategory.MUSIC), answered = true)
         val ranked = TasteRanking.rank(listOf(listing("afisha"), event("community")), taste, now)
@@ -138,17 +133,14 @@ class TasteRankingTest {
         assertTrue(TasteRanking.score(event("community"), taste, now) > TasteRanking.score(listing("afisha"), taste, now))
     }
 
-    /** «Яка компанія» — питання про кімнату, афіша його не проходить. */
     @Test fun crowdSizeIsNotAskedOfAListing() {
         val taste = Taste(crowd = Crowd.INTIMATE, answered = true)
-        // Кімната на 8 місць — «камерно» плюс вільні місця; афіша не заробляє нічого.
         assertEquals(
             TasteRanking.score(listing("afisha"), taste, now) + TasteRanking.CROWD + TasteRanking.SEATS,
             TasteRanking.score(event("table", capacity = 8), taste, now)
         )
     }
 
-    /** Подія, що вже йде, змагається як «зараз». Той самий ключ рахує сервер: `greatest(starts_at, now())`. */
     @Test fun whatIsAlreadyUnderwayCountsAsNowNotAsTheDayItBegan() {
         val underway = listOf(
             listing("вчорашній", startsAt = "2030-09-03T19:00:00+03:00"),
@@ -157,11 +149,9 @@ class TasteRankingTest {
         val future = listing("завтрашній", startsAt = "2030-09-06T19:00:00+03:00")
 
         val ranked = TasteRanking.rank(underway + future, Taste(), now)
-        // Обидва, що вже йдуть, попереду майбутнього і в порядку сервера між собою.
         assertEquals(listOf("вчорашній", "липневий", "завтрашній"), ranked.map { it.id })
     }
 
-    /** Битий часовий пояс не має валити весь список. */
     @Test fun brokenTimestampsRankWithoutThrowing() {
         val broken = event("broken", startsAt = "not-a-date").copy(timeZone = "Mars/Olympus")
         val ranked = TasteRanking.rank(listOf(broken, event("fine")), Taste(interests = listOf(EventCategory.MUSIC), answered = true), now)

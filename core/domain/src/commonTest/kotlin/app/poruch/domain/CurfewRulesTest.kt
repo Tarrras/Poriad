@@ -3,7 +3,6 @@ package app.poruch.domain
 import kotlin.test.*
 import kotlin.time.Instant
 
-/** Рядок «до комендантської» у деталях: коли він потрібен і що в ньому. */
 class CurfewRulesTest {
     private fun event(startsAt: String, endsAt: String, zone: String = "Europe/Kyiv") = Event(
         id = "e", title = "Вечір", description = "", category = EventCategory.MUSIC, city = "Київ",

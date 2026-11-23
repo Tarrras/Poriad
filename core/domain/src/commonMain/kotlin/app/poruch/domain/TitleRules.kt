@@ -1,20 +1,12 @@
 package app.poruch.domain
 
-/**
- * Назва події для показу. Джерела віддають її як зручно їм: КАПСОМ, з прямими лапками `"`, з `'` замість апострофа.
- * Дані не чіпаємо, лише вигляд ([Event.displayTitle]). Із засічками ці дрібниці помітні, тож правимо: капс — у «Кожне Слово З Великої»
- * (власні назви не губимо, як було б у реченні), лапки — «ялинки», апостроф усередині слова — ’.
- */
 object TitleRules {
-    /** Менше літер — це скоріше абревіатура («DJ», «ДІМ»), а не крик. */
     private const val SHOUT_MIN_LETTERS = 5
 
-    /** Службові слова посеред фрази лишаються малими: «Вечір у Театрі», не «Вечір У Театрі». */
     private val SMALL_WORDS = setOf("і", "й", "та", "а", "але", "або", "чи", "в", "у", "на", "з", "зі", "із", "до", "від", "по", "за", "про", "при", "під", "над", "без", "для", "між", "через")
 
     fun display(title: String): String = apostrophes(quotes(if (isShouting(title)) capitalized(title) else title))
 
-    /** Усі літери великі, і їх не менше за [SHOUT_MIN_LETTERS]. */
     private fun isShouting(title: String): Boolean {
         var letters = 0
         for (c in title) if (c.isLetter()) { if (c.isLowerCase()) return false; letters++ }
@@ -36,7 +28,6 @@ object TitleRules {
         return out.toString()
     }
 
-    /** Слово посеред фрази: перед ним пробіл, а до пробілу — літера чи цифра. Після «, :, — і на початку — ні. */
     private fun isMidPhrase(title: String, at: Int): Boolean {
         if (at == 0 || !title[at - 1].isWhitespace()) return false
         var k = at - 1
@@ -51,7 +42,6 @@ object TitleRules {
         return if (midPhrase && lower in SMALL_WORDS) lower else lower.replaceFirstChar { it.uppercase() }
     }
 
-    /** Прямі й англійські лапки — «ялинки». Відкриває лапка на початку, після пробілу чи розділового знака. */
     private fun quotes(title: String): String {
         if (title.none { it == '"' || it == '“' || it == '”' || it == '„' }) return title
         val out = StringBuilder(title.length)
@@ -70,10 +60,9 @@ object TitleRules {
         return out.toString()
     }
 
-    /** Знаки, якими джерела пишуть апостроф: прямий, зворотний (`Прем`єра`), акут, лівий одинарний. */
     private const val APOSTROPHE_LIKE = "'`´‘"
 
-    /** `п'ятниця`, `Прем`єра` → `п’ятниця`, `Прем’єра`: такий знак між двома літерами. Одинарні лапки навколо слова лишаються. */
+    /** Одинарні лапки навколо слова лишаються. */
     private fun apostrophes(title: String): String {
         if (title.none { it in APOSTROPHE_LIKE }) return title
         val out = StringBuilder(title.length)

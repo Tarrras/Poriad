@@ -15,7 +15,6 @@ class PlaceLookupTest {
         override suspend fun placeAt(latitude: Double, longitude: Double) = if (fail) fail(AppError.Network) else found.firstOrNull()
     }
 
-    /** Без сервісу і при збої мережі редактор отримує «нічого», а не банер. */
     @Test fun missingServiceAndFailuresBothAnswerNothing() = runTest {
         var answers = mutableListOf<Any?>()
         PlaceLookup(null, null, backgroundScope).apply {
@@ -56,7 +55,6 @@ class PlaceLookupTest {
         assertEquals(listOf(listOf(place, boyarka)), answers)
     }
 
-    /** Пояс повільної старої крапки не перепише пояс нової: останній запит виграє. */
     @Test fun theLastTimeZoneRequestWins() = runTest {
         val zones = object : TimeZoneLocator {
             override suspend fun zoneAt(latitude: Double, longitude: Double): String {

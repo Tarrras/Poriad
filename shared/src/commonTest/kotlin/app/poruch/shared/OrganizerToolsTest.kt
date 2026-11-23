@@ -5,10 +5,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.*
 import kotlin.test.*
 
-/** «Вставити анонс», «Повторити» й «Пост для Threads» у застосунку (docs/organizers-1.5.md, хвиля 2). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class OrganizerToolsTest {
-    /** І гість: вхід лише на «Опублікувати». Ліміт — запасні назва й опис і причина в аналітиці. */
     @Test fun anAnnouncementFillsTheDraftEvenForAGuest()=runTest {
         val tracked=mutableListOf<Pair<String,Map<String,String>>>()
         PoruchAnalytics.sink={ name,params -> tracked+=name to params }
@@ -34,7 +32,6 @@ class OrganizerToolsTest {
         } finally { PoruchAnalytics.sink=null }
     }
 
-    /** Лише своя подія; аналітика `repeat_event` і `share {kind: threads}`. */
     @Test fun repeatingAndPostingAreTheOrganizers()=runTest {
         val tracked=mutableListOf<Pair<String,Map<String,String>>>()
         PoruchAnalytics.sink={ name,params -> tracked+=name to params }

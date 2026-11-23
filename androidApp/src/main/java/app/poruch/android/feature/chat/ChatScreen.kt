@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -62,16 +63,11 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/**
- * Чат події: повний екран зі своєю шапкою, стрічкою по днях і полем унизу.
- * Малює [ChatState], шле [ChatIntent]. Опитування веде спільний шар.
- */
 @Composable
 fun ChatScreen(state: ChatState, onIntent: (ChatIntent) -> Unit) {
     val colors = Poruch.colors
     Column(Modifier.fillMaxSize().background(colors.canvas).statusBarsPadding().imePadding()) {
         Header(state, onIntent)
-        // «Відхилити» — після питання: людина отримає сповіщення, а гроші, якщо вже прийшли, повертає організатор.
         var declining by remember { mutableStateOf(false) }
         if (state.showsPaymentBar) PaymentRequestBar(
             state.paymentStatus!!, state.organizer, personName(state), state.price, enabled = !state.mutating,
@@ -91,7 +87,6 @@ fun ChatScreen(state: ChatState, onIntent: (ChatIntent) -> Unit) {
                 !state.available -> EmptyState(
                     PoruchIcons.clock, stringResource(R.string.chat_unavailable_title), stringResource(R.string.chat_unavailable_hint)
                 )
-                // Без мережі — не вічний спінер: опитування саме підхопить її, щойно вона повернеться.
                 state.offline && state.messages.isEmpty() -> OfflineState(stringResource(R.string.offline_chat_hint))
                 state.loading && state.messages.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     PoruchLoader()
@@ -138,12 +133,9 @@ fun ChatScreen(state: ChatState, onIntent: (ChatIntent) -> Unit) {
     }
 }
 
-// ---- Шапка
-
 @Composable
 private fun Header(state: ChatState, onIntent: (ChatIntent) -> Unit) {
     val colors = Poruch.colors
-    // Розмова з організатором: організатор бачить, з ким вона, а людина — що розмова лише на двох.
     val subtitle = if (state.thread != null) {
         if (state.organizer) stringResource(
             if (state.paymentStatus == null && state.personHasWritten) R.string.question_from else R.string.thread_with, personName(state)
@@ -186,7 +178,6 @@ private fun Header(state: ChatState, onIntent: (ChatIntent) -> Unit) {
 @Composable
 private fun personName(state: ChatState) = state.askerName?.takeIf { it.isNotBlank() } ?: stringResource(R.string.chat_member)
 
-/** Заявка в розмові онлайн-події: стан і сума; організатору — ще «Відхилити» й «Оплату отримано». */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PaymentRequestBar(
@@ -217,25 +208,23 @@ private fun PaymentRequestBar(
             )
             price?.let { Text(stringResource(R.string.price_value, EventRules.formatPrice(it)), style = MaterialTheme.typography.titleSmall, color = colors.ink) }
         }
-        // Великий шрифт: кнопки переносяться одна під одну, а не вилазять за край.
+        // FlowRow: з великим шрифтом кнопки переносяться, а не вилазять за край.
         if (organizer && awaiting) FlowRow(
             Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.md, Alignment.End),
             verticalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
             GhostButton(stringResource(R.string.decline), onDecline, tone = colors.inkSecondary)
-            // Є скріншот — «Оплату отримано» стоїть під ним, тут лишається «Відхилити».
+            // Є скріншот — «Оплату отримано» стоїть під ним (lastProofId).
             if (status != PaymentStatus.PROOF_SENT) PrimaryButton(stringResource(R.string.approve_paid), onConfirm, enabled = enabled)
         }
     }
 }
 
-// ---- Стрічка
-
 @Composable
 private fun Feed(state: ChatState, onIntent: (ChatIntent) -> Unit) {
     val list = rememberLazyListState()
     val zone = remember { ZoneId.systemDefault() }
-    // Список перевернутий: індекс 0 — найновіше внизу. Мітки дня й серії рахуємо від сусіда, що старіший.
+    // Список перевернутий: індекс 0 — найновіше внизу. Мітки дня й серії рахуємо від старішого сусіда.
     val rows = remember(state.messages) {
         val stamps = state.messages.map { parse(it.createdAt, zone) }
         state.messages.indices.reversed().map { i ->
@@ -249,7 +238,6 @@ private fun Feed(state: ChatState, onIntent: (ChatIntent) -> Unit) {
             )
         }
     }
-    // Нове внизу; при появі нового прокручуємо туди, якщо людина й так була внизу.
     LaunchedEffect(state.messages.size) {
         if (list.firstVisibleItemIndex <= 1) list.animateScrollToItem(0)
     }
@@ -266,7 +254,6 @@ private fun Feed(state: ChatState, onIntent: (ChatIntent) -> Unit) {
                 Bubble(
                     row.message, row.continued, mine, onIntent,
                     proof = row.message.image?.let { state.proofs[it] }, missing = row.message.image?.let { it in state.missingProofs } == true,
-                    // Застереження — для того, хто платить: організатор його не бачить (як кабінет на вебі).
                     payWarning = row.message.paymentDetails && !mine && !state.organizer,
                     decision = if (row.message.id == state.lastProofId) {
                         { ProofDecision(state.price, enabled = !state.mutating) { onIntent(ChatIntent.ConfirmPayment) } }
@@ -294,7 +281,6 @@ private fun Feed(state: ChatState, onIntent: (ChatIntent) -> Unit) {
 
 private class FeedRow(val message: ChatMessage, val day: LocalDate?, val continued: Boolean)
 
-/** Правило платформи, один раз угорі стрічки: сторонній чужий текст, а не наш. */
 @Composable
 private fun Rules() {
     val colors = Poruch.colors
@@ -324,11 +310,8 @@ private fun DayLabel(day: LocalDate) {
 @Composable
 private fun Bubble(
     message: ChatMessage, continued: Boolean, mine: Boolean, onIntent: (ChatIntent) -> Unit,
-    /** Скріншот оплати, якщо вже завантажено; [missing] — не вийшло (заглушка). */
     proof: ByteArray? = null, missing: Boolean = false,
-    /** Реквізити від організатора тому, хто платить: застереження й «Поскаржитись». */
     payWarning: Boolean = false,
-    /** Під останнім скріншотом — «Оплату отримано» для організатора. */
     decision: (@Composable () -> Unit)? = null
 ) {
     val colors = Poruch.colors
@@ -365,7 +348,6 @@ private fun Bubble(
             decision?.invoke()
             Text(message.body, style = MaterialTheme.typography.bodyLarge, color = if (mine) colors.onBrand else colors.ink)
             if (payWarning) PaymentNote(remember(message.body) { ChatRules.paymentNumber(message.body) }) { onIntent(ChatIntent.ShowReport(message)) }
-            // Час у правому нижньому куті, як у месенджерах.
             Text(
                 time, style = PoruchType.caption,
                 color = if (mine) colors.onBrand.copy(alpha = 0.65f) else colors.inkTertiary,
@@ -376,7 +358,6 @@ private fun Bubble(
     }
 }
 
-/** Скріншот оплати в бульбашці: картинка (тап — на весь екран), поки вантажиться — тонова плашка, недоступний — підпис. */
 @Composable
 private fun ProofThumb(path: String, bytes: ByteArray?, missing: Boolean, mine: Boolean, onIntent: (ChatIntent) -> Unit) {
     val colors = Poruch.colors
@@ -400,8 +381,6 @@ private fun ProofThumb(path: String, bytes: ByteArray?, missing: Boolean, mine: 
     }
 }
 
-/** Під реквізитами від організатора: «Поряд» не приймає оплату й не відповідає за неї; «Поскаржитись» — одразу. */
-/** «Оплату отримано» під скріншотом: скільки мало прийти — поруч, щоб звірити з банком. */
 @Composable
 private fun ProofDecision(price: Int?, enabled: Boolean, onConfirm: () -> Unit) {
     val colors = Poruch.colors
@@ -411,10 +390,6 @@ private fun ProofDecision(price: Int?, enabled: Boolean, onConfirm: () -> Unit) 
     }
 }
 
-/**
- * Під реквізитами тому, хто платить: номер — скопіювати одним дотиком (без пробілів: не всі банки приймають групи), і
- * спокійне речення, що гроші йдуть повз «Поряд», зі скаргою поруч. Довіра замість тривоги — без червоного.
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PaymentNote(number: String?, onReport: () -> Unit) {
@@ -425,7 +400,6 @@ private fun PaymentNote(number: String?, onReport: () -> Unit) {
     val strong = PoruchType.caption.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
     Column(Modifier.padding(top = Spacing.xs), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         number?.let {
-            // Номер — одним рядком, кнопка поруч; довгий IBAN — кнопка переноситься під нього.
             FlowRow(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(colors.surfaceMuted).padding(start = 10.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -438,6 +412,7 @@ private fun PaymentNote(number: String?, onReport: () -> Unit) {
                 Text(
                     stringResource(if (copied) R.string.chat_copied else R.string.chat_copy), style = strong, color = colors.ink,
                     modifier = Modifier.semantics { contentDescription = copyLabel }
+                        // Без пробілів: не всі банки приймають номер групами.
                         .clickable(role = Role.Button) { context.copyText(it.replace(" ", "")); copied = true }
                         .heightIn(min = 48.dp).padding(horizontal = 10.dp).wrapContentHeight(Alignment.CenterVertically)
                 )
@@ -451,7 +426,6 @@ private fun PaymentNote(number: String?, onReport: () -> Unit) {
     }
 }
 
-/** Скріншот на весь екран: звірити суму й імʼя з банком. Тап чи «назад» — закрити. */
 @Composable
 private fun ProofViewer(bytes: ByteArray, onClose: () -> Unit) {
     val image = rememberProof(bytes, ChatRules.PROOF_SIDE)?.image ?: return
@@ -465,16 +439,13 @@ private fun ProofViewer(bytes: ByteArray, onClose: () -> Unit) {
     }
 }
 
-/** Розкодований скріншот; [image] null — байти не картинка. */
+// image null — байти не картинка (на відміну від null замість DecodedProof — ще декодуємо).
 private class DecodedProof(val image: ImageBitmap?)
 
-/** Мініатюра: 240×320 dp — до ~960 px на щільному екрані; повний розмір — лише на весь екран. */
+// Мініатюра 240×320 dp — до ~960 px на щільному екрані; повний розмір — лише на весь екран.
 private const val THUMB_SIDE = 960
 
-/**
- * JPEG скріншота → картинка поза головним потоком, довша сторона не менша за [side] (грубо, `inSampleSize`): у
- * мініатюрі не тримаємо повних 2048 px. null — ще декодуємо чи байтів нема.
- */
+// Поза головним потоком і грубо (`inSampleSize`): у мініатюрі не тримаємо повних 2048 px.
 @Composable
 private fun rememberProof(bytes: ByteArray?, side: Int): DecodedProof? = produceState<DecodedProof?>(null, bytes, side) {
     value = bytes?.let { data -> withContext(Dispatchers.Default) { DecodedProof(decodeProof(data, side)) } }
@@ -488,13 +459,10 @@ private fun decodeProof(bytes: ByteArray, side: Int): ImageBitmap? = runCatching
     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })?.asImageBitmap()
 }.getOrNull()
 
-/** Бульбашка з «хвостиком»: кут біля співрозмовника гострий, у продовженні серії — усі округлі. */
 private fun bubbleShape(mine: Boolean, continued: Boolean): RoundedCornerShape {
     val big = 18.dp; val small = if (continued) 18.dp else 5.dp
     return RoundedCornerShape(topStart = big, topEnd = big, bottomStart = if (mine) big else small, bottomEnd = if (mine) small else big)
 }
-
-// ---- Низ
 
 @Composable
 private fun ClosedNote() {
@@ -520,11 +488,9 @@ private fun Composer(state: ChatState, onIntent: (ChatIntent) -> Unit) {
     val motion = Motion.quick<Color>(Poruch.reducedMotion)
     val border by animateColorAsState(if (focused) colors.ink.copy(alpha = 0.35f) else colors.hairline, motion, label = "border")
     val sendTint by animateColorAsState(if (canSend) colors.brand else colors.inkTertiary, motion, label = "send")
-    // Photo Picker без дозволу на галерею; на сервер — JPEG без метаданих.
     val picker = rememberImagePicker(ChatRules.PROOF_SIDE) { bytes, _ -> onIntent(ChatIntent.SendProof(bytes)) }
     Column {
         HorizontalDivider(color = colors.hairline)
-        // Організатор уже надсилав реквізити в цій події: ті самі — в поле, перевірити й надіслати.
         if (state.repeatableDetails != null && state.draft.isEmpty()) Row(
             Modifier.fillMaxWidth().background(colors.surface).padding(horizontal = Spacing.page).padding(top = Spacing.sm)
         ) {
@@ -586,9 +552,6 @@ private fun Composer(state: ChatState, onIntent: (ChatIntent) -> Unit) {
     }
 }
 
-// ---- Меню й скарга
-
-/** Довгий тап: скопіювати, поскаржитись на чуже чи заблокувати автора, видалити своє (або будь-яке — організатору). */
 @Composable
 private fun MessageActions(state: ChatState, message: ChatMessage, onIntent: (ChatIntent) -> Unit) {
     val colors = Poruch.colors
@@ -627,8 +590,8 @@ private fun ActionRow(icon: ImageVector, label: String, tone: androidx.compose.u
 @Composable
 private fun ReportMessageSheet(message: ChatMessage, onIntent: (ChatIntent) -> Unit) {
     val colors = Poruch.colors
-    var reason by remember { mutableStateOf(ReportReason.HARASSMENT) }
-    var details by remember { mutableStateOf("") }
+    var reason by rememberSaveable { mutableStateOf(ReportReason.HARASSMENT) }
+    var details by rememberSaveable { mutableStateOf("") }
     PoruchSheet({ onIntent(ChatIntent.ShowReport(null)) }) { sheet ->
         Column(
             Modifier.padding(horizontal = Spacing.page).padding(bottom = Spacing.section).imePadding(),
@@ -660,12 +623,10 @@ private fun ReportMessageSheet(message: ChatMessage, onIntent: (ChatIntent) -> U
     }
 }
 
-// ---- Час
-
 private val clockFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 private val dayFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM", Locale("uk"))
 
 private fun parse(iso: String, zone: ZoneId): ZonedDateTime? = runCatching { Instant.parse(iso).atZone(zone) }.getOrNull()
 
-/** Час повідомлення в поясі пристрою: чат читають тут і зараз. */
+// Пояс пристрою, а не події: чат читають тут і зараз.
 private fun clock(iso: String): String = parse(iso, ZoneId.systemDefault())?.format(clockFormat) ?: ""

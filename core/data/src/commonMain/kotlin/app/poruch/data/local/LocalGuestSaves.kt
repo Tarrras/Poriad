@@ -4,10 +4,7 @@ import app.poruch.data.cache.PoruchDatabase
 import app.poruch.domain.GuestSavedStore
 import kotlinx.serialization.json.*
 
-/**
- * Закладки гостя під префіксом `device:`: без нього `clearPrivateDevice` при вході стер би їх ще до перенесення в
- * акаунт (docs/guest-saves.md).
- */
+/** `device:` — інакше `clearPrivateDevice` при вході стер би їх ще до перенесення в акаунт. */
 class LocalGuestSaves(private val database: PoruchDatabase) : GuestSavedStore {
     override fun ids(): List<String> {
         val stored = database.cacheQueries.readDevice(KEY).executeAsOneOrNull() ?: return emptyList()

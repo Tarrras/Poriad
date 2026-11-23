@@ -3,7 +3,6 @@ import PhotosUI
 import Shared
 import AmplitudeSessionReplay
 
-/// Фото, імʼя, дата приходу й лічильники по центру. Спільне для власної шапки й картки людини.
 struct ProfileSummary: View {
     let profile: Profile
     var body: some View {
@@ -11,14 +10,13 @@ struct ProfileSummary: View {
             Avatar(name: profile.name, url: profile.avatarUrl, size: 88)
             Text(profile.name).font(PoruchFont.brandTitle1).kerning(-0.4).foregroundStyle(Palette.ink)
                 .multilineTextAlignment(.center)
-            // Пошта — один рядок з обрізанням посередині: великий шрифт інакше ламав адресу по літері.
+            // Один рядок з обрізанням посередині: великий шрифт інакше ламав адресу по літері.
             if let email = profile.email {
                 Text(email).font(PoruchFont.subhead).foregroundStyle(Palette.inkSecondary).lineLimit(1).truncationMode(.middle)
             }
             if let since = memberSince(profile.memberSince) {
                 Text(Copy.profile_member_since("\(since)")).font(PoruchFont.caption).foregroundStyle(Palette.inkTertiary)
             }
-            // Лише ненульові: «0 / 0» під іменем новачка нічого не каже. Плитки однакової висоти, навіть коли підпис переноситься.
             let stats = [(Int(profile.organized), Copy.profile_organized), (Int(profile.attended), Copy.profile_attended)]
                 .filter { $0.0 > 0 }
             if !stats.isEmpty {
@@ -41,7 +39,7 @@ struct ProfileSummary: View {
     }
 }
 
-/// «вересня 2026»: родовий відмінок, бо стоїть після «з».
+/// «вересня 2026»: `MMMM` дає родовий відмінок, бо стоїть після «з».
 func memberSince(_ iso: String?) -> String? {
     guard let iso else { return nil }
     let parser = ISO8601DateFormatter()
@@ -53,21 +51,17 @@ func memberSince(_ iso: String?) -> String? {
     return format.string(from: date)
 }
 
-/// Дії з запитом на участь, коли картку відкрив організатор.
 struct PersonRequest {
     let approve: () -> Void
     let decline: () -> Void
-    /// В онлайн-події схвалення — це «Оплату отримано».
     var approveTitle: String = Copy.approve
 }
 
-/// Картка людини зі стану (`state.person`). Скарга й блокування — для всіх, крім себе.
-/// Блокування питає підтвердження; `onBlocked` — щоб екран під карткою зміг піти.
+/// Скарга й блокування — для всіх, крім себе; `onBlocked` — щоб екран під карткою зміг піти.
 struct PersonSheet: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     var request: PersonRequest?
-    /// «Написати» — організатор пише першим тому, хто записався чи подав заявку (розмова на двох).
     var write: (() -> Void)?
     var onBlocked: (String) -> Void = { _ in }
     @State private var reporting = false
@@ -76,7 +70,6 @@ struct PersonSheet: View {
     private var person: PersonState? { model.state?.person }
     private var isMe: Bool { person?.userId == model.state?.session.userId }
 
-    /// «Стежити» за організатором: пуш, коли в нього зʼявиться нова подія. Картку відкривають лише з акаунта.
     private func follow(_ profile: Profile) -> some View {
         let following = model.state?.isFollowing(kind: .organizer, targetId: profile.userId) == true
         return VStack(spacing: Space.xs) {
@@ -99,7 +92,7 @@ struct PersonSheet: View {
                             Text(bio).font(PoruchFont.bodyText).foregroundStyle(Palette.ink)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        // Свій — завжди, чужий — лише людям з наміром на ту саму подію і зі своїм (docs/return-hooks.md).
+                        // Instagram: свій — завжди, чужий — лише людям з наміром на ту саму подію і зі своїм.
                         if let handle = profile.instagram, let url = URL(string: "https://instagram.com/\(handle)") {
                             Link(destination: url) {
                                 Text(verbatim: "@\(handle)").font(PoruchFont.button).foregroundStyle(Palette.brand).tapTarget()
@@ -157,9 +150,8 @@ struct PersonSheet: View {
 }
 
 extension View {
-    /// Шторка картки людини. Прапорець свій у кожного екрана: стан один на застосунок, а деталі
-    /// лишаються в стосі під чатом — без прапорця шторку намагались би показати обидва.
-    /// Закриття жестом закриває й картку в стані.
+    /// Прапорець свій у кожного екрана: стан один на застосунок, а деталі лишаються в стосі під чатом — без
+    /// прапорця шторку намагались би показати обидва. Закриття жестом закриває й картку в стані.
     func personSheet(_ model: AppModel, isPresented: Binding<Bool>, request: @escaping (String) -> PersonRequest? = { _ in nil },
                      write: @escaping (String) -> (() -> Void)? = { _ in nil }, onBlocked: @escaping (String) -> Void = { _ in }) -> some View {
         sheet(isPresented: Binding(
@@ -173,20 +165,17 @@ extension View {
     }
 }
 
-/// Редагування профілю: фото, імʼя, «Про себе» — все зберігається разом кнопкою. Нове фото й «Видалити фото»
-/// до «Зберегти» лише позначені, тож «Скасувати» справді нічого не міняє.
+/// Нове фото й «Видалити фото» до «Зберегти» лише позначені: «Скасувати» нічого не міняє.
 struct EditProfileSheet: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     let profile: Profile
     @State private var name: String
     @State private var bio: String
-    /// Instagram для «Хочу піти з компанією»: бачать лише ті, хто має намір на ту саму подію і вказав свій.
     @State private var instagram: String
     @State private var photo: PhotosPickerItem?
     @State private var photoError: String?
     @State private var reading = false
-    /// Обране, але ще не збережене фото: байти для сервера й зменшене для показу.
     @State private var newPhoto: KotlinByteArray?
     @State private var preview: UIImage?
     @State private var removingPhoto = false
@@ -213,7 +202,7 @@ struct EditProfileSheet: View {
                 HStack(spacing: Space.lg) {
                     ZStack {
                         if let preview {
-                            // Щойно вибране фото — повз `Avatar`, тож і з Session Replay ховаємо його тут.
+                            // Повз `Avatar`, тож від Session Replay ховаємо тут.
                             Image(uiImage: preview).resizable().scaledToFill().frame(width: 72, height: 72).clipShape(Circle())
                                 .amp_setBlocked(true)
                         } else {
@@ -269,7 +258,7 @@ struct EditProfileSheet: View {
             .padding(Space.page).padding(.top, Space.sm)
         }
         .background(Palette.canvas)
-        // Банер кореня під шторкою: відмову стоп-словника чи мережі показуємо тут.
+        // Банер кореня під шторкою: помилки показуємо тут.
         .notice(model.state?.notice?.presented) { model.app.clearNotice() }
         .task(id: photo) {
             guard let photo else { return }
@@ -284,7 +273,6 @@ struct EditProfileSheet: View {
             }
             reading = false
         }
-        // Збережено — шторці нема що показувати; підтвердження побачать у банері кореня.
         .onChange(of: (model.state?.notice as? AppNoticeTold)?.message) { _, message in
             if message == .changesSaved { dismiss() }
         }

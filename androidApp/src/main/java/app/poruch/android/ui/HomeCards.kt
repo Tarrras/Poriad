@@ -23,25 +23,19 @@ import androidx.compose.ui.unit.dp
 import app.poruch.android.R
 import app.poruch.domain.Event
 
-/**
- * Порожній квиток «Організувати подію»: свою зустріч друкуєш сам. Корінець чорнильний — це головна дія екрана; контур
- * пунктиром. Головна одиниця застосунку — зустріч від людини, тож дорога до неї видна одразу. Гостя тап веде до входу.
- */
 @Composable
 fun CreateEventCard(
     title: String,
     subtitle: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    /** Олівець — «друкуєш сам»; інший гліф — та сама порожня форма для іншої першої дії («Знайти подію поруч»). */
     icon: ImageVector = PoruchIcons.edit,
-    /** Останнім квитком рейки «З ким піти»: вертикальний, корінець знизу, висоту й ширину задає рейка. */
+    /** Вертикальний: висоту й ширину задає місце виклику. */
     vertical: Boolean = false
 ) {
     val colors = Poruch.colors
     Ticket(
         colors.brand,
-        // Олівець, а не «+»: плюс уже є на кнопці створення біля таббара, а тут квиток заповнюють.
         stub = { Icon(icon, null, Modifier.size(22.dp), tint = colors.onBrand) },
         modifier = if (vertical) modifier else modifier.fillMaxWidth(),
         vertical = vertical,
@@ -57,25 +51,19 @@ fun CreateEventCard(
     }
 }
 
-/**
- * Великий квиток-афіша: обкладинка зверху, назва й опис на поверхні, час на корінці; без фото — друкована сторона з назвою
- * великим кеглем. На головній їх кілька, гортаються.
- */
 @Composable
 fun EventHeroCard(
     event: Event, modifier: Modifier = Modifier, eyebrow: String? = null, height: Dp = 360.dp,
     saved: Boolean = false, onSave: (() -> Unit)? = null,
-    /** Що ще надруковано на поверхні під підписом джерела: у стосі без фото — «що це», опис і ціна. */
+    /** Вміст під підписом джерела. */
     body: (@Composable ColumnScope.() -> Unit)? = null,
     onClick: () -> Unit
 ) {
     val colors = Poruch.colors
-    // Штамп — лише стан квитка. Чому квиток тут («Для вас», «Від людей») — тихим рядком під описом.
     val stamp: Triple<String, BadgeTone, ImageVector?>? = eventState(event)?.let { Triple(it.first, it.second, null) }
     val reason: Pair<String, ImageVector>? = eyebrow?.let { it to PoruchIcons.sparkle }
         ?: if (event.gathering != null) stringResource(R.string.from_people) to PoruchIcons.social else null
-    // Великий шрифт (як accessibility-розміри iOS) — корінець знизу, як у постера: праворуч він забирав третину ширини, і
-    // назва й місце обрізались — і в «У місті», і в стосі «Ваш тиждень».
+    // Великий шрифт (як accessibility-розміри iOS) — корінець знизу: праворуч він забирав третину ширини, і назва обрізалась.
     val upright = LocalDensity.current.fontScale >= 1.5f
     Ticket(
         ticketStub(event),
@@ -97,7 +85,6 @@ fun EventHeroCard(
         // Висота — найменша, а не стала: з великим шрифтом назва, місце й підпис джерела не обрізаються.
         Box {
             Column(Modifier.heightIn(min = height)) {
-                // Без фото обкладинки нема: квиток друкований — штамп і назва великим кеглем на самій поверхні.
                 if (!printed) Box(Modifier.fillMaxWidth().height(height * 0.54f).clipToBounds()) {
                     EventArt(event, Modifier.fillMaxSize(), glyph = 160.dp)
                     stamp?.let { (text, tone, icon) -> TicketStamp(text, tone, icon, onFill = true, modifier = Modifier.padding(Spacing.md)) }
@@ -115,7 +102,7 @@ fun EventHeroCard(
                     EventDescriptor(event)
                     reason?.let { (text, icon) -> ReasonLine(text, icon) }
                     artistsLine(event)?.let { MetaLine(PoruchIcons.person, it) }
-                    // Афіша підписана джерелом скрізь, і в стосі «Ваш тиждень» теж: так обіцяють Умови, розділ 7.
+                    // Афіша підписана джерелом скрізь: так обіцяють Умови, розділ 7.
                     event.listing?.let {
                         Text(
                             stringResource(R.string.listing_badge, it.sellerNames), style = MaterialTheme.typography.labelSmall,
@@ -125,17 +112,12 @@ fun EventHeroCard(
                     body?.let { Column(Modifier.padding(top = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs), content = it) }
                 }
             }
-            // Корінець знизу — «Зберегти» переходить у кут поверхні.
             if (upright && onSave != null) SaveButton(saved, onSave, Modifier.align(Alignment.TopEnd).padding(Spacing.sm))
         }
     }
 }
 
-/**
- * Афіша на всю обкладинку; без фото — насичений градієнт категорії з її великим прозорим гліфом.
- * Одна на hero й постер, щоб подія без фото не блідла серед подій із ним. [glyph] — розмір прозорого гліфа,
- * [glyphDrop] — наскільки його опустити (на деталях верх зайнятий смугою статусу й кнопками).
- */
+/** Без фото — градієнт категорії з великим прозорим гліфом розміру [glyph], опущеним на [glyphDrop]. */
 @Composable
 fun EventArt(
     event: Event,

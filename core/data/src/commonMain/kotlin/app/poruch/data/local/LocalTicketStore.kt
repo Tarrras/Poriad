@@ -6,7 +6,6 @@ import app.poruch.domain.WalletTicket
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
-/** Квитки з телефона під `device:`: вихід з акаунта (`clearPrivateDevice`) їх не стирає (docs/ticket-wallet.md). */
 class LocalTicketStore(private val database: PoruchDatabase) : TicketStore {
     private val json = Json { ignoreUnknownKeys = true }
 

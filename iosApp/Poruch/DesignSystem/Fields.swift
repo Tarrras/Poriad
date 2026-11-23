@@ -1,24 +1,19 @@
 import SwiftUI
 import Shared
 
-// ---- Поля
-
-/// Поле з малим підписом над рамкою замість плаваючого плейсхолдера: форма читається як список названих речей.
 struct LabelledField<Trailing: View>: View {
     let label: String
     @Binding var text: String
     var placeholder: String = ""
     var hint: String?
     var secure: Bool = false
-    /// Опис росте з текстом; решта полів однорядкові.
     var multiline: Bool = false
-    /// Фокус від екрана (редактор веде в поле з помилкою). `.focused` на всьому `LabelledField` не діяв — стоїть на самому полі.
+    /// `.focused` на всьому `LabelledField` не діяв — прив'язка йде на саме поле.
     var focus: FocusState<Bool>.Binding? = nil
     @ViewBuilder var trailing: Trailing
     var body: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
-            // Підпис — назва самого поля для VoiceOver, а не окрема зупинка перед ним: з порожньою назвою
-            // заповнене поле озвучувало лише значення, без того, що це за поле.
+            // Підпис — назва поля для VoiceOver, а не окрема зупинка: інакше заповнене поле озвучувало лише значення.
             Text(label.uppercased()).font(PoruchFont.overline).kerning(1.0).foregroundStyle(Palette.inkTertiary)
                 .accessibilityHidden(true)
             HStack(spacing: Space.sm) {
@@ -37,11 +32,10 @@ struct LabelledField<Trailing: View>: View {
                 .modifier(FocusIf(focus: focus))
                 trailing
             }
-            // Висота вміщує 44 pt ціль кінцевого контролу, не переростаючи сусіднє поле.
+            // 56 вміщує 44 pt ціль кінцевого контролу.
             .padding(.horizontal, Space.lg)
             .padding(.vertical, multiline ? Space.md : 0)
             .frame(minHeight: 56, alignment: multiline ? .top : .center)
-            // Біле поле на сірому полотні: `surfaceMuted` відрізнявся від полотна на два тони і поле зникало.
             .background(Palette.surface, in: RoundedRectangle(cornerRadius: Corner.sm, style: .continuous))
             if let hint {
                 // Читається підказкою поля, а не окремою зупинкою.
@@ -51,9 +45,8 @@ struct LabelledField<Trailing: View>: View {
     }
 }
 
-/// Дата народження в рамці поля: повна дата словами, тап розгортає барабан. Компактний `DatePicker`
-/// без мітки висів з порожнім відступом і писав рік двома цифрами. Без значення, доки людина дату не
-/// обере: правило 18+ не проходить саме. Барабан відкривається на найпізнішій дозволеній даті, як календар на Android.
+/// Не компактний `DatePicker`: без мітки він висів з порожнім відступом і писав рік двома цифрами. `nil`, доки дату
+/// не обрано, щоб 18+ не проходило саме; барабан — на найпізнішій дозволеній даті, як на Android.
 struct BirthDateField: View {
     @Binding var date: Date?
     let range: ClosedRange<Date>
@@ -89,8 +82,6 @@ struct BirthDateField: View {
     }
 }
 
-/// Галочка «Мені вже є 18» замість дати народження (docs/organizers-1.5.md, хвиля 2): реєстрація, крок після входу
-/// через Google, Apple чи код і картка віку в профілі. Дату питаємо лише для події з віком від 19 чи верхньою межею.
 struct AdultCheckbox: View {
     @Binding var checked: Bool
     var body: some View {
@@ -118,10 +109,7 @@ struct AdultCheckbox: View {
     }
 }
 
-/// «Коли» одним полем: день і година — дві цілі й дві шторки, між ними перфорація, як лінія відриву на квитку. Годину
-/// видно й міняють одним дотиком, а не шукають у шторці за календарем. Поле, а не квиток: корінець кольору жанру
-/// належить квитку події згори, і поле, вбране так само, з ним зливалось. Частина години сталої ширини, тож поля
-/// початку й кінця стоять колонками. Те саме, що `DateTimeField` на Android.
+/// Частина години сталої ширини, щоб поля початку й кінця стояли колонками. Те саме, що `DateTimeField` на Android.
 struct DateTimeField: View {
     let label: String
     let date: String
@@ -131,7 +119,6 @@ struct DateTimeField: View {
 
     @ScaledMetric(relativeTo: .body) private var timeWidth: CGFloat = 112
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// Великий шрифт: день над годиною на всю ширину, а не «Пт, 2…» і «19:0» поруч.
     private var stacked: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
@@ -170,18 +157,15 @@ struct DateTimeField: View {
     }
 }
 
-/// Натиск на частину поля: частина тьмяніє чорнилом (уночі світлішає папером), а не просідає — просіла б лише
-/// половина поля, і перфорація роз'їхалась би.
+/// Тьмяніє, а не просідає: просіла б лише половина поля, і перфорація роз'їхалась би.
 private struct FieldPartStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.overlay { if configuration.isPressed { Palette.brand.opacity(0.08) } }
     }
 }
 
-/// Місяць сіткою в мові «Корінця»: вибраний день — коло чорнилом (уночі папером), як вибраний чип; сьогодні — кільце
-/// чорнилом; дні до `minimum` тьмяні й недоступні. Тиждень з понеділка, дні — у поясі події, година обраної дати
-/// лишається: сітка міняє лише день. Системний календар вибраний день лише підсвічував блідим колом, а «сьогодні» не
-/// позначав. Те саме, що `DatePicker` у кольорах токенів на Android.
+/// Тиждень з понеділка, дні — у поясі події; сітка міняє лише день, година лишається. Двійник `DatePicker` у кольорах
+/// токенів на Android.
 struct CalendarGrid: View {
     @Binding var selection: Date
     let minimum: Date
@@ -225,7 +209,6 @@ struct CalendarGrid: View {
         HStack(spacing: 0) {
             Text(title(month)).font(PoruchFont.brandTitle3).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
             Spacer(minLength: Space.sm)
-            // Назад — не раніше місяця, з якого вже можна обирати.
             turn(-1, glyph: PoruchIcons.chevronLeft, label: Copy.previous_month,
                  enabled: month > (cal.dateInterval(of: .month, for: minimum)?.start ?? minimum))
             turn(1, glyph: PoruchIcons.chevronRight, label: Copy.next_month, enabled: true)
@@ -244,7 +227,6 @@ struct CalendarGrid: View {
         .accessibilityLabel(label)
     }
 
-    /// Порожні клітинки до першого дня (тиждень з понеділка), далі дні місяця.
     private var days: [Date?] {
         guard let range = cal.range(of: .day, in: .month, for: month) else { return [] }
         let lead = (cal.component(.weekday, from: month) - cal.firstWeekday + 7) % 7
@@ -277,7 +259,6 @@ struct CalendarGrid: View {
         .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 
-    /// Новий день, та сама година; раніше за `minimum` — не можна, як і в системному пікері.
     private func pick(_ day: Date) {
         var parts = cal.dateComponents([.year, .month, .day], from: day)
         let time = cal.dateComponents([.hour, .minute], from: selection)
@@ -287,7 +268,6 @@ struct CalendarGrid: View {
         withMotion { selection = max(date, minimum) }
     }
 
-    /// «Жовтень 2026».
     private func title(_ date: Date) -> String {
         let text = formatter(zone: zone, "LLLL yyyy").string(from: date)
         return text.prefix(1).uppercased() + text.dropFirst()
@@ -305,7 +285,6 @@ extension LabelledField where Trailing == EmptyView {
     }
 }
 
-/// `.focused` лише тоді, коли екран дав прив'язку.
 private struct FocusIf: ViewModifier {
     let focus: FocusState<Bool>.Binding?
     @ViewBuilder func body(content: Content) -> some View {

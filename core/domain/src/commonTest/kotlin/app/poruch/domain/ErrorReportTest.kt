@@ -4,7 +4,6 @@ import kotlinx.serialization.SerializationException
 import kotlin.test.*
 
 class ErrorReportTest {
-    /** Відмова, яку ми вже назвали, — не баг; чужий виняток — баг і йде в звіт зі своїм винятком. */
     @Test fun onlyForeignExceptionsAreReported() {
         val reported = mutableListOf<Pair<String, Throwable?>>()
         PoruchLog.reporter = { issue, error -> reported += issue to error }
@@ -18,7 +17,6 @@ class ErrorReportTest {
         }
     }
 
-    /** Суть збою розбору лишається, JSON із чужими даними — ні; `message` інших винятків не виходить. */
     @Test fun summaryKeepsParseDetailWithoutPayload() {
         val parse = SerializationException("Field 'title' is required, but it was missing at path: $[0]\nJSON input: {\"name\":\"Олена\"}")
         assertEquals("SerializationException: Field 'title' is required, but it was missing at path: $[0]", parse.summary())

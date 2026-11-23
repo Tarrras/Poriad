@@ -37,8 +37,8 @@ import org.koin.dsl.module
 import org.koin.dsl.onClose
 
 /**
- * Android-контейнер бачить із [AppGraph] лише [PoruchApp]. Моделі з параметрами беруть сам
- * маршрут, а не його поля, щоб nullable id не проходив через `parametersOf(null)`.
+ * Android-контейнер бачить із [AppGraph] лише [PoruchApp]. Платформні сервіси отримують `androidContext()` — Application, не
+ * Activity. Моделі з параметрами беруть сам маршрут, а не його поля, щоб nullable id не проходив через `parametersOf(null)`.
  */
 val appModule = module {
     single {

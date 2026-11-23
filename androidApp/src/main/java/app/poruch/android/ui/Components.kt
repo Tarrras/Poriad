@@ -36,10 +36,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.poruch.domain.EventCategory
 
-/**
- * Картка: біла на сірому без рамки й тіні; у темряві — трохи світліша за полотно, з тонкою лінією
- * по краю. Тінь лише в того, що плаває ([Elevation.raised] і вище): мʼяка, одна.
- */
+/** У темряві — трохи світліша за полотно, з волосиною по краю. */
 @Composable
 fun Modifier.cardSurface(shape: Shape = Radius.lg, elevation: Dp = Elevation.card): Modifier {
     val colors = Poruch.colors
@@ -60,21 +57,17 @@ fun Modifier.cardSurface(shape: Shape = Radius.lg, elevation: Dp = Elevation.car
     return edged.clip(shape)
 }
 
-/**
- * Затемнення низу обкладинки під текстом — одне на велику картку головної й обкладинку деталей, щоб
- * одна й та сама афіша не мінялась тоном між екранами. Кольори на фото від теми не залежать.
- */
+/** Одне на всі обкладинки, щоб афіша не мінялась тоном між екранами. Від теми не залежить. */
 val PhotoScrim: Brush = Brush.verticalGradient(
     0.3f to Color.Transparent,
     0.7f to Color.Black.copy(alpha = 0.55f),
     1f to Color.Black.copy(alpha = 0.85f)
 )
 
-/** Чорнило й поверхня кнопки на скримі: завжди світла пігулка з темним гліфом, той самий hex, що й `ink` світлої теми. */
 private val ScrimInk = Color(0xFF1D1D1F)
 private val ScrimSurface = Color.White.copy(alpha = 0.92f)
 
-/** Кругла кнопка 40 dp на обкладинці («назад», «поділитися»): фото довільне, тож на власному світлому скримі. */
+/** Фото довільне, тож кнопка на власному світлому скримі. */
 @Composable
 fun ScrimButton(icon: ImageVector, description: String, onClick: () -> Unit) {
     Box(
@@ -89,11 +82,7 @@ fun ScrimButton(icon: ImageVector, description: String, onClick: () -> Unit) {
     ) { Icon(icon, description, Modifier.size(18.dp), tint = ScrimInk) }
 }
 
-/**
- * Відгук на тап: поверхня трохи просідає під пальцем і повертається. Разом із тінню це робить
- * картку об'єктом, тому всі натискні поверхні беруть його замість голого `clickable`.
- * Reduced motion лишає ripple і прибирає просідання.
- */
+/** Натискні поверхні беруть це замість голого `clickable`. «Зменшити рух» лишає ripple і прибирає просідання. */
 @Composable
 fun Modifier.pressable(
     enabled: Boolean = true,
@@ -101,14 +90,12 @@ fun Modifier.pressable(
     role: Role? = Role.Button,
     /** Форма, якою обрізано відгук: у квитка ripple не залазить у вирізи й кути. */
     shape: Shape? = null,
-    /** Довгий натиск: меню дій рядка («Повторити»). */
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit
 ): Modifier {
     val interaction = remember { MutableInteractionSource() }
     val reducedMotion = Poruch.reducedMotion
-    // Натиск не читається в композиції: хост (картка з її форматуванням) не перескладається на кожен
-    // тап і відпускання. Масштаб іде з потоку взаємодій просто в шар малювання.
+    // Натиск не читається в композиції: масштаб іде з потоку взаємодій просто в шар малювання, і картка не перескладається.
     val scale = remember { Animatable(1f) }
     LaunchedEffect(interaction, reducedMotion, pressedScale) {
         var presses = 0
@@ -145,16 +132,12 @@ fun Modifier.pressable(
         )
 }
 
-/**
- * Низ прокручуваного вмісту вкладки: під плаваючим таббаром (кнопка 56 dp і його відступ) і системною
- * смугою навігації, якої заввишки вона б не була.
- */
+/** Під плаваючим таббаром (кнопка 56 dp і його відступ) і системною смугою навігації. */
 fun Modifier.tabBarClearance(): Modifier = navigationBarsPadding().padding(bottom = TabBarClearance)
 
 /** Те саме число для `contentPadding` лінивих списків: смугу навігації вони додають самі. */
 val TabBarClearance = 56.dp + Spacing.md + Spacing.lg
 
-/** Те саме, що [tabBarClearance], для `contentPadding` лінивого списку: вміст доїжджає під таббар, а не обрізається над ним. */
 @Composable
 fun tabBarClearancePadding(top: Dp = 0.dp): PaddingValues =
     PaddingValues(
@@ -164,7 +147,7 @@ fun tabBarClearancePadding(top: Dp = 0.dp): PaddingValues =
             if (LocalWideLayout.current) Spacing.lg else 56.dp + Spacing.md + Spacing.lg
     )
 
-/** Смуга полотна на 94 % під статус-баром: прокручений вміст кореня вкладки не лягає під годинник. Ставити останньою в `Box`. */
+/** Ставити останньою в `Box`: прокручений вміст не лягає під годинник. */
 @Composable
 fun StatusBarBand() =
     Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(Poruch.colors.canvas.copy(alpha = 0.94f)))
@@ -178,7 +161,6 @@ fun HairLine(modifier: Modifier = Modifier) =
             .background(Poruch.colors.hairline)
     )
 
-/** Крапка категорії: найменший носій її кольору. */
 @Composable
 fun CategoryDot(category: EventCategory, size: Dp = 8.dp) =
     Box(
@@ -187,6 +169,5 @@ fun CategoryDot(category: EventCategory, size: Dp = 8.dp) =
             .background(categoryInk(category), CircleShape)
     )
 
-/** Фото не додає нічого до назви, тому сховане від скрінрідера. */
 @Composable
 fun Modifier.decorative(): Modifier = this.clearAndSetSemantics { }

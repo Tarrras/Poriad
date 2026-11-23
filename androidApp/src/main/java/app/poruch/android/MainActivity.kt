@@ -106,10 +106,6 @@ class MainActivity : ComponentActivity(), AndroidScopeComponent {
         super.attachBaseContext(base.createConfigurationContext(configuration))
     }
 
-    /**
-     * Повернення в застосунок: запити на участь і членство могли змінитися, поки його не було. Дозвіл на сповіщення —
-     * для каналу повернення: сервер чує, що пристрій живий (docs/guest-channel.md).
-     */
     override fun onStart() {
         super.onStart()
         app.resume()
@@ -126,9 +122,8 @@ class MainActivity : ComponentActivity(), AndroidScopeComponent {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) handle(intent)
-        // Нова активність без збереженого стану (процес живий, «Назад» на API ≤ 30) знову показує сплеш.
+        // Процес живий, а активність нова («Назад» на API ≤ 30): сплеш показується знову.
         if (savedInstanceState == null) LaunchSplash.gone = false
-        // Записи стека збираємо зі скоупу Activity один раз, до композиції.
         val entryProvider = getEntryProvider<NavKey>()
         val navigator = scope.get<Navigator>()
         setContent {
@@ -144,7 +139,6 @@ class MainActivity : ComponentActivity(), AndroidScopeComponent {
     private fun handle(intent: Intent) {
         // Запуск з «Недавніх» несе старий intent: колбек уже використано, сповіщення вже відкривали.
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-        // Квиток з «Поділитися» чи «Відкрити за допомогою» (docs/ticket-wallet.md): копіюємо, читаємо, питаємо.
         TicketFiles.uriOf(intent)?.let { uri ->
             WalletUi.intake(this, app) { TicketFiles.load(it, uri, app, "share") }
             return
@@ -156,16 +150,13 @@ class MainActivity : ComponentActivity(), AndroidScopeComponent {
         // Extras читаємо лише з наших сповіщень: Activity експортована, і чужа апка інакше підкинула б
         // причину в метрики чи змусила перехід. Посилання нижче публічні й так.
         val ours = intent.takeIf { it.getStringExtra(EXTRA_KEY) == launchKey(this) }
-        // Дайджест вихідних веде на головну: там уся область, ранжована за смаком.
         if (ours?.action == ACTION_DIGEST) {
             scope.get<Navigator>().reset(Home)
             if (intent.hasExtra(EXTRA_STEP)) app.winbackOpened(intent.getIntExtra(EXTRA_STEP, 1))
             else app.digestOpened(intent.getIntExtra(EXTRA_WEEK, 1))
             return
         }
-        // Тап по сповіщенню: що воно було — для метрики, яка повертає людей, а яка лише дратує.
         ours?.getStringExtra(EXTRA_REASON)?.let(app::pushOpened)
-        // Пуш про кілька нових подій закладу: мапа на його стосі. Одна подія йде звичайним шляхом нижче.
         ours?.getStringExtra(EXTRA_PLACE_ID)?.let { placeId ->
             val navigator = scope.get<Navigator>()
             navigator.reset(Home)
@@ -173,7 +164,6 @@ class MainActivity : ComponentActivity(), AndroidScopeComponent {
             navigator.open(Explore())
             return
         }
-        // Пуш про кілька нових подій артиста: екран артиста поверх головної. Одна подія йде звичайним шляхом нижче.
         ours?.getStringExtra(EXTRA_ARTIST_ID)?.let { artistId ->
             val navigator = scope.get<Navigator>()
             navigator.reset(Home)
@@ -181,12 +171,10 @@ class MainActivity : ComponentActivity(), AndroidScopeComponent {
             navigator.open(ArtistPage(artistId))
             return
         }
-        // Посилання на подію (`poriad.app/e/…` чи `poriad://event/…`) і тап по сповіщенню: подія (або її чат)
-        // поверх головної, «назад» веде туди, а не з застосунку.
+        // Подія (чи її чат) лягає поверх головної: «Назад» веде туди, а не з застосунку.
         val linked = data?.takeIf { intent.action == Intent.ACTION_VIEW }?.let { EventLinks.eventId(it.toString()) }
         if (linked != null) app.eventLinkOpened(data.toString())
         val eventId = linked ?: ours?.getStringExtra(EXTRA_EVENT_ID) ?: return
-        // Нагадування про квиток за годину: сам квиток на весь екран, а не подія.
         if (eventId.startsWith(ReminderRules.TICKET_PREFIX)) {
             WalletUi.shown = eventId.removePrefix(ReminderRules.TICKET_PREFIX)
             return
@@ -226,10 +214,7 @@ class MainActivity : ComponentActivity(), AndroidScopeComponent {
             return prefs.getString(EXTRA_KEY, null) ?: UUID.randomUUID().toString().also { prefs.edit { putString(EXTRA_KEY, it) } }
         }
 
-        /**
-         * Intent сповіщення: відкрити подію або, з [chat], її чат, а з [thread] — розмову «Запитати організатора».
-         * Наявний екземпляр отримує його в `onNewIntent`.
-         */
+        /** Наявний екземпляр отримує цей intent в `onNewIntent`. */
         fun open(context: Context, eventId: String, chat: Boolean = false, reason: String? = null, thread: String? = null): Intent =
             Intent(context, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -238,11 +223,9 @@ class MainActivity : ComponentActivity(), AndroidScopeComponent {
                 .apply {
                     if (chat) putExtra(EXTRA_TARGET, TARGET_CHAT)
                     thread?.let { putExtra(EXTRA_THREAD, it) }
-                    // Причина сповіщення для `push_open`: без неї (посилання, нагадування зі старого плану) метрики нема.
                     reason?.let { putExtra(EXTRA_REASON, it) }
                 }
 
-        /** Intent пуша про кілька нових подій закладу: мапа відкривається на його стосі. */
         fun openPlace(context: Context, placeId: String, reason: String): Intent =
             Intent(context, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -250,7 +233,6 @@ class MainActivity : ComponentActivity(), AndroidScopeComponent {
                 .putExtra(EXTRA_PLACE_ID, placeId)
                 .putExtra(EXTRA_REASON, reason)
 
-        /** Intent пуша про кілька нових подій артиста: його екран відкривається поверх головної. */
         fun openArtist(context: Context, artistId: String, reason: String): Intent =
             Intent(context, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -258,16 +240,13 @@ class MainActivity : ComponentActivity(), AndroidScopeComponent {
                 .putExtra(EXTRA_ARTIST_ID, artistId)
                 .putExtra(EXTRA_REASON, reason)
 
-        /**
-         * Intent [week]-го дайджесту драбини. Своя дія: PendingIntent не сплутається з intent-ом події, extras він не
-         * порівнює. Тиждень — для `digest_open`; новіший дайджест заміняє старий у шторці разом з його тижнем.
-         */
+        /** Своя дія: PendingIntent не порівнює extras і інакше сплутав би дайджест з intent-ом події. */
         fun openDigest(context: Context, week: Int): Intent =
             Intent(context, MainActivity::class.java).setAction(ACTION_DIGEST).putExtra(EXTRA_WEEK, week)
                 .putExtra(EXTRA_KEY, launchKey(context))
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
-        /** Intent пуша повернення: та сама дія, що в дайджесту, а [step] замість тижня — для `push_open`. */
+        /** Та сама дія, що в дайджесту; [step] замість тижня. */
         fun openWinback(context: Context, step: Int): Intent =
             Intent(context, MainActivity::class.java).setAction(ACTION_DIGEST).putExtra(EXTRA_STEP, step)
                 .putExtra(EXTRA_KEY, launchKey(context))
@@ -285,34 +264,26 @@ fun PoruchRoot(navigator: Navigator, entryProvider: EntryProvider<NavKey>) {
     val context = LocalContext.current
     val app = koinInject<PoruchApp>()
     val appState = app.state.collectAsStateWithLifecycle()
-    // Мапа вкладки живе стільки, скільки корінь. Див. [SharedMapView].
     val sharedMap = remember { SharedMapView(context) }
     DisposableEffect(sharedMap) { onDispose { sharedMap.destroy() } }
 
-    // Перший-другий запуск: лише новим показуємо, де що на головній (docs/coach-marks.md). Читаємо до того,
-    // як ефект дайджесту нижче порахує цей запуск, тож на першому тут 0.
+    // Читаємо до того, як ефект дайджесту нижче порахує цей запуск, тож на першому тут 0.
     val newcomer = remember { context.getSharedPreferences(PROMPTS, Context.MODE_PRIVATE).getInt(LAUNCHES, 0) < 2 }
-    // Геолокацію питаємо одразу після питань, у першому кадрі головної: місто відоме до стосу й туру (рішення власника
-    // 02.11). [answeredAt] — коли людина відповіла про дозвіл (чи питати вже не треба), [located] — місто з відповіді вже
-    // поставлено (чи його не буде). Обидва переживають поворот і зміну теми: інакше стос і тур губились до кінця сесії.
+    // [answeredAt] — коли людина відповіла про дозвіл (чи питати вже не треба), [located] — місто з відповіді вже
+    // поставлено (чи його не буде). Saveable: інакше після повороту стос і тур губились до кінця сесії.
     var answeredAt by rememberSaveable { mutableLongStateOf(0L) }
     var located by rememberSaveable { mutableStateOf(false) }
     LocationPrompt(app, appState, onAnswered = { if (answeredAt == 0L) answeredAt = SystemClock.elapsedRealtime() }) { located = true }
     var digestAsk by remember { mutableStateOf(false) }
     DigestPrompt(app, appState, navigator, digestAsk) { digestAsk = it }
     NotificationPromptAfter(appState, FOLLOW_ASKED) { it.library.followsMade }
-    // Закладка, і гостя теж: нагадування напередодні без дозволу не прийде (docs/guest-saves.md).
     NotificationPromptAfter(appState, SAVE_ASKED) { if (it.remindersEnabled) it.library.savesMade else 0 }
-    // Квиток, і кіно без афіші теж: закладки він не ставить, а нагадування перед сеансом без дозволу не прийде.
     NotificationPromptAfter(appState, TICKET_ASKED) { if (it.remindersEnabled) it.tickets.size else 0 }
     ReviewPrompt(app, appState)
     PasswordRecoveryEffect(navigator, appState)
-    // Стос «Ваш тиждень» на 5 карток (`DeckRules.FIRST`): раз, у першій сесії, після відповіді про геолокацію й першої
-    // видачі вже для визначеного міста. [DECK_PATIENCE_MS] рахуємо від відповіді про дозвіл (геокодер і свіже положення
-    // можуть думати десятки секунд); не встигли — стосу нема, лишається рядок на головній. Те саме, якщо людина вже пішла з
-    // головної (деталі, редактор): стос поверх них був би чужим. Картки живуть у [FirstDeck], а не в `remember`: поворот
-    // перестворює активність, і стос не зникає. «Показано» пишемо, коли стос справді закрили. [deckDecided] — стос
-    // показали й закрили чи його не буде: лише тоді тур.
+    // Стос першої сесії: після відповіді про геолокацію й першої видачі для визначеного міста, не довше [DECK_PATIENCE_MS]
+    // від відповіді, і лише якщо людина ще на головній. Картки — у [FirstDeck], а не в `remember`: поворот перестворює
+    // активність. [deckDecided] — стос показали й закрили чи його не буде: лише тоді тур.
     val deck = FirstDeck.cards
     val onboarding by remember { derivedStateOf { appState.value.needsOnboarding } }
     var deckDecided by rememberSaveable { mutableStateOf(!newcomer) }
@@ -344,7 +315,6 @@ fun PoruchRoot(navigator: Navigator, entryProvider: EntryProvider<NavKey>) {
         deckDecided = true
     }
 
-    // Без провайдера вкладка «Мапа» будувала нову MapView на кожен вхід.
     CompositionLocalProvider(LocalSharedMapView provides sharedMap) {
         Box(Modifier.fillMaxSize()) {
             // Під квитком на весь екран застосунок для TalkBack мовчить, як було під окремим вікном.
@@ -352,15 +322,13 @@ fun PoruchRoot(navigator: Navigator, entryProvider: EntryProvider<NavKey>) {
             Box(Modifier.fillMaxSize().then(if (covered) Modifier.clearAndSetSemantics { } else Modifier)) {
                 RootLayout(navigator, entryProvider, app, appState, tourAllowed = newcomer && deckDecided && !digestAsk && deck == null && !covered)
             }
-            // Окреме вікно, як стос із головної: шаром у Box TalkBack гортав головну під ним.
+            // Окреме вікно: шаром у Box TalkBack гортав головну під стосом.
             deck?.let { cards ->
                 Dialog(closeDeck, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
                     DeckScreen(app, cards, closeDeck)
                 }
             }
-            // Квиток на весь екран і квиток, що прийшов файлом, — поверх будь-якої вкладки (docs/ticket-wallet.md).
             TicketOverlay(app)
-            // Квиток, що розгортається в екран і складається назад, — над усім (Morph.kt).
             UnfoldLayer()
             WalletUi.intake?.let { TicketIntakeSheet(app, it, onAdded = { navigator.reset(Mine) }) { WalletUi.intake = null } }
         }
@@ -368,9 +336,8 @@ fun PoruchRoot(navigator: Navigator, entryProvider: EntryProvider<NavKey>) {
 }
 
 /**
- * Стартове місто — те, де людина зараз, а не Київ за замовчуванням. Приблизне положення, без
- * підписки: відмову мовчки приймаємо, «Поруч» на мапі лишається ручним шляхом. Питаємо одразу, щойно скінчились питання
- * онбордингу (рішення власника 02.11). [onSettled] — відповідь є й місто з неї поставлено, або його не буде.
+ * Стартове місто з приблизного положення, раз після онбордингу; відмову мовчки приймаємо. [onSettled] — місто з відповіді
+ * поставлено, або його не буде.
  */
 @Composable
 private fun LocationPrompt(app: PoruchApp, appState: State<AppState>, onAnswered: () -> Unit, onSettled: () -> Unit) {
@@ -386,7 +353,6 @@ private fun LocationPrompt(app: PoruchApp, appState: State<AppState>, onAnswered
     }
     val locationPermission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { answered(); if (it) locate() else settled() }
-    // Один раз на запуск, а не на кожен поворот. Обране руками місто спільний код не перебиває.
     var asked by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.needsOnboarding) {
         if (state.needsOnboarding || asked) return@LaunchedEffect
@@ -395,7 +361,7 @@ private fun LocationPrompt(app: PoruchApp, appState: State<AppState>, onAnswered
             answered()
             return@LaunchedEffect locate()
         }
-        // Питаємо раз; далі — лише кнопкою «Поруч» на мапі.
+        // Системне питання — раз на установку; далі лише кнопкою «Поруч» на мапі.
         val prompts = context.getSharedPreferences(PROMPTS, Context.MODE_PRIVATE)
         if (prompts.getBoolean(LOCATION_ASKED, false)) return@LaunchedEffect run { answered(); settled() }
         prompts.edit { putBoolean(LOCATION_ASKED, true) }
@@ -403,11 +369,7 @@ private fun LocationPrompt(app: PoruchApp, appState: State<AppState>, onAnswered
     }
 }
 
-/**
- * Дайджест вихідних: без дозволу питаємо раз, спершу своїми словами. Уже в першій сесії — щойно людина
- * закрила першу картку події: побачила, що тут є, і «скажемо в пʼятницю» має сенс. Хто карток не відкривав,
- * того — на другому запуску. Без дозволу Android 13+ мовчить, а до 13 дозволу нема й питати нема про що.
- */
+/** Дозвіл на дайджест питаємо раз, своїми словами: після першої закритої картки події або на другому запуску. */
 @SuppressLint("InlinedApi") // POST_NOTIFICATIONS питаємо лише коли NotificationPermission.required (API 33+).
 @Composable
 private fun DigestPrompt(app: PoruchApp, appState: State<AppState>, navigator: Navigator, digestAsk: Boolean, onDigestAsk: (Boolean) -> Unit) {
@@ -431,7 +393,7 @@ private fun DigestPrompt(app: PoruchApp, appState: State<AppState>, navigator: N
     // Картку закрито: у стеку була подія, а тепер нема. Чат з картки чи перехід на іншу подію — ще не закрито.
     LaunchedEffect(Unit) {
         snapshotFlow { navigator.stack.any { it is Detail } }.dropWhile { !it }.first { !it }
-        // Пауза — щоб лист не наклався на анімацію «назад».
+        // Лист не накладається на анімацію «назад».
         delay(400)
         ask()
     }
@@ -462,11 +424,7 @@ private fun DigestPrompt(app: PoruchApp, appState: State<AppState>, navigator: N
     }
 }
 
-/**
- * «Стежити» і закладка без дозволу на сповіщення марні: не дійдуть ні пуші про нове, ні нагадування напередодні.
- * Питаємо раз на причину ([flag]), одразу після першої дії ([made] > 0): людина щойно сама попросила, і причина
- * зрозуміла. До Android 13 дозволу нема й питати нема про що.
- */
+/** Дозвіл на сповіщення раз на причину ([flag]), одразу після першої такої дії ([made] > 0). */
 @SuppressLint("InlinedApi") // POST_NOTIFICATIONS питаємо лише коли NotificationPermission.required (API 33+).
 @Composable
 private fun NotificationPromptAfter(appState: State<AppState>, flag: String, made: (AppState) -> Int) {
@@ -483,9 +441,8 @@ private fun NotificationPromptAfter(appState: State<AppState>, flag: String, mad
 }
 
 /**
- * Відгук у Play: після оцінки події 4–5 чи закладки й приєднання в другий день (`AppState.reviewMoment`), раз на
- * версію. Чи показати вікно, вирішує сам Play (має свої ліміти),
- * і чи людина відповіла, він не каже — тож жодних «дякуємо» після.
+ * Відгук у Play раз на версію. Чи показати вікно, вирішує сам Play, і чи людина відповіла, він не каже — тож жодних
+ * «дякуємо» після.
  */
 @Composable
 private fun ReviewPrompt(app: PoruchApp, appState: State<AppState>) {
@@ -509,7 +466,6 @@ private fun ReviewPrompt(app: PoruchApp, appState: State<AppState>) {
     }
 }
 
-/** Лист відновлення: окремий екран поверх того, де людина була. Профіль лишається запасним шляхом. */
 @Composable
 private fun PasswordRecoveryEffect(navigator: Navigator, appState: State<AppState>) {
     val state by appState
@@ -520,17 +476,13 @@ private fun PasswordRecoveryEffect(navigator: Navigator, appState: State<AppStat
     }
 }
 
-/**
- * Клас ширини вікна, а не модель пристрою: від 600 dp (планшет, телефон у ландшафті, широке вікно поруч з іншим
- * застосунком) вкладки стають рейкою зліва, а вміст — колонкою по центру. Виріз екрана збоку — поле.
- */
+/** Від 600 dp ширини вікна (не моделі пристрою) вкладки стають рейкою зліва, а вміст — колонкою по центру. */
 @Composable
 private fun RootLayout(
     navigator: Navigator,
     entryProvider: EntryProvider<NavKey>,
     app: PoruchApp,
     appState: State<AppState>,
-    /** Тур першого знайомства можна показати: новачок, і лист дайджесту не відкритий. */
     tourAllowed: Boolean
 ) {
     val state by appState
@@ -540,11 +492,9 @@ private fun RootLayout(
         .background(Poruch.colors.canvas)
         .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))) {
         val wide = maxWidth >= 600.dp
-        // Онбординг замінює застосунок, а не накриває: за ним на першому запуску ще нічого нема.
         if (state.needsOnboarding) OnboardingRoute() else {
-            // Кожен запис стека має власне сховище моделей: пушнуті екрани переживають поворот і
-            // чистяться при знятті. Вкладки беруть моделі зі сховища Activity, див. `activityStoreOwner`.
-            // Список декораторів — один на композицію: новий екземпляр на кожну емісію стану
+            // Кожен запис стека має власне сховище моделей; вкладки беруть моделі зі сховища Activity
+            // (`activityStoreOwner`). Список декораторів — один на композицію: новий екземпляр на кожну емісію стану
             // перескладав би `NavDisplay` з усім екраном під ним.
             val saveable = rememberSaveableStateHolderNavEntryDecorator<NavKey>()
             val stores = rememberViewModelStoreNavEntryDecorator<NavKey>()
@@ -556,7 +506,6 @@ private fun RootLayout(
             CompositionLocalProvider(LocalWideLayout provides wide) {
                 NavDisplay(
                     backStack = navigator.stack,
-                    // Рейка не накриває вміст вкладки: поле зліва лише поки вона видна.
                     modifier = Modifier.padding(start = if (wide && current is Tab) NavRailClearance else 0.dp),
                     onBack = back,
                     entryDecorators = decorators,
@@ -575,12 +524,8 @@ private fun RootLayout(
                     navigator.createEvent()
                 }
             )
-            // Лише на головній й не разом з іншим питанням: пуш чи посилання, що відкрили подію, ставлять тур на
-            // паузу, а лист дайджесту (другий запуск) відкладає його, поки людина не відповість.
-            // Одна підказка — «+»: місто вже з геолокації, а «Мапа» підписана в таббарі (рішення власника 02.11).
             CoachMarks(listOf(CoachTip.CREATE), enabled = tourAllowed && current == Home)
         }
-        // «+» питає одне: на подію з афіші чи своя зустріч.
         if (navigator.choosingCreate) CreateChoiceSheet(navigator::chooseCreate)
         NoticeHost(state.notice, app::clearNotice, Modifier.align(Alignment.TopCenter))
         if (state.mutating) LinearProgressIndicator(
@@ -597,10 +542,8 @@ private fun TabBar(
     current: NavKey,
     navigator: Navigator,
     modifier: Modifier,
-    /** Широке вікно: рейка зліва замість нижньої панелі. */
     wide: Boolean = false,
     waiting: Int = 0,
-    /** Нове в підписках — крапкою на «Профілі»: звідти відкривається «Ви стежите». */
     newFollows: Boolean = false,
     onCreate: () -> Unit
 ) {
@@ -608,7 +551,6 @@ private fun TabBar(
     val tabs = listOf(
         TabItem(Home.tabKey(), stringResource(R.string.home), PoruchIcons.home),
         TabItem(Explore().tabKey(), stringResource(R.string.map), PoruchIcons.map, tip = CoachTip.MAP),
-        // Чати з непрочитаним і запити на участь живуть у «Моїх подіях»: туди й бейдж, по одному на подію.
         TabItem(
             Mine.tabKey(),
             stringResource(R.string.my_events),
@@ -631,7 +573,7 @@ private fun TabBar(
         },
         modifier = modifier
     ) {
-        // Повторний тап «Головна»: сторінка на кілька екранів, а свій таббар системного «вгору» не має.
+        // Повторний тап «Головна» — вгору: свій таббар системного «вгору» не має.
         val select = { key: String -> if (key == current.tabKey() && current == Home) HomeScrollToTop.request() else navigator.open(tabFor(key)) }
         if (wide) PoruchNavRail(tabs, current.tabKey(), Modifier.navigationBarsPadding(), onSelect = select) {
             CreateButton(onCreate, Modifier.coachTarget(CoachTip.CREATE))
@@ -655,7 +597,7 @@ private fun tabFor(key: String): Tab = when (key) {
     else -> Home
 }
 
-/** Банер під статус-баром. Останній текст тримаємо до кінця анімації; помилки висять довше. */
+/** Останній текст тримаємо до кінця анімації виходу. */
 @Composable
 private fun NoticeHost(notice: AppNotice?, dismiss: () -> Unit, modifier: Modifier) {
     val reducedMotion = Poruch.reducedMotion
@@ -683,16 +625,15 @@ private fun NoticeHost(notice: AppNotice?, dismiss: () -> Unit, modifier: Modifi
     }
 }
 
-/**
- * Сплеш поверх застосунку, що вже вантажиться під ним: на диску мапи спливають події, у центр падає
- * шпилька з іконки, під нею зʼявляються назва й обіцянка. Системний сплеш — те саме полотно без іконки
- * (styles.xml), тож шва нема. Анімація — tools/generate_lottie.py.
- */
 /** Сплеш пішов: удар штампа плану на головній чекає на це, інакше він пройшов би під сплешем. */
 internal object LaunchSplash {
     var gone by mutableStateOf(false)
 }
 
+/**
+ * Сплеш поверх застосунку, що вже вантажиться під ним. Системний сплеш — те саме полотно без іконки (styles.xml), тож шва
+ * нема. Анімація — tools/generate_lottie.py.
+ */
 @Composable
 private fun Splash() {
     val colors = Poruch.colors
@@ -703,7 +644,8 @@ private fun Splash() {
     var titled by remember { mutableStateOf(false) }
     val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.splash))
     val progress by animateLottieCompositionAsState(composition)
-    LaunchedEffect(progress == 1f) { if (progress == 1f) done = true }
+    // Прогрес читаємо поза композицією: інакше сплеш перескладався б на кожен кадр холодного старту.
+    LaunchedEffect(Unit) { snapshotFlow { progress }.first { it == 1f }; done = true }
     LaunchedEffect(Unit) {
         delay(950) // шпилька торкається землі
         titled = true
@@ -712,7 +654,6 @@ private fun Splash() {
         done = true
     }
     val title by animateFloatAsState(if (titled) 1f else 0f, tween(400), label = "title")
-    // Вихід — наліт на мапу: сплеш росте з центру й розчиняється в головній.
     val exit = tween<Float>(450, easing = FastOutLinearInEasing)
     AnimatedVisibility(
         !done,
@@ -723,8 +664,7 @@ private fun Splash() {
             .fillMaxSize()
             .background(colors.canvas), contentAlignment = Alignment.Center) {
             LottieAnimation(composition, { progress }, Modifier.size(280.dp))
-            // Назва висить під мапою, а не стоїть з нею в стовпці: так мапа точно в центрі екрана,
-            // і виліт у місто йде з неї. Приходить, коли шпилька торкається землі.
+            // Назва висить під мапою, а не стоїть з нею в стовпці: так мапа точно в центрі екрана.
             Column(
                 Modifier
                     .layout { measurable, constraints ->
@@ -761,9 +701,7 @@ internal const val DIGEST_ASKED = "digest_asked"
 private const val FOLLOW_ASKED = "follow_asked"
 internal const val SAVE_ASKED = "save_asked"
 internal const val TICKET_ASKED = "ticket_asked"
-/** Стос «Ваш тиждень» уже показували в першій сесії; тиждень, коли його відкривали з головної (docs/return-hooks.md). */
 private const val DECK_DONE = "deck_done"
-/** Скільки стос першої сесії чекає на першу видачу для визначеного міста. */
 private const val DECK_PATIENCE_MS = 5_000L
 internal const val DECK_WEEK = "deck_week"
 private const val REVIEW_ASKED_VERSION = "review_asked_version"

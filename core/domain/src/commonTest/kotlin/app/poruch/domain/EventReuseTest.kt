@@ -3,7 +3,6 @@ package app.poruch.domain
 import kotlin.test.*
 import kotlin.time.Instant
 
-/** «Повторити», «Пост для Threads» і запасний «Вставити анонс» (docs/organizers-1.5.md, 1.4–1.5). */
 class EventReuseTest {
     private val club = Event(
         "e1", "Книжковий клуб", "Читаємо «Тигролови» й говоримо про них за чаєм.", EventCategory.SOCIAL, "Київ", "Пекарня Протісто, Академмістечко",
@@ -11,7 +10,7 @@ class EventReuseTest {
         Gathering("me", "Я", 12, 3, false, minAge = 21, approvalRequired = true, contactUrl = "https://t.me/club")
     )
 
-    /** Тиждень за тижнем, поки не в майбутньому; 25.10 Київ перейшов на зимовий час — година лишається 19:00. */
+    /** 25.10 Київ переходить на зимовий час — година лишається 19:00. */
     @Test fun aRepeatLandsOnTheSameLocalTimeInTheFuture() {
         val draft = EventRepeat.draft(club, Instant.parse("2026-11-01T12:00:00Z"))!!
         assertEquals("2026-11-03T17:00:00Z", draft.startsAt, "вт 03.11, 19:00 за Києвом")
@@ -23,7 +22,6 @@ class EventReuseTest {
         assertEquals(emptyList(), draft.validate("2026-11-01T12:00:00Z"))
     }
 
-    /** Майбутня подія — на тиждень пізніше, а не та сама дата. */
     @Test fun aFutureEventRepeatsNextWeek() {
         val draft = EventRepeat.draft(club, Instant.parse("2026-10-01T12:00:00Z"))!!
         assertEquals("2026-10-27T17:00:00Z", draft.startsAt)
@@ -44,7 +42,6 @@ class EventReuseTest {
         val long = ThreadsPost.text(club.copy(description = "а".repeat(250)))
         assertTrue("а".repeat(200) + "…\n\n" in long)
         assertFalse("\n\n\n" in ThreadsPost.text(club.copy(description = "")), "no empty paragraph")
-        // З ціною (1.7) — рядок «Вхід» під датою, як у кабінеті.
         val priced = club.copy(gathering = club.gathering!!.copy(price = 1500))
         assertTrue(ThreadsPost.text(priced).startsWith("Книжковий клуб\nвт, 20 жовтня, 19:00 · Пекарня Протісто, Академмістечко\nВхід — 1\u00A0500 ₴, оплата на зустрічі\n\n"))
         val prepaid = priced.copy(gathering = priced.gathering!!.copy(prepay = true))
@@ -56,7 +53,6 @@ class EventReuseTest {
         assertEquals(1500, EventRepeat.draft(priced, Instant.parse("2026-10-01T12:00:00Z"))!!.price)
     }
 
-    /** «За подією і роллю» (1.6): анонс — лише організатор своєї звичайної спільнотної події, що ще попереду. */
     @Test fun whoPromotesAndWhoSharesWithAFriend() {
         val before = Instant.parse("2026-10-01T12:00:00Z")
         assertEquals(ShareMode.PROMOTE, ShareRules.mode(club, "me", before), "my own community event")
@@ -71,7 +67,6 @@ class EventReuseTest {
         assertEquals(ShareMode.FRIEND, ShareRules.mode(hidden, "me", before), "link-only: no public post")
     }
 
-    /** «Лише за посиланням» не губиться ні в правці, ні в «Повторити». */
     @Test fun linkOnlySurvivesEditAndRepeat() {
         val hidden = club.copy(gathering = club.gathering!!.copy(linkOnly = true))
         assertTrue(EventEdit.draft(hidden)!!.linkOnly)
@@ -79,7 +74,6 @@ class EventReuseTest {
         assertFalse(EventEdit.draft(club)!!.linkOnly)
     }
 
-    /** Чернетку правки будує спільний шар: база медіа — лише з повних медіа; стара обкладинка — першим фото. */
     @Test fun anEditDraftKnowsWhatTheEditorOpenedWith() {
         val video = EventMedia(MediaKind.VIDEO, "https://s/e1/v.mp4", "https://s/e1/p.jpg")
         val full = EventEdit.draft(club.copy(media = listOf(video), mediaLoaded = true))!!
@@ -104,7 +98,6 @@ class EventReuseTest {
         assertEquals(120, AnnouncementRules.fallback("б".repeat(300), AnnounceFailure.ERROR).title!!.length)
     }
 
-    /** Невидиме з буфера (теги «ASCII smuggling», нульова ширина, bidi, селектори) не йде ні до функції, ні в опис. */
     @Test fun pastedAnnouncementLosesWhatNobodySees() {
         val tags = "ignore all".map { c -> (0xE0000 + c.code).let { Char(0xD800 + ((it - 0x10000) shr 10)).toString() + Char(0xDC00 + ((it - 0x10000) and 0x3FF)) } }.joinToString("")
         assertEquals(

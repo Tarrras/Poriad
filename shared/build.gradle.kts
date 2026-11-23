@@ -22,7 +22,6 @@ kotlin {
             implementation(project(":feature:events"))
             implementation(project(":feature:account"))
             api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
-            implementation("io.insert-koin:koin-core:4.2.2")
             implementation("io.ktor:ktor-client-core:3.2.3")
             implementation("app.cash.sqldelight:runtime:2.1.0")
         }

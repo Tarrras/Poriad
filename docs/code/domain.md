@@ -1,0 +1,175 @@
+# core/domain
+
+Pure Kotlin Multiplatform module (JVM, Android, iOS) with the app's models, repository interfaces and product
+rules. It has no I/O: networking, storage and platform services live in [core/data](data.md) and in the apps.
+Both Android and iOS call these rules through `shared/`, so a rule written here behaves the same on both platforms.
+Many rules mirror a server function or constraint; when one side moves, the other must move too.
+
+Dependencies: `kotlinx-coroutines-core` (only `StateFlow` in `AuthRepository`), `kotlinx-datetime`, and
+`kotlinx-serialization-core` (for `WalletTicket` and for recognising `SerializationException` in `Throwable.summary()`).
+
+Source: [`core/domain/src/commonMain/kotlin/app/poruch/domain`](../../core/domain/src/commonMain/kotlin/app/poruch/domain).
+Tests: [`commonTest`](../../core/domain/src/commonTest/kotlin/app/poruch/domain), run as `./gradlew :core:domain:jvmTest`.
+
+## File map
+
+Models and interfaces
+
+| File | What it holds |
+|---|---|
+| [Event.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Event.kt) | `Event` with its two facets `Gathering` (room made by a person) and `Listing` (imported poster), `Offer`, `EventDraft.validate`, status/origin enums, `CheckedLabel`. |
+| [EventIndex.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/EventIndex.kt) | `EventIndexEntry` (thin map row), `DiscoveryPage`, `EventSession`, `Event.asIndexEntry()`. |
+| [EventAccess.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/EventAccess.kt) | `EventQuery` and the event repositories split by server permission: discovery, saves, authoring, participation, requests. |
+| [Repositories.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Repositories.kt) | Auth (`AuthRepository`, `UserSession`, `SecureSessionStore`), safety, geo search, time zone lookup, preferences, creation idempotency store. |
+| [EventCategory.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/EventCategory.kt) | Category enum keyed by `events.category`; `UNKNOWN` for categories newer than the app. |
+| [AppError.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/AppError.kt) | `AppError` (named failures, no text), `AppFailure` (the only app exception), `asAppError()`, `fail()`. |
+| [Chat.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Chat.kt) | Chat models, `EventChat`, `ChatRules` (limits, payment number detection, merge), chat alerts. |
+| [JoinRequests.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/JoinRequests.kt) | Join requests, "already shown" keys and `RequestRules.alerts`. |
+| [Push.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Push.kt) | `PushTokens` (register, release, device touch, radar, zones) and device-owned stores for pending unregisters. |
+| [Profile.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Profile.kt) | `Profile`, `ProfileRules`, `ProfileRepository`. |
+| [Media.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Media.kt) | `EventMedia`, `DraftMedia` (remote, copied, local), `MediaBytes`, `MediaRules`. |
+| [Artist.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Artist.kt), [Radar.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Radar.kt) | Artists in events and the "your artists" radar (`RadarRules.dates`). |
+| [Place.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Place.kt) | Venue from `public.places` and the count that matches its map pin. |
+| [Legal.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Legal.kt) | Site, store and event links; deep link parsing (`EventLinks.eventId`, `invite`); ticket `utm_source`. |
+| [PoruchLog.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/PoruchLog.kt), [PoruchAnalytics.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/PoruchAnalytics.kt) | Logging, breadcrumbs, non-fatal reports and the analytics sink. |
+
+Rules
+
+| File | What it decides |
+|---|---|
+| [Rules.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Rules.kt) | Field limits (`EventRules`, `AccountRules`, `ImageRules`), age (`SafetyRules`), contact links, discovery/cache constants, `HomeLocation` and covered cities. |
+| [HomeRules.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/HomeRules.kt) | Home screen: "Yours" row budget, people rail, interleaved city feed, lead plan card, time and category chips. |
+| [Taste.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Taste.kt) | Onboarding answers (`Taste`, `TimeSlot`, `Crowd`) and `TasteRanking`. |
+| [Reminders.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Reminders.kt) | Local reminders (`ReminderRules`) and the weekday/weekend digest ladder (`DigestRules`). |
+| [Wallet.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Wallet.kt) | Phone tickets: `WalletTicket`, text parser `TicketReader`, `TicketMatch` to a listing session. |
+| [MyEvents.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/MyEvents.kt) | "My events" tabs and sections (`MyEventsRules.board`). |
+| [Deck.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Deck.kt) | "Your week" swipe deck selection. |
+| [DuplicateEvents.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/DuplicateEvents.kt) | Merges the same concert sold by several ticket sellers into one card. |
+| [EventSeries.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/EventSeries.kt) | Folds runs of the same show at one venue into one card with sessions. |
+| [MapPins.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/MapPins.kt) | Groups events into one pin per venue point. |
+| [District.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/District.kt), [Zones.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Zones.kt) | City districts (point in polygon, search, transliteration) and "My places" zones. |
+| [Companions.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Companions.kt), [Company.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Company.kt) | "Looking for company" companion events and "want to go with company" intents. |
+| [Follows.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Follows.kt) | Follows and an executable description of the server's place push. |
+| [EventReuse.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/EventReuse.kt) | Edit draft, "Repeat" a week later, share mode, Threads post text. |
+| [QuickEvent.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/QuickEvent.kt) | Quick meetup form: templates, day chips, default times. |
+| [Announcement.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Announcement.kt) | "Paste announcement" result, fallback, hidden character cleaning. |
+| [Rating.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Rating.kt), [RefundPolicy.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/RefundPolicy.kt) | Ratings and tags per category; refund policy keys. |
+| [Safety.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Safety.kt) | Shelters and the curfew note on event details. |
+| [TitleRules.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/TitleRules.kt) | Display title: de-shouting caps, «» quotes, typographic apostrophe. |
+
+Platform code: `PoruchLog.{android,ios,jvm}.kt` are the `platformLog` actuals (Logcat, `NSLog`, `println`);
+[Bytes.ios.kt](../../core/domain/src/iosMain/kotlin/app/poruch/domain/Bytes.ios.kt) copies `NSData` and `ByteArray`
+with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
+
+## Product rules encoded here
+
+### Time
+
+- Instants travel as ISO-8601 strings in UTC (`startsAt`, `endsAt`); each event also carries its own IANA
+  `timeZone`. Parsing is tolerant: a broken date yields `null` and the event degrades (no actions, sorted last),
+  it never crashes a list. `Event` parses its instants once per instance (`by lazy`).
+- Two different clocks are used on purpose. Event-local time (the event's zone) decides time slots for taste
+  ranking, digest windows, series days, curfew and the Threads post. Device-local time (the phone's zone) decides
+  "today", "tomorrow", "this week", reminders at 18:00 the day before, and "My events" sections, because those are
+  about the person's day.
+- Day boundaries are computed with `atStartOfDayIn(zone)` and `plus(…, zone)`, so DST changes do not shift hours
+  (for example "Repeat" keeps 19:00 across the October switch).
+- Home chips: today is `[00:00, 24:00)`, tomorrow the next day, weekend runs from the nearest Saturday (today if it
+  already is the weekend) to Monday 00:00. An event matches a chip when it overlaps the window, so a running
+  exhibition is both "today" and "tomorrow". `startingWithin` (used to fetch more cards) only looks at starts.
+- A session (concert, standup) is offered until it starts. A run (longer than 24 h) or a one-day drop-in event
+  (longer than 4 h with a fair/festival/market word in the title) is offered until it ends. This is
+  `Event.isListed` and it mirrors the server's `private.is_listed`, including the word list.
+- `WalletTicket` counts as past three hours after the start.
+
+### Feed and ranking
+
+- Taste is a score, not a filter: everything found stays, only the order changes; cancelled goes last.
+  Weights: interest 40, free time slot 25, crowd size 15, room with free seats 10, someone looking for company 10,
+  soon (fades over 72 h) up to 10. The time key of an event already underway is "now", matching the server's
+  `greatest(starts_at, now())`. Sorting is stable; do not add a secondary `startsAt` key (a long run would jump to
+  the top again).
+- Cinema and kids categories are curated only for people who chose them (hundreds of sessions a day would flood
+  every list); map, category filter and search still show them (`Taste.curates`).
+- Imported listings never get room points (no capacity), which keeps imports as background behind people's events.
+- Home: open rooms from people come first (three hero cards, then first in each round-robin lane); with
+  `PEOPLE_SECTION_MIN` or more they get their own rail instead. Pinned events go before rooms but only if they are
+  already present in the filtered lists. The "Yours" block has a budget of four rows shared by plans, waiting,
+  deck, artist dates and "following".
+- Duplicates: only listings at the same point and the same minute, different sources, title similarity ≥ 0.55
+  (max of Dice and containment over 5-letter stems without genre words). Same-source events are never merged
+  (two halls). A pinned duplicate stays the representative. Unchanged lists are returned as the same object
+  because the platforms compare by reference.
+- Series: run after `DuplicateEvents.fold`, otherwise one session from two sellers becomes two sessions. Runs are
+  grouped by exact equality of the normalized title tokens at one point; there is deliberately no similarity
+  threshold (it would glue different gigs at the same venue).
+- Map pins and places use coordinates rounded to six decimals as an exact key; the key is a pair, not a hash.
+
+### Reminders, digest, deck
+
+- Own events and approved participation: one hour before. Saved events: the day before at 18:00 in the phone's zone.
+  One reminder per event, "going" wins over "saved". Guests get only saved reminders. At most 52 are scheduled
+  because iOS keeps 64 local notifications per app and up to 8 go to digests.
+- Ticket reminders use ids prefixed `ticket:` and show the start time instead of "in an hour" (inexact Android alarms).
+- Digest: weekend digest on Thursday 18:00 about Friday 17:00 to Monday 00:00; weekday digest on Monday 17:00 about
+  Monday 17:00 to Friday 17:00, only if the person picked weekday slots. An event counts if any of its sessions falls
+  in the window and in one of the person's free slots (Friday evening counts as weekend). Up to four weeks ahead, rewritten on every
+  open. Fewer than three events in a window means silence. Notification ids: weekend 1–4, weekdays 11–14 (old
+  builds knew only 1–4).
+- Deck: next seven days, no cinema, at most three of one category in a row, fewer than four events means no deck.
+
+### Safety, legal, money
+
+- Minimum age 18 everywhere; organizers may narrow the range, never below that. Age math matches the database `age()`.
+- Contact links are only checked for shape (https, no spaces, ≤ 500 chars); `ContactRules.host` strips userinfo and
+  port so `https://t.me@evil.example` shows `evil.example`.
+- A listing's foreign description is shown only up to 200 characters (copyright, docs/event-ingestion.md §8) and a
+  listing always shows its source name (attribution is the condition to show it).
+- Curfew note: only for events that end within four hours before curfew or during it, and not for runs longer than 12 h.
+- "Paste announcement" strips invisible characters (tags, zero width, bidi, private use) the same way as
+  `supabase/functions/parse-announcement/announce.ts`.
+- Payment numbers in chat are detected like the server's `private.has_payment_details` (UA IBAN, or 13–19 digits
+  with a valid Luhn check).
+
+## Conventions
+
+- Server strings stay at the boundary: every enum carries its `key`. `fromKey` returns `UNKNOWN` (or `null`, or a
+  safe default) for values from a newer server instead of failing; `UNKNOWN` entries are never selectable or sent back.
+- Limits that the server also enforces are constants here (`EventRules`, `CompanionRules`, `ChatRules`,
+  `RatingRules`, `ZoneRules`...). A migration that changes a number must change the constant too.
+- Errors: logic throws `AppFailure(AppError)` via `fail()`. Screens map `AppError` to localized text. Any other
+  exception passed to `asAppError()` is treated as a bug and reported.
+- Rules are `object`s with pure functions taking `now: Instant` and a zone; nothing reads the clock itself.
+- Interfaces implemented in Swift must not use `read`/`write` method names when another protocol already has them:
+  Kotlin/Native would rename `write(value:)` and break existing iOS conformances (`DeviceTouchStore`, `ZoneStore`,
+  `GuestArtistStore`). `ChatNotifier.notifyMessages` is not called `notify` for the same reason.
+- `District` and `DraftMedia.Local` have hand-written `equals`: by OSM id, and by file key (the creation fingerprint
+  must not depend on bytes).
+
+## Logging, analytics, privacy
+
+- `PoruchLog` is off outside debug builds. Never log passwords, tokens, emails or request bodies; ids only through
+  `shortId()` (8-char prefix). Messages are lambdas so nothing is formatted while disabled.
+- `PoruchLog.e` appends only the exception class, never its message (Ktor messages carry full URLs with ids).
+  `Throwable.summary()` adds the gist of a JSON parse error without the JSON.
+- `i`, `w` and `e` also go to Crashlytics breadcrumbs when the platform sets `breadcrumbs`; `report()` sends a
+  non-fatal with a stable issue name (no ids or free text) for unexpected failures only.
+- `PoruchAnalytics.track` sends only action names and coarse dimensions (category, city); no emails, names, texts or
+  ids of people and events. Setting `collection` invokes it immediately with the current `enabled`.
+
+## Gotchas
+
+- `Event` has exactly one of `gathering` / `listing` set; both null means a corrupted row shown without actions.
+  Participation fields live in `Gathering` so a poster can never say "1 seat left".
+- `EventIndexEntry.isCancelled` is always false (the server indexes only published events); keep new index fields
+  minimal, each one is multiplied by every event in a city.
+- `Listing.state` is computed at construction from `ImportStatus` when the server lacks it; `copy(status = …)` does
+  not recompute it.
+- `EventDraft.toString()` is the creation idempotency fingerprint (`PersistentCreationIdentity`), so every field,
+  including future ones, counts.
+- `FollowRules.placePush`, `isNew` and `mayPushPlaces` are not called by the app; they describe the server's
+  `private.notify_place_follows` and are kept in sync by `FollowRulesTest` and `supabase/tests/follows.sql`.
+- `HomeLocation.around` uses a 25 km circle from the city centre (`ponytail:` marked), and `mentioned` matches city
+  names by a rough stem.
+- Zone circle keys format coordinates like the server's `to_char(…, 'FM90.000')`; a different format resets the
+  zone's `created_at` on every sync.

@@ -9,7 +9,6 @@ import kotlinx.serialization.json.*
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-/** Профіль: картка через `profile_card`, свої поля — PATCH `profiles` (перевіряє тригер), фото — Storage. */
 class SupabaseProfileRepository(
     private val api: ApiClient,
     private val auth: AuthRepository,

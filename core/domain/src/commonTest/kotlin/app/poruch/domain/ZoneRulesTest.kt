@@ -11,7 +11,6 @@ class ZoneRulesTest {
     private val podil = District(7, "Київ", "Подільський район", rings = listOf(doubleArrayOf(30.0, 50.0, 31.0, 50.0, 31.0, 51.0, 30.0, 51.0, 30.0, 50.0)))
     private val locality = District(-9, "Київ", "Виноградар", rings = podil.rings, radiusM = 1500)
 
-    /** Ключ — той самий, що складає сервер (`to_char(…, 'FM90.000')`): інакше `created_at` зони скидався б щоразу. */
     @Test fun keysMatchTheServer() {
         val circle = ZoneRules.circle(50.51049, 30.60012, 1000, emptyList())
         assertEquals("c:50.510,30.600,1000", circle.key)
@@ -20,7 +19,6 @@ class ZoneRulesTest {
         assertEquals("d:-9", Zone.Area(-9, "Київ", "Виноградар").key)
     }
 
-    /** Підпис кола — район центру, не місцевість. */
     @Test fun circleIsLabelledByItsDistrict() {
         assertEquals("Подільський район", ZoneRules.circle(50.5, 30.5, 2000, listOf(locality, podil)).label)
         assertNull(ZoneRules.circle(49.0, 30.5, 2000, listOf(podil)).label)

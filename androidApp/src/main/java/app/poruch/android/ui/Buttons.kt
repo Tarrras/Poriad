@@ -31,7 +31,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.poruch.android.R
 
-/** Кнопки — зібрані прямокутники з кутом квитка, а не пігулки: пігулками лишились чипи й бейджі. */
 val ButtonShape = Radius.md
 
 @Composable
@@ -77,9 +76,8 @@ fun PrimaryButton(
 fun SecondaryButton(
     text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
     enabled: Boolean = true, icon: ImageVector? = null, tone: Color? = null,
-    /** Вужчі поля: поруч із підписом у панелі дії, де ширину ділить корінець. */
+    /** Вужчі поля. */
     compact: Boolean = false,
-    /** Тло, коли кнопка стоїть на тоновій плашці й своє тло з нею зливалось би. */
     container: Color? = null
 ) {
     val colors = Poruch.colors
@@ -100,8 +98,8 @@ fun SecondaryButton(
 }
 
 /**
- * Текстова дія — завжди ця кнопка, а не `Text().pressable()`: ціль 48 dp на Android. [onClickLabel] — що саме зробить
- * дотик, коли напис сам не каже («Скасувати» → «Скасувати пошук компанії»). [trailingIcon] — шеврон «Детальніше ›».
+ * Текстова дія — завжди ця кнопка, а не `Text().pressable()`: ціль 48 dp на Android. [onClickLabel] — що зробить дотик для
+ * TalkBack, коли напис сам не каже.
  */
 @Composable
 fun GhostButton(
@@ -112,7 +110,6 @@ fun GhostButton(
     enabled: Boolean = true,
     onClickLabel: String? = null,
     trailingIcon: ImageVector? = null,
-    /** Гліф перед написом: «Додати в календар». */
     icon: ImageVector? = null
 ) {
     val colors = Poruch.colors
@@ -161,7 +158,6 @@ fun SaveButton(saved: Boolean, onSave: () -> Unit, modifier: Modifier = Modifier
     }
 }
 
-/** Кругла дія з підписом під нею: ряд таких — панель дій на деталях. */
 @Composable
 fun RoundAction(
     icon: ImageVector,
@@ -169,7 +165,7 @@ fun RoundAction(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    /** Дія чекає мережі: замість гліфа — індикатор, повторний тап нічого не робить. */
+    /** Замість гліфа — індикатор, повторний тап нічого не робить. */
     loading: Boolean = false
 ) {
     val colors = Poruch.colors
@@ -190,8 +186,8 @@ fun RoundAction(
             if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = ink, strokeWidth = 2.dp)
             else Icon(icon, null, Modifier.size(22.dp), tint = ink)
         }
-        // Два рядки: «Поширити анонс», «Поділитися з другом» (1.6) в один не вміщались. На вузькому телефоні (360 dp) слово
-        // ще й рвалось посередині («Календа/р») — тож шрифт менший, поки кожне слово не стане в рядок, але не менше 3/4.
+        // На вузькому телефоні (360 dp) слово рвалось посередині («Календа/р»): шрифт менший, поки кожне слово не стане в
+        // рядок, але не менше [MIN_LABEL_SCALE].
         BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             val measurer = rememberTextMeasurer()
             val base = MaterialTheme.typography.labelMedium
@@ -207,7 +203,6 @@ fun RoundAction(
     }
 }
 
-/** Наскільки може зменшитись підпис круглої дії, щоб слово не рвалось. */
 private const val MIN_LABEL_SCALE = 0.75f
 
 @Composable
@@ -237,7 +232,6 @@ fun CreateButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** Ряд дій деталей з довгими підписами 1.6: «Поширити анонс», «Поділитися з другом» — у два рядки, не трикрапкою. */
 @Preview(widthDp = 360)
 @Composable
 private fun RoundActionsPreview() = PoruchTheme(dark = false) {

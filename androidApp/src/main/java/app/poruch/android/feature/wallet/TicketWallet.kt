@@ -93,45 +93,35 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.koinInject
 
-/**
- * Що показує корінь поверх будь-якої вкладки (docs/ticket-wallet.md): шторку квитка, що прийшов файлом, і квиток на
- * весь екран — з «Моїх подій» чи з нагадування «за годину».
- */
+// Що корінь показує поверх будь-якої вкладки (docs/ticket-wallet.md): шторку квитка з файлу й квиток на весь екран.
 object WalletUi {
     var intake by mutableStateOf<TicketIntake?>(null)
     var shown by mutableStateOf<String?>(null)
-    /** Щойно додано квиток на кількох: перегляд відкривається на другому з «Ви йдете не самі». */
     var inviting by mutableStateOf(false)
-    /** Квиток щойно додано: «Мої події» відкриваються на «Іду», де він лежить, і скидають прапорець. */
     var added by mutableStateOf(false)
 
-    /** Квиток закрили: і екран, і підказку «Квитків кілька». */
     fun close() {
         shown = null
         inviting = false
     }
 
-    /** Закрити, як «Назад» чи хрестик: квиток складається в список, з якого виріс, а без нього екран просто згасає. */
     fun fold() {
         shown?.let { id -> if (!Unfold.fold(id, ::close)) close() }
     }
 
-    /** Читання файлу живе стільки, скільки процес: поворот під час «Читаємо квиток…» не лишає шторку в ньому назавжди. */
+    // Скоуп процесу, а не екрана: поворот під час читання не лишає шторку в «Читаємо квиток…» назавжди.
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
-    /**
-     * Шторка — одразу, ще до розбору: людина бачить, що файл дійшов. Далі [load] скаже, що це: квиток, той самий квиток
-     * удруге чи не квиток.
-     */
     fun intake(context: Context, app: PoruchApp, load: suspend (Context) -> TicketImport?) {
         val reading = TicketIntake.Reading()
         intake = reading
         val context = context.applicationContext
         scope.launch {
             val ticket = load(context)
-            // Шторку закрили, поки читали: копія нікому не потрібна.
+            // Шторку закрили, поки читали: копію стираємо.
             if (intake !== reading) { ticket?.let { TicketFiles.remove(context, it.file) }; return@launch }
             intake = when (val existing = ticket?.let { app.ticketWithFingerprint(it.fingerprint) }) {
                 null -> ticket?.let { TicketIntake.Ready(it) } ?: TicketIntake.Failed
@@ -141,9 +131,8 @@ object WalletUi {
     }
 }
 
-/** Де шторка квитка: читаємо файл, розібраний квиток, той самий квиток удруге чи файл не відкрився. */
 sealed interface TicketIntake {
-    /** Клас, а не object: кожне читання своє, і результат старого не перепише нове. */
+    // Клас, а не object: порівнюємо за екземпляром, тож результат старого читання не перепише нове.
     class Reading : TicketIntake
     data class Ready(val ticket: TicketImport) : TicketIntake
     data class Duplicate(val id: String) : TicketIntake
@@ -151,16 +140,15 @@ sealed interface TicketIntake {
 }
 
 private val UKRAINIAN = Locale.forLanguageTag("uk")
-/** Корінець квитка дня: форматери раз на процес, а не на кожне перескладання. */
 private val STUB_HOUR = DateTimeFormatter.ofPattern("HH:mm")
 private val STUB_DAY = DateTimeFormatter.ofPattern("EE d.MM", UKRAINIAN)
 
 private fun WalletTicket.start(): java.time.ZonedDateTime? =
     runCatching { Instant.parse(startsAt).atZone(ZoneId.of(timeZone)) }.getOrNull()
 
-/** «пт 30.10, 19:40» у поясі квитка. */
-fun ticketWhen(ticket: WalletTicket): String =
-    ticket.start()?.format(DateTimeFormatter.ofPattern("EE d.MM, HH:mm", UKRAINIAN)).orEmpty()
+fun ticketWhen(ticket: WalletTicket): String = ticket.start()?.format(WHEN).orEmpty()
+
+private val WHEN = DateTimeFormatter.ofPattern("EE d.MM, HH:mm", UKRAINIAN)
 
 @Composable
 private fun ticketSeat(seat: TicketSeat): String =
@@ -170,22 +158,15 @@ private fun ticketSeat(seat: TicketSeat): String =
 private fun ticketSeats(ticket: WalletTicket): String? =
     ticket.seats.takeIf { it.isNotEmpty() }?.map { ticketSeat(it) }?.joinToString(" · ")
 
-/** Місце на сторінці [page], коли сторінок стільки ж, скільки місць (Multiplex: сторінка — квиток); інакше null. */
+// Лише коли сторінок стільки ж, скільки місць (Multiplex: сторінка — квиток).
 private fun pageSeat(ticket: WalletTicket, page: Int, pages: Int): TicketSeat? =
     ticket.seats.takeIf { it.size == pages }?.getOrNull(page)
 
-/** «Квиток 2 з 2 · Ряд 7, місце 13»: у PDF на двох видно, яка сторінка чия. */
 @Composable
 private fun pageLabel(ticket: WalletTicket, page: Int, pages: Int): String =
     stringResource(R.string.wallet_page, (page + 1).toString(), pages.toString()) +
         (pageSeat(ticket, page, pages)?.let { " · " + ticketSeat(it) } ?: "")
 
-// ---- Підтвердження
-
-/**
- * Шторка від файлу до квитка, одна на всі стани: поки читаємо — так і кажемо; той самий квиток удруге — показуємо той,
- * що вже є. Закрили розібраний без «Додати» — файл стирається: квиток не потрапив до людини.
- */
 @Composable
 fun TicketIntakeSheet(app: PoruchApp, intake: TicketIntake, onAdded: () -> Unit, onDone: () -> Unit) {
     val colors = Poruch.colors
@@ -200,7 +181,7 @@ fun TicketIntakeSheet(app: PoruchApp, intake: TicketIntake, onAdded: () -> Unit,
         ) {
             Text(stringResource(title), style = PoruchType.brandTitle1, color = colors.ink, modifier = Modifier.semantics { heading() })
             when (intake) {
-                // Стан — живий регіон: «Читаємо квиток…» змінюється на квиток чи помилку, і TalkBack це каже.
+                // Живий регіон: TalkBack каже, коли «Читаємо квиток…» змінюється на квиток чи помилку.
                 is TicketIntake.Reading -> Row(
                     Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
                     horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically
@@ -222,9 +203,6 @@ fun TicketIntakeSheet(app: PoruchApp, intake: TicketIntake, onAdded: () -> Unit,
                 }
                 is TicketIntake.Ready -> TicketImportContent(app, intake.ticket) {
                     added = true
-                    // Квиток — у «Моїх подіях»: туди й ведемо, щоб людина бачила, де він тепер. Квитків кілька — людина
-                    // йде не сама: одразу квиток на весь екран, на другому, з «Надіслати». Зі сторінки події лишаємось на
-                    // ній і показуємо квиток: він уже тут, на вході — звідси ж.
                     val fromEvent = intake.ticket.event != null
                     if (!fromEvent) WalletUi.added = true
                     sheet.close {
@@ -238,18 +216,14 @@ fun TicketIntakeSheet(app: PoruchApp, intake: TicketIntake, onAdded: () -> Unit,
     }
 }
 
-/**
- * Розібраний квиток: прев'ю, знайдена подія афіші або назва, місце й коли, заповнені розбором. Одна дія — «Додати квиток».
- * [editing] — «Редагувати» з перегляду: поля з квитка й «Зберегти».
- */
 @Composable
 private fun TicketImportContent(app: PoruchApp, ticket: TicketImport, editing: WalletTicket? = null, onAdded: () -> Unit) {
     val colors = Poruch.colors
-    val state by app.state.collectAsState()
+    val state by app.state.collectAsStateWithLifecycle()
     val zone = ZoneId.systemDefault()
-    var title by remember { mutableStateOf(editing?.title ?: ticket.draft.title.orEmpty()) }
-    var place by remember { mutableStateOf(editing?.place ?: ticket.draft.place.orEmpty()) }
-    var start by remember {
+    var title by rememberSaveable { mutableStateOf(editing?.title ?: ticket.draft.title.orEmpty()) }
+    var place by rememberSaveable { mutableStateOf(editing?.place ?: ticket.draft.place.orEmpty()) }
+    var start by rememberSaveable {
         val millis = editing?.startInstant?.toEpochMilliseconds() ?: app.ticketStartMillis(ticket.draft)
         mutableStateOf(millis?.let { LocalDateTime.ofInstant(Instant.ofEpochMilli(it), zone) })
     }
@@ -257,26 +231,25 @@ private fun TicketImportContent(app: PoruchApp, ticket: TicketImport, editing: W
     val matchId = remember { if (editing != null) editing.eventId else app.ticketMatch(ticket.draft) ?: ticket.event }
     LaunchedEffect(matchId) { if (matchId != null && state.cards[matchId] == null) app.loadCards(listOf(matchId)) }
     val matched = matchId?.let { state.cards[it] }
-    var linked by remember { mutableStateOf(true) }
+    var linked by rememberSaveable { mutableStateOf(true) }
     val onListing = linked && matched != null
     val canSave = onListing || (title.isNotBlank() && start != null)
     val context = LocalContext.current
 
     Text(pluralStringResource(R.plurals.wallet_count, ticket.count, ticket.count), style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary)
     ticket.preview?.let {
-        // Висота — з пропорції растру, не більше 220: інакше `Image` брав би висоту з пікселів (смужка дрібнішала),
-        // а `aspectRatio` при повній ширині вилазив за межу й наїжджав на поля (квиток A6 з QR).
+        // Висота — з пропорції растру, не більше 220: інакше `Image` брав би висоту з пікселів, а `aspectRatio` при повній
+        // ширині наїжджав на поля (квиток A6 з QR).
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val height = minOf(maxWidth * it.height.toFloat() / it.width.coerceAtLeast(1), 220.dp)
             Image(it.asImageBitmap(), null, Modifier.fillMaxWidth().height(height).clip(Radius.md), contentScale = ContentScale.Fit)
         }
     }
-    // Не прочитали, але подію знаємо («Купили квиток?»): полів нема, тож і «напишіть» ні до чого.
     if (ticket.draft.parsed == "none" && !onListing) {
         Text(stringResource(R.string.wallet_unreadable), style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary)
     }
     matched?.let { event ->
-        // Рядок — один перемикач: TalkBack читає «Квиток на цю подію», назву й стан разом.
+        // Рядок — один перемикач: TalkBack читає підпис, назву й стан разом.
         Row(
             Modifier.fillMaxWidth().cardSurface(Radius.md).toggleable(linked, role = Role.Switch) { linked = it }.padding(Spacing.lg),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)
@@ -311,12 +284,11 @@ private fun TicketImportContent(app: PoruchApp, ticket: TicketImport, editing: W
             ticket.id, ticket.file, ticket.kind, event?.displayTitle ?: title, event?.placeLabel ?: place, millis,
             ticket.count, ticket.draft.seats, event?.id, ticket.source, ticket.draft.parsed, ticket.fingerprint
         )
-        // Коди шукаємо одразу, поки людина ще вдома: на вході квиток відкриється без секунд розбору.
+        // Коди шукаємо одразу: на вході квиток відкриється без секунд розбору.
         TicketFiles.warm(context, ticket.file, ticket.kind)
         onAdded()
     }, Modifier.fillMaxWidth(), enabled = canSave, icon = PoruchIcons.ticket)
-    // Що буде далі: нагадування перед сеансом. Одразу за ним система спитає дозвіл на сповіщення, тож причина вже ясна.
-    // Уже спитали й не дозволили — не обіцяємо.
+    // Не обіцяємо нагадування, якщо дозвіл уже питали й не дали.
     val remindable = remember {
         NotificationPermission(context).granted() || !context.getSharedPreferences(PROMPTS, Context.MODE_PRIVATE).getBoolean(TICKET_ASKED, false)
     }
@@ -332,27 +304,21 @@ private fun TicketImportContent(app: PoruchApp, ticket: TicketImport, editing: W
     }
 }
 
-// ---- Показ
-
-/** Квиток з гаманця за id — зрізом стану: оновлення чату чи мапи не перескладають квиток на весь екран. */
+// Зрізом стану: оновлення чату чи мапи не перескладають квиток на весь екран.
 @Composable
 private fun walletTicket(app: PoruchApp, id: String): WalletTicket? {
     val flow = remember(app, id) { app.state.map { state -> state.tickets.firstOrNull { it.id == id } }.distinctUntilChanged() }
-    return flow.collectAsState(remember(app, id) { app.state.value.tickets.firstOrNull { it.id == id } }).value
+    return flow.collectAsStateWithLifecycle(remember(app, id) { app.state.value.tickets.firstOrNull { it.id == id } }).value
 }
 
-/**
- * Квиток на весь екран — шаром поверх застосунку в тому самому вікні, а не окремим `Dialog`: квиток зі списку
- * розгортається в нього й складається назад (Morph.kt), а шар з квитком живе в цьому вікні. «Назад» жестом складає
- * квиток за пальцем. Поки квиток на екрані, яскравість вікна на максимумі.
- */
+// Шар у тому самому вікні, а не `Dialog`: квиток зі списку розгортається в нього й складається назад (Morph.kt).
 @Composable
 fun TicketOverlay(app: PoruchApp) {
     val shown = WalletUi.shown
     val scope = rememberCoroutineScope()
     val close = WalletUi::fold
     if (shown != null) {
-        // Сканер на вході читає QR і на мінімальній яскравості телефона — лише поки квиток на екрані.
+        // Максимальна яскравість, поки квиток на екрані: сканер на вході читає QR і на мінімальній яскравості телефона.
         val window = LocalActivity.current?.window
         DisposableEffect(window) {
             fun bright(level: Float) { window?.let { it.attributes = it.attributes.apply { screenBrightness = level } } }
@@ -360,8 +326,7 @@ fun TicketOverlay(app: PoruchApp) {
             onDispose { bright(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE) }
         }
     }
-    // Обробник «Назад» — разом із квитком, а не з коренем: зареєстрований останнім, він перший, і «Назад» не дістається
-    // навігації під квитком.
+    // Обробник — разом із квитком, а не з коренем: зареєстрований останнім, він перший, і «Назад» не дістається навігації.
     if (shown != null) key(shown) {
         PredictiveBackHandler { events ->
             val folds = Unfold.canFold(shown)
@@ -369,7 +334,6 @@ fun TicketOverlay(app: PoruchApp) {
                 events.collect { if (folds) Unfold.preview(shown, it.progress) }
                 close()
             } catch (cancelled: CancellationException) {
-                // Жест скасували: квиток лишається на весь екран.
                 if (folds) scope.launch { Unfold.cancelPreview() }
                 throw cancelled
             }
@@ -378,7 +342,7 @@ fun TicketOverlay(app: PoruchApp) {
     val reduced = Poruch.reducedMotion
     AnimatedContent(
         shown, Modifier.fillMaxSize(),
-        // Квиток зі списку вже накрив екран — під ним заміна миттєва; без нього (нагадування, шторка) — коротке згасання.
+        // Квиток зі списку вже накрив екран — під ним заміна миттєва; інакше коротке згасання.
         transitionSpec = {
             val instant = (targetState ?: initialState)?.let(Unfold::covers) == true || reduced
             if (instant) EnterTransition.None togetherWith ExitTransition.None
@@ -390,27 +354,24 @@ fun TicketOverlay(app: PoruchApp) {
     }
 }
 
-/** Квиток на весь екран: сторінки гортаються, коди великим, «Надіслати», «Редагувати» й «Видалити». */
 @Composable
 private fun TicketViewer(app: PoruchApp, ticketId: String, invite: Boolean, onClose: () -> Unit) {
     val colors = Poruch.colors
     val context = LocalContext.current
     val ticket = walletTicket(app, ticketId) ?: return
     val width = with(LocalDensity.current) { LocalConfiguration.current.screenWidthDp.dp.roundToPx() }
-    /** Що гортати: null — ще шукаємо коди, порожньо — файл не відкрився. */
+    // null — ще шукаємо коди, порожньо — файл не відкрився.
     var slides by remember(ticketId) { mutableStateOf<List<TicketSlide>?>(null) }
     val count = slides?.size ?: 0
-    /** «Весь квиток» замість коду — коли касир хоче бачити місце й зал. */
     var whole by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
-    /** Підказка про кілька квитків — до першого «Надіслати». */
     var sent by remember { mutableStateOf(false) }
     LaunchedEffect(ticketId) {
         slides = TicketFiles.slides(context, ticket)
         app.ticketShown(ticketId)
     }
-    /** Місце слайда — лише коли код на сторінці один: «Надіслати місце 13» віддає всю сторінку. */
+    // Місце слайда — лише коли код на сторінці один: «Надіслати місце 13» віддає всю сторінку.
     fun alone(index: Int) = slides?.let { all -> index < all.size && all.count { it.page == all[index].page } == 1 } == true
     val pager = rememberPagerState { count }
     val scope = rememberCoroutineScope()
@@ -434,11 +395,9 @@ private fun TicketViewer(app: PoruchApp, ticketId: String, invite: Boolean, onCl
         }
     }
     val code = @Composable { modifier: Modifier ->
-        // Код проявляється останнім, коли квиток уже розгорнувся: спершу папір, потім те, що читає сканер.
         Box(modifier, contentAlignment = Alignment.Center) {
             val all = slides
             when {
-                // Розбір — секунди на сторінку, лише першого разу (далі рамки з кешу): кажемо, що відбувається.
                 all == null -> Column(
                     Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.md)
@@ -454,14 +413,14 @@ private fun TicketViewer(app: PoruchApp, ticketId: String, invite: Boolean, onCl
                     SecondaryButton(stringResource(R.string.edit), { editing = true }, icon = PoruchIcons.edit)
                 }
                 else -> HorizontalPager(pager, Modifier.fillMaxSize(), pageSpacing = Spacing.md) { index ->
-                    // Слайд малюється, коли до нього догорнули: PDF на десять квитків не тримає десять растрів.
+                    // Растр — лише для сторінки, до якої догорнули: PDF на десять квитків не тримає десять растрів.
                     val slide = all[index]
                     var bitmap by remember(index, whole) { mutableStateOf<Bitmap?>(null) }
                     LaunchedEffect(index, whole) { bitmap = TicketFiles.slideImage(context, ticket, slide, whole, (width * 2).coerceAtMost(2560)) }
                     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                         bitmap?.let {
-                            // Квиток — папір: білий під ним і вночі, інакше QR на темному тлі сканер не бере. Вирізку зі знімка
-                            // збільшуємо без згладжування: модулі коду лишаються чіткими квадратами.
+                            // Білий під ним і вночі: QR на темному тлі сканер не бере. Вирізку збільшуємо без згладжування,
+                            // щоб модулі коду лишались чіткими.
                             val crisp = slide.code != null && !whole && ticket.kind == TicketKind.IMAGE
                             Zoomable(Modifier.weight(1f, fill = false)) {
                                 Image(
@@ -478,10 +437,8 @@ private fun TicketViewer(app: PoruchApp, ticketId: String, invite: Boolean, onCl
             }
         }
     }
-    // Квиток тому, з ким ідеш: лише сторінка, яку видно, і що-коли-де з посиланням (docs/ticket-wallet.md, хвиля 2).
     val sendText = stringResource(
         R.string.wallet_send_text, ticket.title, listOfNotNull(ticketWhen(ticket), ticket.place).filter { it.isNotBlank() }.joinToString(" · ")
-    // Кіно без афіші — посилання на сайт: той, кому квиток, дізнається, звідки він.
     ) + "\n" + (ticket.eventId?.let { EventLinks.url(it) } ?: StoreLinks.SHARE)
     val footer = @Composable { modifier: Modifier ->
         Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -494,7 +451,6 @@ private fun TicketViewer(app: PoruchApp, ticketId: String, invite: Boolean, onCl
                 Text(stringResource(R.string.wallet_together), style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary)
             }
             val seat = pageSeat(ticket, pager.currentPage, count)?.takeIf { alone(pager.currentPage) }
-            // Без слайдів надсилати нічого: кнопка вимкнена, а не мовчить на дотик.
             SecondaryButton(seat?.let { stringResource(R.string.wallet_send_seat, it.seat) } ?: stringResource(R.string.wallet_send), {
                 val page = slides?.getOrNull(pager.currentPage)?.page ?: return@SecondaryButton
                 scope.launch {
@@ -503,7 +459,6 @@ private fun TicketViewer(app: PoruchApp, ticketId: String, invite: Boolean, onCl
                 }
             }, Modifier.fillMaxWidth(), enabled = count > 0, icon = PoruchIcons.share)
             Row(Modifier.align(Alignment.CenterHorizontally), horizontalArrangement = Arrangement.spacedBy(Spacing.xl)) {
-                // Файл не відкрився — «Редагувати» вже стоїть біля помилки.
                 if (!failed) GhostButton(stringResource(R.string.edit), { editing = true })
                 GhostButton(stringResource(R.string.wallet_delete), { deleting = true }, tone = colors.danger)
             }
@@ -512,11 +467,10 @@ private fun TicketViewer(app: PoruchApp, ticketId: String, invite: Boolean, onCl
     BoxWithConstraints(
         Modifier.fillMaxSize()
             .background(colors.canvas)
-            // Шар, а не вікно: дотики під квиток не проходять.
+            // Шар, а не вікно: не пускаємо дотики під квиток.
             .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
             .systemBarsPadding().padding(horizontal = Spacing.page, vertical = Spacing.md)
     ) {
-        // Альбомна чи великий шрифт: код лишається великим, а шапка й дії — поруч у прокрутці, не забираючи його висоту.
         if (maxHeight < 480.dp) Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(Spacing.xl)) {
             code(Modifier.weight(1f).fillMaxHeight())
             Column(
@@ -557,10 +511,8 @@ private fun TicketViewer(app: PoruchApp, ticketId: String, invite: Boolean, onCl
     )
 }
 
-/**
- * Наближення двома пальцями й подвійним дотиком: на касі QR можна ще збільшити. Одним пальцем без наближення жест не
- * береться — сторінки гортаються як раніше. ponytail: без меж зсуву, квиток можна відвести за край; додати, якщо заважатиме.
- */
+// Один палець без наближення жест не бере — сторінки гортаються.
+// ponytail: без меж зсуву, квиток можна відвести за край; додати, якщо заважатиме.
 @Composable
 private fun Zoomable(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     var scale by remember { mutableFloatStateOf(1f) }
@@ -586,13 +538,6 @@ private fun Zoomable(modifier: Modifier = Modifier, content: @Composable () -> U
     ) { content() }
 }
 
-// ---- «Мої події»
-
-/**
- * Розріз «Квитки» в «Моїх подіях»: що попереду, з датою й місцем, під ними — «Додати квиток». Жодного — порожній стан, що
- * вчить обидва шляхи: звідси файлом чи фото, з Telegram чи пошти — «Поділитися». Минулі — пробиті й згорнуті під рядком:
- * квиток на згадку, а не в черзі з тими, що попереду.
- */
 @Composable
 fun TicketsSection(tickets: List<WalletTicket>, past: List<WalletTicket>, modifier: Modifier = Modifier) {
     val colors = Poruch.colors
@@ -615,7 +560,6 @@ fun TicketsSection(tickets: List<WalletTicket>, past: List<WalletTicket>, modifi
         add
     )
     Column(modifier.padding(horizontal = Spacing.page, vertical = Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-        // Чипа «Квитки» над ними нема — назва каже, де людина.
         SectionHeader(stringResource(R.string.wallet_title))
         tickets.forEach { ticket -> WalletTicketCard(ticket, morph = "wallet") { WalletUi.shown = ticket.id } }
         Box(Modifier.cardSurface(Radius.md)) {
@@ -635,9 +579,6 @@ fun TicketsSection(tickets: List<WalletTicket>, past: List<WalletTicket>, modifi
     }
 }
 
-// ---- Головна
-
-/** День події: квиток першим на головній — його відкривають на вході. І в гостя, і в кіно без афіші. */
 @Composable
 fun TodayTickets(tickets: List<WalletTicket>, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -646,21 +587,16 @@ fun TodayTickets(tickets: List<WalletTicket>, modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * Квиток з телефона квитком «Корінця»: назва, місце й місця на поверхні, час і день — на чорнильному корінці. Чорнило, а не
- * колір жанру: це вже не афіша, а квиток у руці, і в кіно жанру нема.
- */
 @Composable
 fun WalletTicketCard(
     ticket: WalletTicket, punched: Boolean = false,
-    /** Звідки квиток розгортається в квиток на весь екран: «Мої події» чи «Квитки на сьогодні»; null — шторка дубля, без руху. */
     morph: String? = null,
     onClick: () -> Unit
 ) {
     val colors = Poruch.colors
     val source = morph?.let { "$it:${ticket.id}" }
     val open = if (source == null) onClick else ({ Unfold.open(TicketFlight(ticket.id, source) { WalletTicketCard(ticket, punched) {} }, onClick) })
-    // На великому шрифті корінець ширшає в півтора раза: два рядки обрізали б назву й місце на «Частина др…».
+    // На великому шрифті корінець ширшає: два рядки обрізали б назву й місце.
     val lines = if (LocalDensity.current.fontScale >= 1.5f) Int.MAX_VALUE else 2
     val start = ticket.start()
     val label = listOfNotNull(ticket.title, ticketWhen(ticket), ticket.place, pluralStringResource(R.plurals.wallet_count, ticket.count, ticket.count))
@@ -669,7 +605,7 @@ fun WalletTicketCard(
         colors.ink,
         stub = {
             Column(Modifier.fillMaxHeight().padding(horizontal = Spacing.sm), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                // Як `StubTime`: цифри стискаються до 60 %, а не обрізаються краєм корінця.
+                // Як `StubTime`: цифри стискаються, а не обрізаються краєм корінця.
                 start?.let {
                     val numeral = PoruchType.numeral.copy(color = colors.onBrand)
                     val day = MaterialTheme.typography.labelSmall.copy(color = colors.onBrand)
@@ -681,9 +617,8 @@ fun WalletTicketCard(
             }
         },
         modifier = (if (source != null) Modifier.unfoldSource(source) else Modifier).fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = label },
-        // Минулий: пробитий, як минулі події афіші.
         punched = punched,
-        // На шторці (дубль) — тло її полів, інакше поверхня квитка зливається з шторкою.
+        // На шторці (дубль) — тло її полів, інакше квиток зливається з шторкою.
         surface = LocalFieldSurface.current ?: colors.surface,
         onClick = open
     ) {

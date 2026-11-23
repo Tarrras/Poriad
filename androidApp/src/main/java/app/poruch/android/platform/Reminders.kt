@@ -36,16 +36,11 @@ import java.util.Locale
 internal fun Context.inAppLanguage(): Context =
     createConfigurationContext(Configuration(resources.configuration).apply { setLocale(Locale.forLanguageTag("uk")) })
 
-/**
- * Дозвіл на сповіщення. До Android 13 його не існує, і питання зникає разом із ним.
- * Сам запит лишається в маршруті: він потребує Activity, а модель екрана — ні.
- */
 class NotificationPermission(private val context: Context) {
     val required get() = Build.VERSION.SDK_INT >= 33
     fun granted(): Boolean =
         !required || context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-    /** Нагадування прийде рівно за годину, а не до години пізніше. Див. [exactAllowed]. */
     fun exactAlarms(): Boolean = context.getSystemService(AlarmManager::class.java).exactAllowed()
 }
 
@@ -53,8 +48,7 @@ class NotificationPermission(private val context: Context) {
 internal fun AlarmManager.exactAllowed(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || canScheduleExactAlarms()
 
 /**
- * Нагадування через точні будильники, де їх дозволено, див. [wake]. План приходить готовий
- * зі спільного шару, тут лише поставити, зняти й пережити перезавантаження: список лежить у
+ * План приходить готовий зі спільного шару; тут лише поставити, зняти й пережити перезавантаження: список лежить у
  * SharedPreferences, а приймач ставить його знову після `BOOT_COMPLETED`.
  */
 class AlarmReminderScheduler(private val context: Context) : ReminderScheduler {
@@ -86,14 +80,8 @@ class AlarmReminderScheduler(private val context: Context) : ReminderScheduler {
         }
 
         /**
-         * Неточний будильник може запізнитися на 75% часу до нього, з Android 12 — не більше ніж на годину: «за годину»
-         * прийшло б на початок події, а до 12 — і після неї. Тож точний, де можна; без дозволу — неточний, а профіль
-         * підказує, де його дати. Дали — приймач ставить план знову, уже точно; забрали — система знімає точні й
-         * зупиняє застосунок, план поверне наступний запуск.
-         */
-        /**
          * Квиток без точних будильників — на годину раніше: неточний спізнюється до години, і «за годину» прийшло б на
-         * початок сеансу. Текст тоді каже годину початку ([EventReminder.startsAt]). Уже пізно для зсуву — як є.
+         * початок сеансу. Текст тоді каже годину початку ([EventReminder.startsAt]).
          */
         private fun AlarmManager.alarmAt(reminder: EventReminder): Long {
             if (reminder.startsAt == null || exactAllowed()) return reminder.fireAtEpochMillis
@@ -104,12 +92,15 @@ class AlarmReminderScheduler(private val context: Context) : ReminderScheduler {
         /** Скільки з Android 12 може спізнитися неточний будильник (у `dumpsys alarm` — `window=+1h`). */
         private const val INEXACT_DELAY = 60 * 60 * 1000L
 
+        /**
+         * Точний, де можна: неточний спізнюється на 75% часу до нього (з Android 12 — до години). Дозвіл дали — приймач
+         * ставить план знову, уже точно; забрали — система знімає точні й зупиняє застосунок, план поверне наступний запуск.
+         */
         @SuppressLint("MissingPermission")
         private fun AlarmManager.wake(at: Long, intent: PendingIntent) =
             if (exactAllowed()) setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent)
             else setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent)
 
-        /** Будильник дайджесту [id] ([WeekendDigest.id]) спрацював: текст — з останнього збереженого плану. Тап веде на головну. */
         fun showDigest(system: Context, id: Int) {
             val context = system.inAppLanguage()
             val digest = storedDigests(context).firstOrNull { it.id == id } ?: return
@@ -129,7 +120,6 @@ class AlarmReminderScheduler(private val context: Context) : ReminderScheduler {
             )
         }
 
-        /** Вирізнена подія з причинами («Стендап — один вечір у місті · і ще 6»), інакше назви й «та ще N». */
         private fun digestBody(context: Context, digest: WeekendDigest): String {
             val lead = digest.lead
             val more = digest.count - if (lead == null) digest.titles.size else 1
@@ -153,10 +143,7 @@ class AlarmReminderScheduler(private val context: Context) : ReminderScheduler {
             }
         }
 
-        /**
-         * Пуш повернення (docs/guest-channel.md): текст за шаблонами дайджесту вже склав сервер, тут — той самий канал і
-         * місце в шторці, що в дайджесту. Тап веде на головну.
-         */
+        /** Пуш повернення: той самий канал і місце в шторці, що в дайджесту. */
         fun showWinback(system: Context, title: String, body: String, step: Int) {
             val context = system.inAppLanguage()
             notifyDigest(context, MainActivity.openWinback(context, step), title, body)
@@ -305,10 +292,7 @@ class AlarmReminderScheduler(private val context: Context) : ReminderScheduler {
     }
 }
 
-/**
- * Сповіщення про нові запити на участь. Негайне, без будильника: план тут не потрібен, бо
- * «нове» вже вирішив спільний шар. Одне сповіщення на подію, тап веде на неї.
- */
+/** Негайні сповіщення про подію, без будильника: «нове» вже вирішив спільний шар. Одне сповіщення на подію й вид. */
 class RequestNotificationCenter(context: Context) : RequestNotifier {
     private val context = context.inAppLanguage()
 
@@ -320,34 +304,22 @@ class RequestNotificationCenter(context: Context) : RequestNotifier {
         )
     }
 
-    /**
-     * Пуш про нову заявку — текстом сервера (онлайн-подія: «… хоче прийти — напишіть, як оплатити»). Той самий id, що в
-     * [notify]: свіжіше сповіщення про заявки на цю подію заміняє попереднє.
-     */
+    /** Текстом сервера; той самий id, що в [notify]: свіжіше сповіщення про заявки на цю подію заміняє попереднє. */
     fun notifyRequest(eventId: String, eventTitle: String, text: String) = post(TAG, eventId, eventTitle, text, reason = "request")
 
-    /** Хтось приєднався до відкритої події: той самий канал і тап на подію, свій простір id. */
     fun notifyJoined(eventId: String, eventTitle: String, text: String) = post(JOINED_TAG, eventId, eventTitle, text, reason = "joined")
 
-    /**
-     * Рішення організатора про мою участь (1.5): запит схвалено чи відхилено, з черги звільнилось місце ([kind] —
-     * `approved`, `declined`, `promoted`). Той самий канал «Запити на участь», одне на подію: новіше рішення заміняє старе.
-     */
+    /** [kind] — `approved`, `declined` чи `promoted`. */
     fun notifyDecision(eventId: String, eventTitle: String, text: String, kind: String) =
         post(DECISION_TAG, eventId, eventTitle, text, reason = kind)
 
-    /**
-     * Подію скасовано чи перенесено — учасникам. Свій канал з високою важливістю: скасування за годину
-     * до початку має спливти, а не лежати в шторці. Одне на подію: новіша зміна замінює попередню.
-     * [reason] — `moved` чи `cancelled`, для метрики відкриттів.
-     */
+    /** Свій канал з високою важливістю: скасування за годину до початку має спливти, а не лежати в шторці. */
     fun notifyEventChange(eventId: String, eventTitle: String, text: String, reason: String) =
         post(CHANGE_TAG, eventId, eventTitle, text, CHANGE_CHANNEL, R.string.event_change_notification_channel, NotificationManager.IMPORTANCE_HIGH, reason)
 
     /**
-     * Нова подія організатора, закладу чи артиста, за якими стежить людина ([reason] — `organizer`, `place`,
-     * `artist` чи `zone` — «Біля вас», він же тип пуша). З [eventId] тап веде на подію; без нього (кілька нових подій) — на стос закладу
-     * на мапі чи на екран артиста. Одне сповіщення на заклад чи артиста: новіше заміняє попереднє.
+     * [reason] — тип пуша (`organizer`, `place`, `artist`, `zone`). Без [eventId] (кілька нових подій) тап веде на стос
+     * закладу чи на екран артиста.
      */
     fun notifyFollowed(reason: String, eventId: String?, placeId: String?, title: String, text: String, artistId: String? = null) {
         val key = eventId ?: placeId ?: artistId ?: return
@@ -359,14 +331,10 @@ class RequestNotificationCenter(context: Context) : RequestNotifier {
         post(FOLLOW_TAG, key, title, text, FOLLOW_CHANNEL, R.string.follow_notification_channel, NotificationManager.IMPORTANCE_DEFAULT, reason, open)
     }
 
-    /**
-     * Хтось шукає компанію на збережену афішу ([eventId] — найближчий збір, тап веде туди). Свій канал: його можна
-     * вимкнути, не втрачаючи «Стежити». Одне на збір.
-     */
+    /** Свій канал: його можна вимкнути, не втрачаючи «Стежити». */
     fun notifyCompanion(eventId: String, title: String, text: String) =
         post(COMPANION_TAG, eventId, title, text, COMPANION_CHANNEL, R.string.companion_notification_channel, NotificationManager.IMPORTANCE_DEFAULT, "companion")
 
-    /** «Хочу піти з компанією» (docs/return-hooks.md): свій канал, бо це люди, а не афіша. Одне на подію. */
     fun notifyCompany(eventId: String, title: String, text: String) =
         post(COMPANY_TAG, eventId, title, text, COMPANY_CHANNEL, R.string.company_notification_channel, NotificationManager.IMPORTANCE_DEFAULT, "company")
 
@@ -410,7 +378,6 @@ class RequestNotificationCenter(context: Context) : RequestNotifier {
     }
 }
 
-/** Сповіщення про нові повідомлення в чаті: одне на подію, з іменем і початком останнього. Тап веде в чат. */
 class ChatNotificationCenter(context: Context) : ChatNotifier {
     private val context = context.inAppLanguage()
 
@@ -454,7 +421,7 @@ class ChatNotificationCenter(context: Context) : ChatNotifier {
         }
     }
 
-    /** Пуш «Запитати організатора»: текст склав сервер; тап відкриває розмову [thread], а не загальний чат. */
+    /** Тап відкриває розмову [thread], а не загальний чат. */
     fun notifyQuestion(eventId: String, thread: String, title: String, body: String) {
         if (!NotificationPermission(context).granted()) return
         val manager = context.getSystemService(NotificationManager::class.java)

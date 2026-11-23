@@ -39,72 +39,56 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 
 /**
- * Рядок `public.event_result` з RPC. Проєкція плоска, тож розділення на [Gathering] і [Listing]
- * відбувається тут один раз, і далі екрани `origin` не бачать.
+ * Рядок `public.event_result`. Кожне нове поле — лише з дефолтом: `jsonb_strip_nulls` прибирає порожні поля, а старий
+ * сервер і кеш у SQLite їх не знають; обов'язкове поле валило розбір усієї відповіді через один рядок.
  */
 @Serializable
 internal data class EventDto(
     val id: String, val title: String,
-    /** Порожній опис сервер не надсилає (`jsonb_strip_nulls`), тому default, а не обов'язкове поле. */
     val description: String = "",
-    /** Речення «що це» (20261109120000); лише в картках афіші. */
     val blurb: String? = null,
-    /** Опис, що чіпляє (20261111120000); лише в картках афіші. */
     val pitch: String? = null,
     val category: String,
     val city: String, val address: String,
-    // Null для афіші. Не-nullable поле валило розбір усієї відповіді через один рядок.
     @SerialName("organizer_id") val organizerId: String? = null,
-    // Порожній, поки в організатора нема публічного профілю. Заміну підбирає UI.
     @SerialName("organizer_name") val organizerName: String = "",
     @SerialName("starts_at") val startsAt: String,
     @SerialName("ends_at") val endsAt: String,
     @SerialName("time_zone") val timeZone: String,
     val status: String, val latitude: Double, val longitude: Double,
-    // Null для афіші (з міграції 20260907150000). Старий сервер віддає одиницю, вона нікуди не потрапить.
     val capacity: Int? = null,
     @SerialName("attendee_count") val attendeeCount: Int = 0,
     val joined: Boolean = false,
     @SerialName("image_url") val imageUrl: String? = null,
-    // Default тримає читабельним старий сервер і кеш до міграції безпеки: тоді діє мінімум платформи.
     @SerialName("min_age") val minAge: Int = SafetyRules.MIN_SIGNUP_AGE,
     @SerialName("max_age") val maxAge: Int? = null,
     @SerialName("approval_required") val approvalRequired: Boolean = false,
     val membership: String = Membership.NONE.key,
-    // Старіша база без міграції імпорту віддає все як спільнотне, чим воно там і є.
     val origin: String = EventOrigin.COMMUNITY.key,
     @SerialName("source_name") val sourceName: String? = null,
     @SerialName("canonical_url") val canonicalUrl: String? = null,
     @SerialName("import_status") val importStatus: String? = null,
     @SerialName("price_min") val priceMin: Double? = null,
     @SerialName("is_free") val isFree: Boolean? = null,
-    // Лише для організатора й підтверджених: решті сервер віддає null. Картки з `discover_events` його не несуть.
     @SerialName("contact_url") val contactUrl: String? = null,
-    // Лише афіша (міграція 20260925120000). `event_details` і кеш до неї поля не несуть.
     @SerialName("place_id") val placeId: String? = null,
     @SerialName("place_name") val placeName: String? = null,
-    // Лише супутник (міграція 20260928140000). Картки з `discover_events` їх не несуть — лише `event_details`.
     @SerialName("companion_of") val companionOf: String? = null,
     @SerialName("companion_of_title") val companionOfTitle: String? = null,
-    // R7а, міграція 20261029120000: питання до організатора збору й час афіші. Старий сервер їх не знає.
     @SerialName("companion_of_starts_at") val companionOfStartsAt: String? = null,
     @SerialName("meet_proposed") val meetProposed: String? = null,
     @SerialName("meet_decide_by") val meetDecideBy: String? = null,
-    // Міграція 20261002120000. `jsonb_strip_nulls` прибирає поле, коли артистів нема, а старий сервер його не знає.
     val artists: List<ArtistDto> = emptyList(),
-    // Лише афіша, міграція 20261026120000 (docs/event-offers.md, фаза 4). Старий сервер і кеш їх не несуть.
     val state: String? = null,
     @SerialName("previous_starts_at") val previousStartsAt: String? = null,
     @SerialName("checked_at") val checkedAt: String? = null,
     val offers: List<OfferDto> = emptyList(),
-    // Міграція 20261118120000: фото й відео від організатора. Картки з `discover_events` і кеш до неї поля не несуть.
+    // Null — картка без медіа (`discover_events`, старий кеш), а не «медіа нема»: на цьому стоїть `mediaLoaded`.
     val media: List<MediaDto>? = null,
     @SerialName("pay_online") val payOnline: Boolean = false,
     @SerialName("refund_policy") val refundPolicy: String? = null,
     @SerialName("prepay") val prepay: Boolean? = null,
-    // Міграція 20261203120000: лише деталі й «Мої події» (`event_rows`); видача прихованих не несе.
     @SerialName("link_only") val linkOnly: Boolean? = null,
-    // Міграція 20261204120000: промокод, поки діє. Лише деталі й `event_cards_by_ids`; старий сервер полів не знає.
     @SerialName("promo_code") val promoCode: String? = null,
     @SerialName("promo_note") val promoNote: String? = null,
     @SerialName("promo_until") val promoUntil: String? = null
@@ -120,10 +104,7 @@ internal data class EventDto(
         promoCode = promoCode, promoNote = promoNote, promoUntil = promoUntil
     )
 
-    /**
-     * Кімната лише для `origin = 'community'`, де сервер гарантує організатора й місткість
-     * (`events_community_has_*_ck`). Без них рядок зіпсований: віддаємо подію без дій, а не вигадуємо місткість.
-     */
+    /** Сервер гарантує організатора й місткість (`events_community_has_*_ck`); без них — подія без дій, місткість не вигадуємо. */
     private fun gathering(): Gathering? {
         if (EventOrigin.fromKey(origin) != EventOrigin.COMMUNITY) return null
         return Gathering(
@@ -139,7 +120,7 @@ internal data class EventDto(
             contactUrl = contactUrl,
             companionOf = companionOf?.let { CompanionParent(it, companionOfTitle.orEmpty(), companionOfStartsAt) },
             pendingMeet = meetProposed?.let { proposed -> meetDecideBy?.let { PendingMeet(proposed, it) } },
-            // Ціна людини — ціле; `price_min` спільний з афішею, тож тут дробу не буває.
+            // `price_min` спільний з афішею, але ціна людини — ціле.
             price = priceMin?.toInt()?.takeIf { it > 0 },
             payOnline = payOnline && (priceMin ?: 0.0) > 0,
             refundPolicy = RefundPolicy.of(refundPolicy),
@@ -148,10 +129,7 @@ internal data class EventDto(
         )
     }
 
-    /**
-     * Назва джерела обов'язкова (docs/event-ingestion.md §8). Запасний варіант — `organizer_name`:
-     * проєкція робить `coalesce(profile, source)`, тож це те саме значення з іншої колонки.
-     */
+    /** Атрибуція обов'язкова (docs/event-ingestion.md §8); `organizer_name` — `coalesce(profile, source)` проєкції. */
     private fun listing(): Listing? {
         if (EventOrigin.fromKey(origin) == EventOrigin.COMMUNITY) return null
         val status = ImportStatus.fromKey(importStatus)
@@ -172,7 +150,6 @@ internal data class EventDto(
     }
 }
 
-/** Файл з `events.media`. Невідомий вид, адреса не https чи відео без постера — не показуємо. */
 @Serializable
 internal data class MediaDto(val kind: String? = null, val url: String? = null, val poster: String? = null) {
     fun domain(): EventMedia? {
@@ -184,7 +161,7 @@ internal data class MediaDto(val kind: String? = null, val url: String? = null, 
     }
 }
 
-/** Продавець з `offers`. Без назви — не показуємо: атрибуція обов'язкова (§8). */
+/** Без назви продавця не показуємо: атрибуція обов'язкова (§8). */
 @Serializable
 internal data class OfferDto(
     val source: String? = null,
@@ -192,7 +169,6 @@ internal data class OfferDto(
     @SerialName("price_min") val priceMin: Double? = null,
     @SerialName("is_free") val isFree: Boolean? = null,
     val live: Boolean = true,
-    /** Що сторінка продавця каже про цей сеанс: `cancelled` / `postponed`. Інше — не показуємо. */
     val says: String? = null
 ) {
     fun domain() = source?.takeIf { it.isNotBlank() }?.let {
@@ -203,7 +179,6 @@ internal data class OfferDto(
     }
 }
 
-/** Відповідь `event_safety`. */
 @Serializable
 internal data class SafetyDto(val shelters: List<ShelterDto> = emptyList(), val curfew: CurfewDto? = null) {
     fun domain() = EventSafety(shelters.map { it.domain() }, curfew?.let { Curfew(it.starts, it.ends) })
@@ -225,7 +200,6 @@ internal data class ShelterDto(
 @Serializable
 internal data class CurfewDto(val starts: String, val ends: String)
 
-/** Рядок `companions`: картка супутника без імен. */
 @Serializable
 internal data class CompanionDto(
     val id: String,
@@ -240,7 +214,6 @@ internal data class CompanionDto(
     fun domain() = CompanionCard(id, startsAt, timeZone, meetNote, capacity, attendeeCount, Membership.fromKey(membership), mine)
 }
 
-/** Рядок `company_teaser`: тизер «Хочу піти з компанією» без імен. */
 @Serializable
 internal data class CompanyTeaserDto(
     val count: Int = 0,
@@ -250,7 +223,6 @@ internal data class CompanyTeaserDto(
     fun domain() = CompanyTeaser(count, shared.categories(), mine)
 }
 
-/** Рядок `company_people`: людина з наміром на ту саму афішу. */
 @Serializable
 internal data class CompanyPersonDto(
     @SerialName("user_id") val userId: String,
@@ -268,10 +240,8 @@ internal data class CompanyPersonDto(
         saidYes, theySaidYes, companionId)
 }
 
-/** Ключі категорій з сервера; невідомі (новіший сервер) — мимо. */
 private fun List<String>.categories() = map { EventCategory.fromKey(it) }.filter { it != EventCategory.UNKNOWN }
 
-/** Артист у картці події. `kind` буває відсутній: сервер не завжди знає вид. */
 @Serializable
 internal data class ArtistDto(
     val id: String,
@@ -282,7 +252,6 @@ internal data class ArtistDto(
     fun domain() = Artist(id, name, ArtistKind.fromKey(kind), ArtistRole.fromKey(role))
 }
 
-/** Елемент відповіді `artist_radar` (docs/artist-radar.md). */
 @Serializable
 internal data class ArtistRadarDto(
     val id: String,
@@ -311,7 +280,6 @@ internal data class RadarCityDto(val city: String, @SerialName("starts_at") val 
     fun domain() = RadarCity(city, startsAt)
 }
 
-/** Елемент відповіді `popular_artists`. */
 @Serializable
 internal data class PopularArtistDto(
     val id: String,
@@ -323,7 +291,6 @@ internal data class PopularArtistDto(
     fun domain() = PopularArtist(id, name, ArtistKind.fromKey(kind), upcoming, firstAt)
 }
 
-/** Елемент відповіді `search_artists`. */
 @Serializable
 internal data class ArtistHitDto(
     val id: String,
@@ -334,14 +301,13 @@ internal data class ArtistHitDto(
     fun domain() = ArtistHit(id, name, ArtistKind.fromKey(kind), upcoming)
 }
 
-/** Елемент відповіді `city_districts`. Кільця — `[[lon, lat], …]`, у домені — пласкі `lon, lat…`. */
+/** Кільця приходять `[[lon, lat], …]`, у домені — пласкі `lon, lat…`. */
 @Serializable
 internal data class DistrictDto(
     val id: Long,
     val name: String,
     val former: String? = null,
     val aliases: List<String> = emptyList(),
-    /** Місцевість: радіус кола в метрах. Нема — район. */
     val radius: Int? = null,
     val rings: List<List<List<Double>>> = emptyList()
 ) {
@@ -352,7 +318,6 @@ internal data class DistrictDto(
     )
 }
 
-/** Елемент відповіді `search_places`. */
 @Serializable
 internal data class PlaceDto(
     val id: String,
@@ -366,7 +331,6 @@ internal data class PlaceDto(
     fun domain() = Place(id, name, city, address, latitude, longitude, upcoming)
 }
 
-/** Елемент відповіді `my_follows`: заклад чи організатор з тим, що потрібно списку. */
 @Serializable
 internal data class FollowDto(
     val kind: String,
@@ -379,16 +343,13 @@ internal data class FollowDto(
     @SerialName("avatar_url") val avatarUrl: String? = null,
     @SerialName("artist_kind") val artistKind: String? = null,
     val upcoming: Int = 0,
-    /** Нуль сервер не віддає. */
     val fresh: Int = 0
 ) {
-    /** Невідомий рід (сервер новіший за застосунок) — не рядок списку, а відсутня підписка. */
     fun domain() = FollowKind.fromKey(kind)?.let {
         Follow(it, id, name, city.orEmpty(), address.orEmpty(), latitude, longitude, avatarUrl, upcoming, ArtistKind.fromKey(artistKind), fresh)
     }
 }
 
-/** Рядок `public.message_result` з `event_messages`. */
 @Serializable
 internal data class ChatMessageDto(
     val id: String,
@@ -404,7 +365,6 @@ internal data class ChatMessageDto(
     fun domain() = app.poruch.domain.ChatMessage(id, eventId, authorId, authorName, avatarUrl, body, createdAt, paymentDetails, image)
 }
 
-/** Рядок `public.chat_unread_result` з `my_chat_unread`. */
 @Serializable
 internal data class ChatUnreadDto(
     @SerialName("event_id") val eventId: String,
@@ -418,7 +378,6 @@ internal data class ChatUnreadDto(
     fun domain() = app.poruch.domain.ChatUnread(eventId, eventTitle, unread, lastMessageId, lastAuthorName, lastBody, lastAt)
 }
 
-/** Рядок `public.question_result` з `event_questions`. */
 @Serializable
 internal data class QuestionThreadDto(
     @SerialName("thread_user_id") val askerId: String,
@@ -433,7 +392,6 @@ internal data class QuestionThreadDto(
     fun domain() = app.poruch.domain.QuestionThread(askerId, askerName, askerAvatar, lastBody.orEmpty(), lastAt, lastMine, unread, hasProof)
 }
 
-/** Рядок `public.join_request_result` з `my_join_requests`. */
 @Serializable
 internal data class JoinRequestDto(
     @SerialName("event_id") val eventId: String,

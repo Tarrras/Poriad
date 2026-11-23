@@ -7,13 +7,10 @@ import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 
-/** Чернетка правки власної спільнотної події: її будує спільний шар, щоб жоден редактор не забув [EventDraft.mediaBase]. */
 object EventEdit {
     /**
-     * Усі поля події. Медіа — як у події, а стара обкладинка без медіа (подія до 1.5) — першим фото, щоб її було видно в
-     * «Фото й відео». [EventDraft.mediaBase] — ці файли, лише якщо медіа повні ([Event.mediaLoaded]): з картки — null.
-     * [EventDraft.imageUrl] — обкладинка події: вона потрібна, коли платформа шле правку без медіа (`media = null`).
-     * Афіша чи зіпсований рядок — null.
+     * Стара обкладинка без медіа — першим фото. [EventDraft.mediaBase] — лише з повних медіа ([Event.mediaLoaded]).
+     * [EventDraft.imageUrl] потрібна, коли платформа шле правку без медіа (`media = null`).
      */
     fun draft(event: Event): EventDraft? {
         val room = event.gathering ?: return null
@@ -31,14 +28,8 @@ object EventEdit {
     }
 }
 
-/** «Повторити» (docs/organizers-1.5.md, 1.5): щотижневий клуб не набирає подію наново. */
 object EventRepeat {
-    /**
-     * Чернетка з власної спільнотної події, минулої чи майбутньої: усі поля, фото й відео. Дата й час — на тиждень
-     * пізніше, і ще на тиждень, поки не в майбутньому; у поясі події, тож перехід на зимовий час не зсуває годину. Медіа
-     * копіюються в теку нової події з публікацією ([DraftMedia.Copied]); стара обкладинка без медіа (подія до 1.5) — теж.
-     * Афіша (без [Event.gathering]) чи зіпсований рядок — null.
-     */
+    /** Тиждень за тижнем, поки не в майбутньому, у поясі події: перехід на зимовий час не зсуває годину. */
     fun draft(event: Event, now: Instant): EventDraft? {
         val edit = EventEdit.draft(event) ?: return null
         val zone = runCatching { TimeZone.of(event.timeZone) }.getOrNull() ?: return null
@@ -50,57 +41,32 @@ object EventRepeat {
         } while (start <= now)
         return edit.copy(
             startsAt = start.toString(), endsAt = end.toString(),
-            // Обкладинка — з медіа: стара адреса з теки іншої події не пройшла б перевірку сервера. Файли нової події
-            // копіюються з публікацією, а базу правки нова подія не має.
+            // Обкладинка — з медіа: адреса з теки іншої події не пройшла б перевірку сервера.
             imageUrl = null, media = edit.media?.map { DraftMedia.Copied((it as DraftMedia.Remote).media) }, mediaBase = null
         )
     }
 }
 
-/**
- * Що робить «Поширити» (docs/organizers-1.5.md, 1.6, рішення власника 02.11 «за подією і роллю»): [PROMOTE] — «Поширити
- * анонс», «Пост для Threads» з посиланням для запису; [FRIEND] — «Поділитися з другом», особисте посилання `?by=`, як
- * «Покликати з собою». Сайт повторює ту саму умову.
- */
 enum class ShareMode { PROMOTE, FRIEND }
 
 object ShareRules {
-    /**
-     * Анонс поширює лише організатор власної звичайної спільнотної події, що ще попереду й не скасована й не «лише за
-     * посиланням» (публічний пост суперечив би вибору). Усі інші діляться
-     * з другом: творець «Шукаю компанію» (його збір — про чужу афішу), гість на чужій події, афіша. [me] — id акаунта, null — гість.
-     */
+    /** Анонс — лише організатор своєї звичайної спільнотної події, що попереду й не «лише за посиланням». Сайт повторює ту саму умову. */
     fun mode(event: Event, me: String?, now: Instant): ShareMode {
         val room = event.gathering
-        // Скасовану чи минулу анонсувати нема куди: ділимось, як і «Покликати» ([canInvite] деталей), з другом.
         val live = !event.isCalledOff && !event.hasEnded(now)
         return if (me != null && room != null && room.companionOf == null && !room.linkOnly && room.organizerId == me && live) ShareMode.PROMOTE else ShareMode.FRIEND
     }
 }
 
-/** «Пост для Threads» (docs/organizers-1.5.md, 1.5): той самий текст, що в кабінеті на вебі. */
+/** Той самий текст, що в кабінеті на вебі (`threadsPost` у site/js/poriad.js). */
 object ThreadsPost {
-    /** Скільки опису беремо, коли нема речення «що це». */
     const val ABOUT_MAX = 200
 
-    /**
-     * ```
-     * {Назва}
-     * {нд, 2 листопада, 19:00} · {Місце}
-     * Вхід — {300} ₴, передоплата (чи «оплата на зустрічі», «оплата онлайн») — лише з ціною, як у кабінеті (`threadsPost` у site/js/poriad.js)
-     *
-     * {blurb або перші 200 символів опису}
-     *
-     * Запис: poriad.app/e/{id}
-     * ```
-     * Час — у поясі події. Порожній опис — без абзацу.
-     */
     fun text(event: Event): String = text(
         event.id, event.displayTitle, event.startsAt, event.timeZone, event.placeLabel, event.blurb, event.description,
         event.gathering?.price, event.gathering?.payOnline == true, event.gathering?.prepay == true
     )
 
-    /** Те саме з полів: щойно опублікована подія ([EventDraft]) ще не має картки. */
     fun text(
         id: String, title: String, startsAt: String, timeZone: String, place: String, blurb: String?, description: String, price: Int?,
         payOnline: Boolean = false, prepay: Boolean = false

@@ -11,11 +11,7 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
 
-/**
- * Квиток з телефона (docs/ticket-wallet.md). Файл лежить лише на пристрої ([file] — імʼя в сховищі застосунку), тут —
- * що з нього прочитано й підтверджено людиною. [eventId] — подія афіші, якщо квиток на неї; інакше це квиток без афіші
- * (кіно) зі своїми назвою, місцем і часом.
- */
+/** Файл квитка лише на пристрої ([file] — імʼя в сховищі застосунку). [eventId] null — квиток без афіші. */
 @Serializable
 data class WalletTicket(
     val id: String,
@@ -23,31 +19,25 @@ data class WalletTicket(
     val kind: TicketKind,
     val title: String,
     val place: String? = null,
-    /** Початок, ISO-8601 в UTC. */
     val startsAt: String,
     val timeZone: String,
-    /** Скільки квитків у файлі: сторінки PDF чи місця з тексту. */
     val count: Int = 1,
     val seats: List<TicketSeat> = emptyList(),
     val eventId: String? = null,
     val addedAt: String,
-    /** SHA-256 файлу: той самий квиток удруге — «Цей квиток уже є», а не два однакові. */
+    /** SHA-256 файлу: за ним «Цей квиток уже є». */
     val fingerprint: String? = null,
 ) {
     val startInstant: Instant? get() = runCatching { Instant.parse(startsAt) }.getOrNull()
 
-    /** Чернетка для «Редагувати»: що збережено, без розбору й без часу (його бере платформа з [startsAt]). */
     fun draft(): TicketDraft = TicketDraft(title, place, null, seats)
 
-    /** Подія вже минула: квиток лишається пробитим, як інші минулі плани. */
     fun isPast(now: Instant): Boolean = startInstant?.let { it + PAST_AFTER < now } ?: false
 
-    /** Квиток на сьогодні, що ще не минув: головна ставить його першим (docs/ticket-wallet.md). */
     fun isToday(now: Instant, zone: TimeZone): Boolean =
         !isPast(now) && startInstant?.toLocalDateTime(zone)?.date == now.toLocalDateTime(zone).date
 
     companion object {
-        /** Квиток «минулий» через 3 години після початку: кіно й концерт ще йдуть, а людина вже всередині. */
         val PAST_AFTER = 180.minutes
     }
 }
@@ -55,24 +45,20 @@ data class WalletTicket(
 @Serializable
 enum class TicketKind { PDF, IMAGE }
 
-/** Квитки на телефоні (docs/ticket-wallet.md): лише пристрій і під `device:` — переживають вихід з акаунта. */
 interface TicketStore {
     fun all(): List<WalletTicket>
     fun write(tickets: List<WalletTicket>)
 }
 
-/** Місце в залі: «ряд 7, місце 12». Без ряду — фан-зона чи вільна розсадка з номером. */
 @Serializable
 data class TicketSeat(val row: String? = null, val seat: String)
 
-/** Що вдалося прочитати з квитка до підтвердження. Порожнє поле людина заповнює сама. */
 data class TicketDraft(
     val title: String? = null,
     val place: String? = null,
     val start: LocalDateTime? = null,
     val seats: List<TicketSeat> = emptyList(),
 ) {
-    /** Наскільки розібрано: для аналітики `wallet_import.parsed`. */
     val parsed: String get() = when {
         title != null && start != null -> "full"
         title != null || start != null || place != null -> "partial"
@@ -80,11 +66,6 @@ data class TicketDraft(
     }
 }
 
-/**
- * Текст квитка → чернетка. Квитки різних продавців різні, тож правила прості й терплячі: підписи («Фільм:», «Зал:»,
- * «Ряд 7 Місце 12»), дата з часом в одному рядку, а дата покупки чи номер замовлення не плутаються з початком.
- * Помилка тут не страшна: людина бачить чернетку й виправляє її перед «Додати».
- */
 object TicketReader {
     private val MONTHS = listOf(
         "січня", "лютого", "березня", "квітня", "травня", "червня",
@@ -108,7 +89,7 @@ object TicketReader {
     private val PLACE_LABELS = listOf("кінотеатр", "місце проведення", "майданчик", "заклад", "локація", "адреса", "venue", "cinema", "place")
     private const val HALL_LABEL = "зал"
 
-    /** Не назва: службові слова квитка й бренди продавців. Словами, а не підрядком: «Частина» — не «час». */
+    /** Словами, а не підрядком: «Частина» — не «час». */
     private val BOILER_WORDS = setOf(
         "квиток", "квитка", "квитки", "електронний", "ticket", "e-ticket", "білет", "ряд", "місце", "сектор", "зал", "ціна",
         "вартість", "грн", "uah", "номер", "код", "qr", "дата", "час", "початок", "вхід", "multiplex", "мультиплекс", "планета",
@@ -127,10 +108,7 @@ object TicketReader {
         )
     }
 
-    /**
-     * «Підпис: значення» в одному рядку або підпис окремим рядком і значення під ним. Без двокрапки підпис не підпис:
-     * «Шоу „Що нового?“» — назва. [loose] — «Зал 5» без двокрапки.
-     */
+    /** Без двокрапки підпис не підпис: «Шоу „Що нового?“» — назва. [loose] — «Зал 5» без двокрапки. */
     private fun labelled(lines: List<String>, labels: List<String>, loose: Boolean = false): String? {
         for ((i, line) in lines.withIndex()) {
             val lower = line.lowercase()
@@ -160,7 +138,7 @@ object TicketReader {
     private fun start(lines: List<String>, today: LocalDate): LocalDateTime? {
         val candidates = lines.withIndex().filter { !PURCHASE.containsMatchIn(it.value) }
         val dated = candidates.mapNotNull { (i, line) -> date(line, today)?.let { Triple(i, line, it) } }
-        // Дата з часом в одному рядку — найнадійніше; далі дата й час у сусідніх рядках; далі будь-яка дата.
+        // Дата з часом в одному рядку; далі дата й час у сусідніх рядках; далі будь-яка дата.
         dated.firstNotNullOfOrNull { (_, line, date) -> time(line)?.let { LocalDateTime(date, it) } }?.let { return it }
         val date = dated.firstOrNull()?.third ?: return null
         val time = candidates.firstOrNull { START.containsMatchIn(it.value) && TIME.containsMatchIn(it.value) }?.let { time(it.value) }
@@ -199,9 +177,8 @@ object TicketReader {
     }
 }
 
-/** Яку подію афіші найімовірніше відкриває квиток. */
 object TicketMatch {
-    /** Початок на квитку й у видачі розходяться: продавці округлюють, а сеанс кіно стартує з рекламою. */
+    /** Продавці округлюють початок, а сеанс кіно стартує з рекламою. */
     val WINDOW = 45.minutes
     private val STOP = setOf("і", "й", "та", "в", "у", "на", "з", "із", "зі", "до", "по", "the", "a", "an", "of", "and")
 
@@ -214,10 +191,8 @@ object TicketMatch {
     private class Hit(val id: String, val score: Double, val gap: Duration, val place: String?, val source: String?)
 
     /**
-     * Id події: сам сеанс серії, коли квиток на нього. Null — квиток без афіші. Серед однаково схожих назв — найближчий
-     * за часом сеанс. Кіносеанс ([EventIndexEntry.place]) — лише той, чий зал звіряється з місцем на квитку: у 47% сеансів
-     * Multiplex Києва той самий фільм у ту саму хвилину йде в іншому залі мережі (docs/cinema-import.md). Кілька залів і
-     * нічим їх розрізнити — null, а не чужий зал.
+     * Id сеансу; null — квиток без афіші. Кіносеанс — лише той, чий зал звіряється з місцем на квитку: той самий фільм у
+     * ту саму хвилину часто йде в іншому залі мережі. Кілька залів і нічим розрізнити — null, а не чужий зал.
      */
     fun match(draft: TicketDraft, index: List<EventIndexEntry>, zone: TimeZone): String? {
         val title = draft.title?.let(::words)?.takeIf { it.isNotEmpty() } ?: return null
@@ -256,7 +231,6 @@ object TicketMatch {
         index.filter { it.place != null }.groupBy { it.source }
             .mapValues { (_, entries) -> entries.map { words(it.place!!) }.reduce { a, b -> a intersect b } }
 
-    /** Частка слів коротшої назви, що є в довшій: «Ліст» проти «Ліст. Безмежжя уяви (Музичний салон НФУ)» — збіг. */
     private fun overlap(a: Set<String>, b: Set<String>): Double {
         if (a.isEmpty() || b.isEmpty()) return 0.0
         val (short, long) = if (a.size <= b.size) a to b else b to a

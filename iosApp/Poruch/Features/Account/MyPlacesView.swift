@@ -1,11 +1,9 @@
 import SwiftUI
 import Shared
 
-/// Маршрут «Моїх місць» у стосі профілю.
 struct PlacesRoute: Hashable {}
 
-/// «Мої місця» (docs/my-places.md): райони й кола, де людині цікаві зустрічі від людей. Список живе на телефоні, і в
-/// гостя теж; сервер дізнається про нього разом із токеном пуша.
+/// Список живе на телефоні (і в гостя); сервер дізнається про нього лише разом із токеном пуша.
 struct MyPlacesView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
@@ -36,7 +34,6 @@ struct MyPlacesView: View {
                         }
                     }
                     VStack(spacing: Space.sm) {
-                        // Місто без районів (ще не приїхали чи їх нема) — лише коло.
                         if !districts.isEmpty {
                             SecondaryButton(title: Copy.places_add_district, glyph: PoruchIcons.district) { addingDistrict = true }
                         }
@@ -64,7 +61,7 @@ struct MyPlacesView: View {
     private func row(_ zone: Zone) -> some View {
         let shown = describe(zone)
         return HStack(spacing: Space.md) {
-            // На найбільших кеглях плитка забирала ширину, і «Подільський» рвався посеред слова.
+            // На найбільших кеглях плитка забирала ширину, і назва рвалась посеред слова.
             if !typeSize.isAccessibilitySize {
                 PoruchIcon(glyph: shown.glyph, size: 20).foregroundStyle(Palette.ink)
                     .frame(width: 40, height: 40)
@@ -87,7 +84,6 @@ struct MyPlacesView: View {
         .padding(.leading, Space.lg).padding(.trailing, Space.sm).padding(.vertical, Space.md)
     }
 
-    /// Район — назва й «Район» / «Місцевість» (з іншого міста — і місто); коло — радіус і район центру.
     private func describe(_ zone: Zone) -> (glyph: PoruchGlyph, title: String, subtitle: String) {
         if let area = zone as? ZoneArea {
             let locality = districts.first { $0.id == area.districtId }?.isLocality == true
@@ -101,11 +97,8 @@ struct MyPlacesView: View {
     }
 }
 
-/// Діаметр кола на екрані після вибору радіуса, pt: дві третини ширини телефона, і над нижньою панеллю лишається мапа.
 private let circleSide = 250.0
 
-/// Коло на мапі: ціль у центрі, мапа їде під нею, як у виборі точки редактора. Коло — радіус у метрах, переведений у pt
-/// масштабом мапи на кожен кадр, тож росте й меншає разом із нею.
 private struct CirclePicker: View {
     let start: (latitude: Double, longitude: Double)
     @EnvironmentObject var model: AppModel
@@ -113,7 +106,6 @@ private struct CirclePicker: View {
     @StateObject private var controller = MapController()
     @State private var center: (latitude: Double, longitude: Double)
     @State private var radius = Int(ZoneRules.shared.RADIUS)
-    /// Метрів на pt у центрі. Nil, поки мапа його не сказала.
     @State private var metersPerPoint: Double?
     private let radii = ZoneRules.shared.RADII.map { Int(truncating: $0) }
 
@@ -135,12 +127,12 @@ private struct CirclePicker: View {
                 controller: controller
             )
             .ignoresSafeArea()
-            // Центр мапи — центр усього екрана, а не безпечної зони: коло й ціль теж. Накладкою на порожнє: коло, ширше
-            // за екран, інакше розпирало б розкладку й зсувало все вбік.
+            // Центр усього екрана, як у мапи, а не безпечної зони. Накладкою на порожнє: ширше за екран коло
+            // інакше розпирало б розкладку.
             Color.clear
                 .overlay {
                     if let metersPerPoint, metersPerPoint > 0 {
-                        // Межа — перфорацією, як межа району на мапі. Дуже близько коло ширше за будь-який екран: стеля.
+                        // Стеля: дуже близько коло ширше за будь-який екран.
                         let side = min(CGFloat(Double(radius) * 2 / metersPerPoint), 6000)
                         Circle().fill(Palette.ink.opacity(0.1))
                             .overlay(Circle().strokeBorder(Palette.ink, style: StrokeStyle(lineWidth: 3.5, lineCap: .round, dash: [0, 8])))
@@ -179,13 +171,12 @@ private struct CirclePicker: View {
                 .padding(Space.page)
                 .background(Palette.surface.ignoresSafeArea(edges: .bottom))
             }
-            // Шапка й панель не ростуть безмежно: на найбільших кеглях вони з'їдали мапу й різали головну кнопку.
+            // Стеля Dynamic Type: на найбільших кеглях шапка й панель з'їдали мапу й різали головну кнопку.
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
     }
 
-    /// Обране коло — цілим на екрані: 3 км з близького масштабу виходили за всі краї, і коло зникало. Мапа віддаляється
-    /// чи наближається так, щоб коло мало ті самі ~250 pt.
+    /// Мапа масштабується так, щоб обране коло мало ті самі `circleSide` і лишалось цілим на екрані.
     private func pick(_ meters: Int) {
         radius = meters
         if let metersPerPoint { controller.zoom(by: log2(metersPerPoint * circleSide / Double(2 * meters))) }

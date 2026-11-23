@@ -12,10 +12,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-/**
- * Тонка обгортка над [ExplorePresenter]: індекс, шторку й фільтри згортає спільний код, тут — положення
- * шторки, листи, камера, дозволи й переклад інтентів у дії стору та навігацію.
- */
 class ExploreViewModel(private val app: PoruchApp) :
     MviViewModel<ExploreState, ExploreIntent, ExploreEffect>(ExploreState()) {
     private val presenter = ExplorePresenter(app, viewModelScope)
@@ -24,13 +20,13 @@ class ExploreViewModel(private val app: PoruchApp) :
     init {
         viewModelScope.launch {
             presenter.state.collect { screen ->
-                // Свіжа видача означає, що мапа вже показує цю область: підказка «Шукати тут» зникає.
+                // Свіжа видача — мапа вже показує цю область: «Шукати тут» зникає.
                 val freshIndex = screen.indexVersion != state.value.screen.indexVersion
-                // «Усі N» з головної: камера, шторки й «Шукати тут» — з чистого аркуша. Стос і плитки скинув презентер.
-                // Перше значення — те, що було до моделі (свіжа модель уже чиста).
+                // «Усі N» з головної: камера, шторки й «Шукати тут» — з чистого аркуша. Перше значення — те, що було до
+                // моделі (свіжа модель уже чиста), тож його не рахуємо.
                 val arrived = arrivals != 0 && screen.arrivals != arrivals
                 arrivals = screen.arrivals
-                // Новий район — з пошуку мапи чи головної: шторку вниз, щоб видно було його межу. Камеру ставить мапа.
+                // Новий район: шторку вниз, щоб видно було його межу. Камеру ставить мапа.
                 val district = screen.district
                 val newDistrict = district != null && district != state.value.screen.district
                 reduce {
@@ -42,7 +38,6 @@ class ExploreViewModel(private val app: PoruchApp) :
                 }
             }
         }
-        // Дзвінки шторки районів: «Мої місця» живуть у спільному стані, не в презентері мапи.
         viewModelScope.launch {
             app.state.map { shared -> shared.zones.mapNotNullTo(HashSet()) { (it as? Zone.Area)?.districtId } }
                 .distinctUntilChanged().collect { ids -> reduce { copy(zoneDistricts = ids) } }
@@ -52,7 +47,7 @@ class ExploreViewModel(private val app: PoruchApp) :
     private val screen get() = state.value.screen
 
     override fun onIntent(intent: ExploreIntent) {
-        // Пошук, область і місто виводять із закладу в місто. Фільтри — ні: вони звужують його події (див. ExplorePresenter).
+        // Пошук, область і місто виводять із закладу в місто. Фільтри — ні: вони звужують його події (ExplorePresenter).
         when (intent) {
             is ExploreIntent.Search, ExploreIntent.SearchHere,
             ExploreIntent.Recenter, is ExploreIntent.SelectCity -> presenter.resetStack()
@@ -91,13 +86,11 @@ class ExploreViewModel(private val app: PoruchApp) :
             ExploreIntent.RetryMap -> reduce { copy(mapFailed = false, retryToken = retryToken + 1) }
 
             is ExploreIntent.SelectEvent -> app.selectEvent(intent.id)
-            // Мапу відкрили заради цієї події: шторки й стос закриваємо, щоб видно було пін і карусель на ній.
             is ExploreIntent.FocusEvent -> {
                 reduce { copy(detent = SheetDetent.PEEK, sheet = ExploreSheet.NONE) }
                 presenter.focusEvent(intent.id)
             }
             is ExploreIntent.SelectStack -> presenter.showStack(intent.ids)
-            // Шторку опускаємо: людина хоче бачити заклад на мапі.
             is ExploreIntent.FocusPlace -> {
                 reduce { copy(detent = SheetDetent.PEEK, sheet = ExploreSheet.NONE) }
                 presenter.focusPlace(intent.place)
@@ -144,7 +137,7 @@ class ExploreViewModel(private val app: PoruchApp) :
                 reduce { copy(locatingNear = true) }
                 send(ExploreEffect.LocateNear)
             }
-            // Перше положення після тапу — і список від нього. Пізніший вимір порядок не смикає.
+            // Лише перше положення після тапу: пізніший вимір порядок не смикає.
             is ExploreIntent.NearAt -> if (state.value.locatingNear) {
                 reduce { copy(locatingNear = false) }
                 presenter.nearMe(intent.latitude, intent.longitude, intent.accuracy)
@@ -161,7 +154,7 @@ class ExploreViewModel(private val app: PoruchApp) :
         }
     }
 
-    /** Лише те, що відрізняється: кожен зайвий виклик — ще один запит до сервера. */
+    // Лише те, що відрізняється: кожен зайвий виклик — ще один запит до сервера.
     private fun apply(target: FilterSnapshot) {
         if (screen.dateFilter != target.date) app.setDateFilter(target.date)
         if (screen.category != target.category) app.setCategory(target.category)
@@ -169,7 +162,6 @@ class ExploreViewModel(private val app: PoruchApp) :
     }
 
     private companion object {
-        /** Скільки висить «Фільтри скинуто · Повернути». */
         const val UNDO_MS = 6_000L
     }
 }

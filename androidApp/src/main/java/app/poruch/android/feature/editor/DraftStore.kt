@@ -7,16 +7,13 @@ import app.poruch.domain.DraftMedia
 import app.poruch.domain.EventMedia
 import app.poruch.domain.MediaKind
 
-/**
- * Тримає неопубліковану чернетку після смерті процесу. Лише нові події: редагування має запис на сервері. Фото й відео —
- * файлами в [files], тут лише їхній порядок.
- */
+// Лише нові події: правка має запис на сервері. Медіа — файлами в [files], тут лише їхній порядок.
 class DraftStore(context: Context, private val files: DraftMediaFiles) {
     private val store = context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
 
-    /** Місто підставляємо, координати — ні: центр міста як крапка дозволяв опублікувати подію, не торкнувшись мапи. */
+    // Місто підставляємо, координати — ні: центр міста як крапка дозволяв опублікувати подію, не торкнувшись мапи.
     fun load(city: String): EditorForm {
-        // Минулий початок у давній чернетці — не намір, а давність: дату обирають заново.
+        // Минулий початок у давній чернетці — не намір: дату обирають заново.
         val stale = runCatching {
             java.time.LocalDateTime.parse(store.read(STARTS), EditorForm.LOCAL_FORMAT) <= java.time.LocalDateTime.now()
         }.getOrDefault(false)
@@ -42,7 +39,7 @@ class DraftStore(context: Context, private val files: DraftMediaFiles) {
             linkOnly = store.getBoolean(LINK_ONLY, false),
             media = store.read(MEDIA).lines().mapNotNull(::media)
         ).also { form ->
-            // Файли прибраних і опублікованих чернеток: редагування своїх файлів не лишає (їх прибирає модель).
+            // Прибираємо файли покинутих чернеток (правка свої прибирає сама).
             files.prune(form.media.filterIsInstance<DraftMedia.Local>().mapTo(HashSet()) { it.key })
         }
     }
@@ -64,7 +61,7 @@ class DraftStore(context: Context, private val files: DraftMediaFiles) {
         files.prune(emptySet())
     }
 
-    /** Рядок на файл: вид запису, вид файлу, ключ чи адреса й постер. Адреси без табуляцій і переносів. */
+    // Рядок на файл: вид запису, вид файлу, ключ чи адреса й постер. Адреси без табуляцій і переносів.
     private fun line(media: DraftMedia) = when (media) {
         is DraftMedia.Local -> "L\t${media.kind.key}\t${media.key}"
         is DraftMedia.Remote -> "R\t${media.kind.key}\t${media.media.url}\t${media.media.poster.orEmpty()}"

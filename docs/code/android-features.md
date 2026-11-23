@@ -1,0 +1,258 @@
+# Android feature screens
+
+What lives in [`androidApp/src/main/java/app/poruch/android/feature/`](../../androidApp/src/main/java/app/poruch/android/feature/):
+every screen of the Android app, its ViewModel and the glue that turns effects into navigation. Design-system components
+are in `ui/`, the MVI base in [`mvi/Mvi.kt`](../../androidApp/src/main/java/app/poruch/android/mvi/Mvi.kt), navigation keys
+in `navigation/`, platform helpers (share, maps, calendar, ticket files) in `platform/`. Business rules and most of the
+screen state come from the KMP modules (`app.poruch.shared.*`, `app.poruch.domain.*`), so the same fold runs on iOS.
+
+Code comments in this package are deliberately sparse: they only mark workarounds, ordering, accessibility and magic
+numbers. The "why" of behaviour lives here and in the product docs linked below.
+
+## Cross-cutting conventions
+
+### Route, screen, ViewModel
+
+- [`Routes.kt`](../../androidApp/src/main/java/app/poruch/android/feature/Routes.kt) is the seam between a screen and the
+  platform. A `…Route` gets the ViewModel from Koin, collects its effects and turns them into navigation, intents or
+  system calls (permissions, share sheets, maps, Credential Manager). `…Screen` composables only draw state and call
+  `onIntent`; they never touch the store. The one exception is the wallet and a couple of sheets (`RadarPickerSheet`,
+  `DeckScreen`, `TicketIntakeSheet`) that call `PoruchApp` directly because they have no ViewModel.
+- Every ViewModel extends `MviViewModel<State, Intent, Effect>`: `StateFlow` state, `Channel` effects, `reduce {}`,
+  `send()`, `refresh()` for pull-to-refresh, and `observe(app) { fold }` to fold the shared `PoruchApp.state` into screen
+  state. Contracts (`…Contract.kt`) hold the state, intents and effects of a screen.
+- State is read with `collectAsStateWithLifecycle()`. Effects are collected by the private `Flow.handle {}` in
+  `Routes.kt`: only while the route is at least `STARTED`, on `Dispatchers.Main.immediate` (an effect already taken from
+  the channel is not lost when collection stops), and through `rememberUpdatedState`, so a handler always sees the
+  latest captured values (`DetailRoute.back` depends on `Unfold.canFold`, which changes after the first composition).
+  Effects sent while a route is off screen stay buffered in the channel.
+
+### Two ViewModel lifetimes
+
+- Tabs and onboarding (`Home`, `Explore`, `MyEvents`, `Profile`, `Onboarding`) take `activityStoreOwner()`: the model
+  survives tab switches. `NewPasswordRoute` reuses the activity-scoped `ProfileViewModel`, because the recovery flag and
+  the password field live there; the route pops itself when `passwordRecovery` turns false.
+- Pushed screens (`Detail`, `Artist`, `Chat`, `Editor`, `Auth`, `Follows`, `MyPlaces`, `Published`) use their Navigation 3
+  entry store and are cleared on pop. Route parameters arrive via `parametersOf(route)`.
+
+### Shared single slots
+
+The shared store keeps one "open" detail event, one artist, one chat and one person card. Two screens of the same kind
+can be stacked (detail → other event → back), so:
+
+- the screen that comes back on top reclaims the slot on `ON_RESUME` (`DetailIntent.Reopen`, `ArtistIntent.Reopen`), not
+  on first composition: during a predictive back gesture the screen underneath is only `STARTED` and must not steal the
+  slot from the one still under the finger;
+- `onCleared` releases the slot only if it is still ours (`ArtistViewModel`), or hands it over (`DetailViewModel` keeps it
+  when the event was opened on the map, which uses it as its focus);
+- `ChatViewModel` matches `eventId` and `thread` before folding `shared.chat`.
+
+### Thin wrappers over shared presenters
+
+`HomeViewModel`, `ExploreViewModel`, `MyEventsViewModel` and `DetailViewModel` wrap `HomePresenter`, `ExplorePresenter`,
+`MyEventsPresenter` and `DetailPresenter` from `shared/` (created with `viewModelScope`). The presenter builds the lists;
+the ViewModel keeps only device-local UI state (sheets, limits, detents, flags) and translates intents into store calls
+and effects.
+
+### State that must survive recreation
+
+The manifest declares no `configChanges`, so rotation, dark mode and font changes recreate the activity. Anything a person
+types into a sheet whose open flag lives in a ViewModel or a singleton is `rememberSaveable` (profile edit, report and
+rating sheets, companion and meet-time sheets, ticket import fields). Non-saveable payloads (picked photo bytes, the
+radar picker selection) are intentionally left in `remember`.
+
+### Compose performance rules used here
+
+- Domain types are unstable to the Compose compiler. Cards take the `Event` instance the store already holds (not a fresh
+  wrapper like `FeedEntry`) so strong skipping can compare by identity — see `PosterCard` in Home.
+- Scroll-, gesture- and animation-driven values are read in `graphicsLayer {}`, `offset {}`, `Modifier.layout {}` or draw
+  lambdas, and boolean thresholds go through `derivedStateOf`. Examples: hero title fade in Detail, the map sheet height
+  and IME lift in `ExploreDeck.kt`, Home's sticky chips hairline (`chipsStuck` is passed as a lambda; reading it inside
+  the `LazyColumn` content made the list remeasure every frame and caused ANRs on small emulators).
+- Store reads outside ViewModels use narrow `map {}.distinctUntilChanged()` projections (`RadarPickerSheet`,
+  `walletTicket()`), so chat polling does not recompose a full-screen ticket.
+- Lazy lists use stable keys; mixed lists add `contentType`.
+
+### Morph (Unfold)
+
+Tickets on Home, map, My events, artist, wallet and "others here" are wrapped in `UnfoldSource`. Opening a detail from a
+pending ticket unfolds it (`Navigator.openDetail` in `Routes.kt`), other paths (push, links) do a plain transition and
+`Unfold.forget` the id. Back from such a detail — gesture or arrow — folds the page back into its source
+(`PredictiveBackHandler` in `DetailRoute`, `Unfold.preview` with progress). The full-screen wallet ticket does the same.
+
+### Guests and sign-in
+
+Guests can browse, save events, follow artists, keep zones and tickets on the phone. Actions that need an account send
+`RequireSignIn(AuthReason)` / `SignIn` effects; the reason only changes the Auth subtitle. Publishing as a guest sets
+`publishAfterSignIn` in the store: Auth opens over the editor and, once signed in (and age confirmed), the editor
+publishes by itself.
+
+### Permissions
+
+- Location is `ACCESS_COARSE_LOCATION` only. `lastKnownPosition` uses the freshest last-known fix, otherwise asks the
+  network provider once (GPS with only COARSE throws `SecurityException` on Android 11). `cityAt` prefers our own covered
+  city (`HomeLocation.around`) over the geocoder's community name.
+- `POST_NOTIFICATIONS` is requested by ViewModels only when `NotificationPermission.required` (API 33+), hence the
+  `@SuppressLint("InlinedApi")` on routes. Moments: first join (Detail), new event (Editor), reminders/digest toggles
+  (Profile), end of the weekly deck. A denial is never written into the store, so granting later in settings just works.
+
+### Accessibility and large fonts
+
+- Thresholds: `fontScale >= 1.3` stacks row actions and sticky-bar buttons (largest system size without "extra"),
+  `>= 1.5` switches Home to its "stacked" layout (iOS accessibility sizes). Headers that are chrome cap the font at 1.3.
+- Whole rows are one TalkBack stop (`mergeDescendants`, `toggleable` rows for switches), changing status lines are
+  `liveRegion`, drag-only actions get `customActions` (make media cover, sheet height).
+
+### Analytics `from` values
+
+Intents that open events carry a source used by `event_view`: `home_hero`, `home_poster`, `home_your`, `home_people`,
+`home_company`, `home_search`, `radar`, `artist`, `map_card`, `map_list`, `mine`, `others`. Creation funnels use
+`createStarted(from)` and `createStep`. See [analytics.md](../analytics.md).
+
+## Packages
+
+### `Routes.kt`, `EventMediaLoad.kt`
+
+Routes as above. `PoruchApp.withMedia(event)` returns an event with full media: list cards carry none, so "Repeat" and the
+Threads post reload `event_details` first; `null` means the reload failed (the shared banner already says so) and the
+action is dropped. Mirrors `withMedia` on iOS.
+
+### `onboarding`
+
+Steps `WELCOME → INTERESTS → TIMES → FOLLOW`. TIMES also asks the crowd size; FOLLOW combines artists and city districts
+and is skipped when there is neither. Answers stay in the ViewModel and are written at once on finish (`saveTaste`,
+`followArtists`, `toggleDistrictZone` for new districts only — it is a toggle). There are no effects: the store marks
+onboarding done and the root switches. Reopened from Profile it starts at INTERESTS with previous answers. Artists are
+country-wide (`loadPopularArtists(true)`), because location is asked after the questions. Cinema is hidden while the
+`cinema` flag is off (`ponytail` marker). Layout is tuned to fit 360×640 dp without scrolling.
+
+### `home`
+
+- **HomeScreen** — one `LazyColumn` under pull-to-refresh. Normal mode: city header (tap = city sheet), time chips that
+  narrow the whole city, today's tickets, a single loader until `screen.ready`, the "With whom" rail (people meetups with
+  free seats + listings where someone looks for company + a blank "create" ticket; first only when `peopleFirst`,
+  otherwise as rows under the hero), "Yours", then the city feed (hero pager, sticky filter chips, poster grid, "Show
+  more"). Search mode pins the field (local text, 250 ms debounce — the presenter's echo arrived a frame late and
+  scrambled fast typing), filters, and results (districts, events with "On map" only for in-city search, places,
+  artists). The search `BackHandler` sits at screen level because the header is a lazy item.
+- **Yours** (`PersonalSection`) packs plans, waiting requests, the weekly deck row, artist radar dates and follows into
+  `HomeRules.YOURS_ROWS` rows. The lead plan is `NextPlanCard`: its role stamp slams only once per new plan id
+  (`PLAN_STAMPED` in the `PROMPTS` prefs) and only once it is visible above the tab bar, the splash is gone and the window
+  is resumed and focused.
+- **HomeViewModel** — local search mode, page limits and city sheet; loads cards for result pages beyond the first;
+  `SwitchCity` clears the search text before switching (otherwise the old city name stays a filter).
+- **DeckScreen** — "Your week" ([return-hooks.md](../return-hooks.md)): yes/no over upcoming "For you" events, swipe is
+  only an accelerator, index and kept ids are saveable, `flying` blocks double taps. At the end it may ask for
+  notifications (sets `DIGEST_ASKED`; "Not now" also counts as an answer).
+- **HomeRadar.kt** — `radarLine` (artist caption: next date in the city, tour elsewhere, or quiet), `RadarPickerSheet`
+  and `PopularArtistChips`, shared with onboarding ([artist-radar.md](../artist-radar.md)).
+
+### `explore` (map)
+
+- **ExploreViewModel** — wraps `ExplorePresenter`. Local state: sheet detent, open sheet, pending camera area ("Search
+  here"), map failure/retry, recenter token, filter undo (6 s), near-me flow, followed district ids. "All N" from Home
+  bumps `screen.arrivals` → clean slate; a new district lowers the sheet. Search, area and city leave a place stack;
+  filters narrow it. Only the first position after "Nearer me" reorders the list.
+- **ExploreDeck.kt** — custom bottom sheet. Height is plain float state that follows the finger (nested scroll needs
+  synchronous consumption, so not `Animatable`) and is applied in the layout phase; `expanded` flips content between the
+  carousel and the list. Header drag and list nested scroll both move it; fling settles on PEEK/HALF/FULL. Carousel and
+  map share one selection; `userDriven` (finger drags only) breaks the feedback loop; far jumps snap instead of animating;
+  new results reset to the first card until the user drags or selects. `QuietCard` offers one action by priority.
+- **ExploreScreen / ExploreSheets** — map, top controls (city, district, "With whom", category, date chips), filters,
+  city search (shared with Home), districts with follow bells, near-me denial sheet.
+
+### `detail`
+
+- **DetailViewModel** — wraps `DetailPresenter`. `detailed` stays false until full `event_details` arrive; Edit and the
+  Threads post are disabled before that (a card has no media, and editing it would wipe the event's photos).
+- Joining: tickets for listings open the seller link without sign-in. Join/request/waitlist go through `joining {}`, which
+  remembers the action; if the server answers `AGE_REQUIRED`, a birth-date sheet appears and the join repeats after
+  `AGE_CONFIRMED`. `stampPending` makes the join stamp slam only after a tap. Paid online events show payment terms first,
+  then open the payment conversation once the request exists. See [organizer-events.md](../organizer-events.md),
+  [organizers-1.5.md](../organizers-1.5.md).
+- Company ([companions.md](../companions.md), [return-hooks.md](../return-hooks.md)): "I want company" stores the intent
+  before sign-in; the page scrolls to the company section and pulses a ring. Companion creation and meet-time moves use
+  `CompanionRules`. Postponed listings ask the companion organizer to move or cancel (`MeetDecision`).
+- Screen: hero (media carousel or art, title fades in `graphicsLayer`, listing source attribution is mandatory), a sheet
+  overlapping the hero, sections in `DetailSections.kt`, a floating sticky action ticket whose measured height pads the
+  content, "Bought a ticket?" card after returning from a seller (auto-hides after 10 s). Safety (shelters, curfew) is
+  required by Ministry of Culture rules; shelter data needs CC BY attribution. The roster is visible only to the organizer
+  and participants (RLS); others see a count.
+- **MediaCarousel** — muted looping video only on the settled page while the hero is visible; one process-wide
+  `SimpleCache` (Storage egress is paid). **PhotoPicker** — re-encodes any picked image to JPEG without EXIF (public
+  bucket), longest side 2048 by default.
+
+### `chat`
+
+`ChatViewModel(eventId, thread)` opens either the event group chat or a 1:1 "Ask the organizer" thread (`thread` = asker's
+user id). Polling is owned by the shared layer; the VM closes the chat and person card in `onCleared`. Read-only rules
+follow the server (a week after the end; payment threads 30 days, also after cancellation). Failed messages come back into
+an empty composer. Online payment threads show a request bar, proofs (Photo Picker → metadata-free JPEG, thumbnails
+decoded off the main thread), "payment received" under the last proof, and a warning with copy-number and report under
+payment details sent to a payer. The feed is a reversed `LazyColumn`; times are in the device zone.
+
+### `editor`
+
+- **EditorViewModel** — one-screen "quick event" ([creation-platform-plan-2026-11.md](../creation-platform-plan-2026-11.md)):
+  what/when/where/how many up front, the rest under "More". New events persist to `DraftStore` 400 ms after typing (and
+  synchronously in `onCleared`, since `viewModelScope` is cancelled earlier); edits never write a draft. Repeat builds a
+  new form from a fully loaded event. Address suggestions, point descriptions, time zone and "N people nearby" use
+  debounced callbacks with tokens so late answers never overwrite newer input. Media compresses one file at a time in a
+  child job that "Start over" can cancel. While publishing, Close is ignored (a second "+" would publish the same draft
+  again); the result is shown above the button, not as a banner.
+- **EditorForm** keeps raw strings (half-typed numbers are not numbers yet), validates with the same rules as
+  `EventDraft.validate`, moves the end with the start (like `moveStart` on iOS) and fills an empty description with the
+  template text before publishing.
+- **EditorScreen** — form, draft ticket preview (decorative for TalkBack), full-screen point picker, confirm sheets.
+  Publishing hides the bottom button while the IME is open; errors focus title/address only. Fields that will eventually
+  be web-only (extra media, age limits, pay-when) stay so that editing a web event loses nothing.
+- **DraftMediaFiles / DraftStore** — compressed media live in `filesDir/draft_media` until publish (Storage accepts files
+  only for existing events). Video: first 30 s, H.264, short side 720 (retry at 540), 30 fps, CBR, HDR tone-mapped,
+  metadata stripped. A global mutex serialises Transformers.
+- **Published** — "Event created" screen: share (promote or friend link), copy link, calendar, cabinet. It closes itself
+  when the store has no `published` event (process restored). **CreateChoice** — the "+" sheet: own meetup vs company for
+  a listing.
+
+### `mine` (My events)
+
+Wraps `MyEventsPresenter` ([my-events.md](../my-events.md)). Tabs GOING / ORGANIZING / SAVED, plus TICKETS opened from a
+header button (guests: SAVED and TICKETS only, [guest-saves.md](../guest-saves.md)). The opening tab is chosen once from
+the first non-empty board. Declining a request has a 5 s undo; a pending decline commits when another one starts or the
+model is cleared, and Undo sits on the left because the next request's Approve takes the right side. Repeat and Threads
+post go through `withMedia`. `countdownOverline` is shared with detail.
+
+### `wallet`
+
+[ticket-wallet.md](../ticket-wallet.md). `WalletUi` is a process singleton with Compose state: the intake sheet (file →
+`TicketIntake` Reading/Ready/Duplicate/Failed, parsed in a process-wide scope so rotation cannot strand it), the shown
+ticket id, the "you're not alone" hint and the `added` flag My events reacts to. `TicketOverlay` draws the full-screen
+ticket as a layer in the same window (not a `Dialog`, so Morph can unfold into it), maxes screen brightness for scanners,
+renders only the visited page, keeps codes on white even at night and scales code crops without filtering.
+`TicketsSection` (My events) and `TodayTickets` (Home) list wallet cards.
+
+### `artist`
+
+Artist page with follow and upcoming events. Opened by id from a push it calls `openArtist` itself; otherwise the caller
+already did with the name. Guests can follow (stored on the phone).
+
+### `account`
+
+- **Auth** — default sign-in is an emailed code, then Google if the build has a Web client ID; password only for
+  existing accounts. After Google or code the store may ask for age (`askBirthDate`); the screen closes only when the
+  sign-in fully finished. A code step the person backed out of is hidden locally, not via `dismissConfirmationStep()`, which
+  would also cancel a guest's pending publish. Code length 6–10 digits (Supabase setting), resend after 60 s.
+- **Profile** — activity-scoped; edit profile, change password and delete account sheets show their errors inside the
+  sheet. One notification request serves two toggles (`askingDigest` routes the answer); toggles show store flag AND
+  system permission and are re-read on `ON_RESUME`. See [profile.md](../profile.md).
+- **Follows** — snapshot of "new" counters taken before `followsSeen()` clears them, kept while the screen is in the
+  stack ([follows.md](../follows.md)).
+- **MyPlaces** — districts and circles for "near you" pushes ([my-places.md](../my-places.md)); district hit ranking is
+  memoised by identity and computed only while the sheet is open; `followCircle` is a toggle, so saving checks the key
+  first.
+
+## Known follow-ups (not fixed)
+
+- Several folds send effects or call the store from inside `reduce`/`observe` (`AuthViewModel`, `EditorViewModel`,
+  `PublishedViewModel`). `MutableStateFlow.update` may retry its block; today everything runs on the main thread so it
+  never does, but moving side effects out of the fold would make that explicit.
+- `WalletTicketCard` is public without a `modifier` parameter; no caller needs one yet.

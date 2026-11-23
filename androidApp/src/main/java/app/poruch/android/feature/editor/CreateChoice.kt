@@ -30,11 +30,7 @@ import app.poruch.android.ui.Ticket
 import app.poruch.android.ui.categoryStub
 import app.poruch.domain.EventCategory
 
-/**
- * «+» питає одне (docs/creation-platform-plan-2026-11.md, етап 2): покликати компанію на подію з афіші чи зібрати свою
- * зустріч. Два квитки: надрукований, з корінцем жанру — афіша; порожній з олівцем — свою друкуєш сам. [onChoice]: true —
- * своя зустріч, false — афіша, null — шторку закрили.
- */
+/** [onChoice]: true — своя зустріч, false — компанія на подію з афіші, null — шторку закрили. */
 @Composable
 fun CreateChoiceSheet(onChoice: (Boolean?) -> Unit) = PoruchSheet({ onChoice(null) }) { sheet ->
     CreateChoice { own -> sheet.close { onChoice(own) } }
@@ -51,7 +47,6 @@ private fun CreateChoice(onChoice: (Boolean) -> Unit) {
             stringResource(R.string.create_choice_title), style = PoruchType.brandTitle2, color = colors.ink,
             modifier = Modifier.padding(bottom = Spacing.xs).semantics { heading() }
         )
-        // Своя зустріч — першою: створення під «+» (принцип 2), а на афішу йдуть з самої афіші.
         CreateEventCard(
             stringResource(R.string.create_choice_own), stringResource(R.string.create_choice_own_hint), { onChoice(true) }
         )

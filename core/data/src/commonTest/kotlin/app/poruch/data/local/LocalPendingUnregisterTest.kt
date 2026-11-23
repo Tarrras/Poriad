@@ -10,7 +10,6 @@ import kotlin.test.assertFalse
 class LocalPendingUnregisterTest {
     private val database = PoruchDatabase(platformDatabaseDriver())
 
-    /** Запис старої версії з ключем доступу й строком ще читається; новий їх уже не містить. */
     @Test
     fun anOldRecordStillReadsAndANewOneHoldsNoAccessToken() {
         val old = """{"token":"t1","user_id":"a","access_token":"jwt","expires_at":9999999999}"""

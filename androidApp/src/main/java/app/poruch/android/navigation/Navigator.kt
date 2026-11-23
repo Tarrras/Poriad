@@ -10,20 +10,20 @@ import app.poruch.domain.PoruchLog
 import app.poruch.shared.PoruchApp
 
 /**
- * Стек навігації в retained-скоупі Activity: переживає поворот, після смерті процесу старт з
- * головної. Клас, а не функції композиції: ті захоплювали застарілий `route`, і вкладки ламались.
+ * Стек навігації в retained-скоупі Activity: переживає поворот, після смерті процесу старт з головної. Клас, а не функції
+ * композиції: ті захоплювали застарілий `route`, і вкладки ламались.
  */
 class Navigator(private val app: PoruchApp) {
     val stack: SnapshotStateList<NavKey> = mutableStateListOf(Home)
     val current: NavKey get() = stack.last()
 
-    /** Вкладка лишається коренем стека; все інше пушиться зверху. */
+    /** Вкладка лишається єдиним коренем стека; все інше пушиться зверху. */
     fun open(key: NavKey) {
         PoruchLog.d("nav") { "open ${key.label()} from ${describe()}" }
         // Подвійний тап не кладе той самий екран двічі.
         if (key !is Tab) { if (stack.last() != key) stack.add(key); return }
-        // Тап по вже відкритій вкладці — не перехід. За класом, не за рівністю: `Explore(focusId)` і
-        // `Explore()` — та сама вкладка, інакше тап по «Мапа» після «На мапі» скидав екран і шторку.
+        // За класом, не за рівністю: `Explore(focusId)` і `Explore()` — та сама вкладка, інакше тап по «Мапа» після
+        // «На мапі» скидав екран і шторку.
         if (stack.size == 1 && stack.last()::class == key::class) return
         // Стек чистимо, а не тримаємо корені всіх вкладок: NavDisplay не показує перенесений запис.
         reset(key)
@@ -32,7 +32,6 @@ class Navigator(private val app: PoruchApp) {
     fun back() {
         PoruchLog.d("nav") { "back from ${describe()}" }
         if (stack.size > 1) stack.removeLastOrNull()
-        // Корінь іншої вкладки — не кінець застосунку: «Назад» веде на головну, а вже з неї — назовні.
         else if (stack.last() !is Home) reset(Home)
     }
 
@@ -42,20 +41,18 @@ class Navigator(private val app: PoruchApp) {
      */
     val handlesRootBack: Boolean get() = stack.size == 1 && stack.last() !is Home
 
-    /** Замінює весь стек одним записом, напр. лист відновлення пароля веде на профіль. */
     fun reset(key: NavKey) {
         stack.clear(); stack.add(key)
         PoruchLog.d("nav") { "stack now ${describe()}" }
     }
 
-    /** «+» питає одне: на подію з афіші чи своя зустріч (docs/creation-platform-plan-2026-11.md, етап 2). Шторку малює корінь. */
+    /** Шторку вибору «афіша чи своя зустріч» малює корінь. */
     var choosingCreate by mutableStateOf(false)
         private set
 
-    /** «Створити» з будь-якого місця: спершу вибір. Редактор відкритий і гостю — вхід лише на «Опублікувати». */
     fun createEvent() { choosingCreate = true }
 
-    /** Відповідь на вибір: [own] — редактор «Своя зустріч», false — афіша на мапі, де є «Хочу піти з компанією»; null — закрили. */
+    /** [own] — редактор, false — афіша на мапі, null — шторку закрили. */
     fun chooseCreate(own: Boolean?) {
         choosingCreate = false
         when (own) {

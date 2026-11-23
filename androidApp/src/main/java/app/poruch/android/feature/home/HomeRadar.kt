@@ -27,11 +27,11 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.koinInject
 
 private val UKRAINIAN = Locale.forLanguageTag("uk")
 
-/** Форматери — раз на процес, а не на кожне перескладання рядка. */
 private val DAY = DateTimeFormatter.ofPattern("d.MM", UKRAINIAN)
 private val WEEKDAY_DAY = DateTimeFormatter.ofPattern("EE d.MM", UKRAINIAN)
 
@@ -39,10 +39,6 @@ private fun date(iso: String, zone: String, format: DateTimeFormatter): String? 
     OffsetDateTime.parse(iso).atZoneSameInstant(ZoneId.of(zone)).format(format)
 }.getOrNull()
 
-/**
- * Підпис артиста на екрані «Ви стежите»: є подія в місті — «сб 14.12 · назва»; нема — тур іншими містами; нема ніде — без
- * анонсів. Дати в місті на головній — рядками «Ваше» (`PersonalSection`), решта видно там.
- */
 @Composable
 internal fun radarLine(row: ArtistRadar): String {
     row.next?.let { next -> date(next.startsAt, next.timeZone, WEEKDAY_DAY)?.let { return "$it · ${next.displayTitle}" } }
@@ -53,20 +49,16 @@ internal fun radarLine(row: ArtistRadar): String {
     return stringResource(R.string.radar_quiet)
 }
 
-/**
- * «За ким стежити?» (docs/artist-radar.md): хто їде в місто людини, найбільше вечорів першими. Вибір кількох, «Стежити за 3».
- * Хто вже в підписках — позначений і тут не знімається.
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun RadarPickerSheet(app: PoruchApp, onDone: () -> Unit) {
     val colors = Poruch.colors
-    // Лише артисти й підписки на них: шторці нема діла до чатів і мапи.
-    val artists by remember { app.state.map { it.popularArtists }.distinctUntilChanged() }.collectAsState(app.state.value.popularArtists)
+    // Вузькі проєкції: шторка не перескладається від кожної зміни стору.
+    val artists by remember { app.state.map { it.popularArtists }.distinctUntilChanged() }.collectAsStateWithLifecycle(app.state.value.popularArtists)
     val followed by remember {
         app.state.map { s -> s.library.follows.filter { it.kind == FollowKind.ARTIST }.map { it.targetId }.toSet() }.distinctUntilChanged()
-    }.collectAsState(emptySet())
-    val matches by remember { app.state.map { it.artistMatches }.distinctUntilChanged() }.collectAsState(app.state.value.artistMatches)
+    }.collectAsStateWithLifecycle(emptySet())
+    val matches by remember { app.state.map { it.artistMatches }.distinctUntilChanged() }.collectAsStateWithLifecycle(app.state.value.artistMatches)
     var query by remember { mutableStateOf("") }
     var picked by remember { mutableStateOf(emptyMap<String, PopularArtist>()) }
     LaunchedEffect(Unit) { app.loadPopularArtists(false) }
@@ -90,15 +82,10 @@ internal fun RadarPickerSheet(app: PoruchApp, onDone: () -> Unit) {
     }
 }
 
-/** Обрати чи зняти [artist] у шторці й на кроці онбордингу. */
 internal fun Map<String, PopularArtist>.toggle(artist: PopularArtist) =
     if (artist.artistId in this) this - artist.artistId else this + (artist.artistId to artist)
 
-/**
- * Чипи артистів: без запиту ([query] коротший за два символи) — хто виступає ([artists]), із запитом — збіги по всій
- * країні ([matches]). Обрані — у [picked]; за ким уже стежать ([followed]) — позначені й тут не знімаються. [dates] —
- * найближча дата в місті; в онбордингу список по країні, і дата з іншого міста збивала б. Null — ще їде.
- */
+// [dates] вимкнено в онбордингу: там список по країні, і дата з іншого міста збивала б.
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PopularArtistChips(
@@ -107,7 +94,7 @@ internal fun PopularArtistChips(
 ) {
     val colors = Poruch.colors
     val searching = query.trim().length >= DiscoveryRules.MIN_ARTIST_QUERY
-    // Без запиту обрані пошуком стоять першими: інакше вони зникали б, лишаючись у «Стежити за N».
+    // Обрані пошуком стоять першими: інакше вони зникали б, лишаючись у «Стежити за N».
     val shown = if (searching) matches else artists?.let { popular ->
         val ids = popular.mapTo(HashSet()) { it.artistId }
         picked.values.filter { it.artistId !in ids }.sortedBy { it.name } + popular

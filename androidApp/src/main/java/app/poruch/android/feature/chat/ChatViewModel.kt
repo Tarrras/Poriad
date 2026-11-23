@@ -14,10 +14,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-/**
- * Екран чату однієї події або, з [thread] (хто питає), розмови «Запитати організатора». Опитування веде спільний шар:
- * тут лише відкрити, закрити й передати дії.
- */
 class ChatViewModel(private val app: PoruchApp, private val eventId: String, private val thread: String? = null) :
     MviViewModel<ChatState, ChatIntent, ChatEffect>(ChatState(eventId, thread = thread)) {
 
@@ -30,7 +26,7 @@ class ChatViewModel(private val app: PoruchApp, private val eventId: String, pri
                 title = event?.title ?: title,
                 members = event?.gathering?.let { it.attendeeCount + 1 } ?: members,
                 messages = chat?.messages ?: messages,
-                // Організатор міг написати першим, тож ім'я людини — не лише з її повідомлень.
+                // Організатор міг написати першим: ім'я людини не лише з її повідомлень.
                 askerName = thread?.let { shared.threadPersonName(eventId, it) } ?: askerName,
                 loading = chat?.loading ?: loading,
                 sending = chat?.sending ?: false,
@@ -38,8 +34,7 @@ class ChatViewModel(private val app: PoruchApp, private val eventId: String, pri
                 offline = chat?.offline ?: false,
                 userId = shared.session.userId,
                 organizer = event != null && shared.organizes(event),
-                // Той самий поріг, що на сервері: тиждень після кінця.
-                // Той самий поріг, що на сервері; розмова про оплату — 30 днів і після скасування (OnlinePayment.kt).
+                // Поріг як на сервері; розмова про оплату — 30 днів і після скасування (OnlinePayment.kt).
                 readOnly = event != null && event.chatReadOnly(thread != null),
                 person = shared.person,
                 followedOrganizers = shared.library.follows.filter { it.kind == FollowKind.ORGANIZER }.mapTo(HashSet()) { it.targetId },

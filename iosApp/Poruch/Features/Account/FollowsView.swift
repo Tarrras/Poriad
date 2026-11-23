@@ -1,18 +1,14 @@
 import SwiftUI
 import Shared
 
-/// Маршрут підписок у стеку: з профілю й з головної це повний екран, а не шторка.
 struct FollowsRoute: Hashable {}
 
-/// Підписки окремим екраном: список може бути довгим, і в профілі йому не місце. Тап по закладу веде на мапу, по
-/// організатору — до його картки, «Не стежити» — відписка.
 struct FollowsView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openMap) private var openMap
-    /// Картка організатора з рядка підписки. Див. `personSheet`.
     @State private var showingPerson = false
-    /// Скільки нового було в кого, коли екран відкрили: `followsSeen` гасить лічильник, а тут він має лишитись до виходу.
+    /// Знімок на відкритті: `followsSeen` гасить лічильник, а тут він має лишитись до виходу.
     @State private var fresh: [String: Int]?
     @State private var radarPicker = false
 
@@ -22,7 +18,6 @@ struct FollowsView: View {
         VStack(spacing: 0) {
             PageHeader(title: Copy.follows_title, back: { dismiss() })
             if follows.isEmpty {
-                // Підписок нема — вибір артистів з тих, хто скоро виступає в місті (docs/artist-radar.md).
                 EmptyState(
                     glyph: PoruchIcons.bell, title: Copy.follows_empty_title,
                     message: Copy.follows_empty_hint, actionLabel: Copy.radar_pick, action: { radarPicker = true }
@@ -38,7 +33,6 @@ struct FollowsView: View {
                                 followRow(follow)
                             }
                         }
-                        // Головна більше не має «Додати» біля артистів: вибір — тут, під списком.
                         SecondaryButton(title: Copy.radar_pick, glyph: PoruchIcons.person) { radarPicker = true }
                     }
                     .padding(.horizontal, Space.page).padding(.bottom, Space.section)
@@ -62,7 +56,6 @@ struct FollowsView: View {
         let organizer = follow.kind == .organizer
         let artist = follow.kind == .artist
         let upcoming = Int(follow.upcoming)
-        // Артист — з радару: дата в місті, тур чи «без анонсів». Головна показує лише кілька дат, решта — тут.
         let radar = artist ? model.state?.radar.first { $0.artistId == follow.targetId } : nil
         let caption = radar.map(radarLine) ?? [organizer ? Copy.organizer_short : artist ? "" : follow.city, Copy.place_upcoming(upcoming)]
             .filter { !$0.isEmpty }.joined(separator: " · ")
@@ -89,7 +82,6 @@ struct FollowsView: View {
             Spacer(minLength: 0)
         }.contentShape(Rectangle())
         return HStack(spacing: Space.md) {
-            // Артист відкривається стеком, як і подія: рядок — посилання, а не кнопка.
             if artist {
                 NavigationLink(value: ArtistRoute(id: follow.targetId, name: follow.name, kind: follow.artistKind)) { label }.buttonStyle(.plain)
             } else {

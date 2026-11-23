@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.dp
 import app.poruch.android.R
 import app.poruch.android.ui.*
 
-/** Новий пароль після листа відновлення: один крок, без вкладок, та сама шапка, що на вході. */
 @Composable
 fun NewPasswordScreen(state: ProfileState, onIntent: (ProfileIntent) -> Unit) {
     val colors = Poruch.colors
@@ -35,7 +34,6 @@ fun NewPasswordScreen(state: ProfileState, onIntent: (ProfileIntent) -> Unit) {
             Text(stringResource(R.string.new_password), style = PoruchType.brandDisplay, color = colors.ink)
             Text(stringResource(R.string.new_password_subtitle), style = MaterialTheme.typography.bodyLarge, color = colors.inkSecondary)
         }
-        // Один перемикач на обидва поля: показує або ховає пароль разом із повтором.
         val transformation = if (state.newPasswordRevealed) VisualTransformation.None else PasswordVisualTransformation()
         Column(Modifier.padding(Spacing.page), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
             LabelledField(

@@ -23,9 +23,7 @@ fun AppNotice.text(): String = when (this) {
 
 @Composable
 fun AppError.text(): String = when (this) {
-    // Відхилена чернетка називає поля, тож повідомлення каже правило кожного.
     is AppError.InvalidDraft -> fields.map { it.rule() }.joinToString(". ")
-    // Мінімальний вік показуємо числом.
     AppError.Underage -> stringResource(R.string.err_underage, SafetyRules.MIN_SIGNUP_AGE)
     else -> stringResource(resource)
 }
@@ -76,10 +74,7 @@ private val AppError.resource: Int
         is AppError.InvalidDraft -> R.string.err_rejected
     }
 
-/**
- * Правило поля чернетки людськими словами, з межами з [EventRules]. Довжину згори тримає саме
- * поле введення, тож для назви й опису лишається сказати лише про мінімум.
- */
+/** Межі з [EventRules]. Довжину згори тримає саме поле введення, тож для назви й опису — лише мінімум. */
 @Composable
 fun DraftField.rule(): String = when (this) {
     DraftField.TITLE -> EventRules.titleLength.first.let { pluralStringResource(R.plurals.field_title, it, it) }
@@ -102,8 +97,6 @@ private val AppMessage.resource: Int
         AppMessage.JOINED_EVENT -> R.string.msg_joined_event
         AppMessage.JOINED_WAITLIST -> R.string.msg_joined_waitlist
         AppMessage.SIGNED_IN -> R.string.msg_signed_in
-        AppMessage.ACCOUNT_CREATED -> R.string.msg_account_created
-        AppMessage.CONFIRM_EMAIL_FIRST -> R.string.msg_confirm_email_first
         AppMessage.EVENT_PUBLISHED -> R.string.msg_event_published
         AppMessage.CHANGES_SAVED -> R.string.msg_changes_saved
         AppMessage.PHOTO_ADDED -> R.string.msg_photo_added
@@ -121,7 +114,6 @@ private val AppMessage.resource: Int
         AppMessage.PICK_AFISHA_EVENT -> R.string.msg_pick_afisha_event
     }
 
-/** Причини скарги в порядку шторки. */
 val reportReasons = listOf(
     ReportReason.MINORS to R.string.reason_minors,
     ReportReason.SAFETY to R.string.reason_safety,

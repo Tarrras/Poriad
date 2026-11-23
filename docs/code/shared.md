@@ -1,0 +1,160 @@
+# `shared/` — the app store for Android and iOS
+
+`shared/` is the Kotlin Multiplatform module both apps run on. It owns all app state, every network call the screens
+trigger, and the per-screen folds that turn that state into what a screen draws. Android (Jetpack Compose) and iOS
+(SwiftUI, through the static `Shared` framework) only render and forward intents.
+
+Two tiny companion modules hold validation that runs before the network:
+
+- [`feature/events`](../../feature/events/src/commonMain/kotlin/app/poruch/events/EventActions.kt) — `EventActions`:
+  draft validation and the session check for create / update / join / leave / cancel.
+- [`feature/account`](../../feature/account/src/commonMain/kotlin/app/poruch/account/AccountActions.kt) — `AccountActions`:
+  e-mail, password and sign-in code checks.
+
+`shared` depends on `core:domain` (exported to the iOS framework, so domain types are visible from Swift) and
+`core:data` (Supabase, SQLite cache, device stores). Comments in the code are Ukrainian; this file is the English map.
+
+## Component map
+
+All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../shared/src/commonMain/kotlin/app/poruch/shared/).
+
+| Component | Role |
+|---|---|
+| [`AppGraph`](../../shared/src/commonMain/kotlin/app/poruch/shared/AppGraph.kt) | Production wiring: builds the HTTP client, SQLite driver, repositories and stores by hand and constructs `PoruchApp`. `close()` tears everything down. |
+| [`PoruchApp`](../../shared/src/commonMain/kotlin/app/poruch/shared/PoruchApp.kt) | The facade the platforms hold: `state`, `observe`, and one verb per screen action. Delegates to the engines below; owns ticket-wallet and analytics-only verbs itself. |
+| [`AppStore`](../../shared/src/commonMain/kotlin/app/poruch/shared/AppStore.kt) | `MutableStateFlow<AppState>` plus `mutate` (one user mutation at a time) and the error → notice translation. |
+| [`AppState`](../../shared/src/commonMain/kotlin/app/poruch/shared/AppState.kt), [`DiscoveryState`](../../shared/src/commonMain/kotlin/app/poruch/shared/DiscoveryState.kt), [`AppNotice`](../../shared/src/commonMain/kotlin/app/poruch/shared/AppNotice.kt) | The immutable snapshot and its slices; `forAccount`, `ranked`, `materialized`. |
+| [`DiscoveryEngine`](../../shared/src/commonMain/kotlin/app/poruch/shared/DiscoveryEngine.kt) | Map query: area, filters, text search, city, districts, card loading. Also `LatestJob`, `rank`, `dateRange`. |
+| [`HomeDiscovery`](../../shared/src/commonMain/kotlin/app/poruch/shared/HomeDiscovery.kt) | Home feed (whole city, no map filters) and home search; owned by `DiscoveryEngine.homeFeed`. |
+| [`UserLibrary`](../../shared/src/commonMain/kotlin/app/poruch/shared/UserLibrary.kt) | Account-bound state: the open event (`select`), "my events", saves, follows, guest-to-account adoption. |
+| [`EventUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/EventUseCases.kt) | Event actions: join, waitlist, rate, save, create/publish (with media upload), edit, companions, company intent. |
+| [`SessionUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/SessionUseCases.kt), [`IdentitySync`](../../shared/src/commonMain/kotlin/app/poruch/shared/IdentitySync.kt) | Sign-in/out, codes, passwords, account deletion; `IdentitySync.synchronize` is the single place that resets state on account change. |
+| [`ChatEngine`](../../shared/src/commonMain/kotlin/app/poruch/shared/ChatEngine.kt) | The open chat (event chat or "ask the organizer" thread): polling, sending, payment-proof images. |
+| [`PushSync`](../../shared/src/commonMain/kotlin/app/poruch/shared/PushSync.kt) | Push token registration per account, pending unregister retries, win-back `touch_device`, artist radar and zones. |
+| [`FollowUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/FollowUseCases.kt), [`ZoneUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/ZoneUseCases.kt) | "Follow" for places, organizers and artists (guests can follow artists), artist screen, "My places" zones. |
+| [`SafetyUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/SafetyUseCases.kt), [`ProfileUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/ProfileUseCases.kt), [`TasteUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/TasteUseCases.kt) | Reports/blocks/age, own profile and person cards, onboarding answers and device toggles. |
+| [`Reloader`](../../shared/src/commonMain/kotlin/app/poruch/shared/Reloader.kt) | What to re-read after a change or on resume; `awaitAll` for pull-to-refresh. |
+| [`PlaceLookup`](../../shared/src/commonMain/kotlin/app/poruch/shared/PlaceLookup.kt) | Editor helpers (address search, reverse geocoding, time zone) that answer through callbacks, not state. |
+| [`ReminderSync`](../../shared/src/commonMain/kotlin/app/poruch/shared/ReminderSync.kt), [`RequestAlertSync`](../../shared/src/commonMain/kotlin/app/poruch/shared/RequestAlertSync.kt), [`ChatAlertSync`](../../shared/src/commonMain/kotlin/app/poruch/shared/ChatAlertSync.kt) | State collectors that keep OS reminders/digests in sync and raise local notifications when push is not registered. |
+| [`HomePresenter`](../../shared/src/commonMain/kotlin/app/poruch/shared/HomePresenter.kt), [`ExplorePresenter`](../../shared/src/commonMain/kotlin/app/poruch/shared/ExplorePresenter.kt), [`DetailPresenter`](../../shared/src/commonMain/kotlin/app/poruch/shared/DetailPresenter.kt), [`MyEventsPresenter`](../../shared/src/commonMain/kotlin/app/poruch/shared/MyEventsPresenter.kt) | Per-screen folds of `AppState` into `*ScreenState`, shared by both platforms. |
+| [`OnlinePayment`](../../shared/src/commonMain/kotlin/app/poruch/shared/OnlinePayment.kt), [`DistrictSearch`](../../shared/src/commonMain/kotlin/app/poruch/shared/DistrictSearch.kt), [`MapStyle`](../../shared/src/commonMain/kotlin/app/poruch/shared/MapStyle.kt), [`AppConfig`](../../shared/src/commonMain/kotlin/app/poruch/shared/AppConfig.kt) | Online-payment chat status helpers, district hit counting with a one-entry cache, the MapLibre style JSON, build config and `Subscription`. |
+
+## State flow
+
+`AppState` is one immutable snapshot split into slices (`map`, `home`, `city`, `cards`, `detail`, `library`, `chat`,
+`session`, …). Each slice has one writer — e.g. `DiscoveryEngine` writes `map`/`home`/`city`, `UserLibrary` writes
+`detail`/`library` — and screens read only their slices.
+
+- **`AppStore.update`** is `MutableStateFlow.update` (compare-and-set). Inside the lambda read only its argument;
+  values captured from `store.value` before a suspension are stale (see `DiscoveryEngine.publish`).
+- **`AppStore.mutate`** runs one user mutation at a time. A second tap while one runs is dropped as a double tap.
+  `queued = true` is for external events (auth callback links, the guest publish after sign-in): they wait for the
+  running mutation instead of being dropped. `mutate` sets `mutating`, clears `notice`, and turns any non-cancellation
+  exception into `AppNotice.Failed`.
+- **Notices.** `AppNotice` is a name, never text: the platform maps `AppError` / `AppMessage` to its own strings.
+  `failed(error, byPerson = true)` additionally counts `auth_wall` when a guest hit `SessionRequired`; background
+  re-reads pass `byPerson = false`. Network failures in feeds, "my events", chat and details are *not* bannered: those
+  screens show their own offline state (`offline` flags) and re-read when `networkChanged(true)` arrives.
+- **Optimistic changes.** Saves and follows change state first and roll back on failure. A `load()` that started
+  before the change must not overwrite it, hence the edit counters (`savedEdits`, `followEdits`) and `followBusy` in
+  `UserLibrary`. Requests for saves and follows are serialized with a `Mutex` so quick on/off taps reach the server in
+  order.
+- **Account vs device state.** `forAccount(uid)` is the single list of what belongs to an account (cards — they carry
+  membership —, detail, library, chat unread, one-shot results). Taste, city, tickets, zones, the artist screen and
+  `pendingCompany` belong to the phone and survive sign-in/out. `IdentitySync.synchronize` also cancels in-flight
+  account work (`UserLibrary.clear`, `ChatEngine.close`, `DiscoveryEngine.reset`).
+- **One-shot fields** the platform consumes and then clears: `notice` (`clearNotice`), `createdCompanion`
+  (`clearCreatedCompanion`), `matchedCompanion` (`clearMatchedCompanion`), `reviewMoment` (`reviewMomentHandled`),
+  `published` (`publishDone(DONE)`), `completedEventId` (`clearCompletedEvent`), `ChatState.failedDraft`
+  (`consumeFailedDraft`), `MapFeed.placeFocus` (`placeFocusShown`).
+
+### Discovery specifics
+
+- While the map has no filters, the map request also carries the home feed (`sharedPending`), and `home.index` is the
+  *same list instance* as `map.index` (`===`), so ranking runs once. A filtered map makes home issue its own request.
+- Category and district are screen-side filters: they never go to the server, because one index serves every screen.
+- `MapFeed.queries` / `answered`: every map query change goes through `queryChanged()` and must then be answered,
+  either by a `refresh` or by `answer(query)` when the existing index already answers it. Category-count tiles stay
+  `null` until `answered == queries`.
+- `cards` holds loaded cards by id, shared by map and home. `materialized()` rebuilds `map.events` / `home.*` from the
+  index; the map list stops at the first missing card rather than skipping it, so cards do not jump when it arrives.
+  `inFlight` dedupes card requests between map and home.
+- `refreshIfStale()` does not restart an active search; `networkRestored()` replaces a search stuck on a dead
+  connection. Only a full network answer marks results fresh (`RESUME_FRESH_MS`).
+
+## Concurrency rules
+
+- **Main thread owns state.** `PoruchApp.scope` is `SupervisorJob() + Dispatchers.Main`; every engine shares it, so
+  plain `var`s in engines are safe. Entry points that platforms may call from other threads (`pushTokenChanged`,
+  `notificationsAllowed`, `pushReceived`, `networkChanged`) do all their work inside `scope.launch`.
+- **Heavy work goes to `compute`.** Ranking, folding duplicates/series, cache decode and reading draft media run in
+  `withContext(compute)`. `AppGraph` passes `Dispatchers.Default`; the `PoruchApp` default is `EmptyCoroutineContext`
+  so tests under `runTest` stay on the test dispatcher.
+- **`LatestJob`** holds one job per slot: launching cancels the previous one, so a stale response never overwrites a
+  fresh one; `cancel`/`join` are always safe. Not every job is one (`prefetch` must not cancel a same-id request).
+- **Cancellation.** Every `catch (e: Exception)` around a suspend call is preceded by
+  `catch (e: CancellationException) { throw e }`. Use the internal `optional { }` helper (in `UserLibrary.kt`) for
+  best-effort reads; do not use `runCatching` around suspend calls — it swallows cancellation.
+- **No exception handler.** Nothing installs a `CoroutineExceptionHandler`: an exception escaping `scope.launch` crashes
+  the app on both platforms. Engines catch at the network boundary and convert to `AppError` (`asAppError()` reports
+  unexpected exceptions to crash reporting).
+- **Supplementary data is best-effort.** Places, artists, districts, roster, safety, questions and similar extras fail
+  silently (empty/`null`), never with a banner; only the primary request of a screen reports failures.
+- **Debounce** lives in shared code: map/home search (`SEARCH_DEBOUNCE_MS`), city search and artist search.
+
+## Presenters and the iOS observation contract
+
+- Each presenter folds `app.state` into a `*ScreenState` with `distinctUntilChanged { sameInputs }` (reference equality
+  on the slices it reads — `copy()` keeps untouched slices as the same instances), then `flowOn(compute)` and
+  `stateIn(scope, Eagerly, …)`. Home and My events also re-fold every minute.
+- `observe(onChange): Subscription` collects `state` on the presenter's (main) scope; `Subscription.close()` cancels
+  only that collector. The same contract exists on `PoruchApp.observe`. Swift wrappers capture `[weak self]`; those that
+  can go away (`AppModel`, `DetailScreenModel`) close the subscription in `deinit`.
+- Swift does not see default arguments, so every presenter has a secondary constructor without dispatchers/clock, and
+  every screen state has an `Empty` companion for the first frame.
+- Lifetimes: on Android presenters run on `viewModelScope`; on iOS the Home, Explore and My-events presenters live as
+  long as `AppModel` (never closed), and `DetailPresenter.release(keepSlot)` must be called when the screen goes
+  (`deinit` / `onCleared`). It cancels the presenter scope and gives the open-event slot back.
+- **Detail slot.** There is one open event (`AppState.detail`). Several detail screens can be stacked;
+  `PoruchApp.detailScreen` is the one that last claimed the slot and only it releases it. Screens are released late
+  (after the next one already opened), so `release` hands the slot to the newest remaining screen. A screen whose slot
+  was taken shows "loading" and re-claims it in `reopen()`.
+
+## Conventions
+
+- **Optional dependencies are nullable** in `PoruchApp`'s internal constructor. `null` means "absent in tests and
+  previews": actions that need it fail with `AppError.ServiceUnavailable`, device stores fall back to in-memory state
+  for the process lifetime, notifiers/schedulers are simply off. `AppGraph` passes all of them.
+- **Analytics** events are tracked inside shared verbs (`share`, `link_open`, `event_view`, …); platforms do not track
+  them again. Event ids are not sent to analytics, except `promo_copy` (public event, partner report).
+- **Logging** goes through `PoruchLog` with lazy messages; ids are logged via `shortId()`.
+- **Privacy at the boundary:** photos, posters and payment proofs arrive from the platform already re-encoded without
+  metadata; `contactUrl` is exposed only if it is `https://`; the geocoder `User-Agent` names the app and a contact
+  (public Photon policy).
+- Tests live in [`shared/src/commonTest`](../../shared/src/commonTest/kotlin/app/poruch/shared/): fakes and `testApp(…)`
+  in `TestFakes.kt`, the app under `runTest` with `backgroundScope`. `close()` cancels that shared scope, so a test that
+  creates several apps in one `runTest` must not close one while it still uses the others.
+
+## Invariants and gotchas
+
+1. Account change must go through `IdentitySync.synchronize`; adding account-owned state means adding it to
+   `forAccount` *and* cancelling its in-flight jobs in `UserLibrary.clear`.
+2. Never read `store.value` before a suspension and write it back after; use the `update` lambda argument.
+3. Fold duplicates before series (`DuplicateEvents.fold` then `EventSeries.fold`), and both before ranking.
+4. Set `loading` before launching a search, not inside the job: the deck read the previous city's cards in between.
+5. Filters call `queryChanged()` before writing the filter: collectors may wake inside `store.update`
+   (`Main.immediate` on Android) and must already see the new query number.
+6. `cardsWithSessions` keeps unchanged cards as the same objects; presenters rely on identity to skip work.
+7. The draft creation id (`CreationIdentityStore` / `pendingCreation`) lives until media upload finishes: a restart
+   repeats `create_event` with the same id and gets the same event back. Uploaded files are deleted only when the
+   server explicitly refused them; on network failure they stay (the server may have saved them). Cleanup runs under
+   `NonCancellable`.
+8. Editing media: only files the editor opened with (`EventDraft.mediaBase`) and removed are deleted; files added on
+   the web meanwhile are kept. `EventDraft.media == null` means "do not touch media".
+9. `ChatEngine.close()` stops polling but does not cancel a send in flight. Poll results are applied only to the
+   same event *and* thread that requested them.
+10. `PushSync.allowed == null` means the platform has not reported a foreground session yet (background FCM process);
+    nothing is sent to the win-back channel until it does. Unregister the push token *before* signing out.
+11. Merged events: `event_details` may return a live event under a different id; `detail.mergedFrom` lets the
+    detail screen follow it instead of spinning forever.
+12. `DistrictSearch` caches only its last input: use one instance per call site.

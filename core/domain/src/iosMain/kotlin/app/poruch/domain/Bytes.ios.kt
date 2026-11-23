@@ -8,10 +8,7 @@ import platform.Foundation.NSData
 import platform.Foundation.create
 import platform.posix.memcpy
 
-/**
- * Байти `Data` зі Swift одним `memcpy`: побайтове копіювання через міст на відео у 8 МБ — мільйони викликів. Для
- * `MediaBytes.read` на iOS (фото й відео чернетки) і аватара.
- */
+/** Одним `memcpy`: побайтове копіювання через міст на відео у 8 МБ — мільйони викликів. */
 @OptIn(ExperimentalForeignApi::class)
 fun bytesOf(data: NSData): ByteArray {
     val bytes = ByteArray(data.length.toInt())
@@ -19,7 +16,6 @@ fun bytesOf(data: NSData): ByteArray {
     return bytes
 }
 
-/** Навпаки — `ByteArray` у `Data` одним копіюванням: скріншот оплати в чаті (`ChatState.proofs`) показує `UIImage(data:)`. */
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 fun dataOf(bytes: ByteArray): NSData =
     if (bytes.isEmpty()) NSData() else bytes.usePinned { NSData.create(bytes = it.addressOf(0), length = bytes.size.toULong()) }

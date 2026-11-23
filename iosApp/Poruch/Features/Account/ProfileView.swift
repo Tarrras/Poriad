@@ -1,15 +1,10 @@
 import SwiftUI
 import Shared
 
-/// Екран профілю: хто ви, що вам цікаво, що й коли вам писати. Порядок — від людини до пристрою:
-/// шапка, підписки, інтереси, сповіщення, приватність, про застосунок; вихід і видалення — в самому низу.
 struct ProfileView: View {
     @EnvironmentObject var model: AppModel
-    /// Список підписок — окремий екран у стосі вкладки (`RootView.profilePath`).
     var openFollows: () -> Void
-    /// «Мої місця» — теж екран у стосі вкладки.
     var openPlaces: () -> Void
-    /// Редактор нової події — той самий шлях, що й «+» біля таббару.
     var createEvent: () -> Void
     @State private var newPassword = ""
     @State private var revealed = false
@@ -25,7 +20,6 @@ struct ProfileView: View {
     private var blocked: [Attendee] { model.state?.library.blocked ?? [] }
 
     var body: some View {
-        // Як у HomeView: стрічка під смугу статусу, хедер додає відступ.
         ScrollView {
             VStack(alignment: .leading, spacing: Space.xxl) {
                 header
@@ -33,7 +27,6 @@ struct ProfileView: View {
                     if recovering { recovery }
                     if !signedIn && !recovering { signInPrompt }
                     if model.state?.needsAgeDeclaration == true { ageDeclaration }
-                    // Ні організованих, ні відвіданих: замість двох нулів у шапці — перша дія.
                     if signedIn, let profile = model.state?.library.profile, profile.organized == 0, profile.attended == 0 {
                         CreateEventCard(title: Copy.home_create_title, subtitle: Copy.home_create_subtitle, action: createEvent)
                     }
@@ -53,22 +46,19 @@ struct ProfileView: View {
         .statusBarBand()
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showAuth) { NavigationStack { AuthView() } }
-        // На всю висоту: на `.medium` «Скасувати» лежало під згином, а з клавіатурою пароля ховалась і головна дія.
+        // Лише `.large`: на `.medium` з клавіатурою пароля ховалась головна дія.
         .sheet(isPresented: $deleting) { DeleteAccountSheet().presentationDetents([.large]) }
         .sheet(isPresented: $changingPassword) { ChangePasswordSheet().presentationDetents([.large]) }
         .sheet(item: $sharingApp) { share in ActivitySheet(items: [share.text]).presentationDetents([.medium, .large]) }
         .sheet(isPresented: $editingProfile) {
             if let profile = model.state?.library.profile { EditProfileSheet(profile: profile).presentationDetents([.large]) }
         }
-        // Пароль змінено: шторці нема що показувати, підтвердження побачать у банері кореня.
         .onChange(of: (model.state?.notice as? AppNoticeTold)?.message) { _, message in
             if message == .passwordChanged { changingPassword = false }
         }
-        // Сесії більше нема: акаунт видалено, шторці нема що показувати.
         .onChange(of: signedIn) { _, signedIn in if !signedIn { deleting = false; editingProfile = false } }
     }
 
-    /// Аватар і назва по центру, як картка акаунта в Apple Store.
     @ViewBuilder
     private var header: some View {
         if signedIn, let profile = model.state?.library.profile {
@@ -92,7 +82,6 @@ struct ProfileView: View {
                 PoruchIcon(glyph: PoruchIcons.person, size: 36).foregroundStyle(Palette.onBrandContainer)
                     .frame(width: 88, height: 88).background(Palette.brandContainer, in: Circle())
             } else {
-                // Гість ще без обличчя: замість сірого кола — квитки зустрічей від людей, як у порожніх станах.
                 TicketFan(glyph: PoruchIcons.social, genres: (.games, .outdoors, .social))
             }
             Text(signedIn ? Copy.account_title : Copy.guest_title).font(PoruchFont.brandTitle1).kerning(-0.4).foregroundStyle(Palette.ink)
@@ -125,11 +114,10 @@ struct ProfileView: View {
         }
     }
 
-    /// Акаунт без віку (старий чи пропустив крок після входу) питаємо тут галочкою і кажемо чому. Відмовляє база.
+    /// Акаунт без віку (старий чи пропустив крок після входу); відмовляє база.
     private var ageDeclaration: some View {
         VStack(alignment: .leading, spacing: Space.md) {
             Text(Copy.confirm_age_title).font(PoruchFont.cardName).foregroundStyle(Palette.ink)
-            // Чому — каже підпис галочки.
             AdultCheckbox(checked: $adult)
             PrimaryButton(title: Copy.confirm_age_adult_action, loading: model.state?.mutating == true, enabled: adult) {
                 model.app.confirmAdult()
@@ -138,8 +126,7 @@ struct ProfileView: View {
         .padding(Space.lg).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
     }
 
-    /// Список підписок — окремий екран: тут лише рядок, що каже, що вони є й де. Порожнім його не показуємо.
-    /// «Мої місця» під ним — завжди, і гостю: зони належать телефону, а порожній список і є запрошення.
+    /// «Мої місця» — завжди, і гостю: зони належать телефону.
     private var follows: some View {
         let zones = model.state?.zones.count ?? 0
         return GroupedRows {
@@ -159,7 +146,7 @@ struct ProfileView: View {
         }
     }
 
-    /// Відповіді онбордингу належать пристрою, тож секція є і в гостя. Опитування — дія заголовка, а не ще одна картка під чипами.
+    /// Відповіді онбордингу належать пристрою, тож секція є і в гостя.
     private var taste: some View {
         VStack(alignment: .leading, spacing: Space.md) {
             SectionHeader(title: Copy.interests, actionLabel: Copy.retake_quiz) { model.app.restartOnboarding() }
@@ -170,7 +157,7 @@ struct ProfileView: View {
         }
     }
 
-    /// Усе, що приходить пушем, в одному місці. Дайджест про місто, а не про акаунт: гість його теж отримує.
+    /// Дайджест про місто, а не про акаунт: гість його теж отримує.
     private var notifications: some View {
         VStack(alignment: .leading, spacing: Space.md) {
             SectionHeader(title: Copy.notifications_section)
@@ -184,19 +171,17 @@ struct ProfileView: View {
         }
     }
 
-    /// Згода належить пристрою, тож аналітика є і в гостя; пароль і заблоковані — лише з акаунтом.
+    /// Згода на аналітику належить пристрою, тож перемикач є і в гостя.
     private var privacy: some View {
         VStack(alignment: .leading, spacing: Space.md) {
             SectionHeader(title: Copy.privacy_section)
             GroupedRows {
                 AnalyticsPreference()
-                // Акаунт Google/Apple пароля не має — і міняти нічого.
                 if signedIn && model.state?.session.passwordless != true {
                     Divider().overlay(Palette.hairline).padding(.leading, Space.lg)
                     LinkRow(glyph: PoruchIcons.lock, title: Copy.update_password) { changingPassword = true }
                 }
             }
-            // Блок, який не можна скасувати, не використовуватимуть: список з іменами.
             if !blocked.isEmpty {
                 Text(Copy.blocked_section).font(PoruchFont.subhead).foregroundStyle(Palette.inkSecondary).padding(.top, Space.sm)
                 GroupedRows {
@@ -246,8 +231,6 @@ struct ProfileView: View {
         }
     }
 
-    /// Вихід — звичайна дія, не небезпечна: нейтральна кнопка. Видалення тихіше й червоне, сюди не тягнуться
-    /// випадково, а знаходять навмисно; підтвердження — паролем чи Apple у шторці.
     private var exit: some View {
         VStack(spacing: Space.sm) {
             SecondaryButton(title: Copy.logout, glyph: PoruchIcons.signOut) { model.app.signOut() }
@@ -262,7 +245,6 @@ struct ProfileView: View {
 
     private func open(_ url: String) { if let url = URL(string: url) { UIApplication.shared.open(url) } }
 
-    /// «1.0.0 (12)» з бандла: те саме число, що бачить магазин.
     private var appVersion: String {
         let info = Bundle.main.infoDictionary
         let version = info?["CFBundleShortVersionString"] as? String ?? "—"
@@ -271,7 +253,6 @@ struct ProfileView: View {
     }
 }
 
-/// Зміна пароля: поточний доводить власника, як при видаленні; хибний повертає відмову в банері під шторкою.
 struct ChangePasswordSheet: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
@@ -304,11 +285,9 @@ struct ChangePasswordSheet: View {
     }
 }
 
-/// Видалення облікового запису: що зникне, пароль для підтвердження, червона кнопка.
-/// Пароль перевіряє сервер (`deleteAccount`); хибний повертає звичайну відмову в банері.
-/// Акаунт без пароля підтверджує кнопкою, а акаунт Apple — ще й через Apple: свіжий код
-/// дає серверу відкликати токени Apple (App Store 5.1.1(v)). Вхід кодом з пошти — новим кодом: пароля в такого
-/// акаунта може й не бути, а без нього сервер видаляє лише перші хвилин 10 після входу.
+/// Пароль перевіряє сервер (`deleteAccount`). Акаунт Apple підтверджує ще й через Apple: свіжий код дає серверу
+/// відкликати токени Apple (App Store 5.1.1(v)). Вхід кодом з пошти — новим кодом: без нього сервер видаляє лише
+/// перші ~10 хв після входу.
 struct DeleteAccountSheet: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
@@ -317,7 +296,6 @@ struct DeleteAccountSheet: View {
     @State private var apple = AppleReauthorization()
     @State private var appleFailed = false
     @State private var code = ""
-    /// Код на пошту вже просили: поле коду замість «Надіслати код». Збій листа каже банер.
     @State private var codeSent = false
 
     private var mutating: Bool { model.state?.mutating == true }
@@ -332,7 +310,7 @@ struct DeleteAccountSheet: View {
                 Text(Copy.delete_account_body)
                     .font(PoruchFont.bodyText).foregroundStyle(Palette.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                // Google чи Apple з тією ж поштою привʼязуються до наявного акаунта: людина має бачити, що видаляє саме його.
+                // Google чи Apple з тією ж поштою привʼязуються до наявного акаунта: показуємо, що саме видаляється.
                 if let email = model.state?.library.profile?.email { who(email) }
                 if !passwordless {
                     LabelledField(label: Copy.password_label, text: $password, hint: Copy.delete_account_password_hint, secure: !revealed) {
@@ -354,11 +332,10 @@ struct DeleteAccountSheet: View {
             .padding(Space.page).padding(.top, Space.sm)
         }
         .background(Palette.canvas)
-        // Банер кореня під шторкою: відмову з хибним паролем показуємо тут.
+        // Банер кореня під шторкою: відмову показуємо тут.
         .notice(model.state?.notice?.presented) { model.app.clearNotice() }
     }
 
-    /// Який акаунт зникне: пошта й усі способи входу в нього.
     private func who(_ email: String) -> some View {
         let methods = (model.state?.session.providers ?? []).sorted().compactMap { provider -> String? in
             switch provider { case "email": Copy.sign_in_method_email; case "google": "Google"; case "apple": "Apple"; default: nil }
@@ -376,7 +353,6 @@ struct DeleteAccountSheet: View {
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: Corner.sm, style: .continuous))
     }
 
-    /// «Надіслати код» → код з листа → «Видалити»: свіжий код і є підтвердження власника.
     @ViewBuilder private var codeConfirmation: some View {
         if codeSent {
             if let email = model.state?.library.profile?.email {
@@ -417,8 +393,7 @@ struct DeleteAccountSheet: View {
     }
 }
 
-/// Перемикач нагадувань. Стан живе у спільному сторі, дозвіл питає система; план рахує `shared`.
-/// Як і дайджест, за замовчуванням так, тож «увімкнено» показуємо лише разом із дозволом.
+/// За замовчуванням увімкнено, тож «увімкнено» показуємо лише разом із дозволом системи.
 struct ReminderPreference: View {
     @EnvironmentObject var model: AppModel
     @State private var allowed = false
@@ -432,10 +407,9 @@ struct ReminderPreference: View {
                 NotificationPermission.request { granted in
                     allowed = granted
                     denied = !granted
-                    // Відмова — це про систему, а не вибір людини: дозволить у Налаштуваннях, і нагадування підуть.
+                    // Відмова — про систему, а не вибір людини: прапорець не скидаємо.
                     guard granted else { return }
                     model.app.setRemindersEnabled(enabled: true)
-                    // Дозвіл є — можна просити токен APNs.
                     PushDelegate.registerIfAllowed()
                 }
             }
@@ -457,8 +431,7 @@ struct ReminderPreference: View {
     }
 }
 
-/// Перемикач дайджесту вихідних. Прапорець пристрою, за замовчуванням так; без дозволу системи
-/// він однаково мовчить, тож перемикач показує «увімкнено» лише разом із дозволом.
+/// Прапорець пристрою, за замовчуванням так; без дозволу системи «увімкнено» не показуємо.
 struct DigestPreference: View {
     @EnvironmentObject var model: AppModel
     @State private var allowed = false
@@ -494,7 +467,6 @@ struct DigestPreference: View {
     }
 }
 
-/// Сповіщення заборонено в системі: каже це одразу, без дотику до перемикача, і веде туди, де дозволяють.
 private struct NotificationsDenied: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
@@ -510,8 +482,8 @@ private struct NotificationsDenied: View {
 }
 
 private extension View {
-    /// Стан дозволу системи: при появі й після кожного повернення — з Налаштувань чи з системного вікна, яке
-    /// відкрив сусідній перемикач: дозвіл один на обидва.
+    /// Перечитуємо й після кожного повернення: з Налаштувань чи з системного вікна сусіднього перемикача
+    /// (дозвіл один на обидва).
     func notificationsDenied(_ denied: Binding<Bool>, allowed: Binding<Bool>? = nil) -> some View {
         func refresh() async {
             let status = await NotificationPermission.status()
@@ -523,8 +495,7 @@ private extension View {
     }
 }
 
-/// Перемикач аналітики. Прапорець у спільному сторі; Firebase вмикає й вимикає хук
-/// `PoruchAnalytics.collection` (див. `PoruchApplication.init`).
+/// Firebase вмикає й вимикає хук `PoruchAnalytics.collection` (`PoruchApplication.init`).
 struct AnalyticsPreference: View {
     @EnvironmentObject var model: AppModel
 

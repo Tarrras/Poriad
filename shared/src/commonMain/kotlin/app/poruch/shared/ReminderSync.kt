@@ -14,11 +14,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlin.time.Clock
 
-/**
- * Тримає системні нагадування рівними стану: кожна емісія перераховує план за [ReminderRules],
- * а планувальник чує лише зміни. Так вихід з акаунта, вимкнений перемикач чи скасована подія
- * знімають нагадування без окремого коду на платформах.
- */
 internal class ReminderSync(
     private val state: StateFlow<AppState>,
     private val scheduler: ReminderScheduler,
@@ -44,20 +39,16 @@ internal class ReminderSync(
                     scheduler.replace(plan)
                 }
         }
-        // Дайджест — з видачі головної: вся область без фільтрів мапи. Індекс міняється рідко, а
-        // стан — на кожен кадр, тож рахуємо лише на новий список, смак чи підписки, а не на кожну емісію. Новий індекс
-        // приходить з кожним відкриттям (`refreshIfStale`), тож драбина на 4 тижні щоразу стартує заново.
+        // Індекс міняється рідко, а стан — на кожен кадр: рахуємо лише на нові входи (порівняння за посиланням).
         scope.launch {
             state.distinctUntilChanged { a, b ->
                 a.home.index === b.home.index && a.digestEnabled == b.digestEnabled && a.taste === b.taste &&
                     a.library.followEvents === b.library.followEvents && a.zones == b.zones && a.city.districts === b.city.districts
             }
                 .map {
-                    // За ким стежу, по подіях: «Від Атласу» в дайджесті (docs/return-hooks.md).
                     val followed = it.library.followEvents.mapNotNull { event ->
                         FollowRules.via(event, it.library.follows)?.let { follow -> event.id to follow.name }
                     }.toMap()
-                    // «Біля вас»: події в «Моїх місцях» (docs/my-places.md). Райони — лише відкритого міста.
                     val near = if (it.zones.isEmpty()) emptySet() else
                         it.home.index.filter { e -> ZoneRules.covers(it.zones, it.city.districts, e.latitude, e.longitude) }.map { e -> e.id }.toSet()
                     DigestRules.plan(

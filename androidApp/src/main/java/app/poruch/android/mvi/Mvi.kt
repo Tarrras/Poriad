@@ -11,19 +11,16 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
-/**
- * Один екран — один цикл: інтенти на вхід, стан на вихід, ефекти для того, що стан не виразить.
- * Composable не кличе стор напряму, тому екран читається сам по собі й тестується без пристрою.
- */
+/** Інтенти на вхід, стан на вихід, ефекти для того, що стан не виразить. Composable не кличе стор напряму. */
 abstract class MviViewModel<State : Any, Intent : Any, Effect : Any>(initial: State) : ViewModel() {
     private val mutable = MutableStateFlow(initial)
     val state: StateFlow<State> = mutable.asStateFlow()
 
-    // Ефекти одноразові: навігація не має повторюватись після повороту, тому канал, а не стан.
+    // Ефекти одноразові: навігація не має повторюватись після повороту, тому канал, а не стан. Без збирача (екран не
+    // в композиції) буфер тримає їх до наступного збирача.
     private val channel = Channel<Effect>(Channel.BUFFERED)
     val effects: Flow<Effect> = channel.receiveAsFlow()
 
-    /** Єдиний вхід з UI. */
     fun dispatch(intent: Intent) = onIntent(intent)
 
     protected abstract fun onIntent(intent: Intent)
@@ -34,10 +31,7 @@ abstract class MviViewModel<State : Any, Intent : Any, Effect : Any>(initial: St
         viewModelScope.launch { channel.send(effect) }
     }
 
-    /**
-     * Потяг вниз: тримає прапорець піднятим, поки [block] не поверне, щоб індикатор знав, коли
-     * сховатись. Другий потяг під час першого нічого не робить: запит уже в дорозі.
-     */
+    /** Тримає прапорець піднятим, поки [block] не поверне. Другий виклик під час першого нічого не робить. */
     protected fun refresh(refreshing: State.() -> Boolean, set: State.(Boolean) -> State, block: suspend () -> Unit) {
         if (state.value.refreshing()) return
         viewModelScope.launch {
@@ -46,7 +40,7 @@ abstract class MviViewModel<State : Any, Intent : Any, Effect : Any>(initial: St
         }
     }
 
-    /** Згортає спільний стор у стан екрана, поки екран живий. */
+    /** Згортає спільний стор у стан екрана, поки жива модель (у вкладок — поки жива Activity, і у фоні теж). */
     protected fun observe(app: PoruchApp, fold: State.(AppState) -> State) {
         viewModelScope.launch { app.state.collect { shared -> reduce { fold(shared) } } }
     }

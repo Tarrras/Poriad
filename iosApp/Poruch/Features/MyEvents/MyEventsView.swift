@@ -1,8 +1,7 @@
 import SwiftUI
 import Shared
 
-/// «Мої події» — три розрізи з секціями за часом (docs/my-events.md). Розклад рахує
-/// `MyEventsRules` у спільному коді; тут лише малюємо.
+/// Розклад рахує `MyEventsRules` у спільному коді; тут лише малюємо.
 struct MyEventsView: View, Equatable {
     static func == (lhs: MyEventsView, rhs: MyEventsView) -> Bool { true }
     /// Без підписки на весь `AppModel`: екран перемальовується зі своїм `MyEventsScreenState`.
@@ -10,31 +9,24 @@ struct MyEventsView: View, Equatable {
     private var model: AppModel { appModel! }
     private var view: MyEventsScreenState { model.myEventsScreen.state }
     @Environment(\.openMap) private var openMap
-    /// Відкрити деталі; другий аргумент — квиток, з якого вони виростають (`morphSource`). Шлях стосу тримає корінь
-    /// (`RootView.minePath`).
     var openEvent: (String, String?) -> Void
     var openChat: (String) -> Void
-    /// Розмова організатора з людиною (подія, людина): туди веде заявка на онлайн-подію.
     var openThread: (String, String) -> Void = { _, _ in }
     @State private var tab = MyEventsTab.going
-    /// Розріз уже обрано — людиною чи першою дошкою. Далі дошка його не перемикає.
+    /// Розріз уже обрано (людиною чи першою дошкою): далі дошка його не перемикає.
     @State private var tabChosen = false
-    /// Куди повертає повторний тап кнопки квитків.
     @State private var beforeTickets = MyEventsTab.going
-    /// Відхилений запит кілька секунд чекає: помилковий дотик повертають, а людині ще нічого не пішло.
+    /// Відхилений запит кілька секунд чекає на «Повернути»; на сервер ще нічого не пішло.
     @State private var declining: JoinRequest?
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var creating = false
     @State private var choosingCreate = false
     @State private var auth = false
     @State private var allPast = false
-    /// Подія, яку оцінюють у шторці. Маршрут, бо `sheet(item:)` потребує identity.
+    /// `EventRoute`, бо `sheet(item:)` потребує identity.
     @State private var rating: EventRoute?
-    /// «Повторити»: редактор з чернеткою своєї події на тиждень пізніше.
     @State private var repeating: RepeatDraft?
-    /// Подія, з якої зараз робимо чернетку «Повторити» (деталі з фото й відео ще в дорозі).
     @State private var preparingRepeat: String?
-    /// «Пост для Threads» з панелі чи рядка: див. `threadsShare`.
     @State private var threadsEvent: Event?
     /// Одна підготовка за раз: «Повторити» й Threads обидві беруть деталі в єдиний слот відкритої події.
     private var preparing: Bool { preparingRepeat != nil || threadsEvent != nil }
@@ -43,19 +35,16 @@ struct MyEventsView: View, Equatable {
     private var signedIn: Bool { view.signedIn }
     private var board: MyEventsBoard? { view.board }
 
-    /// Непрочитане за id події, з тієї самої стрічки, що й бейдж вкладки.
     private var unread: [String: Int] { view.unread.mapValues { $0.intValue } }
 
-    /// Відкриваємося там, де щось попереду: організатор без власних планів не бачить порожнє «Іду». Рішення — з першою
-    /// дошкою, де щось попереду (порожній знімок до завантаження закріпив би «Іду»), і лише поки людина сама нічого не
-    /// обрала й не відкрила: інакше розріз перескакував під нею, щойно поверталась із деталей.
+    /// Лише з першою дошкою, де щось попереду (порожній знімок закріпив би «Іду»), і поки людина сама не обрала
+    /// розріз: інакше він перескакував під нею після повернення з деталей.
     private func chooseOpeningTab() {
         guard !tabChosen, let board, board.anythingAhead, tabs.contains(board.openingTab) else { return }
         tabChosen = true
         tab = board.openingTab
     }
 
-    /// Тап по «Створити» звідси: рахуємо, звідки він, і відкриваємо редактор.
     private func startCreating() {
         model.app.createStarted(from: "mine")
         choosingCreate = true
@@ -71,16 +60,14 @@ struct MyEventsView: View, Equatable {
         .background(Palette.canvas)
         .toolbar(.hidden, for: .navigationBar)
         .onChange(of: tab) { _, _ in allPast = false }
-        // Щойно доданий квиток лежить у «Квитках» — туди й перемикаємо, навіть якщо людина стояла в іншому розрізі.
         .onChange(of: model.root.ticketAdded, initial: true) { _, added in
             guard added else { return }
             tabChosen = true
             tab = .tickets
-            // Скидаємо після цього оновлення: корінь у тому самому мусить ще побачити `true` і перемкнути вкладку.
+            // Скидаємо після цього оновлення: корінь у тому самому мусить ще побачити `true`.
             Task { model.root.ticketAdded = false }
         }
-        // Гість лише зберігає й додає квитки (docs/guest-saves.md): «Іду» й «Організовую» в нього нема. Сесія
-        // доїжджає після першої дошки — тоді розріз за замовчуванням вибираємо наново.
+        // Гостю «Іду» й «Організовую» нема; сесія доїжджає після першої дошки — тоді розріз вибираємо наново.
         .onChange(of: signedIn, initial: true) { _, signed in
             if !signed, !tabs.contains(tab) { tab = .saved }
             chooseOpeningTab()
@@ -107,30 +94,25 @@ struct MyEventsView: View, Equatable {
         }
     }
 
-    // ---- Шапка
-
     private func header(_ board: MyEventsBoard?) -> some View {
         VStack(alignment: .leading, spacing: Space.lg) {
             HStack(alignment: .top, spacing: Space.md) {
                 VStack(alignment: .leading, spacing: Space.xs) {
                     Text(Copy.my_events).font(PoruchFont.brandDisplay).kerning(-0.5).foregroundStyle(Palette.ink)
-                    // Гостю підзаголовка нема: те саме каже порожній стан нижче.
                     if signedIn {
                         Text(subtitle(board)).font(PoruchFont.subhead).foregroundStyle(Palette.inkSecondary)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                // Квитки — не розріз подій, а гаманець: постійна кнопка в шапці, як пошук на головній. Четвертим чипом
-                // на вузькому екрані вони ховались за краєм ряду (аудит 31.10).
                 IconPill(glyph: PoruchIcons.ticket, label: Copy.wallet_title, selected: tab == .tickets, action: toggleTickets)
                     .accessibilityAddTraits(tab == .tickets ? .isSelected : [])
             }
             .padding(.horizontal, Space.page)
-            // Поточний розріз — значенням, не через `self`: вигляд `Equatable` без полів, тож замикання `ForEach`,
-            // яке читає лише `self.tab`, SwiftUI вважає незмінним і чипи не перемальовує.
+            // Значенням, не через `self`: вигляд `Equatable` без полів, тож замикання `ForEach`, що читає лише
+            // `self.tab`, SwiftUI вважає незмінним і чипи не перемальовує.
             let current = tab
             let chips = tabs.filter { $0 != .tickets }
-            // Гостю розріз один — чипів нема. Гортаються: на великому шрифті не вміщались і ставали «Орган…».
+            // Гортаються: на великому шрифті чипи не вміщались.
             if chips.count > 1 {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: Space.sm) {
@@ -148,11 +130,10 @@ struct MyEventsView: View, Equatable {
         .padding(.top, Space.xl).padding(.bottom, Space.md)
     }
 
-    /// Кнопка квитків: у гаманець і, повторним тапом, назад до розрізу, з якого прийшли.
     private func toggleTickets() {
         tabChosen = true
         if tab == .tickets {
-            // Гостю «Іду» нема: квитки він міг відкрити не кнопкою, а першою дошкою чи щойно доданим квитком.
+            // Гостю «Іду» нема, а квитки він міг відкрити не кнопкою.
             tab = tabs.contains(beforeTickets) ? beforeTickets : .saved
         } else {
             beforeTickets = tab
@@ -178,7 +159,6 @@ struct MyEventsView: View, Equatable {
         }
     }
 
-    /// Лічильники замість опису. Нуль — частину не показуємо; усе нуль — загальний підпис.
     private func subtitle(_ board: MyEventsBoard?) -> String {
         guard let board else { return Copy.my_events_subtitle }
         var parts: [String] = []
@@ -202,11 +182,8 @@ struct MyEventsView: View, Equatable {
         return parts.isEmpty ? Copy.my_events_subtitle : parts.joined(separator: " · ")
     }
 
-    // ---- Вміст
-
     @ViewBuilder private func content(_ board: MyEventsBoard?) -> some View {
         if tab == .tickets {
-            // Квитки з телефона (docs/ticket-wallet.md) — свій розріз: згори «Іду» вони змішувались з подіями.
             ScrollView { TicketsSection(tickets: view.tickets, past: view.pastTickets) }.morphScrollable()
         } else if !signedIn, (board?.savedAhead ?? 0) == 0 {
             EmptyState(
@@ -219,12 +196,10 @@ struct MyEventsView: View, Equatable {
                 VStack(alignment: .leading, spacing: Space.xxl) {
                     if view.offline { OfflineNote() }
                     if !signedIn { guestNote }
-                    // Попереду нічого, а минулі є: першою йде дія, а не три сірі минулі.
                     if board.nothingAhead(tab: tab) { aheadCard }
                     ForEach(board.sections(tab: tab), id: \.group) { section in
                         sectionView(section)
                     }
-                    // Те саме, що порожній квиток на головній: свою зустріч друкуєш сам.
                     if tab == .organizing, !board.nothingAhead(tab: tab) {
                         CreateEventCard(title: Copy.home_create_title, subtitle: Copy.create_banner_subtitle) { startCreating() }
                     }
@@ -232,22 +207,20 @@ struct MyEventsView: View, Equatable {
             }
             .morphScrollable()
         } else if view.offline && view.myEvents.isEmpty {
-            // Плану на телефоні ще нема, а мережі нема: «нічого не заплановано» було б неправдою.
             ScrollView {
                 OfflineState(message: Copy.offline_mine_hint, actionLabel: Copy.try_again) { model.app.loadMyEvents() }
             }
         } else if view.loading && view.myEvents.isEmpty {
             PoruchLoader().frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            // У стрічці, щоб потяг мав за що зачепитись.
+            // У ScrollView, щоб `refreshable` мав за що зачепитись.
             ScrollView {
                 emptyState
             }
         }
     }
 
-    /// Порожній квиток з першою дією розрізу, над минулими.
-    /// Закладки гостя живуть лише на телефоні: чесно кажемо, навіщо входити.
+    /// Закладки гостя живуть лише на телефоні.
     private var guestNote: some View {
         Button { auth = true } label: {
             HStack(alignment: .firstTextBaseline, spacing: Space.md) {
@@ -291,7 +264,6 @@ struct MyEventsView: View, Equatable {
         let events = section.events
         switch section.group {
         case .today:
-            // Перша сьогоднішня — картка з маршрутом і чатом, решта — рядками.
             overline(Copy.today)
             if let first = events.first { GoingHero(event: first, unread: unread[first.id] ?? 0, open: { open($0, from: "my_panel") }, chat: openChat) }
             rows(Array(events.dropFirst()))
@@ -349,22 +321,18 @@ struct MyEventsView: View, Equatable {
         }
     }
 
-    /// Рядок і, праворуч, його власна дія: «Оцінити» для минулої, закладка — у збережених, «Повторити» — для своєї минулої.
     private func row(_ event: Event, unread: Int, past: Bool) -> some View {
         let now = nowInstant()
         let score = view.myScore(id: event.id)?.intValue
         let rate = tab == .going && score == nil && RatingRules.shared.canRate(event: event, now: now)
         let bookmark = tab == .saved
-        // Своя спільнотна подія (не збір на афішу): її можна повторити й анонсувати в Threads.
         let own = tab == .organizing && event.gathering != nil && event.gathering?.companionOf == nil
         let again = own && past
-        // Запит до не найближчої події інакше видно лише в бейджі чипа.
         let asks = tab == .organizing ? view.requestsFor(id: event.id).count : 0
-        // Запити важливіші; інакше своя прихована подія каже, чому її ніхто не знаходить на мапі.
         let status: (String, BadgeTone, PoruchGlyph?)? = asks > 0
             ? (Copy.join_requests(asks), .accent, PoruchIcons.personAdd)
             : own && event.gathering?.linkOnly == true ? (Copy.link_only_stamp, .neutral, PoruchIcons.link) : nil
-        // На великому шрифті «Оцінити» стає під рядок: поруч вона лишала назві «push j…».
+        // На великому шрифті дія стає під рядок: поруч вона стискала назву.
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: Space.sm))
         return layout {
@@ -373,7 +341,6 @@ struct MyEventsView: View, Equatable {
                          note: score.map { Copy.my_score("\($0)") }, chevron: !rate && !bookmark && !again, status: status)
             }.buttonStyle(PressableStyle(pressedScale: 1))
             .morphSource("my_row/\(event.id)")
-            // Майбутню теж можна повторити чи анонсувати — довгим дотиком, щоб рядок лишався рядком.
             .contextMenu {
                 if own {
                     Button { startRepeat(event) } label: { Label(Copy.repeat_event, systemImage: "arrow.clockwise") }
@@ -397,8 +364,6 @@ struct MyEventsView: View, Equatable {
             }
             if rate {
                 Button { rating = EventRoute(id: event.id) } label: {
-                    // Тонова, а не чорнильна: три головні кнопки підряд сперечались за увагу. Без гліфа — інакше
-                    // кнопка забирала пів рядка.
                     Text(Copy.rate_action).font(PoruchFont.label).foregroundStyle(Palette.ink)
                         .padding(.horizontal, Space.md).frame(minHeight: 36).background(Palette.brandContainer, in: buttonShape)
                         .frame(minHeight: 44)
@@ -413,7 +378,7 @@ struct MyEventsView: View, Equatable {
         }.padding(.horizontal, Space.lg)
     }
 
-    /// «Повторити»: чернетка з усіма полями, фото й відео. Картка «Моїх подій» медіа не несе — спершу деталі.
+    /// Картка «Моїх подій» медіа не несе — спершу деталі.
     private func startRepeat(_ event: Event) {
         guard !preparing else { return }
         preparingRepeat = event.id
@@ -424,13 +389,12 @@ struct MyEventsView: View, Equatable {
         }
     }
 
-    /// «Пост для Threads»: деталі з медіа й файли готує `threadsShare`; поки готує — і ця, і «Повторити» чекають.
     private func startThreads(_ event: Event) {
         guard !preparing else { return }
         threadsEvent = event
     }
 
-    /// `from` — панель чи рядок: найближча подія буває і там, і там, а квиток розгортається з того, на який натиснули.
+    /// `from`: найближча подія буває і в панелі, і в рядку, а морф — з того квитка, на який натиснули.
     private func open(_ id: String, from: String) {
         tabChosen = true
         model.app.selectEvent(id: id)
@@ -454,19 +418,15 @@ struct MyEventsView: View, Equatable {
     }
 }
 
-/// Надрядок з відліком: «СЬОГОДНІ · 19:30 · ЧЕРЕЗ 3 ГОД». Після початку `cardOverline` сам каже «триває зараз».
 func countdownOverline(_ event: Event) -> String {
     let base = cardOverline(event)
     guard !event.hasStarted(now: nowInstant()), let start = parseEventDate(event.startsAt) else { return base }
     let minutes = max(Int(start.timeIntervalSinceNow / 60), 1)
-    // Далі за добу дата в надрядку каже більше, ніж «через 644 год».
     guard minutes < Int(MyEventsRules.shared.COUNTDOWN_MAX_MINUTES) else { return base }
     let left = minutes < 60 ? Copy.countdown_minutes("\(minutes)") : Copy.countdown_hours("\(minutes / 60)")
     return base + " · " + left.uppercased(with: Locale(identifier: "uk_UA"))
 }
 
-/// Відлік над назвою квитка панелі: «ТРИВАЄ ЗАРАЗ» чи «ЧЕРЕЗ 3 ГОД» у межах доби. День і час уже друкує корінець,
-/// тож надрядок «ЧТ, 12 ЛИСТ. · 19:30» лише повторював би його.
 private func panelCountdown(_ event: Event) -> String? {
     let ukrainian = Locale(identifier: "uk_UA")
     if event.isUnderway(now: nowInstant()) { return Copy.underway_now.uppercased(with: ukrainian) }
@@ -476,7 +436,6 @@ private func panelCountdown(_ event: Event) -> String? {
     return (minutes < 60 ? Copy.countdown_minutes("\(minutes)") : Copy.countdown_hours("\(minutes / 60)")).uppercased(with: ukrainian)
 }
 
-/// Кнопка картки: як `SecondaryButton`, але з вужчими полями, щоб у ряд вміщалось три дії з підписом.
 private struct CardButton: View {
     let title: String
     var glyph: PoruchGlyph?
@@ -495,8 +454,6 @@ private struct CardButton: View {
     }
 }
 
-/// Голова панелей «Сьогодні» й «Найближча»: квиток із корінцем, як у стрічці, — відлік, назва й опис на поверхні,
-/// жанр, час і місця «0/2» на корінці. Мініатюра 60 лише важчала сірим градієнтом і випадала зі світу квитків.
 private struct PanelTicket<Status: View>: View {
     let event: Event
     let open: (String) -> Void
@@ -523,7 +480,7 @@ private struct PanelTicket<Status: View>: View {
     }
 }
 
-/// Дії панелі в ряд; на великому шрифті — одна під одною, бо «Учасники» в третину ширини ставали «Уча…».
+/// На великому шрифті — одна під одною: у третину ширини підписи обрізались.
 private struct PanelActions<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @ViewBuilder let content: () -> Content
@@ -534,7 +491,6 @@ private struct PanelActions<Content: View>: View {
     }
 }
 
-/// Сьогоднішній план: квиток з відліком і дві дії, по які сюди приходять перед виходом.
 private struct GoingHero: View {
     let event: Event
     let unread: Int
@@ -560,21 +516,18 @@ private struct GoingHero: View {
     }
 }
 
-/// Чернетка «Повторити» для `sheet(item:)`: Kotlin-клас identity не має.
+/// Для `sheet(item:)`: Kotlin-клас identity не має.
 private struct RepeatDraft: Identifiable {
     let id = UUID()
     let draft: EventDraft
 }
 
-/// Найближча своя подія: квиток (місця — на корінці), перший запит із відповіддю на місці й дії організатора.
 private struct OrganizerPanel: View {
     @EnvironmentObject var model: AppModel
     let event: Event
     let unread: Int
     let requests: [JoinRequest]
-    /// Щойно відхилений запит: кілька секунд на його місці «Повернути».
     let declined: JoinRequest?
-    /// Чернетка «Повторити» чи меню Threads ще готуються: їхні кнопки чекають.
     let preparing: Bool
     let open: (String) -> Void
     let chat: (String) -> Void
@@ -594,13 +547,11 @@ private struct OrganizerPanel: View {
         }
     }
 
-    /// Один ряд: дві другорядні й дві круглі — «Поширити анонс» і «⋯» з «Повторити» (docs/design-wow-1.5.md, «Мої
-    /// події»): перший екран SE лишається за найближчою подією, а не за кнопками. Поруч із двома круглими другорядні —
-    /// словами, без гліфів: з ними на SE виходило «Уча-сники» по складах.
+    /// Поруч із круглими кнопками другорядні — без гліфів: з ними на SE підписи рвались по складах.
     private var actions: some View {
-        // Збір на афішу не повторюють і не анонсують: він живе разом з афішею, тож — звичайне посилання.
+        // Збір на афішу не повторюють і не анонсують.
         let own = event.gathering?.companionOf == nil
-        // Те саме правило, що `shareMode` деталей: скасовану, перенесену чи минулу не анонсують — нею лише діляться.
+        // Те саме правило, що `shareMode` деталей.
         let promote = ShareRules.shared.mode(event: event, me: model.state?.session.userId, now: nowInstant()) == .promote
         return PanelActions {
             CardButton(title: Copy.participants, glyph: own ? nil : PoruchIcons.social) { open(event.id) }
@@ -642,8 +593,7 @@ private struct OrganizerPanel: View {
                 PoruchIcon(glyph: PoruchIcons.close, size: 16).foregroundStyle(Palette.ink)
                     .frame(width: 40, height: 40).background(Palette.surface, in: Circle()).tapTarget()
             }.buttonStyle(PressableStyle()).accessibilityLabel(Copy.decline_request_a11y("\(request.name)"))
-            // Поля й тло — у мітці: поза міткою SwiftUI зараховує до дотику лише саме слово. Онлайн-подія: рішення про
-            // оплату — у розмові з людиною.
+            // Поля й тло — у мітці: поза міткою SwiftUI зараховує до дотику лише саме слово.
             Button {
                 if event.gathering?.payOnline == true { thread(event.id, request.userId) }
                 else { model.app.approveMember(eventId: event.id, userId: request.userId) }
@@ -660,8 +610,7 @@ private struct OrganizerPanel: View {
         .background(Palette.accentContainer, in: RoundedRectangle(cornerRadius: Corner.md, style: .continuous))
     }
 
-    /// Відмова ще не пішла: тиха смужка з «Повернути» замість запиту. «Повернути» — зліва: справа в цьому рядку стоїть
-    /// «Прийняти» наступного запиту, і запізнілий дотик після відліку приймав чужу людину.
+    /// «Повернути» — зліва: справа тут стоїть «Прийняти» наступного запиту, і запізнілий дотик приймав чужу людину.
     private func declinedRow(_ request: JoinRequest) -> some View {
         HStack(spacing: Space.md) {
             Button(Copy.undo, action: undo)
@@ -676,8 +625,7 @@ private struct OrganizerPanel: View {
     }
 }
 
-/// Стан «Моїх подій» складає спільний `MyEventsPresenter` — та сама згортка, що й на Android. Тут лише
-/// спостережувана обгортка: `@Observable` стежить за `state` поштучно.
+/// Обгортка над спільним `MyEventsPresenter` (та сама згортка, що на Android); `@Observable` стежить за `state` поштучно.
 @MainActor @Observable final class MyEventsScreenModel {
     private(set) var state = MyEventsScreenState.companion.Empty
     private let presenter: MyEventsPresenter

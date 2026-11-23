@@ -6,7 +6,6 @@ import app.poruch.domain.*
 import io.ktor.http.HttpMethod
 import kotlinx.serialization.json.*
 
-/** Скарги, блокування й факти про акаунт. Тонкі виклики: правила живуть у базі. */
 class SupabaseSafetyRepository(private val api: ApiClient, private val auth: AuthRepository) : SafetyRepository {
     private fun uid() = auth.session.value?.userId ?: fail(AppError.SessionRequired)
 
@@ -58,7 +57,7 @@ class SupabaseSafetyRepository(private val api: ApiClient, private val auth: Aut
         )
     }
 
-    /** Два запити замість вкладеного join: той прив'язав би нас до згенерованої назви обмеження. */
+    /** Два запити, не вкладений join: той прив'язав би нас до згенерованої назви обмеження. */
     override suspend fun blocked(): List<Attendee> {
         val ids = api.request(
             "/rest/v1/user_blocks", token = auth.accessToken(),

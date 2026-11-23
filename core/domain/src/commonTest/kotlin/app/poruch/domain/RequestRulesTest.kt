@@ -2,7 +2,6 @@ package app.poruch.domain
 
 import kotlin.test.*
 
-/** Про що дзвонити: лише нове, згруповане за подією, лише з назвою, лише за згодою. */
 class RequestRulesTest {
     private fun event(id: String) = Event(
         id = id, title = "Подія $id", description = "", category = EventCategory.GAMES, city = "Київ",
@@ -40,7 +39,6 @@ class RequestRulesTest {
     }
 }
 
-/** Злиття хвоста чату: без дублів, за часом, потім за id. */
 class ChatRulesTest {
     private fun message(id: String, at: String) = ChatMessage(id, "ev", "u", "U", null, "…", at)
 
@@ -58,7 +56,6 @@ class ChatRulesTest {
     }
 }
 
-/** Про які чати дзвонити: не бачені, не відкритий, лише за згодою. */
 class ChatAlertRulesTest {
     private fun unread(eventId: String, last: String) = ChatUnread(eventId, "Подія $eventId", 3, last, "Оля", "a".repeat(200), "2026-09-16T10:00:00Z")
 

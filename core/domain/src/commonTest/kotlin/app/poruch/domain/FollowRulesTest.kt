@@ -6,10 +6,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/**
- * «Стежити»: ліміт на добу й що рахується новим. Ті самі випадки, що в `supabase/tests/follows.sql`: правило
- * живе в базі (`notify_place_follows`), а тут — його опис, який не має від неї розійтись.
- */
+/** Ті самі випадки, що в `supabase/tests/follows.sql`: правило живе в базі (`notify_place_follows`). */
 class FollowRulesTest {
     private val now = Instant.parse("2026-10-04T12:00:00Z")
     private val followed = now - 2.hours
@@ -19,7 +16,6 @@ class FollowRulesTest {
         createdAgo: kotlin.time.Duration = 1.hours, endsAfter: kotlin.time.Duration = 2.hours
     ) = PlaceListing(id, place, title, now + startsIn, now + startsIn + endsAfter, now - createdAgo)
 
-    /** Підпис картки в «У місті»: за ким саме подія. Артист конкретніший за заклад, де він грає. */
     @Test fun viaNamesTheMostSpecificFollow() {
         val show = Event(
             "e1", "МУР", "", EventCategory.MUSIC, "Київ", "", "2026-10-19T17:00:00Z", "2026-10-19T19:00:00Z", "Europe/Kyiv",

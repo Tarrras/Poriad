@@ -33,15 +33,12 @@ import app.poruch.android.R
 
 data class TabItem(
     val key: String, val label: String, val icon: ImageVector,
-    /** Скільки справ чекає: 0 — без бейджа. */
     val badge: Int = 0,
-    /** Є нове, але не справа, яку треба рахувати: крапка замість числа. */
+    /** Крапка замість числа. */
     val dot: Boolean = false,
-    /** Підказка першого знайомства, що вказує на цей пункт. */
     val tip: CoachTip? = null
 )
 
-/** Плаваючий таббар-капсула; під активним пунктом тонова пігулка. */
 @Composable
 fun PoruchTabBar(
     items: List<TabItem>,
@@ -50,7 +47,6 @@ fun PoruchTabBar(
     onSelect: (String) -> Unit,
     trailing: @Composable (() -> Unit)? = null
 ) {
-    val colors = Poruch.colors
     Row(
         modifier.padding(horizontal = Spacing.lg),
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
@@ -100,10 +96,7 @@ fun PoruchTabBar(
     }
 }
 
-/**
- * Пункт вкладки — однаковий у нижньому таббарі й у рейці широкого вікна. [labelStyle] null — лише гліф (назву скрінрідер
- * бере з опису). [wrapLabel] — у вузькій рейці підпис переноситься на другий рядок, а не обрізається.
- */
+/** [labelStyle] null — лише гліф (назву скрінрідер бере з опису). */
 @Composable
 private fun TabBarItem(
     item: TabItem, active: Boolean, labelStyle: TextStyle?, onSelect: (String) -> Unit, modifier: Modifier,
@@ -150,7 +143,6 @@ private fun TabBarItem(
                 modifier = Modifier.padding(top = 3.dp)
             )
         }
-        // Поверх кута гліфа: число справ, не повідомлень.
         if (item.badge > 0) CountBadge(
             item.badge,
             Modifier
@@ -166,19 +158,13 @@ private fun TabBarItem(
     }
 }
 
-/** Широке вікно (від 600 dp: планшет, телефон у ландшафті): вкладки — рейкою зліва, вміст — колонкою по центру. */
+/** Ширина вікна від 600 dp: вкладки — рейкою зліва, вміст — колонкою по центру. */
 val LocalWideLayout = staticCompositionLocalOf { false }
 
-/** Найширша колонка вмісту на широкому вікні: квитки й рядки тексту лишаються читабельними, а не розтягнутими. */
 val ContentMaxWidth = 720.dp
 
-/** Скільки місця забирає рейка вкладок зліва разом із полями. */
 val NavRailClearance = 72.dp + Spacing.md * 2
 
-/**
- * Екран-колонка: на широкому вікні вміст стоїть по центру шириною до [ContentMaxWidth], на телефоні — як був.
- * Мапа сюди не йде: вона на весь екран.
- */
 @Composable
 fun ContentColumn(content: @Composable () -> Unit) {
     if (!LocalWideLayout.current) return content()
@@ -187,10 +173,6 @@ fun ContentColumn(content: @Composable () -> Unit) {
     }
 }
 
-/**
- * Рейка вкладок широкого вікна (Material: навігаційна рейка замість нижньої панелі): та сама картка, що й таббар,
- * стовпцем зліва; кнопка створення — над нею.
- */
 @Composable
 fun PoruchNavRail(
     items: List<TabItem>,

@@ -52,20 +52,12 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 
-/**
- * Вхід (рішення власника 02.11, docs/design-wow-1.5.md «Вхід кодом з пошти»): один шлях поштою — код з листа. Google, далі
- * пошта й «Надіслати код» на першому екрані; пароль — текстовим посиланням для наявних акаунтів, реєстрації з паролем
- * нема: новий профіль — кодом чи Google, і далі галочка 18+.
- */
 @Composable
 fun AuthScreen(state: AuthState, onIntent: (AuthIntent) -> Unit) {
     val colors = Poruch.colors
-    // Системний «назад» — як стрілка: з «Забули пароль?» до пароля, з пароля чи коду — до пошти, далі — закрити.
     BackHandler { onIntent(AuthIntent.Back) }
-    val confirming = state.awaitingConfirmation != null
     val coding = state.awaitingCode != null && !state.passwordMode && !state.askAdult
     Column(Modifier.fillMaxSize().background(colors.canvas).imePadding().verticalScroll(rememberScrollState())) {
-        // Знак застосунку й назва по центру, як вхід в Apple ID; «назад» окремо в кутку.
         Column(
             Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = Spacing.page).padding(bottom = Spacing.sm),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.md)
@@ -76,7 +68,7 @@ fun AuthScreen(state: AuthState, onIntent: (AuthIntent) -> Unit) {
             Box(Modifier.size(64.dp).background(colors.brand, CircleShape), contentAlignment = Alignment.Center) {
                 Icon(
                     when {
-                        confirming -> PoruchIcons.checkCircle; state.resetting -> PoruchIcons.lock
+                        state.resetting -> PoruchIcons.lock
                         state.askAdult -> PoruchIcons.shield; coding -> PoruchIcons.mail; else -> PoruchIcons.pin
                     },
                     null, Modifier.size(28.dp), tint = colors.onBrand
@@ -85,7 +77,6 @@ fun AuthScreen(state: AuthState, onIntent: (AuthIntent) -> Unit) {
             Text(
                 stringResource(
                     when {
-                        confirming -> R.string.auth_check_email_title
                         state.resetting -> R.string.auth_reset_title
                         state.askAdult -> R.string.auth_birth_date_title
                         coding -> R.string.auth_code_field
@@ -97,14 +88,11 @@ fun AuthScreen(state: AuthState, onIntent: (AuthIntent) -> Unit) {
             )
             Text(
                 when {
-                    confirming -> stringResource(R.string.auth_check_email_subtitle)
                     state.resetting -> stringResource(R.string.auth_reset_subtitle)
                     state.askAdult -> stringResource(R.string.auth_adult_subtitle)
                     coding -> stringResource(R.string.auth_code_sent, state.awaitingCode.orEmpty())
-                    // Навіщо профіль саме зараз: гість прийшов з дією, і рядок під заголовком — про неї.
                     else -> stringResource(
                         when (state.reason) {
-                            // Гість уже заповнив редактор і натиснув «Опублікувати».
                             AuthReason.CREATE -> R.string.auth_subtitle_publish
                             AuthReason.JOIN -> R.string.auth_reason_join
                             AuthReason.FOLLOW -> R.string.auth_reason_follow
@@ -118,7 +106,6 @@ fun AuthScreen(state: AuthState, onIntent: (AuthIntent) -> Unit) {
             )
         }
         when {
-            confirming -> ConfirmationStep(state.awaitingConfirmation.orEmpty(), onIntent)
             state.resetting -> ResetStep(state, onIntent)
             state.askAdult -> AdultStep(state, onIntent)
             state.passwordMode -> PasswordStep(state, onIntent)
@@ -128,11 +115,7 @@ fun AuthScreen(state: AuthState, onIntent: (AuthIntent) -> Unit) {
     }
 }
 
-/**
- * Перший екран: Google, згода дрібним, «або поштою», пошта й «Надіслати код», «Увійти з паролем» посиланням. Згода —
- * одразу під Google: тап по ньому створює профіль, тож її видно до тапу на будь-якому екрані без прокрутки, і вона ж
- * стоїть над «Надіслати код».
- */
+// Згода стоїть над кнопками, що створюють профіль (Google, інакше «Надіслати код»): її видно до тапу без прокрутки.
 @Composable
 private fun EmailStep(state: AuthState, onIntent: (AuthIntent) -> Unit) {
     val colors = Poruch.colors
@@ -145,7 +128,7 @@ private fun EmailStep(state: AuthState, onIntent: (AuthIntent) -> Unit) {
             ConsentNote(onIntent)
             OrDivider(stringResource(R.string.auth_or_email))
         }
-        // Без автофокусу: клавіатура закрила б Google і згоду, а пошту людина обирає сама.
+        // Без автофокусу: клавіатура закрила б Google і згоду.
         LabelledField(
             stringResource(R.string.email), state.email, { onIntent(AuthIntent.SetEmail(it)) },
             placeholder = stringResource(R.string.email_placeholder),
@@ -156,7 +139,6 @@ private fun EmailStep(state: AuthState, onIntent: (AuthIntent) -> Unit) {
             stringResource(R.string.auth_code_send), { onIntent(AuthIntent.SendCode) },
             Modifier.fillMaxWidth(), icon = PoruchIcons.mail, enabled = state.emailValid, loading = state.mutating
         )
-        // Без Google згода — під кнопкою коду: дотик до неї вже створює профіль.
         if (!state.googleAvailable) ConsentNote(onIntent)
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             GhostButton(
@@ -167,7 +149,6 @@ private fun EmailStep(state: AuthState, onIntent: (AuthIntent) -> Unit) {
     }
 }
 
-/** «Увійти з паролем»: наявна форма входу — пошта, пароль, «Забули пароль?». Пошта переноситься з першого екрана. */
 @Composable
 private fun PasswordStep(state: AuthState, onIntent: (AuthIntent) -> Unit) {
     val colors = Poruch.colors
@@ -192,7 +173,6 @@ private fun PasswordStep(state: AuthState, onIntent: (AuthIntent) -> Unit) {
             stringResource(R.string.login), { onIntent(AuthIntent.Submit) },
             Modifier.fillMaxWidth(), enabled = state.canSubmit, loading = state.mutating
         )
-        // По центру, як «Видалити обліковий запис» у профілі: текстова кнопка з лівим відступом виглядала зсунутою.
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             GhostButton(
                 stringResource(R.string.forgot_password), { onIntent(AuthIntent.ShowReset(true)) },
@@ -202,12 +182,11 @@ private fun PasswordStep(state: AuthState, onIntent: (AuthIntent) -> Unit) {
     }
 }
 
-/** Кнопка входу через провайдера: знак провайдера в оригінальних кольорах, світла пігулка. */
 @Composable
 private fun ProviderButton(logo: Painter, text: String, onClick: () -> Unit, enabled: Boolean, tint: Color? = null) {
     val colors = Poruch.colors
     Row(
-        // Великий шрифт переносить напис і робить кнопку вищою, а не обрізає «Продовжити з Goo…».
+        // heightIn + 2 рядки: великий шрифт переносить напис, а не обрізає його.
         Modifier.fillMaxWidth().heightIn(min = 52.dp).background(colors.surface, ButtonShape).border(1.dp, colors.hairline, ButtonShape)
             .clip(ButtonShape).pressable(enabled = enabled, onClick = onClick)
             .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
@@ -222,7 +201,6 @@ private fun ProviderButton(logo: Painter, text: String, onClick: () -> Unit, ena
     }
 }
 
-/** Лінія з підписом посередині: «або поштою». */
 @Composable
 private fun OrDivider(text: String) {
     val colors = Poruch.colors
@@ -233,10 +211,6 @@ private fun OrDivider(text: String) {
     }
 }
 
-/**
- * Після входу через Google чи кодом: провайдер вік не каже, а «Поряд» — для повнолітніх. Та сама галочка, що при
- * реєстрації; «назад» лишає людину в акаунті, і картка віку чекатиме в профілі.
- */
 @Composable
 private fun AdultStep(state: AuthState, onIntent: (AuthIntent) -> Unit) {
     Column(Modifier.padding(Spacing.page), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
@@ -248,7 +222,7 @@ private fun AdultStep(state: AuthState, onIntent: (AuthIntent) -> Unit) {
     }
 }
 
-/** «Мені вже є 18» з підписом, навіщо: увесь рядок — одна ціль, і TalkBack читає підпис разом зі станом. */
+// Увесь рядок — одна ціль: TalkBack читає підпис разом зі станом галочки.
 @Composable
 internal fun AdultCheck(checked: Boolean, onChange: (Boolean) -> Unit) {
     val colors = Poruch.colors
@@ -268,10 +242,6 @@ internal fun AdultCheck(checked: Boolean, onChange: (Boolean) -> Unit) {
     }
 }
 
-/**
- * Крок 2: код з листа. Цифри — голосом корінця (Sofia Sans Extra Condensed, табличні, розрідка 6), поле одразу у фокусі,
- * а система пропонує код сама. «Надіслати ще раз» — після хвилини, як дозволяє Supabase; поруч «Інша пошта».
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CodeStep(state: AuthState, email: String, onIntent: (AuthIntent) -> Unit) {
@@ -282,9 +252,10 @@ private fun CodeStep(state: AuthState, email: String, onIntent: (AuthIntent) -> 
         LabelledField(
             stringResource(R.string.auth_code_field), state.code, { onIntent(AuthIntent.SetCode(it)) },
             focusRequester = codeField,
-            // Number, а не NumberPassword: код приходить листом, і Gboard у полі пароля не пропонує вставку з буфера.
+            // Number, а не NumberPassword: у полі пароля Gboard не пропонує вставку коду з буфера.
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { if (state.canVerify && !state.mutating) onIntent(AuthIntent.VerifyCode) }),
+            // Голос корінця: табличні цифри Sofia Sans, розрідка 6.
             textStyle = PoruchType.numeral.copy(fontSize = 28.sp, lineHeight = 32.sp, letterSpacing = 6.sp),
             contentType = ContentType.SmsOtpCode
         )
@@ -302,7 +273,6 @@ private fun CodeStep(state: AuthState, email: String, onIntent: (AuthIntent) -> 
     }
 }
 
-/** Підпис про згоду: дві назви документів — посилання в тексті, решта — тихий підпис. */
 @Composable
 private fun ConsentNote(onIntent: (AuthIntent) -> Unit) {
     val colors = Poruch.colors
@@ -314,7 +284,7 @@ private fun ConsentNote(onIntent: (AuthIntent) -> Unit) {
     )
     val text = buildAnnotatedString {
         var cursor = 0
-        // Назви шукаємо у вже відформатованому реченні, щоб порядок слів належав перекладу.
+        // Шукаємо назви у відформатованому реченні: порядок слів належить перекладу.
         listOf(terms to AuthIntent.OpenTerms, privacy to AuthIntent.OpenPrivacy)
             .map { (label, intent) -> Triple(sentence.indexOf(label, cursor), label, intent) }
             .filter { it.first >= 0 }.sortedBy { it.first }
@@ -328,43 +298,6 @@ private fun ConsentNote(onIntent: (AuthIntent) -> Unit) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = colors.inkTertiary)
 }
 
-/**
- * Наступний крок після реєстрації без сесії: куди пішов лист і що з ним робити. Той самий екран,
- * а не банер: людина має побачити адресу й зрозуміти, що профіль ще не працює.
- */
-@Composable
-private fun ConfirmationStep(email: String, onIntent: (AuthIntent) -> Unit) {
-    val colors = Poruch.colors
-    Column(Modifier.padding(Spacing.page), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
-        Column(
-            Modifier.fillMaxWidth().cardSurface(Radius.lg).padding(Spacing.xl),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md)
-        ) {
-            Box(
-                Modifier.size(48.dp).background(colors.brandContainer, CircleShape),
-                contentAlignment = Alignment.Center
-            ) { Icon(PoruchIcons.mail, null, Modifier.size(22.dp), tint = colors.onBrandContainer) }
-            Text(
-                stringResource(R.string.auth_check_email_body, email),
-                style = MaterialTheme.typography.bodyLarge, color = colors.ink
-            )
-            Text(
-                stringResource(R.string.auth_check_email_hint),
-                style = MaterialTheme.typography.bodySmall, color = colors.inkTertiary
-            )
-        }
-        PrimaryButton(
-            stringResource(R.string.auth_open_mail), { onIntent(AuthIntent.OpenMail) },
-            Modifier.fillMaxWidth(), icon = PoruchIcons.mail
-        )
-        SecondaryButton(
-            stringResource(R.string.auth_confirmed_login), { onIntent(AuthIntent.ConfirmedGoLogin) },
-            Modifier.fillMaxWidth()
-        )
-    }
-}
-
-/** Скидання пароля: лише пошта, вже вписана переноситься з форми входу. Лист веде назад у застосунок. */
 @Composable
 private fun ResetStep(state: AuthState, onIntent: (AuthIntent) -> Unit) {
     val emailField = remember { FocusRequester() }

@@ -2,7 +2,6 @@ package app.poruch.domain
 
 import kotlin.test.*
 
-/** Межа між кімнатою та оголошенням. Кожен тест охороняє одну помилку, яку раніше не помічали. */
 class EventFacetsTest {
 
     private fun base(gathering: Gathering? = null, listing: Listing? = null, description: String = "") = Event(
@@ -19,7 +18,6 @@ class EventFacetsTest {
         val event = base(listing = afisha)
         assertNull(event.gathering)
         assertFalse(event.isCommunity)
-        // Була вада: конвеєр писав capacity=1, і картка казала «Лишилось 1 місце».
         assertEquals("Karabas", event.publisherName)
         assertNull(event.organizerId)
     }
@@ -33,20 +31,17 @@ class EventFacetsTest {
         assertEquals("Оля", event.publisherName)
     }
 
-    /** Поріг «мало місць» спільний для обох платформ. */
     @Test fun scarcityIsAFifthOfTheRoomAndNeverFewerThanThree() {
         assertTrue(room.copy(capacity = 100, attendeeCount = 80).isScarce)   // 20 з 100
         assertFalse(room.copy(capacity = 100, attendeeCount = 79).isScarce)  // 21 з 100
         assertTrue(room.copy(capacity = 6, attendeeCount = 3).isScarce)      // 3 місця з малої кімнати
         assertFalse(room.copy(capacity = 6, attendeeCount = 2).isScarce)
-        // Нуль місць — «Місць немає», а не «лишилось 0».
         assertFalse(room.copy(capacity = 10, attendeeCount = 10).isScarce)
-        // Порожня кімната — ще ніхто не прийшов, поспішати нема куди; перший гість робить її дефіцитом.
+        // Порожня кімната — не дефіцит.
         assertFalse(room.copy(capacity = 2, attendeeCount = 0).isScarce)
         assertTrue(room.copy(capacity = 2, attendeeCount = 1).isScarce)
     }
 
-    /** docs/event-ingestion.md §8: чужий опис обрізаємо, свій показуємо цілком. */
     @Test fun onlyABorrowedDescriptionIsCut() {
         val long = "я".repeat(Event.LISTING_DESCRIPTION_PREVIEW + 50)
         val borrowed = base(listing = afisha, description = long)
@@ -58,7 +53,6 @@ class EventFacetsTest {
         assertFalse(ours.descriptionTruncated)
         assertEquals(long, ours.displayDescription)
 
-        // Короткий чужий опис не обрізається.
         val short = base(listing = afisha, description = "Концерт у МЦКМ")
         assertFalse(short.descriptionTruncated)
         assertEquals("Концерт у МЦКМ", short.displayDescription)
@@ -86,7 +80,6 @@ class EventFacetsTest {
         assertFalse(afisha.copy(state = ListingState.POSTPONED, previousStartsAt = "2030-09-05T16:00:00Z").isMoved)
     }
 
-    /** Промокод показуємо, поки діє: строк минув на відкритому екрані чи подію скасовано — рядка нема. */
     @Test fun aPromoShowsOnlyWhileItLasts() {
         val promo = base(listing = afisha).copy(promoCode = "PORIAD15", promoNote = "−15% на квитки", promoUntil = "2030-09-06T19:00:00Z")
         assertEquals("PORIAD15", promo.activePromo(kotlin.time.Instant.parse("2030-09-06T18:00:00Z")))
@@ -103,7 +96,6 @@ class EventFacetsTest {
     }
 
     @Test fun sellersPutThePrimaryFirstAndNameEveryLiveOne() {
-        // Сервер без фази 4: продавець — лише основний з полів події.
         assertEquals(listOf(Offer("Karabas", afisha.canonicalUrl, afisha.priceMin, afisha.isFree, true)), afisha.sellers)
         assertEquals("Karabas", afisha.sellerNames)
         val many = afisha.copy(offers = listOf(

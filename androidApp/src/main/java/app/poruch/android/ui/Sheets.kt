@@ -26,11 +26,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-/**
- * Усі питання ставимо шторкою знизу, а не діалогом Material: вона на нашому папері, під великим
- * пальцем і прибирається тим самим жестом, що й фільтри. [content] отримує [PoruchSheetScope]:
- * відповідайте через `close { … }`, щоб шторка виїхала, а не блимнула.
- */
+/** Відповідайте через [PoruchSheetScope.close], щоб шторка виїхала, а не блимнула. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PoruchSheet(
@@ -50,7 +46,6 @@ fun PoruchSheet(
         shape = Radius.sheet,
         containerColor = colors.surface,
         contentColor = colors.ink,
-        // Теплий чорний, не сіра вуаль: нейтральний scrim на теплому папері виглядає як бруд.
         scrimColor = (if (colors.dark) colors.canvas else colors.ink).copy(alpha = if (colors.dark) 0.62f else 0.32f),
         dragHandle = { SheetHandle() }
     ) {
@@ -60,13 +55,9 @@ fun PoruchSheet(
     }
 }
 
-/**
- * Фон полів і чипів. Біле поле тримається на сірому полотні, а шторка сама `surface`, і на ній
- * воно зникає; тому [PoruchSheet] дає вмісту `surfaceMuted`. `null` — звичайний `surface`.
- */
+/** Фон полів і чипів: шторка сама `surface`, і біле поле на ній зникає, тож [PoruchSheet] дає `surfaceMuted`. null — `surface`. */
 internal val LocalFieldSurface = staticCompositionLocalOf<Color?> { null }
 
-/** Тонка риска замість пігулки Material: шторка — папір, ручка — згин. */
 @Composable
 private fun SheetHandle() {
     Box(
@@ -78,7 +69,6 @@ private fun SheetHandle() {
     }
 }
 
-/** Дає вмісту шторки спосіб прибрати її перед дією. */
 @OptIn(ExperimentalMaterial3Api::class)
 class PoruchSheetScope internal constructor(
     private val state: SheetState,
@@ -96,13 +86,12 @@ class PoruchSheetScope internal constructor(
         }
     }
 
-    /** Вміст виріс уже відкритої шторки (читання → розібраний квиток): шторка сама лишається на старій висоті. */
+    /** Вміст виріс уже відкритої шторки: сама вона лишається на старій висоті. */
     fun expand() {
         scope.launch { state.expand() }
     }
 }
 
-/** Питання з двома відповідями. Деструктивна — кнопка, вихід — тихіша під нею. */
 @Composable
 fun PoruchConfirmSheet(
     title: String,

@@ -11,7 +11,6 @@ import app.poruch.domain.Membership
 import kotlinx.serialization.json.Json
 import kotlin.test.*
 
-/** Плоский рядок `event_result` розпадається на кімнату або оголошення тут, і далі `origin` ніхто не бачить. */
 class EventDtoTest {
     private val json = Json { ignoreUnknownKeys = true; isLenient = false }
 
@@ -107,14 +106,12 @@ class EventDtoTest {
         assertEquals(EventStatus.PUBLISHED, event.status)
     }
 
-    /** Афіша без місткості, як віддає сервер після 20260907150000. */
     @Test fun aListingWithoutCapacityParsesCleanly() {
         val event = parse("origin" to "\"import\"", "capacity" to "null", "source_name" to "\"concert.ua\"")
         assertNull(event.gathering)
         assertEquals("concert.ua", event.listing?.sourceName)
     }
 
-    /** Зіпсований спільнотний рядок стає подією без дій, а список не падає. */
     @Test fun abrokenCommunityRowYieldsAnEventWithNeitherFace() {
         val event = parse("organizer_id" to "\"u1\"", "capacity" to "null")
         assertNull(event.gathering)
@@ -122,14 +119,12 @@ class EventDtoTest {
         assertNull(event.publisherName)
     }
 
-    /** База без міграції імпорту не віддає `origin`: усе там спільнотне. */
     @Test fun anOlderServerWithoutOriginStillReadsAsCommunity() {
         val event = parse("organizer_id" to "\"u1\"", "organizer_name" to "\"Оля\"", "capacity" to "10")
         assertNotNull(event.gathering)
         assertNull(event.listing)
     }
 
-    /** Картка афіші з міграції місць несе заклад; підпис картки бере його назву замість адреси. */
     @Test fun aListingCarriesItsPlace() {
         val event = parse(
             "origin" to "\"import\"", "source_name" to "\"Karabas\"",
@@ -140,14 +135,12 @@ class EventDtoTest {
         assertEquals("Малевич", event.placeLabel)
     }
 
-    /** Спільнотна подія закладу не має: `jsonb_strip_nulls` поля не шле, підпис — адреса. */
     @Test fun aRowWithoutPlaceFallsBackToAddress() {
         val event = parse("origin" to "\"import\"", "source_name" to "\"Karabas\"")
         assertNull(event.placeId)
         assertEquals("Поділ", event.placeLabel)
     }
 
-    /** Кеш, записаний до міграції місць: старі картки читаються, заклад просто відсутній. */
     @Test fun aCacheEntryFromBeforePlacesStillReads() {
         val card = row("origin" to "\"import\"", "source_name" to "\"Karabas\"")
         val stored = """{"total":1,"truncated":false,"index":[["e1",50.45,30.52,"music","2030-09-06T19:00:00Z","Europe/Kyiv","Подія","import","karabas",null,0]],"cards":[$card]}"""
@@ -157,7 +150,6 @@ class EventDtoTest {
         assertEquals("Karabas", page.cards.single().listing?.sourceName)
     }
 
-    /** 12-та позиція — скільки хочуть піти з компанією (20261110120000); старий сервер її не шле — нуль. */
     @Test fun theIndexCarriesTheCompanyCount() {
         val stored = """{"total":2,"truncated":false,"index":[
             ["e1",50.45,30.52,"music","2030-09-06T19:00:00Z","Europe/Kyiv","Подія","import","karabas",null,0,3],
@@ -166,7 +158,6 @@ class EventDtoTest {
         assertEquals(listOf(3, 0), page.index.map { it.companyCount })
     }
 
-    /** 13-та позиція — назва кінотеатру кіносеансу (20261112120000), решті null. */
     @Test fun aScreeningCarriesItsCinema() {
         val stored = """{"total":2,"truncated":false,"index":[
             ["s1",50.4968,30.3578,"cinema","2030-09-06T16:40:00Z","Europe/Kyiv","Дюна","import","multiplex",null,0,0,"Multiplex Lavina"],
@@ -176,7 +167,6 @@ class EventDtoTest {
         assertEquals(EventCategory.CINEMA, page.index.first().category)
     }
 
-    /** 14-та позиція — сеанси кінопрокату, які сервер уже зібрав; один сеанс — прокату нема. */
     @Test fun aCinemaRunCarriesItsSessions() {
         val stored = """{"total":2,"truncated":false,"index":[
             ["s1",50.4968,30.3578,"cinema","2030-09-06T16:40:00Z","Europe/Kyiv","Дюна","import","multiplex",null,0,0,"Multiplex Lavina",[["s1","2030-09-06T16:40:00Z"],["s2","2030-09-07T18:00:00Z"]]],
@@ -187,7 +177,6 @@ class EventDtoTest {
         assertTrue(single.sessions.isEmpty())
     }
 
-    /** 15-та позиція — пін (20261204120000): `1` — закріплена, null чи нема (старий сервер, 14 позицій) — ні. */
     @Test fun theIndexCarriesThePin() {
         val stored = """{"total":3,"truncated":false,"index":[
             ["p1",50.45,30.52,"music","2030-09-06T19:00:00Z","Europe/Kyiv","Подія","import","karabas",null,0,0,null,null,1],
@@ -197,7 +186,6 @@ class EventDtoTest {
         assertEquals(listOf(true, false, false), page.index.map { it.pinned })
     }
 
-    /** Промокод з `event_result`; старий сервер полів не шле — промокоду нема. */
     @Test fun aPromoArrivesWithTheDetails() {
         val event = parse(
             "origin" to "\"import\"", "source_name" to "\"Karabas\"",
@@ -219,7 +207,6 @@ class EventDtoTest {
         assertFalse(place.isAt(49.8476, 24.0263))
     }
 
-    /** `city_districts`: кільця `[[lon, lat], …]` стають пласкими, `former: null` — без колишньої назви. */
     @Test fun aDistrictRowParses() {
         val district = json.decodeFromString<List<DistrictDto>>(
             """[{"id":2944314,"name":"Оболонський район","former":null,"aliases":["Оболонь"],
@@ -238,7 +225,6 @@ class EventDtoTest {
         assertEquals("1,5", arcadia.radiusKm)
     }
 
-    /** `my_follows`: `jsonb_strip_nulls` не шле порожнє, а невідомий рід (сервер новіший) — не рядок списку. */
     @Test fun followsParseAndDropUnknownKinds() {
         val follows = json.decodeFromString<List<FollowDto>>(
             """[{"kind":"place","id":"p1","name":"Клуб","city":"Київ","address":"Хрещатик, 1","latitude":50.45,"longitude":30.52,"upcoming":3,"since":"2026-09-28T10:00:00Z"},
@@ -253,7 +239,6 @@ class EventDtoTest {
         assertEquals("", follows[1].city)
     }
 
-    /** Картка несе склад у серверному порядку; `kind` буває відсутній, невідома роль — звичайний учасник. */
     @Test fun aCardCarriesItsArtists() {
         val event = parse(
             "origin" to "\"import\"", "source_name" to "\"Karabas\"",
@@ -265,7 +250,6 @@ class EventDtoTest {
         assertEquals(listOf(ArtistKind.PERSON, null, null), event.artists.map { it.kind })
     }
 
-    /** Нема артистів — нема поля (`jsonb_strip_nulls`); так само відповідає старий сервер і prod без даних. */
     @Test fun aCardWithoutArtistsStillReads() {
         assertEquals(emptyList(), parse("origin" to "\"import\"", "source_name" to "\"Karabas\"").artists)
     }
@@ -278,7 +262,6 @@ class EventDtoTest {
         assertEquals(listOf(ArtistKind.PERSON, null), hits.map { it.kind })
     }
 
-    /** `my_follows`: артист несе `artist_kind` (не `kind`: там рід підписки) і лишається в списку. */
     @Test fun anArtistFollowKeepsItsKind() {
         val follows = json.decodeFromString<List<FollowDto>>(
             """[{"kind":"artist","id":"a1","name":"Андрій Бережко","artist_kind":"person","upcoming":23,"since":"2026-10-03T10:00:00Z"},

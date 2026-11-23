@@ -10,14 +10,6 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
-/**
- * Реєстрація пристрою для пушів. Токен один на телефон, а людей на ньому може бути кілька,
- * тож реєструємо під кожним акаунтом, з яким входять, і знімаємо, коли акаунт іде. Зняти не
- * вдалося (офлайн, сесію відкликано) — токен і id того акаунта чекають у [pending] і
- * повторюються на старті й при поверненні в застосунок, уже без сесії ([PushTokens.release]).
- *
- * Окремо від акаунтів — канал повернення ([touch]): пристрій, а не людина, тож і для гостя.
- */
 internal class PushSync(
     private val push: PushTokens?,
     private val seenRequests: SeenRequestStore?,
@@ -27,44 +19,31 @@ internal class PushSync(
     private val devices: DeviceTouchStore? = null,
     private val now: () -> Instant = { Clock.System.now() }
 ) {
-    /** Токен пристрою від платформи і його платформа. */
     private var token: Pair<String, PushPlatform>? = null
-    /** Токен і акаунт, для яких реєстрація вже йде: токен і вхід часто приходять одночасно. */
+    /** Реєстрація в дорозі: токен і вхід часто приходять одночасно. */
     private var registering: Pair<String, String?>? = null
-    /** Акаунт, під яким токен зареєстровано. Null — ні під яким, або вже знято. */
     private var registeredFor: String? = null
     private var retrying: Job? = null
-    /**
-     * Дозвіл системи, як його бачить платформа на передньому плані. Null — ще не казала: фоновий процес (пуш, новий
-     * токен FCM) застосунок не відкривав, і `last_seen` від нього зсуватись не має.
-     */
+    /** Null — платформа ще не казала (фоновий процес): `last_seen` від нього зсуватись не має. */
     private var allowed: Boolean? = null
     private var touching: Job? = null
 
-    /** Зміна міста, інтересів чи перемикача дайджесту — одразу до сервера, не чекаючи [TOUCH_EVERY]. */
     fun start() {
         store.scope.launch {
             store.state.map { listOf(it.city.name, it.city.custom, it.taste.interests, it.digestEnabled) }.distinctUntilChanged().collect { touch() }
         }
-        // Радар: місто, артисти гостя й «Мої місця».
         store.scope.launch { store.state.map { Triple(radarCity(it), radarArtists(it), it.zones) }.distinctUntilChanged().collect { radar() } }
     }
 
-    /** Що сервер радару почув у цьому процесі. Пам'ять, а не диск: на старті шлемо знову, і так `updated_at` живий. */
+    /** Пам'ять, а не диск: на старті шлемо знову, і так `updated_at` живий. */
     private var radarSent: RadarSent? = null
 
     private data class RadarSent(val token: String, val city: String?, val artists: List<String>, val zones: List<Zone>)
     private var radaring: Job? = null
 
-    /** Артисти гостя для сервера; в акаунта — порожньо: його артисти в підписках. */
     private fun radarArtists(state: AppState): List<String> =
         if (state.signedIn) emptyList() else state.library.follows.filter { it.kind == FollowKind.ARTIST }.map { it.targetId }.sorted()
 
-    /**
-     * Радар артистів (docs/artist-radar.md): з дозволом і токеном — `set_radar` (місто пристрою й артисти гостя), гостю й
-     * акаунту, незалежно від дайджесту, і `set_zones` — «Мої місця» (docs/my-places.md). Дозвіл забрали — `forget_radar`,
-     * а з ним і зони.
-     */
     fun radar() {
         val allowed = allowed ?: return
         val tokens = push ?: return
@@ -88,23 +67,16 @@ internal class PushSync(
                 radarSent = next
             }
             radaring = null
-            // Поки йшов запит, могли змінити місто, список чи зони.
             if (done) radar()
         }
     }
 
-    /** Платформа на передньому плані: є дозвіл (authorized чи provisional) чи нема. Кожне відкриття. */
     fun notificationsAllowed(allowed: Boolean) {
         this.allowed = allowed
         touch()
         radar()
     }
 
-    /**
-     * Канал повернення (docs/guest-channel.md). Є токен, дозвіл і дайджест — `touch_device`, щоб сервер знав, коли
-     * пристрій відкривали, не частіше [TOUCH_EVERY]; інше місто чи інтереси — одразу. Нема дозволу чи дайджесту —
-     * `forget_device` тим токеном, що сервер знає: на iOS без дозволу нового токена й не буде.
-     */
     fun touch() {
         val allowed = allowed ?: return
         val tokens = push ?: return
@@ -128,13 +100,12 @@ internal class PushSync(
             at - last.at < TOUCH_EVERY.inWholeSeconds) return
         touching = store.scope.launch {
             val done = attempt("touch") {
-                // Новий токен (перевстановлення, ротація FCM): старий рядок інакше отримав би ще й свій пуш.
+                // Новий токен (перевстановлення, ротація FCM): інакше старий рядок отримав би ще й свій пуш.
                 if (last != null && last.token != token) tokens.forgetDevice(last.token)
                 tokens.touchDevice(token, platform, city, interests)
                 devices.save(DeviceTouch(token, city, interests, at))
             }
             touching = null
-            // Поки йшов запит, могли змінити місто чи інтереси.
             if (done) touch()
         }
     }
@@ -147,7 +118,6 @@ internal class PushSync(
         PoruchLog.w("push") { "device $what failed: ${e.asAppError()}" }; false
     }
 
-    /** Платформа отримала або оновила токен. Реєструємо одразу, якщо є акаунт. */
     fun tokenChanged(token: String, platform: PushPlatform) {
         if (this.token?.first == token && store.value.session.pushRegistered) return
         this.token = token to platform
@@ -156,7 +126,6 @@ internal class PushSync(
         radar()
     }
 
-    /** Реєструє поточний токен під поточним акаунтом. Без токена, сховища чи акаунта — нічого. */
     fun register() {
         val (token, platform) = this.token ?: return
         val tokens = push ?: return
@@ -181,10 +150,7 @@ internal class PushSync(
         }
     }
 
-    /**
-     * Знімає токен до виходу поточної сесії: після нього RPC уже не знає, чий він. Збій виходу
-     * не зупиняє, але токен лишається в [pending] з id цього акаунта.
-     */
+    /** До виходу сесії: після нього RPC уже не знає, чий токен. Збій лишає токен у [pending]. */
     suspend fun unregister(session: UserSession?) {
         val (token, _) = this.token ?: return
         val tokens = push ?: return
@@ -200,10 +166,7 @@ internal class PushSync(
         }
     }
 
-    /**
-     * Сесія зникла не через вихід (сервер відкликав refresh): пробуємо останнім ключем. Він живий
-     * ще хвилину після того, як ми вирішили оновлювати; не вийшло — [pending] зніме без ключа.
-     */
+    /** Сесію відкликав сервер: пробуємо останнім ключем (він живий ще хвилину); не вийшло — [pending]. */
     fun accountLeft(session: UserSession) {
         val (token, _) = this.token ?: return
         val tokens = push ?: return
@@ -221,13 +184,12 @@ internal class PushSync(
         }
     }
 
-    /** Будь-який збій, і 401 теж: повтор іде без ключа сесії, тож мертвий ключ йому не заважає. */
+    /** Будь-який збій, і 401 теж: повтор іде без ключа сесії. */
     private fun remember(token: String, session: UserSession, e: Exception) {
         PoruchLog.w("push") { "unregister failed: ${e.asAppError()}, will retry" }
         pending?.write(PendingUnregister(token, session.userId))
     }
 
-    /** Старт і повернення в застосунок: повторює незняте без ключа сесії, поки сервер не зніме чи не відмовить. */
     fun retryPending() {
         val stored = pending ?: return
         val left = stored.read() ?: return
@@ -250,7 +212,6 @@ internal class PushSync(
         }
     }
 
-    /** Пуш прийшов на цей пристрій: ключ бачений, щоб локальне сповіщення не повторило те саме. */
     fun received(kind: String, key: String) {
         PoruchLog.i("push") { "received $kind" }
         when (kind) {
@@ -260,7 +221,6 @@ internal class PushSync(
     }
 
     companion object {
-        /** Частіше `last_seen` не треба: вікна сервера — тижні, а відкриттів на день може бути десяток. */
         val TOUCH_EVERY = 12.hours
     }
 }

@@ -6,7 +6,6 @@ import kotlin.test.assertTrue
 
 class MapPinsTest {
 
-    // Піни групують афішу: її координати приходять з кеша майданчиків і збігаються.
     private fun event(id: String, lat: Double, lon: Double, startsAt: String) = EventIndexEntry(
         id = id, latitude = lat, longitude = lon, category = EventCategory.MUSIC,
         startsAt = startsAt, timeZone = "Europe/Kyiv", title = id,
@@ -27,7 +26,6 @@ class MapPinsTest {
 
     @Test
     fun `events at one venue collapse into a single pin`() {
-        // Кеш майданчиків дає всім подіям закладу ту саму точку.
         val pins = MapPins.group(
             listOf(
                 event("a", 50.4498664, 30.5278357, "2026-10-17T15:00:00Z"),
