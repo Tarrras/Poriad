@@ -76,3 +76,7 @@ marketing/threads-formats-*.md
 marketing/ads-optimization-*.md
 marketing/organizer-links-discovery-*.md
 marketing/meta-ads/v3/*.png
+
+# HyperFrames: кеш транскодування й сирі записи екрана (відео в git не тримаємо)
+.transcode-cache/
+marketing/hyperframes/_material/*/rec/
