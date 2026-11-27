@@ -123,10 +123,13 @@ class _Redirects(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if getattr(req, "check_robots", True) and not allowed(newurl):
             raise PermissionError(f"robots.txt забороняє переадресацію на {newurl}")
-        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        # Python 3.9 на раннері не знає 308 (є лише з 3.11): для GET це той самий 307.
+        new = super().redirect_request(req, fp, 307 if code == 308 else code, msg, headers, newurl)
         if new is not None:
             new.check_robots = getattr(req, "check_robots", True)
         return new
+
+    http_error_308 = urllib.request.HTTPRedirectHandler.http_error_302
 
 
 _opener = urllib.request.build_opener(_Redirects)

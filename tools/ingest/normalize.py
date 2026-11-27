@@ -184,7 +184,7 @@ def normalize_name(raw: str) -> str:
 # ---- Час
 
 _ISO = re.compile(
-    r"(?P<date>\d{4}-\d{2}-\d{2})[T ](?P<time>\d{2}:\d{2}(:\d{2})?)"
+    r"(?P<date>\d{4}-\d{2}-\d{2})[T ](?P<time>\d{2}:\d{2}(:\d{2})?)(?:\.\d+)?"
     r"(?P<off>Z|[+-]\d{2}:?\d{2})?")
 
 

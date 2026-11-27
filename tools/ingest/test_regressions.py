@@ -535,6 +535,11 @@ class RegressionTests(unittest.TestCase):
     def test_malformed_timezone_does_not_crash_import(self):
         self.assertIsNone(normalize.parse_datetime("2026-10-17T18:00:00+99:99", "source", "Europe/Kyiv"))
 
+    def test_milliseconds_keep_utc_offset(self):
+        # PubQuiz (toISOString): без цього Z губився, і гра о 19:00 виходила о 17:00.
+        start = normalize.parse_datetime("2026-12-01T17:00:00.000Z", "source", "Europe/Kyiv")
+        self.assertEqual(start.astimezone(normalize.zone("Europe/Kyiv")).strftime("%H:%M"), "19:00")
+
     def test_sql_byte_limit_includes_headers_and_manifest(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             path = Path(tmp) / "events.sql"
@@ -829,6 +834,16 @@ class FetchLimits(unittest.TestCase):
         req.check_robots = False
         with patch("tools.ingest.fetch.allowed", return_value=False):
             self.assertIsNotNone(handler.redirect_request(req, None, 302, "Found", {}, "https://other.net/"))
+
+    def test_permanent_redirect_308_is_followed(self):
+        # pubquiz.me/kyiv → 308 kyiv.pubquiz.me (2026-11-16): Python 3.9 сам 308 не проходить.
+        import urllib.request
+        handler = fetch._Redirects()
+        self.assertTrue(hasattr(handler, "http_error_308"))
+        req = urllib.request.Request("https://pubquiz.me/kyiv")
+        with patch("tools.ingest.fetch.allowed", return_value=True):
+            new = handler.redirect_request(req, None, 308, "Permanent Redirect", {}, "https://kyiv.pubquiz.me")
+        self.assertEqual(new.full_url, "https://kyiv.pubquiz.me")
 
     def test_robots_wildcards_and_longest_rule(self):
         def robots(*lines):

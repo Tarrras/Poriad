@@ -230,12 +230,13 @@ SOURCES: list[Source] = [
         note="2026-11-09: дегустації, винна школа, вечері; Event JSON-LD з часом, вулицею й ціною, без міста.",
     ),
     Source(
-        slug="pubquiz", name="PubQuiz", base_url="https://pubquiz.me",
-        listing_urls={"Київ": "https://pubquiz.me/kyiv"},
-        weight=0.75, crawl_delay=2.0, detail_path=r"^/kyiv/game/\d+$", max_details=30,
+        slug="pubquiz", name="PubQuiz", base_url="https://kyiv.pubquiz.me",
+        listing_urls={"Київ": "https://kyiv.pubquiz.me/"},
+        weight=0.75, crawl_delay=2.0, detail_path=r"^/game/\d+$", max_details=30,
         category="games",
         note="2026-11-09: Event JSON-LD з часом, адресою, geo й ціною, без url (беремо адресу картки). Онлайн-гра "
-             "позначена Offline з адресою «Київ» — без точки йде в review. Гра в кількох барах — перший бар.",
+             "позначена Offline з адресою «Київ» — без точки йде в review. Гра в кількох барах — перший бар. "
+             "2026-11-16: Київ переїхав на піддомен (pubquiz.me/kyiv → 308 на kyiv.pubquiz.me).",
     ),
     Source(
         slug="vsiprobihy", name="Всі пробіги", base_url="https://vsiprobihy.org",
