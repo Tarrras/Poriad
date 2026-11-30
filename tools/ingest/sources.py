@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from . import radar
+
 
 @dataclass(frozen=True)
 class Source:
@@ -298,6 +300,18 @@ SOURCES: list[Source] = [
         tz_policy="force_local",             # віддає локальний київський час зі зсувом +0000
         enabled=False,                       # вмикати після кроку 5 плану: потребує найбільше поправок
         note="endDate 0%, offers 33%, зсув часу зламано. Підключати третім, не першим.",
+    ),
+    Source(
+        slug="instagram",
+        name="Instagram",
+        base_url="https://www.instagram.com",
+        listing_urls=radar.files(),          # місто -> marketing/radar/<місто>.json, лише закомічені
+        weight=1.0,                          # анонс від самого організатора, з його згоди
+        crawl_delay=0.0,                     # Instagram не обходимо: чернетки пише скіл organizer-radar
+        licence="agreed",
+        tz_policy="force_local",
+        adapter="radar",
+        note="Лише акаунти з consent у радарі. Скіл organizers, docs/event-ingestion.md.",
     ),
 ]
 

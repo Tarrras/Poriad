@@ -17,7 +17,7 @@ import re
 import threading
 import uuid
 
-from . import artists, cinema, community, culture, extract, normalize
+from . import artists, cinema, community, culture, extract, normalize, radar
 from .fetch import get
 from .sources import Source
 from .geocode import Geocoder, looks_like_street
@@ -318,10 +318,22 @@ def _cinema_listing(source: Source, city: str, now: dt.datetime, counters: dict,
     return raw_events
 
 
+def _radar_listing(source: Source, city: str, now: dt.datetime, counters: dict,
+                   groups: dict) -> list[dict] | None:
+    """Анонси з Instagram організаторів, що погодились (radar.py): файл радара замість сторінки-списку."""
+    try:
+        raw_events, report = radar.collect(source.listing_urls[city], city, now)
+    except (OSError, ValueError) as exc:
+        counters["error"] = str(exc)
+        return None
+    counters.update(report)
+    return raw_events
+
+
 # Збирач списку за адаптером джерела (`Source.adapter` до двокрапки): новий адаптер — рядок тут, а не гілка
 # в harvest. Кожен дописує свої лічильники й повертає сирі події або None, коли джерело не прочиталось зовсім.
 _LISTING = {"jsonld": _jsonld_listing, "dou": _community_listing, "yoy": _community_listing,
-            "culture": _culture_listing, "cinema": _cinema_listing}
+            "culture": _culture_listing, "cinema": _cinema_listing, "radar": _radar_listing}
 
 
 def _note_groups(groups: dict, source: Source, body: str, page_url: str, category: str | None = None) -> None:
