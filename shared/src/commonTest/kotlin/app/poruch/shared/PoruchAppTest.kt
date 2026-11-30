@@ -2001,6 +2001,21 @@ class PoruchAppTest {
         assertEquals(first.feed,presenter.state.value.feed)
         app.close()
     }
+    @Test fun aPinnedEventStaysFirstInTheCityFeedWhenPeopleSeekCompany()=runTest {
+        val events=Events()
+        val soon=(Clock.System.now()+1.hours).toString()
+        val listings=(1..6).map { event("e$it",EventCategory.MUSIC,soon).copy(gathering=null,listing=Listing("Karabas")) }
+        events.results=listings+event("pin",EventCategory.MUSIC,(Clock.System.now()+3.days).toString()).copy(gathering=null,listing=Listing("Ottry"))
+        // Як ORYA на prod: закріплена, і п'ятеро шукають компанію.
+        events.indexed={ when(it.id) { "pin"->it.copy(pinned=true,tier=0,companyCount=5); "e2"->it.copy(companyCount=2); else->it } }
+        val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(101); runCurrent()
+        val presenter=HomePresenter(app,backgroundScope,StandardTestDispatcher(testScheduler))
+        runCurrent()
+        val screen=presenter.state.value
+        assertEquals("pin",screen.feed.first().event.id)
+        assertEquals(listOf("e2"),screen.company.map { it.event.id },"the rail keeps the rest")
+        app.close()
+    }
     @Test fun followedEventsFromOtherCitiesStayOutOfTheCityFeed()=runTest {
         val soon=(Clock.System.now()+1.hours).toString()
         val lviv=listed("lviv",soon,placeId="p2").copy(city="Львів",latitude=49.84,longitude=24.03)

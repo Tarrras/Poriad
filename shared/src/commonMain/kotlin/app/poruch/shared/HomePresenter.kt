@@ -1,6 +1,7 @@
 package app.poruch.shared
 
 import app.poruch.domain.ArtistHit
+import app.poruch.domain.EventIndexEntry
 import app.poruch.domain.RadarDate
 import app.poruch.domain.FollowKind
 import app.poruch.domain.RadarRules
@@ -182,12 +183,15 @@ class HomePresenter(
             .map { PersonalRow(it, chats[it.id], asks[it.id] ?: 0, shared.organizes(it)) }
         val shown = personal.mapTo(HashSet()) { it.event.id }
         val mineIds = mineFirst.mapTo(HashSet()) { it.id }
-        val people = HomeRules.people(suggested, city, followedHere, mineIds)
+        // Закріплену рейки людей і компанії не забирають: стрічка пропускає все, що в рейках, і пін зник би з верху.
+        val pinned = home.index.filter { it.pinned }.mapTo(HashSet()) { it.id }
+        val people = HomeRules.people(suggested, city, followedHere, mineIds + pinned)
         val cards = home.events.associateBy { it.id }
-        val company = HomeRules.company(home.index, mineIds)
+        val company = HomeRules.company(home.index, mineIds + pinned)
             .mapNotNull { entry -> cards[entry.id]?.takeIf { it.isListed(now) }?.let { CompanyEntry(it, entry.companyCount) } }
         val all = HomeRules.feed(suggested, city, followedHere, mineIds + people.map { it.event.id } + company.map { it.event.id },
-            roomsFirst = people.isEmpty(), pinned = home.index.filter { it.pinned }.mapTo(HashSet()) { it.id })
+            roomsFirst = people.isEmpty(),
+            tiers = home.index.filter { it.tier < EventIndexEntry.LISTING_TIER }.associate { it.id to it.tier })
             .map { if (it.source == FeedSource.FOLLOWING) it.copy(followName = via[it.event.id]) else it }
         val timeChips = HomeRules.timeChips(all, now, zoneId)
         val time = feedTime.takeIf { it in timeChips } ?: FeedFilter()

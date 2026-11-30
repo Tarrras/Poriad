@@ -63,8 +63,9 @@ export async function discover(city, { text = null, cards = 24, category = null,
 }
 
 // 15-та позиція — 1 у закріпленої (docs/promo-pins-2026-11.md); база до 20261204120000 її не віддає.
-const toEntry = ([id, lat, lng, category, startsAt, tz, title, origin, source, capacity, count, , , , pinned]) =>
-  ({ id, lat, lng, category, startsAt, tz: tz || "Europe/Kyiv", title, origin, source, capacity, count, pinned: pinned === 1 });
+// 16-та — щабель видачі (20261205120000_feed_tiers), див. tierFirst.
+const toEntry = ([id, lat, lng, category, startsAt, tz, title, origin, source, capacity, count, , , , pinned, tier]) =>
+  ({ id, lat, lng, category, startsAt, tz: tz || "Europe/Kyiv", title, origin, source, capacity, count, pinned: pinned === 1, tier });
 
 /**
  * Аналітика сайту (docs/analytics.md, «Кабінет на сайті»): подія — на свою адресу `/api/t`, далі її шле воркер
@@ -237,7 +238,7 @@ export function inWhen(entry, when, now = new Date()) {
 const normTitle = (title) => title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
 /**
- * Згортає індекс (уже відсортований сервером за часом). Голова групи — найближчий сеанс, решта в `sessions`.
+ * Згортає індекс (сервер сортує щаблем, потім часом). Голова групи — закріплений або найближчий сеанс, решта в `sessions`.
  * ponytail: точний збіг назви в тій самій точці або вкладена назва в той самий час; схожість, як у застосунку, — якщо дублі пролізуть.
  */
 export function fold(entries) {
@@ -267,8 +268,12 @@ export function soonFirst(list, now = Date.now()) {
   return [...list].sort((a, b) => key(a) - key(b));
 }
 
-/** Закріплені — першими, решта в тому самому порядку (сортування стабільне). Позначки «Реклама» нема: власник 12.11. */
-export const pinnedFirst = (list) => [...list].sort((a, b) => Boolean(b.pinned) - Boolean(a.pinned));
+/**
+ * Порядок задає сервер щаблем: 0 — закріплена, 1 — від організатора, 2 — афіша; усередині щабля — порядок списку
+ * (сортування стабільне). Без щабля (картки воркера, база до 20261205120000) — лише пін. Позначки «Реклама» нема: власник 12.11.
+ */
+const tierOf = (e) => e.tier ?? (e.pinned ? 0 : 2);
+export const tierFirst = (list) => [...list].sort((a, b) => tierOf(a) - tierOf(b));
 
 /** Скільки ще днів у прокаті, крім показаного. */
 export function otherDays(sessions) {

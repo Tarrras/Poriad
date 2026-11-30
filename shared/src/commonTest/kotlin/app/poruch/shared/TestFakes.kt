@@ -76,7 +76,9 @@ internal class Events: EventDiscovery, SavedEvents, EventAuthoring, EventPartici
     var serves:(EventQuery,Event)->Boolean={ _,_ -> true }
     var discoverError:AppError?=null
     var discoverDelay=100L
-    override suspend fun discover(query:EventQuery):DiscoveryPage { queries+=query; delay(discoverDelay); discoverError?.let { fail(it) }; return page(results.filter { e -> query.text.let { it==null || it in e.title } && serves(query,e) },inlineCards) }
+    /** Поля індексу, яких картка не має (пін, щабель, «шукають компанію»). */
+    var indexed:(EventIndexEntry)->EventIndexEntry={ it }
+    override suspend fun discover(query:EventQuery):DiscoveryPage { queries+=query; delay(discoverDelay); discoverError?.let { fail(it) }; return page(results.filter { e -> query.text.let { it==null || it in e.title } && serves(query,e) },inlineCards).let { it.copy(index=it.index.map(indexed)) } }
     override fun cached(query:EventQuery)=DiscoveryPage.Empty
     var offFeedCards=emptyList<Event>()
     var mergedInto=emptyMap<String,String>()

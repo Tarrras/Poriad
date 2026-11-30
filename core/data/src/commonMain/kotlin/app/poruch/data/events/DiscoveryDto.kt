@@ -48,6 +48,8 @@ private object Column {
     const val SESSIONS = 13
     /** `1` — закріплена. */
     const val PINNED = 14
+    /** Щабель видачі: 0 — закріплена, 1 — від організатора, 2 — афіша (`20261205120000_feed_tiers`). */
+    const val TIER = 15
     /** Обов'язкові позиції; новіших (з 11) старий сервер не шле. */
     const val WIDTH = 11
 }
@@ -57,6 +59,7 @@ private fun JsonArray.indexEntry(): EventIndexEntry? {
     val id = text(Column.ID) ?: return null
     val latitude = number(Column.LATITUDE) ?: return null
     val longitude = number(Column.LONGITUDE) ?: return null
+    val pinned = int(Column.PINNED) == 1
     return EventIndexEntry(
         id = id,
         latitude = latitude,
@@ -72,7 +75,8 @@ private fun JsonArray.indexEntry(): EventIndexEntry? {
         companyCount = int(Column.COMPANY_COUNT) ?: 0,
         place = text(Column.PLACE),
         sessions = sessions(text(Column.TIME_ZONE).orEmpty()),
-        pinned = int(Column.PINNED) == 1
+        pinned = pinned,
+        tier = int(Column.TIER) ?: if (pinned) 0 else EventIndexEntry.LISTING_TIER
     )
 }
 

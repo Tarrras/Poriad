@@ -5,7 +5,7 @@
 
 // Назви, дати й ціна — ті самі правила, що на сайті (site/js/poriad.js, порт TitleRules і формату застосунку).
 // wrangler збирає цей імпорт у воркер; той самий файл сайт віддає браузеру.
-import { displayTitle, overline, stubParts, price, httpsOrNull, ticketHref, esc, CATEGORIES, playUrl, discover, cardsByIds, fold, pinnedFirst, inWhen, dayLabel, timeOf, cityOf, plural, EVENTS, icsFile, payNote, payWhen, payWay, PAY_ONLINE_FINE, refundText } from "../site/js/poriad.js";
+import { displayTitle, overline, stubParts, price, httpsOrNull, ticketHref, esc, CATEGORIES, playUrl, discover, cardsByIds, fold, tierFirst, inWhen, dayLabel, timeOf, cityOf, plural, EVENTS, icsFile, payNote, payWhen, payWay, PAY_ONLINE_FINE, refundText } from "../site/js/poriad.js";
 import { kabinetPage, geocode } from "./kabinet.mjs";
 import { track } from "./track.mjs";
 export { esc };
@@ -319,9 +319,9 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
       <div class="stores">${storeButtons(ct)}</div></div>
   </div>
 </article>
-${listed ? (live ? `<script type="module" src="/js/event.js?v=23"></script>` : "") : `${joinSheet(e, ct, now)}
-<script type="module" src="/js/join.js?v=23"></script>`}${promo ? `
-<script type="module" src="/js/promo.js?v=23"></script>` : ""}`,
+${listed ? (live ? `<script type="module" src="/js/event.js?v=24"></script>` : "") : `${joinSheet(e, ct, now)}
+<script type="module" src="/js/join.js?v=24"></script>`}${promo ? `
+<script type="module" src="/js/promo.js?v=24"></script>` : ""}`,
   });
 }
 
@@ -639,7 +639,7 @@ export function cityPage(slug, key, cards, total, now) {
   <div class="block"><p class="overline">${esc(name)} · афіша квиткових сервісів</p><h1>${esc(h1)}</h1>
     <p class="lead">${esc(intro)}. Час, місце й ціна; квитки продають на сайтах продавців. Афіша оновлюється щодня.</p></div>
   <nav class="chips" aria-label="Розділи афіші">${chips}</nav>
-  ${cards.length ? [...days].map(([day, list]) => `<section class="block"><h2>${esc(day)}</h2><div class="rows">${pinnedFirst(list).map((c) => cityRow(c, now)).join("")}</div></section>`).join("")
+  ${cards.length ? [...days].map(([day, list]) => `<section class="block"><h2>${esc(day)}</h2><div class="rows">${tierFirst(list).map((c) => cityRow(c, now)).join("")}</div></section>`).join("")
     : `<div class="empty"><b>Тут поки тихо</b><span>На ці дні в афіші ${esc(city.of)} такого нема.</span><a class="btn secondary" href="${key ? here(slug, "") : afishaHref}">Афіша ${esc(city.of)}</a></div>`}
   ${cards.length && cards.length < total ? `<p class="fine">Тут ${cards.length} з ${total}. Решта — <a href="${afishaHref}">в афіші на сайті</a> і в застосунку.</p>` : ""}
   <div class="app-only"><b>Що поруч з вами, видно на мапі</b>
@@ -780,8 +780,8 @@ function layout({ title, description, image, url, head, body, from = "event" }) 
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 ${head}
 <link rel="preload" href="/fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/tokens.css?v=23">
-<link rel="stylesheet" href="/web.css?v=23">
+<link rel="stylesheet" href="/tokens.css?v=24">
+<link rel="stylesheet" href="/web.css?v=24">
 <link rel="icon" href="/icon.png">
 </head>
 <body class="event-page">

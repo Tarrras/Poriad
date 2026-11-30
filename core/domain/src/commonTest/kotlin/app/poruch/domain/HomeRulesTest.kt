@@ -90,14 +90,21 @@ class HomeRulesTest {
 
     @Test fun pinnedGoFirstEvenBeforeRoomsAndTheRestKeepsItsOrder() {
         val city = listOf(event("c1"), room("r1"), event("p"), event("c2"))
-        val ids = HomeRules.feed(emptyList(), city, emptyList(), pinned = setOf("p")).map { it.event.id }
+        val ids = HomeRules.feed(emptyList(), city, emptyList(), tiers = mapOf("p" to 0)).map { it.event.id }
         assertEquals(listOf("p", "r1", "c1", "c2"), ids)
         assertEquals(listOf("r1", "c1", "p", "c2"), feedOf(city = city), "без піну — як було")
     }
 
     @Test fun aPinOnlyAppliesToWhatIsListedAndNotShownAbove() {
-        assertEquals(listOf("c1"), HomeRules.feed(emptyList(), listOf(event("c1")), emptyList(), pinned = setOf("gone")).map { it.event.id })
-        assertEquals(listOf("c1"), HomeRules.feed(emptyList(), listOf(event("c1"), event("p")), emptyList(), skip = setOf("p"), pinned = setOf("p")).map { it.event.id })
+        assertEquals(listOf("c1"), HomeRules.feed(emptyList(), listOf(event("c1")), emptyList(), tiers = mapOf("gone" to 0)).map { it.event.id })
+        assertEquals(listOf("c1"), HomeRules.feed(emptyList(), listOf(event("c1"), event("p")), emptyList(), skip = setOf("p"), tiers = mapOf("p" to 0)).map { it.event.id })
+    }
+
+    @Test fun pinThenOrganizersThenListingsWhateverTheLane() {
+        val forYou = listOf(event("a1"), event("a2"))
+        val city = listOf(event("a3"), event("own"), event("p"))
+        val ids = HomeRules.feed(forYou, city, emptyList(), tiers = mapOf("p" to 0, "own" to 1)).map { it.event.id }
+        assertEquals(listOf("p", "own", "a1", "a3", "a2"), ids)
     }
 
     private fun rooms(count: Int, prefix: String = "r") = (1..count).map { room("$prefix$it") }

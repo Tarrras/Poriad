@@ -1,7 +1,7 @@
 // Веб-афіша — режим перегляду: місто, дати, категорії, пошук, сітка з довантаженням і мапа.
 // Стан — у адресі (?city=&when=&cat=&q=&view=&e=), тож будь-який вигляд можна надіслати посиланням.
-import { discover, fold, soonFirst, pinnedFirst, inWhen, CITIES, cityOf, CATEGORIES, CATEGORY_COLORS, WHEN, plural, EVENTS, httpsOrNull, mapStyle, displayTitle, cardTitle, timeOf, esc } from "./poriad.js?v=23";
-import { ensureCards, remember, poster, heroCard, skeletons, bindCards, openEvent, reveal, navLine, bindLocks, savedCity, icon, stubTile, isIOS } from "./ui.js?v=23";
+import { discover, fold, soonFirst, tierFirst, inWhen, CITIES, cityOf, CATEGORIES, CATEGORY_COLORS, WHEN, plural, EVENTS, httpsOrNull, mapStyle, displayTitle, cardTitle, timeOf, esc } from "./poriad.js?v=24";
+import { ensureCards, remember, poster, heroCard, skeletons, bindCards, openEvent, reveal, navLine, bindLocks, savedCity, icon, stubTile, isIOS } from "./ui.js?v=24";
 
 navLine();
 bindLocks();
@@ -108,7 +108,7 @@ async function render() {
   const { index, when, cat } = state;
   const byDate = index.filter((e) => inWhen(e, when));
   const byCat = index.filter((e) => !cat || e.category === cat);
-  state.list = soonFirst(fold(byDate.filter((e) => !cat || e.category === cat)));
+  state.list = tierFirst(soonFirst(fold(byDate.filter((e) => !cat || e.category === cat))));
   state.byId = new Map(state.list.map((e) => [e.id, e]));
 
   const total = fold(index).length;
@@ -146,14 +146,14 @@ async function render() {
   await Promise.all([renderRail(), renderGrid()]);
 }
 
-/** «Не пропустіть»: найближчі з фото — лише на чистій афіші, без фільтрів і пошуку. Закріплена в місті — першою. */
+/** «Не пропустіть»: найближчі з фото — лише на чистій афіші, без фільтрів і пошуку. Закріплена в місті — першою, далі від організаторів. */
 async function renderRail() {
   const wrap = $("[data-rail-wrap]");
   if (state.when || state.cat || state.q) { wrap.hidden = true; return; }
   // Вечір і дорослі події першими: сайт продає вечір, дитячі ранки — у категорії «Дітям».
   const rank = (e) => (e.category === "kids" ? 2 : 0) + (Number(timeOf(new Date(e.startsAt), e.tz).slice(0, 2)) >= 17 ? 0 : 1);
   // Закріплена — лише якщо й так сьогодні чи завтра: підпис рейки не бреше (docs/promo-pins-2026-11.md).
-  const soon = pinnedFirst(state.list.filter((e) => (inWhen(e, "today") || inWhen(e, "tomorrow")) && new Date(e.startsAt) > Date.now())
+  const soon = tierFirst(state.list.filter((e) => (inWhen(e, "today") || inWhen(e, "tomorrow")) && new Date(e.startsAt) > Date.now())
     .sort((a, b) => rank(a) - rank(b))).slice(0, 30);
   const got = (await ensureCards(soon.map((e) => e.id))).filter((c) => httpsOrNull(c.image_url)).slice(0, 10);
   wrap.hidden = got.length < 3;

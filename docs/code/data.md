@@ -90,6 +90,7 @@ Production can lag behind the app, so the client degrades instead of failing:
   cache do not have new ones. A required field fails the whole list because of one row.
 - The discovery index is an array of tuples; positions in `DiscoveryDto.Column` must match `jsonb_build_array` in
   `discover_events`. Positions from 11 up are optional (`Column.WIDTH`).
+  Position 16 (`Column.TIER`) is the server's display tier; position 15 still flags a pin for builds before it.
 
 ## Auth, session and refresh
 

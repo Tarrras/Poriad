@@ -22,7 +22,8 @@ data class EventIndexEntry(
     override val companyCount: Int = 0,
     /** Назва кінотеатру лише в кіносеансу: за нею [TicketMatch] звіряє зал. */
     val place: String? = null,
-    val pinned: Boolean = false
+    val pinned: Boolean = false,
+    override val tier: Int = LISTING_TIER
 ) : Rankable {
     val representedIds get() = listOf(id) + mergedWith
 
@@ -43,6 +44,11 @@ data class EventIndexEntry(
     override val roomHasSeats get() = seatsLeft?.let { it > 0 } == true
 
     val startInstant: Instant? get() = runCatching { Instant.parse(startsAt) }.getOrNull()
+
+    companion object {
+        /** Щабель афіші — останній ([Rankable.tier]). */
+        const val LISTING_TIER = 2
+    }
 }
 
 fun Event.asIndexEntry() = EventIndexEntry(

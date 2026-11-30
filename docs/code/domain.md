@@ -85,6 +85,10 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
 ### Feed and ranking
 
 - Taste is a score, not a filter: everything found stays, only the order changes; cancelled goes last.
+- The server's tier comes first, before taste and time: 0 pinned (`private.event_pins`), 1 created in Poriad by
+  an organizer (`origin = 'community'`, including events without sign-up that arrive as `partner`, and "looking for
+  company" rooms), 2 imported listing. It is position 16 of the discovery index (`Rankable.tier`); an older server
+  without it gives pinned 0 and the rest 2. Changing the tiers needs only SQL (`private.discover_index`), no app build.
   Weights: interest 40, free time slot 25, crowd size 15, room with free seats 10, someone looking for company 10,
   soon (fades over 72 h) up to 10. The time key of an event already underway is "now", matching the server's
   `greatest(starts_at, now())`. Sorting is stable; do not add a secondary `startsAt` key (a long run would jump to
@@ -93,9 +97,12 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
   every list); map, category filter and search still show them (`Taste.curates`).
 - Imported listings never get room points (no capacity), which keeps imports as background behind people's events.
 - Home: open rooms from people come first (three hero cards, then first in each round-robin lane); with
-  `PEOPLE_SECTION_MIN` or more they get their own rail instead. Pinned events go before rooms but only if they are
-  already present in the filtered lists. The "Yours" block has a budget of four rows shared by plans, waiting,
-  deck, artist dates and "following".
+  `PEOPLE_SECTION_MIN` or more they get their own rail instead. The finished feed is then stably sorted by tier
+  (`HomeRules.feed(tiers)`): pinned, then organizers' events, then listings, each keeping the lane order; only events
+  already present in the filtered lists take part. A pinned event is never taken into the people or company rails
+  (`HomePresenter`): the feed skips whatever the rails show, so a pin with people looking for company used to vanish
+  from the top. The "Yours" block has a budget of four rows shared by plans, waiting, deck, artist dates and
+  "following".
 - Duplicates: only listings at the same point and the same minute, different sources, title similarity ≥ 0.55
   (max of Dice and containment over 5-letter stems without genre words). Same-source events are never merged
   (two halls). A pinned duplicate stays the representative. Unchanged lists are returned as the same object

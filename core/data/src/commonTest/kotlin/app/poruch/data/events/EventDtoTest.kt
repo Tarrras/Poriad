@@ -184,6 +184,16 @@ class EventDtoTest {
             ["e2",50.45,30.52,"music","2030-09-06T19:00:00Z","Europe/Kyiv","Подія","import","karabas",null,0,0,null,null]],"cards":[]}"""
         val page = json.decodeFromString<DiscoveryEnvelope>(stored).domain()
         assertEquals(listOf(true, false, false), page.index.map { it.pinned })
+        // Сервер до 20261205120000 щабля не шле: пін — нульовий, решта — афіша.
+        assertEquals(listOf(0, 2, 2), page.index.map { it.tier })
+    }
+
+    @Test fun theIndexCarriesTheServerTier() {
+        val stored = """{"total":3,"truncated":false,"index":[
+            ["p1",50.45,30.52,"music","2030-09-06T19:00:00Z","Europe/Kyiv","Подія","import","karabas",null,0,0,null,null,1,0],
+            ["o1",50.45,30.52,"games","2030-09-06T19:00:00Z","Europe/Kyiv","Подія","partner",null,null,0,0,null,null,null,1],
+            ["e1",50.45,30.52,"music","2030-09-06T19:00:00Z","Europe/Kyiv","Подія","import","karabas",null,0,0,null,null,null,2]],"cards":[]}"""
+        assertEquals(listOf(0, 1, 2), json.decodeFromString<DiscoveryEnvelope>(stored).domain().index.map { it.tier })
     }
 
     @Test fun aPromoArrivesWithTheDetails() {

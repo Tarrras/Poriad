@@ -133,6 +133,20 @@ class TasteRankingTest {
         assertTrue(TasteRanking.score(event("community"), taste, now) > TasteRanking.score(listing("afisha"), taste, now))
     }
 
+    @Test fun theServerTierBeatsTasteAndTime() {
+        fun entry(id: String, tier: Int, category: EventCategory, startsAt: String) = EventIndexEntry(
+            id = id, latitude = 46.48, longitude = 30.73, category = category, startsAt = startsAt,
+            timeZone = "Europe/Kyiv", title = id, origin = EventOrigin.IMPORT, tier = tier
+        )
+        val soonMusic = entry("afisha", 2, EventCategory.MUSIC, "2030-09-10T19:00:00+03:00")
+        val laterGames = entry("own", 1, EventCategory.GAMES, "2030-09-20T19:00:00+03:00")
+        val latest = entry("pin", 0, EventCategory.GAMES, "2030-09-30T19:00:00+03:00")
+        val music = Taste(interests = listOf(EventCategory.MUSIC), answered = true)
+        for (taste in listOf(Taste(), music)) {
+            assertEquals(listOf("pin", "own", "afisha"), TasteRanking.rank(listOf(soonMusic, laterGames, latest), taste, now).map { it.id })
+        }
+    }
+
     @Test fun crowdSizeIsNotAskedOfAListing() {
         val taste = Taste(crowd = Crowd.INTIMATE, answered = true)
         assertEquals(

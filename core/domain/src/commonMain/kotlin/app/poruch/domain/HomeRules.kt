@@ -80,12 +80,13 @@ object HomeRules {
 
     /**
      * Три списки по колу; подія стоїть раз, там, де знайдена першою. [roomsFirst]: перші [HERO_COUNT] відкритих кімнат —
-     * великі картки, решта перші в кожному колі; `false`, коли кімнати мають власну секцію ([people]). [pinned] — першими,
-     * але лише ті, що є в списках: фільтри й [skip] пін не обходить.
+     * великі картки, решта перші в кожному колі; `false`, коли кімнати мають власну секцію ([people]). Наостанок — за
+     * щаблем з сервера ([Rankable.tier], у [tiers] лише не-афіша): закріплені, потім від організаторів, потім афіша;
+     * усередині щабля порядок кіл лишається. Фільтри й [skip] щабель не обходить.
      */
     fun feed(
         forYou: List<Event>, city: List<Event>, following: List<Event>,
-        skip: Set<String> = emptySet(), roomsFirst: Boolean = true, pinned: Set<String> = emptySet()
+        skip: Set<String> = emptySet(), roomsFirst: Boolean = true, tiers: Map<String, Int> = emptyMap()
     ): List<FeedEntry> {
         val followed = following.mapTo(HashSet()) { it.id }
         val picked = forYou.mapTo(HashSet()) { it.id }
@@ -97,7 +98,6 @@ object HomeRules {
             feed += FeedEntry(event, sourceOf(event, picked, followed))
             return true
         }
-        if (pinned.isNotEmpty()) (forYou + city + following).forEach { if (it.id in pinned) add(it) }
         rooms.forEach { if (feed.size < HERO_COUNT) add(it) }
         val lanes = listOf(rooms, forYou, city, following).map { it.iterator() }
         do {
@@ -108,7 +108,7 @@ object HomeRules {
                 }
             }
         } while (added)
-        return feed
+        return feed.sortedBy { tiers[it.event.id] ?: EventIndexEntry.LISTING_TIER }
     }
 
     fun isLead(event: Event, waiting: Boolean, now: Instant, zoneId: String): Boolean {
