@@ -50,7 +50,8 @@ object HomeRules {
 
     const val PEOPLE_SECTION_MIN = 1
 
-    const val PEOPLE_FIRST_MIN = 3
+    /** Власник 30.11: події організаторів завжди вище за афішу — «З ким піти» над «Ваше», щойно є хоч одна. */
+    const val PEOPLE_FIRST_MIN = 1
 
     const val PEOPLE_SECTION_MAX = 8
 

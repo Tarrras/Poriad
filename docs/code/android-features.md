@@ -131,7 +131,7 @@ country-wide (`loadPopularArtists(true)`), because location is asked after the q
 - **HomeScreen** — one `LazyColumn` under pull-to-refresh. Normal mode: city header (tap = city sheet), time chips that
   narrow the whole city, today's tickets, a single loader until `screen.ready`, the "With whom" rail (people meetups with
   free seats + listings where someone looks for company + a blank "create" ticket; first only when `peopleFirst`,
-  otherwise as rows under the hero), "Yours", then the city feed (hero pager, sticky filter chips, poster grid, "Show
+  i.e. at least one, otherwise as rows under the hero), "Yours", then the city feed (hero pager, sticky filter chips, poster grid, "Show
   more"). Search mode pins the field (local text, 250 ms debounce — the presenter's echo arrived a frame late and
   scrambled fast typing), filters, and results (districts, events with "On map" only for in-city search, places,
   artists). The search `BackHandler` sits at screen level because the header is a lazy item.
