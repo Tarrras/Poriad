@@ -133,6 +133,24 @@ class TasteRankingTest {
         assertTrue(TasteRanking.score(event("community"), taste, now) > TasteRanking.score(listing("afisha"), taste, now))
     }
 
+    @Test fun theOrganizersOwnAnnouncementGoesBeforeAListingItTies() {
+        // Обидві далі за SOON_HOURS: бонус близькості не розрізняє їх.
+        fun entry(id: String, source: String, startsAt: String = "2030-09-10T19:00:00+03:00") = EventIndexEntry(
+            id = id, latitude = 46.48, longitude = 30.73, category = EventCategory.GAMES, startsAt = startsAt,
+            timeZone = "Europe/Kyiv", title = id, origin = EventOrigin.IMPORT, source = source
+        )
+        val afisha = entry("afisha", "karabas")
+        val own = entry("own", EventIndexEntry.ORGANIZER_SOURCE, startsAt = "2030-09-12T19:00:00+03:00")
+        // Без відповідей і з ними: бал рівний, тож раніша афіша не обходить анонс організатора.
+        assertEquals(listOf("own", "afisha"), TasteRanking.rank(listOf(afisha, own), Taste(), now).map { it.id })
+        val games = Taste(interests = listOf(EventCategory.GAMES), answered = true)
+        assertEquals(listOf("own", "afisha"), TasteRanking.rank(listOf(afisha, own), games, now).map { it.id })
+        // Смак сильніший: афіша з вищим балом лишається вище.
+        val music = entry("music", "karabas", startsAt = "2030-09-14T19:00:00+03:00").copy(category = EventCategory.MUSIC)
+        val musicTaste = Taste(interests = listOf(EventCategory.MUSIC), answered = true)
+        assertEquals(listOf("music", "own"), TasteRanking.rank(listOf(own, music), musicTaste, now).map { it.id })
+    }
+
     @Test fun theServerTierBeatsTasteAndTime() {
         fun entry(id: String, tier: Int, category: EventCategory, startsAt: String) = EventIndexEntry(
             id = id, latitude = 46.48, longitude = 30.73, category = category, startsAt = startsAt,

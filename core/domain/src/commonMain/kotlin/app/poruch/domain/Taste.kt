@@ -58,6 +58,8 @@ interface Rankable {
     val roomCapacity: Int?
     val roomHasSeats: Boolean
     val companyCount: Int get() = 0
+    /** Анонс від самого організатора, а не з афіші: за рівного балу йде першим. */
+    val firsthand: Boolean get() = false
     /** Щабель з сервера (`discover_index`): 0 — закріплена, 1 — від організатора, 2 — афіша. Сильніший за смак. */
     val tier: Int get() = EventIndexEntry.LISTING_TIER
 }
@@ -101,7 +103,7 @@ object TasteRanking {
         // Не додавати thenBy { startsAt }: серед того, що вже йде, найдовший прокат знову стане першим.
         // sortedWith стабільне, рівні лишаються в порядку сервера.
         return keyed.sortedWith(compareBy<Triple<T, Int, Instant?>> { it.first.tier }.then(first)
-            .then(compareBy(nullsLast()) { it.third })).map { it.first }
+            .then(compareBy { !it.first.firsthand }).then(compareBy(nullsLast()) { it.third })).map { it.first }
     }
 
     /** Кеш поясів: TimeZone.of — найдорожча операція тут. */

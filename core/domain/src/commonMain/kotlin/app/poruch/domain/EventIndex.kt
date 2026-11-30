@@ -35,6 +35,8 @@ data class EventIndexEntry(
 
     val isCommunity get() = origin == EventOrigin.COMMUNITY
 
+    override val firsthand get() = source == ORGANIZER_SOURCE
+
     val seatsLeft get() = capacity?.let { (it - attendeeCount).coerceAtLeast(0) }
     val isFull get() = seatsLeft == 0
 
@@ -46,6 +48,9 @@ data class EventIndexEntry(
     val startInstant: Instant? get() = runCatching { Instant.parse(startsAt) }.getOrNull()
 
     companion object {
+        /** Slug джерела в `event_sources`: події з Instagram організатора за його згодою (`tools/ingest/radar.py`). */
+        const val ORGANIZER_SOURCE = "instagram"
+
         /** Щабель афіші — останній ([Rankable.tier]). */
         const val LISTING_TIER = 2
     }

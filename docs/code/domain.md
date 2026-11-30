@@ -89,6 +89,9 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
   an organizer (`origin = 'community'`, including events without sign-up that arrive as `partner`, and "looking for
   company" rooms), 2 imported listing. It is position 16 of the discovery index (`Rankable.tier`); an older server
   without it gives pinned 0 and the rest 2. Changing the tiers needs only SQL (`private.discover_index`), no app build.
+- On an equal score the organizer's own announcement (`firsthand`: index source `instagram`, imported from the
+  organizer's Instagram with consent) goes before a listing, then time decides. Taste still wins: a higher-scored
+  listing stays above it.
   Weights: interest 40, free time slot 25, crowd size 15, room with free seats 10, someone looking for company 10,
   soon (fades over 72 h) up to 10. The time key of an event already underway is "now", matching the server's
   `greatest(starts_at, now())`. Sorting is stable; do not add a secondary `startsAt` key (a long run would jump to
@@ -105,7 +108,7 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
   "following".
 - Duplicates: only listings at the same point and the same minute, different sources, title similarity ≥ 0.55
   (max of Dice and containment over 5-letter stems without genre words). Same-source events are never merged
-  (two halls). A pinned duplicate stays the representative. Unchanged lists are returned as the same object
+  (two halls). A pinned duplicate stays the representative, then the organizer's own announcement. Unchanged lists are returned as the same object
   because the platforms compare by reference.
 - Series: run after `DuplicateEvents.fold`, otherwise one session from two sellers becomes two sessions. Runs are
   grouped by exact equality of the normalized title tokens at one point; there is deliberately no similarity

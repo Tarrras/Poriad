@@ -37,6 +37,17 @@ class DuplicateEventsTest {
     }
 
     @Test
+    fun `the organizer's own announcement represents the merged card`() {
+        val folded = DuplicateEvents.fold(
+            listOf(
+                entry("a", "Балет \"Баядерка\"", source = "karabas"),
+                entry("b", "Баядерка (ОНАТОБ)", source = EventIndexEntry.ORGANIZER_SOURCE)
+            )
+        )
+        assertEquals("b", folded.single().id)
+    }
+
+    @Test
     fun `titles reworded past recognition still merge`() {
         val pairs = listOf(
             "Star Wars. Symphony Orchestra" to "Star Wars. Симфонічний концерт",
