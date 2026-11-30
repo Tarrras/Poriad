@@ -56,7 +56,7 @@ object EventSeries {
         if (target.isCommunity || target.startsAtInstant() == null) return emptyList()
         val tokens = with(DuplicateEvents) { target.title.tokens() }
         if (tokens.isEmpty()) return emptyList()
-        val place = MapPins.placeOf(target)
+        val place = MapPins.placeOf(target) ?: return emptyList()
         val siblings = index.filter { entry ->
             entry.id != event.id && !entry.isCommunity && MapPins.placeOf(entry) == place &&
                 with(DuplicateEvents) { entry.title.tokens() } == tokens
@@ -82,7 +82,7 @@ object EventSeries {
     private fun EventIndexEntry.seriesPlace(): Long? {
         if (isCommunity) return null
         if (startsAtInstant() == null) return null
-        val place = MapPins.placeOf(this)
+        val place = MapPins.placeOf(this) ?: return null
         return place.latitude * 1_000_003L + place.longitude
     }
 

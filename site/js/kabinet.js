@@ -3,10 +3,10 @@
 // організатора. Вхід (Google або пошта з паролем, docs/web-auth.md) — auth.js, дані —
 // ті самі функції бази, що в застосунку; сторінка перевіряє лише очевидне, решту каже сервер. Чисті правила вгорі (дати,
 // тривалість, медіа, текст для Threads) перевіряє `node tools/kabinet_test.mjs`; DOM — нижче, лише в браузері.
-import { SUPABASE, CATEGORIES, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track } from "./poriad.js?v=24";
-import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=24";
+import { SUPABASE, CATEGORIES, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track } from "./poriad.js?v=25";
+import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=25";
 import { session, verifyCode, google, completeRedirect, rpc, upload, signOut, inAppBrowser, browserLinks, signInWithPassword, signUp, resendSignup,
-  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=24";
+  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=25";
 
 // ---- Дати. Усі п'ять міст в одному поясі; подія з іншим поясом (з застосунку) редагується у своєму.
 export const TZ = "Europe/Kyiv";
@@ -159,7 +159,7 @@ export function priceProblem(price) {
 export const priceParam = (price) => String(price ?? "").trim() ? Math.round(Number(price)) : 0;
 
 // ---- «Пост для Threads» (1.5) — у poriad.js: той самий текст ділить і сторінка події (1.6).
-export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=24";
+export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=25";
 
 // ---- Анімації публікації (1.6, design/lottie/LICENSES.md): корінець запечений кольором музики — фарбуємо в жанр.
 const MUSIC_STUB = [0x60, 0x41, 0xb1].map((v) => v / 255);
@@ -496,6 +496,10 @@ const avatarHtml = (name, url) => (url ? `<img src="${esc(url)}" alt="">` : esc(
 function paintNav() {
   $("[data-account-link]").hidden = !me;
   if (me) $("[data-nav-avatar]").innerHTML = avatarHtml(cardName() || me.email, card?.user_id === me.id ? card.avatar_url : null);
+  // Підпис біля кнопки «Опублікувати»: від чийого імені вийде подія.
+  const name = me && card?.user_id === me.id ? cardName() : "";
+  $("[data-byline]").hidden = !name;
+  $("[data-byline-name]").textContent = name;
 }
 
 /**
@@ -560,12 +564,17 @@ function finishAuth(ok) {
 /** Куди повернути людину з Google чи з листа: маршрут і «опублікувати», з якими вона пішла. */
 const comeback = () => ({ hash: location.hash, ...auth.intent });
 
-/** Чи має акаунт імʼя (вік перевіряє створення події: `AGE_REQUIRED`). */
+// Імʼя з Google ніхто не обирав, а воно стоїть біля подій («Організатор · …»): кожен один раз підтверджує, як його підписувати.
+const NAME_CONFIRMED = "poriad:kab-name";
+const nameConfirmed = () => { try { return localStorage.getItem(NAME_CONFIRMED) === me.id; } catch { return true; } };
+const confirmName = () => { try { localStorage.setItem(NAME_CONFIRMED, me.id); } catch { /* приватне вікно */ } };
+
+/** Чи має акаунт підтверджене імʼя (вік перевіряє створення події: `AGE_REQUIRED`). */
 async function profileReady() {
   if (ready === me.id) return true;
   await loadCard(true);
   $("[name=name]", auth.dialog).value = cardName();
-  if (cardName()) ready = me.id;
+  if (cardName() && nameConfirmed()) ready = me.id;
   return ready === me.id;
 }
 /** Після будь-якого входу: імʼя вже є — готово, ні — крок імені. */
@@ -614,6 +623,7 @@ function setupAuth() {
   }
   setupReveal(form);
   $("[data-auth-close]").addEventListener("click", () => finishAuth(false));
+  $("[data-byline-edit]").addEventListener("click", () => { $("[name=name]", auth.dialog).value = cardName(); signIn({ at: "profile" }); });
   auth.dialog.addEventListener("cancel", () => finishAuth(false));
   auth.dialog.addEventListener("close", () => clearSecrets(form));
   $("[data-google]").addEventListener("click", () => google(returnTo(), comeback()));
@@ -711,6 +721,7 @@ function setupAuth() {
       const name = named(form.name);
       await authed(`/rest/v1/profiles?id=eq.${me.id}`, { method: "PATCH", body: JSON.stringify({ display_name: name }) });
       await rpc("confirm_adult");
+      confirmName();
       ready = me.id;
       if (card) card = { ...card, display_name: name };
       paintNav();
@@ -1072,6 +1083,7 @@ function setupAccount() {
       // Старе фото — геть зі сховища, як у застосунку; збій не важить: профіль уже збережено.
       if (before && before !== avatar && before.includes(`/event-images/${me.id}/avatar/`)) removeFiles([{ url: before }], []);
       card = { ...(card ?? { user_id: me.id }), display_name: name, bio: bio || null, avatar_url: avatar };
+      confirmName();
       ready = me.id;
       paintAccount();
       paintNav();
@@ -1238,6 +1250,7 @@ async function showEvent(id) {
   $("[data-event-when]").textContent = overline(event, new Date(), true);
   $("[data-event-place]").textContent = [[event.address, event.city].filter(Boolean).join(", "),
     Number(event.price_min) > 0 ? `${priceText(event.price_min)}, ${payWay(event)}` : "", event.link_only ? "лише за посиланням" : "",
+    event.address_hidden ? "адреса — лише учасникам" : "",
     event.promo_code ? `промокод ${event.promo_code}` : ""].filter(Boolean).join(" · ");
   $("[data-open]").href = `/e/${event.id}`;
   $("[data-edit]").href = `#/e/${event.id}/edit`;
@@ -1737,7 +1750,7 @@ export function eventDraft(e) {
     lat: e.latitude, lon: e.longitude, placed: true, startDate: start.date, startTime: start.time, endDate: end.date, endTime: end.time,
     capacity: e.capacity ?? 10, minAge: e.min_age ?? 18, maxAge: e.max_age ?? "", approval: Boolean(e.approval_required), contact: e.contact_url ?? "", tz,
     payOnline: Boolean(e.pay_online), prepay: Boolean(e.prepay), paid: Number(e.price_min) > 0, refund: e.refund_policy ?? "",
-    linkOnly: Boolean(e.link_only),
+    linkOnly: Boolean(e.link_only), addressHidden: Boolean(e.address_hidden),
     price: Number(e.price_min) > 0 ? String(Math.round(Number(e.price_min))) : "",
     how: howOf(e), ticket: e.origin === "partner" ? e.canonical_url ?? "" : "",
     // Промокод `event_details` віддає, поки діє. Строк «до початку» — порожнім полем, свій — останнім днем дії.
@@ -1752,6 +1765,7 @@ function fill(d) {
   f.city.value = CITIES.some((c) => c.name === d.city) ? d.city : CITIES[0].name;
   f.approval.checked = Boolean(d.approval);
   f.linkOnly.checked = Boolean(d.linkOnly);
+  f.addressHidden.checked = Boolean(d.addressHidden);
   // Стара чернетка без прапорця — платна, якщо є ціна.
   for (const radio of $$("[name=entry]", f)) radio.checked = radio.value === ((d.paid ?? Boolean(String(d.price ?? "").trim())) ? "paid" : "free");
   for (const radio of $$("[name=pay]", f)) radio.checked = radio.value === (d.payOnline ? "online" : d.prepay ? "prepay" : "onsite");
@@ -1777,7 +1791,7 @@ function fill(d) {
 /** Форма → чернетка. */
 function draft() {
   const f = form();
-  const d = { id: f.dataset.id || null, tz: f.dataset.tz || TZ, category: f.dataset.category || null, approval: f.approval.checked, linkOnly: f.linkOnly.checked, city: f.city.value, ...place,
+  const d = { id: f.dataset.id || null, tz: f.dataset.tz || TZ, category: f.dataset.category || null, approval: f.approval.checked, linkOnly: f.linkOnly.checked, addressHidden: f.addressHidden.checked, city: f.city.value, ...place,
     payOnline: f.pay.value === "online", prepay: f.pay.value === "prepay", paid: f.entry.value === "paid", refund: f.refund.value, payTerms: f.payterms.checked, how: f.how.value,
     lineup: lineup.map((a) => ({ id: a.id ?? null, name: a.name, own: Boolean(a.own) })), repeat: f.repeat.checked };
   for (const name of FIELDS) d[name] = f[name].value;
@@ -2208,6 +2222,8 @@ export function params(d, id) {
     p_prepay: room && !online && Boolean(d.prepay),
     // Теж завжди явно: правка відкривається з `my_events`, де сервер віддає link_only. Без 20261203120000 — спершу міграція.
     p_link_only: Boolean(d.linkOnly),
+    // І це явно: у update_event null — «не міняти». Сервер скидає його в події без запису. Без 20261207120000 — спершу міграція.
+    p_address_hidden: room && Boolean(d.addressHidden),
     // Спосіб входу шлемо, лише коли він не «запис» (чи був не «запис»): звичайна подія публікується й на базі без 20261129120000.
     ...(room && editing?.origin !== "partner" ? {} : { p_entry: how, p_ticket_url: how === "tickets" ? String(d.ticket ?? "").trim() : null }),
   };
@@ -2454,7 +2470,7 @@ function setupEditor() {
 }
 
 async function start() {
-  ui = await import("./ui.js?v=24");
+  ui = await import("./ui.js?v=25");
   window.poriadReady = true;
   setupAuth();
   setupAccount();

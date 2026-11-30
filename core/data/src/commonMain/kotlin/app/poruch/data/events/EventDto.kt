@@ -89,6 +89,7 @@ internal data class EventDto(
     @SerialName("refund_policy") val refundPolicy: String? = null,
     @SerialName("prepay") val prepay: Boolean? = null,
     @SerialName("link_only") val linkOnly: Boolean? = null,
+    @SerialName("address_hidden") val addressHidden: Boolean? = null,
     @SerialName("promo_code") val promoCode: String? = null,
     @SerialName("promo_note") val promoNote: String? = null,
     @SerialName("promo_until") val promoUntil: String? = null
@@ -125,7 +126,8 @@ internal data class EventDto(
             payOnline = payOnline && (priceMin ?: 0.0) > 0,
             refundPolicy = RefundPolicy.of(refundPolicy),
             prepay = prepay == true && (priceMin ?: 0.0) > 0,
-            linkOnly = linkOnly == true
+            linkOnly = linkOnly == true,
+            addressHidden = addressHidden == true
         )
     }
 
@@ -145,7 +147,8 @@ internal data class EventDto(
             state = state,
             previousStartsAt = previousStartsAt.takeIf { state == ListingState.SCHEDULED },
             checkedAt = checkedAt,
-            offers = offers.mapNotNull { it.domain() }
+            offers = offers.mapNotNull { it.domain() },
+            byOrganizer = EventOrigin.fromKey(origin) == EventOrigin.PARTNER
         )
     }
 }

@@ -471,7 +471,7 @@ private struct WhereSection: View {
                 text: editor.pointChosen ? Copy.address_point_set : Copy.address_or_map
             )
         }
-        if let audience = editor.audience, editor.form.linkOnly != true {
+        if let audience = editor.audience, editor.form.linkOnly != true, editor.form.addressHidden != true {
             HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
                 PoruchIcon(glyph: PoruchIcons.bell, size: 15).foregroundStyle(Palette.inkTertiary)
                 Text(Copy.editor_audience(audience)).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
@@ -505,6 +505,14 @@ private struct WhereSection: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(Copy.link_only_label).font(PoruchFont.bodyText).foregroundStyle(Palette.ink)
                 Text(Copy.link_only_hint).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }.tint(Palette.brand)
+        .padding(Space.lg).cardSurface()
+        Toggle(isOn: Binding(get: { editor.form.addressHidden == true }, set: { editor.form.addressHidden = $0 })) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(Copy.address_hidden_label).font(PoruchFont.bodyText).foregroundStyle(Palette.ink)
+                Text(Copy.address_hidden_hint).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }.tint(Palette.brand)

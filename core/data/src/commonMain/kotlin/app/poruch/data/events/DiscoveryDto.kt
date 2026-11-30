@@ -57,12 +57,13 @@ private object Column {
 private fun JsonArray.indexEntry(): EventIndexEntry? {
     if (size < Column.WIDTH) return null
     val id = text(Column.ID) ?: return null
-    val latitude = number(Column.LATITUDE) ?: return null
-    val longitude = number(Column.LONGITUDE) ?: return null
+    // Обидві або жодної: без координат подія лишається в стрічці, але не на мапі.
+    val latitude = number(Column.LATITUDE)
+    val longitude = number(Column.LONGITUDE)?.takeIf { latitude != null }
     val pinned = int(Column.PINNED) == 1
     return EventIndexEntry(
         id = id,
-        latitude = latitude,
+        latitude = latitude?.takeIf { longitude != null },
         longitude = longitude,
         category = EventCategory.fromKey(text(Column.CATEGORY)),
         startsAt = text(Column.STARTS_AT).orEmpty(),

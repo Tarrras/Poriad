@@ -300,10 +300,11 @@ struct EventMap: UIViewRepresentable {
         let focusKey = "\(selectedID ?? "")#\(eventsRevision)#\(filterKey)"
         if context.coordinator.focusedID != selectedID, context.coordinator.focusKey != focusKey {
             context.coordinator.focusKey = focusKey
-            if let id = selectedID, let event = events.first(where: { $0.id == id }) {
+            if let id = selectedID, let event = events.first(where: { $0.id == id }),
+               let latitude = event.latitude?.doubleValue, let longitude = event.longitude?.doubleValue {
                 context.coordinator.focusedID = id
                 map.setCenter(
-                    CLLocationCoordinate2D(latitude: event.latitude, longitude: event.longitude),
+                    CLLocationCoordinate2D(latitude: latitude, longitude: longitude),
                     zoomLevel: max(map.zoomLevel, focusZoom), animated: animated
                 )
             } else {

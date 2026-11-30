@@ -199,7 +199,7 @@ fun DetailScreen(state: DetailState, onIntent: (DetailIntent) -> Unit, focusRequ
                         event.gathering?.takeIf { !state.screen.organizer || it.attendeeCount > 0 || state.screen.attendees.isNotEmpty() }
                             ?.let { People(state, it, onIntent) }
                         if (state.screen.canAsk) AskOrganizer(state, onIntent)
-                        Venue(event, state.screen.followingPlace, onIntent)
+                        if (!event.addressLocked) Venue(event, state.screen.followingPlace, onIntent)
                         if (!state.screen.organizer && !state.screen.cancelled && !state.screen.ended) Safety(state, onIntent)
                         Description(event, onIntent)
                         if (!state.screen.organizer && state.screen.othersHere.isNotEmpty()) OthersHere(state.screen.othersHere, event.placeName, onIntent)
@@ -333,9 +333,10 @@ internal fun StickyAction(
         modifier = modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = Spacing.md, vertical = Spacing.sm),
         radius = Corner.xl, surface = colors.surfaceRaised, elevation = Elevation.overlay
     ) {
+        // Висоту панелі задає корінець: без кнопки пояснення стоїть посередині, а не над порожнечею.
         Column(
-            Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md)
+            Modifier.fillMaxHeight().padding(horizontal = Spacing.lg, vertical = Spacing.md),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md, Alignment.CenterVertically)
         ) {
             val hint = @Composable { modifier: Modifier ->
                 Text(
@@ -451,6 +452,7 @@ internal fun stickyHint(state: DetailState): String {
         return when {
             listing.state == ListingState.POSTPONED -> stringResource(R.string.state_postponed_summary)
             listing.isWithdrawn -> stringResource(R.string.state_unknown)
+            state.screen.ended -> stringResource(R.string.event_ended)
             state.screen.sessionStarted -> stringResource(R.string.session_started_hint)
             listing.isOpenEntry -> stringResource(R.string.listing_open_entry)
             listing.hasSource || listing.priceMin != null -> listingPrice(listing)

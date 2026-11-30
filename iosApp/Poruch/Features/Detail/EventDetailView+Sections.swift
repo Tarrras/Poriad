@@ -36,10 +36,12 @@ extension EventDetailView {
                     ScrimButton(glyph: PoruchIcons.chevronLeft, label: Copy.back) { dismiss() }
                     Spacer()
                     if event.media.count > 1 { MediaDots(count: event.media.count, scroll: scroll); Spacer() }
-                    ScrimButton(
-                        glyph: view.saved ? PoruchIcons.bookmarkFilled : PoruchIcons.bookmark,
-                        label: view.saved ? Copy.unsave : Copy.save
-                    ) { actions.toggleSaved(event) }
+                    if view.canSave {
+                        ScrimButton(
+                            glyph: view.saved ? PoruchIcons.bookmarkFilled : PoruchIcons.bookmark,
+                            label: view.saved ? Copy.unsave : Copy.save
+                        ) { actions.toggleSaved(event) }
+                    }
                 }.padding(Space.page)
             }
     }
@@ -61,7 +63,7 @@ extension EventDetailView {
     func coverMeta(_ event: Event, _ view: DetailScreenState) -> String {
         var parts = [categoryName(event.category)]
         if let listing = view.listing {
-            parts.append(Copy.listing_badge(listing.sellerNames))
+            parts.append(listing.badge)
         }
         return parts.filter { !$0.isEmpty }.joined(separator: " · ")
     }
@@ -165,7 +167,7 @@ extension EventDetailView {
     func facts(_ event: Event) -> some View {
         var cells: [(String, String)] = [
             (Copy.date, eventDate(event)),
-            (Copy.where, [event.city, event.address].filter { !$0.isEmpty }.joined(separator: " · "))
+            (Copy.where, [event.city, addressText(event)].filter { !$0.isEmpty }.joined(separator: " · "))
         ]
         if let room = event.gathering {
             cells.append((Copy.organizer_short, room.organizerName.isEmpty ? Copy.organizer_short : room.organizerName))
@@ -259,14 +261,21 @@ extension EventDetailView {
         .accessibilityLabel(Copy.person_open("\(name)"))
     }
 
+    func addressText(_ event: Event) -> String {
+        guard event.addressLocked else { return event.address }
+        return event.gathering?.approvalRequired == true ? Copy.address_after_approval : Copy.address_after_join
+    }
+
     func externalActions(_ event: Event, _ view: DetailScreenState) -> some View {
         HStack(alignment: .top, spacing: Space.sm) {
             Button { actions.openCalendar() } label: {
                 RoundAction(title: Copy.calendar_short, enabled: !view.cancelled) { PoruchIcon(glyph: PoruchIcons.calendar, size: 20) }
             }.buttonStyle(PressableStyle()).disabled(view.cancelled)
-            Button { SystemActions.openInMaps(event) } label: {
-                RoundAction(title: Copy.rate_tag_route) { PoruchIcon(glyph: PoruchIcons.directions, size: 20) }
-            }.buttonStyle(PressableStyle())
+            if !event.addressLocked {
+                Button { SystemActions.openInMaps(event) } label: {
+                    RoundAction(title: Copy.rate_tag_route) { PoruchIcon(glyph: PoruchIcons.directions, size: 20) }
+                }.buttonStyle(PressableStyle())
+            }
             if sharesOnPanel(view) {
                 // Поширення — на панелі дії.
             } else if view.canInvite && view.shareMode == .promote {
@@ -289,9 +298,11 @@ extension EventDetailView {
                 }.buttonStyle(PressableStyle())
                 .simultaneousGesture(TapGesture().onEnded { model.app.eventShared() })
             }
-            Button { screen.handedOff = true; model.app.selectEvent(id: screen.cardID()); openMap() } label: {
-                RoundAction(title: Copy.on_map) { PoruchIcon(glyph: PoruchIcons.map, size: 20) }
-            }.buttonStyle(PressableStyle())
+            if !event.addressLocked {
+                Button { screen.handedOff = true; model.app.selectEvent(id: screen.cardID()); openMap() } label: {
+                    RoundAction(title: Copy.on_map) { PoruchIcon(glyph: PoruchIcons.map, size: 20) }
+                }.buttonStyle(PressableStyle())
+            }
         }
     }
 
@@ -680,6 +691,8 @@ extension EventDetailView {
                 }
             }
             .padding(.horizontal, Space.lg).padding(.vertical, Space.md)
+            // Висоту панелі задає корінець: без кнопки пояснення стоїть посередині, а не над порожнечею.
+            .frame(maxHeight: .infinity, alignment: .leading)
         } stub: {
             StubTime(event: event)
         }
@@ -879,7 +892,7 @@ extension EventDetailView {
 
     @ViewBuilder func ticketsBlock(_ event: Event, _ listing: Listing, _ view: DetailScreenState) -> some View {
         if !view.myTickets.isEmpty { yourTickets(view.myTickets) }
-        tickets(event, listing, view)
+        if view.hasTicketsCard { tickets(event, listing, view) }
         if view.canAddTicket { haveTicket() }
     }
 

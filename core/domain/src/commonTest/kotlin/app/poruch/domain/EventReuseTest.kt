@@ -74,6 +74,15 @@ class EventReuseTest {
         assertFalse(EventEdit.draft(club)!!.linkOnly)
     }
 
+    @Test fun aHiddenAddressStaysOutOfTheAnnouncement() {
+        val hidden = club.copy(gathering = club.gathering!!.copy(addressHidden = true))
+        assertTrue(EventEdit.draft(hidden)!!.addressHidden)
+        assertTrue(EventRepeat.draft(hidden, Instant.parse("2026-10-01T12:00:00Z"))!!.addressHidden)
+        val post = ThreadsPost.text(hidden)
+        assertFalse("Протісто" in post, "адресу бачать лише підтверджені")
+        assertTrue("· Київ" in post)
+    }
+
     @Test fun anEditDraftKnowsWhatTheEditorOpenedWith() {
         val video = EventMedia(MediaKind.VIDEO, "https://s/e1/v.mp4", "https://s/e1/p.jpg")
         val full = EventEdit.draft(club.copy(media = listOf(video), mediaLoaded = true))!!

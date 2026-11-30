@@ -534,7 +534,7 @@ private fun GoingHero(event: Event, unread: Int, onIntent: (MyEventsIntent) -> U
             if (event.isCancelled) TicketStamp(stringResource(R.string.cancelled_short), BadgeTone.Danger) else EventDescriptor(event)
         }) { onIntent(MyEventsIntent.OpenEvent(event.id)) }
         PanelActions { weight ->
-            SecondaryButton(
+            if (!event.addressLocked) SecondaryButton(
                 stringResource(R.string.open_in_maps),
                 { context.openInMaps(event) },
                 weight,

@@ -41,7 +41,8 @@ data class EditorForm(
     // Платно без ціни — помилка ціни, а не безкоштовна подія.
     val paid: Boolean = false,
     val template: MeetupTemplate? = null,
-    val linkOnly: Boolean = false
+    val linkOnly: Boolean = false,
+    val addressHidden: Boolean = false
 ) {
     // З самих координат, а не з прапорця: прапорець розходився з ними.
     val point: Pair<Double, Double>?
@@ -60,7 +61,7 @@ data class EditorForm(
             minAge = minAge.toInt(), maxAge = maxAge.trim().takeIf { it.isNotEmpty() }?.toInt(),
             approvalRequired = approvalRequired, contactUrl = ContactRules.normalize(contactUrl), media = media,
             mediaBase = mediaBase, price = if (paid) price.trim().toInt() else null, prepay = paid && prepay,
-            linkOnly = linkOnly, template = template?.key
+            linkOnly = linkOnly, addressHidden = addressHidden, template = template?.key
         ).also {
             if (!SafetyRules.isAgeLimit(it.minAge, it.maxAge)) error("age limits")
             if (!ContactRules.isContactUrl(it.contactUrl)) error("contact url")

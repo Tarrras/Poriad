@@ -108,3 +108,8 @@ extension AppMessage {
         }
     }
 }
+
+extension Listing {
+    /// Подія з кабінету без запису — «Організатор», а не «Афіша».
+    var badge: String { byOrganizer ? Copy.organizer_badge(sourceName) : Copy.listing_badge(sellerNames) }
+}

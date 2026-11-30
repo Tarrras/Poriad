@@ -205,6 +205,11 @@ assert.equal(eventDraft({ ...pricedEvent, pay_online: true }).payOnline, true, "
 assert.equal(eventDraft({ ...pricedEvent, prepay: true }).prepay, true);
 assert.equal(params(eventDraft({ ...pricedEvent, prepay: true }), "e1").p_prepay, true);
 assert.equal(params(eventDraft(pricedEvent), "e1").p_prepay, false);
+// Адреса лише учасникам (20261207120000): правка несе прапорець, збереження шле його завжди (null у update_event — «не міняти»).
+assert.equal(params(eventDraft({ ...pricedEvent, address_hidden: true }), "e1").p_address_hidden, true);
+assert.equal(params(eventDraft(pricedEvent), "e1").p_address_hidden, false, "зняли — шлемо false");
+assert.equal(params({ ...eventDraft({ ...pricedEvent, address_hidden: true }), how: "open" }, "e1").p_address_hidden, false, "без запису — нема кому показати");
+assert.equal(threadsPost({ ...pricedEvent, address_hidden: true, place_name: "Кафе" }).split("\n")[1], "пн, 2 листопада, 19:00 · Київ", "у публічному пості — лише місто");
 // Склад і серія.
 {
   const { lineupParams, lineupChoices, seriesDates, seriesNote, LINEUP_MAX, SERIES_MAX } = await import("../site/js/kabinet.js");

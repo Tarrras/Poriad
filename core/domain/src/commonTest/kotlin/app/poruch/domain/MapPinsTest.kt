@@ -13,6 +13,13 @@ class MapPinsTest {
     )
 
     @Test
+    fun `an event without coordinates gets no pin`() {
+        val hidden = event("h", 0.0, 0.0, "2026-10-17T15:00:00Z").copy(latitude = null, longitude = null)
+        val pins = MapPins.group(listOf(hidden, event("a", 50.45, 30.52, "2026-10-17T15:00:00Z")))
+        assertEquals(listOf(listOf("a")), pins.map { it.eventIds })
+    }
+
+    @Test
     fun `venues three metres apart do not collapse`() {
         // Стара згортка ключа `lat*31 + lon` давала цим точкам одне число.
         val pins = MapPins.group(

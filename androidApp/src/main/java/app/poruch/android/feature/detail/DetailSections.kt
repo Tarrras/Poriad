@@ -561,7 +561,7 @@ private fun checkedText(checked: CheckedLabel): String = when (checked.day) {
 @Composable
 internal fun TicketsBlock(state: DetailState, listing: Listing, onIntent: (DetailIntent) -> Unit, addTicket: (String) -> Unit) {
     if (state.screen.myTickets.isNotEmpty()) YourTickets(state.screen.myTickets)
-    Tickets(state, listing, onIntent)
+    if (state.screen.hasTicketsCard) Tickets(state, listing, onIntent)
     if (state.screen.canAddTicket) HaveTicket { addTicket("detail") }
 }
 
@@ -659,7 +659,9 @@ internal fun Facts(event: Event) {
     val priceLabel = stringResource(R.string.price_fact)
     val cells = buildList {
         add(Triple(stringResource(R.string.when_label), eventTime(event, dateWords()), null))
-        add(Triple(stringResource(R.string.where), listOf(event.city, event.address).filter { it.isNotBlank() }.joinToString(" · "), null))
+        val address = if (!event.addressLocked) event.address
+            else stringResource(if (event.gathering?.approvalRequired == true) R.string.address_after_approval else R.string.address_after_join)
+        add(Triple(stringResource(R.string.where), listOf(event.city, address).filter { it.isNotBlank() }.joinToString(" · "), null))
         event.gathering?.let { room ->
             add(Triple(stringResource(R.string.organizer_short), room.organizerName.ifBlank { stringResource(R.string.organizer_short) }, null))
             add(Triple(stringResource(R.string.capacity_label), stringResource(R.string.attendees_short, room.attendeeCount, room.capacity), null))
@@ -777,7 +779,9 @@ internal fun PersonRow(name: String, avatarUrl: String?, caption: String? = null
 internal fun ExternalActions(state: DetailState, onIntent: (DetailIntent) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         RoundAction(PoruchIcons.calendar, stringResource(R.string.calendar_short), { onIntent(DetailIntent.AddToCalendar) }, Modifier.weight(1f), enabled = !state.screen.cancelled)
-        RoundAction(PoruchIcons.directions, stringResource(R.string.open_in_maps), { onIntent(DetailIntent.OpenInMaps) }, Modifier.weight(1f))
+        if (state.screen.event?.addressLocked != true) RoundAction(
+            PoruchIcons.directions, stringResource(R.string.open_in_maps), { onIntent(DetailIntent.OpenInMaps) }, Modifier.weight(1f)
+        )
         when {
             state.screen.action == DetailAction.ORGANIZER -> {}
             state.screen.canInvite -> RoundAction(
@@ -786,7 +790,7 @@ internal fun ExternalActions(state: DetailState, onIntent: (DetailIntent) -> Uni
             )
             else -> RoundAction(PoruchIcons.share, stringResource(R.string.share), { onIntent(DetailIntent.Share) }, Modifier.weight(1f))
         }
-        RoundAction(PoruchIcons.map, stringResource(R.string.on_map), { onIntent(DetailIntent.OpenMap) }, Modifier.weight(1f))
+        if (state.screen.event?.addressLocked != true) RoundAction(PoruchIcons.map, stringResource(R.string.on_map), { onIntent(DetailIntent.OpenMap) }, Modifier.weight(1f))
     }
 }
 

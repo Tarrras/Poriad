@@ -60,6 +60,17 @@ assert.ok(!community.includes("data-ask>"), "без організатора п�
 assert.ok(!imported.includes("data-ask>"), "в афіші організатора нема");
 assert.ok(!eventPage(host, new Date("2026-10-05T00:00:00Z")).includes("data-ask>"), "минула — без кнопки");
 
+// Адреса лише учасникам (20261207120000): гостю — місто й обіцянка, без маршруту за координатами клітинки.
+const hidden = { ...base, address: "", address_hidden: true, latitude: 50.45, longitude: 30.55 };
+const locked = eventPage(hidden, now);
+assert.ok(!locked.includes("google.com/maps") && !locked.includes("30.55"), "координати клітинки нікуди не йдуть");
+assert.ok(locked.includes("<small data-address-hidden>Адресу покажемо, щойно організатор підтвердить участь</small>"));
+assert.ok(locked.includes("<a data-route hidden rel=\"noopener\">"), "маршрут — прихований, без href: його вмикає join.js учаснику");
+assert.ok(eventPage({ ...hidden, approval_required: false }, now).includes("Адресу покажемо, щойно запишетеся"));
+assert.ok(locked.includes('<meta name="description" content="') && !locked.includes("Хрещатик"));
+assert.ok(eventPage({ ...base, address_hidden: true }, now).includes("google.com/maps"), "організатор чи учасник — з адресою, як звичайна");
+assert.ok(!community.includes("data-address-hidden") && !community.includes("data-route"));
+
 const withShelters = eventPage(base, now, shelters);
 assert.ok(withShelters.includes("<h2>Безпека</h2>") && withShelters.includes("Метро · 66 м · Є пандус"));
 assert.ok(!withShelters.includes("<b>»"), "адреса укриття екранується");
@@ -82,7 +93,7 @@ assert.equal(curfewNote({ ...base, ends_at: null }, curfew, now), null, "без 
 assert.equal(curfewNote(base, { starts: "x", ends: "05:00" }, now), null, "зламані години — без рядка");
 // «Шукаю компанію» — друга дія афішної події, шторкою з event.js; на зустрічі людей і минулій — нема.
 const company = eventPage({ ...base, origin: "import", canonical_url: "https://concert.ua/x", source_name: "Concert.ua" }, now);
-assert.ok(company.includes('data-lock="company">') && company.includes('<script type="module" src="/js/event.js?v=24"></script>'));
+assert.ok(company.includes('data-lock="company">') && company.includes('<script type="module" src="/js/event.js?v=25"></script>'));
 assert.ok(company.indexOf("Квитки на Concert.ua") < company.indexOf('data-lock="company"'), "квитки — головна, компанія — під ними");
 assert.ok(!community.includes('data-lock="company"') && !community.includes("/js/event.js"), "зустріч людей — без неї");
 assert.ok(!eventPage({ ...base, origin: "import", canonical_url: "https://concert.ua/x" }, new Date("2026-10-05T00:00:00Z")).includes('data-lock="company"'), "минула — ні");
@@ -195,7 +206,7 @@ assert.ok(promoted.includes("<b>PORIAD15</b> · −15% на квитки &lt;b&g
 assert.ok(promoted.includes('data-promo="PORIAD15" data-event=') && promoted.includes("Скопіювати</button>"));
 assert.ok(promoted.indexOf("data-promo=") < promoted.indexOf('class="actions"') && promoted.indexOf("data-promo=") < promoted.indexOf("Квитки на Concert.ua"),
   "над діями й квитками");
-assert.ok(promoted.includes('<script type="module" src="/js/promo.js?v=24"></script>'), "кнопка — файлом з домену, без inline");
+assert.ok(promoted.includes('<script type="module" src="/js/promo.js?v=25"></script>'), "кнопка — файлом з домену, без inline");
 assert.ok(eventPage({ ...base, promo_code: "PORIAD15" }, now).includes("<b>PORIAD15</b></p>"), "без «що дає» — лише код, і на події від людей");
 for (const [why, e, at] of [["без коду", afisha, now], ["минула", { ...afisha, promo_code: "X1" }, new Date("2026-10-05T00:00:00Z")],
   ["скасована", { ...afisha, promo_code: "X1", status: "cancelled" }, now]]) {

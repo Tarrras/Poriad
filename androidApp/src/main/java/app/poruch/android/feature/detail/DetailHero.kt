@@ -95,7 +95,7 @@ internal fun Hero(event: Event, state: DetailState, scroll: ScrollState, onInten
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(Spacing.md), verticalAlignment = Alignment.CenterVertically) {
             ScrimButton(PoruchIcons.arrowLeft, stringResource(R.string.back)) { onIntent(DetailIntent.Back) }
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { if (media.size > 1) PagerDots(pager) }
-            ScrimButton(
+            if (state.screen.canSave) ScrimButton(
                 if (state.screen.saved) PoruchIcons.bookmarkFilled else PoruchIcons.bookmark,
                 stringResource(if (state.screen.saved) R.string.unsave else R.string.save)
             ) { onIntent(DetailIntent.ToggleSaved) }
@@ -134,7 +134,7 @@ internal fun Hero(event: Event, state: DetailState, scroll: ScrollState, onInten
             val meta = listOfNotNull(
                 stringResource(categoryLabel(event.category)).takeIf { it.isNotBlank() },
                 state.screen.listing?.let {
-                    stringResource(R.string.listing_badge, it.sellerNames)
+                    it.badge()
                 }
             ).joinToString(" · ")
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {

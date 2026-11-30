@@ -5,8 +5,9 @@ import kotlin.time.Instant
 /** Рядок мапи: лише щоб поставити пін, дати бал і склеїти дублікат. Кожне нове поле множиться на кількість подій у місті. */
 data class EventIndexEntry(
     val id: String,
-    val latitude: Double,
-    val longitude: Double,
+    /** Null — адресу приховано від нас ([Event.addressLocked]): подія є в стрічці, але без мітки на мапі. */
+    val latitude: Double?,
+    val longitude: Double?,
     override val category: EventCategory,
     override val startsAt: String,
     override val timeZone: String,
@@ -47,6 +48,10 @@ data class EventIndexEntry(
 
     val startInstant: Instant? get() = runCatching { Instant.parse(startsAt) }.getOrNull()
 
+    /** [block] від точки мітки; null — мітки нема. */
+    inline fun <T> located(block: (latitude: Double, longitude: Double) -> T): T? =
+        block(latitude ?: return null, longitude ?: return null)
+
     companion object {
         /** Slug джерела в `event_sources`: події з Instagram організатора за його згодою (`tools/ingest/radar.py`). */
         const val ORGANIZER_SOURCE = "instagram"
@@ -57,7 +62,7 @@ data class EventIndexEntry(
 }
 
 fun Event.asIndexEntry() = EventIndexEntry(
-    id = id, latitude = latitude, longitude = longitude, category = category,
+    id = id, latitude = latitude.takeUnless { addressLocked }, longitude = longitude.takeUnless { addressLocked }, category = category,
     startsAt = startsAt, timeZone = timeZone, title = title,
     origin = if (isCommunity) EventOrigin.COMMUNITY else EventOrigin.IMPORT,
     source = listing?.sourceName,

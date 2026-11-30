@@ -312,7 +312,7 @@ struct EventDetailView: View, Equatable {
             else if !view.companions.isEmpty && !view.cancelled { companionsSection(view) }
             if let room = view.room, !(view.organizer && view.attendees.isEmpty && room.attendeeCount == 0) { people(room, view) }
             if view.canAsk { askOrganizer(view) }
-            venue(event, view)
+            if !event.addressLocked { venue(event, view) }
             if !view.organizer && !view.cancelled && !view.ended { safety() }
             description(event)
             if !view.organizer && !view.othersHere.isEmpty { othersHereSection(view.othersHere, placeName: event.placeName) }

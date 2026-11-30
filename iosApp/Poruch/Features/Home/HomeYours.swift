@@ -303,10 +303,12 @@ private struct NextPlanCard: View {
             // Великий шрифт: дії одна під одною, три в ряд обрізались.
             let actions = upright ? AnyLayout(VStackLayout(spacing: Space.sm)) : AnyLayout(HStackLayout(spacing: Space.sm))
             actions {
-                PlanButton(
-                    title: Copy.open_in_maps, glyph: PoruchIcons.directions,
-                    highlight: today && !event.hasStarted(now: nowInstant())
-                ) { SystemActions.openInMaps(event) }
+                if !event.addressLocked {
+                    PlanButton(
+                        title: Copy.open_in_maps, glyph: PoruchIcons.directions,
+                        highlight: today && !event.hasStarted(now: nowInstant())
+                    ) { SystemActions.openInMaps(event) }
+                }
                 PlanButton(
                     title: row.chat.map { Copy.chat_short_unread("\($0.unread)") } ?? Copy.chat_short, glyph: PoruchIcons.chat,
                     highlight: row.chat != nil, action: chat

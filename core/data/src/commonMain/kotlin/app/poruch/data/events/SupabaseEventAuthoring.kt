@@ -97,6 +97,8 @@ internal class SupabaseEventAuthoring(
         // Завжди, але сервер без 20261125190000 / 20261203120000 цих параметрів не знає — спершу міграція.
         put("p_prepay", d.prepay && d.price != null)
         put("p_link_only", d.linkOnly)
+        // Без 20261207120000 сервер параметра не знає — спершу міграція.
+        put("p_address_hidden", d.addressHidden)
         // Лише коли є: старий сервер параметра не знає, а відсутній означає «без чату».
         ContactRules.normalize(d.contactUrl)?.let { put("p_contact_url", it) }
     }

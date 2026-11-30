@@ -2,9 +2,9 @@
 // кешує зі сторінкою, а цей скрипт входить (auth.js), записує, показує стан запису й «Після запису». Він же робить
 // `?unfollow` з листа. На сторінці без шторки (афіша) нічого не робить. Правила без DOM — експорти, перевірка —
 // `node tools/join_test.mjs`.
-import { session, sendCode, verifyCode, google, completeRedirect, rpc, signOut, inAppBrowser, browserLinks } from "./auth.js?v=24";
-import { SUPABASE, discover, fold, cardsByIds, esc, displayTitle, stubParts, timeOf, CATEGORIES, price, priceText, threadsPost, threadsIntent, plural, POST_MONTHS } from "./poriad.js?v=24";
-import { threadFeed, sendProof, forgetProofs, openProof, payStage } from "./chat.js?v=24";
+import { session, sendCode, verifyCode, google, completeRedirect, rpc, signOut, inAppBrowser, browserLinks } from "./auth.js?v=25";
+import { SUPABASE, discover, fold, cardsByIds, esc, displayTitle, stubParts, timeOf, CATEGORIES, price, priceText, threadsPost, threadsIntent, plural, POST_MONTHS } from "./poriad.js?v=25";
+import { threadFeed, sendProof, forgetProofs, openProof, payStage } from "./chat.js?v=25";
 
 /** Відповідь бази на запис → стан шторки (таблиця «Інші відповіді на запис»). Невідома — null: показуємо помилку. */
 const OUTCOMES = {
@@ -346,6 +346,7 @@ export function start(sheet) {
     const seen = version;
     const [event] = (await rpc("event_details", { p_event_id: id })) ?? [];
     await claimShare(event);
+    revealAddress(event);
     // Учасники — у факті квитка й на панелі (з ціною на панелі — ціна, тож лише у факті).
     for (const spots of [document.querySelector(".facts [data-spots]"), document.querySelector(".bar [data-spots]")]) {
       if (spots && Number.isInteger(event?.attendee_count)) spots.textContent = event.capacity ? `${event.attendee_count} з ${event.capacity}` : `${event.attendee_count}`;
@@ -355,6 +356,13 @@ export function start(sheet) {
     if (quiet && (working || version !== seen)) return state !== "none";
     setState(next);
     return next !== "none";
+  }
+  /** Адреса лише учасникам: сторінка з кешу в усіх без неї, а підтвердженому й організатору база вже віддала справжню. */
+  function revealAddress(event) {
+    const note = document.querySelector("[data-address-hidden]"), route = document.querySelector("[data-route]");
+    if (!event?.address || !note) return;
+    note.textContent = event.address;
+    if (route) Object.assign(route, { hidden: false, href: `https://www.google.com/maps/dir/?api=1&destination=${Number(event.latitude)},${Number(event.longitude)}` });
   }
   async function leave() {
     const was = state;

@@ -197,7 +197,8 @@ internal class EventUseCases(
             "paid" to (draft.price != null),
             "age" to (draft.minAge != SafetyRules.MIN_SIGNUP_AGE || draft.maxAge != null),
             "chat" to (draft.contactUrl != null),
-            "link_only" to draft.linkOnly
+            "link_only" to draft.linkOnly,
+            "address_hidden" to draft.addressHidden
         )
         // Ключ чернетки живе до кінця вивантаження: перезапуск посеред нього повторить `create_event` з тим самим id.
         val failed = attach(created, draft)?.let { attached ->
@@ -224,7 +225,8 @@ internal class EventUseCases(
             .let { parts -> if (parts.size == 2 && parts[1] in parts[0]) parts.take(1) else parts }.joinToString(", ")
         return PublishedEvent(
             id = id, link = EventLinks.url(id),
-            post = ThreadsPost.text(id, TitleRules.display(draft.title.trim()), draft.startsAt, draft.timeZone, draft.address.trim(), null, draft.description, draft.price, prepay = draft.prepay),
+            post = ThreadsPost.text(id, TitleRules.display(draft.title.trim()), draft.startsAt, draft.timeZone,
+                if (draft.addressHidden) draft.city.trim() else draft.address.trim(), null, draft.description, draft.price, prepay = draft.prepay),
             shareMode = if (draft.linkOnly) ShareMode.FRIEND else ShareMode.PROMOTE,
             title = draft.title.trim(),
             startMillis = Instant.parse(draft.startsAt).toEpochMilliseconds(),

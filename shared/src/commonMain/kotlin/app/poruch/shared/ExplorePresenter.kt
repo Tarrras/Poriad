@@ -99,7 +99,7 @@ data class ExploreScreenState(
     fun countOf(category: EventCategory): Int? = categoryCounts?.let { it[category] ?: 0 }
 
     fun kmFromMe(event: Event): Int? {
-        if (!nearMe) return null
+        if (!nearMe || event.addressLocked) return null
         val meters = metersBetween(nearLatitude, nearLongitude, event.latitude, event.longitude)
         return if (meters <= maxOf(nearAccuracy, 1000.0)) 0 else (meters / 1000).roundToInt()
     }
@@ -177,7 +177,7 @@ class ExplorePresenter(
             ids.firstOrNull()?.let { app.selectEvent(it) }
         } else {
             val wanted = ids.toSet()
-            val points = app.state.value.map.index.filter { it.id in wanted }.mapTo(HashSet()) { it.latitude to it.longitude }
+            val points = app.state.value.map.index.filter { it.id in wanted }.mapNotNullTo(HashSet()) { it.located { latitude, longitude -> latitude to longitude } }
             local.update { it.copy(stackIds = ids, stackPoints = points) }
             app.loadCards(ids)
             app.selectEvent(ids.first())
@@ -193,12 +193,12 @@ class ExplorePresenter(
         val (south, west, north, east) = viewport ?: return
         val shared = app.state.value
         val shown = visibleOf(inDistrict(shared.map.index, shared.map.district), shared.map.category)
-        val onScreen = shown.count { it.latitude in south..north && it.longitude in west..east }
+        val onScreen = shown.count { it.located { latitude, longitude -> latitude in south..north && longitude in west..east } == true }
         PoruchLog.d("map") { "filter settled: ${shown.size} shown, $onScreen on screen" }
         if (shown.isEmpty() || onScreen > 0) return
         val latitude = (south + north) / 2
         val longitude = (west + east) / 2
-        val nearest = shown.minBy { metersBetween(latitude, longitude, it.latitude, it.longitude) }
+        val nearest = shown.minBy { it.located { lat, lng -> metersBetween(latitude, longitude, lat, lng) } ?: Double.MAX_VALUE }
         app.selectEvent(nearest.id)
     }
 
@@ -276,8 +276,10 @@ class ExplorePresenter(
     private fun visibleOf(index: List<EventIndexEntry>, category: EventCategory?) =
         if (category == null) index else index.filter { it.category == category }
 
+    /** Лише події з міткою: прихована адреса — у стрічці головної, не на мапі. */
     private fun inDistrict(index: List<EventIndexEntry>, district: District?) =
-        if (district == null) index else index.filter { district.contains(it.latitude, it.longitude) }
+        if (district == null && index.all { it.latitude != null }) index
+        else index.filter { it.located { latitude, longitude -> district?.contains(latitude, longitude) ?: true } == true }
 
     private fun sameInputs(old: AppState, new: AppState): Boolean =
         old.map === new.map && old.cards === new.cards && old.detail === new.detail &&
@@ -303,15 +305,16 @@ class ExplorePresenter(
         val present = focused == null || visible.any { entry -> entry.id == focused.id || entry.sessions.any { it.id == focused.id } }
         val mapEvents = if (present) visible else visible + focused.asIndexEntry()
         val stackFocused = local.stackPoints.isNotEmpty()
-        val stack = if (stackFocused) visible.filter { (it.latitude to it.longitude) in local.stackPoints } else emptyList()
+        val stack = if (stackFocused) visible.filter { it.located { latitude, longitude -> (latitude to longitude) in local.stackPoints } == true } else emptyList()
         val near = local.near
         val shown = if (stackFocused) stack else mapEvents
         // У межах похибки — порядок «для вас» (сортування стабільне), далі — від найближчої.
         val listEntries = if (near == null) shown else shown.sortedBy {
-            maxOf(metersBetween(near.latitude, near.longitude, it.latitude, it.longitude), near.accuracy)
+            it.located { latitude, longitude -> maxOf(metersBetween(near.latitude, near.longitude, latitude, longitude), near.accuracy) }
+                ?: Double.MAX_VALUE
         }
         val settled = !shared.map.loading && !shared.map.offline && shared.map.answered == shared.map.queries
-        val counted = if (stackFocused) area.filter { (it.latitude to it.longitude) in local.stackPoints } else area
+        val counted = if (stackFocused) area.filter { it.located { latitude, longitude -> (latitude to longitude) in local.stackPoints } == true } else area
         val cards = shared.cards
         val deckEvents = listEntries.mapNotNull { entry -> cards[entry.id] ?: focused?.takeIf { it.id == entry.id } }
         val stackPlace = if (stackFocused) shared.placeOfStack(local.stackIds) else null

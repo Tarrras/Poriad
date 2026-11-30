@@ -29,21 +29,22 @@ object MapPins {
     private fun key(latitude: Double, longitude: Double) =
         Place((latitude * PRECISION).roundToLong(), (longitude * PRECISION).roundToLong())
 
-    internal fun placeOf(entry: EventIndexEntry) = key(entry.latitude, entry.longitude)
+    internal fun placeOf(entry: EventIndexEntry) = entry.located(::key)
 
     fun group(events: List<EventIndexEntry>): List<VenuePin> {
         if (events.isEmpty()) return emptyList()
         val byPlace = LinkedHashMap<Place, MutableList<EventIndexEntry>>()
         for (event in events.sortedBy { it.startsAt }) {
-            byPlace.getOrPut(key(event.latitude, event.longitude)) { mutableListOf() }.add(event)
+            byPlace.getOrPut(placeOf(event) ?: continue) { mutableListOf() }.add(event)
         }
-        return byPlace.values.map { atPlace ->
+        return byPlace.values.mapNotNull { atPlace ->
             val first = atPlace.first()
-            VenuePin(first.latitude, first.longitude, atPlace.map { it.id }, first)
+            first.located { latitude, longitude -> VenuePin(latitude, longitude, atPlace.map { it.id }, first) }
         }
     }
 
     fun othersAt(event: Event, index: List<EventIndexEntry>): List<EventIndexEntry> {
+        if (event.addressLocked) return emptyList()
         val place = key(event.latitude, event.longitude)
         return index
             .filter { placeOf(it) == place && it.id != event.id && it.sessions.none { s -> s.id == event.id } }

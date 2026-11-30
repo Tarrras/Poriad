@@ -3,8 +3,8 @@
 // компанію — у застосунку. Кожна така кнопка відкриває шторку з тим, що саме дасть застосунок.
 import {
   APP_STORE_URL, PLAY_URL, CATEGORIES, cardsByIds, eventSafety, displayTitle, cardTitle, overline, dayLabel, timeOf, stubParts,
-  price, sourceNote, httpsOrNull, ticketHref, esc, otherDays, qrPath, eventUrl, icsFile, googleCalendarUrl,
-} from "./poriad.js?v=24";
+  price, sourceNote, httpsOrNull, ticketHref, esc, otherDays, qrPath, eventUrl, icsFile, googleCalendarUrl, addressLocked, lockedAddressText,
+} from "./poriad.js?v=25";
 
 const ua = navigator.userAgent;
 export const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -170,6 +170,7 @@ function renderEvent(card, entry) {
   const ticket = listed ? httpsOrNull(card.canonical_url) : null;
   const where = [card.place_name, card.address].filter(Boolean);
   const maps = `https://www.google.com/maps/dir/?api=1&destination=${Number(card.latitude)},${Number(card.longitude)}`;
+  const locked = addressLocked(card);
   const sessions = entry?.sessions?.length > 1 ? entry.sessions : null;
   const cost = price(card);
   const spots = !listed && card.capacity ? `${card.attendee_count ?? 0} з ${card.capacity}` : null;
@@ -186,7 +187,7 @@ function renderEvent(card, entry) {
     <div class="detail">
       <div class="actions">
         <button type="button" data-lock="remind"><i>${icon("bell")}</i>Нагадати</button>
-        <a href="${maps}" target="_blank" rel="noopener"><i>${icon("pin")}</i>Маршрут</a>
+        ${locked ? "" : `<a href="${maps}" target="_blank" rel="noopener"><i>${icon("pin")}</i>Маршрут</a>`}
         <button type="button" data-share><i>${icon("share")}</i>Поділитися</button>
       </div>
       ${artists.length ? `<div class="block"><h3>Хто виступає</h3><div class="artist-chips">${artists.map((a) =>
@@ -200,8 +201,9 @@ function renderEvent(card, entry) {
         ${sessions.length > 12 ? `<span>і ще ${sessions.length - 12}</span>` : ""}</div></div>` : ""}
       ${card.description ? `<div class="block"><h3>Опис</h3><p class="description clamped">${esc(card.description)}</p><button class="more" type="button" hidden>Читати далі</button></div>` : ""}
       <div class="block"><h3>Місце</h3><div class="rows">
-        <a class="row" href="${maps}" target="_blank" rel="noopener"><i>${icon("pin")}</i><div class="txt"><b>${esc(where[0] || card.city || "На мапі")}</b>
-          <span>${esc(where[1] && where[1] !== where[0] ? where[1] : "Прокласти маршрут")}</span></div></a>
+        ${locked ? `<div class="row"><i>${icon("pin")}</i><div class="txt"><b>${esc(card.city ?? "")}</b><span>${esc(lockedAddressText(card))}</span></div></div>`
+        : `<a class="row" href="${maps}" target="_blank" rel="noopener"><i>${icon("pin")}</i><div class="txt"><b>${esc(where[0] || card.city || "На мапі")}</b>
+          <span>${esc(where[1] && where[1] !== where[0] ? where[1] : "Прокласти маршрут")}</span></div></a>`}
         ${card.place_id ? `<div class="row"><i>${icon("bell")}</i><div class="txt"><span>Скажемо, коли тут з’явиться щось нове</span></div>
           <button class="act" type="button" data-lock="follow">${icon("bell")}Стежити</button></div>` : ""}
       </div></div>

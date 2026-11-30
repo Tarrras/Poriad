@@ -89,6 +89,9 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
   an organizer (`origin = 'community'`, including events without sign-up that arrive as `partner`, and "looking for
   company" rooms), 2 imported listing. It is position 16 of the discovery index (`Rankable.tier`); an older server
   without it gives pinned 0 and the rest 2. Changing the tiers needs only SQL (`private.discover_index`), no app build.
+- A `partner` event (made in the cabinet without sign-up) has no room, so it is a `Listing`, but `Listing.byOrganizer`
+  gives it the badge "Організатор · name" instead of "Афіша · sellers" (`Listing.badge()` / `Listing.badge` in each app's
+  `Wording`).
 - On an equal score the organizer's own announcement (`firsthand`: index source `instagram`, imported from the
   organizer's Instagram with consent) goes before a listing, then time decides. Taste still wins: a higher-scored
   listing stays above it.
@@ -138,6 +141,8 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
 - Curfew note: only for events that end within four hours before curfew or during it, and not for runs longer than 12 h.
 - "Paste announcement" strips invisible characters (tags, zero width, bidi, private use) the same way as
   `supabase/functions/parse-announcement/announce.ts`.
+- `Event.addressLocked` (hidden address and you are not the organizer or approved): the coordinates are a coarse cell,
+  not the place. No pin, mini-map, route, "on map", distance or venue grouping for it; the Threads post uses the city.
 - Payment numbers in chat are detected like the server's `private.has_payment_details` (UA IBAN, or 13–19 digits
   with a valid Luhn check).
 

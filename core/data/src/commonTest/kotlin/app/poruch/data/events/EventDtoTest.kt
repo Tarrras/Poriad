@@ -8,6 +8,7 @@ import app.poruch.domain.FollowKind
 import app.poruch.domain.ImportStatus
 import app.poruch.domain.ListingState
 import app.poruch.domain.Membership
+import app.poruch.domain.asIndexEntry
 import kotlinx.serialization.json.Json
 import kotlin.test.*
 
@@ -175,6 +176,32 @@ class EventDtoTest {
         assertEquals(listOf("s1", "s2"), run.sessions.map { it.id })
         assertEquals("Europe/Kyiv", run.sessions.last().timeZone)
         assertTrue(single.sessions.isEmpty())
+    }
+
+    @Test fun aHiddenAddressStaysInTheFeedWithoutAPin() {
+        val card = """{"id":"h1","title":"Квартирник","category":"music","city":"Київ","address":"","origin":"community",
+            "organizer_id":"o1","capacity":10,"starts_at":"2030-09-06T19:00:00Z","ends_at":"2030-09-06T21:00:00Z",
+            "time_zone":"Europe/Kyiv","status":"published","latitude":50.45,"longitude":30.55,"address_hidden":true}"""
+        val stored = """{"total":2,"truncated":false,"index":[
+            ["h1",null,null,"music","2030-09-06T19:00:00Z","Europe/Kyiv","Квартирник","community",null,10,0,0,null,null,null,1],
+            ["e1",50.45,30.52,"music","2030-09-06T19:00:00Z","Europe/Kyiv","Подія","import","karabas",null,0]],"cards":[$card]}"""
+        val page = json.decodeFromString<DiscoveryEnvelope>(stored).domain()
+        assertEquals(listOf("h1", "e1"), page.index.map { it.id })
+        assertNull(page.index.first().latitude)
+        val event = page.cards.single()
+        assertTrue(event.addressLocked)
+        assertNull(event.asIndexEntry().latitude, "центр клітинки не стає міткою")
+        assertFalse(event.copy(address = "Секретна, 7").addressLocked, "учасник бачить адресу")
+    }
+
+    @Test fun aCabinetEventWithoutSignUpIsTheOrganizers() {
+        fun card(origin: String) = json.decodeFromString<EventDto>("""{"id":"p1","title":"Джаз","category":"music","city":"Київ",
+            "address":"Хрещатик, 1","origin":"$origin","organizer_name":"Клуб","starts_at":"2030-09-06T19:00:00Z",
+            "ends_at":"2030-09-06T21:00:00Z","time_zone":"Europe/Kyiv","status":"published","latitude":50.45,"longitude":30.52,
+            "is_free":true}""").domain()
+        assertTrue(card("partner").listing!!.byOrganizer)
+        assertEquals("Клуб", card("partner").listing!!.sourceName)
+        assertFalse(card("import").listing!!.byOrganizer)
     }
 
     @Test fun theIndexCarriesThePin() {

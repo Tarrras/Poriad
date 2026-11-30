@@ -400,6 +400,10 @@ enum Copy {
     static let link_only_label = "Лише за посиланням"
     static let link_only_hint = "Не на мапі й не в пошуку — прийдуть ті, кому надішлете посилання"
     static let link_only_stamp = "За посиланням"
+    static let address_hidden_label = "Адреса — лише учасникам"
+    static let address_hidden_hint = "Точну адресу й мітку на мапі побачать лише підтверджені учасники. Іншим — тільки місто"
+    static let address_after_approval = "адреса — після підтвердження"
+    static let address_after_join = "адреса — після запису"
     static let approval_label = "Підтверджувати учасників"
     static let approval_hint = "Ви вирішуєте, хто приєднається до події."
     static let approval_guest_hint = "Організатор підтверджує кожного гостя."
@@ -723,6 +727,7 @@ enum Copy {
     static let msg_pick_afisha_event = "Оберіть подію й натисніть «Хочу піти з компанією»"
     static let you_organize = "Ви організатор"
     static func listing_badge(_ a0: String) -> String { "Афіша · \(a0)" }
+    static func organizer_badge(_ a0: String) -> String { "Організатор · \(a0)" }
     static let listing_source_label = "Джерело"
     static let listing_tickets = "Купити квиток"
     static let listing_read_more = "Читати повністю на джерелі"

@@ -13,7 +13,7 @@ data class Place(
 ) {
     /** Те саме число, що покаже стос піна в склеєному [index]. Нема в індексі — як порахував сервер. */
     fun countedIn(index: List<EventIndexEntry>): Place {
-        val here = index.count { isAt(it.latitude, it.longitude) }
+        val here = index.count { it.located(::isAt) == true }
         return if (here > 0 && here != upcoming) copy(upcoming = here) else this
     }
 

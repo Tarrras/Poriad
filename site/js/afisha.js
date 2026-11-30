@@ -1,7 +1,7 @@
 // Веб-афіша — режим перегляду: місто, дати, категорії, пошук, сітка з довантаженням і мапа.
 // Стан — у адресі (?city=&when=&cat=&q=&view=&e=), тож будь-який вигляд можна надіслати посиланням.
-import { discover, fold, soonFirst, tierFirst, inWhen, CITIES, cityOf, CATEGORIES, CATEGORY_COLORS, WHEN, plural, EVENTS, httpsOrNull, mapStyle, displayTitle, cardTitle, timeOf, esc } from "./poriad.js?v=24";
-import { ensureCards, remember, poster, heroCard, skeletons, bindCards, openEvent, reveal, navLine, bindLocks, savedCity, icon, stubTile, isIOS } from "./ui.js?v=24";
+import { discover, fold, soonFirst, tierFirst, inWhen, onMap, CITIES, cityOf, CATEGORIES, CATEGORY_COLORS, WHEN, plural, EVENTS, httpsOrNull, mapStyle, displayTitle, cardTitle, timeOf, esc } from "./poriad.js?v=25";
+import { ensureCards, remember, poster, heroCard, skeletons, bindCards, openEvent, reveal, navLine, bindLocks, savedCity, icon, stubTile, isIOS } from "./ui.js?v=25";
 
 navLine();
 bindLocks();
@@ -287,7 +287,7 @@ function setupLayers(map) {
   }
 }
 
-const geojson = () => ({ type: "FeatureCollection", features: state.list.map((e) => ({
+const geojson = () => ({ type: "FeatureCollection", features: state.list.filter(onMap).map((e) => ({
   type: "Feature", geometry: { type: "Point", coordinates: [e.lng, e.lat] }, properties: { id: e.id, category: e.category } })) });
 
 let mapCity = null;
@@ -310,7 +310,7 @@ async function renderMap() {
 /** Список під мапою: скільки подій у видимій частині — одна кнопка, яка відкриває їх стосом. */
 function updateHere(map) {
   const bounds = map.getBounds();
-  const ids = state.list.filter((e) => bounds.contains([e.lng, e.lat])).map((e) => e.id);
+  const ids = state.list.filter((e) => onMap(e) && bounds.contains([e.lng, e.lat])).map((e) => e.id);
   const here = $("[data-here]");
   here.textContent = ids.length ? `${plural(ids.length, EVENTS)} тут · списком` : "Тут поки тихо. Віддаліть мапу";
   here.disabled = !ids.length;

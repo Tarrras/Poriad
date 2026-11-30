@@ -465,6 +465,10 @@
   <string name="link_only_label">Лише за посиланням</string>
   <string name="link_only_hint">Не на мапі й не в пошуку — прийдуть ті, кому надішлете посилання</string>
   <string name="link_only_stamp">За посиланням</string>
+  <string name="address_hidden_label">Адреса — лише учасникам</string>
+  <string name="address_hidden_hint">Точну адресу й мітку на мапі побачать лише підтверджені учасники. Іншим — тільки місто</string>
+  <string name="address_after_approval">адреса — після підтвердження</string>
+  <string name="address_after_join">адреса — після запису</string>
   <string name="approval_label">Підтверджувати учасників</string>
   <string name="approval_hint">Ви вирішуєте, хто приєднається до події.</string>
   <string name="approval_guest_hint">Організатор підтверджує кожного гостя.</string>
@@ -899,6 +903,7 @@
   <!-- Афіша з відкритого джерела. Атрибуція й посилання на джерело — вимога, а не оздоблення
        (docs/event-ingestion.md §8), тому назва джерела стоїть у бейджі, у фактах і на кнопці. -->
   <string name="listing_badge">Афіша · %1$s</string>
+  <string name="organizer_badge">Організатор · %1$s</string>
   <string name="listing_source_label">Джерело</string>
   <string name="listing_tickets">Купити квиток</string>
   <string name="listing_read_more">Читати повністю на джерелі</string>

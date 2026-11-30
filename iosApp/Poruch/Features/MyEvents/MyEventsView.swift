@@ -506,7 +506,9 @@ private struct GoingHero: View {
                 } else { EventDescriptor(event: event) }
             }
             PanelActions {
-                CardButton(title: Copy.rate_tag_route, glyph: PoruchIcons.myLocation) { SystemActions.openInMaps(event) }
+                if !event.addressLocked {
+                    CardButton(title: Copy.rate_tag_route, glyph: PoruchIcons.myLocation) { SystemActions.openInMaps(event) }
+                }
                 // Чат бачать лише підтверджені: із запитом чи в черзі туди не пускає сервер.
                 if event.gathering?.joined == true {
                     CardButton(title: unread > 0 ? Copy.chat_short_unread("\(unread)") : Copy.chat_short, glyph: PoruchIcons.chat) { chat(event.id) }

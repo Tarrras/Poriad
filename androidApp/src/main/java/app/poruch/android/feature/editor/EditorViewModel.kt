@@ -444,7 +444,7 @@ class EditorViewModel(
         starts = startsAt.toLocal(timeZone), ends = endsAt.toLocal(timeZone), capacity = capacity.toString(),
         minAge = minAge.toString(), maxAge = maxAge?.toString().orEmpty(), approvalRequired = approvalRequired,
         contactUrl = contactUrl.orEmpty(), media = media.orEmpty(), price = price?.toString().orEmpty(), prepay = prepay,
-        paid = price != null, linkOnly = linkOnly
+        paid = price != null, linkOnly = linkOnly, addressHidden = addressHidden
     )
 
     private fun String.toLocal(zone: String) = runCatching {

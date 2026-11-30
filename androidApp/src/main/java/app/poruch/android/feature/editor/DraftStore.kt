@@ -37,6 +37,7 @@ class DraftStore(context: Context, private val files: DraftMediaFiles) {
             paid = store.getBoolean(PAID, store.read(PRICE).isNotEmpty()),
             template = app.poruch.domain.MeetupTemplate.fromKey(store.read(TEMPLATE)),
             linkOnly = store.getBoolean(LINK_ONLY, false),
+            addressHidden = store.getBoolean(ADDRESS_HIDDEN, false),
             media = store.read(MEDIA).lines().mapNotNull(::media)
         ).also { form ->
             // Прибираємо файли покинутих чернеток (правка свої прибирає сама).
@@ -53,7 +54,7 @@ class DraftStore(context: Context, private val files: DraftMediaFiles) {
         putString(MIN_AGE, form.minAge); putString(MAX_AGE, form.maxAge); putBoolean(APPROVAL, form.approvalRequired)
         putString(CONTACT, form.contactUrl); putString(PRICE, form.price); putBoolean(PREPAY, form.prepay); putBoolean(PAID, form.paid)
         putString(MEDIA, form.media.joinToString("\n", transform = ::line)); putString(TEMPLATE, form.template?.key.orEmpty())
-        putBoolean(LINK_ONLY, form.linkOnly)
+        putBoolean(LINK_ONLY, form.linkOnly); putBoolean(ADDRESS_HIDDEN, form.addressHidden)
     }
 
     fun clear() {
@@ -106,5 +107,6 @@ class DraftStore(context: Context, private val files: DraftMediaFiles) {
         const val MEDIA = "media"
         const val TEMPLATE = "template"
         const val LINK_ONLY = "link_only"
+        const val ADDRESS_HIDDEN = "address_hidden"
     }
 }

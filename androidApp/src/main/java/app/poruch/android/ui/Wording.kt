@@ -8,6 +8,7 @@ import app.poruch.domain.AppError
 import app.poruch.domain.DraftField
 import app.poruch.domain.EventRules
 import app.poruch.domain.ImageRules
+import app.poruch.domain.Listing
 import app.poruch.domain.ReportReason
 import app.poruch.domain.SafetyRules
 import app.poruch.shared.AppMessage
@@ -122,3 +123,7 @@ val reportReasons = listOf(
     ReportReason.SPAM to R.string.reason_spam,
     ReportReason.OTHER to R.string.reason_other
 )
+
+@Composable
+fun Listing.badge(): String =
+    if (byOrganizer) stringResource(R.string.organizer_badge, sourceName) else stringResource(R.string.listing_badge, sellerNames)

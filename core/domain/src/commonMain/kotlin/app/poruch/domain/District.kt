@@ -72,7 +72,7 @@ class District(
 
     val formerShort: String? get() = formerName?.removeSuffix(" район")
 
-    fun countIn(index: List<EventIndexEntry>) = index.count { contains(it.latitude, it.longitude) }
+    fun countIn(index: List<EventIndexEntry>) = index.count { it.located(::contains) == true }
 
     override fun equals(other: Any?) = other is District && other.id == id
     override fun hashCode() = id.hashCode()

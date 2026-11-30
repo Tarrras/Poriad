@@ -5,7 +5,7 @@
 
 // Назви, дати й ціна — ті самі правила, що на сайті (site/js/poriad.js, порт TitleRules і формату застосунку).
 // wrangler збирає цей імпорт у воркер; той самий файл сайт віддає браузеру.
-import { displayTitle, overline, stubParts, price, httpsOrNull, ticketHref, esc, CATEGORIES, playUrl, discover, cardsByIds, fold, tierFirst, inWhen, dayLabel, timeOf, cityOf, plural, EVENTS, icsFile, payNote, payWhen, payWay, PAY_ONLINE_FINE, refundText } from "../site/js/poriad.js";
+import { displayTitle, overline, stubParts, price, httpsOrNull, ticketHref, esc, CATEGORIES, playUrl, discover, cardsByIds, fold, tierFirst, inWhen, dayLabel, timeOf, cityOf, plural, EVENTS, icsFile, payNote, payWhen, payWay, PAY_ONLINE_FINE, refundText, addressLocked, lockedAddressText } from "../site/js/poriad.js";
 import { kabinetPage, geocode } from "./kabinet.mjs";
 import { track } from "./track.mjs";
 export { esc };
@@ -225,6 +225,9 @@ export function eventPage(e, now, shelters = [], invite = null) {
   const when = overline(e, now);
   const [stubTime, stubDay] = stubParts(e, now);
   const maps = `https://www.google.com/maps/dir/?api=1&destination=${Number(e.latitude)},${Number(e.longitude)}`;
+  // Адреса лише учасникам: координати гостя — центр клітинки, не місце. Сторінка кешується однаковою для всіх, тож
+  // адресу й маршрут учаснику підставляє site/js/join.js, коли база їх віддала.
+  const locked = addressLocked(e);
   // Супутник «Йдемо разом»: посилання на афішу, на яку йдуть. UUID перевіряємо — рядок з бази йде в href.
   const parent = UUID.test(e.companion_of ?? "") ? { id: e.companion_of, title: displayTitle(e.companion_of_title || "подію") } : null;
   const cost = price(e);
@@ -254,7 +257,7 @@ export function eventPage(e, now, shelters = [], invite = null) {
   const sellers = [...new Set(liveOffers.map((o) => o.source))].join(", ") || e.source_name;
   const facts = [
     ["Коли", overline(e, now, true), null],
-    ["Де", place.split(", ")[0] || e.city, place],
+    ["Де", place.split(", ")[0] || e.city, locked ? lockedAddressText(e) : place],
     ...(spots ? [["Учасники", spots.replace("Учасників: ", ""), null]] : []),
     // Ціна від людей (1.7) — поруч з учасниками. Коли платять — під ціною, одразу; решта — за ⓘ біля неї (власник 05.11).
     ...(!spots || (!listed && cost) ? [["Ціна", cost || "Уточнюйте", !listed && cost ? payWhen(e) : null, !listed && cost ? payNote(e) : null]] : []),
@@ -279,7 +282,7 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
   <header class="cover-big ticket v cat-${category}">${media.length ? mediaCarousel(media, category) : `<div class="art cat-${category}">${icon(category, "glyph")}${image ? `<img class="fill" src="${esc(image)}" alt=""><img src="${esc(image)}" alt="">` : ""}</div>`}
     ${invite ? `<p class="quiet"><b>${esc(invite.name)}</b> кличе тебе</p>` : ""}<h1${title.length > 64 ? ` class="long"` : ""}>${esc(title)}</h1>
     <div class="facts">${facts.map(([label, value, sub, info]) => `<div><span class="overline">${label}</span><b${label === "Учасники" ? " data-spots" : ""}>${esc(value)}${info
-      ? ` <button class="info" type="button" popovertarget="fact-info" aria-label="Як платити">${icon("info")}</button>` : ""}</b>${sub && sub !== value ? `<small>${esc(sub)}</small>` : ""}${info
+      ? ` <button class="info" type="button" popovertarget="fact-info" aria-label="Як платити">${icon("info")}</button>` : ""}</b>${sub && sub !== value ? `<small${label === "Де" && locked ? " data-address-hidden" : ""}>${esc(sub)}</small>` : ""}${info
       ? `<div class="info-pop" id="fact-info" popover>${esc(info)}</div>` : ""}</div>`).join("")}</div>
     <p class="stub"><span class="kind">${icon(category)}${esc(CATEGORIES[category])}</span><small>${listed ? "Афіша" : "Від людей"}${e.min_age ? ` · ${Number(e.min_age)}+` : ""}</small></p>
   </header>
@@ -298,7 +301,7 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
       ${open ? `<a class="open-app" href="poriad://event/${e.id}${by}">Уже є застосунок? Відкрити</a>` : ""}</div>
       <div class="stub" role="img" aria-label="${esc(overline(e, now, true))}"><b class="t">${esc(stubTime)}</b><small>${esc(stubDay)}</small></div></div></div>
     <div class="actions">
-      <a href="${maps}" rel="noopener"><i>${icon("pin")}</i>Маршрут</a>
+      <a ${locked ? "data-route hidden" : `href="${maps}"`} rel="noopener"><i>${icon("pin")}</i>Маршрут</a>
       <button type="button" data-share><i>${icon("share")}</i>Поділитися з другом</button>
       ${listed ? "" : `<button type="button" data-copy-link hidden><i>${icon("link")}</i>Скопіювати посилання</button>`}
       <a href="poriad://event/${e.id}${by}"><i>${icon("external")}</i>У застосунку</a>
@@ -319,9 +322,9 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
       <div class="stores">${storeButtons(ct)}</div></div>
   </div>
 </article>
-${listed ? (live ? `<script type="module" src="/js/event.js?v=24"></script>` : "") : `${joinSheet(e, ct, now)}
-<script type="module" src="/js/join.js?v=24"></script>`}${promo ? `
-<script type="module" src="/js/promo.js?v=24"></script>` : ""}`,
+${listed ? (live ? `<script type="module" src="/js/event.js?v=25"></script>` : "") : `${joinSheet(e, ct, now)}
+<script type="module" src="/js/join.js?v=25"></script>`}${promo ? `
+<script type="module" src="/js/promo.js?v=25"></script>` : ""}`,
   });
 }
 
@@ -780,8 +783,8 @@ function layout({ title, description, image, url, head, body, from = "event" }) 
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 ${head}
 <link rel="preload" href="/fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/tokens.css?v=24">
-<link rel="stylesheet" href="/web.css?v=24">
+<link rel="stylesheet" href="/tokens.css?v=25">
+<link rel="stylesheet" href="/web.css?v=25">
 <link rel="icon" href="/icon.png">
 </head>
 <body class="event-page">

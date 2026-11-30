@@ -63,7 +63,7 @@ func communityBadge(_ event: Event) -> (String, BadgeTone, PoruchGlyph?)? {
 func eventBadge(_ event: Event, waitlisted: Bool = false) -> (String, BadgeTone, PoruchGlyph?)? {
     if let state = eventState(event, waitlisted: waitlisted) { return state }
     guard let listing = event.listing else { return nil }
-    return (Copy.listing_badge(listing.sellerNames), .neutral, nil)
+    return (listing.badge, .neutral, nil)
 }
 
 struct EventMeta: View {
@@ -222,7 +222,7 @@ struct EventRow: View {
                     }
                     EventDescriptor(event: event)
                     if let listing = event.listing, !listing.isWithdrawn {
-                        Text(Copy.listing_badge(listing.sellerNames)).font(PoruchFont.overline)
+                        Text(listing.badge).font(PoruchFont.overline)
                             .foregroundStyle(Palette.inkTertiary).lineLimit(1)
                     }
                 }

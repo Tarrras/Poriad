@@ -84,12 +84,14 @@ Production can lag behind the app, so the client degrades instead of failing:
 - `discover_events` missing → falls back to `search_events_in_view` for the rest of the process
   (`hasIndexRpc`), without caching.
 - Optional parameters are sent only when set (`p_contact_url`, `p_thread`, `p_image`). Parameters that are always
-  sent (`p_cinema`, `p_prepay`, `p_link_only`) need their migration on the server first: PostgREST answers `PGRST202`
+  sent (`p_cinema`, `p_prepay`, `p_link_only`, `p_address_hidden`) need their migration on the server first: PostgREST answers `PGRST202`
   to an unknown parameter.
 - DTO fields are added only with defaults: `jsonb_strip_nulls` drops empty fields, and older servers and the SQLite
   cache do not have new ones. A required field fails the whole list because of one row.
 - The discovery index is an array of tuples; positions in `DiscoveryDto.Column` must match `jsonb_build_array` in
-  `discover_events`. Positions from 11 up are optional (`Column.WIDTH`).
+  `discover_events`. Positions from 11 up are optional (`Column.WIDTH`). A row with null coordinates is an event whose
+  address is hidden from you: it stays in the feed (`latitude`/`longitude` null) and never becomes a pin. Apps 1.5 and
+  older drop such rows entirely.
   Position 16 (`Column.TIER`) is the server's display tier; position 15 still flags a pin for builds before it.
 
 ## Auth, session and refresh

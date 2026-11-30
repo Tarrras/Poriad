@@ -50,7 +50,7 @@ internal class ReminderSync(
                         FollowRules.via(event, it.library.follows)?.let { follow -> event.id to follow.name }
                     }.toMap()
                     val near = if (it.zones.isEmpty()) emptySet() else
-                        it.home.index.filter { e -> ZoneRules.covers(it.zones, it.city.districts, e.latitude, e.longitude) }.map { e -> e.id }.toSet()
+                        it.home.index.filter { e -> e.located { latitude, longitude -> ZoneRules.covers(it.zones, it.city.districts, latitude, longitude) } == true }.map { e -> e.id }.toSet()
                     DigestRules.plan(
                         it.home.index,
                         if (it.city.custom) null else it.city.name,

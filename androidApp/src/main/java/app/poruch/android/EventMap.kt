@@ -350,7 +350,8 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
         val ready = map ?: return@LaunchedEffect
         val event = events.firstOrNull { it.id == selectedId } ?: return@LaunchedEffect
         val zoom = maxOf(ready.cameraPosition.zoom, MapZoom.street)
-        val update = CameraUpdateFactory.newLatLngZoom(LatLng(event.latitude, event.longitude), zoom)
+        val update = event.located { latitude, longitude -> CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), zoom) }
+            ?: return@LaunchedEffect
         if (reducedMotion) ready.moveCamera(update) else ready.animateCamera(update, 420)
         gestured = false
     }

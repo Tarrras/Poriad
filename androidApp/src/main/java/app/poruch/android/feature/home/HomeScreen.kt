@@ -816,7 +816,7 @@ private fun NextPlanCard(row: PersonalRow, modifier: Modifier, open: () -> Unit,
         // Три дії в ряд — без гліфів: на 360 dp з ними написи обрізались.
         val glyphs = row.requests == 0
         val buttons = @Composable { width: Modifier ->
-            PlanButton(
+            if (!event.addressLocked) PlanButton(
                 stringResource(R.string.open_in_maps), PoruchIcons.directions.takeIf { glyphs }, width,
                 highlight = today && !event.hasStarted(kotlin.time.Clock.System.now())
             ) { context.openInMaps(event) }
@@ -1077,7 +1077,7 @@ private fun PosterCard(
     // Афіша завжди підписана джерелом (docs/event-ingestion.md §8).
     val note: Pair<String, Color>? = event.listing?.let {
         ((if (it.isWithdrawn) listingStamp(it)?.first else null)
-            ?: stringResource(R.string.listing_badge, it.sellerNames)) to colors.inkTertiary
+            ?: it.badge()) to colors.inkTertiary
     }
     val words = dateWords()
     val series = remember(event, words) { seriesNote(event, words) }

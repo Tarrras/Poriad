@@ -173,7 +173,7 @@ fun EventRow(
 ) {
     val colors = Poruch.colors
     val badge = status ?: eventState(event, waitlisted)
-    val source = event.listing?.takeIf { !it.isWithdrawn }?.let { stringResource(R.string.listing_badge, it.sellerNames) }
+    val source = event.listing?.takeIf { !it.isWithdrawn }?.let { it.badge() }
     val unreadLabel =
         if (unread > 0) stringResource(R.string.unread_messages_a11y, unread) else null
     Row(
@@ -280,7 +280,7 @@ fun EventResultRow(
             }
             event.listing?.let { listing ->
                 Text(
-                    stringResource(R.string.listing_badge, listing.sellerNames),
+                    listing.badge(),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.inkTertiary,
                     maxLines = 1,

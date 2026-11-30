@@ -108,7 +108,13 @@ data class DetailScreenState(
     val payOnline: Boolean get() = room?.payOnline == true
     fun canWriteTo(userId: String): Boolean =
         organizer && userId != this.userId && (requests.any { it.userId == userId } || attendees.any { it.userId == userId })
+    /** Минулу подію не зберегти: закладки гостя й «Мої події» її однаково прибирають. Збережену можна прибрати. */
+    val canSave: Boolean get() = saved || !ended
     val canAddTicket: Boolean get() = event?.listing != null && myTickets.isEmpty() && !ended && !cancelled
+    /** Картці квитків є що показати: штамп стану, продавця, час перевірки чи «Зберегти» (до кінця). Минула подія без них — без порожньої картки. */
+    val hasTicketsCard: Boolean get() = listing?.let {
+        !ended || cancelled || it.isWithdrawn || it.isMoved || it.sellerReport != null || it.sellers.any { s -> s.live } || checked != null
+    } == true
     val canInvite: Boolean get() = event?.isCalledOff == false && !ended
     val shareMode: ShareMode get() = event?.takeIf { !ended }?.let { ShareRules.mode(it, userId, Clock.System.now()) } ?: ShareMode.FRIEND
     val room: Gathering? get() = event?.gathering

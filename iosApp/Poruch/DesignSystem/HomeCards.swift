@@ -86,7 +86,7 @@ struct EventHeroCard: View {
                         if let artists = artistsLine(event) { MetaLine(glyph: PoruchIcons.person, text: artists) }
                         // Афіша підписана джерелом скрізь: так обіцяють Умови, розділ 7.
                         if let listing = event.listing {
-                            Text(Copy.listing_badge(listing.sellerNames)).font(PoruchFont.overline).foregroundStyle(Palette.inkTertiary)
+                            Text(listing.badge).font(PoruchFont.overline).foregroundStyle(Palette.inkTertiary)
                                 .lineLimit(1)
                         }
                     }

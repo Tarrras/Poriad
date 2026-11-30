@@ -1,6 +1,6 @@
 // Правила сайту, що мають збігатися із застосунком: node tools/site_test.mjs
 import assert from "node:assert/strict";
-import { displayTitle, overline, inWhen, fold, soonFirst, tierFirst, otherDays, plural, EVENTS, price, qrPath, icsFile, googleCalendarUrl, SUPABASE } from "../site/js/poriad.js";
+import { displayTitle, overline, inWhen, fold, soonFirst, tierFirst, otherDays, plural, EVENTS, price, qrPath, icsFile, googleCalendarUrl, SUPABASE, onMap, addressLocked, sourceNote } from "../site/js/poriad.js";
 
 // Проєкт Supabase: node-скрипти й poriad.app — prod, локальний сайт, емулятор і LAN — dev (кожен ?host — окремий
 // екземпляр модуля).
@@ -71,6 +71,13 @@ const folded = fold([
 assert.deepEqual(folded.map((x) => x.id), ["a", "x", "r1", "r2"], "прокат і дубль продавця згорнуто, кімнати людей — ні");
 assert.deepEqual(folded[0].sessions.map((s) => s.id), ["a", "b", "c"]);
 assert.equal(otherDays(folded[0].sessions), 1);
+// Адреса лише учасникам (20261207120000): в індексі гостя lat і lng — null; у списку подія є, на мапі — ні.
+const unpinned = e("2026-10-09T16:00:00Z", { id: "h", origin: "community", lat: null, lng: null });
+assert.deepEqual(fold([unpinned, e("2026-10-09T16:00:00Z", { id: "n", lat: null, lng: null })]).map((x) => x.id), ["h", "n"], "без координат — не падає");
+assert.deepEqual([onMap(unpinned), onMap(e("2026-10-09T16:00:00Z"))], [false, true]);
+assert.deepEqual([addressLocked({ address_hidden: true, address: "" }), addressLocked({ address_hidden: true, address: "Хрещатик, 1" }), addressLocked({ address: "" })], [true, false, false],
+  "закрита — лише прихована й без адреси: організатор і учасник її бачать");
+assert.match(icsFile({ ...gig, place_name: null, address: "", address_hidden: true }), /\r\nLOCATION:Київ\r\n/, "у календарі — лише місто");
 
 const order = soonFirst([e("2026-08-06T09:00:00Z", { id: "run" }), e("2026-10-08T16:00:00Z", { id: "tonight" }), e("2026-10-09T16:00:00Z", { id: "tomorrow" })], now.getTime());
 assert.deepEqual(order.map((x) => x.id), ["tonight", "run", "tomorrow"], "виставка, що йде, — після вечора, але перед завтра");
@@ -117,6 +124,10 @@ assert.equal(price({ origin: "community" }), null);
   const long = Array.from({ length: 10 }, (_, i) => ({ ...ev(String.fromCharCode(97 + i), sat + `${10 + i}:00:00Z`, "music"), title: "Дуже довга назва ".repeat(40) }));
   const fitted = fit("Київ", "weekend", long, new Map());
   assert.ok(fitted.length < long.length && format("Київ", "weekend", fitted, new Map()).replace(/<[^>]+>/g, "").length <= 4096, "пост влазить у 4096 символів Bot API");
+  // Адреса лише учасникам: координат в індексі нема, а в пості — ні порожнього рядка, ні адреси.
+  const secret = { ...ev("h", sat + "15:00:00Z", "games", "community", null), lat: null, lng: null };
+  assert.deepEqual(pick([secret, ev("a", sat + "16:00:00Z", "music")], [1, 5]).map((x) => x.id), ["h", "a"]);
+  assert.match(format("Київ", "today", [secret], new Map([["h", { organizer_name: "Марта", address: "", address_hidden: true }]])), /<\/a>\nЗбирає Марта\n\nБільше подій/);
   for (const [, tag] of Object.values(CHANNELS)) assert.match(tag, /^[a-z]{1,12}$/, "site/app.html відкидає іншу мітку");
 }
 console.log("ok");
@@ -137,3 +148,8 @@ console.log("ok");
   }
 }
 console.log("csp ok");
+
+// Подія з кабінету без запису — від організатора, а не з афіші.
+assert.equal(sourceNote({ origin: "partner", organizer_name: "Клуб" }), "Організатор · Клуб");
+assert.equal(sourceNote({ origin: "import", source_name: "Concert.ua", organizer_name: "Concert.ua" }), "Афіша · Concert.ua");
+assert.equal(sourceNote({ origin: "community" }), "Від людей");

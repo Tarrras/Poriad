@@ -105,7 +105,7 @@ fun EventHeroCard(
                     // Афіша підписана джерелом скрізь: так обіцяють Умови, розділ 7.
                     event.listing?.let {
                         Text(
-                            stringResource(R.string.listing_badge, it.sellerNames), style = MaterialTheme.typography.labelSmall,
+                            it.badge(), style = MaterialTheme.typography.labelSmall,
                             color = colors.inkTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
                     }

@@ -41,10 +41,11 @@ struct EditorForm: Codable, Equatable {
     var meetup: MeetupTemplate? { MeetupTemplate.companion.fromKey(key: template) }
     /// Optional, щоб старі чернетки читались далі.
     var linkOnly: Bool?
+    var addressHidden: Bool?
 
     private enum CodingKeys: String, CodingKey {
         case title, description, categoryKey = "category", city, address, latitude, longitude, placed
-        case starts, ends, timeZone, capacity, minAge, maxAge, approvalRequired, contactUrl, media, price, prepay, paid, template, linkOnly
+        case starts, ends, timeZone, capacity, minAge, maxAge, approvalRequired, contactUrl, media, price, prepay, paid, template, linkOnly, addressHidden
     }
 
     /// Ним публікація заповнює порожній опис: сервер без опису подію не прийме.
@@ -78,7 +79,7 @@ struct EditorForm: Codable, Equatable {
             approvalRequired: approvalRequired, contactUrl: contactLink, media: media, mediaBase: mediaBase,
             // Платно без ціни — 0: правило ціни назве поле, а не опублікує безкоштовну подію.
             price: isPaid ? KotlinInt(int: Int32(clamping: price ?? 0)) : nil, prepay: isPaid && prepay == true,
-            linkOnly: linkOnly == true, template: template
+            linkOnly: linkOnly == true, addressHidden: addressHidden == true, template: template
         )
     }
 }
@@ -542,7 +543,7 @@ extension EditorForm {
                     ?? (item as? DraftMediaRemote).map { DraftItem($0.media, origin: .remote) }
             },
             price: draft.price.map { Int(truncating: $0) }, prepay: draft.prepay, paid: draft.price != nil,
-            template: draft.template_, linkOnly: draft.linkOnly
+            template: draft.template_, linkOnly: draft.linkOnly, addressHidden: draft.addressHidden
         )
     }
 }

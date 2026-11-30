@@ -62,10 +62,21 @@ export async function discover(city, { text = null, cards = 24, category = null,
   return { index: data.index.map(toEntry), cards: data.cards };
 }
 
+// lat і lng — null у події з адресою лише для учасників (20261207120000): у списках вона є, на мапі — ні (`onMap`).
 // 15-та позиція — 1 у закріпленої (docs/promo-pins-2026-11.md); база до 20261204120000 її не віддає.
 // 16-та — щабель видачі (20261205120000_feed_tiers), див. tierFirst.
 const toEntry = ([id, lat, lng, category, startsAt, tz, title, origin, source, capacity, count, , , , pinned, tier]) =>
   ({ id, lat, lng, category, startsAt, tz: tz || "Europe/Kyiv", title, origin, source, capacity, count, pinned: pinned === 1, tier });
+
+export const onMap = (e) => e.lat != null && e.lng != null;
+
+/**
+ * «Адреса — лише учасникам» (20261207120000): гостю сервер шле порожню адресу, а координати — центр грубої клітинки, не
+ * місце. Тож ні мітки, ні маршруту, ні геоданих; як `Event.addressLocked` у застосунку.
+ */
+export const addressLocked = (e) => Boolean(e?.address_hidden) && !e.address;
+export const lockedAddressText = (e) => (e.approval_required
+  ? "Адресу покажемо, щойно організатор підтвердить участь" : "Адресу покажемо, щойно запишетеся");
 
 /**
  * Аналітика сайту (docs/analytics.md, «Кабінет на сайті»): подія — на свою адресу `/api/t`, далі її шле воркер
@@ -244,7 +255,7 @@ const normTitle = (title) => title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " "
 export function fold(entries) {
   const byTitle = new Map(), byTime = new Map(), out = [];
   for (const e of entries) {
-    if (e.origin === "community") { out.push(e); continue; }
+    if (e.origin === "community" || e.lat == null) { out.push(e); continue; }
     const place = `${e.lat.toFixed(4)},${e.lng.toFixed(4)}`;
     const title = normTitle(e.title);
     const run = byTitle.get(`${place}|${title}`);
@@ -287,11 +298,12 @@ export const price = (card) => card.is_free ? "Безкоштовно"
 /** «1 500 ₴». */
 export const priceText = (value) => `${new Intl.NumberFormat("uk-UA").format(Math.round(Number(value)))} ₴`;
 
-/** «Афіша · Concert.ua» або «Від людей». */
-// Подія без запису (`origin = 'partner'`, 20261129120000) — теж афіша; джерелом у неї організатор.
+/** «Афіша · Concert.ua», «Організатор · Клуб» або «Від людей». */
+// Подія з кабінету без запису (`origin = 'partner'`, 20261129120000) — від організатора, як `Listing.byOrganizer` у застосунку.
 export const sourceNote = (card) => {
-  const by = card.origin === "import" ? card.source_name : card.organizer_name;
-  return card.origin === "community" ? "Від людей" : `Афіша${by ? ` · ${by}` : ""}`;
+  if (card.origin === "community") return "Від людей";
+  if (card.origin === "partner") return card.organizer_name ? `Організатор · ${card.organizer_name}` : "Організатор";
+  return `Афіша${card.source_name ? ` · ${card.source_name}` : ""}`;
 };
 
 // ---- Календар. Як «Додати в календар» у застосунку: кінець невідомий — година від початку; на сайті ще й нагадування за годину.
@@ -342,7 +354,8 @@ export function threadsPost(event) {
   const start = new Date(event.starts_at);
   const [, month, day] = fmt(tz, { locale: "en-CA", year: "numeric", month: "2-digit", day: "2-digit" }).format(start).split("-").map(Number);
   const when = `${POST_WEEKDAYS[isoWeekday(dayNumber(start, tz))]}, ${day} ${POST_MONTHS[month - 1]}, ${timeOf(start, tz)}`;
-  const place = event.place_name || event.address || event.city || "";
+  // Прихована адреса — у пості лише місто, як `ThreadsPost.text` у застосунку: пост публічний.
+  const place = (event.address_hidden ? event.city : event.place_name || event.address || event.city) || "";
   const description = (event.description ?? "").trim();
   const about = event.blurb?.trim() || (description.length <= ABOUT_MAX ? description : description.slice(0, ABOUT_MAX).trimEnd() + "…");
   // Подія від людей з ціною (1.7) — рядок під датою; в афіші price_min — ціна продавця «від», її не пишемо.

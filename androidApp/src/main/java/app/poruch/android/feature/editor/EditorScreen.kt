@@ -332,7 +332,7 @@ private fun WhereSection(
         color = if (state.pointChosen) colors.success else colors.inkTertiary
     )
     // Прихованої зустрічі сервер нікому поруч не анонсує.
-    state.audience?.takeUnless { form.linkOnly }?.let { count ->
+    state.audience?.takeUnless { form.linkOnly || form.addressHidden }?.let { count ->
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
             Icon(PoruchIcons.bell, null, Modifier.size(16.dp), tint = colors.inkSecondary)
             Text(
@@ -347,6 +347,9 @@ private fun WhereSection(
     )
     SwitchCard(R.string.link_only_label, R.string.link_only_hint, form.linkOnly) { value ->
         onIntent(EditorIntent.Edit { copy(linkOnly = value) })
+    }
+    SwitchCard(R.string.address_hidden_label, R.string.address_hidden_hint, form.addressHidden) { value ->
+        onIntent(EditorIntent.Edit { copy(addressHidden = value) })
     }
 }
 

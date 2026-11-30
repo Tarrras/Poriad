@@ -55,7 +55,7 @@ object DuplicateEvents {
     private fun EventIndexEntry.key(): Key? {
         if (isCommunity) return null
         val minute = runCatching { Instant.parse(startsAt) }.getOrNull()?.epochSeconds?.div(60) ?: return null
-        val place = MapPins.placeOf(this)
+        val place = MapPins.placeOf(this) ?: return null
         return Key(place.latitude, place.longitude, minute)
     }
 

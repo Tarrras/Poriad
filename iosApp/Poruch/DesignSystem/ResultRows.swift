@@ -61,7 +61,7 @@ struct EventResultRow: View {
                     Text(artists).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary).lineLimit(1)
                 }
                 if let listing = event.listing {
-                    let source = Copy.listing_badge(listing.sellerNames)
+                    let source = listing.badge
                     Text(source).font(PoruchFont.overline).foregroundStyle(Palette.inkTertiary).lineLimit(1)
                 }
             }

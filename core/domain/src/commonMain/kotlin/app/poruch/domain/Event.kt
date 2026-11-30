@@ -65,6 +65,9 @@ data class Event(
 
     val placeLabel: String get() = placeName ?: address.ifBlank { city }
 
+    /** Адресу приховано, а ми не організатор і не підтверджені: [latitude] / [longitude] — центр грубої клітинки, не місце. */
+    val addressLocked get() = gathering?.addressHidden == true && address.isBlank()
+
     val displayTitle: String by lazy { TitleRules.display(title) }
 
     /** Кіно — градієнт категорії: постерів фільмів свідомо не беремо (docs/cinema-import.md, «Право»). */
@@ -162,7 +165,9 @@ data class Gathering(
     val payOnline: Boolean = false,
     val refundPolicy: RefundPolicy? = null,
     val prepay: Boolean = false,
-    val linkOnly: Boolean = false
+    val linkOnly: Boolean = false,
+    /** Адресу бачать лише організатор і підтверджені; решті сервер шле порожню ([Event.addressLocked]). */
+    val addressHidden: Boolean = false
 ) {
     val seatsLeft get() = (capacity - attendeeCount).coerceAtLeast(0)
 
@@ -193,7 +198,9 @@ data class Listing(
     val state: ListingState = ListingState.of(status),
     val previousStartsAt: String? = null,
     val checkedAt: String? = null,
-    val offers: List<Offer> = emptyList()
+    val offers: List<Offer> = emptyList(),
+    /** Подія з кабінету без запису (`origin = 'partner'`): бейдж «Організатор · [sourceName]», а не «Афіша». */
+    val byOrganizer: Boolean = false
 ) {
     val isWithdrawn get() = state != ListingState.SCHEDULED
 
@@ -322,6 +329,7 @@ data class EventDraft(
     val price: Int? = null,
     val prepay: Boolean = false,
     val linkOnly: Boolean = false,
+    val addressHidden: Boolean = false,
     /** Лише для аналітики `event_create`; на сервер не йде. */
     val template: String? = null
 ) {

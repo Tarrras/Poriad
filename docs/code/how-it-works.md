@@ -64,6 +64,12 @@ Everything a client may do is decided in Postgres:
   functions in the unexposed `private` schema. Every mutation takes the user from `auth.uid()`.
 - **RLS decides who sees what.** For example, member names are visible only to the organizer and the members.
   Everyone else gets a count. Blocked and restricted accounts disappear from projections.
+- **Hidden address** (`events.address_hidden`, events with sign-up only). The address, the real point and nearby
+  shelters go only to the organizer and approved members (`private.sees_address`). Everyone else gets `address = ''`,
+  the centre of a 0.1° grid cell as coordinates (apps 1.5 need numbers), and no coordinates in the discovery index, so
+  no pin. `events.location` of such an event is that cell, so map-box search cannot narrow it down, and text search
+  skips the address. `anon`/`authenticated` cannot select `address`, `latitude`, `longitude`, `location` from the table
+  at all; everything goes through the RPCs. The event is not attached to a venue page and not pushed to people nearby.
 - **Concurrency is handled in SQL.** Join, leave, cancel and edit lock the event row. Capacity holds under parallel
   joins, and a freed place goes to the head of the waiting list in the same transaction. Creating an event is
   idempotent: the client sends a UUID it generated.

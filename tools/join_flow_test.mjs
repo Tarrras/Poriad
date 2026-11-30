@@ -288,7 +288,11 @@ signIn();
 backend({ event_details: () => [200, [own]], my_waitlist: () => [200, []], create_invite: () => [200, "AbCdEfGhIjKlMnOpQrSt_-"] });
 p = page({ share: true });
 const original = p.doc["[data-share]"];
+// Адреса лише учасникам: кешована сторінка без адреси, а базі організатор чи підтверджений учасник її бачить.
+const note = p.doc["[data-address-hidden]"] = { textContent: "Адресу покажемо, щойно запишетеся" }, route = p.doc["[data-route]"] = { hidden: true };
 await p.ready; await flush();
+assert.equal(note.textContent, own.address, "справжня адреса замість обіцянки");
+assert.ok(!route.hidden && route.href.startsWith("https://www.google.com/maps/dir/"), "і маршрут");
 assert.notEqual(p.doc["[data-share]"], original, "кнопку взяв скрипт — без обробника вбудованого");
 assert.equal(p.doc["[data-share]"].lastChild.textContent, "Поширити анонс");
 assert.equal(p.doc["[data-copy-link]"].hidden, false);

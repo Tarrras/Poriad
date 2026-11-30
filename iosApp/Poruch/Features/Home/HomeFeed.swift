@@ -290,7 +290,7 @@ private struct PosterCard: View {
     private var note: (String, Color)? {
         guard let listing = event.listing else { return nil }
         if listing.isWithdrawn, let stamp = listingStamp(listing) { return (stamp.0, Palette.inkTertiary) }
-        return (Copy.listing_badge(listing.sellerNames), Palette.inkTertiary)
+        return (listing.badge, Palette.inkTertiary)
     }
 
     @Environment(\.dynamicTypeSize) private var typeSize

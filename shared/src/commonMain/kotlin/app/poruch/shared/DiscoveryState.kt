@@ -29,7 +29,7 @@ data class MapFeed(
 
 data class PlaceFocus(val place: Place, val version: Int, val eventIds: List<String>? = null) {
     internal fun resolved(index: List<EventIndexEntry>) =
-        copy(eventIds = index.filter { place.isAt(it.latitude, it.longitude) }.sortedBy { it.startsAt }.map { it.id })
+        copy(eventIds = index.filter { it.located(place::isAt) == true }.sortedBy { it.startsAt }.map { it.id })
 }
 
 data class CityState(

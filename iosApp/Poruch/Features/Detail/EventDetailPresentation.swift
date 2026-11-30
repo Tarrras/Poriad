@@ -70,6 +70,7 @@ extension DetailScreenState {
         if let listing {
             if listing.state == .postponed { return Copy.state_postponed_summary }
             if listing.isWithdrawn { return Copy.state_unknown }
+            if ended { return Copy.event_ended }
             if sessionStarted { return Copy.session_started_hint }
             if listing.isOpenEntry { return Copy.listing_open_entry }
             return listing.hasSource || listing.priceMin != nil ? listingPrice(listing) : Copy.listing_hint_no_link

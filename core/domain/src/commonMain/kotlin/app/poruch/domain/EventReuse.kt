@@ -23,7 +23,8 @@ object EventEdit {
             imageUrl = event.imageUrl, minAge = room.minAge, maxAge = room.maxAge, approvalRequired = room.approvalRequired,
             contactUrl = room.contactUrl, media = media.map { DraftMedia.Remote(it) },
             mediaBase = if (event.mediaLoaded) media.flatMap { listOfNotNull(it.url, it.poster) }.toSet() else null,
-            price = room.price, prepay = room.prepay, linkOnly = room.linkOnly
+            price = room.price, prepay = room.prepay, linkOnly = room.linkOnly,
+            addressHidden = room.addressHidden
         )
     }
 }
@@ -63,7 +64,8 @@ object ThreadsPost {
     const val ABOUT_MAX = 200
 
     fun text(event: Event): String = text(
-        event.id, event.displayTitle, event.startsAt, event.timeZone, event.placeLabel, event.blurb, event.description,
+        event.id, event.displayTitle, event.startsAt, event.timeZone,
+        if (event.gathering?.addressHidden == true) event.city else event.placeLabel, event.blurb, event.description,
         event.gathering?.price, event.gathering?.payOnline == true, event.gathering?.prepay == true
     )
 
