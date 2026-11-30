@@ -5,7 +5,7 @@
 // разом» тим, хто зберіг афішу (docs/companions.md), на «Хочу піти з компанією» (docs/return-hooks.md), на нову подію від
 // людей у «Моїх місцях» пристрою (docs/my-places.md), а щопʼятниці — пуш повернення на пристрій, з якого місяць не
 // відкривали застосунок (docs/guest-channel.md), а учаснику — про рішення організатора й місце з черги
-// (docs/organizers-1.5.md, 1.1).
+// (docs/organizers-1.5.md, 1.1) і лист після запису з сайту (`web_join`, лише листом).
 // Вона вирішує, кому слати, бере токени й шле у FCM (Android) і APNs (iOS). Хто не має жодного пристрою, отримує лист
 // (Resend), але лише там, де від нього чекають відповіді чи змінилась його подія: `MAIL_KINDS` у mail.ts.
 // Тихі години для «Стежити» (22:00–09:00 за Києвом) тримає база в `private.notify_push`, ще до виклику: сюди нічний
@@ -29,6 +29,8 @@ import { mailText, route, type MailKind, type TokenRow } from "./mail.ts";
 type Payload =
   | { type: "message"; message_id: string; event_id: string }
   | { type: "request" | "joined"; event_id: string; user_id: string }
+  // Запис з сайту (20261206120000): людині user_id — лист із посиланням на подію.
+  | { type: "web_join"; event_id: string; user_id: string }
   // Тригери `event_members` (20261119120000): рішення щодо людини user_id.
   | { type: "decision"; kind: Decision; event_id: string; user_id: string }
   | { type: "event"; kind: EventKind; event_id: string }
@@ -58,7 +60,7 @@ type Change = "cancelled" | "postponed" | "moved" | "corrected";
 const CHANGES: readonly string[] = ["cancelled", "postponed", "moved", "corrected"];
 
 // who — лише для листа: за ким стежить людина.
-type Push = { kind: "chat" | "question" | "request" | "joined" | "organizer" | "place" | "artist" | "companion" | "company" | "winback" | "zone" | EventKind | Decision; eventId?: string; placeId?: string; artistId?: string; threadId?: string; change?: Change; step?: number; title: string; body: string; key: string; who?: string; mail?: ThreadMail };
+type Push = { kind: "chat" | "question" | "request" | "joined" | "going" | "organizer" | "place" | "artist" | "companion" | "company" | "winback" | "zone" | EventKind | Decision; eventId?: string; placeId?: string; artistId?: string; threadId?: string; change?: Change; step?: number; title: string; body: string; key: string; who?: string; mail?: ThreadMail };
 type Token = { token: string; platform: "android" | "ios" };
 // Розмова на двох шле пуш виду `question` (застосунки його знають), а лист — за тим, хто кому написав (mail.ts).
 type ThreadMail = "question" | "answer" | "proof";
@@ -109,6 +111,7 @@ Deno.serve(async (req) => {
       : payload.type === "companion" ? await forCompanion(db, payload)
       : payload.type === "company" ? await forCompany(db, payload)
       : payload.type === "decision" ? await forDecision(db, payload)
+      : payload.type === "web_join" ? await forWebJoin(db, payload)
       : payload.type === "follow" ? await forFollow(db, payload) : await forRequest(db, payload));
     if (!push || recipients.length === 0) return json({ sent: 0, reason: "no recipients" });
     const tokens: TokenRow[] = [];
@@ -233,6 +236,18 @@ async function forDecision(db: ReturnType<typeof createClient>, p: Extract<Paylo
   }[p.kind];
   const recipients = await withoutBlocked(db, [p.user_id], e.organizer_id as string);
   return { push: { kind: p.kind, eventId: e.id as string, title: e.title as string, body, key: `${e.id}:${p.kind}:${p.user_id}` }, recipients };
+}
+
+// Запис з сайту: стан — з рядка учасника, бо до доставки людина могла вже скасувати. Лише листом (mail.ts, route).
+async function forWebJoin(db: ReturnType<typeof createClient>, p: Extract<Payload, { type: "web_join" }>) {
+  const [{ data: e }, { data: m }] = await Promise.all([
+    db.from("events").select("id,title,status,starts_at,time_zone").eq("id", p.event_id).maybeSingle(),
+    db.from("event_members").select("status").eq("event_id", p.event_id).eq("user_id", p.user_id).maybeSingle(),
+  ]);
+  if (!e || e.status !== "published" || !m) return { push: null, recipients: [] };
+  const at = when(e.starts_at as string, e.time_zone as string);
+  const body = m.status === "approved" ? `Ви в списку · ${at}` : `Заявку надіслано, організатор відповість · ${at}`;
+  return { push: { kind: "going" as const, eventId: e.id as string, title: e.title as string, body, key: `${e.id}:going:${p.user_id}` }, recipients: [p.user_id] };
 }
 
 // Скасування й перенесення: підтверджені учасники, крім організатора й тих, хто заблокований з ним
@@ -401,7 +416,7 @@ function isPayload(p: unknown): p is Payload {
   if (!p || typeof p !== "object") return false;
   const o = p as Record<string, unknown>;
   if (o.type === "message") return typeof o.message_id === "string" && UUID.test(o.message_id) && typeof o.event_id === "string" && UUID.test(o.event_id);
-  if (o.type === "request" || o.type === "joined") return typeof o.event_id === "string" && UUID.test(o.event_id) && typeof o.user_id === "string" && UUID.test(o.user_id);
+  if (o.type === "request" || o.type === "joined" || o.type === "web_join") return typeof o.event_id === "string" && UUID.test(o.event_id) && typeof o.user_id === "string" && UUID.test(o.user_id);
   if (o.type === "decision") return typeof o.kind === "string" && DECISIONS.includes(o.kind) && isUuid(o.event_id) && isUuid(o.user_id);
   if (o.type === "event") return typeof o.kind === "string" && EVENT_KINDS.includes(o.kind) && typeof o.event_id === "string" && UUID.test(o.event_id);
   if (o.type === "change") {

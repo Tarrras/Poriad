@@ -5,8 +5,14 @@ import { esc, MAIL_KINDS, mailText, route, unlink } from "./mail.ts";
 const id = "6f1c2b9e-1111-4222-8333-944445555666";
 
 assert.equal(esc(`<a href="x">Том & 'Джері'</a>`), "&lt;a href=&quot;x&quot;&gt;Том &amp; &#39;Джері&#39;&lt;/a&gt;");
-assert.deepEqual([...MAIL_KINDS].sort(), ["approved", "cancelled", "declined", "moved", "organizer", "promoted", "question", "request"],
-  "листом — лише вісім видів з контракту, не chat і не joined");
+assert.deepEqual([...MAIL_KINDS].sort(), ["approved", "cancelled", "declined", "going", "moved", "organizer", "promoted", "question", "request"],
+  "листом — лише девʼять видів з контракту, не chat і не joined");
+
+// Запис з сайту: шлях назад до події, «Скасувати запис» і підказка про застосунок.
+const going = mailText("going", id, "Пробіжка", "Ви в списку · сб, 4 жовтня, 09:00");
+assert.equal(going.subject, "«Пробіжка»: Ви в списку · сб, 4 жовтня, 09:00");
+assert.ok(going.html.includes(`href="https://poriad.app/e/${id}"`) && going.html.includes(">Відкрити подію</a>"));
+assert.ok(going.text.includes("Збережіть цей лист") && going.text.includes(`Скасувати запис: https://poriad.app/e/${id}`));
 
 // Учасник: текст пуша, кнопка на сторінку, підвал із «Скасувати запис».
 const ok = mailText("approved", id, "Пробіжка", "Запит прийнято — ви в списку · сб, 4 жовтня, 09:00");
@@ -78,6 +84,9 @@ assert.deepEqual(route({ kind: "approved" }, ["new", "old", "web"], [tok("new", 
 // Вид без прапорця — на всі пристрої; chat і joined листом не йдуть.
 assert.deepEqual(route({ kind: "chat" }, ["a", "b"], [tok("a")]), { devices: [{ token: "t-a", platform: "android" }], mailTo: [] });
 assert.deepEqual(route({ kind: "joined" }, ["a"], []).mailTo, []);
+// Лист після запису з сайту — лише листом і лише без застосунку.
+assert.deepEqual(route({ kind: "going" }, ["web"], []), { devices: [], mailTo: ["web"] });
+assert.deepEqual(route({ kind: "going" }, ["app"], [tok("app")]), { devices: [], mailTo: [] });
 assert.deepEqual(route({ kind: "request" }, ["org"], []).mailTo, ["org"]);
 // Зміна афіші — лише на пристрої тим, хто зберіг; спільнотна подія (без change) — і листом.
 assert.deepEqual(route({ kind: "cancelled", change: "cancelled" }, ["saver"], []).mailTo, []);

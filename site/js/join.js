@@ -451,7 +451,9 @@ export function start(sheet) {
   let follows = null;
   async function after() {
     const current = await session();
-    $("[data-google-hint]").hidden = !current?.user?.app_metadata?.providers?.includes("google");
+    const hint = $("[data-google-hint]"); // текст для Google — у розмітці воркера
+    hint.hidden = !current;
+    if (current && !current.user?.app_metadata?.providers?.includes("google")) hint.textContent = "У застосунку увійдіть кодом з цією поштою — цей запис уже буде там.";
     const button = $("[data-follow]");
     if (!button || !current) return;
     follows ??= await rpc("my_follows");

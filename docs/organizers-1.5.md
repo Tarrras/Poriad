@@ -62,7 +62,7 @@ Prod 31.10: 16 спільнотних подій від 9 організатор
 | Вік | `public.confirm_adult()`, `account_facts.adult_confirmed_at`; `private.age_of` — нижня межа; дата лише для `min_age > 18` чи `max_age`; `handle_new_user` читає `adult_confirmed` | `20261117120000_web_join` |
 | Медіа й джерело | `events.media jsonb` (`[{kind: photo/video, url, poster}]`, ≤ 5), `events.created_via`; `create_event` + `p_media jsonb default null`, `p_via text default 'app'`; `update_event` + `p_media` (null — старий клієнт, медіа не чіпаємо); старі сигнатури видалено; `image_url` = перше фото, а без фото — постер першого відео; переданий список медіа повністю задає обкладинку (`p_image_url` тоді не береться, порожній список — без обкладинки); помилки `INVALID_MEDIA`, `INVALID_VIA`; `event_details` віддає `media`, `event_attendees` і `event_requests` — `via`; бакет `event-videos` (mp4, 50 МБ) | `20261118120000_event_media` |
 | Пуші рішень | види `approved`, `declined`, `promoted`, payload `{type:'decision', kind, event_id, user_id}`; на пристрої — лише з `decision` у `features` | `20261119120000_member_decision_push` + `push` |
-| Листи | без токенів листом лише `request`, `question`, `approved`, `declined`, `promoted`, `moved`, `cancelled`, `organizer`; Resend, `MAIL_FROM` = `«Поряд» <noreply@poriad.app>` | `push` |
+| Листи | без токенів листом лише `request`, `question`, `going` (запис з сайту, лише листом, з 30.11), `approved`, `declined`, `promoted`, `moved`, `cancelled`, `organizer`; Resend, `MAIL_FROM` = `«Поряд» <noreply@poriad.app>` | `push` |
 | Анонс | `POST /functions/v1/parse-announcement {text ≤ 3000, city, today, tz}` → поля з 1.4 або `{error}`; 429 понад 20 на годину з IP | `20261120120000_announce_calls` + функція |
 | Вхід на сайті | `site/js/auth.js`: `session()`, `sendCode`, `verifyCode`, `google(returnTo, intent)`, `completeRedirect()`, `rpc(name, args)`, `upload(bucket, path, blob)`, `signOut()`, `inAppBrowser()` | W0-web |
 
@@ -133,6 +133,9 @@ Prod 31.10: 16 спільнотних подій від 9 організатор
   У листі про нову подію: «…бо стежите за {організатором}» і «Не стежити» (`/e/{id}?unfollow`, після входу
   `public.unfollow`). Інших маркетингових листів і розсилок нема (бриф утримання §8).
 - **Нагадування** дає календар (.ics з кроку 4). Окремого листа-нагадування нема.
+- **Після запису з сайту** (з 30.11, `web_join` → лист `going`): «Ви в списку» чи «Заявку надіслано» з кнопкою
+  «Відкрити подію». Без нього людина, що закрила вкладку й загубила пост, не мала шляху назад: списку записів на сайті
+  нема, а інші листи приходять лише тоді, коли щось змінилось. Тим, у кого є застосунок, не шлемо.
 
 #### Як це влаштовано
 
