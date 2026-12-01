@@ -219,7 +219,7 @@ footer.site nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 footer.site a:hover { color: var(--ink); }
 /* Пальцем — цілі 44: посилання підвалу й кнопки масштабу мапи (29 у MapLibre). Мишею вигляд той самий. */
 @media (pointer: coarse) {
-  footer.site nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  footer.site nav a, .tear .meta a, .tear .top a { display: inline-flex; align-items: center; min-height: 44px; }
   .maplibregl-ctrl-group button { width: 44px; height: 44px; }
 }
 
@@ -390,7 +390,7 @@ details.genre .foot { padding: 0 18px 10px 82px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .night { background: #221E19; } }
 :root[data-theme="dark"] .night { background: #221E19; }
 .night .copy { color: #F6F0E4; margin-top: 24px; }
-.night .note { margin-top: 20px; font: 400 16px/22px var(--font); color: #A6A5AD; max-width: 30em; }
+.night .note { margin-top: 20px; font: 400 16px/22px var(--font); color: color-mix(in srgb, #F6F0E4 72%, transparent); max-width: 30em; }
 .menu { --ground: #14110D; max-width: 600px; padding: 48px 44px 52px; background: #F6F0E4; color: #1B1712;
   clip-path: polygon(0 10px, 4% 0, 8% 10px, 12% 0, 16% 10px, 20% 0, 24% 10px, 28% 0, 32% 10px, 36% 0, 40% 10px, 44% 0, 48% 10px, 52% 0, 56% 10px, 60% 0, 64% 10px, 68% 0, 72% 10px, 76% 0, 80% 10px, 84% 0, 88% 10px, 92% 0, 96% 10px, 100% 0,
     100% calc(100% - 10px), 96% 100%, 92% calc(100% - 10px), 88% 100%, 84% calc(100% - 10px), 80% 100%, 76% calc(100% - 10px), 72% 100%, 68% calc(100% - 10px), 64% 100%, 60% calc(100% - 10px), 56% 100%, 52% calc(100% - 10px), 48% 100%, 44% calc(100% - 10px), 40% 100%, 36% calc(100% - 10px), 32% 100%, 28% calc(100% - 10px), 24% 100%, 20% calc(100% - 10px), 16% 100%, 12% calc(100% - 10px), 8% 100%, 4% calc(100% - 10px), 0 100%); }
@@ -398,8 +398,8 @@ details.genre .foot { padding: 0 18px 10px 82px; }
 .menu .group + .group { margin-top: 36px; }
 .menu .item { padding: 9px 0; }
 .menu .ln { padding: 0; }
-.menu .ln::after { border-color: #6A6A73; }
-.menu .item p { margin-top: 2px; font: 400 16px/22px var(--font); color: #5E5E66; max-width: 34ch; }
+.menu .ln::after { border-color: #6B6458; }
+.menu .item p { margin-top: 2px; font: 400 16px/22px var(--font); color: #625B50; max-width: 34ch; }
 
 /* Фінал: ряд плиток — чорнильна посередині, обабіч справжня афіша й колір корінця, ніби ряд обрізано з довшого. */
 .tiles { margin-top: clamp(120px, 12vw, 200px); display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 6fr) minmax(0, 1.4fr); gap: 12px; height: 400px; }
@@ -1221,9 +1221,18 @@ a.row:hover { background: var(--surface-muted); }
 @keyframes feed { from { transform: translateY(calc(-100% - 6px)); } }
 
 /* ================= «Організаторам» (site/organizatoram.html) ================= */
-/* Ті самі квитки, що на головній: героїня з чорнильним корінцем, квитанція, прейскурант. Свого — лише ролі й зразок. */
-.org-ico { display: grid; place-items: center; width: 60px; height: 60px; flex: none; border-radius: var(--r-sm); background: var(--stub); color: #fff; }
-.org-ico .ico { width: 28px; height: 28px; }
+/* Ті самі квитки, що на головній: героїня з чорнильним корінцем, квитанція, прейскурант. Свого — що бере на себе кабінет
+   (корінець героїні), способи входу, ролі, зразок, відповіді й порожній квиток фіналу. */
+.org-hero { min-height: 0; }
+.does h2 { font: 800 40px/1 var(--cond); letter-spacing: -.01em; padding: 0 4px; text-wrap: balance; }
+.does-list { margin: 0; padding: 0 4px; list-style: none; display: flex; flex-direction: column; gap: 16px; }
+.does-list li { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.does-ico { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: var(--r-sm); background: color-mix(in srgb, var(--on-brand) 12%, transparent); }
+.does-ico .ico { width: 22px; height: 22px; }
+.does-list div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.does-list b { font: 700 22px/24px var(--cond); }
+.does-list span { font: 400 15px/20px var(--font); opacity: .74; }
+.page-ticket > .stub.does .go { min-height: 44px; }
 .org-sample { min-height: 360px; }
 .org-sample > .face { outline: 0; }
 .org-sample h3 { margin-top: 18px; font: 800 clamp(40px, 4vw, 56px)/.98 var(--cond); letter-spacing: -.02em; text-wrap: balance; }
@@ -1263,16 +1272,65 @@ a.row:hover { background: var(--surface-muted); }
 .ticket.org-role > .stub .t { font-size: 30px; line-height: 32px; }
 .org-mail { margin-top: 40px; max-width: 44em; font: 400 18px/27px var(--font); color: var(--ink-secondary); }
 .org-mail a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.org-final .copy { margin-top: 24px; }
-.org-final .actions-row { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
+/* Способи входу: текст ліворуч, стос горизонтальних квитків праворуч — інша композиція, ніж три вертикальні ролі нижче. */
+.entry, .faq { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px clamp(32px, 6vw, 96px); align-items: start; }
+.entry .copy { margin-top: 24px; }
+.entry-list { display: flex; flex-direction: column; gap: 16px; }
+.entry-t { --stub-w: clamp(150px, 14vw, 196px); --hole: 9px; --r: var(--r-lg); --stub: var(--ink); min-height: 150px; }
+.entry-t > .face { padding: 24px 28px; gap: 10px; justify-content: center; }
+.entry-t h3 { font: 800 32px/1 var(--cond); letter-spacing: -.01em; }
+.entry-t p { font: 400 16px/24px var(--font); color: var(--ink-secondary); max-width: 36em; }
+.entry-t > .stub { align-items: flex-start; text-align: left; padding: 16px 20px; }
+.entry-t > .stub .t { font-size: 30px; line-height: 32px; }
+/* Прейскурант тут довший, ніж на головній: заголовок рядком над двома аркушами. */
+#features .wrap { grid-template-columns: minmax(0, 1fr); }
+.night-head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px clamp(32px, 6vw, 96px); align-items: start; }
+.night-head .copy { margin-top: 0; }
+.menus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.menus .menu { max-width: none; }
+.faq dl { margin: 0; display: flex; flex-direction: column; gap: 32px; }
+.faq dt { font: 700 26px/30px var(--cond); }
+.faq dd { margin: 8px 0 0; font: 400 18px/27px var(--font); color: var(--ink-secondary); max-width: 34em; }
+.faq dd a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+/* Фінал — порожній квиток, як «Організувати подію» в застосунку: пунктир на лицьовій стороні, дія на корінці. */
+.faq .h2 { position: sticky; top: 104px; }
+.final-t { --stub-h: 96px; --hole: 12px; --r: var(--r-lg); --stub: var(--ink); }
+.final-t > .face { padding: clamp(32px, 4.4vw, 56px); gap: 24px; outline: 1.5px dashed color-mix(in srgb, var(--ink-tertiary) 65%, transparent); outline-offset: -12px; border-radius: var(--r) var(--r) 0 0; }
+.final-t .copy { margin: 0; }
+.ticket.final-t > .stub { padding: 0 clamp(20px, 3vw, 32px); gap: 16px; }
+.final-t > .stub .btn { background: var(--on-brand); color: var(--ink); }
+.final-t > .stub .btn:hover { background: color-mix(in srgb, var(--on-brand), var(--ink) 10%); }
+.final-in { display: inline-flex; align-items: center; min-height: 44px; font: 600 16px/20px var(--font); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 1100px) {
+  .entry, .faq, .night-head { grid-template-columns: minmax(0, 1fr); }
+  .faq .h2 { position: static; }
+  .menus { grid-template-columns: minmax(0, 1fr); }
+  .menus .menu { max-width: 600px; }
+}
 @media (max-width: 900px) {
   .org-roles { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+  .org-hero { --stub-h: 504px; }
 }
 @media (max-width: 640px) {
   .org-roles { margin-top: 32px; }
   .org-sample { min-height: 320px; }
-  .org-final .actions-row { flex-direction: column; align-items: stretch; }
+  .org-hero { --stub-h: 516px; }
+  .does-list { gap: 12px; }
+  .org-hero > .stub { gap: 14px; }
+  .entry-t { --stub-w: 108px; min-height: 0; }
+  .entry-t > .face { padding: 20px 18px; }
+  .entry-t h3 { font-size: 26px; }
+  .entry-t > .stub { padding: 12px; }
+  .entry-t > .stub .t { font-size: 22px; line-height: 24px; }
+  .faq dt { font-size: 24px; line-height: 28px; }
+  .faq dd { font-size: 17px; line-height: 25px; }
+  .final-t { --stub-h: 132px; }
+  .ticket.final-t > .stub { flex-direction: column; align-items: stretch; justify-content: center; gap: 4px; padding: 0 16px; }
+  .final-in { justify-content: center; }
 }
+
+/* Найвужчі телефони: заголовок корінця й підписи функцій переносяться — корінець вищий, щоб вирізи лишились на лінії відриву. */
+@media (max-width: 374px) { .org-hero { --stub-h: 596px; } }
 
 /* ---- Кабінет, «Заклад і артист»: рядки свого й пошук з підказками (ті самі .kab-places, що в адреси редактора). */
 .kab-claims { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
