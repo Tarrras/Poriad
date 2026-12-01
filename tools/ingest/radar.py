@@ -84,6 +84,8 @@ def collect(path: str, city: str, now: dt.datetime | None = None) -> tuple[list[
         offers = _offers(event.get("price"))
         if offers:
             item["offers"] = offers
+        if event.get("image"):
+            item["image"] = event["image"]
         raw.append(item)
     # Порожньо, бо ніхто ще не погодився чи все минуло, — нормальний стан, а не зламана афіша.
     return raw, {"skipped": skipped, "valid_empty": True}

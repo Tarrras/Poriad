@@ -627,7 +627,8 @@
    "priority": "B",
    "source": "odesa.for.you",
    "first_seen": "2026-11-27",
-   "checked": "2026-11-27"
+   "checked": "2026-11-27",
+   "consent": "2026-12-01: відповіли на лист — надіслали текст і картинку анонсу письменницького клубу 23.12, щоб ми його поставили"
   },
   "ryba_lab": {
    "net": "ig",
@@ -1827,6 +1828,24 @@
    "on_prod": false,
    "extracted": "2026-11-27",
    "review": null
+  },
+  "americahouse_odesa/DgS8X-pAa0i": {
+   "account": "americahouse_odesa",
+   "post": "https://www.instagram.com/p/DgS8X-pAa0i/",
+   "title": "Письменницький клуб Odesa Unmuted: кінематографічність і Ugly Sweater Party",
+   "day": "2026-12-23",
+   "starts_at": "2026-12-23T18:00",
+   "ends_at": null,
+   "place": "America House Odesa, вул. Грецька, 1А",
+   "price": "безкоштовно",
+   "category": "social",
+   "description": "Остання зустріч року письменницького клубу: «показуй, а не розказуй», метод «картинка-момент», читання текстів уголос і Ugly Sweater Party. Веде письменниця Соня Капинус. Вхід вільний за реєстрацією.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-01",
+   "review": "ok",
+   "image": "https://tzdogzdvctlumsqlqskr.supabase.co/storage/v1/object/public/event-images/radar/americahouse_odesa-DgS8X-pAa0i.jpg"
   }
  }
 }
