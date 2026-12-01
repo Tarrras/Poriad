@@ -6,7 +6,7 @@
 // Назви, дати й ціна — ті самі правила, що на сайті (site/js/poriad.js, порт TitleRules і формату застосунку).
 // wrangler збирає цей імпорт у воркер; той самий файл сайт віддає браузеру.
 import { displayTitle, overline, stubParts, price, httpsOrNull, ticketHref, esc, CATEGORIES, playUrl, discover, cardsByIds, fold, tierFirst, inWhen, dayLabel, timeOf, cityOf, plural, EVENTS, icsFile, payNote, payWhen, payWay, PAY_ONLINE_FINE, refundText, addressLocked, lockedAddressText } from "../site/js/poriad.js";
-import { kabinetPage, geocode } from "./kabinet.mjs";
+import { kabinetPage, geocode, reverse } from "./kabinet.mjs";
 import { track } from "./track.mjs";
 export { esc };
 
@@ -83,6 +83,7 @@ const ROUTES = [
   [/^\/(p|a)\/([^/]+)\/?$/, readOnly(profileRoute)],
   [/^\/kabinet(?:\.html)?$/, readOnly(async (request, env) => kabinetPage(await pages(request, env, CSP.kabinet(env))))],
   [/^\/api\/geocode$/, readOnly(geocode)],
+  [/^\/api\/reverse$/, readOnly(reverse)],
   [/^\/api\/t$/, track],
 ];
 
@@ -322,9 +323,9 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
       <div class="stores">${storeButtons(ct)}</div></div>
   </div>
 </article>
-${listed ? (live ? `<script type="module" src="/js/event.js?v=27"></script>` : "") : `${joinSheet(e, ct, now)}
-<script type="module" src="/js/join.js?v=27"></script>`}${promo ? `
-<script type="module" src="/js/promo.js?v=27"></script>` : ""}`,
+${listed ? (live ? `<script type="module" src="/js/event.js?v=28"></script>` : "") : `${joinSheet(e, ct, now)}
+<script type="module" src="/js/join.js?v=28"></script>`}${promo ? `
+<script type="module" src="/js/promo.js?v=28"></script>` : ""}`,
   });
 }
 
@@ -783,8 +784,8 @@ function layout({ title, description, image, url, head, body, from = "event" }) 
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 ${head}
 <link rel="preload" href="/fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/tokens.css?v=27">
-<link rel="stylesheet" href="/web.css?v=27">
+<link rel="stylesheet" href="/tokens.css?v=28">
+<link rel="stylesheet" href="/web.css?v=28">
 <link rel="icon" href="/icon.png">
 </head>
 <body class="event-page">

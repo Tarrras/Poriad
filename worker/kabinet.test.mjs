@@ -140,4 +140,40 @@ assert.equal(clientKey("2001:db8::1"), "2001:db8:0:0::/64", "стиснення 
 assert.equal(clientKey("::1"), "0:0:0:0::/64");
 assert.equal(clientKey("::ffff:203.0.113.7"), "::ffff:203.0.113.7", "IPv4 у формі IPv6 — як є");
 assert.equal(clientKey(null), "local");
+
+// Адреса крапки (`/api/reverse`): той самий User-Agent, спершу будинок, потім вулиця; кеш за крапкою з точністю ~1 м.
+calls = [];
+const around = [
+  feature({ name: "Парк Шевченка", city: "Київ" }),
+  feature({ street: "вулиця Володимирська", district: "Шевченківський район", city: "Київ" }),
+  feature({ street: "вулиця Володимирська", housenumber: "60", district: "Шевченківський район", city: "Київ" }, 30.5131, 50.4417),
+];
+globalThis.fetch = async (url, init) => { calls.push({ url: String(url), ua: init?.headers?.["user-agent"] }); return new Response(JSON.stringify({ features: around })); };
+const point = (query, init) => worker.fetch(new Request(`https://poriad.app/api/reverse?${query}`, init), env, ctx);
+const at = await point("lat=50.441712345&lon=30.513098765");
+assert.equal(at.status, 200);
+assert.deepEqual(await at.json(), { label: "вулиця Володимирська, 60", detail: "Шевченківський район, Київ", city: "Київ", lat: 50.4417, lon: 30.5131 }, "будинок перед вулицею й парком");
+const reverseAsk = new URL(calls[0].url);
+assert.equal(reverseAsk.origin + reverseAsk.pathname, "https://photon.komoot.io/reverse");
+assert.deepEqual([reverseAsk.searchParams.get("lat"), reverseAsk.searchParams.get("lon"), reverseAsk.searchParams.get("limit")], ["50.44171", "30.51310", "5"]);
+assert.match(calls[0].ua, /^PoriadKabinet\//);
+await point("lat=50.441714&lon=30.513101");
+assert.equal(calls.length, 1, "крапка в межах метра — з кешу");
+
+globalThis.fetch = async () => new Response(JSON.stringify({ features: [feature({ street: "вулиця Велика Васильківська", district: "Печерськ", city: "Київ" })] }));
+assert.equal((await (await point("lat=50.43&lon=30.52")).json()).label, "вулиця Велика Васильківська", "без будинку — вулиця");
+globalThis.fetch = async () => new Response(JSON.stringify({ features: [feature({ name: "Москва", countrycode: "RU" }), feature({})] }));
+assert.equal(await (await point("lat=55.75&lon=37.61")).json(), null, "виключені країни й рядки без назви — нічого");
+globalThis.fetch = async () => new Response("busy", { status: 503 });
+const quiet = await point("lat=49.84&lon=24.03");
+assert.equal(await quiet.json(), null);
+assert.equal(quiet.headers.get("cache-control"), "no-store", "збій не кешуємо");
+
+for (const bad of ["lat=abc&lon=30", "lat=50", "lat=91&lon=30", "lat=50&lon=181", ""]) {
+  assert.equal((await point(bad)).status, 400, bad);
+}
+assert.equal((await point("lat=50&lon=30", { method: "POST" })).status, 405);
+const overReverse = { ...env, GEOCODE_GLOBAL: { limit: async () => ({ success: false }) } };
+assert.equal((await worker.fetch(new Request("https://poriad.app/api/reverse?lat=50.1&lon=30.1"), overReverse, ctx)).status, 429, "спільний з підказками ліміт");
+
 console.log("kabinet ok");

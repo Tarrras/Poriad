@@ -3,10 +3,10 @@
 // організатора. Вхід (Google або пошта з паролем, docs/web-auth.md) — auth.js, дані —
 // ті самі функції бази, що в застосунку; сторінка перевіряє лише очевидне, решту каже сервер. Чисті правила вгорі (дати,
 // тривалість, медіа, текст для Threads) перевіряє `node tools/kabinet_test.mjs`; DOM — нижче, лише в браузері.
-import { SUPABASE, CATEGORIES, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track } from "./poriad.js?v=27";
-import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=27";
+import { SUPABASE, CATEGORIES, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track } from "./poriad.js?v=28";
+import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=28";
 import { session, verifyCode, google, completeRedirect, rpc, upload, signOut, inAppBrowser, browserLink, signInWithPassword, signUp, resendSignup,
-  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=27";
+  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=28";
 
 // ---- Дати. Усі п'ять міст в одному поясі; подія з іншим поясом (з застосунку) редагується у своєму.
 export const TZ = "Europe/Kyiv";
@@ -159,7 +159,7 @@ export function priceProblem(price) {
 export const priceParam = (price) => String(price ?? "").trim() ? Math.round(Number(price)) : 0;
 
 // ---- «Пост для Threads» (1.5) — у poriad.js: той самий текст ділить і сторінка події (1.6).
-export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=27";
+export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=28";
 
 // ---- Анімації публікації (1.6, design/lottie/LICENSES.md): корінець запечений кольором музики — фарбуємо в жанр.
 const MUSIC_STUB = [0x60, 0x41, 0xb1].map((v) => v / 255);
@@ -1957,9 +1957,10 @@ function setupMedia() {
 }
 
 // ---- Місце: підказки адрес (/api/geocode) і мапа MapLibre з site/vendor. Крапку ставить організатор — кліком,
-// перетягуванням чи вибором підказки; без неї «Опублікувати» не пускає (`placed`, як у застосунку).
+// перетягуванням чи вибором підказки; без неї «Опублікувати» не пускає (`placed`, як у застосунку). Крапку з мапи
+// описує /api/reverse: адреса й місто в полях слідом за нею.
 
-let suggestTimer, suggestions = [], active = -1, lastQuery = "";
+let suggestTimer, suggestions = [], active = -1, lastQuery = "", pointTurn = 0;
 
 async function suggest(query) {
   const list = $("[data-places]"), input = form().address;
@@ -1993,10 +1994,33 @@ function pick(i) {
 }
 
 function setPlace(lat, lon) {
+  pointTurn++; // адреса попередньої крапки, що ще в дорозі, вже не про цю
   place = { lat, lon, placed: true };
   placeMarker(false);
   $("[data-map-hint]").textContent = "Точку поставлено. Її можна перетягнути.";
   paintOwnPlaces();
+  changed();
+}
+
+/** Крапка з мапи (клік чи перетягування) — адреса й місто в полях слідом, як у застосунку (`describePoint`). */
+function placeFromMap(lat, lon) {
+  setPlace(lat, lon);
+  describePoint(lat, lon);
+}
+async function describePoint(lat, lon) {
+  const turn = pointTurn;
+  let found = null;
+  try {
+    const response = await fetch(`/api/reverse?${new URLSearchParams({ lat: lat.toFixed(5), lon: lon.toFixed(5) })}`);
+    found = response.ok ? await response.json() : null;
+  } catch { /* без мережі — адреса лишається, як була */ }
+  // Поки йшла відповідь, крапку посунули, обрали підказку чи почали друкувати — їхнє важливіше.
+  if (turn !== pointTurn || !found?.label) return;
+  const f = form();
+  f.address.value = found.label;
+  lastQuery = found.label;
+  if (CITIES.some((c) => c.name === found.city)) f.city.value = found.city;
+  closePlaces();
   changed();
 }
 
@@ -2023,7 +2047,7 @@ function placeMarker(fly = true) {
   if (!place.placed) { marker?.remove(); marker = null; return; }
   if (!marker) {
     marker = new maplibregl.Marker({ color: getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#1B1712", draggable: true });
-    marker.on("dragend", () => { const { lat, lng } = marker.getLngLat(); setPlace(lat, lng); });
+    marker.on("dragend", () => { const { lat, lng } = marker.getLngLat(); placeFromMap(lat, lng); });
   }
   marker.setLngLat([place.lon, place.lat]).addTo(map);
   if (fly) map.flyTo({ center: [place.lon, place.lat], zoom: 16 });
@@ -2054,7 +2078,7 @@ async function showMap() {
       "CooperativeGesturesHandler.MobileHelpText": "Пересувайте мапу двома пальцями",
     } });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-  map.on("click", (event) => setPlace(event.lngLat.lat, event.lngLat.lng));
+  map.on("click", (event) => placeFromMap(event.lngLat.lat, event.lngLat.lng));
   map.on("error", (event) => console.warn("map", event.error?.message));
   // Тема системи змінилась — мапа й шпилька (колір чорнила) слідом, а не лишаються тими, з якими відкрились.
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
@@ -2076,7 +2100,7 @@ function setupPlace() {
     if (!place.placed && map) { const c = cityOf(f.city.value); map.flyTo({ center: [c.lng, c.lat], zoom: 11.3 }); }
     if (f.address.value.trim()) suggest(f.address.value);
   });
-  f.address.addEventListener("input", () => { clearTimeout(suggestTimer); suggestTimer = setTimeout(() => suggest(f.address.value), 300); });
+  f.address.addEventListener("input", () => { pointTurn++; clearTimeout(suggestTimer); suggestTimer = setTimeout(() => suggest(f.address.value), 300); });
   f.address.addEventListener("keydown", (event) => {
     if (list.hidden) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -2469,7 +2493,7 @@ function setupEditor() {
 }
 
 async function start() {
-  ui = await import("./ui.js?v=27");
+  ui = await import("./ui.js?v=28");
   window.poriadReady = true;
   setupAuth();
   setupAccount();

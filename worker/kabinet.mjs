@@ -1,5 +1,5 @@
-// Кабінет організатора (docs/organizers-1.5.md, 1.2): сторінка `poriad.app/kabinet` з Pages і підказки адрес
-// `/api/geocode` для її редактора. Політику CSP кабінету index.mjs збирає з тих самих частин, що й решту (CSP.kabinet).
+// Кабінет організатора (docs/organizers-1.5.md, 1.2): сторінка `poriad.app/kabinet` з Pages, підказки адрес
+// `/api/geocode` і адреса крапки на мапі `/api/reverse` для її редактора. Політику CSP кабінету index.mjs збирає з тих самих частин, що й решту (CSP.kabinet).
 import { CITIES, cityOf } from "../site/js/poriad.js";
 
 /** Сторінка з Pages: заголовки безпеки вже стоять, кабінет ще й не індексуємо — там лише вхід і чужі події. */
@@ -13,12 +13,15 @@ export function kabinetPage(response) {
 // організатор, який набирає адресу по літері, не впирався в його ліміти. User-Agent свій, не імпорту (PoriadBot,
 // tools/ingest/fetch.py): якщо komoot заблокує кабінет за зловживання, геокодинг імпорту працюватиме далі.
 const PHOTON = "https://photon.komoot.io/api/";
+const PHOTON_REVERSE = "https://photon.komoot.io/reverse";
 const USER_AGENT = "PoriadKabinet/1.0 (+https://poriad.app; hello@poriad.app)";
 const DAY = 86400;
 // Як `PhotonGeoSearchRepository`: коротший запит нічого не звужує; просимо із запасом, бо частину відкидаємо.
 const MIN_QUERY = 3;
 const MAX_QUERY = 100;
 const LIMIT = 6;
+// Як `placeAt` у застосунку: кілька відповідей, бо найближчим часто є парк.
+const REVERSE_LIMIT = 5;
 const EXCLUDED = new Set(["RU"]);
 // `kind=venue` — пошук закладу за назвою («Ваш заклад»): лише в межах міста (~33 км від центру) і без вулиць, зупинок і
 // районів, бо Photon за назвою «Gagarin Plaza» інакше віддає вулиці Гагаріна з усього світу.
@@ -39,13 +42,7 @@ export async function geocode(request, env, ctx) {
   const key = new Request(`${url.origin}/api/geocode?${new URLSearchParams({ city: name, q, ...(venue && { kind: "venue" }) })}`);
   const cached = await caches.default.match(key);
   if (cached) return cached;
-  // Кожен новий запит іде в komoot, а той за зловживання блокує наш User-Agent для всіх. Тож повз кеш — ліміт на
-  // адресу (GEOCODE_LIMIT) і загальна стеля (GEOCODE_GLOBAL) з wrangler.toml, обидва в межах локації Cloudflare.
-  // Без binding-ів — без ліміту.
-  const over = async (limiter, key) => limiter && !(await limiter.limit({ key })).success;
-  if (await over(env.GEOCODE_LIMIT, clientKey(request.headers.get("cf-connecting-ip"))) || await over(env.GEOCODE_GLOBAL, "global")) {
-    return answer({ error: "rate" }, 429);
-  }
+  if (await overLimit(request, env)) return answer({ error: "rate" }, 429);
   const city = cityOf(name);
   let found;
   try {
@@ -65,6 +62,48 @@ export async function geocode(request, env, ctx) {
   const out = answer(found);
   ctx.waitUntil(caches.default.put(key, out.clone()));
   return out;
+}
+
+/**
+ * `GET /api/reverse?lat=&lon=` → `{label, detail, city, lat, lon}` або `null`: адреса крапки, яку організатор поставив
+ * кліком чи перетягнув. Як `placeAt` у застосунку: спершу будинок, потім вулиця, потім будь-яка назва.
+ */
+export async function reverse(request, env, ctx) {
+  const url = new URL(request.url);
+  const lat = Number(url.searchParams.get("lat") ?? NaN), lon = Number(url.searchParams.get("lon") ?? NaN);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return answer({ error: "point" }, 400);
+  // ~1 м: крапки поруч — одна відповідь з кешу.
+  const point = { lat: lat.toFixed(5), lon: lon.toFixed(5) };
+  const key = new Request(`${url.origin}/api/reverse?${new URLSearchParams(point)}`);
+  const cached = await caches.default.match(key);
+  if (cached) return cached;
+  if (await overLimit(request, env)) return answer({ error: "rate" }, 429);
+  let found;
+  try {
+    const response = await fetch(`${PHOTON_REVERSE}?${new URLSearchParams({ ...point, limit: REVERSE_LIMIT })}`, { headers: { "user-agent": USER_AGENT } });
+    if (!response.ok) throw new Error(`photon ${response.status}`);
+    const features = ((await response.json()).features ?? []).filter((f) => !EXCLUDED.has(String(f.properties?.countrycode).toUpperCase()));
+    const has = (f, ...keys) => keys.every((k) => f.properties?.[k]);
+    const best = features.find((f) => has(f, "street", "housenumber")) ?? features.find((f) => has(f, "street")) ?? features[0];
+    found = best ? places([best], "")[0] ?? null : null;
+  } catch (e) {
+    // Адреси нема — поле лишається, як було. Збій не кешуємо.
+    console.warn("reverse", e.message);
+    return answer(null, 200, "no-store");
+  }
+  const out = answer(found);
+  ctx.waitUntil(caches.default.put(key, out.clone()));
+  return out;
+}
+
+/**
+ * Кожен новий запит іде в komoot, а той за зловживання блокує наш User-Agent для всіх. Тож повз кеш — ліміт на адресу
+ * (GEOCODE_LIMIT) і загальна стеля (GEOCODE_GLOBAL) з wrangler.toml, обидва в межах локації Cloudflare; підказки й
+ * адреса крапки рахуються разом. Без binding-ів — без ліміту.
+ */
+async function overLimit(request, env) {
+  const over = async (limiter, key) => limiter && !(await limiter.limit({ key })).success;
+  return await over(env.GEOCODE_LIMIT, clientKey(request.headers.get("cf-connecting-ip"))) || await over(env.GEOCODE_GLOBAL, "global");
 }
 
 /**
