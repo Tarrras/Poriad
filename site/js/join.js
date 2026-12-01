@@ -2,9 +2,9 @@
 // кешує зі сторінкою, а цей скрипт входить (auth.js), записує, показує стан запису й «Після запису». Він же робить
 // `?unfollow` з листа. На сторінці без шторки (афіша) нічого не робить. Правила без DOM — експорти, перевірка —
 // `node tools/join_test.mjs`.
-import { session, sendCode, verifyCode, google, completeRedirect, rpc, signOut, inAppBrowser, browserLinks } from "./auth.js?v=25";
-import { SUPABASE, discover, fold, cardsByIds, esc, displayTitle, stubParts, timeOf, CATEGORIES, price, priceText, threadsPost, threadsIntent, plural, POST_MONTHS } from "./poriad.js?v=25";
-import { threadFeed, sendProof, forgetProofs, openProof, payStage } from "./chat.js?v=25";
+import { session, sendCode, verifyCode, google, completeRedirect, rpc, signOut, inAppBrowser, browserLink } from "./auth.js?v=26";
+import { SUPABASE, discover, fold, cardsByIds, esc, displayTitle, stubParts, timeOf, CATEGORIES, price, priceText, threadsPost, threadsIntent, plural, POST_MONTHS } from "./poriad.js?v=26";
+import { threadFeed, sendProof, forgetProofs, openProof, payStage } from "./chat.js?v=26";
 
 /** Відповідь бази на запис → стан шторки (таблиця «Інші відповіді на запис»). Невідома — null: показуємо помилку. */
 const OUTCOMES = {
@@ -661,10 +661,9 @@ export function start(sheet) {
 
   // Вбудований браузер Threads чи Instagram: Google туди вхід не пускає — кличемо в Safari чи Chrome.
   if (inAppBrowser()) {
-    const links = browserLinks();
     $("[data-google]").hidden = true;
     $("[data-in-app]").hidden = false;
-    $("[data-browser]").href = /Android/i.test(navigator.userAgent) ? links.android : links.ios;
+    $("[data-browser]").href = browserLink();
   }
 
   // ---- Звідки прийшли: повернення від Google, «Не стежити» з листа, код у пошті. Повертає, чи щось зроблено.

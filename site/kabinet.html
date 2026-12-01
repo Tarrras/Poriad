@@ -11,11 +11,11 @@
 <meta name="theme-color" content="#F3EEE4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=25">
-<link rel="stylesheet" href="web.css?v=25">
+<link rel="stylesheet" href="tokens.css?v=26">
+<link rel="stylesheet" href="web.css?v=26">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script type="module" src="js/kabinet.js?v=25"></script>
+<script type="module" src="js/kabinet.js?v=26"></script>
 </head>
 <body class="kab">
 
@@ -96,15 +96,15 @@
     <div class="kab-head"><h1 data-editor-title>Нова подія</h1></div>
     <div class="kab-grid">
       <form class="kab-form" data-form novalidate>
-        <fieldset class="kab-card" data-announce-box>
-          <legend>Є готовий анонс?</legend>
+        <fieldset class="kab-card" data-announce-box aria-labelledby="kab-f-announce">
+          <h2 class="kab-card-title" id="kab-f-announce">Є готовий анонс?</h2>
           <p class="kab-hint">Вставте текст — заповнимо назву, опис, дату й місце</p>
           <label class="kab-field"><span class="sr">Текст анонсу</span><textarea data-announce rows="5" maxlength="3000" placeholder="Текст анонсу"></textarea></label>
           <div class="kab-row"><button class="btn" type="button" data-fill>Заповнити</button><p class="kab-note" data-announce-note role="status"></p></div>
         </fieldset>
 
-        <fieldset class="kab-card">
-          <legend>Про подію</legend>
+        <fieldset class="kab-card" aria-labelledby="kab-f-about">
+          <h2 class="kab-card-title" id="kab-f-about">Про подію</h2>
           <label class="kab-field"><span>Назва</span><input name="title" maxlength="120" autocomplete="off" required></label>
           <label class="kab-field"><span>Опис</span><textarea name="description" rows="6" maxlength="5000" required></textarea></label>
           <div class="kab-field">
@@ -124,8 +124,8 @@
           </div>
         </fieldset>
 
-        <fieldset class="kab-card">
-          <legend>Місце</legend>
+        <fieldset class="kab-card" aria-labelledby="kab-f-place">
+          <h2 class="kab-card-title" id="kab-f-place">Місце</h2>
           <div class="kab-field" role="group" aria-labelledby="kab-own-places" data-own-places hidden>
             <span id="kab-own-places">Ваш заклад</span>
             <div class="chips kab-chips" data-own-place-chips></div>
@@ -142,8 +142,8 @@
           <label class="kab-check" data-room><input type="checkbox" name="addressHidden"><span><b>Адреса — лише учасникам</b><small>Точну адресу й мітку на мапі побачать лише підтверджені учасники. Іншим — тільки місто.</small></span></label>
         </fieldset>
 
-        <fieldset class="kab-card">
-          <legend>Коли</legend>
+        <fieldset class="kab-card" aria-labelledby="kab-f-when">
+          <h2 class="kab-card-title" id="kab-f-when">Коли</h2>
           <div class="kab-when">
             <label class="kab-field"><span>Початок</span><input type="date" name="startDate" required></label>
             <label class="kab-field"><span><span class="sr">Початок, </span>година</span><input type="time" name="startTime" required></label>
@@ -159,8 +159,8 @@
           </div>
         </fieldset>
 
-        <fieldset class="kab-card">
-          <legend>Хто</legend>
+        <fieldset class="kab-card" aria-labelledby="kab-f-who">
+          <h2 class="kab-card-title" id="kab-f-who">Хто</h2>
           <div class="kab-field" role="radiogroup" aria-labelledby="kab-how">
             <span id="kab-how">Як потрапити</span>
             <label class="kab-check"><input type="radio" name="how" value="signup" checked><span><b>Запис у «Поряд»</b><small>Місця, список учасників, заявки й чат</small></span></label>
@@ -202,8 +202,8 @@
         </fieldset>
 
         <!-- Промокод (docs/promo-pins-2026-11.md): зберігається окремим set_event_promo, лише в цієї події -->
-        <fieldset class="kab-card">
-          <legend>Промокод</legend>
+        <fieldset class="kab-card" aria-labelledby="kab-f-promo">
+          <h2 class="kab-card-title" id="kab-f-promo">Промокод</h2>
           <p class="kab-hint">Необовʼязково. Код знижки на сайті, де продаються квитки: покажемо його на сторінці події з кнопкою «Скопіювати».</p>
           <div class="kab-when">
             <label class="kab-field"><span>Код</span><input name="promoCode" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PORIAD15"></label>
@@ -214,8 +214,8 @@
         </fieldset>
 
         <!-- Подія серії: правка — лише їй чи їй і наступним датам -->
-        <fieldset class="kab-card" data-scope-box hidden>
-          <legend>Серія</legend>
+        <fieldset class="kab-card" data-scope-box hidden aria-labelledby="kab-f-scope">
+          <h2 class="kab-card-title" id="kab-f-scope">Серія</h2>
           <div class="kab-field" role="radiogroup" aria-labelledby="kab-scope">
             <span id="kab-scope">Які події змінити</span>
             <label class="kab-check"><input type="radio" name="scope" value="one" checked><span><b>Лише цю подію</b></span></label>
@@ -412,7 +412,7 @@
       <h2 id="kab-auth-title">Вхід для організатора</h2>
       <p class="lead" data-auth-lead>Тією самою поштою чи Google, що й у застосунку, — і ви побачите свої події.</p>
       <button class="btn secondary kab-wide" type="button" data-google><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-google"/></svg>Продовжити з Google</button>
-      <p class="kab-hint" data-in-app hidden>Вхід через Google — у Safari чи Chrome. <a class="kab-link" data-browser>Відкрити в браузері</a></p>
+      <p class="kab-hint" data-in-app hidden>Вхід через Google — у Safari чи Chrome. <a class="kab-link" data-browser>Відкрити в браузері</a>. Не відкрилось? ⋯ угорі → «Відкрити в браузері».</p>
       <p class="kab-or">або поштою й паролем</p>
       <label class="kab-field"><span>Пошта</span><input type="email" name="email" autocomplete="username" inputmode="email" placeholder="you@example.com"></label>
       <div class="kab-field">
@@ -427,6 +427,9 @@
     <div data-step="signup" hidden>
       <h2>Новий акаунт</h2>
       <p class="lead">Для організатора: події, учасники, анонси. Імʼя побачать учасники.</p>
+      <button class="btn secondary kab-wide" type="button" data-google><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-google"/></svg>Продовжити з Google</button>
+      <p class="kab-hint" data-in-app hidden>Вхід через Google — у Safari чи Chrome. <a class="kab-link" data-browser>Відкрити в браузері</a>. Не відкрилось? ⋯ угорі → «Відкрити в браузері».</p>
+      <p class="kab-or">або поштою й паролем</p>
       <label class="kab-field"><span>Імʼя чи назва спільноти</span><input name="signupName" maxlength="60" autocomplete="name"></label>
       <label class="kab-field"><span>Пошта</span><input type="email" name="signupEmail" autocomplete="username" inputmode="email" placeholder="you@example.com"></label>
       <div class="kab-field">

@@ -3,10 +3,10 @@
 // організатора. Вхід (Google або пошта з паролем, docs/web-auth.md) — auth.js, дані —
 // ті самі функції бази, що в застосунку; сторінка перевіряє лише очевидне, решту каже сервер. Чисті правила вгорі (дати,
 // тривалість, медіа, текст для Threads) перевіряє `node tools/kabinet_test.mjs`; DOM — нижче, лише в браузері.
-import { SUPABASE, CATEGORIES, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track } from "./poriad.js?v=25";
-import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=25";
-import { session, verifyCode, google, completeRedirect, rpc, upload, signOut, inAppBrowser, browserLinks, signInWithPassword, signUp, resendSignup,
-  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=25";
+import { SUPABASE, CATEGORIES, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track } from "./poriad.js?v=26";
+import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=26";
+import { session, verifyCode, google, completeRedirect, rpc, upload, signOut, inAppBrowser, browserLink, signInWithPassword, signUp, resendSignup,
+  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=26";
 
 // ---- Дати. Усі п'ять міст в одному поясі; подія з іншим поясом (з застосунку) редагується у своєму.
 export const TZ = "Europe/Kyiv";
@@ -159,7 +159,7 @@ export function priceProblem(price) {
 export const priceParam = (price) => String(price ?? "").trim() ? Math.round(Number(price)) : 0;
 
 // ---- «Пост для Threads» (1.5) — у poriad.js: той самий текст ділить і сторінка події (1.6).
-export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=25";
+export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=26";
 
 // ---- Анімації публікації (1.6, design/lottie/LICENSES.md): корінець запечений кольором музики — фарбуємо в жанр.
 const MUSIC_STUB = [0x60, 0x41, 0xb1].map((v) => v / 255);
@@ -616,17 +616,16 @@ function setupAuth() {
   const note = (text) => { $("[data-auth-note]").textContent = text; };
   // Вбудований браузер Threads чи Instagram: Google туди вхід не пускає — кличемо в Safari чи Chrome. Пароль працює.
   if (inAppBrowser()) {
-    const links = browserLinks();
-    $("[data-google]").hidden = true;
-    $("[data-in-app]").hidden = false;
-    $("[data-browser]").href = /Android/i.test(navigator.userAgent) ? links.android : links.ios;
+    for (const el of $$("[data-google]")) el.hidden = true;
+    for (const el of $$("[data-in-app]")) el.hidden = false;
+    for (const el of $$("[data-browser]")) el.href = browserLink();
   }
   setupReveal(form);
   $("[data-auth-close]").addEventListener("click", () => finishAuth(false));
   $("[data-byline-edit]").addEventListener("click", () => { $("[name=name]", auth.dialog).value = cardName(); signIn({ at: "profile" }); });
   auth.dialog.addEventListener("cancel", () => finishAuth(false));
   auth.dialog.addEventListener("close", () => clearSecrets(form));
-  $("[data-google]").addEventListener("click", () => google(returnTo(), comeback()));
+  for (const el of $$("[data-google]")) el.addEventListener("click", () => google(returnTo(), comeback()));
   form.addEventListener("click", (event) => {
     const link = event.target.closest("[data-goto]");
     if (!link) return;
@@ -2470,7 +2469,7 @@ function setupEditor() {
 }
 
 async function start() {
-  ui = await import("./ui.js?v=25");
+  ui = await import("./ui.js?v=26");
   window.poriadReady = true;
   setupAuth();
   setupAccount();

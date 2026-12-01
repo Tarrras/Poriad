@@ -1020,15 +1020,18 @@ a.row:hover { background: var(--surface-muted); }
 .kab-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: start; }
 .kab-form { display: flex; flex-direction: column; gap: 16px; }
 .kab-card { margin: 0; padding: 22px 24px 24px; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--surface); display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.kab-card > legend, .kab-card-title { font: 800 26px/30px var(--cond); letter-spacing: -.01em; }
-.kab-card > legend { float: left; width: 100%; padding: 0; }
-.kab-card > legend + * { clear: both; }
+.kab-card-title { font: 800 26px/30px var(--cond); letter-spacing: -.01em; }
 .kab-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .kab-field > span:first-child, .kab-field > label { font: 600 14px/18px var(--font); color: var(--ink-secondary); }
 .kab-field small { font-weight: 400; color: var(--ink-tertiary); }
 .kab input:not([type=checkbox]):not([type=radio]):not([type=file]), .kab textarea, .kab select { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--field-edge); border-radius: var(--r-sm);
   background: var(--canvas); color: var(--ink); font: 400 16px/22px var(--font); transition: box-shadow .2s; }
 .kab textarea { padding: 12px 14px; resize: vertical; }
+/* Safari на iPhone: дата, час і список з рідним виглядом не тягнуться на ширину й не тримають висоту поля. */
+.kab input[type=date], .kab input[type=time], .kab select { -webkit-appearance: none; appearance: none; }
+.kab input::-webkit-date-and-time-value { text-align: left; min-height: 22px; }
+.kab select { padding-right: 40px; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat; }
 .kab input:focus, .kab textarea:focus, .kab select:focus { outline: none; box-shadow: 0 0 0 2px var(--ink); }
 .kab input::placeholder, .kab textarea::placeholder { color: var(--ink-tertiary); }
 .kab-when { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }

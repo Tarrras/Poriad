@@ -151,8 +151,10 @@ Prod 31.10: 16 спільнотних подій від 9 організатор
   адреси (`history.replaceState`) і сама продовжує запис: без «Йду» вдруге;
 - імʼя з Google бере наявний тригер (`20261007120000_oauth_display_name`), тож на кроці 3 воно вже заповнене;
 - вбудований браузер впізнаємо за User-Agent (`Instagram`, `Barcelona` у Threads, `FBAN`/`FBAV`; перевірка 4 нижче) і
-  кнопку Google там не показуємо. «Відкрити в браузері»: на Android `intent://…#Intent;scheme=https;end`, на iOS
-  `x-safari-https://…`; якщо котрийсь не спрацює, замість посилання підказка «⋯ → Відкрити в браузері».
+  кнопку Google там не показуємо. «Відкрити в браузері» (`browserLink` в `auth.js`): на Android
+  `intent://…#Intent;scheme=https;end`; на iOS в Instagram і Threads — їхні `instagram://extbrowser/?url=…` і
+  `barcelona://extbrowser/?url=…` (з 03.2026 обидва мовчки глушать `x-safari-https://`), в інших — `x-safari-https://…`.
+  Поруч завжди підказка «Не відкрилось? ⋯ угорі → «Відкрити в браузері»».
 
 Скрипт — окремий файл сайту (`site/js/join.js`). У CSP воркера додаються `'self'` у `script-src` і адреса Supabase у
 `connect-src`, а `form-action 'none'` лишається: форма не відправляється, лише JS.

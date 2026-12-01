@@ -11,7 +11,7 @@ localStorage = memory();
 sessionStorage = memory();
 location = { hostname: "poriad.app", href: "https://poriad.app/e/1", assign(url) { this.assigned = url; } };
 history = { state: null, replaceState(state, title, url) { location.href = String(url); } };
-const { session, sendCode, verifyCode, google, completeRedirect, rpc, upload, signOut, inAppBrowser, browserLinks, signInWithPassword, signUp,
+const { session, sendCode, verifyCode, google, completeRedirect, rpc, upload, signOut, inAppBrowser, browserLink, signInWithPassword, signUp,
   resendSignup, requestRecovery, updatePassword, reauthenticate, updateMetadata, currentUser, verifyPassword, signInMethods, isEmail } = await import("../site/js/auth.js");
 
 const DB = "https://tzdogzdvctlumsqlqskr.supabase.co";
@@ -264,8 +264,10 @@ const safari = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebK
 const chrome = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36";
 for (const ua of [threads, instagram, facebook, webview, tiktokIos, tiktokAndroid, telegram]) assert.ok(inAppBrowser(ua), ua);
 assert.ok(![safari, chrome].some((ua) => inAppBrowser(ua)));
-assert.deepEqual(browserLinks("https://poriad.app/e/1?by=AbC#top"), {
-  android: "intent://poriad.app/e/1?by=AbC#Intent;scheme=https;end",
-  ios: "x-safari-https://poriad.app/e/1?by=AbC",
-});
+const page = "https://poriad.app/e/1?by=AbC#top";
+const instagramIos = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22B83 Instagram 412.0.0.35.87 (iPhone15,3; iOS 18_1; uk_UA; uk; scale=3.00; 1290x2796; 851375484)";
+assert.equal(browserLink(page, instagram), "intent://poriad.app/e/1?by=AbC#Intent;scheme=https;end");
+assert.equal(browserLink(page, instagramIos), "instagram://extbrowser/?url=https%3A%2F%2Fporiad.app%2Fe%2F1%3Fby%3DAbC");
+assert.equal(browserLink(page, threads), "barcelona://extbrowser/?url=https%3A%2F%2Fporiad.app%2Fe%2F1%3Fby%3DAbC");
+assert.equal(browserLink(page, facebook), "x-safari-https://poriad.app/e/1?by=AbC");
 console.log("auth ok");

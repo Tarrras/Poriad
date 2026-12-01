@@ -5,7 +5,7 @@
 // всім суворий CSP. Verifier PKCE для Google і намір («записатися на…») чекають повернення в sessionStorage вкладки, а
 // verifier-и листів (реєстрація, відновлення) — у localStorage: посилання з листа відкривається в новій вкладці.
 // Перевірка — `node tools/auth_test.mjs`.
-import { SUPABASE } from "./poriad.js?v=25";
+import { SUPABASE } from "./poriad.js?v=26";
 
 const SESSION = "poriad.session";
 const PKCE = "poriad.pkce";
@@ -337,9 +337,16 @@ export async function signOut({ everywhere = false } = {}) {
  */
 export const inAppBrowser = (ua = navigator.userAgent) => /Instagram|Barcelona|FBAN|FBAV|; wv\)|musical_ly|BytedanceWebview|Telegram/.test(ua);
 
-/** «Відкрити в браузері» з вбудованого: Android — intent:// (типовий браузер), iOS — x-safari-https:// (Safari). */
-export function browserLinks(href = location.href) {
+/**
+ * «Відкрити в браузері» з вбудованого. Android — intent:// (типовий браузер). iPhone: Instagram і Threads з 03.2026
+ * мовчки глушать x-safari-https://, але відкривають свій `instagram://` / `barcelona://extbrowser` (Safari після
+ * «Відкрити?»); решта (Telegram, Facebook, TikTok) — x-safari-https://. Хеш не несемо: його лишає сама сторінка.
+ */
+export function browserLink(href = location.href, ua = navigator.userAgent) {
   const url = new URL(href);
+  url.hash = "";
   const rest = url.host + url.pathname + url.search;
-  return { android: `intent://${rest}#Intent;scheme=https;end`, ios: `x-safari-https://${rest}` };
+  if (/Android/i.test(ua)) return `intent://${rest}#Intent;scheme=https;end`;
+  const app = /Barcelona/.test(ua) ? "barcelona" : /Instagram/.test(ua) ? "instagram" : null;
+  return app ? `${app}://extbrowser/?url=${encodeURIComponent(url.href)}` : `x-safari-https://${rest}`;
 }
