@@ -976,6 +976,10 @@ a.row:hover { background: var(--surface-muted); }
 .kab-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
 .kab-stats span:not(.stamp) { color: var(--ink); }
 .kab-stats .kab-waiting { color: var(--accent-text); font-weight: 600; }
+.kab-summary { margin: 0 0 12px; font: 600 15px/20px var(--font); color: var(--ink-secondary); }
+.kab-reach { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 24px; }
+.kab-sources { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; color: var(--ink-secondary); }
+.kab-sources b { color: var(--ink); }
 /* Минула пробита: кругле пробиття 10 у корінці кольору полотна; скасована — погашений сірий корінець і штамп. */
 .kab-event.past > .stub::after { content: ""; position: absolute; top: 10px; right: 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--ground); }
 .kab-event.void > .stub { background: var(--void-stub); }

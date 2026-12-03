@@ -17,22 +17,27 @@ const cityIndex = [
 ];
 const cityCards = Object.fromEntries(cityIndex.map(([id, , , category, starts_at, , title, origin]) => [id,
   { id, title, category, starts_at, time_zone: "Europe/Kyiv", city: "Київ", address: "Хрещатик, 1", place_name: "Палац", price_min: 300, canonical_url: "https://concert.ua/x", image_url: "https://storage.concert.ua/p.jpg", origin }]));
-let discoverBody = null;
+let discoverBody = null, ownIds = [];
 const urls = [];
 globalThis.fetch = async (url, init) => {
   urls.push(url);
   if (url.endsWith("/discover_events")) { discoverBody = JSON.parse(init.body); return new Response(JSON.stringify({ index: cityIndex, cards: [] }), { status: 200 }); }
+  if (url.endsWith("/indexed_event_ids")) return new Response(JSON.stringify(ownIds), { status: 200 });
   if (url.endsWith("/event_cards_by_ids")) return new Response(JSON.stringify(JSON.parse(init.body).p_ids.map((id) => cityCards[id])), { status: 200 });
   return new Response("{}", { status: 404 });
 };
 const week = await cityResponse("kyiv", "", env, cityNow);
 const weekHtml = await week.text();
 assert.equal(week.status, 200);
-assert.ok(urls.length === 2 && urls.every((url) => url.startsWith(`${env.SUPABASE_URL}/rest/v1/rpc/`)), "база — з env воркера (dev чи prod), а не prod із poriad.js");
+assert.ok(urls.length === 3 && urls.every((url) => url.startsWith(`${env.SUPABASE_URL}/rest/v1/rpc/`)), "база — з env воркера (dev чи prod), а не prod із poriad.js");
 assert.ok(weekHtml.includes("<h1>Афіша Києва</h1>") && weekHtml.includes("<title>Афіша Києва на тиждень: куди піти — Поряд</title>"));
 assert.ok(weekHtml.includes('rel="canonical" href="https://poriad.app/afisha/kyiv"'));
 assert.ok(weekHtml.includes('name="robots" content="index, follow"'), "три події — сторінку індексуємо");
 assert.ok(!weekHtml.includes("Настолки від людей"), "зустрічі людей — лише за посиланням");
+ownIds = [cityIds[2]];
+const withOwn = await (await cityResponse("kyiv", "", env, cityNow)).text();
+ownIds = [];
+assert.ok(withOwn.includes("Настолки від людей") && withOwn.includes(`href="/e/${cityIds[2]}"`), "подія з кабінету (indexed_event_ids) — поруч з афішею");
 assert.ok(!weekHtml.includes("Ранок, що вже почався"), "те, що почалось, — ні");
 assert.ok(weekHtml.includes("Стендап «Вечір»") && weekHtml.includes("18:00 · Стендап · Палац · від 300 ₴"), "назва й час — як у застосунку, у поясі події");
 assert.ok(weekHtml.includes(`href="/e/${cityIds[1]}"`), "рядок веде на сторінку події");

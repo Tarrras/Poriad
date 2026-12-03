@@ -340,7 +340,7 @@ assert.equal(talkFacts(null, talkStatus("x", people)).profile, "");
 
 console.log("kabinet ok");
 
-// «Заклад і артист»: рядки свого й підказки пошуку.
+// «Заклад, артист чи клуб»: рядки свого й підказки пошуку.
 {
   const { claimRows, claimChoices, slugOf, SLUG } = await import("../site/js/kabinet.js");
   assert.equal(slugOf("Кав'ярня «Малевич»"), "kaviarnia-malevych");
@@ -356,6 +356,7 @@ console.log("kabinet ok");
     { kind: "artist", id: "a", name: "Гурт", detail: "Гурт", slug: "", page: "/a/a" },
     { kind: "artist", id: "s", name: "Соло", detail: "Артист", slug: "", page: "/a/s" },
   ]);
+  assert.equal(claimRows({ artists: [{ id: "m", name: "Мафія", kind: "club" }] })[0].detail, "Клуб", "клуб без закладу — сторінка /a/");
   assert.deepEqual(claimRows(null), []);
   assert.equal(claimRows({ places: [{ id: "p", name: "Сквер", city: "Львів" }] })[0].detail, "Львів", "без адреси — місто");
   // Знайдене першим, зайняте позначено, наприкінці — «додати»; точний збіг назви «додати» не показує.
@@ -407,5 +408,20 @@ console.log("kabinet ok");
   assert.equal(onPlace({ lat: 50.45, lon: 30.52, placed: true }, one[0]), true);
   assert.equal(onPlace({ lat: 50.4501, lon: 30.52, placed: true }, one[0]), false, "точку посунули");
   assert.equal(onPlace({ lat: 50.45, lon: 30.52, placed: false }, one[0]), false);
+}
+// Статистика: рядок тижня й «Хто дивився».
+{
+  const { weekSummary, reach } = await import("../site/js/kabinet.js");
+  assert.equal(weekSummary(null), "");
+  assert.equal(weekSummary({ followers: 3, followers_week: 1, events: [{ views_week: 10, joined_week: 2 }, { views_week: 1, joined_week: 0 }] }),
+    "За тиждень: 11 переглядів, 2 записи · стежать за вами: 3 (+1 за тиждень).");
+  assert.equal(weekSummary({ followers: 0, followers_week: 0, events: [] }), "За тиждень: 0 переглядів, 0 записів · стежать за вами: 0.");
+  assert.equal(reach(undefined), null);
+  const r = reach({ views: 25, views_week: 5, sources: { direct: 3, instagram: 20, app: 2, weird: 0 }, joined: 3, requested: 1, web: 2 });
+  assert.equal(r.lead, "Сторінку відкрили 25 разів, з них 5 за тиждень.");
+  assert.deepEqual(r.sources.map((x) => x.name), ["Instagram", "Напряму за посиланням", "Застосунок «Поряд»"], "найбільші першими, нулі геть");
+  assert.equal(r.web, "Записались з сайту: 2 з 4.");
+  assert.equal(reach({ views: 0, views_week: 0, sources: {}, joined: 0, requested: 0, web: 0 }).lead, "Сторінку ще не відкривали.");
+  assert.equal(reach({ views: 4, views_week: 4, sources: {}, joined: 0 }).lead, "Сторінку відкрили 4 рази.", "увесь тиждень — без повтору");
 }
 console.log("claims ok");

@@ -58,9 +58,22 @@ assert.deepEqual(tracked({ name: "promo_copy", device, props: { code: "PORIAD 15
 assert.deepEqual(tracked({ name: "promo_copy", device, props: { event_id: "4d391f01-4906-51c4-ba64-01d0981bad2b", code: "PORIAD15" } }).event_properties,
   { event_id: "4d391f01-4906-51c4-ba64-01d0981bad2b", code: "PORIAD15" });
 
-// Сайт шле лише події зі словника: назви в kabinet.js, promo.js і тут не розходяться.
+// Перегляд події від людей — ще й у лічильник організатора, навіть без ключа Amplitude (dev); канал — лише зі списку.
+const event_id = "4d391f01-4906-51c4-ba64-01d0981bad2b";
+sent = [];
+assert.equal((await post({ name: "web_event_view", device, props: { event_id, from: "instagram" } })).status, 204);
+assert.deepEqual(sent, [{ url: "https://db.invalid/rest/v1/rpc/note_event_view", body: { p_event_id: event_id, p_source: "instagram" } }]);
+sent = [];
+await post({ name: "web_event_view", device, props: { event_id, from: "tiktok" } });
+await post({ name: "web_event_view", device, props: { event_id: "x", from: "direct" } });
+await post({ name: "web_join_done", device, props: { event_id, from: "direct", state: "approved" } });
+assert.equal(sent.length, 0, "лише перегляд, лише відомий канал і справжній id");
+await post({ name: "web_event_view", device, props: { event_id, from: "direct" } }, { extra: keyed });
+assert.deepEqual(sent.map((s) => s.url).sort(), ["https://api2.amplitude.com/2/httpapi", "https://db.invalid/rest/v1/rpc/note_event_view"]);
+
+// Сайт шле лише події зі словника: назви в kabinet.js, promo.js, join.js і тут не розходяться.
 const { readFileSync } = await import("node:fs");
-const used = ["kabinet.js", "promo.js"].flatMap((file) =>
+const used = ["kabinet.js", "promo.js", "join.js"].flatMap((file) =>
   [...readFileSync(new URL(`../site/js/${file}`, import.meta.url), "utf8").matchAll(/\btrack\("(\w+)"/g)].map((m) => m[1]));
 assert.ok(used.length > 0, "сайт нічого не шле");
 for (const name of used) assert.ok(TRACKED[name], `${name} нема в словнику воркера`);

@@ -1,6 +1,6 @@
 // Правила шторки «Йду» (site/js/join.js) без браузера: node tools/join_test.mjs
 import assert from "node:assert/strict";
-import { outcome, STATUS, STAMPS, ageLimit, needsBirthDate, weekPool, weekPicks, weekRow, shareMode, unfollowTitle, statusKind, payStatus, PAY_BAR, organizerTrust } from "../site/js/join.js";
+import { outcome, STATUS, STAMPS, ageLimit, needsBirthDate, weekPool, weekPicks, weekRow, shareMode, unfollowTitle, statusKind, payStatus, PAY_BAR, organizerTrust, channel } from "../site/js/join.js";
 import { bubble, payStage, paymentNumber } from "../site/js/chat.js";
 
 // Таблиця «Інші відповіді на запис» (docs/organizers-1.5.md, 1.1).
@@ -119,5 +119,15 @@ const shot = bubble({ ...msg, author_id: "me", payment_details: false, image: "m
 assert.ok(shot.includes('<button class="proof" type="button" data-proof-open><img alt="Скріншот оплати" data-proof-path="me/e1/f.jpg"></button>'));
 assert.ok(!shot.includes("src=") && !shot.includes("storage/v1"));
 assert.ok(!bubble({ ...msg, image: null }, "me", "org").includes("data-proof"));
+
+// Канал перегляду (docs/analytics.md, «Запис з вебу»): мітка, вбудований браузер, звідки перейшли.
+const page = "https://poriad.app/e/4d391f01-4906-51c4-ba64-01d0981bad2b";
+for (const [href, ref, ua, want] of [
+  [page + "?from=Instagram", "", "", "instagram"], [page + "?from=tiktok", "", "", "direct"],
+  [page, "", "Mozilla/5.0 (iPhone) Instagram 300.0", "instagram"], [page, "", "Mozilla/5.0 Barcelona 350.0", "threads"],
+  [page, "https://l.instagram.com/?u=x", "", "instagram"], [page, "https://www.threads.com/@club", "", "threads"],
+  [page, "https://t.me/", "", "telegram"], [page, "https://www.google.com.ua/", "", "google"],
+  [page, "https://poriad.app/afisha/odesa", "", "poriad"], [page, "https://example.com/", "", "other"], [page, "", "", "direct"],
+]) assert.equal(channel(href, ref, ua), want, `${href} ${ref} ${ua}`);
 
 console.log("join rules ok");

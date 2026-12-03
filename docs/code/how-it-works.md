@@ -174,12 +174,15 @@ app was opened, for win-back pushes.
   - adds the CSP and security headers;
   - renders event pages;
   - serves `/api/geocode` for the cabinet editor;
-  - forwards site analytics from `/api/t` to Amplitude, from a closed list of event names.
+  - forwards site analytics from `/api/t` to Amplitude, from a closed list of event names, and counts event page
+    views by channel for the organizer's stats (`note_event_view`);
+  - marks cabinet-made events indexable (schema.org `Event`, city pages) when the database says so (`event_indexed`).
 
   Routes are the `ROUTES` table in `worker/index.mjs`.
 - **The cabinet** lets organizers sign in and create events on the web. "Paste an announcement" calls the
   `parse-announcement` edge function, which uses the Anthropic API to turn free text into form fields. It is
-  rate-limited per address.
+  rate-limited per address. Organizers see views by channel, sign-ups and followers there (`organizer_stats`) and get
+  a Monday email report from the `push` function. See [organizer-tools.md](../organizer-tools.md).
 - **Telegram channels** for each city get a daily "today" post and a Friday "weekend" post from
   `tools/telegram_post.mjs`, run by `telegram.yml`. It reads the same public RPCs as a guest.
 

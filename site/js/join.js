@@ -2,9 +2,9 @@
 // кешує зі сторінкою, а цей скрипт входить (auth.js), записує, показує стан запису й «Після запису». Він же робить
 // `?unfollow` з листа. На сторінці без шторки (афіша) нічого не робить. Правила без DOM — експорти, перевірка —
 // `node tools/join_test.mjs`.
-import { session, sendCode, verifyCode, google, completeRedirect, rpc, signOut, inAppBrowser, browserLink } from "./auth.js?v=28";
-import { SUPABASE, discover, fold, cardsByIds, esc, displayTitle, stubParts, timeOf, CATEGORIES, price, priceText, threadsPost, threadsIntent, plural, POST_MONTHS } from "./poriad.js?v=28";
-import { threadFeed, sendProof, forgetProofs, openProof, payStage } from "./chat.js?v=28";
+import { session, sendCode, verifyCode, google, completeRedirect, rpc, signOut, inAppBrowser, browserLink } from "./auth.js?v=29";
+import { SUPABASE, discover, fold, cardsByIds, esc, displayTitle, stubParts, timeOf, CATEGORIES, price, priceText, threadsPost, threadsIntent, plural, POST_MONTHS, track } from "./poriad.js?v=29";
+import { threadFeed, sendProof, forgetProofs, openProof, payStage } from "./chat.js?v=29";
 
 /** Відповідь бази на запис → стан шторки (таблиця «Інші відповіді на запис»). Невідома — null: показуємо помилку. */
 const OUTCOMES = {
@@ -134,6 +134,28 @@ export function weekRow(card, now = new Date()) {
     <div class="txt"><small>${esc(meta)}</small><b>${esc(displayTitle(card.title))}</b></div></a>`;
 }
 
+/**
+ * Звідки людина прийшла на сторінку події (docs/analytics.md, «Запис з вебу»): мітка `?from=`, вбудований браузер
+ * соцмережі, адреса, з якої перейшли. Ті самі канали, що `event_views.source` і SOURCES у worker/track.mjs.
+ */
+const LABELS_FROM = ["instagram", "threads", "telegram", "facebook", "google", "poriad"];
+const HOSTS = [[/(^|\.)instagram\.com$/, "instagram"], [/(^|\.)threads\.(net|com)$/, "threads"],
+  [/(^|\.)(t\.me|telegram\.org)$/, "telegram"], [/(^|\.)(facebook\.com|fb\.com)$/, "facebook"], [/(^|\.)google\.[a-z.]+$/, "google"]];
+export function channel(href, referrer = "", ua = "") {
+  const url = new URL(href);
+  const label = url.searchParams.get("from")?.toLowerCase();
+  if (LABELS_FROM.includes(label)) return label;
+  if (/Instagram/.test(ua)) return "instagram";
+  if (/Barcelona/.test(ua)) return "threads";
+  if (/Telegram/.test(ua)) return "telegram";
+  if (/FBAN|FBAV/.test(ua)) return "facebook";
+  let host;
+  try { host = new URL(referrer).hostname; } catch { return "direct"; }
+  if (host === url.hostname) return "poriad";
+  return HOSTS.find(([re]) => re.test(host))?.[1] ?? "other";
+}
+
+const FROM = "poriad.from"; // канал першого відкриття вкладки: повернення від Google — не новий перегляд і не канал google
 const PENDING = "poriad.join"; // пошта, на яку пішов код: Threads може перезавантажити сторінку, поки людина в пошті
 const PENDING_TTL = 15 * 60_000; // старий код однаково протух, а шторка не має вискакувати на кожному перезавантаженні
 const sheet = globalThis.document?.querySelector(".join-sheet");
@@ -159,6 +181,19 @@ export function start(sheet) {
   let working = false;
   let fresh = false; // щойно записались: штамп на панелі ще не падав
   let resendTimer;
+  const visit = arrival();
+  let follow = false; // галочка «Повідомляти про нові події» в кроці «Як вас звати?»
+
+  /** Канал цієї вкладки: перше відкриття рахується, перезавантаження й повернення з входу — ні. */
+  function arrival() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(FROM));
+      if (saved?.id === id) return { from: saved.from, fresh: false };
+    } catch {}
+    const from = channel(location.href, document.referrer, navigator.userAgent);
+    try { sessionStorage.setItem(FROM, JSON.stringify({ id, from })); } catch {}
+    return { from, fresh: true };
+  }
 
   /** Одна дія за раз: подвійний тап не шле двох листів і не записує двічі. */
   const task = (fn) => async (event) => {
@@ -198,6 +233,7 @@ export function start(sheet) {
     // Сервер не знайшов згоди на оплату онлайн (інша вкладка, стара сторінка) — показуємо умови ще раз.
     if (e?.code === "PAY_TERMS_REQUIRED" && payOnline) { agreed = false; return open("pay"); }
     const kind = outcome(e?.code);
+    if (action === "join" && kind !== "profile" && kind !== "start") track("web_join_failed", { code: String(e?.code ?? (e?.status ? "server" : "network")) });
     if (kind === "profile") return askProfile();
     if (kind === "start") return open("start");
     if (kind) return show(kind);
@@ -335,6 +371,10 @@ export function start(sheet) {
     // Штамп на панелі падає, коли шторку закриють: за шторкою його не видно (web.css, slam).
     document.querySelector(".bar")?.removeAttribute("data-fresh");
     fresh = true;
+    // Галочка з кроку «Як вас звати?»: стежити — доповнення, збій не скасовує запису.
+    if (follow && data.organizer) await rpc("follow", { p_kind: "organizer", p_target: data.organizer }).then(() => { follows = null; }, () => { follow = false; });
+    track("web_join_done", { event_id: id, from: visit.from, state, follow });
+    follow = false;
     show(state);
   }
   /**
@@ -549,9 +589,10 @@ export function start(sheet) {
   }
 
   // ---- Обробники
-  bar?.addEventListener("click", task(() => {
+  bar?.addEventListener("click", task(async () => {
     if (state !== "none") return show(state);
     action = "join";
+    track("web_join_start", { event_id: id, from: visit.from, signed: Boolean(await session()) });
     return proceed();
   }));
   $("[data-close]").addEventListener("click", () => sheet.close());
@@ -614,6 +655,7 @@ export function start(sheet) {
     const p = pending();
     if (!p) return open("start");
     await verifyCode(p.email, event.target.code.value);
+    if (p.action === "join") track("web_join_signed", { method: "email" });
     sessionStorage.removeItem(PENDING);
     event.target.reset();
     await proceed();
@@ -637,6 +679,7 @@ export function start(sheet) {
     }
     await rpc("confirm_adult");
     await profile("PATCH", { display_name: name });
+    follow = Boolean(form.follow?.checked);
     await join();
   }));
   $("[data-waitlist]").addEventListener("click", task(() => join(true)));
@@ -670,7 +713,12 @@ export function start(sheet) {
   async function arrive() {
     try {
       const intent = await completeRedirect();
-      if (intent?.event === id) { action = intent.action; await proceed(); return true; }
+      if (intent?.event === id) {
+        action = intent.action;
+        if (action === "join") track("web_join_signed", { method: "google" });
+        await proceed();
+        return true;
+      }
     } catch (e) {
       if (e.intent?.event === id) { action = e.intent.action; open("start"); throw e; }
     }
@@ -699,6 +747,8 @@ export function start(sheet) {
     if (unfollowing) open("start");
     return unfollowing;
   }
+  // Перегляд — у воронку й лічильник організатора; свою сторінку організатор не накручує.
+  if (visit.fresh) session().catch(() => null).then((s) => { if (!data.organizer || s?.user?.id !== data.organizer) track("web_event_view", { event_id: id, from: visit.from }); });
   return task(async () => {
     if (await arrive()) return;
     // Повторний візит: сесія в localStorage — одразу «Ви в списку». Поза замком: тап на «Йду», поки стан вантажиться,

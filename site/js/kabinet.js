@@ -3,10 +3,10 @@
 // організатора. Вхід (Google або пошта з паролем, docs/web-auth.md) — auth.js, дані —
 // ті самі функції бази, що в застосунку; сторінка перевіряє лише очевидне, решту каже сервер. Чисті правила вгорі (дати,
 // тривалість, медіа, текст для Threads) перевіряє `node tools/kabinet_test.mjs`; DOM — нижче, лише в браузері.
-import { SUPABASE, CATEGORIES, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track } from "./poriad.js?v=28";
-import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=28";
+import { SUPABASE, CATEGORIES, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track } from "./poriad.js?v=29";
+import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=29";
 import { session, verifyCode, google, completeRedirect, rpc, upload, signOut, inAppBrowser, browserLink, signInWithPassword, signUp, resendSignup,
-  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=28";
+  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=29";
 
 // ---- Дати. Усі п'ять міст в одному поясі; подія з іншим поясом (з застосунку) редагується у своєму.
 export const TZ = "Europe/Kyiv";
@@ -94,11 +94,13 @@ export function lineupParams(list) {
   const picked = (list ?? []).filter((a) => !a.own);
   return { p_artists: picked.filter((a) => a.id).map((a) => a.id), p_new: picked.filter((a) => !a.id).map((a) => ({ name: a.name })) };
 }
+/** Хто це в підказках і «своєму»: клуб веде сторінку `/a/` так само, як гурт (20261208120000). */
+export const artistKind = (kind) => ({ group: "Гурт", club: "Клуб" })[kind] ?? "Артист";
 /** Підказки складу: знайдені без уже доданих; останнім — «додати», якщо такого імені ще нема ні серед знайдених, ні в складі. */
 export function lineupChoices(found, text, chosen = []) {
   const q = text.trim(), same = (name) => String(name ?? "").trim().toLowerCase() === q.toLowerCase();
   const list = (found ?? []).filter((a) => !chosen.some((c) => c.id === a.id))
-    .map((a) => ({ id: a.id, name: a.name, label: a.name, detail: a.kind === "group" ? "Гурт" : "Артист" }));
+    .map((a) => ({ id: a.id, name: a.name, label: a.name, detail: artistKind(a.kind) }));
   if (q.length >= 2 && !(found ?? []).some((a) => same(a.name)) && !chosen.some((c) => same(c.name))) list.push({ add: true, name: q, label: `Немає в списку — додати «${q}»`, detail: "" });
   return list;
 }
@@ -159,7 +161,7 @@ export function priceProblem(price) {
 export const priceParam = (price) => String(price ?? "").trim() ? Math.round(Number(price)) : 0;
 
 // ---- «Пост для Threads» (1.5) — у poriad.js: той самий текст ділить і сторінка події (1.6).
-export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=28";
+export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=29";
 
 // ---- Анімації публікації (1.6, design/lottie/LICENSES.md): корінець запечений кольором музики — фарбуємо в жанр.
 const MUSIC_STUB = [0x60, 0x41, 0xb1].map((v) => v / 255);
@@ -793,6 +795,17 @@ async function showAccount() {
   paintAccount();
   passwordView(passwordMode(signInMethods(current)), signInMethods(current));
   loadClaims();
+  loadReport().catch(() => {});
+}
+
+/** «Звіт на пошту» — `user_preferences.organizer_report`; стара база без колонки ховає картку. */
+async function loadReport() {
+  const form = $("[data-report-form]");
+  form.hidden = true;
+  const [row] = await (await authed(`/rest/v1/user_preferences?user_id=eq.${me.id}&select=organizer_report`)).json().catch(() => []);
+  if (typeof row?.organizer_report !== "boolean") return;
+  form.report.checked = row.organizer_report;
+  form.hidden = false;
 }
 
 function paintAccount() {
@@ -838,7 +851,7 @@ export function slugOf(name) {
 export function claimRows(c) {
   return [
     ...(c?.places ?? []).map((p) => ({ kind: "place", id: p.id, name: p.name, detail: placeLine(p), slug: p.slug ?? "", page: `/p/${p.slug || p.id}` })),
-    ...(c?.artists ?? []).map((a) => ({ kind: "artist", id: a.id, name: a.name, detail: a.kind === "group" ? "Гурт" : "Артист", slug: a.slug ?? "", page: `/a/${a.slug || a.id}` })),
+    ...(c?.artists ?? []).map((a) => ({ kind: "artist", id: a.id, name: a.name, detail: artistKind(a.kind), slug: a.slug ?? "", page: `/a/${a.slug || a.id}` })),
   ];
 }
 /** Назва для порівняння: «Кафе „Атлас"» і «кафе атлас» — одна. */
@@ -850,7 +863,7 @@ const nameKey = (name) => name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 export function claimChoices(kind, found, text, map = []) {
   const q = text.trim(), same = (name) => nameKey(name) === nameKey(q);
   const list = (found ?? []).map((x) => ({ kind, id: x.id, label: x.name, taken: Boolean(x.taken),
-    detail: x.taken ? "уже веде інший акаунт" : kind === "place" ? placeLine(x) : x.kind === "group" ? "Гурт" : "Артист" }));
+    detail: x.taken ? "уже веде інший акаунт" : kind === "place" ? placeLine(x) : artistKind(x.kind) }));
   const known = new Set(list.map((x) => nameKey(x.label)));
   const fresh = (map ?? []).filter((v) => !known.has(nameKey(v.label)))
     .map((v) => ({ kind, map: true, label: v.label, detail: v.detail, lat: v.lat, lon: v.lon }));
@@ -974,7 +987,8 @@ function setupClaims() {
       resetNew();
       if (!kind || !name) return;
       $('[data-claim-input="artist"]').value = "";
-      return void claimAct("artist", true, () => rpc("add_my_artist", { p_name: name, p_kind: kind }), "Додано. Ваші події тепер з цим артистом.");
+      return void claimAct("artist", true, () => rpc("add_my_artist", { p_name: name, p_kind: kind }),
+        kind === "club" ? "Додано. Ваші події тепер на сторінці клубу — її посилання годиться для біо." : "Додано. Ваші події тепер з цим артистом.");
     }
     if (!option) return;
     const o = claimOptions[Number(option.dataset.claimOption)];
@@ -1102,6 +1116,13 @@ function setupAccount() {
     });
   });
 
+  // ---- Звіт на пошту: зберігаємо одразу, без кнопки.
+  const reportForm = $("[data-report-form]"), reportOut = { error: $("[data-report-error]"), note: $("[data-report-note]") };
+  reportForm.report.addEventListener("change", () => act(reportForm.report, reportOut, async () => {
+    await authed(`/rest/v1/user_preferences?user_id=eq.${me.id}`, { method: "PATCH", body: JSON.stringify({ organizer_report: reportForm.report.checked }) });
+    return reportForm.report.checked ? "Звіт приходитиме щопонеділка." : "Звітів більше не надсилатимемо.";
+  }).then(() => { if (reportOut.error.textContent) reportForm.report.checked = !reportForm.report.checked; }));
+
   // ---- Пароль
   const passwordOut = { error: $("[data-password-error]"), note: $("[data-password-note]") };
   passwordForm.addEventListener("submit", (event) => {
@@ -1159,6 +1180,31 @@ function setupAccount() {
   });
 }
 
+// ---- Статистика (docs/organizer-tools.md): перегляди за джерелом, записи, хто стежить — RPC `organizer_stats`.
+
+export const SOURCE_NAMES = { instagram: "Instagram", threads: "Threads", telegram: "Telegram", facebook: "Facebook", google: "Google",
+  app: "Застосунок «Поряд»", poriad: "Сайт «Поряд»", direct: "Напряму за посиланням", other: "Інші сайти" };
+const VIEWS = ["перегляд", "перегляди", "переглядів"], JOINS = ["запис", "записи", "записів"], TIMES = ["раз", "рази", "разів"];
+const sum = (list, key) => list.reduce((n, e) => n + (Number(e[key]) || 0), 0);
+/** Рядок над «Моїми подіями»: тиждень усіх подій і ті, хто стежить. Нема статистики (стара база) — порожньо. */
+export function weekSummary(stats) {
+  if (!stats) return "";
+  const events = stats.events ?? [], fans = Number(stats.followers) || 0, fresh = Number(stats.followers_week) || 0;
+  return `За тиждень: ${plural(sum(events, "views_week"), VIEWS)}, ${plural(sum(events, "joined_week"), JOINS)} · стежать за вами: ${fans}${fresh ? ` (+${fresh} за тиждень)` : ""}.`;
+}
+/** «Хто дивився» на екрані події: скільки разів, джерела (найбільші першими) і скільки записалось з сайту. */
+export function reach(stat) {
+  if (!stat) return null;
+  const total = Number(stat.views) || 0, week = Number(stat.views_week) || 0, people = (Number(stat.joined) || 0) + (Number(stat.requested) || 0);
+  return {
+    lead: total ? `Сторінку відкрили ${plural(total, TIMES)}${week && week !== total ? `, з них ${week} за тиждень` : ""}.` : "Сторінку ще не відкривали.",
+    sources: Object.entries(stat.sources ?? {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])
+      .map(([key, n]) => ({ name: SOURCE_NAMES[key] ?? SOURCE_NAMES.other, n })),
+    web: people ? `Записались з сайту: ${Number(stat.web) || 0} з ${people}.` : "",
+  };
+}
+const loadStats = () => rpc("organizer_stats").catch(() => null);
+
 // ---- Мої події
 
 const ended = (e) => Date.parse(e.ends_at ?? e.starts_at) < Date.now();
@@ -1173,23 +1219,28 @@ async function showList() {
   note.textContent = "";
   if (guest) return;
   note.textContent = "Завантажуємо…";
-  const [events, requests] = await Promise.all([rpc("my_events"), rpc("my_join_requests", { p_limit: 200 }).catch(() => [])]);
+  const [events, requests, stats] = await Promise.all([rpc("my_events"), rpc("my_join_requests", { p_limit: 200 }).catch(() => []), loadStats()]);
+  const seen = new Map((stats?.events ?? []).map((x) => [x.id, x]));
   const waiting = new Map();
   for (const r of requests ?? []) waiting.set(r.event_id, (waiting.get(r.event_id) ?? 0) + 1);
   const mine = (events ?? []).filter((e) => isOwn(e, me.id));
   const upcoming = mine.filter((e) => !ended(e));
   const past = mine.filter(ended).reverse();
   note.textContent = mine.length ? "" : "Тут будуть ваші події. Створіть першу — з готового анонсу це хвилина.";
-  $("[data-upcoming]").innerHTML = upcoming.map((e) => row(e, waiting.get(e.id))).join("");
-  $("[data-past]").innerHTML = past.map((e) => row(e, 0)).join("");
+  const summary = $("[data-summary]");
+  summary.textContent = mine.length ? weekSummary(stats) : "";
+  summary.hidden = !summary.textContent;
+  $("[data-upcoming]").innerHTML = upcoming.map((e) => row(e, waiting.get(e.id), seen.get(e.id))).join("");
+  $("[data-past]").innerHTML = past.map((e) => row(e, 0, seen.get(e.id))).join("");
   $("[data-past-title]").hidden = !past.length;
 }
 
-function row(e, waiting) {
+function row(e, waiting, stat) {
   const stats = [
     e.status === "cancelled" ? `<span class="stamp danger">Скасовано</span>` : "",
     e.origin === "partner" ? `<span>${e.canonical_url ? "Квитки за посиланням" : "Вільний вхід, без запису"}</span>`
       : `<span>Записалось ${e.attendee_count ?? 0}${e.capacity ? ` з ${e.capacity}` : ""}</span>`,
+    stat ? `<span>${plural(Number(stat.views) || 0, VIEWS)}</span>` : "",
     waiting ? `<span class="kab-waiting">Чекають підтвердження: ${waiting}</span>` : "",
   ].join("");
   // Пачка корінців (DESIGN.md, My events): квиток із часом на корінці жанру; минула пробита, скасована — сірий корінець.
@@ -1227,7 +1278,7 @@ async function showEvent(id) {
   $("[data-end]").hidden = true;
   for (const el of $$("[data-view=event] [data-event-title], [data-view=event] [data-event-when], [data-view=event] [data-event-place]")) el.textContent = "";
   $("[data-people]").innerHTML = "";
-  $("[data-series]").hidden = $("[data-cancel-series]").hidden = true;
+  $("[data-series]").hidden = $("[data-cancel-series]").hidden = $("[data-reach]").hidden = true;
   if (!(await signedIn()) && !(await signIn({ lead: "Увійдіть тією поштою чи Google, з якими створювали подію." }))) return void (location.hash = "#/");
   const note = $("[data-event-note]");
   note.textContent = "Завантажуємо…";
@@ -1263,7 +1314,18 @@ async function showEvent(id) {
   // Розмови й серія — окремо: таблиця учасників не чекає на них і не падає разом з ними.
   loadTalks(event).catch(() => { $("[data-talks]").hidden = true; });
   loadSeries(event, live);
+  loadReach(event.id);
   await loadPeople(event);
+}
+
+/** «Хто дивився»: доповнення, як і розмови — стара база без `organizer_stats` лише ховає блок. */
+async function loadReach(id) {
+  const r = reach((await loadStats())?.events?.find((x) => x.id === id));
+  if (!r || current?.id !== id) return;
+  $("[data-reach-lead]").textContent = r.lead;
+  $("[data-reach-sources]").innerHTML = r.sources.map((x) => `<li>${esc(x.name)} <b>${x.n}</b></li>`).join("");
+  $("[data-reach-web]").textContent = r.web;
+  $("[data-reach]").hidden = false;
 }
 
 let seriesList = []; // `series_events` події на екрані «Подія»; порожньо — не серія (чи база без 20261201120000)
@@ -2493,7 +2555,7 @@ function setupEditor() {
 }
 
 async function start() {
-  ui = await import("./ui.js?v=28");
+  ui = await import("./ui.js?v=29");
   window.poriadReady = true;
   setupAuth();
   setupAccount();

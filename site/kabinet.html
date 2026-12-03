@@ -11,11 +11,11 @@
 <meta name="theme-color" content="#F3EEE4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=28">
-<link rel="stylesheet" href="web.css?v=28">
+<link rel="stylesheet" href="tokens.css?v=29">
+<link rel="stylesheet" href="web.css?v=29">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script type="module" src="js/kabinet.js?v=28"></script>
+<script type="module" src="js/kabinet.js?v=29"></script>
 </head>
 <body class="kab">
 
@@ -45,6 +45,7 @@
       <button class="btn primary" type="button" data-signin>Увійти</button>
     </div>
     <p class="kab-note" data-list-note role="status"></p>
+    <p class="kab-summary" data-summary hidden></p>
     <div data-upcoming></div>
     <h2 class="kab-sub" data-past-title hidden>Минулі</h2>
     <div data-past></div>
@@ -66,6 +67,13 @@
       <a class="btn" data-repeat href="#/new"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-calendar"/></svg>Повторити</a>
     </div>
     <p class="kab-note" data-event-note role="status"></p>
+    <div class="kab-reach" data-reach hidden>
+      <h2 class="kab-sub">Хто дивився</h2>
+      <p data-reach-lead></p>
+      <ul class="kab-sources" data-reach-sources></ul>
+      <p data-reach-web></p>
+      <p class="kab-hint">Рахуємо відкриття сторінки події на сайті й картки в застосунку «Поряд», без імен; ваших власних переглядів тут нема. Щоб бачити, звідки приходять, ставте посилання на подію в біо, пост чи чат.</p>
+    </div>
     <div class="kab-people">
       <div class="kab-head small">
         <h2 data-people-title>Учасники</h2>
@@ -138,7 +146,7 @@
           </div>
           <div class="kab-map" data-map></div>
           <p class="kab-hint" data-map-hint>Клікніть на мапі, щоб поставити точку зустрічі, або оберіть адресу з підказок. Точку можна перетягнути.</p>
-          <label class="kab-check"><input type="checkbox" name="linkOnly"><span><b>Лише за посиланням</b><small>Не на мапі й не в пошуку «Поряд» — прийдуть ті, кому надішлете посилання</small></span></label>
+          <label class="kab-check"><input type="checkbox" name="linkOnly"><span><b>Лише за посиланням</b><small>Не на мапі, не в пошуку «Поряд» і Google — прийдуть ті, кому надішлете посилання</small></span></label>
           <label class="kab-check" data-room><input type="checkbox" name="addressHidden"><span><b>Адреса — лише учасникам</b><small>Точну адресу й мітку на мапі побачать лише підтверджені учасники. Іншим — тільки місто.</small></span></label>
         </fieldset>
 
@@ -260,8 +268,8 @@
       </form>
 
       <section class="kab-card" data-claims aria-labelledby="kab-claims-title">
-        <h2 class="kab-card-title" id="kab-claims-title">Заклад і артист</h2>
-        <p class="kab-hint">Ведете заклад або виступаєте? Позначте це — і ваші події зʼявляться на закладі на мапі, а ті, хто стежить за закладом чи артистом, дізнаються про них.</p>
+        <h2 class="kab-card-title" id="kab-claims-title">Заклад, артист чи клуб</h2>
+        <p class="kab-hint">Ведете заклад, виступаєте чи збираєте клуб? Позначте це — і всі ваші події стануть на одну сторінку з коротким посиланням для біо, а ті, хто стежить, дізнаються про нові.</p>
         <ul class="kab-claims" data-claim-list></ul>
         <form class="kab-claim-new" data-slug-form novalidate hidden>
           <div class="kab-field">
@@ -290,14 +298,15 @@
           <div class="kab-row"><button class="btn" type="button" data-new-place-cancel>Скасувати</button></div>
         </form>
         <div class="kab-field kab-suggest">
-          <label for="kab-claim-artist">Ви артист чи гурт</label>
-          <input id="kab-claim-artist" data-claim-input="artist" maxlength="120" autocomplete="off" placeholder="Імʼя чи назва гурту" role="combobox" aria-expanded="false" aria-controls="kab-claim-artists">
+          <label for="kab-claim-artist">Ви артист, гурт чи клуб</label>
+          <input id="kab-claim-artist" data-claim-input="artist" maxlength="120" autocomplete="off" placeholder="Імʼя, гурт чи назва клубу" role="combobox" aria-expanded="false" aria-controls="kab-claim-artists">
           <ul class="kab-places" id="kab-claim-artists" role="listbox" data-claim-options="artist" hidden></ul>
         </div>
         <div class="kab-row" data-new-artist hidden>
           <span class="kab-hint" data-new-artist-name></span>
           <button class="btn small" type="button" data-artist-kind="person">Сольний артист</button>
           <button class="btn small" type="button" data-artist-kind="group">Гурт</button>
+          <button class="btn small" type="button" data-artist-kind="club">Клуб чи спільнота</button>
           <button class="btn small" type="button" data-artist-kind="">Скасувати</button>
         </div>
         <p class="kab-error" data-claim-error role="alert"></p>
@@ -312,6 +321,13 @@
         <label class="kab-check"><input type="checkbox" name="approval"><span><b>За підтвердженням</b><small>Людина надсилає заявку, а ви вирішуєте, кого взяти</small></span></label>
         <p class="kab-error" data-defaults-error role="alert"></p>
         <div class="kab-row"><button class="btn" type="submit">Зберегти</button><p class="kab-note" data-defaults-note role="status"></p></div>
+      </form>
+
+      <form class="kab-card" data-report-form novalidate hidden>
+        <h2 class="kab-card-title">Звіт на пошту</h2>
+        <label class="kab-check"><input type="checkbox" name="report"><span><b>Щопонеділка — підсумок тижня</b><small>Скільки разів відкривали ваші події, звідки приходили, хто записався й хто почав стежити</small></span></label>
+        <p class="kab-error" data-report-error role="alert"></p>
+        <p class="kab-note" data-report-note role="status"></p>
       </form>
 
       <form class="kab-card" data-password-form novalidate>

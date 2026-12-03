@@ -41,11 +41,11 @@ python3 -m http.server 8766 --directory site
 
 ## Кеш
 
-Cloudflare каже браузерам тримати файли 4 години. Тому CSS і JS підключені з версією (`web.css?v=28`, `import … from "./ui.js?v=28"`, на правових сторінках — `style.css?v=28`):
+Cloudflare каже браузерам тримати файли 4 години. Тому CSS і JS підключені з версією (`web.css?v=29`, `import … from "./ui.js?v=29"`, на правових сторінках — `style.css?v=29`):
 змінили CSS чи JS — підніміть номер усюди однаково, інакше людина побачить новий HTML зі старими стилями. Одним рядком:
 
 ```bash
-sed -i '' -E 's/\?v=27"/?v=28"/g' site/*.html site/js/*.js worker/index.mjs worker/*.test.mjs
+sed -i '' -E 's/\?v=28"/?v=29"/g' site/*.html site/js/*.js worker/index.mjs worker/*.test.mjs
 ```
 
 ## Перед публікацією

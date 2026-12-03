@@ -1,5 +1,5 @@
-// Аналітика сайту (docs/analytics.md, «Кабінет на сайті»): сторінка шле кроки воронки на свою адресу `/api/t`,
-// а воркер пересилає їх в Amplitude HTTP API — туди ж, куди пишуть застосунки. У CSP кабінету не з'являється ні чужого
+// Аналітика сайту (docs/analytics.md, «Кабінет на сайті» і «Запис з вебу»): сторінка шле кроки воронки на свою
+// адресу `/api/t`, а воркер пересилає їх в Amplitude HTTP API — туди ж, куди пишуть застосунки. У CSP кабінету не з'являється ні чужого
 // скрипта, ні чужої адреси. Словник закритий: довільну подію чи текст цією адресою в наш проєкт не записати.
 import { clientKey } from "./kabinet.mjs";
 
@@ -19,7 +19,17 @@ export const TRACKED = {
   kab_promo: ["action", "mode", "mobile"],
   // Сторінка події (site/js/promo.js): «Скопіювати» промокод.
   promo_copy: ["event_id", "code", "mobile"],
+  // Запис з вебу (site/js/join.js): перегляд події від людей → «Йду» → вхід → запис. `from` — канал (SOURCES).
+  web_event_view: ["event_id", "from", "mobile"],
+  web_join_start: ["event_id", "from", "signed", "mobile"],
+  web_join_signed: ["method", "mobile"],
+  web_join_done: ["event_id", "from", "state", "follow", "mobile"],
+  web_join_failed: ["code", "mobile"],
 };
+
+/** Канали `from` — ті самі, що в `event_views.source` (20261208120000); `app` пише лише застосунок. */
+export const SOURCES = ["instagram", "threads", "telegram", "facebook", "google", "poriad", "direct", "other"];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Тіло запиту сторінки → подія Amplitude або null, якщо це не наша подія. */
 export function tracked(body, now = Date.now()) {
@@ -45,6 +55,14 @@ export async function track(request, env, ctx) {
   let event = null;
   try { event = text.length <= MAX_BODY ? tracked(JSON.parse(text)) : null; } catch { /* не JSON */ }
   if (!event) return new Response(null, { status: 400 });
+  // Перегляд — ще й у лічильник статистики організатора (без пристрою й людини), і без ключа Amplitude теж.
+  const { event_id: viewed, from } = event.event_properties;
+  if (event.event_type === "web_event_view" && UUID.test(viewed ?? "") && SOURCES.includes(from) && env.SUPABASE_URL) {
+    ctx.waitUntil(fetch(`${env.SUPABASE_URL}/rest/v1/rpc/note_event_view`, {
+      method: "POST", headers: { apikey: env.SUPABASE_KEY, "content-type": "application/json" },
+      body: JSON.stringify({ p_event_id: viewed, p_source: from }),
+    }).then((r) => { if (!r.ok) console.warn("view", r.status); }, (e) => console.warn("view", e.message)));
+  }
   if (env.AMPLITUDE_KEY) {
     // Адресу людини не передаємо: Amplitude бачить лише воркер. Країна — з Cloudflare.
     const body = JSON.stringify({ api_key: env.AMPLITUDE_KEY, events: [{ ...event, country: request.cf?.country }] });

@@ -173,11 +173,13 @@ export async function eventResponse(id, env, invite = null) {
   const rpc = (name) => eventRpc(name, id, env);
   // Склад — доповнення, як і укриття: його несе картка, а не event_details; збій чи стара база лише ховають блок.
   // Групи «Йдемо разом» на афішу — теж: питаємо паралельно, бо тип події ще невідомий; у кімнати людей їх нема.
-  const [upstream, safety, cards, groups] = await Promise.all([rpc("event_details"), rpc("event_safety").catch(() => null),
+  // Чи бачать сторінку пошуковики (події з кабінету, 20261208120000) — теж доповнення: збій лишає noindex.
+  const [upstream, safety, cards, groups, indexed] = await Promise.all([rpc("event_details"), rpc("event_safety").catch(() => null),
     cardsByIds([id], { url: env.SUPABASE_URL, key: env.SUPABASE_KEY }).catch(() => []),
     fetch(`${env.SUPABASE_URL}/rest/v1/rpc/companions`, {
       method: "POST", headers: { apikey: env.SUPABASE_KEY, "content-type": "application/json" }, body: JSON.stringify({ p_parent_id: id }),
-    }).then((r) => (r.ok ? r.json() : [])).catch(() => [])]);
+    }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+    rpc("event_indexed").then((r) => (r.ok ? r.json() : false)).catch(() => false)]);
   // Помилку бази не кешуємо й не видаємо за «подію не знайдено».
   if (!upstream.ok) return html(notFoundPage("Не вдалося завантажити подію. Спробуйте ще раз за хвилину."), 503, policy);
   const rows = await upstream.json();
@@ -189,7 +191,7 @@ export async function eventResponse(id, env, invite = null) {
   }
   // Безпека (укриття й комендантська) — доповнення: збій чи стара база без event_safety лише ховають секцію.
   const safe = safety?.ok ? await safety.json().catch(() => null) : null;
-  return html(eventPage({ ...rows[0], artists: cards[0]?.artists, curfew: safe?.curfew ?? null, companions: groups }, new Date(), safe?.shelters ?? [], invite),
+  return html(eventPage({ ...rows[0], artists: cards[0]?.artists, curfew: safe?.curfew ?? null, companions: groups, indexed: indexed === true }, new Date(), safe?.shelters ?? [], invite),
     200, policy, Boolean(invite));
 }
 
@@ -238,6 +240,8 @@ export function eventPage(e, now, shelters = [], invite = null) {
       : e.pay_online ? "Подію скасовано. Якщо ви вже оплатили, організатор має повернути гроші — напишіть йому в розмові." : "Подію скасовано.")
     : withdrawn ? STATES[state] : moved ? `Перенесено: було ${moved}. Якщо нова дата не підходить, квиток повертають там, де купували.` : null;
   const live = !cancelled && !withdrawn && !past;
+  // Подія з кабінету (база вирішує, `event_indexed`) — для пошуковиків, з розміткою schema.org/Event. Запрошення — ні.
+  const indexed = e.indexed === true && live && !imported && !invite;
   // Промокод (docs/promo-pins-2026-11.md): база віддає його, лише поки діє. Корінець — кнопка «Скопіювати» (site/js/promo.js).
   const promo = live && e.promo_code ? `<div class="ticket promo cat-${category}"><div class="face"><small>Промокод</small>
       <p><b>${esc(e.promo_code)}</b>${e.promo_note ? ` · ${esc(e.promo_note)}` : ""}</p><span class="done" role="status"></span></div>
@@ -271,8 +275,10 @@ export function eventPage(e, now, shelters = [], invite = null) {
     description: [when, place].filter(Boolean).join(" · "),
     image: image || "https://poriad.app/img/og.png",
     url: link,
-    // Поки в політиці не сказано, що події індексуються пошуковиками, сторінки — лише за посиланням.
-    head: `<meta name="robots" content="noindex">
+    // Решта — лише за посиланням: швидкі зустрічі з застосунку, «Лише за посиланням», запрошення (політика, «Сайт»).
+    head: `${indexed ? `<meta name="robots" content="index, follow">
+<link rel="canonical" href="${link}">
+<script type="application/ld+json">${JSON.stringify(ownLd(e, link, media.find((m) => m.kind === "photo")?.url ?? image)).replace(/</g, "\\u003c")}</script>` : `<meta name="robots" content="noindex">`}
 <meta name="apple-itunes-app" content="app-id=6813543772, affiliate-data=ct=${ct}&amp;pt=129478154, app-argument=${link}${by}">
 ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""}`,
     // Обкладинка — сам квиток (design-wow-1.5): фото, назва display, надруковані поля й корінець жанру за перфорацією
@@ -323,9 +329,9 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
       <div class="stores">${storeButtons(ct)}</div></div>
   </div>
 </article>
-${listed ? (live ? `<script type="module" src="/js/event.js?v=28"></script>` : "") : `${joinSheet(e, ct, now)}
-<script type="module" src="/js/join.js?v=28"></script>`}${promo ? `
-<script type="module" src="/js/promo.js?v=28"></script>` : ""}`,
+${listed ? (live ? `<script type="module" src="/js/event.js?v=29"></script>` : "") : `${joinSheet(e, ct, now)}
+<script type="module" src="/js/join.js?v=29"></script>`}${promo ? `
+<script type="module" src="/js/promo.js?v=29"></script>` : ""}`,
   });
 }
 
@@ -473,6 +479,7 @@ function joinSheet(e, ct, now) {
     <h2>Як вас звати?</h2>
     <form data-form="profile"><label class="field"><span>Імʼя</span><input name="name" autocomplete="name" maxlength="80" required></label>
       <label class="field" data-birth hidden><span>Дата народження</span><input type="date" name="birth"></label>
+      ${organizer ? `<label class="kab-check"><input type="checkbox" name="follow" checked><span>Повідомляти про нові події<small>${esc(name)} — листом, відписатися можна з кожного листа</small></span></label>` : ""}
       <button class="btn primary" type="submit">Записатися</button></form>
     <p class="fine">Імʼя побачить організатор.</p>
   </section>
@@ -533,8 +540,8 @@ export function notFoundPage(message = "Подію не знайдено: її �
 }
 
 // ---- Сторінки міст для пошуковиків: `/afisha/{місто}[/{розділ}]`. Веб-афіша малює події в браузері, і пошуковик
-// її майже не бачить; тут той самий індекс віддається готовим HTML. Лише афіша квиткових сервісів: зустрічі людей
-// лишаються доступними за посиланням, як і їхні сторінки (noindex у eventPage).
+// її майже не бачить; тут той самий індекс віддається готовим HTML. Афіша квиткових сервісів і події з кабінету
+// (`indexed_event_ids`); швидкі зустрічі людей лишаються доступними за посиланням, як і їхні сторінки.
 
 /** Місто в адресі → назва в базі й «де» для заголовків («у Львові», як у підказках пошуку). */
 const CITY_PAGES = { kyiv: ["Київ", "в Києві"], lviv: ["Львів", "у Львові"], odesa: ["Одеса", "в Одесі"], dnipro: ["Дніпро", "в Дніпрі"], kharkiv: ["Харків", "в Харкові"] };
@@ -582,9 +589,14 @@ export async function cityResponse(slug, key, env, now = new Date()) {
   const facet = FACETS[key];
   const db = { url: env.SUPABASE_URL, key: env.SUPABASE_KEY };
   try {
-    const { index } = await discover(CITY_PAGES[slug][0], { cards: 0, category: facet.category ?? null, to: new Date(+now + facet.days * 864e5).toISOString(), db });
+    const to = new Date(+now + facet.days * 864e5).toISOString();
+    const [{ index }, own] = await Promise.all([discover(CITY_PAGES[slug][0], { cards: 0, category: facet.category ?? null, to, db }),
+      // Події з кабінету — доповнення: збій лишає сторінку з самою афішею.
+      fetch(`${db.url}/rest/v1/rpc/indexed_event_ids`, { method: "POST", headers: { apikey: db.key, "content-type": "application/json" },
+        body: JSON.stringify({ p_city: CITY_PAGES[slug][0], p_to: to }) }).then((r) => (r.ok ? r.json() : [])).catch(() => [])]);
+    const listed = new Set(Array.isArray(own) ? own : []);
     // Те, що ще попереду; сеанси прокату й той самий вечір у двох продавців — один рядок.
-    const list = fold(index.filter((e) => e.origin === "import" && Date.parse(e.startsAt) >= +now && (!facet.when || inWhen(e, facet.when, now))));
+    const list = fold(index.filter((e) => (e.origin === "import" || listed.has(e.id)) && Date.parse(e.startsAt) >= +now && (!facet.when || inWhen(e, facet.when, now))));
     // Картки база віддає за часом: закріплену (docs/promo-pins-2026-11.md) позначаємо з індексу.
     const pinned = new Set(list.filter((e) => e.pinned).map((e) => e.id));
     const cards = (await cardsByIds(spread(list, now).map((e) => e.id), db)).filter(isLive).map((c) => (pinned.has(c.id) ? { ...c, pinned: true } : c));
@@ -640,8 +652,8 @@ export function cityPage(slug, key, cards, total, now) {
 <meta name="apple-itunes-app" content="app-id=6813543772, affiliate-data=ct=city&amp;pt=129478154">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`,
     body: `<article class="sheet-box"><div class="detail">
-  <div class="block"><p class="overline">${esc(name)} · афіша квиткових сервісів</p><h1>${esc(h1)}</h1>
-    <p class="lead">${esc(intro)}. Час, місце й ціна; квитки продають на сайтах продавців. Афіша оновлюється щодня.</p></div>
+  <div class="block"><p class="overline">${esc(name)} · афіша й події організаторів</p><h1>${esc(h1)}</h1>
+    <p class="lead">${esc(intro)}. Час, місце й ціна; квитки продають на сайтах продавців, а на події організаторів записуються на сторінці події. Афіша оновлюється щодня.</p></div>
   <nav class="chips" aria-label="Розділи афіші">${chips}</nav>
   ${cards.length ? [...days].map(([day, list]) => `<section class="block"><h2>${esc(day)}</h2><div class="rows">${tierFirst(list).map((c) => cityRow(c, now)).join("")}</div></section>`).join("")
     : `<div class="empty"><b>Тут поки тихо</b><span>На ці дні в афіші ${esc(city.of)} такого нема.</span><a class="btn secondary" href="${key ? here(slug, "") : afishaHref}">Афіша ${esc(city.of)}</a></div>`}
@@ -660,6 +672,16 @@ function cityRow(card, now, where = true) {
   const meta = [timeOf(new Date(card.starts_at), card.time_zone || "Europe/Kyiv"), CATEGORIES[category], where && (card.place_name || card.address), price(card)].filter(Boolean).join(" · ");
   return `<a class="row" href="/e/${card.id}"><div class="ticket v stub-tile cat-${category}" aria-hidden="true"><div class="face"><b class="t">${esc(stubTime)}</b></div><div class="stub"><small>${esc(stubDay)}</small></div></div>
     <div class="txt"><small>${esc(meta)}</small><b>${esc(displayTitle(card.title))}</b></div></a>`;
+}
+
+/**
+ * schema.org/Event сторінки події з кабінету: те саме, що в рядку списку, плюс опис, фото й організатор — це його
+ * власні матеріали, а не постер продавця. Квиток чи запис — на самій сторінці.
+ */
+function ownLd(e, link, image) {
+  return { "@context": "https://schema.org", ...eventLd({ ...e, canonical_url: e.canonical_url || link }),
+    ...(e.description ? { description: e.description.slice(0, 500) } : {}), ...(image ? { image: [image] } : {}),
+    ...(e.organizer_name ? { organizer: { "@type": "Organization", name: e.organizer_name } } : {}) };
 }
 
 /**
@@ -685,10 +707,10 @@ function eventLd(card) {
 // Замість id в адресі може стояти коротка адреса власника (`slug`, міграція 20261128120000): UUID у її межі не влазить.
 const SLUG = /^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/;
 const PROFILES = {
-  p: { table: "places", select: "id,name,city,address,latitude,longitude,slug", rpc: "place_events", arg: "p_place_id", ct: "place", lost: "Заклад не знайдено: посилання неповне або його прибрали." },
-  a: { table: "artists", select: "id,name,kind,slug", rpc: "artist_events", arg: "p_artist_id", ct: "artist", lost: "Артиста не знайдено: посилання неповне або його прибрали." },
+  p: { table: "places", select: "id,name,city,address,latitude,longitude,slug,owner_id", rpc: "place_events", arg: "p_place_id", ct: "place", lost: "Заклад не знайдено: посилання неповне або його прибрали." },
+  a: { table: "artists", select: "id,name,kind,slug,owner_id", rpc: "artist_events", arg: "p_artist_id", ct: "artist", lost: "Артиста не знайдено: посилання неповне або його прибрали." },
 };
-const ARTIST_KINDS = { group: "Гурт", company: "Колектив", show: "Шоу" };
+const ARTIST_KINDS = { group: "Гурт", company: "Колектив", show: "Шоу", club: "Клуб" };
 
 async function profileRoute(request, env, ctx, match) {
   const url = new URL(request.url);
@@ -731,13 +753,16 @@ export function profilePage(kind, who, cards, now) {
   const citySlug = place ? Object.keys(CITY_PAGES).find((s) => CITY_PAGES[s][0] === who.city) : null;
   // Те, що вже йде (виставка, прокат), — під «Сьогодні», а не під днем відкриття.
   const days = groupBy(cards, (c) => dayLabel(new Date(Math.max(Date.parse(c.starts_at), +now)), c.time_zone || "Europe/Kyiv", now, true));
+  const url = `https://poriad.app/${kind}/${SLUG.test(who.slug ?? "") ? who.slug : who.id}`;
   return layout({
     title: place ? `${name}: афіша` : `${name}: найближчі події`,
     description: lead,
     image: "https://poriad.app/img/og.png",
-    url: `https://poriad.app/${kind}/${SLUG.test(who.slug ?? "") ? who.slug : who.id}`,
+    url,
     from: ct,
-    head: `<meta name="robots" content="noindex, follow">
+    // Сторінку, яку веде власник і на якій є події, бачать пошуковики; решта — лише за посиланням.
+    head: `${who.owner_id && cards.length ? `<meta name="robots" content="index, follow">
+<link rel="canonical" href="${url}">` : `<meta name="robots" content="noindex, follow">`}
 <meta name="apple-itunes-app" content="app-id=6813543772, affiliate-data=ct=${ct}&amp;pt=129478154">`,
     body: `<article class="sheet-box"><div class="detail">
   <div class="block"><p class="overline">${esc(place ? ["Заклад", who.city].filter(Boolean).join(" · ") : ARTIST_KINDS[who.kind] ?? "Артист")}</p><h1>${esc(name)}</h1>
@@ -784,8 +809,8 @@ function layout({ title, description, image, url, head, body, from = "event" }) 
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 ${head}
 <link rel="preload" href="/fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/tokens.css?v=28">
-<link rel="stylesheet" href="/web.css?v=28">
+<link rel="stylesheet" href="/tokens.css?v=29">
+<link rel="stylesheet" href="/web.css?v=29">
 <link rel="icon" href="/icon.png">
 </head>
 <body class="event-page">

@@ -20,7 +20,7 @@ const page = await profileResponse("p", id, env, now);
 const html = await page.text();
 assert.equal(page.status, 200);
 assert.deepEqual(calls.map(([url]) => url.replace(env.SUPABASE_URL, "")),
-  [`/rest/v1/places?id=eq.${id}&select=id,name,city,address,latitude,longitude,slug`, "/rest/v1/rpc/place_events"]);
+  [`/rest/v1/places?id=eq.${id}&select=id,name,city,address,latitude,longitude,slug,owner_id`, "/rest/v1/rpc/place_events"]);
 assert.ok(html.includes(`property="og:url" content="https://poriad.app/p/${id}"`), "без короткої адреси — id");
 assert.equal(calls[1][1], JSON.stringify({ p_place_id: id }));
 assert.ok(html.includes("<h1>Кафе &lt;b&gt;</h1>") && html.includes("Заклад · Київ") && !html.includes("<b>\""), "назва екранована");
@@ -28,19 +28,25 @@ assert.ok(html.includes("Київ, Хрещатик, 22. 2 події попер
 assert.ok(html.includes("<h2>Сьогодні</h2>") && html.includes("Виставка"), "те, що триває, — під «Сьогодні»");
 assert.ok(html.includes("20:00 · Музика · Безкоштовно") || html.includes("19:00 · Музика · Безкоштовно"), "у рядку закладу назву закладу не повторюємо");
 assert.ok(html.includes('content="noindex, follow"') && html.includes("ct=place&") && html.includes('href="/app?from=place"'));
+row = [{ ...row[0], owner_id: "c1000000-0000-4000-8000-000000000001" }];
+const owned = await (await profileResponse("p", id, env, now)).text();
+assert.ok(owned.includes('content="index, follow"') && owned.includes(`rel="canonical" href="https://poriad.app/p/${id}"`), "сторінку власника з подіями — пошуковикам");
+row = [{ ...row[0], owner_id: undefined }];
 assert.ok(html.includes('href="/afisha/kyiv"') && html.includes("destination=50.45,30.52") && html.includes("data-share"));
 
 row = [{ id, name: "Гурт Тест", kind: "group" }];
 calls.length = 0;
 const artist = await (await profileResponse("a", id, env, now)).text();
 assert.equal(calls[1][1], JSON.stringify({ p_artist_id: id }));
+row = [{ id, name: "Мафія Тест", kind: "club" }];
+assert.ok((await (await profileResponse("a", id, env, now)).text()).includes('<p class="overline">Клуб</p>'), "клуб без закладу — сторінка /a/");
 assert.ok(artist.includes('<p class="overline">Гурт</p>') && artist.includes("· Кафе &lt;b&gt; ·") && !artist.includes("Маршрут"), "в артиста рядок каже, де");
 
 // Коротка адреса: рядок шукаємо за slug, події — за його id; адреса сторінки — коротка.
 row = [{ id, name: "Гурт Тест", kind: "group", slug: "hurt-test" }];
 calls.length = 0;
 const short = await (await profileResponse("a", "Hurt-Test", env, now)).text();
-assert.equal(calls[0][0], `${env.SUPABASE_URL}/rest/v1/artists?slug=eq.hurt-test&select=id,name,kind,slug`);
+assert.equal(calls[0][0], `${env.SUPABASE_URL}/rest/v1/artists?slug=eq.hurt-test&select=id,name,kind,slug,owner_id`);
 assert.equal(calls[1][1], JSON.stringify({ p_artist_id: id }));
 assert.ok(short.includes('property="og:url" content="https://poriad.app/a/hurt-test"'));
 
