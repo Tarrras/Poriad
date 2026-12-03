@@ -100,3 +100,27 @@ assert.deepEqual(route({ kind: "organizer" }, ["a", "b"], [tok("a", [], "t1"), t
   { devices: [{ token: "t1", platform: "android" }, { token: "t2", platform: "android" }], mailTo: ["b"] });
 
 console.log("mail: ok");
+
+// Щотижневий звіт організатору: цифри тижня, найближчі події з джерелами, підвал із «Вимкнути звіт».
+{
+  const { reportMail } = await import("./mail.ts");
+  const now = Date.parse("2026-12-07T07:00:00Z");
+  const soon = { id, title: "Квіз.Club", starts_at: "2026-12-10T17:00:00Z", time_zone: "Europe/Kyiv", status: "published",
+    views: 40, views_week: 12, sources: { instagram: 30, direct: 8, app: 2 }, joined: 5, requested: 1, joined_week: 3 };
+  const past = { ...soon, id: "x", title: "Минула", starts_at: "2026-12-05T17:00:00Z", views_week: 3, joined_week: 1 };
+  const r = reportMail({ name: "Діма", followers: 4, followers_week: 2, events: [past, soon] }, now);
+  assert.equal(r.subject, "Ваш тиждень у «Поряд»: 15 переглядів, 4 записи");
+  assert.ok(r.text.startsWith("Вітаємо, Діма!\nЗа тиждень ваші події відкрили 15 разів, нових записів: 4. Стежать за вами: 4 (+2 за тиждень)."));
+  assert.ok(r.text.includes("«Квіз.⁠Club» — ") && r.text.includes("40 переглядів · 6 записів · звідки: Instagram 30, напряму 8"), r.text);
+  assert.ok(!r.text.includes("Минула"), "минулі — лише в цифрах тижня");
+  assert.ok(r.html.includes('href="https://poriad.app/kabinet?from=report"') && r.html.includes('href="https://poriad.app/kabinet#/account"'));
+  assert.ok(!r.text.includes("біо"), "є перегляди — без поради");
+
+  const quiet = reportMail({ name: "", followers: 0, followers_week: 0, events: [{ ...soon, views: 0, views_week: 0, sources: {}, joined: 0, requested: 0, joined_week: 0 }] }, now);
+  assert.equal(quiet.subject, "Ваш тиждень у «Поряд»: як привести людей на подію");
+  assert.ok(quiet.text.startsWith("Вітаємо!\n") && quiet.text.includes("біо") && !quiet.text.includes("звідки:"));
+  assert.equal(reportMail({ name: "", followers: 9, followers_week: 0, events: [past] }, Date.parse("2026-12-20T00:00:00Z")) === null, false, "тиждень з переглядами — звіт є");
+  assert.equal(reportMail({ name: "", followers: 9, followers_week: 0, events: [{ ...past, views_week: 0, joined_week: 0 }] }, now), null, "нема ні подій, ні руху — мовчимо");
+  assert.ok(reportMail({ name: "<b>", followers: 0, followers_week: 0, events: [soon] }, now).html.includes("Вітаємо, &lt;b&gt;!"));
+}
+console.log("report ok");

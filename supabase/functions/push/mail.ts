@@ -4,6 +4,8 @@
 // `node supabase/functions/push/mail.test.mjs`.
 
 // `answer` і `proof` — лише листи: пуш про них має вид `question` (застосунки вже його знають), а вид листа — `mail`.
+import { plural } from "./follow_text.ts";
+
 export type MailKind = "request" | "question" | "answer" | "proof" | "going" | "approved" | "declined" | "promoted" | "moved" | "cancelled" | "organizer";
 export const MAIL_KINDS: readonly string[] = ["request", "question", "going", "approved", "declined", "promoted", "moved", "cancelled", "organizer"];
 // Пуші, які випущені клієнти не покажуть (Android невідомий kind мовчки відкидає): лише на токени з прапорцем
@@ -98,6 +100,64 @@ ${p(title, "font-size:20px;font-weight:600")}
 ${p(line)}
 ${note ? p(note) : ""}<p style="margin:0 0 32px"><a href="${esc(button.url)}" style="display:inline-block;padding:12px 20px;background:#1a1a1a;color:#ffffff;border-radius:8px;text-decoration:none">${esc(button.label)}</a></p>
 <p style="margin:0;color:#666666;font-size:13px">${esc(why)}${link ? ` <a href="${esc(link.url)}" style="color:#666666">${esc(link.label)}</a>` : ""}</p>
+</div>
+</body></html>`;
+  return { subject, html, text };
+}
+
+// ---- Щотижневий звіт організатору (docs/organizer-tools.md): `organizer_report` з бази → лист. Лише цифри й назви його
+// ж подій, без імен людей.
+
+export type ReportEvent = { id: string; title: string; starts_at: string; time_zone: string | null; status: string;
+  views: number; views_week: number; sources: Record<string, number>; joined: number; requested: number; joined_week: number };
+export type Report = { name: string; followers: number; followers_week: number; events: ReportEvent[] };
+
+const SOURCE_NAMES: Record<string, string> = { instagram: "Instagram", threads: "Threads", telegram: "Telegram", facebook: "Facebook",
+  google: "Google", app: "застосунок", poriad: "сайт «Поряд»", direct: "напряму", other: "інші сайти" };
+const REPORT_EVENTS = 5;
+
+function day(iso: string, zone: string | null): string {
+  const opts: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" };
+  try { return new Date(iso).toLocaleString("uk-UA", { ...opts, timeZone: zone ?? "Europe/Kyiv" }); } catch { return new Date(iso).toLocaleString("uk-UA", opts); }
+}
+
+/** Лист-звіт: тиждень разом, хто стежить, найближчі події з джерелами. Нема майбутніх подій — null (нема про що писати). */
+export function reportMail(r: Report, now = Date.now()): Mail | null {
+  const all = r.events ?? [];
+  const upcoming = all.filter((e) => e.status === "published" && Date.parse(e.starts_at) > now).slice(0, REPORT_EVENTS);
+  if (upcoming.length === 0 && !all.some((e) => e.views_week > 0 || e.joined_week > 0)) return null;
+  const views = all.reduce((n, e) => n + (e.views_week || 0), 0), joins = all.reduce((n, e) => n + (e.joined_week || 0), 0);
+  const fans = r.followers || 0, fresh = r.followers_week || 0;
+  const count = (n: number, one: string, few: string, many: string) => `${n} ${plural(n, one, few, many)}`;
+  const subject = views || joins
+    ? `Ваш тиждень у «Поряд»: ${count(views, "перегляд", "перегляди", "переглядів")}, ${count(joins, "запис", "записи", "записів")}`
+    : "Ваш тиждень у «Поряд»: як привести людей на подію";
+  const summary = `За тиждень ваші події відкрили ${count(views, "раз", "рази", "разів")}, нових записів: ${joins}. `
+    + `Стежать за вами: ${fans}${fresh ? ` (+${fresh} за тиждень)` : ""}.`;
+  const nudge = views ? "" : "Сторінку події ще мало хто бачив. Поставте її посилання в біо, пост, сторіз чи чат — записатися можна просто там, а в кабінеті видно, звідки приходять.";
+  const lines = upcoming.map((e) => {
+    const people = (e.joined || 0) + (e.requested || 0);
+    const top = Object.entries(e.sources ?? {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 2)
+      .map(([k, n]) => `${SOURCE_NAMES[k] ?? SOURCE_NAMES.other} ${n}`).join(", ");
+    return { title: unlink(e.title), facts: [day(e.starts_at, e.time_zone), count(e.views || 0, "перегляд", "перегляди", "переглядів"),
+      count(people, "запис", "записи", "записів"), ...(top ? [`звідки: ${top}`] : [])].join(" · ") };
+  });
+  const hello = r.name ? `Вітаємо, ${unlink(r.name)}!` : "Вітаємо!";
+  const button = { label: "Відкрити кабінет", url: `${SITE}/kabinet?from=report` };
+  const why = "Ви отримали цей лист, бо ведете події в «Поряд».";
+  const off = { label: "Вимкнути звіт", url: `${SITE}/kabinet#/account` };
+
+  const text = [hello, summary, ...(nudge ? [nudge] : []), ...(lines.length ? ["", "Найближчі події:", ...lines.map((l) => `«${l.title}» — ${l.facts}`)] : []),
+    "", `${button.label}: ${button.url}`, "", "—", why, `${off.label}: ${off.url}`].join("\n");
+  const p = (s: string, style = "") => `<p style="margin:0 0 16px;${style}">${esc(s)}</p>`;
+  const list = lines.length ? `${p("Найближчі події:", "font-weight:600;margin-bottom:8px")}<ul style="margin:0 0 24px;padding-left:20px">${
+    lines.map((l) => `<li style="margin:0 0 8px"><b>«${esc(l.title)}»</b><br><span style="color:#666666;font-size:14px">${esc(l.facts)}</span></li>`).join("")}</ul>` : "";
+  const html = `<!doctype html><html lang="uk"><body style="margin:0;padding:24px;background:#ffffff;color:#1a1a1a;font:16px/1.5 -apple-system,Segoe UI,Roboto,sans-serif">
+<div style="max-width:520px">
+${p(hello, "font-size:20px;font-weight:600")}
+${p(summary)}
+${nudge ? p(nudge) : ""}${list}<p style="margin:0 0 32px"><a href="${esc(button.url)}" style="display:inline-block;padding:12px 20px;background:#1a1a1a;color:#ffffff;border-radius:8px;text-decoration:none">${esc(button.label)}</a></p>
+<p style="margin:0;color:#666666;font-size:13px">${esc(why)} <a href="${esc(off.url)}" style="color:#666666">${esc(off.label)}</a></p>
 </div>
 </body></html>`;
   return { subject, html, text };

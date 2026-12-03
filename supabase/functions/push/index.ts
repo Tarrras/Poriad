@@ -5,7 +5,8 @@
 // разом» тим, хто зберіг афішу (docs/companions.md), на «Хочу піти з компанією» (docs/return-hooks.md), на нову подію від
 // людей у «Моїх місцях» пристрою (docs/my-places.md), а щопʼятниці — пуш повернення на пристрій, з якого місяць не
 // відкривали застосунок (docs/guest-channel.md), а учаснику — про рішення організатора й місце з черги
-// (docs/organizers-1.5.md, 1.1) і лист після запису з сайту (`web_join`, лише листом).
+// (docs/organizers-1.5.md, 1.1) і лист після запису з сайту (`web_join`, лише листом), а щопонеділка — звіт
+// організаторам (`report`, лише листом, docs/organizer-tools.md).
 // Вона вирішує, кому слати, бере токени й шле у FCM (Android) і APNs (iOS). Хто не має жодного пристрою, отримує лист
 // (Resend), але лише там, де від нього чекають відповіді чи змінилась його подія: `MAIL_KINDS` у mail.ts.
 // Тихі години для «Стежити» (22:00–09:00 за Києвом) тримає база в `private.notify_push`, ще до виклику: сюди нічний
@@ -24,7 +25,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import * as jose from "npm:jose@5.10.0";
 import { artistText, companionText, organizerText, placeText, winbackText, zoneText, type ArtistLine, type EventLine, type PlaceLine } from "./follow_text.ts";
-import { mailText, route, type MailKind, type TokenRow } from "./mail.ts";
+import { mailText, reportMail, route, type MailKind, type Report, type TokenRow } from "./mail.ts";
 
 type Payload =
   | { type: "message"; message_id: string; event_id: string }
@@ -49,7 +50,9 @@ type Payload =
   // `send_winbacks`: пристрій без пошуку людини, місто й події його вихідних уже вибрала база.
   | { type: "winback"; token: string; platform: Token["platform"]; step: 1 | 2; city: string; total: number; titles: string[] }
   // `notify_zone_devices`: нова подія від людей у зоні пристрою; event_id — найближча, total — скільки нових разом.
-  | { type: "zone"; token: string; platform: Token["platform"]; event_id: string; total: number };
+  | { type: "zone"; token: string; platform: Token["platform"]; event_id: string; total: number }
+  // `send_organizer_reports`: кому звіт уже вибрала база; лист кожному свій.
+  | { type: "report"; user_ids: string[] };
 
 type EventKind = "moved" | "cancelled";
 type Decision = "approved" | "declined" | "promoted";
@@ -84,6 +87,7 @@ Deno.serve(async (req) => {
   try { payload = (await req.json()) as Payload; } catch { return json({ error: "bad json" }, 400); }
   if (!isPayload(payload)) return json({ error: "bad payload" }, 400);
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  if (payload.type === "report") return json(await sendReports(db, payload.user_ids));
 
   let push: Push | null;
   const list: Token[] = [];
@@ -447,6 +451,7 @@ function isPayload(p: unknown): p is Payload {
       && Array.isArray(o.event_ids) && o.event_ids.length >= 1 && o.event_ids.length <= 3 && o.event_ids.every(isUuid);
   }
   if (o.type === "zone") return isDevice(o.token, o.platform) && isUuid(o.event_id) && isCount(o.total);
+  if (o.type === "report") return Array.isArray(o.user_ids) && o.user_ids.length >= 1 && o.user_ids.length <= 1000 && o.user_ids.every(isUuid);
   if (o.type === "winback") {
     return isDevice(o.token, o.platform)
       && (o.step === 1 || o.step === 2) && typeof o.city === "string" && CITIES.includes(o.city) && isCount(o.total)
@@ -574,25 +579,49 @@ async function sendApns(token: string, push: Push): Promise<boolean | "stale" | 
 // ---- Листи (Resend). Лист однаковий для всіх адресатів: у ньому нема нічого особистого, крім адреси.
 
 async function sendMails(db: ReturnType<typeof createClient>, people: string[], push: Push): Promise<{ mailed: number; mail_error?: string }> {
-  const key = Deno.env.get("RESEND_API_KEY");
-  if (!key) { console.warn("RESEND_API_KEY is not set; skipping mail"); return { mailed: 0, mail_error: "RESEND_API_KEY is not set" }; }
-  const from = Deno.env.get("MAIL_FROM") || "«Поряд» <noreply@poriad.app>";
-  // Лише підтверджена пошта: інакше лист піде на чужу адресу, яку хтось вписав при реєстрації.
+  const mail = mailText((push.mail ?? push.kind) as MailKind, push.eventId!, push.title, push.body, push.who);
+  return deliver((await confirmedEmails(db, people)).map((to) => ({ to, ...mail })));
+}
+
+/** Звіт організатору: кожному свої цифри. Нема чого звітувати (`reportMail` → null) — листа нема. */
+async function sendReports(db: ReturnType<typeof createClient>, people: string[]): Promise<{ mailed: number; mail_error?: string }> {
+  const letters: { to: string; subject: string; html: string; text: string }[] = [];
+  for (let i = 0; i < people.length; i += CONCURRENCY) {
+    const batch = await Promise.all(people.slice(i, i + CONCURRENCY).map(async (id) => {
+      const [{ data: stats, error }, email] = await Promise.all([db.rpc("organizer_report", { p_user: id }), confirmedEmails(db, [id])]);
+      if (error) { console.error("report failed", id.slice(0, 8), error.code); return null; }
+      const mail = stats ? reportMail(stats as Report) : null;
+      return mail && email[0] ? { to: email[0], ...mail } : null;
+    }));
+    for (const letter of batch) if (letter) letters.push(letter);
+  }
+  return deliver(letters);
+}
+
+// Лише підтверджена пошта: інакше лист піде на чужу адресу, яку хтось вписав при реєстрації.
+async function confirmedEmails(db: ReturnType<typeof createClient>, people: string[]): Promise<string[]> {
   const emails: string[] = [];
   for (let i = 0; i < people.length; i += CONCURRENCY) {
     const users = await Promise.all(people.slice(i, i + CONCURRENCY).map((id) => db.auth.admin.getUserById(id)));
     for (const { data } of users) if (data.user?.email && data.user.email_confirmed_at) emails.push(data.user.email);
   }
-  const mail = mailText((push.mail ?? push.kind) as MailKind, push.eventId!, push.title, push.body, push.who);
+  return emails;
+}
+
+async function deliver(letters: { to: string; subject: string; html: string; text: string }[]): Promise<{ mailed: number; mail_error?: string }> {
+  if (letters.length === 0) return { mailed: 0 };
+  const key = Deno.env.get("RESEND_API_KEY");
+  if (!key) { console.warn("RESEND_API_KEY is not set; skipping mail"); return { mailed: 0, mail_error: "RESEND_API_KEY is not set" }; }
+  const from = Deno.env.get("MAIL_FROM") || "«Поряд» <noreply@poriad.app>";
   let mailed = 0, failed = 0;
-  for (let i = 0; i < emails.length; i += MAIL_BATCH) {
-    const batch = emails.slice(i, i + MAIL_BATCH);
+  for (let i = 0; i < letters.length; i += MAIL_BATCH) {
+    const batch = letters.slice(i, i + MAIL_BATCH);
     try {
       const res = await fetch("https://api.resend.com/emails/batch", {
         method: "POST",
         signal: AbortSignal.timeout(TIMEOUT_MS),
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify(batch.map((to) => ({ from, to: [to], subject: mail.subject, html: mail.html, text: mail.text }))),
+        body: JSON.stringify(batch.map(({ to, subject, html, text }) => ({ from, to: [to], subject, html, text }))),
       });
       if (res.ok) mailed += batch.length;
       // Без тіла: Resend повторює в помилці адреси.
