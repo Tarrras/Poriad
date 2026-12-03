@@ -73,6 +73,10 @@ internal class SupabaseEventDiscovery(
     override suspend fun details(id: String): Event? =
         rpc.events("event_details", rpc.eventParams(id)).firstOrNull()
 
+    override suspend fun noteView(id: String) {
+        rpc.call("note_event_view", buildJsonObject { put("p_event_id", id); put("p_source", "app") })
+    }
+
     override suspend fun myEvents(): List<Event> {
         val owner = auth.session.value?.userId
         val response = rpc.read("my_events")

@@ -15,6 +15,9 @@ interface EventDiscovery {
 
     suspend fun details(id: String): Event?
 
+    /** Перегляд картки для статистики організатора: лише лічильник, сервер рахує тільки події від людей. */
+    suspend fun noteView(id: String) {}
+
     suspend fun myEvents(): List<Event>
 
     fun cachedMine(): CachedMine? = null

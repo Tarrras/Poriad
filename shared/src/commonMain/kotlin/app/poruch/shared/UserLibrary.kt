@@ -82,6 +82,8 @@ internal class UserLibrary(
                 "category" to (known?.category ?: entry?.category)?.key,
                 "pinned" to true.takeIf { entry?.pinned == true }
             )
+            // Статистика організатора: афішу не рахуємо (сервер її теж відкине), невідому — питаємо.
+            if (known?.isCommunity != false) scope.launch { optional { events.noteView(id) } }
         }
         if (full) viewedId = id
         // Інша дата того ж прокату без картки: лишаємо поточну до відповіді, а не порожній екран.
