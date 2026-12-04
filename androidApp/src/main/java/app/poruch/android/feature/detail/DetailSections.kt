@@ -949,7 +949,7 @@ internal fun Description(event: Event, onIntent: (DetailIntent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         if (text.isNotEmpty()) {
             SectionHeader(stringResource(R.string.description_title))
-            Text(text, style = PoruchType.lead, color = Poruch.colors.inkSecondary)
+            DescriptionText(text, style = PoruchType.lead, color = Poruch.colors.inkSecondary)
         }
         if (event.listing?.hasSource == true) GhostButton(
             stringResource(R.string.listing_read_more), { onIntent(DetailIntent.OpenSource) },

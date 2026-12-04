@@ -232,7 +232,7 @@ private struct DeckDescription: View {
                 if let line = event.about.line { Text(line).font(PoruchFont.cardName).foregroundStyle(Palette.ink) }
                 if !pitch.isEmpty { Text(pitch).font(PoruchFont.bodyText).foregroundStyle(Palette.ink) }
                 if !description.isEmpty {
-                    Text(description).font(PoruchFont.lead).foregroundStyle(Palette.inkSecondary).lineSpacing(5)
+                    DescriptionText(text: description)
                 }
                 if let url = sourceURL(event) {
                     Link(destination: url) {

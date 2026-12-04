@@ -253,7 +253,7 @@ private fun DeckDescriptionSheet(event: Event, onDismiss: () -> Unit) {
             Text(event.displayTitle, style = PoruchType.brandTitle2, color = colors.ink)
             event.about.line?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = colors.ink) }
             if (pitch.isNotEmpty()) Text(pitch, style = MaterialTheme.typography.bodyLarge, color = colors.ink)
-            if (description.isNotEmpty()) Text(description, style = PoruchType.lead, color = colors.inkSecondary)
+            if (description.isNotEmpty()) DescriptionText(description, style = PoruchType.lead, color = colors.inkSecondary)
             event.listing?.canonicalUrl?.takeIf { it.startsWith("https://") }?.let { url ->
                 GhostButton(stringResource(R.string.listing_read_more), {
                     if (!context.openLink(url)) context.toast(R.string.link_unavailable)

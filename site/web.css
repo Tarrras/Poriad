@@ -514,6 +514,7 @@ dialog[open]::backdrop { animation: fade .3s ease; }
 .sessions span { align-self: center; padding: 0 6px; font: 500 15px/18px var(--font); color: var(--ink-secondary); }
 .description { font: 400 17px/25px var(--font); color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
 .description.clamped { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.description a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--ink-tertiary); }
 .more { align-self: flex-start; font: 600 15px/20px var(--font); color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--ink-tertiary); }
 .rows { background: var(--surface); border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--edge); }
 .row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; position: relative; }

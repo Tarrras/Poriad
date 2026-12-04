@@ -422,6 +422,33 @@ export function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
+// Без lookbehind: старий Safari (до 16.4) на ньому падає при розборі всього модуля.
+const LINK = /https?:\/\/[^\s  <>"]+|@[A-Za-z0-9._]+/gi;
+/**
+ * Опис як безпечний HTML: веб-адреси http(s) і `@нік` → Instagram стають посиланнями, решта екранується. Те саме
+ * правило в застосунках — `DescriptionLinks` у core/domain: міняєте одне — міняйте й друге.
+ */
+export function linkify(value) {
+  const text = String(value ?? "");
+  let html = "", at = 0;
+  for (const { 0: raw, index } of text.matchAll(LINK)) {
+    let shown, url;
+    if (raw[0] !== "@") {
+      shown = raw.replace(/[.,:;!?…)\]}'»]+$/, "");
+      url = shown.replace(/^https?/i, (s) => s.toLowerCase());
+    } else {
+      if (index > 0 && /[\p{L}\p{Nd}_.]/u.test(text[index - 1])) continue;
+      const nick = raw.slice(1).replace(/\.+$/, "");
+      if (!nick || nick.length > 30) continue;
+      shown = `@${nick}`;
+      url = `https://instagram.com/${nick}`;
+    }
+    html += `${esc(text.slice(at, index))}<a href="${esc(url)}" target="_blank" rel="noopener nofollow ugc">${esc(shown)}</a>`;
+    at = index + shown.length;
+  }
+  return html + esc(text.slice(at));
+}
+
 /** «1 340 подій»: число з вузьким пробілом і слово в потрібному відмінку. */
 export function plural(n, [one, few, many]) {
   const mod10 = n % 10, mod100 = n % 100;

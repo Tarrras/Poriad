@@ -332,7 +332,7 @@ struct EventDetailView: View, Equatable {
     func description(_ event: Event) -> some View {
         if !event.displayDescription.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             SectionHeader(title: Copy.description)
-            Text(event.displayDescription).font(PoruchFont.lead).foregroundStyle(Palette.inkSecondary).lineSpacing(5)
+            DescriptionText(text: event.displayDescription)
         }
         if let url = sourceURL(event) {
             Link(Copy.listing_read_more, destination: url)

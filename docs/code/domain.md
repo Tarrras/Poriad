@@ -31,6 +31,7 @@ Models and interfaces
 | [Artist.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Artist.kt), [Radar.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Radar.kt) | Artists in events and the "your artists" radar (`RadarRules.dates`). |
 | [Place.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Place.kt) | Venue from `public.places` and the count that matches its map pin. |
 | [Legal.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Legal.kt) | Site, store and event links; deep link parsing (`EventLinks.eventId`, `invite`); ticket `utm_source`. |
+| [DescriptionLinks.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/DescriptionLinks.kt) | Clickable links in an event description: `DescriptionLinks.parts` splits the text into plain parts and links. |
 | [PoruchLog.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/PoruchLog.kt), [PoruchAnalytics.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/PoruchAnalytics.kt) | Logging, breadcrumbs, non-fatal reports and the analytics sink. |
 
 Rules
@@ -138,6 +139,16 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
   port so `https://t.me@evil.example` shows `evil.example`.
 - A listing's foreign description is shown only up to 200 characters (copyright, docs/event-ingestion.md §8) and a
   listing always shows its source name (attribution is the condition to show it).
+- Links in a description: `http(s)://…` addresses and `@nick`, which always means Instagram
+  (`https://instagram.com/<nick>`): gift pages and the `instagram` import copy their text from Instagram posts, and
+  organizers write the same way. A nick is `[A-Za-z0-9._]`, at most 30 characters; a letter, digit, `_` or `.`
+  right before `@` makes it an email, not a nick. Trailing dots are not part of a nick, and trailing punctuation
+  (`.,:;!?…)]}'»`) is not part of an address. Other schemes stay text. Android shows the parts with
+  `LinkAnnotation.Url` (`DescriptionText` in `ui/Components.kt`), iOS with `AttributedString.link` (`DescriptionText`
+  in `Features/Detail/DetailSheets.swift`), both on the event details and in the deck's description sheet. The web
+  copy is `linkify` in `site/js/poriad.js` (the `/e/` page and the listings dialog): it matches the raw text and
+  escapes every piece, links get `target="_blank" rel="noopener nofollow ugc"`. Change both together;
+  `worker/linkify.test.mjs` runs the same cases as `DescriptionLinksTest`.
 - Curfew note: only for events that end within four hours before curfew or during it, and not for runs longer than 12 h.
 - "Paste announcement" strips invisible characters (tags, zero width, bidi, private use) the same way as
   `supabase/functions/parse-announcement/announce.ts`.

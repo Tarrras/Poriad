@@ -210,6 +210,27 @@ func sourceURL(_ event: Event) -> URL? {
     return url
 }
 
+/// Опис події: веб-адреси й `@нік` (Instagram) клікабельні. Правило спільне з Android — `DescriptionLinks`.
+struct DescriptionText: View {
+    let text: String
+
+    var body: some View {
+        Text(linked).font(PoruchFont.lead).foregroundStyle(Palette.inkSecondary).lineSpacing(5).tint(Palette.brand)
+    }
+
+    private var linked: AttributedString {
+        DescriptionLinks.shared.parts(text: text).reduce(into: AttributedString()) { out, part in
+            var piece = AttributedString(part.text)
+            if let raw = part.url, let url = URL(string: raw) {
+                piece.link = url
+                piece.underlineStyle = .single
+                piece.foregroundColor = Palette.brand
+            }
+            out.append(piece)
+        }
+    }
+}
+
 /// `sheet(item:)` потребує identity, а в `EKEventStore` її нема.
 struct CalendarSession: Identifiable {
     let store: EKEventStore

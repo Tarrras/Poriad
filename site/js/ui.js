@@ -3,8 +3,8 @@
 // компанію — у застосунку. Кожна така кнопка відкриває шторку з тим, що саме дасть застосунок.
 import {
   APP_STORE_URL, PLAY_URL, CATEGORIES, cardsByIds, eventSafety, displayTitle, cardTitle, overline, dayLabel, timeOf, stubParts,
-  price, sourceNote, httpsOrNull, ticketHref, esc, otherDays, qrPath, eventUrl, icsFile, googleCalendarUrl, addressLocked, lockedAddressText,
-} from "./poriad.js?v=29";
+  price, sourceNote, httpsOrNull, ticketHref, esc, linkify, otherDays, qrPath, eventUrl, icsFile, googleCalendarUrl, addressLocked, lockedAddressText,
+} from "./poriad.js?v=30";
 
 const ua = navigator.userAgent;
 export const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -199,7 +199,7 @@ function renderEvent(card, entry) {
       ${sessions ? `<div class="block"><h3>Інші дати</h3><div class="sessions">${sessions.slice(0, 12).map((s) =>
         `<button type="button" data-session="${esc(s.id)}"${s.id === card.id ? ' aria-current="true"' : ""}>${esc(dayLabel(new Date(s.startsAt), s.tz))} · ${esc(timeOf(new Date(s.startsAt), s.tz))}</button>`).join("")}
         ${sessions.length > 12 ? `<span>і ще ${sessions.length - 12}</span>` : ""}</div></div>` : ""}
-      ${card.description ? `<div class="block"><h3>Опис</h3><p class="description clamped">${esc(card.description)}</p><button class="more" type="button" hidden>Читати далі</button></div>` : ""}
+      ${card.description ? `<div class="block"><h3>Опис</h3><p class="description clamped">${linkify(card.description)}</p><button class="more" type="button" hidden>Читати далі</button></div>` : ""}
       <div class="block"><h3>Місце</h3><div class="rows">
         ${locked ? `<div class="row"><i>${icon("pin")}</i><div class="txt"><b>${esc(card.city ?? "")}</b><span>${esc(lockedAddressText(card))}</span></div></div>`
         : `<a class="row" href="${maps}" target="_blank" rel="noopener"><i>${icon("pin")}</i><div class="txt"><b>${esc(where[0] || card.city || "На мапі")}</b>

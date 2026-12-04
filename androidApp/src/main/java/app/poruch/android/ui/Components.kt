@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,12 +29,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.poruch.android.R
+import app.poruch.android.platform.toast
+import app.poruch.domain.DescriptionLinks
 import app.poruch.domain.EventCategory
 
 /** У темряві — трохи світліша за полотно, з волосиною по краю. */
@@ -171,3 +184,24 @@ fun CategoryDot(category: EventCategory, size: Dp = 8.dp) =
 
 @Composable
 fun Modifier.decorative(): Modifier = this.clearAndSetSemantics { }
+
+/** Опис події: веб-адреси й `@нік` (Instagram) клікабельні, правило — `DescriptionLinks`. */
+@Composable
+fun DescriptionText(text: String, style: TextStyle, color: Color) {
+    val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
+    val linkStyle = TextLinkStyles(SpanStyle(color = Poruch.colors.brand, textDecoration = TextDecoration.Underline))
+    val linked = remember(text, linkStyle) {
+        buildAnnotatedString {
+            DescriptionLinks.parts(text).forEach { part ->
+                val url = part.url
+                if (url == null) append(part.text)
+                else withLink(LinkAnnotation.Url(url, linkStyle) {
+                    // Без браузера openUri кидає виняток: підказка замість падіння.
+                    try { uriHandler.openUri(url) } catch (_: IllegalArgumentException) { context.toast(R.string.link_unavailable) }
+                }) { append(part.text) }
+            }
+        }
+    }
+    Text(linked, style = style, color = color)
+}

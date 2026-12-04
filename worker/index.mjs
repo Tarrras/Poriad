@@ -5,7 +5,7 @@
 
 // Назви, дати й ціна — ті самі правила, що на сайті (site/js/poriad.js, порт TitleRules і формату застосунку).
 // wrangler збирає цей імпорт у воркер; той самий файл сайт віддає браузеру.
-import { displayTitle, overline, stubParts, price, httpsOrNull, ticketHref, esc, CATEGORIES, playUrl, discover, cardsByIds, fold, tierFirst, inWhen, dayLabel, timeOf, cityOf, plural, EVENTS, icsFile, payNote, payWhen, payWay, PAY_ONLINE_FINE, refundText, addressLocked, lockedAddressText } from "../site/js/poriad.js";
+import { displayTitle, overline, stubParts, price, httpsOrNull, ticketHref, esc, linkify, CATEGORIES, playUrl, discover, cardsByIds, fold, tierFirst, inWhen, dayLabel, timeOf, cityOf, plural, EVENTS, icsFile, payNote, payWhen, payWay, PAY_ONLINE_FINE, refundText, addressLocked, lockedAddressText } from "../site/js/poriad.js";
 import { kabinetPage, geocode, reverse } from "./kabinet.mjs";
 import { track } from "./track.mjs";
 export { esc };
@@ -322,16 +322,16 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
     ${imported && !past ? sellersSection(live ? liveOffers : offers, !live, e.checked_at, e.time_zone) : ""}
     ${groups.length ? companionsSection(groups, now) : ""}
     ${artists.length ? `<div class="block"><h2>Хто виступає</h2><div class="artist-chips">${artists.map((a) => `<a class="chip" href="/a/${a.id}">${esc(a.name)}</a>`).join("")}</div></div>` : ""}
-    ${e.description ? `<div class="block"><h2>Опис</h2><p class="description">${esc(e.description)}</p></div>` : ""}
+    ${e.description ? `<div class="block"><h2>Опис</h2><p class="description">${linkify(e.description)}</p></div>` : ""}
     ${live ? safetySection(shelters, e, now) : ""}
     <div class="app-only"><b>${listed ? "Підете? Не забудьте" : "У застосунку ще зручніше"}</b>
       <ul><li>${icon("bell")}Нагадування за годину до початку</li><li>${icon("people")}«Шукаю компанію» — знайдіть, з ким піти</li><li>${icon("map")}Що ще відбувається поряд — на мапі</li></ul>
       <div class="stores">${storeButtons(ct)}</div></div>
   </div>
 </article>
-${listed ? (live ? `<script type="module" src="/js/event.js?v=29"></script>` : "") : `${joinSheet(e, ct, now)}
-<script type="module" src="/js/join.js?v=29"></script>`}${promo ? `
-<script type="module" src="/js/promo.js?v=29"></script>` : ""}`,
+${listed ? (live ? `<script type="module" src="/js/event.js?v=30"></script>` : "") : `${joinSheet(e, ct, now)}
+<script type="module" src="/js/join.js?v=30"></script>`}${promo ? `
+<script type="module" src="/js/promo.js?v=30"></script>` : ""}`,
   });
 }
 
@@ -809,8 +809,8 @@ function layout({ title, description, image, url, head, body, from = "event" }) 
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 ${head}
 <link rel="preload" href="/fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/tokens.css?v=29">
-<link rel="stylesheet" href="/web.css?v=29">
+<link rel="stylesheet" href="/tokens.css?v=30">
+<link rel="stylesheet" href="/web.css?v=30">
 <link rel="icon" href="/icon.png">
 </head>
 <body class="event-page">
