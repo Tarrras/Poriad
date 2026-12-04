@@ -178,6 +178,28 @@ first_open → event_view → event_join
 
 ## SQL для Supabase
 
+**Головна метрика (рішення 04.12): записи через посилання організатора, по тижнях.** Це записи й заявки інших людей
+на події організаторів, зроблені на сайті, куди веде посилання з його каналів. Хто відкрив посилання в застосунку,
+потрапляє в `in_app`, тож `by_link` трохи занижене. Канал (Instagram, Telegram…) показує `web_join_done.from`
+в Amplitude. Базова лінія 04.12: `by_link` = 0 усі 13 тижнів, `in_app` = 6 за весь час. Нове робимо, лише якщо воно
+зрушує `by_link` ([PRODUCT.md](../PRODUCT.md), принцип 6).
+
+```sql
+with j as (
+  select date_trunc('week', m.joined_at) as week, m.via, e.organizer_id
+  from public.event_members m join public.events e on e.id = m.event_id
+  where e.origin in ('community', 'partner') and m.status in ('approved', 'requested')
+    and m.user_id is distinct from e.organizer_id
+)
+select w.week::date as week,
+       count(j.via) filter (where j.via = 'web') as by_link,
+       count(distinct j.organizer_id) filter (where j.via = 'web') as organizers,
+       count(j.via) filter (where j.via = 'app') as in_app
+from generate_series(date_trunc('week', now()) - interval '12 weeks', date_trunc('week', now()), interval '1 week') as w(week)
+left join j on j.week = w.week
+group by 1 order by 1;
+```
+
 Відвідування = людина приєдналась (`approved`), подія не скасована й уже почалась, людина — не організатор.
 
 **North Star — відвідані події на людину, помісячно:**
@@ -242,12 +264,13 @@ order by 1;
 
 ## Щотижневий ритуал (15 хвилин, понеділок)
 
-1. **Нові люди** — `first_open` за тиждень, з якого каналу (див. marketing-101, Install Referrer і campaign links).
-2. **Конверсія `event_view → event_join`** — найдешевший важіль, це продукт, а не реклама.
-3. **Частка сесій з `empty_map`** і в яких містах — де бракує пропозиції.
-4. **Ретеншн тижня 1** для когорти двотижневої давнини.
+1. **Записи через посилання організатора** (`by_link`, SQL вище) — головне число.
+2. **Нові люди** — `first_open` за тиждень, з якого каналу (див. marketing-101, Install Referrer і campaign links).
+3. **Конверсія `event_view → event_join`** — найдешевший важіль, це продукт, а не реклама.
+4. **Частка сесій з `empty_map`** і в яких містах — де бракує пропозиції.
+5. **Ретеншн тижня 1** для когорти двотижневої давнини.
 
-Записуй чотири числа в таблицю й одне речення «що я змінив». Без запису через місяць не згадаєш, від чого число зрушило.
+Записуй пʼять чисел в таблицю й одне речення «що я змінив». Без запису через місяць не згадаєш, від чого число зрушило.
 
 До ~50 людей на кожному кроці воронки цифри — шум. На старті важливіше говорити з людьми.
 
