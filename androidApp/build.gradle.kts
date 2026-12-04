@@ -17,7 +17,7 @@ android {
         targetSdk = 36
         // Номер збірки для магазину: `-Pporiad.versionCode=N` або gradle.properties. Без нього — 1.
         versionCode = providers.gradleProperty("poriad.versionCode").orNull?.toInt() ?: 1
-        versionName = "1.5.1"
+        versionName = "1.5.2"
         // Сервери тайлів і гліфів мапи; порожньо — типові з shared MapEndpoints.
         buildConfigField("String", "MAP_TILES_URL", "\"${config("MAP_TILES_URL")}\"")
         buildConfigField("String", "MAP_GLYPHS_URL", "\"${config("MAP_GLYPHS_URL")}\"")
