@@ -118,7 +118,9 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
 - **Detail slot.** There is one open event (`AppState.detail`). Several detail screens can be stacked;
   `PoruchApp.detailScreen` is the one that last claimed the slot and only it releases it. Screens are released late
   (after the next one already opened), so `release` hands the slot to the newest remaining screen. A screen whose slot
-  was taken shows "loading" and re-claims it in `reopen()`.
+  was taken shows "loading" and re-claims it in `reopen()`. An account change (sign-in, sign-out, or a session dropped
+  because its refresh token was refused) empties the slot and cancels its request, so the top screen re-claims it at
+  once, even if it has shown nothing yet: otherwise a link opened just as the session dropped would read "unavailable".
 
 ## Conventions
 

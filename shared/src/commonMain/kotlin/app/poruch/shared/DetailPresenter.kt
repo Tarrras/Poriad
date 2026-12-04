@@ -174,10 +174,11 @@ class DetailPresenter(
         // Тут, а не з view: презентер переживає перестворення view, і запит іде один раз.
         app.detailScreens.add(this)
         claim(openedId)
-        // Зміна акаунта чистить слот відкритої події: екран зверху просить свою знову, інакше крутив би завантаження без кінця.
+        // Зміна акаунта чистить слот відкритої події й скасовує її запит: екран зверху просить свою знову, навіть ще не
+        // показану (посилання, а сеанс злетів), інакше крутив би завантаження без кінця чи писав «недоступна».
         scope.launch {
             app.state.map { it.session.userId }.distinctUntilChanged().drop(1).collect {
-                if (app.detailScreen === this@DetailPresenter && shown) claim(sessionId)
+                if (app.detailScreen === this@DetailPresenter) claim(sessionId)
             }
         }
     }

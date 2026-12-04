@@ -2052,6 +2052,21 @@ class PoruchAppTest {
         assertNull(app.state.value.detail.event)
         app.close()
     }
+    @Test fun aDroppedSessionReloadsAnEventNotShownYet()=runTest {
+        val events=Events(); val auth=Auth()
+        val linked=event("link1",EventCategory.SOCIAL,(Clock.System.now()+1.hours).toString())
+        events.detailsById=mapOf("link1" to linked)
+        val app=app(events,backgroundScope,auth); runCurrent(); advanceTimeBy(101); runCurrent()
+        events.hangDetails=true
+        val screen=DetailPresenter(app,"link1",backgroundScope,StandardTestDispatcher(testScheduler)); runCurrent()
+        assertNull(screen.state.value.event)
+        // Посилання на подію, а refresh-токен відкинуто: сеанс злітає, поки картка ще вантажиться.
+        events.hangDetails=false
+        auth.session.value=null; runCurrent(); advanceTimeBy(1000); runCurrent()
+        assertEquals("link1",screen.state.value.event?.id,"the guest sees the event, not «unavailable»")
+        assertFalse(screen.state.value.loading)
+        app.close()
+    }
     @Test fun aLateReleaseOfTheSameEventKeepsTheNewScreen()=runTest {
         val events=Events()
         val room=event("r1",EventCategory.SOCIAL,(Clock.System.now()+1.hours).toString())
