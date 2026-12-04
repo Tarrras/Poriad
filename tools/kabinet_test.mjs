@@ -4,7 +4,7 @@ import {
   instant, local, repeatTimes, endAfter, durationLabel, DURATIONS, mediaProblem, videoTooLong, fit, MEDIA,
   threadsPost, threadsIntent, firstLine, cleanText, rosterText, errorText, publishPlan, writeDraft, forgetDraft, recolorStub,
   priceProblem, priceParam, PRICE_TEXT, eventDraft, params, repeatDraft, passwordProblem, passwordMode, providersText, editorDefaults, sinceText,
-  weakPasswordText, redirectErrorText, promoArgs, promoKey, promoProblem, payPlan, payProblems, payLimitsText, TALK_PAYMENT_DETAILS, TALK_PAY_OFF, talkStatus, talkFacts, payWords, declineQuestion, nameProblem, contactOk,
+  weakPasswordText, redirectErrorText, promoArgs, promoKey, promoProblem, payPlan, payProblems, payLimitsText, TALK_PAYMENT_DETAILS, TALK_PAY_OFF, talkStatus, talkFacts, payWords, declineQuestion, nameProblem, contactOk, wrapLines, stubColor,
 } from "../site/js/kabinet.js";
 import { readFileSync } from "node:fs";
 
@@ -425,3 +425,15 @@ console.log("kabinet ok");
   assert.equal(reach({ views: 4, views_week: 4, sources: {}, joined: 0 }).lead, "Сторінку відкрили 4 рази.", "увесь тиждень — без повтору");
 }
 console.log("claims ok");
+
+// «Згенерувати анонс»: перенос назви по ширині, «…» лише коли не влізло.
+{
+  const len = (s) => s.length;
+  assert.deepEqual(wrapLines("Мафія", 10, len), ["Мафія"]);
+  assert.deepEqual(wrapLines("  ", 10, len), []);
+  assert.deepEqual(wrapLines("Квіз у четвер о сьомій", 10, len), ["Квіз у", "четвер о", "сьомій"]);
+  assert.deepEqual(wrapLines("Квіз у четвер о сьомій", 10, len, 2), ["Квіз у", "четвер о…"]);
+  assert.deepEqual(wrapLines("Квіз у четвер", 6, len, 1), ["Квіз…"], "останній рядок з «…» теж влазить у ширину");
+  assert.equal(stubColor("#FF8000"), "#e07100", "корінець на 12 % темніший за колір жанру");
+}
+console.log("story ok");

@@ -349,21 +349,27 @@ function foldLine(line) {
 const POST_WEEKDAYS = ["пн", "вт", "ср", "чт", "пт", "сб", "нд"];
 export const POST_MONTHS = ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"];
 export const ABOUT_MAX = 200;
-export function threadsPost(event) {
+/** Дата, місце й ціна анонсу: пост для Threads і картинка для сторіз у кабінеті. */
+export function announceFacts(event) {
   const tz = event.time_zone || "Europe/Kyiv";
   const start = new Date(event.starts_at);
   const [, month, day] = fmt(tz, { locale: "en-CA", year: "numeric", month: "2-digit", day: "2-digit" }).format(start).split("-").map(Number);
-  const when = `${POST_WEEKDAYS[isoWeekday(dayNumber(start, tz))]}, ${day} ${POST_MONTHS[month - 1]}, ${timeOf(start, tz)}`;
+  const date = `${POST_WEEKDAYS[isoWeekday(dayNumber(start, tz))]}, ${day} ${POST_MONTHS[month - 1]}`, time = timeOf(start, tz);
+  const when = `${date}, ${time}`;
   // Прихована адреса — у пості лише місто, як `ThreadsPost.text` у застосунку: пост публічний.
   const place = (event.address_hidden ? event.city : event.place_name || event.address || event.city) || "";
-  const description = (event.description ?? "").trim();
-  const about = event.blurb?.trim() || (description.length <= ABOUT_MAX ? description : description.slice(0, ABOUT_MAX).trimEnd() + "…");
   // Подія від людей з ціною (1.7) — рядок під датою; в афіші price_min — ціна продавця «від», її не пишемо.
   // Пост пише організатор: ціна й коли платять — як на сторінці події (передоплата, на зустрічі чи онлайн).
   // Подія без запису (`partner`): квитки за посиланням чи вільний вхід — без «коли платять» і без слова «Запис».
   const partner = event.origin === "partner", priced = Number(event.price_min) > 0;
   const cost = partner ? (priced ? `${event.canonical_url ? "Квитки" : "Вхід"} — від ${priceText(event.price_min)}` : event.is_free ? "Вхід вільний" : null)
     : event.origin !== "import" && priced ? `Вхід — ${priceText(event.price_min)}, ${payWay(event)}` : null;
+  return { when, date, time, place, cost, partner };
+}
+export function threadsPost(event) {
+  const { when, place, cost, partner } = announceFacts(event);
+  const description = (event.description ?? "").trim();
+  const about = event.blurb?.trim() || (description.length <= ABOUT_MAX ? description : description.slice(0, ABOUT_MAX).trimEnd() + "…");
   return [[displayTitle(event.title), [when, place].filter(Boolean).join(" · "), cost].filter(Boolean).join("\n"), about, `${partner ? "Деталі" : "Запис"}: poriad.app/e/${event.id}`]
     .filter(Boolean).join("\n\n");
 }

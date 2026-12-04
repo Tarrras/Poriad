@@ -13,6 +13,7 @@
 | 6 | «Повідомляти про нові події» під час запису з сайту | `worker/index.mjs` (`joinSheet`), `site/js/join.js` → `follow` |
 | 7 | Статистика в кабінеті й щопонеділковий звіт | `organizer_stats`, `site/js/kabinet.js`, функція `push` (`report`) |
 | 8 | Клуб як сторінка `/a/` для біо | `artists.kind = 'club'`, `add_my_artist`, кабінет «Заклад, артист чи клуб» |
+| — | «Згенерувати анонс» (картинка для сторіз) і передача акаунта-заготовки (04.12) | `site/js/kabinet.js` (`storyImage`), `private.hand_over_account`, [organizer-handover.md](organizer-handover.md) |
 
 ## Перегляди
 
