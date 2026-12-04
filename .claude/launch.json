@@ -4,25 +4,55 @@
     {
       "name": "ds-bundle",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "ds-bundle"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765",
+        "--directory",
+        "ds-bundle"
+      ],
       "port": 8765
     },
     {
       "name": "site",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8766", "--directory", "site"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8766",
+        "--directory",
+        "site"
+      ],
       "port": 8766
+    },
+    {
+      "name": "site-alt",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8768",
+        "--directory",
+        "site"
+      ],
+      "port": 8768
     },
     {
       "name": "worker-dev",
       "runtimeExecutable": "sh",
-      "runtimeArgs": ["-c", "cd worker && exec npx wrangler dev --env dev --port 8787"],
+      "runtimeArgs": [
+        "-c",
+        "cd worker && exec npx wrangler dev --env dev --port 8787"
+      ],
       "port": 8787
     },
     {
       "name": "ua-dashboard",
       "runtimeExecutable": "sh",
-      "runtimeArgs": ["-c", "cd \"$HOME/.claude/plugins/cache/understand-anything/understand-anything/2.9.7/packages/dashboard\" && GRAPH_DIR=\"$OLDPWD\" exec node_modules/.bin/vite --host 127.0.0.1 --port 5173 --strictPort"],
+      "runtimeArgs": [
+        "-c",
+        "cd \"$HOME/.claude/plugins/cache/understand-anything/understand-anything/2.9.7/packages/dashboard\" && GRAPH_DIR=\"$OLDPWD\" exec node_modules/.bin/vite --host 127.0.0.1 --port 5173 --strictPort"
+      ],
       "port": 5173
     }
   ]
