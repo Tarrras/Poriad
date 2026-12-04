@@ -144,6 +144,7 @@ data class HomeLocation(
     companion object {
         val Kyiv = HomeLocation("Київ", 50.4501, 30.5234)
 
+        /** Той самий список і радіус — у базі, `private.covered_city` (20261209120000_event_city): нове місто — в обидва. */
         val covered = listOf(
             Kyiv,
             HomeLocation("Харків", 49.9935, 36.2304),

@@ -204,6 +204,13 @@ and fails with an `AppError`; address search and reverse geocoding fail silently
 by hand. Reverse geocoding asks for 5 answers and prefers a house, then a street, then any name (the nearest feature
 is often a park).
 
+Every request sends `lang=default`, so names come as OSM has them («Одеса», «Дерибасівська вулиця»). Without it Photon
+follows `Accept-Language`, and iOS sends the phone's language: an English iPhone wrote «Odesa» and «Kyiv» into events
+before 1.5.2. The database guards against older builds: trigger `events_city` (migration `20261209120000_event_city`)
+replaces a city name with no Cyrillic letters by the covered city within 25 km of the point (`private.covered_city`, the
+same list and radius as `HomeLocation.covered` / `around`); imported events are left alone. Curfew notes, city pushes
+and the artist radar match events by city name, so a Latin name cut an event off from them.
+
 `PlatformTimeZoneLocator.zoneAt` wraps the `timeZoneAt` actuals and renames zones from tzdb 2022b
 (`Europe/Kiev`, `Uzhgorod`, `Zaporozhye` → `Europe/Kyiv`) when the system knows the new name; the database, migrations
 and import all write `Europe/Kyiv`. Failures give `null` (the editor keeps the device zone); cancellation propagates.

@@ -25,7 +25,7 @@ class PhotonGeoSearchRepository(
                 parameter("q", query.trim()); parameter(
                 "limit",
                 CITY_LIMIT * OVERFETCH
-            ); header("User-Agent", userAgent)
+            ); parameter("lang", LANG); header("User-Agent", userAgent)
             }
             if (response.status.value !in 200..299) fail(AppError.ServiceUnavailable)
             return Json.parseToJsonElement(response.bodyAsText()).jsonObject["features"]!!.jsonArray.mapNotNull { element ->
@@ -70,6 +70,7 @@ class PhotonGeoSearchRepository(
                 parameter("q", text)
                 parameter("limit", LIMIT * OVERFETCH)
                 parameter("lat", latitude); parameter("lon", longitude)
+                parameter("lang", LANG)
                 header("User-Agent", userAgent)
             }
             if (response.status.value !in 200..299) return emptyList()
@@ -96,6 +97,7 @@ class PhotonGeoSearchRepository(
             val response = client.get(reverseEndpoint) {
                 parameter("lat", latitude); parameter("lon", longitude)
                 parameter("limit", REVERSE_LIMIT)
+                parameter("lang", LANG)
                 header("User-Agent", userAgent)
             }
             if (response.status.value !in 200..299) return null
@@ -159,6 +161,8 @@ class PhotonGeoSearchRepository(
 
     private companion object {
         val EXCLUDED_COUNTRIES = setOf("RU")
+        /** Назви з OSM як є («Одеса»). Без цього Photon бере мову з Accept-Language, а iOS шле мову телефона: «Odesa». */
+        const val LANG = "default"
         val SETTLEMENT_TYPES = setOf("city", "town", "village")
         const val REVERSE_LIMIT = 5
         /** Photon рахує `limit` до нашого фільтра, і відкинуті рядки з'їдали б місця. */

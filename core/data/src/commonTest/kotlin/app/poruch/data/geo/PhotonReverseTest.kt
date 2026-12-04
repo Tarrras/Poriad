@@ -37,6 +37,21 @@ class PhotonReverseTest {
         assertNull(repo("""{"features":[]}""").placeAt(50.4, 30.5))
     }
 
+    @Test fun everyRequestAsksForLocalNames() = runTest {
+        val asked = mutableListOf<String?>()
+        val repo = PhotonGeoSearchRepository(
+            HttpClient(MockEngine { request ->
+                asked += request.url.parameters["lang"]
+                respond("""{"features":[]}""", HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+            }),
+            "https://photon.test.invalid/api/"
+        )
+        repo.search("Одеса")
+        repo.places("Дерибасівська", 46.48, 30.73)
+        repo.placeAt(46.48, 30.73)
+        assertEquals(listOf<String?>("default", "default", "default"), asked)
+    }
+
     @Test fun russiaIsExcludedHereToo() = runTest {
         val ru = feature(""""street":"Тверская","housenumber":"1","city":"Москва","countrycode":"RU"""")
         assertNull(repo("""{"features":[$ru]}""").placeAt(55.7, 37.6))

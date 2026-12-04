@@ -385,7 +385,8 @@ internal fun Context.cityAt(latitude: Double, longitude: Double, fallback: Strin
     // Спершу наше місто з подіями: геокодер дав би назву громади.
     HomeLocation.around(latitude, longitude)?.let { return onCity(CityResult(it.city, it.latitude, it.longitude)) }
     if (!Geocoder.isPresent()) return done(emptyList())
-    val geocoder = Geocoder(this, Locale.getDefault())
+    // Як на iOS: назва українською, а не мовою телефона («Poltava»).
+    val geocoder = Geocoder(this, Locale.forLanguageTag("uk-UA"))
     if (Build.VERSION.SDK_INT >= 33) {
         geocoder.getFromLocation(latitude, longitude, 1, object : Geocoder.GeocodeListener {
             override fun onGeocode(addresses: MutableList<android.location.Address>) = mainExecutor.execute { done(addresses) }
