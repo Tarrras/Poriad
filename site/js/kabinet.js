@@ -3,10 +3,10 @@
 // організатора. Вхід (Google або пошта з паролем, docs/web-auth.md) — auth.js, дані —
 // ті самі функції бази, що в застосунку; сторінка перевіряє лише очевидне, решту каже сервер. Чисті правила вгорі (дати,
 // тривалість, медіа, текст для Threads) перевіряє `node tools/kabinet_test.mjs`; DOM — нижче, лише в браузері.
-import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track } from "./poriad.js?v=30";
-import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=30";
+import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track } from "./poriad.js?v=31";
+import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=31";
 import { session, verifyCode, google, completeRedirect, rpc, upload, signOut, inAppBrowser, browserLink, signInWithPassword, signUp, resendSignup,
-  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=30";
+  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=31";
 
 // ---- Дати. Усі п'ять міст в одному поясі; подія з іншим поясом (з застосунку) редагується у своєму.
 export const TZ = "Europe/Kyiv";
@@ -161,7 +161,7 @@ export function priceProblem(price) {
 export const priceParam = (price) => String(price ?? "").trim() ? Math.round(Number(price)) : 0;
 
 // ---- «Пост для Threads» (1.5) — у poriad.js: той самий текст ділить і сторінка події (1.6).
-export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=30";
+export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=31";
 
 // ---- Анімації публікації (1.6, design/lottie/LICENSES.md): корінець запечений кольором музики — фарбуємо в жанр.
 const MUSIC_STUB = [0x60, 0x41, 0xb1].map((v) => v / 255);
@@ -297,6 +297,8 @@ const ERRORS = {
 export const TALK_PAYMENT_DETAILS = "Реквізити в розмові — лише для подій з оплатою онлайн. Увімкніть її в редагуванні: «Як платять» → «Онлайн».";
 /** Те саме, коли оплату онлайн вимкнено вимикачем: увімкнути її в редагуванні зараз не можна. */
 export const TALK_PAY_OFF = "Реквізити в розмовах «Поряд» не надсилаються. Напишіть їх у чаті учасників (Telegram), який ви додали до події.";
+/** Реквізити в чаті події: його бачать усі учасники. */
+export const GROUP_PAYMENT_DETAILS = "Реквізити в чаті події не надсилаються: його бачать усі учасники.";
 export function errorText(error) {
   if (error?.code === "weak_password") return weakPasswordText(error.reasons);
   if (ERRORS[error?.code]) return ERRORS[error.code];
@@ -1404,13 +1406,20 @@ async function loadPeople(event) {
 }
 
 // ---- Розмови з учасниками: «Поряд» — міст. Список — event_questions, розмова — event_messages з p_thread = людина.
+// Першим рядком — чат події (p_thread = null), той самий, що в застосунку: організатор і підтверджені учасники.
 
 async function loadTalks(event) {
   const box = $("[data-talks]");
   box.hidden = false;
-  const talks = (await rpc("event_questions", { p_event_id: event.id })) ?? [];
+  const [talks, unread] = await Promise.all([
+    rpc("event_questions", { p_event_id: event.id }).then((rows) => rows ?? []),
+    rpc("my_chat_unread").catch(() => []),
+  ]);
   if (current?.id !== event.id) return;
-  $("[data-talk-list]").innerHTML = talks.map((t) => `<li><button class="kab-talk-row" type="button" data-write="${esc(t.thread_user_id)}" data-name="${esc(t.asker_name || DEFAULT_NAME)}">
+  const fresh = (unread ?? []).find((u) => u.event_id === event.id);
+  const last = fresh ? `${fresh.last_author_name || DEFAULT_NAME}: ${String(fresh.last_body || "").replace(/\s+/g, " ").slice(0, 120)}` : "Організатор і підтверджені учасники";
+  $("[data-talk-list]").innerHTML = `<li><button class="kab-talk-row" type="button" data-group><b>${GROUP_TITLE}</b><span>${esc(last)}</span>${fresh?.unread ? `<i class="kab-unread">${Number(fresh.unread)}</i>` : ""}</button></li>`
+    + talks.map((t) => `<li><button class="kab-talk-row" type="button" data-write="${esc(t.thread_user_id)}" data-name="${esc(t.asker_name || DEFAULT_NAME)}">
     <b>${esc(t.asker_name || DEFAULT_NAME)}${t.has_proof && event.pay_online ? ` <small class="stamp accent">Скріншот надіслано</small>` : ""}</b><span>${t.last_mine ? "Ви: " : ""}${esc(String(t.last_body || "").replace(/\s+/g, " ").slice(0, 120))}</span>${t.unread ? `<i class="kab-unread">${Number(t.unread)}</i>` : ""}</button></li>`).join("");
   $("[data-talks-empty]").hidden = talks.length > 0;
 }
@@ -1422,16 +1431,19 @@ async function decide(user, approve) {
   await loadPeople(current);
 }
 
-const talk = { user: null, name: "", card: null, stage: "details", from: "[data-talk-list]", saved: null }; // з ким розмова на екрані
+const talk = { user: null, name: "", card: null, stage: "details", from: "[data-talk-list]", saved: null }; // з ким розмова на екрані; user null — чат події
+const GROUP_TITLE = "Чат події";
 let talkFeed = null; // стрічка розмови (chat.js), setupTalk
 
 async function openTalk(user, name) {
   const dialog = $("[data-talk]");
-  Object.assign(talk, { user, name: name || DEFAULT_NAME, card: null, stage: "details", saved: null });
+  Object.assign(talk, { user: user || null, name: user ? name || DEFAULT_NAME : GROUP_TITLE, card: null, stage: "details", saved: null });
   paintAgain();
   // Реквізити, які вже надсилали в цій події, — вставити одним дотиком, а не набирати для кожного.
-  if (current?.pay_online) rpc("my_payment_details", { p_event_id: current.id }).then((text) => { if (talk.user === user) { talk.saved = text || null; paintAgain(); } }).catch(() => {});
-  $("[data-talk-note]").textContent = Number(current?.price_min) > 0
+  if (user && current?.pay_online) rpc("my_payment_details", { p_event_id: current.id }).then((text) => { if (talk.user === user) { talk.saved = text || null; paintAgain(); } }).catch(() => {});
+  $("[data-talk-note]").textContent = !user
+    ? "Бачать усі підтверджені учасники в застосунку «Поряд», їм приходить сповіщення. Хто записався на сайті без застосунку, чату не бачить — напишіть йому окремо, кнопкою «Написати»."
+    : Number(current?.price_min) > 0
     ? current.pay_online
       ? `Оплата онлайн, ${priceText(current.price_min)}: надішліть тут реквізити. Прийде скріншот — звірте з банком і натисніть «Оплату отримано».`
       : "Реквізити в розмовах «Поряд» не надсилаються — пишіть їх у чаті учасників (Telegram), який ви додали до події."
@@ -1440,13 +1452,19 @@ async function openTalk(user, name) {
   paintTalkPerson();
   if (!dialog.open) dialog.showModal();
   // Профіль — паралельно з розмовою: організатор має розуміти, з ким говорить (фото, «з нами з», відвідані події).
-  rpc("profile_card", { p_user_id: user }).then((rows) => { if (talk.user === user) { talk.card = rows?.[0] ?? null; paintTalkPerson(); } }).catch(() => {});
+  if (user) rpc("profile_card", { p_user_id: user }).then((rows) => { if (talk.user === user) { talk.card = rows?.[0] ?? null; paintTalkPerson(); } }).catch(() => {});
   await talkFeed.show({ event: current.id, thread: user, me: me.id, organizer: me.id });
   $("[data-talk-form]").body.focus();
 }
 
 /** Картка учасника над розмовою: хто це, стан на події, коли й звідки записався; для заявки — «Оплату отримано» / «Відхилити». */
 function paintTalkPerson() {
+  if (!talk.user) {
+    $("[data-talk-title]").textContent = GROUP_TITLE;
+    $("[data-talk-person]").innerHTML = "";
+    $("[data-talk-actions]").hidden = true;
+    return;
+  }
   const status = talkStatus(talk.user, { roster, requests, payOnline: Boolean(current?.pay_online), stage: talk.stage });
   const name = nameOf(talk.card) || talk.name;
   const { profile, joined } = talkFacts(talk.card, status, current?.time_zone || TZ);
@@ -1469,20 +1487,22 @@ function paintAgain() {
 function setupTalk() {
   const dialog = $("[data-talk]"), form = $("[data-talk-form]");
   const open = (event) => {
-    const button = event.target.closest("[data-write]");
+    const button = event.target.closest("[data-write],[data-group]");
     if (!button) return;
     // Список і таблицю після розмови перемальовуємо: фокус повертаємо на ту саму кнопку в новій розмітці.
     talk.from = button.closest("[data-people]") ? "[data-people]" : "[data-talk-list]";
-    openTalk(button.dataset.write, button.dataset.name).catch((e) => ui.toast(errorText(e)));
+    openTalk(button.dataset.write ?? null, button.dataset.name).catch((e) => ui.toast(errorText(e)));
   };
   $("[data-people]").addEventListener("click", open);
   $("[data-talk-list]").addEventListener("click", open);
   $("[data-talk-close]").addEventListener("click", () => dialog.close());
   talkFeed = threadFeed($("[data-talk-thread]"), {
-    empty: `<p class="kab-hint" data-empty>Напишіть першим — людина отримає сповіщення в застосунку чи лист.</p>`,
+    empty: () => `<p class="kab-hint" data-empty>${talk.user ? "Напишіть першим — людина отримає сповіщення в застосунку чи лист."
+      : "Поки тихо. Напишіть першим: де зустрітись, що взяти, як упізнати одне одного."}</p>`,
     alive: () => dialog.open,
     live: $("[data-talk-live]"),
     changed: (rows) => {
+      if (!talk.user) return;
       const stage = payStage(rows, talk.user);
       if (stage !== talk.stage) { talk.stage = stage; paintTalkPerson(); paintAgain(); }
     },
@@ -1509,7 +1529,7 @@ function setupTalk() {
     talkFeed.stop();
     const { user, from } = talk;
     talk.user = null;
-    const back = () => $(`${from} [data-write="${CSS.escape(user ?? "")}"]`)?.focus();
+    const back = () => $(`${from} ${user ? `[data-write="${CSS.escape(user)}"]` : "[data-group]"}`)?.focus();
     back();
     if (current) loadTalks(current).then(back, () => {});
   });
@@ -1519,7 +1539,7 @@ function setupTalk() {
     if (!body) return;
     act($("[type=submit]", form), out, async () => {
       await rpc("send_message", { p_event_id: current.id, p_body: body, p_thread: talk.user })
-        .catch((e) => { throw e.code === "PAYMENT_DETAILS" ? new Problem(payOnlineOn ? TALK_PAYMENT_DETAILS : TALK_PAY_OFF) : e; });
+        .catch((e) => { throw e.code === "PAYMENT_DETAILS" ? new Problem(!talk.user ? GROUP_PAYMENT_DETAILS : payOnlineOn ? TALK_PAYMENT_DETAILS : TALK_PAY_OFF) : e; });
       form.body.value = "";
       await talkFeed.load();
     });
@@ -2800,7 +2820,7 @@ function setupEditor() {
 }
 
 async function start() {
-  ui = await import("./ui.js?v=30");
+  ui = await import("./ui.js?v=31");
   window.poriadReady = true;
   setupAuth();
   setupAccount();

@@ -1,8 +1,8 @@
-// Розмова з організатором — спільне для сторінки події (join.js) і кабінету (kabinet.js, «Розмови з учасниками»):
+// Розмова з організатором — спільне для сторінки події (join.js) і кабінету (kabinet.js, «Розмови з учасниками» й чат події):
 // повідомлення, скріншоти оплати з приватного бакета, стрічка з опитуванням і JPEG з файлу (скріншот, фото події,
 // аватар). Правила без DOM — експорти, перевірка — `node tools/join_test.mjs`.
-import { rpc, upload, download } from "./auth.js?v=30";
-import { esc } from "./poriad.js?v=30";
+import { rpc, upload, download } from "./auth.js?v=31";
+import { esc } from "./poriad.js?v=31";
 
 // ---- Повідомлення
 
@@ -112,7 +112,7 @@ export async function sendProof({ event, me, file, body }) {
 /**
  * Стрічка розмови в `box`: спершу останні 100, далі — лише нове (`p_after`), раз на 8 с, поки `alive()`. У прихованій
  * вкладці не опитуємо, а повернувшись — одразу дочитуємо. Нове — позначаємо прочитаним. `empty` — розмітка порожньої
- * розмови, `changed(rows)` — після кожного читання з усіма повідомленнями розмови, `live` — прихований від очей рядок
+ * розмови (чи функція, що її дає: одна стрічка на різні розмови), `changed(rows)` — після кожного читання з усіма повідомленнями розмови, `live` — прихований від очей рядок
  * aria-live, куди кажемо нове від іншої людини.
  */
 export function threadFeed(box, { empty, alive, changed, live }) {
@@ -129,7 +129,7 @@ export function threadFeed(box, { empty, alive, changed, live }) {
     rows.push(...fresh);
     changed?.(rows);
     if (!fresh.length) {
-      if (!box.children.length) box.innerHTML = empty;
+      if (!box.children.length) box.innerHTML = typeof empty === "function" ? empty() : empty;
       return;
     }
     box.querySelector("[data-empty]")?.remove();
