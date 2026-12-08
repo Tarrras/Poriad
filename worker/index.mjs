@@ -329,9 +329,9 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
       <div class="stores">${storeButtons(ct)}</div></div>
   </div>
 </article>
-${listed ? (live ? `<script type="module" src="/js/event.js?v=31"></script>` : "") : `${joinSheet(e, ct, now)}
-<script type="module" src="/js/join.js?v=31"></script>`}${promo ? `
-<script type="module" src="/js/promo.js?v=31"></script>` : ""}`,
+${listed ? (live ? `<script type="module" src="/js/event.js?v=32"></script>` : "") : `${joinSheet(e, ct, now)}
+<script type="module" src="/js/join.js?v=32"></script>`}${promo ? `
+<script type="module" src="/js/promo.js?v=32"></script>` : ""}`,
   });
 }
 
@@ -809,8 +809,8 @@ function layout({ title, description, image, url, head, body, from = "event" }) 
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 ${head}
 <link rel="preload" href="/fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/tokens.css?v=31">
-<link rel="stylesheet" href="/web.css?v=31">
+<link rel="stylesheet" href="/tokens.css?v=32">
+<link rel="stylesheet" href="/web.css?v=32">
 <link rel="icon" href="/icon.png">
 </head>
 <body class="event-page">

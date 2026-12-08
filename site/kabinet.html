@@ -11,11 +11,11 @@
 <meta name="theme-color" content="#F3EEE4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=31">
-<link rel="stylesheet" href="web.css?v=31">
+<link rel="stylesheet" href="tokens.css?v=32">
+<link rel="stylesheet" href="web.css?v=32">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script type="module" src="js/kabinet.js?v=31"></script>
+<script type="module" src="js/kabinet.js?v=32"></script>
 </head>
 <body class="kab">
 
@@ -79,6 +79,15 @@
       <div class="kab-head small">
         <h2 data-people-title>Учасники</h2>
         <button class="btn small" type="button" data-copy>Скопіювати список</button>
+      </div>
+      <!-- Запис у директі, «+» у коментарях, телефоном: займає місця на сторінці події й у черзі (kabinet.js). -->
+      <div class="kab-offline" data-offline hidden>
+        <p><b>Записались не через «Поряд»</b><span>У директі, коментарях чи телефоном. Займають місця на сторінці події, тож лічильник і черга правдиві.</span></p>
+        <div class="kab-step" role="group" aria-label="Записались не через «Поряд»">
+          <button class="btn small" type="button" data-offline-step="-1" aria-label="На одного менше">−</button>
+          <output data-offline-count aria-live="polite">0</output>
+          <button class="btn small" type="button" data-offline-step="1" aria-label="На одного більше">+</button>
+        </div>
       </div>
       <div class="kab-table-wrap"><table class="kab-table">
         <thead><tr><th scope="col">Імʼя</th><th scope="col">Стан</th><th scope="col">Коли записався</th><th scope="col">Звідки</th><th scope="col"><span class="sr">Дії</span></th></tr></thead>

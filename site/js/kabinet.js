@@ -3,10 +3,10 @@
 // організатора. Вхід (Google або пошта з паролем, docs/web-auth.md) — auth.js, дані —
 // ті самі функції бази, що в застосунку; сторінка перевіряє лише очевидне, решту каже сервер. Чисті правила вгорі (дати,
 // тривалість, медіа, текст для Threads) перевіряє `node tools/kabinet_test.mjs`; DOM — нижче, лише в браузері.
-import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track } from "./poriad.js?v=31";
-import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=31";
+import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track } from "./poriad.js?v=32";
+import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=32";
 import { session, verifyCode, google, completeRedirect, rpc, upload, signOut, inAppBrowser, browserLink, signInWithPassword, signUp, resendSignup,
-  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=31";
+  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=32";
 
 // ---- Дати. Усі п'ять міст в одному поясі; подія з іншим поясом (з застосунку) редагується у своєму.
 export const TZ = "Europe/Kyiv";
@@ -161,7 +161,7 @@ export function priceProblem(price) {
 export const priceParam = (price) => String(price ?? "").trim() ? Math.round(Number(price)) : 0;
 
 // ---- «Пост для Threads» (1.5) — у poriad.js: той самий текст ділить і сторінка події (1.6).
-export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=31";
+export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=32";
 
 // ---- Анімації публікації (1.6, design/lottie/LICENSES.md): корінець запечений кольором музики — фарбуємо в жанр.
 const MUSIC_STUB = [0x60, 0x41, 0xb1].map((v) => v / 255);
@@ -1372,6 +1372,7 @@ async function loadPeople(event) {
   noPeople ??= empty.textContent;
   empty.textContent = listed ? "На цю подію не записуються: люди приходять за квитком або просто так. Хто шукає компанію — видно в застосунку."
     : event.link_only ? "Поки ніхто не записався. Надішліть посилання тим, кого кличете." : noPeople;
+  $("[data-offline]").hidden = listed || !event.capacity || event.status !== "published" || ended(event);
   if (listed) {
     roster = []; requests = [];
     $("[data-people]").innerHTML = "";
@@ -1399,10 +1400,19 @@ async function loadPeople(event) {
   $("[data-people]").innerHTML = requests.map((p) => line(p, `<span class="stamp accent">${proofs.has(p.user_id) ? "Скріншот надіслано" : words.waiting}</span>`,
     `<button class="btn small primary" type="button" data-approve="${esc(p.user_id)}">${words.approve}</button><button class="btn small" type="button" data-decline="${esc(p.user_id)}">Відхилити</button>`)).join("")
     + roster.map((p) => line(p, `<span class="stamp success">${words.approved}</span>`)).join("");
-  $("[data-people-title]").textContent = `Учасники · ${roster.length}${event.capacity ? ` з ${event.capacity}` : ""}${requests.length ? ` · заявок ${requests.length}` : ""}`;
+  paintTaken(event);
   $("[data-people-empty]").hidden = Boolean(roster.length || requests.length);
   $(".kab-table-wrap").hidden = !$("[data-people-empty]").hidden;
   $("[data-copy]").hidden = !roster.length;
+}
+
+/** «Учасники · N з M»: разом із записаними поза «Поряд» — те саме число, що на сторінці події. */
+function paintTaken(event) {
+  const offline = Number(event.offline_taken) || 0;
+  $("[data-people-title]").textContent = `Учасники · ${roster.length + offline}${event.capacity ? ` з ${event.capacity}` : ""}${requests.length ? ` · заявок ${requests.length}` : ""}`;
+  $("[data-offline-count]").textContent = offline;
+  $("[data-offline-step='-1']").disabled = !offline;
+  $("[data-offline-step='1']").disabled = roster.length + offline >= event.capacity;
 }
 
 // ---- Розмови з учасниками: «Поряд» — міст. Список — event_questions, розмова — event_messages з p_thread = людина.
@@ -1797,6 +1807,20 @@ function setupEvent() {
     } catch (e) {
       button.disabled = false;
       ui.toast(errorText(e));
+    }
+  });
+  // Менше поза «Поряд» — звільнене місце сервер віддає першому в черзі, тож таблицю перечитуємо.
+  $("[data-offline]").addEventListener("click", async (click) => {
+    const button = click.target.closest("[data-offline-step]");
+    if (!button || button.disabled) return;
+    const event = current;
+    for (const b of $$("[data-offline-step]")) b.disabled = true;
+    try {
+      event.offline_taken = await rpc("set_offline_taken", { p_event_id: event.id, p_count: (Number(event.offline_taken) || 0) + Number(button.dataset.offlineStep) });
+      if (current === event) await loadPeople(event);
+    } catch (e) {
+      ui.toast(errorText(e));
+      if (current === event) paintTaken(event);
     }
   });
   $("[data-copy]").addEventListener("click", async () => {
@@ -2820,7 +2844,7 @@ function setupEditor() {
 }
 
 async function start() {
-  ui = await import("./ui.js?v=31");
+  ui = await import("./ui.js?v=32");
   window.poriadReady = true;
   setupAuth();
   setupAccount();

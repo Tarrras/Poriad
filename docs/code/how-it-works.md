@@ -73,6 +73,14 @@ Everything a client may do is decided in Postgres:
 - **Concurrency is handled in SQL.** Join, leave, cancel and edit lock the event row. Capacity holds under parallel
   joins, and a freed place goes to the head of the waiting list in the same transaction. Creating an event is
   idempotent: the client sends a UUID it generated.
+- **Seats taken outside Poriad** (`events.offline_taken`). Organizers keep their own sign-up too (DMs, "+" in
+  comments, phone), so the web dashboard has a −/+ counter on the event screen (`set_offline_taken`). Every seat
+  count goes through `private.seats_taken` = approved members + `offline_taken`: `attendee_count` in details, cards,
+  the discovery index and companion groups, "event full" in `join_event`, the waiting list and its promotion, approving
+  a request, and the capacity floor in `update_event`. The apps and `/e/` read `attendee_count`, so they need no code
+  of their own. The number itself is returned only to the organizer (`event_result.offline_taken`). It cannot exceed
+  the free seats (`CAPACITY_BELOW_ATTENDANCE`), lowering it promotes the queue, and switching the event away from
+  sign-up resets it to 0.
 - **Discovery** is `search_events_in_view` for the map and home, `event_details` for one event, and
   `search_places`, `place_events` and artist RPCs for search.
 - **Notifications** start in the database. Triggers (new chat message, join request, cancellation or
