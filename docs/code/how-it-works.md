@@ -163,7 +163,9 @@ on iOS. `IdentitySync.synchronize` is the single place that resets account state
 state (taste, city, tickets, places) survives sign-in and sign-out.
 
 **Push.** `PushSync` registers the device token for the current account (`register_push_token`) and unregisters it
-on sign-out. When a push arrives, `PoruchApp.pushReceived` re-reads what it is about. `touch_device` records that the
+on sign-out. When a push arrives, `PoruchApp.pushReceived` re-reads what it is about; an event change (`moved` /
+`cancelled`, including the threshold's `gathered` / `unmet` / `gather_short` in the `change` field) also reloads that
+event's card in the feed and on the map. `touch_device` records that the
 app was opened, for win-back pushes.
 
 **Sharing a link.**

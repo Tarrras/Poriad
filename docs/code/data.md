@@ -151,6 +151,9 @@ interfaces are visible. `EventRpc.call` (writes, no retry), `read` / `readText` 
 - `EventDto` splits the flat `event_result` row into `Gathering` (origin `community`, requires organizer and
   capacity, otherwise an event without actions) or `Listing` (source name required for attribution, falling back to
   `organizer_name`). `media == null` means "not loaded" (cards), not "no media": `Event.mediaLoaded` relies on it.
+- The "gather or cancel" threshold ([gathering.md](../gathering.md)): `gather_min`, `gather_by` and `gather_state` are
+  optional; `Gathering.goal` is set only when all three are present and the state is known, so an older server (or
+  an event without a threshold) decodes as a plain event.
 - Authoring (`draftParams`): `p_price` is always sent, 0 clears the price (null is read as an old client that keeps
   it); `p_media = null` keeps the server's media, a list must contain only files already in the event's folder.
 - Saved events go straight to the `saved_events` table (RLS owns the rule), with `ignore-duplicates`.

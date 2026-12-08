@@ -1320,11 +1320,36 @@ class PoruchAppTest {
             eventActions=EventActions(events,events,Auth()), accountActions=AccountActions(Auth()),
             seenMessages=seen, chatNotifier=object:ChatNotifier { override fun notifyMessages(alerts:List<ChatAlert>) {} }, scope=backgroundScope
         )
-        app.pushReceived("chat","m1")
+        app.pushReceived("chat","m1",null)
         assertTrue(seen.keys.isEmpty(),"не в потоці виклику")
         runCurrent()
         assertEquals(setOf("m1"),seen.keys)
         app.close()
+    }
+
+    @Test fun aChangePushRefreshesThatCard()=runTest {
+        val goal=GatherGoal(8,"2090-01-04T19:00:00Z",GatherState.GATHERING)
+        val gathering=event("g",EventCategory.GAMES,"2090-01-05T19:00:00Z").let { it.copy(gathering=it.gathering!!.copy(goal=goal)) }
+        val events=Events(); events.results=listOf(gathering)
+        val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(1000); runCurrent()
+        assertTrue(app.state.value.cards.getValue("g").gathering!!.isGathering)
+        events.results=listOf(gathering.copy(gathering=gathering.gathering!!.copy(goal=goal.copy(state=GatherState.GATHERED))))
+        app.pushReceived("chat","m1","g"); runCurrent(); advanceTimeBy(1000); runCurrent()
+        assertTrue(app.state.value.cards.getValue("g").gathering!!.isGathering,"чат картку не чіпає")
+        app.pushReceived("moved","g:gathered:1","g"); runCurrent(); advanceTimeBy(1000); runCurrent()
+        assertEquals(GatherState.GATHERED,app.state.value.cards.getValue("g").gathering!!.goal?.state)
+        app.close()
+    }
+
+    @Test fun onlyAJoinedGuestOfAGatheringEventIsAskedToCallFriends() {
+        val goal=GatherGoal(8,"2090-01-04T19:00:00Z",GatherState.GATHERING)
+        val base=event("g",EventCategory.GAMES,"2090-01-05T19:00:00Z")
+        fun with(joined:Boolean,state:GatherState?)=base.copy(gathering=base.gathering!!.copy(joined=joined,goal=state?.let { goal.copy(state=it) }))
+        assertTrue(DetailScreenState(event=with(true,GatherState.GATHERING)).callFriends)
+        assertFalse(DetailScreenState(event=with(false,GatherState.GATHERING)).callFriends)
+        assertFalse(DetailScreenState(event=with(true,GatherState.GATHERED)).callFriends)
+        assertFalse(DetailScreenState(event=with(true,null)).callFriends)
+        assertNull(DetailScreenState(event=with(true,GatherState.GATHERING),ended=true).gather,"after the end there is nothing to gather")
     }
 
     @Test fun signingOutLeavesNoMembershipInTheCards()=runTest {

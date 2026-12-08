@@ -30,6 +30,7 @@ struct EventResultRow: View {
         if event.isCancelled { return (Copy.cancelled_short, .danger, nil) }
         if let listing = event.listing { return listingStamp(listing) }
         guard let room = event.gathering, !event.hasEnded(now: nowInstant()) else { return nil }
+        if let stamp = gatherStamp(room) { return stamp }
         if room.joined { return (Copy.going, .success, PoruchIcons.check) }
         if waitlisted { return (Copy.in_queue, .accent, PoruchIcons.queue) }
         if room.isFull { return (Copy.full, .neutral, nil) }

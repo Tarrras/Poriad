@@ -21,6 +21,8 @@ import app.poruch.domain.EventSafety
 import app.poruch.domain.EventSession
 import app.poruch.domain.FollowKind
 import app.poruch.domain.Gathering
+import app.poruch.domain.GatherGoal
+import app.poruch.domain.GatherState
 import app.poruch.domain.Inviter
 import app.poruch.domain.Listing
 import app.poruch.domain.PendingMeet
@@ -120,6 +122,10 @@ data class DetailScreenState(
     val room: Gathering? get() = event?.gathering
     val listing: Listing? get() = event?.listing
     val full: Boolean get() = room?.isFull == true
+    /** Блок порога «Зберемо — проведемо» (docs/gathering.md): до кінця події, після рішення — що вирішилось. */
+    val gather: GatherGoal? get() = room?.goal?.takeIf { !ended }
+    /** «Ви в списку. Бракує ще k — покличте друзів»: записаному, поки подія збирається. */
+    val callFriends: Boolean get() = gather?.state == GatherState.GATHERING && room?.joined == true && canInvite
     val hasChat: Boolean get() = room != null && (organizer || room!!.joined)
     val canAsk: Boolean get() = room != null && !organizer && event?.organizerId != null && event.isCalledOff == false && !ended
     val myQuestion: QuestionThread? get() = if (organizer) null else questions.firstOrNull { it.askerId == userId }

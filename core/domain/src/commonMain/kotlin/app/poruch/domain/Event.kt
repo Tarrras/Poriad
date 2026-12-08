@@ -167,9 +167,16 @@ data class Gathering(
     val prepay: Boolean = false,
     val linkOnly: Boolean = false,
     /** Адресу бачать лише організатор і підтверджені; решті сервер шле порожню ([Event.addressLocked]). */
-    val addressHidden: Boolean = false
+    val addressHidden: Boolean = false,
+    /** Поріг «Зберемо — проведемо» (docs/gathering.md). Null — звичайна подія. */
+    val goal: GatherGoal? = null
 ) {
     val seatsLeft get() = (capacity - attendeeCount).coerceAtLeast(0)
+
+    val isGathering get() = goal?.state == GatherState.GATHERING
+
+    /** «Ще k» — те саме число, що на сайті: мінімум мінус лічильник місць, не менше 0. */
+    val stillNeeded get() = goal?.let { (it.min - attendeeCount).coerceAtLeast(0) } ?: 0
 
     val hasContact get() = !contactUrl.isNullOrBlank()
     val isFull get() = seatsLeft == 0
@@ -182,6 +189,17 @@ data class Gathering(
     companion object {
         private const val SCARCITY_FRACTION = 5
         private const val MIN_SCARCE_SEATS = 3
+    }
+}
+
+/** [by] — дедлайн рішення, ISO-8601. [GatherState.UNMET] завжди разом зі скасуванням події. */
+data class GatherGoal(val min: Int, val by: String, val state: GatherState)
+
+enum class GatherState(val key: String) {
+    GATHERING("gathering"), GATHERED("gathered"), UNMET("unmet");
+
+    companion object {
+        fun fromKey(key: String?): GatherState? = entries.firstOrNull { it.key == key }
     }
 }
 

@@ -173,6 +173,10 @@ country-wide (`loadPopularArtists(true)`), because location is asked after the q
 - Company ([companions.md](../companions.md), [return-hooks.md](../return-hooks.md)): "I want company" stores the intent
   before sign-in; the page scrolls to the company section and pulses a ring. Companion creation and meet-time moves use
   `CompanionRules`. Postponed listings ask the companion organizer to move or cancel (`MeetDecision`).
+- Threshold ([gathering.md](../gathering.md)): `GatherBlock` shows the goal, a meter and "already M · k more by …"
+  while the event gathers, then "gathered" or "not enough people". A joined guest gets "call friends", which is the
+  same `DetailIntent.Share` invite link. Cards stamp "Збираємо M/N" ahead of "you're going". Only the web cabinet
+  sets or changes the threshold.
 - Screen: hero (media carousel or art, title fades in `graphicsLayer`, listing source attribution is mandatory), a sheet
   overlapping the hero, sections in `DetailSections.kt`, a floating sticky action ticket whose measured height pads the
   content, "Bought a ticket?" card after returning from a seller (auto-hides after 10 s). Safety (shelters, curfew) is

@@ -682,6 +682,28 @@ func meetWhen(_ raw: String, ref: String?, zone: String) -> String {
     return formatter(zone: zone, "EEE, d MMMM 'о' HH:mm").string(from: at)
 }
 
+/// Дедлайн порога: «чт, 12:00»; від тижня — з датою. Той самий вигляд, що в Android `gatherWhen`.
+func gatherWhen(_ raw: String, zone: String) -> String {
+    guard let at = parseEventDate(raw) else { return raw }
+    let soon = at.timeIntervalSinceNow < 6 * 24 * 3600
+    return formatter(zone: zone, soon ? "EEE, HH:mm" : "EEE, d MMMM, HH:mm").string(from: at)
+}
+
+/// Смуга «M з N» порога: зайве над порогом не малюємо; число вже в рядку під нею.
+struct GatherMeter: View {
+    let count: Int
+    let min: Int
+    var body: some View {
+        let filled = min > 0 ? Swift.min(Double(count) / Double(min), 1) : 0
+        Capsule().fill(Palette.surfaceMuted)
+            .overlay(alignment: .leading) {
+                GeometryReader { proxy in Capsule().fill(Palette.accent).frame(width: proxy.size.width * filled) }
+            }
+            .frame(height: Space.sm)
+            .accessibilityHidden(true)
+    }
+}
+
 func sameDay(_ a: String, _ b: String, zone: String) -> Bool {
     guard let x = parseEventDate(a), let y = parseEventDate(b) else { return false }
     let day = formatter(zone: zone, "yyyy-MM-dd")

@@ -80,6 +80,7 @@ import app.poruch.domain.CheckedLabel
 import app.poruch.domain.CompanionParent
 import app.poruch.domain.PendingMeet
 import app.poruch.domain.Event
+import app.poruch.domain.GatherState
 import app.poruch.domain.Listing
 import app.poruch.domain.ListingState
 import app.poruch.domain.EventIndexEntry
@@ -161,6 +162,45 @@ internal fun RadarHint(state: DetailState, onIntent: (DetailIntent) -> Unit) {
                 }
             }
         }
+    }
+}
+
+/** Поріг «Зберемо — проведемо» (docs/gathering.md). Ставить і міняє його лише кабінет; тут — стан і «Покликати друзів». */
+@Composable
+internal fun GatherBlock(state: DetailState, event: Event, onIntent: (DetailIntent) -> Unit) {
+    val goal = state.screen.gather ?: return
+    val room = state.screen.room ?: return
+    val colors = Poruch.colors
+    Column(Modifier.fillMaxWidth().cardSurface().padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+        when (goal.state) {
+            GatherState.GATHERED -> Text(stringResource(R.string.gather_done), style = MaterialTheme.typography.titleMedium, color = colors.success)
+            GatherState.UNMET -> Text(stringResource(R.string.gather_unmet, goal.min), style = MaterialTheme.typography.titleMedium, color = colors.danger)
+            GatherState.GATHERING -> {
+                Text(stringResource(R.string.gather_goal, goal.min), style = MaterialTheme.typography.titleMedium, color = colors.ink)
+                GatherMeter(room.attendeeCount, goal.min)
+                Text(
+                    stringResource(R.string.gather_progress, room.attendeeCount, room.stillNeeded, gatherWhen(goal.by, event.timeZone)),
+                    style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary
+                )
+                if (state.screen.callFriends) {
+                    Text(stringResource(R.string.gather_joined, room.stillNeeded), style = MaterialTheme.typography.bodyLarge, color = colors.ink)
+                    PrimaryButton(
+                        stringResource(R.string.gather_invite), { onIntent(DetailIntent.Share) }, Modifier.fillMaxWidth(),
+                        loading = state.inviting, icon = PoruchIcons.personAdd
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Смуга «M з N»: зайве над порогом не малюємо. */
+@Composable
+private fun GatherMeter(count: Int, min: Int) {
+    val colors = Poruch.colors
+    val filled = if (min > 0) (count.toFloat() / min).coerceIn(0f, 1f) else 0f
+    Box(Modifier.fillMaxWidth().height(Spacing.sm).clip(CircleShape).background(colors.surfaceMuted).clearAndSetSemantics {}) {
+        Box(Modifier.fillMaxWidth(filled).fillMaxHeight().clip(CircleShape).background(colors.accent))
     }
 }
 
@@ -1225,4 +1265,24 @@ private fun PriceFactsPreview() = PoruchTheme(dark = false) {
         gathering = Gathering("o", "Марта", capacity = 12, attendeeCount = 4, joined = false, price = 1500)
     )
     Column(Modifier.background(Poruch.colors.canvas).padding(Spacing.page)) { Facts(event) }
+}
+
+@Preview(widthDp = 360)
+@Composable
+private fun GatherBlockPreview() = PoruchTheme(dark = false) {
+    fun event(joined: Boolean, state: GatherState) = Event(
+        id = "preview", title = "Настолки в «Граніті»", description = "", category = app.poruch.domain.EventCategory.GAMES,
+        city = "Київ", address = "вул. Велика Васильківська, 72", startsAt = "2030-11-07T17:00:00Z", endsAt = "2030-11-07T20:00:00Z",
+        timeZone = "Europe/Kyiv", status = app.poruch.domain.EventStatus.PUBLISHED, latitude = 50.44, longitude = 30.52,
+        gathering = Gathering(
+            "o", "Марта", capacity = 12, attendeeCount = 5, joined = joined,
+            goal = app.poruch.domain.GatherGoal(8, "2030-11-06T10:00:00Z", state)
+        )
+    )
+    Column(Modifier.background(Poruch.colors.canvas).padding(Spacing.page), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
+        for ((joined, state) in listOf(false to GatherState.GATHERING, true to GatherState.GATHERING, true to GatherState.GATHERED, false to GatherState.UNMET)) {
+            val e = event(joined, state)
+            GatherBlock(DetailState(screen = app.poruch.shared.DetailScreenState(event = e)), e) {}
+        }
+    }
 }

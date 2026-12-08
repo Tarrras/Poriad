@@ -269,6 +269,13 @@ fun meetWhen(raw: String, ref: String?, zone: String): String {
     return if (ref != null && sameDay(raw, ref, zone)) at.format(pattern(HOUR)) else at.format(pattern("EE, d MMMM 'о' HH:mm"))
 }
 
+/** Дедлайн порога: «чт, 12:00»; від тижня — з датою, бо день тижня вже двозначний. Той самий вигляд на iOS. */
+fun gatherWhen(raw: String, zone: String): String {
+    val at = zonedAt(raw, zone) ?: return raw
+    val soon = java.time.Duration.between(Instant.now(), at.toInstant()) < java.time.Duration.ofDays(6)
+    return at.format(pattern(if (soon) "EE, HH:mm" else "EE, d MMMM, HH:mm"))
+}
+
 fun sameDay(a: String, b: String, zone: String): Boolean {
     val x = zonedAt(a, zone) ?: return false
     val y = zonedAt(b, zone) ?: return false

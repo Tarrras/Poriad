@@ -187,6 +187,9 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
 
 - `Event` has exactly one of `gathering` / `listing` set; both null means a corrupted row shown without actions.
   Participation fields live in `Gathering` so a poster can never say "1 seat left".
+- `Gathering.goal` is the "gather or cancel" threshold ([gathering.md](../gathering.md)). `stillNeeded` ("k more") is
+  `goal.min − attendeeCount`, never below 0, the same number the site shows. `UNMET` always comes with a cancelled
+  event, so `isCancelled` already covers it; apps only show the reason.
 - `EventIndexEntry.isCancelled` is always false (the server indexes only published events); keep new index fields
   minimal, each one is multiplied by every event in a city.
 - `Listing.state` is computed at construction from `ImportStatus` when the server lacks it; `copy(status = …)` does
