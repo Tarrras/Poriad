@@ -438,7 +438,8 @@ R6–R7).
   відмови на 12).
 - `20261212120000_gathering.sql` — «Зберемо — проведемо» (docs/gathering.md): `events.gather_min/gather_by/gather_state/
   gathered_at`, атрибути в `event_result` і картках, нові останні параметри `create_event`/`update_event`
-  (`p_gather_min`, `p_gather_by`; в `update_event` null — не чіпати, 0 — прибрати), `confirm_gathering`, тригери збору
+  (`p_gather_min`, `p_gather_by`; в `update_event` null — не чіпати, 0 — прибрати, число — лише з дедлайном:
+  `20261212130000_gathering_update`), `confirm_gathering`, тригери збору
   на `event_members` і `events`, крон `resolve-gatherings` кожні 10 хв за прапорцем `gathering`, пуш `type: gather`.
   `tests/gathering.sql` — PASS на dev 2026-12-09, як і `offline_taken`, `waitlist`, `access_and_transactions`,
   `web_join`, `event_change_push`, `member_decision_push`, `series_events`, `event_entry`, `discovery`, `map_search`,

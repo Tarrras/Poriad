@@ -89,8 +89,8 @@ Everything a client may do is decided in Postgres:
   member row (join, `join_event_web`, approval, promotion) or a change of `offline_taken`/`gather_min` that makes
   `seats_taken ≥ gather_min` flips the event to `gathered`. `confirm_gathering` ("Проводимо попри все") does it by
   hand. A decision never reverts (leaving does not undo it; changing the threshold after it is `GATHER_CLOSED`). In
-  `update_event`, null `p_gather_min`/`p_gather_by` keep the threshold (apps 1.5.x do not send them) and
-  `p_gather_min = 0` removes it while gathering. `private.resolve_gatherings` runs every 10 minutes behind the
+  `update_event`, a null `p_gather_min` keeps the threshold (apps 1.5.x do not send it), `p_gather_min = 0` removes it
+  while gathering, and a new minimum needs `p_gather_by` too. `private.resolve_gatherings` runs every 10 minutes behind the
   `gathering` flag: past the deadline it cancels with `gather_state = 'unmet'`, and once per event, 12 hours before the
   deadline and outside quiet hours in the event's zone, it sends a reminder. Pushes go as `type: gather` to the `push`
   function, which sends kind `moved` (`gathered`, `gather_short`) or `cancelled` (`unmet`) with the exact `change`,

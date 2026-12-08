@@ -34,6 +34,11 @@ create function pg_temp.edit(p_id uuid, p_capacity integer, p_min integer, p_by 
   p_starts_at=>current_setting('test.start')::timestamptz,p_ends_at=>current_setting('test.start')::timestamptz+interval '3 hours',
   p_time_zone=>'Europe/Kyiv',p_capacity=>p_capacity,p_gather_min=>p_min,p_gather_by=>p_by);
 $$;
+-- Як застосунки 1.5.x: без gather-параметрів.
+create function pg_temp.edit_old(p_id uuid, p_capacity integer) returns uuid language sql as $$
+ select public.update_event(p_id,'Gather test','Перевірка порога «Зберемо»','social','Kyiv','Podil',50.46,30.52,
+  current_setting('test.start')::timestamptz,current_setting('test.start')::timestamptz+interval '3 hours','Europe/Kyiv',p_capacity,null);
+$$;
 create function pg_temp.as_user(p_key text) returns void language sql as $$
  select set_config('request.jwt.claim.sub',current_setting('test.'||p_key),true);
 $$;
@@ -111,15 +116,19 @@ begin
  perform pg_temp.as_user('host'); perform public.set_offline_taken(e3,2);
  assert pg_temp.state(e3)='gathered' and (pg_temp.ev(e3)).gathered_at is not null,'offline seats gather the event';
 
- -- e4: менший мінімум, уже досягнутий, — одразу; null у update_event поріг не прибирає; місткість нижче мінімуму — ні.
+ -- e4: менший мінімум, уже досягнутий, — одразу; update_event без порога (1.5.x) чи з null його не прибирає;
+ -- мінімум без дедлайну й місткість нижче мінімуму — ні.
  e4 := pg_temp.mk(5,4,by_);
  perform pg_temp.as_user('a'); perform public.join_event(e4);
  perform pg_temp.as_user('b'); perform public.join_event(e4);
  perform pg_temp.as_user('host');
- perform pg_temp.edit(e4,5,null,null);
- assert pg_temp.state(e4)='gathering' and (pg_temp.ev(e4)).gather_min=4,'null keeps the threshold';
+ perform pg_temp.edit_old(e4,5);
+ assert pg_temp.state(e4)='gathering' and (pg_temp.ev(e4)).gather_min=4 and (pg_temp.ev(e4)).gather_by=by_,'1.5.x edit keeps the threshold';
+ perform pg_temp.edit(e4,5,null,now()+interval '2 hours');
+ assert pg_temp.state(e4)='gathering' and (pg_temp.ev(e4)).gather_min=4 and (pg_temp.ev(e4)).gather_by=by_,'null min keeps the threshold';
  begin perform pg_temp.edit(e4,3,null,null); raise exception 'capacity below min'; exception when sqlstate '22023' then assert sqlerrm='GATHER_INVALID','capacity below min'; end;
- perform pg_temp.edit(e4,5,2,null);
+ begin perform pg_temp.edit(e4,5,2,null); raise exception 'min without deadline'; exception when sqlstate '22023' then assert sqlerrm='GATHER_INVALID','deadline required with min'; end;
+ perform pg_temp.edit(e4,5,2,by_);
  assert pg_temp.state(e4)='gathered','lower min already reached gathers at once';
 
  -- e5: «Проводимо попри все» — лише організатор; організатору не дзвонимо (forced).
