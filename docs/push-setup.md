@@ -73,6 +73,10 @@ supabase secrets set APNS_KEY="$(cat ~/.keys/AuthKey_85C6JXDXN2.p8)" APNS_KEY_ID
 
 Хто не має жодного токена, отримує замість пуша лист через Resend (docs/organizers-1.5.md, «Листи»): `request`,
 `question` (лише організатору, не частіше за раз на годину на розмову; він і `request` — фіксованим текстом без імені запитувача), `approved`, `declined`, `promoted`, `moved` і `cancelled` спільнотної події, `organizer`.
+Поріг «Зберемо — проведемо» (`type: gather`, docs/gathering.md) — учасникам і організатору: пуш виду `moved`
+(`change: gathered` чи `gather_short`) або `cancelled` (`change: unmet`) з готовим текстом, лист — тим, у кого нема
+застосунку; організатор отримує лист з кнопкою в кабінет. Лист після запису з сайту на подію, що збирається, додає
+рядок про поріг.
 Лише на підтверджену пошту з `auth.users`. Кому й що — `supabase/functions/push/mail.ts`.
 
 ```bash

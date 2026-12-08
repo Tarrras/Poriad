@@ -95,6 +95,21 @@ assert.deepEqual(route({ kind: "cancelled" }, ["member"], []).mailTo, ["member"]
 assert.deepEqual(route({ kind: "question" }, ["org"], []).mailTo, ["org"]);
 assert.deepEqual(route({ kind: "question" }, ["asker"], []).mailTo, ["asker"]);
 assert.deepEqual(route({ kind: "question" }, ["asker"], [tok("asker")]).mailTo, [], "with the app — push only");
+// Поріг (docs/gathering.md): вид moved/cancelled із change — і на пристрої, і листом тим, у кого нема застосунку.
+assert.deepEqual(route({ kind: "moved", change: "gathered" }, ["app", "web"], [tok("app")]),
+  { devices: [{ token: "t-app", platform: "android" }], mailTo: ["web"] });
+assert.deepEqual(route({ kind: "cancelled", change: "unmet" }, ["web"], []).mailTo, ["web"]);
+assert.deepEqual(route({ kind: "moved", change: "gather_short" }, ["web"], []).mailTo, ["web"]);
+// Організатору — у кабінет, без «Скасувати запис».
+const host = mailText("hosting", id, "Квіз", "Набралось 8 — подія відбудеться");
+assert.equal(host.subject, "«Квіз»: Набралось 8 — подія відбудеться");
+assert.ok(host.html.includes(`href="https://poriad.app/kabinet#/e/${id}"`) && host.text.includes("бо організовуєте «Квіз»."));
+assert.ok(!host.text.includes("Скасувати запис"));
+// Лист після запису на подію, що збирається: рядок про поріг перед підказкою, тема та сама.
+const gath = mailText("going", id, "Квіз", "Ви в списку · сб, 13 грудня о 19:00", "", "Подія відбудеться, якщо до чт, 11 грудня о 12:00 збереться 8. Ми напишемо, як вирішиться.");
+assert.equal(gath.subject, "«Квіз»: Ви в списку · сб, 13 грудня о 19:00");
+assert.ok(gath.text.includes("Ви в списку · сб, 13 грудня о 19:00\nПодія відбудеться, якщо до чт, 11 грудня о 12:00 збереться 8. Ми напишемо, як вирішиться.\nЗбережіть цей лист"));
+assert.ok(gath.html.includes("<p style=\"margin:0 0 16px;\">Подія відбудеться, якщо до"));
 // Два пристрої однієї людини — два пуші й жодного листа.
 assert.deepEqual(route({ kind: "organizer" }, ["a", "b"], [tok("a", [], "t1"), tok("a", [], "t2")]),
   { devices: [{ token: "t1", platform: "android" }, { token: "t2", platform: "android" }], mailTo: ["b"] });

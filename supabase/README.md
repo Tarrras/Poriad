@@ -436,3 +436,12 @@ R6–R7).
 - `tests/member_decision_push.sql`, `tests/announce_calls.sql`, `tests/question_mails.sql` — PASS на dev 2026-11-01,
   разом з усіма `tests/*.sql`, крім `winback.sql` (падав і до 1.5: з `cinema` інтересів законно 12, а тест чекає
   відмови на 12).
+- `20261212120000_gathering.sql` — «Зберемо — проведемо» (docs/gathering.md): `events.gather_min/gather_by/gather_state/
+  gathered_at`, атрибути в `event_result` і картках, нові останні параметри `create_event`/`update_event`
+  (`p_gather_min`, `p_gather_by`; в `update_event` null — не чіпати, 0 — прибрати), `confirm_gathering`, тригери збору
+  на `event_members` і `events`, крон `resolve-gatherings` кожні 10 хв за прапорцем `gathering`, пуш `type: gather`.
+  `tests/gathering.sql` — PASS на dev 2026-12-09, як і `offline_taken`, `waitlist`, `access_and_transactions`,
+  `web_join`, `event_change_push`, `member_decision_push`, `series_events`, `event_entry`, `discovery`, `map_search`,
+  `my_events`, `address_hidden`, `feed_tiers`, `promo_pins`, `lineup_series`, `pay_online*`, `event_state_client`,
+  `companions`, `hand_over_account`, `event_city`, `web_join_mail`, `attendees`, `safety`, `ugc_and_limits`,
+  `event_media`, `event_price`, `event_prepay`, `invites`.

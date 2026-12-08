@@ -81,6 +81,20 @@ Everything a client may do is decided in Postgres:
   of their own. The number itself is returned only to the organizer (`event_result.offline_taken`). It cannot exceed
   the free seats (`CAPACITY_BELOW_ATTENDANCE`), lowering it promotes the queue, and switching the event away from
   sign-up resets it to 0.
+- **Gathering threshold** ("Зберемо — проведемо", [docs/gathering.md](../gathering.md), migration
+  `20261212120000_gathering`). An organizer event with sign-up through Poriad may say "happens if `gather_min` people
+  sign up by `gather_by`" (2…capacity; deadline from now + 30 min to start − 1 h; else `GATHER_INVALID`).
+  `gather_state` is `gathering` → `gathered` or `unmet`; `event_result` and cards carry `gather_min`, `gather_by`,
+  `gather_state`, and the count is the usual `attendee_count`. Triggers decide in the same transaction: an approved
+  member row (join, `join_event_web`, approval, promotion) or a change of `offline_taken`/`gather_min` that makes
+  `seats_taken ≥ gather_min` flips the event to `gathered`. `confirm_gathering` ("Проводимо попри все") does it by
+  hand. A decision never reverts (leaving does not undo it; changing the threshold after it is `GATHER_CLOSED`). In
+  `update_event`, null `p_gather_min`/`p_gather_by` keep the threshold (apps 1.5.x do not send them) and
+  `p_gather_min = 0` removes it while gathering. `private.resolve_gatherings` runs every 10 minutes behind the
+  `gathering` flag: past the deadline it cancels with `gather_state = 'unmet'`, and once per event, 12 hours before the
+  deadline and outside quiet hours in the event's zone, it sends a reminder. Pushes go as `type: gather` to the `push`
+  function, which sends kind `moved` (`gathered`, `gather_short`) or `cancelled` (`unmet`) with the exact `change`,
+  so released apps show the server text and open the event; the plain "Подію скасовано" push is skipped for `unmet`.
 - **Discovery** is `search_events_in_view` for the map and home, `event_details` for one event, and
   `search_places`, `place_events` and artist RPCs for search.
 - **Notifications** start in the database. Triggers (new chat message, join request, cancellation or

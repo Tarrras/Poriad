@@ -4,9 +4,10 @@
 // `node supabase/functions/push/mail.test.mjs`.
 
 // `answer` і `proof` — лише листи: пуш про них має вид `question` (застосунки вже його знають), а вид листа — `mail`.
+// `hosting` — лист організатору про його подію з порогом: пуш — moved чи cancelled із change.
 import { plural } from "./follow_text.ts";
 
-export type MailKind = "request" | "question" | "answer" | "proof" | "going" | "approved" | "declined" | "promoted" | "moved" | "cancelled" | "organizer";
+export type MailKind = "request" | "question" | "answer" | "proof" | "hosting" | "going" | "approved" | "declined" | "promoted" | "moved" | "cancelled" | "organizer";
 export const MAIL_KINDS: readonly string[] = ["request", "question", "going", "approved", "declined", "promoted", "moved", "cancelled", "organizer"];
 // Пуші, які випущені клієнти не покажуть (Android невідомий kind мовчки відкидає): лише на токени з прапорцем
 // `push_tokens.features`, який реєструє застосунок, що їх знає.
@@ -16,18 +17,20 @@ const MAIL_ONLY: readonly string[] = ["going"];
 
 export type TokenRow = { token: string; platform: "android" | "ios"; user_id: string; features: string[] };
 type Routed = { kind: string; change?: string };
+// Зміни, про які пишемо й листом: поріг спільнотної події, куди записались.
+const MAILED_CHANGES: readonly string[] = ["gathered", "unmet", "gather_short"];
 
 /**
  * [tokens] — усі токени [recipients]. Людина з будь-яким пристроєм листа не отримує, навіть якщо її застосунок цього
  * виду ще не знає. Розмова на двох: адресат — завжди інша сторона (організатор чи той, хто питав, — відповісти він
  * може й на сторінці події). Зміна афіші (change) — тим, хто її зберіг у застосунку, а листом — лише спільнотна подія,
- * куди записались.
+ * куди записались, і її поріг.
  */
 export function route(push: Routed, recipients: string[], tokens: TokenRow[]) {
   const feature = FEATURE[push.kind];
   const withDevice = new Set(tokens.map((t) => t.user_id));
   const devices = MAIL_ONLY.includes(push.kind) ? [] : tokens.filter((t) => !feature || t.features.includes(feature)).map(({ token, platform }) => ({ token, platform }));
-  const mailTo = MAIL_KINDS.includes(push.kind) && !push.change
+  const mailTo = MAIL_KINDS.includes(push.kind) && (!push.change || MAILED_CHANGES.includes(push.change))
     ? recipients.filter((id) => !withDevice.has(id))
     : [];
   return { devices, mailTo };
@@ -36,7 +39,7 @@ export function route(push: Routed, recipients: string[], tokens: TokenRow[]) {
 export type Mail = { subject: string; html: string; text: string };
 
 /** Листи організатору: кнопка в кабінет. */
-const TO_ORGANIZER: readonly MailKind[] = ["request", "question", "proof"];
+const TO_ORGANIZER: readonly MailKind[] = ["request", "question", "proof", "hosting"];
 /** Листи з фіксованим рядком замість тексту пуша (див. [mailText]): `line` — з назви події, `note` — що робити далі. */
 const FIXED: Partial<Record<MailKind, { line?: (title: string) => string; note?: string }>> = {
   request: { line: (t) => `Нова заявка на «${t}»` },
@@ -70,8 +73,9 @@ export function esc(s: string): string {
  * готовий фішинг. Ім'я він побачить у кабінеті. Так само й тому, хто питав (`answer`): слова організатора, а з ними й
  * реквізити, лишаються в розмові на сторінці події, під застереженням. Рядки від людей (назва, імена в тексті пуша)
  * у тілі листа — без посилань ([unlink]); тема лишається як є: її поштові клієнти посиланнями не роблять.
+ * [lead] — наш рядок перед підказкою (поріг у листі після запису).
  */
-export function mailText(kind: MailKind, eventId: string, title: string, body: string, who = ""): Mail {
+export function mailText(kind: MailKind, eventId: string, title: string, body: string, who = "", lead = ""): Mail {
   const page = `${SITE}/e/${eventId}`;
   const fixed = FIXED[kind];
   const organizer = TO_ORGANIZER.includes(kind);
@@ -80,7 +84,7 @@ export function mailText(kind: MailKind, eventId: string, title: string, body: s
   [title, body, who] = [unlink(title), unlink(body), unlink(who)];
   const button = organizer ? { label: "Переглянути", url: `${SITE}/kabinet#/e/${eventId}` }
     : kind === "answer" ? { label: "Відкрити розмову", url: `${page}?ask` } : { label: "Відкрити подію", url: page };
-  const note = fixed?.note ?? "";
+  const notes = [lead, fixed?.note ?? ""].filter((s) => s);
   const line = fixed?.line ? fixed.line(title) : body;
   const why = organizer ? `Ви отримали цей лист, бо організовуєте «${title}».`
     : kind === "organizer" ? `Ви отримали цей лист, бо стежите за ${who || "організатором"}.`
@@ -91,14 +95,14 @@ export function mailText(kind: MailKind, eventId: string, title: string, body: s
   const link = kind === "organizer" ? { label: "Не стежити", url: `${page}?unfollow` }
     : kind === "going" || kind === "approved" || kind === "promoted" || kind === "moved" ? { label: "Скасувати запис", url: page } : null;
 
-  const text = [title, line, ...(note ? [note] : []), `${button.label}: ${button.url}`, "", "—", why,
+  const text = [title, line, ...notes, `${button.label}: ${button.url}`, "", "—", why,
     ...(link ? [`${link.label}: ${link.url}`] : [])].join("\n");
   const p = (s: string, style = "") => `<p style="margin:0 0 16px;${style}">${esc(s)}</p>`;
   const html = `<!doctype html><html lang="uk"><body style="margin:0;padding:24px;background:#ffffff;color:#1a1a1a;font:16px/1.5 -apple-system,Segoe UI,Roboto,sans-serif">
 <div style="max-width:520px">
 ${p(title, "font-size:20px;font-weight:600")}
 ${p(line)}
-${note ? p(note) : ""}<p style="margin:0 0 32px"><a href="${esc(button.url)}" style="display:inline-block;padding:12px 20px;background:#1a1a1a;color:#ffffff;border-radius:8px;text-decoration:none">${esc(button.label)}</a></p>
+${notes.map((s) => p(s)).join("")}<p style="margin:0 0 32px"><a href="${esc(button.url)}" style="display:inline-block;padding:12px 20px;background:#1a1a1a;color:#ffffff;border-radius:8px;text-decoration:none">${esc(button.label)}</a></p>
 <p style="margin:0;color:#666666;font-size:13px">${esc(why)}${link ? ` <a href="${esc(link.url)}" style="color:#666666">${esc(link.label)}</a>` : ""}</p>
 </div>
 </body></html>`;

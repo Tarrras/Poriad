@@ -6,7 +6,8 @@
 // людей у «Моїх місцях» пристрою (docs/my-places.md), а щопʼятниці — пуш повернення на пристрій, з якого місяць не
 // відкривали застосунок (docs/guest-channel.md), а учаснику — про рішення організатора й місце з черги
 // (docs/organizers-1.5.md, 1.1) і лист після запису з сайту (`web_join`, лише листом), а щопонеділка — звіт
-// організаторам (`report`, лише листом, docs/organizer-tools.md).
+// організаторам (`report`, лише листом, docs/organizer-tools.md), а учасникам і організатору — «зібралась», «не набралось» і
+// «бракує» події з порогом (`gather`, docs/gathering.md).
 // Вона вирішує, кому слати, бере токени й шле у FCM (Android) і APNs (iOS). Хто не має жодного пристрою, отримує лист
 // (Resend), але лише там, де від нього чекають відповіді чи змінилась його подія: `MAIL_KINDS` у mail.ts.
 // Тихі години для «Стежити» (22:00–09:00 за Києвом) тримає база в `private.notify_push`, ще до виклику: сюди нічний
@@ -52,7 +53,9 @@ type Payload =
   // `notify_zone_devices`: нова подія від людей у зоні пристрою; event_id — найближча, total — скільки нових разом.
   | { type: "zone"; token: string; platform: Token["platform"]; event_id: string; total: number }
   // `send_organizer_reports`: кому звіт уже вибрала база; лист кожному свій.
-  | { type: "report"; user_ids: string[] };
+  | { type: "report"; user_ids: string[] }
+  // Поріг «Зберемо — проведемо» (20261212120000): тригер рішення й крон. forced — «Проводимо попри все».
+  | { type: "gather"; change: GatherChange; event_id: string; forced?: boolean };
 
 type EventKind = "moved" | "cancelled";
 type Decision = "approved" | "declined" | "promoted";
@@ -61,9 +64,11 @@ const EVENT_KINDS: readonly string[] = ["moved", "cancelled"];
 // Точна зміна афіші — окремим полем: випущені клієнти знають лише kind, нові рахують зміну в аналітиці.
 type Change = "cancelled" | "postponed" | "moved" | "corrected";
 const CHANGES: readonly string[] = ["cancelled", "postponed", "moved", "corrected"];
+type GatherChange = "gathered" | "unmet" | "gather_short";
+const GATHER_CHANGES: readonly string[] = ["gathered", "unmet", "gather_short"];
 
 // who — лише для листа: за ким стежить людина.
-type Push = { kind: "chat" | "question" | "request" | "joined" | "going" | "organizer" | "place" | "artist" | "companion" | "company" | "winback" | "zone" | EventKind | Decision; eventId?: string; placeId?: string; artistId?: string; threadId?: string; change?: Change; step?: number; title: string; body: string; key: string; who?: string; mail?: ThreadMail };
+type Push = { kind: "chat" | "question" | "request" | "joined" | "going" | "organizer" | "place" | "artist" | "companion" | "company" | "winback" | "zone" | EventKind | Decision; eventId?: string; placeId?: string; artistId?: string; threadId?: string; change?: Change | GatherChange; step?: number; title: string; body: string; key: string; who?: string; mail?: ThreadMail; host?: string; note?: string };
 type Token = { token: string; platform: "android" | "ios" };
 // Розмова на двох шле пуш виду `question` (застосунки його знають), а лист — за тим, хто кому написав (mail.ts).
 type ThreadMail = "question" | "answer" | "proof";
@@ -116,6 +121,7 @@ Deno.serve(async (req) => {
       : payload.type === "company" ? await forCompany(db, payload)
       : payload.type === "decision" ? await forDecision(db, payload)
       : payload.type === "web_join" ? await forWebJoin(db, payload)
+      : payload.type === "gather" ? await forGather(db, payload)
       : payload.type === "follow" ? await forFollow(db, payload) : await forRequest(db, payload));
     if (!push || recipients.length === 0) return json({ sent: 0, reason: "no recipients" });
     const tokens: TokenRow[] = [];
@@ -245,13 +251,43 @@ async function forDecision(db: ReturnType<typeof createClient>, p: Extract<Paylo
 // Запис з сайту: стан — з рядка учасника, бо до доставки людина могла вже скасувати. Лише листом (mail.ts, route).
 async function forWebJoin(db: ReturnType<typeof createClient>, p: Extract<Payload, { type: "web_join" }>) {
   const [{ data: e }, { data: m }] = await Promise.all([
-    db.from("events").select("id,title,status,starts_at,time_zone").eq("id", p.event_id).maybeSingle(),
+    db.from("events").select("id,title,status,starts_at,time_zone,gather_state,gather_min,gather_by").eq("id", p.event_id).maybeSingle(),
     db.from("event_members").select("status").eq("event_id", p.event_id).eq("user_id", p.user_id).maybeSingle(),
   ]);
   if (!e || e.status !== "published" || !m) return { push: null, recipients: [] };
   const at = when(e.starts_at as string, e.time_zone as string);
   const body = m.status === "approved" ? `Ви в списку · ${at}` : `Заявку надіслано, організатор відповість · ${at}`;
-  return { push: { kind: "going" as const, eventId: e.id as string, title: e.title as string, body, key: `${e.id}:going:${p.user_id}` }, recipients: [p.user_id] };
+  const note = e.gather_state === "gathering"
+    ? `Подія відбудеться, якщо до ${when(e.gather_by as string, e.time_zone as string)} збереться ${e.gather_min}. Ми напишемо, як вирішиться.` : undefined;
+  return { push: { kind: "going" as const, eventId: e.id as string, title: e.title as string, body, note, key: `${e.id}:going:${p.user_id}` }, recipients: [p.user_id] };
+}
+
+// Поріг: учасники й організатор. Випущені застосунки знають лише moved і cancelled — показують готовий текст і
+// відкривають подію; точна подія — у change. Між тригером і доставкою стан міг змінитись — тоді мовчимо. Як і в
+// скасуванні, онлайн-подія — ще й ті, чия заявка чекала.
+async function forGather(db: ReturnType<typeof createClient>, p: Extract<Payload, { type: "gather" }>) {
+  const none = { push: null, recipients: [] };
+  const { data: e } = await db.from("events").select("id,title,organizer_id,status,time_zone,pay_online,gather_state,gather_min,gather_by,offline_taken").eq("id", p.event_id).maybeSingle();
+  if (!e || !e.organizer_id || e.gather_state !== (p.change === "gather_short" ? "gathering" : p.change)
+    || e.status !== (p.change === "unmet" ? "cancelled" : "published")) return none;
+  const paid = p.change === "unmet" && e.pay_online === true;
+  const { data: members } = await db.from("event_members").select("user_id,status").eq("event_id", e.id).in("status", paid ? ["approved", "requested"] : ["approved"]);
+  const n = e.gather_min as number;
+  const missing = n - (members ?? []).filter((r) => r.status === "approved").length - (e.offline_taken as number);
+  if (p.change === "gather_short" && missing <= 0) return none;
+  const body = {
+    gathered: p.forced ? "Організатор проводить подію попри все — вона відбудеться" : `Набралось ${n} — подія відбудеться`,
+    unmet: `Подію скасовано: не набралось ${n} людей`,
+    gather_short: `Бракує ${missing} ${missing === 1 ? "людини" : "людей"} до ${when(e.gather_by as string, e.time_zone as string)}. Покличте друзів`,
+  }[p.change];
+  const host = e.organizer_id as string;
+  const people = (members ?? []).map((r) => r.user_id as string).filter((id) => id !== host);
+  const recipients = await withoutBlocked(db, people, host);
+  if (!p.forced) recipients.push(host);
+  return {
+    push: { kind: p.change === "unmet" ? "cancelled" as const : "moved" as const, change: p.change, eventId: e.id as string, title: e.title as string, body, key: `${e.id}:${p.change}`, host },
+    recipients,
+  };
 }
 
 // Скасування й перенесення: підтверджені учасники, крім організатора й тих, хто заблокований з ним
@@ -451,6 +487,7 @@ function isPayload(p: unknown): p is Payload {
       && Array.isArray(o.event_ids) && o.event_ids.length >= 1 && o.event_ids.length <= 3 && o.event_ids.every(isUuid);
   }
   if (o.type === "zone") return isDevice(o.token, o.platform) && isUuid(o.event_id) && isCount(o.total);
+  if (o.type === "gather") return typeof o.change === "string" && GATHER_CHANGES.includes(o.change) && isUuid(o.event_id) && (o.forced === undefined || typeof o.forced === "boolean");
   if (o.type === "report") return Array.isArray(o.user_ids) && o.user_ids.length >= 1 && o.user_ids.length <= 1000 && o.user_ids.every(isUuid);
   if (o.type === "winback") {
     return isDevice(o.token, o.platform)
@@ -578,9 +615,15 @@ async function sendApns(token: string, push: Push): Promise<boolean | "stale" | 
 
 // ---- Листи (Resend). Лист однаковий для всіх адресатів: у ньому нема нічого особистого, крім адреси.
 
+// Організатору (поріг) — свій лист: кнопка в кабінет і «бо організовуєте».
 async function sendMails(db: ReturnType<typeof createClient>, people: string[], push: Push): Promise<{ mailed: number; mail_error?: string }> {
-  const mail = mailText((push.mail ?? push.kind) as MailKind, push.eventId!, push.title, push.body, push.who);
-  return deliver((await confirmedEmails(db, people)).map((to) => ({ to, ...mail })));
+  const mail = mailText((push.mail ?? push.kind) as MailKind, push.eventId!, push.title, push.body, push.who, push.note);
+  const letters = (await confirmedEmails(db, people.filter((id) => id !== push.host))).map((to) => ({ to, ...mail }));
+  if (push.host && people.includes(push.host)) {
+    const hosting = mailText("hosting", push.eventId!, push.title, push.body);
+    letters.push(...(await confirmedEmails(db, [push.host])).map((to) => ({ to, ...hosting })));
+  }
+  return deliver(letters);
 }
 
 /** Звіт організатору: кожному свої цифри. Нема чого звітувати (`reportMail` → null) — листа нема. */
