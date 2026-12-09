@@ -42,6 +42,19 @@ class EventFacetsTest {
         assertTrue(room.copy(capacity = 2, attendeeCount = 1).isScarce)
     }
 
+    @Test fun stillNeededIsTheMinimumMinusTheCountAndNeverBelowZero() {
+        val goal = GatherGoal(8, "2030-09-04T09:00:00Z", GatherState.GATHERING)
+        assertEquals(3, room.copy(attendeeCount = 5, goal = goal).stillNeeded)
+        assertEquals(0, room.copy(attendeeCount = 8, goal = goal).stillNeeded)
+        assertEquals(0, room.copy(attendeeCount = 9, goal = goal).stillNeeded)
+        assertEquals(0, room.stillNeeded, "no threshold, nothing to gather")
+        assertTrue(room.copy(goal = goal).isGathering)
+        assertFalse(room.copy(goal = goal.copy(state = GatherState.GATHERED)).isGathering)
+        assertFalse(room.isGathering)
+        assertEquals(5, room.copy(attendeeCount = 5, goal = goal).gatheredSoFar)
+        assertNull(room.copy(attendeeCount = 0, goal = goal).gatheredSoFar, "nobody yet reads as a count, not 0/8")
+    }
+
     @Test fun onlyABorrowedDescriptionIsCut() {
         val long = "я".repeat(Event.LISTING_DESCRIPTION_PREVIEW + 50)
         val borrowed = base(listing = afisha, description = long)

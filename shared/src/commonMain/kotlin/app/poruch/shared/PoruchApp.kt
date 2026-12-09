@@ -135,10 +135,15 @@ class PoruchApp internal constructor(
         scope.launch { pushSync.notificationsAllowed(allowed) }
     }
 
-    fun pushReceived(kind: String, key: String) {
+    /**
+     * [eventId] пуша про зміну (`moved`/`cancelled`, зокрема поріг: `change` = `gathered`/`unmet`/`gather_short`) — картка
+     * в стрічці й на мапі застаріла; відкриту подію оновлює [resume].
+     */
+    fun pushReceived(kind: String, key: String, eventId: String?) {
         scope.launch {
             pushSync.received(kind, key)
             if (kind == "question") library.refreshQuestions()
+            if (kind in EVENT_CHANGE_KINDS && eventId != null && eventId in state.value.cards) discovery.reloadCard(eventId)
             resume()
         }
     }
@@ -584,3 +589,6 @@ class PoruchApp internal constructor(
         scope.cancel()
     }
 }
+
+/** `kind` пушів про зміну події; точна зміна — окремим полем `change` (supabase/functions/push). */
+private val EVENT_CHANGE_KINDS = setOf("moved", "cancelled")

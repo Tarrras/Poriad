@@ -1141,6 +1141,16 @@
   <string name="going_of">Ідуть %1$d з %2$d</string>
   <string name="my_score_change">Ваша оцінка ★ %1$d · змінити</string>
   <string name="seats_left_short">Лишилось %1$d</string>
+  <!-- «Зберемо — проведемо» (docs/gathering.md, «Тексти інтерфейсу»): ті самі слова, що на сайті. -->
+  <string name="gather_goal">Відбудеться, якщо збереться %1$d</string>
+  <string name="gather_progress">Вже %1$d · ще %2$d до %3$s</string>
+  <string name="gather_progress_empty">Ще %1$d до %2$s</string>
+  <string name="gather_joined">Ви в списку. Бракує ще %1$d — покличте друзів</string>
+  <string name="gather_invite">Покликати друзів</string>
+  <string name="gather_done">Набралось — подія відбудеться</string>
+  <string name="gather_unmet">Не набралось %1$d людей — подію скасовано</string>
+  <string name="gather_card">Збираємо %1$d/%2$d</string>
+  <string name="gather_card_empty">Збираємо %1$d</string>
   <string name="chat_members_hint">організатор і підтверджені</string>
   <string name="block_user_body_chat">Ви більше не побачите подій і повідомлень цієї людини, а вона — ваших. Скасувати можна у профілі.</string>
   <string name="new_messages_count">Нових повідомлень: %1$d</string>

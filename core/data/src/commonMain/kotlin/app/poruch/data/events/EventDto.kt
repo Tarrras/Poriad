@@ -23,6 +23,8 @@ import app.poruch.domain.EventStatus
 import app.poruch.domain.Follow
 import app.poruch.domain.FollowKind
 import app.poruch.domain.Gathering
+import app.poruch.domain.GatherGoal
+import app.poruch.domain.GatherState
 import app.poruch.domain.ImportStatus
 import app.poruch.domain.Listing
 import app.poruch.domain.ListingState
@@ -92,7 +94,10 @@ internal data class EventDto(
     @SerialName("address_hidden") val addressHidden: Boolean? = null,
     @SerialName("promo_code") val promoCode: String? = null,
     @SerialName("promo_note") val promoNote: String? = null,
-    @SerialName("promo_until") val promoUntil: String? = null
+    @SerialName("promo_until") val promoUntil: String? = null,
+    @SerialName("gather_min") val gatherMin: Int? = null,
+    @SerialName("gather_by") val gatherBy: String? = null,
+    @SerialName("gather_state") val gatherState: String? = null
 ) {
     fun domain() = Event(
         id = id, title = title, description = description, category = EventCategory.fromKey(category),
@@ -127,7 +132,8 @@ internal data class EventDto(
             refundPolicy = RefundPolicy.of(refundPolicy),
             prepay = prepay == true && (priceMin ?: 0.0) > 0,
             linkOnly = linkOnly == true,
-            addressHidden = addressHidden == true
+            addressHidden = addressHidden == true,
+            goal = gatherMin?.let { min -> gatherBy?.let { by -> GatherState.fromKey(gatherState)?.let { GatherGoal(min, by, it) } } }
         )
     }
 

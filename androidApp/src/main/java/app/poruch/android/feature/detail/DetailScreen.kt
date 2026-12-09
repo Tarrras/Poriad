@@ -170,6 +170,7 @@ fun DetailScreen(state: DetailState, onIntent: (DetailIntent) -> Unit, focusRequ
                         state.screen.pendingMeet?.let { pending ->
                             state.screen.companionOf?.let { parent -> MeetDecision(state, event, parent, pending, onIntent) }
                         }
+                        GatherBlock(state, event, onIntent)
                         Restrictions(state)
                         state.screen.companionOf?.let { parent ->
                             GroupedRows {

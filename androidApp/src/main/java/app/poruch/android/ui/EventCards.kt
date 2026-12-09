@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.poruch.android.R
 import app.poruch.domain.Event
+import app.poruch.domain.Gathering
 import app.poruch.domain.Listing
 import app.poruch.domain.ListingState
 import app.poruch.domain.ArtistKind
@@ -81,6 +82,7 @@ fun eventState(event: Event, waitlisted: Boolean = false): Pair<String, BadgeTon
     // Місця й «ви йдете» після кінця нічого не кажуть: рядок покаже категорію.
     if (event.hasEnded(kotlin.time.Clock.System.now())) return null
     return when {
+        room.isGathering -> gatherStamp(room)
         room.joined -> stringResource(R.string.going) to BadgeTone.Success
         room.awaitingApproval -> stringResource(if (room.payOnline) R.string.stamp_pay else R.string.request_pending) to BadgeTone.Accent
         waitlisted -> stringResource(R.string.in_queue) to BadgeTone.Accent
@@ -89,6 +91,14 @@ fun eventState(event: Event, waitlisted: Boolean = false): Pair<String, BadgeTon
         room.isScarce -> stringResource(R.string.seats_left_short, room.seatsLeft) to BadgeTone.Accent
         else -> null
     }
+}
+
+/** «Збираємо M/N» першим: поки поріг не взято, «Ви йдете» ще не обіцянка (docs/gathering.md). */
+@Composable
+private fun gatherStamp(room: Gathering): Pair<String, BadgeTone> {
+    val min = room.goal?.min ?: 0
+    return room.gatheredSoFar.let { if (it != null) stringResource(R.string.gather_card, it, min) else stringResource(R.string.gather_card_empty, min) } to
+        BadgeTone.Accent
 }
 
 /** Стан афіші з усіх продавців (docs/event-offers.md R8). Скасовану бере [eventState]. */
@@ -299,6 +309,7 @@ private fun resultBadge(event: Event, waitlisted: Boolean): Pair<String, BadgeTo
     val room = event.gathering ?: return null
     if (event.hasEnded(kotlin.time.Clock.System.now())) return null
     return when {
+        room.isGathering -> gatherStamp(room)
         room.joined -> stringResource(R.string.going) to BadgeTone.Success
         waitlisted -> stringResource(R.string.in_queue) to BadgeTone.Accent
         room.isFull -> stringResource(R.string.full) to BadgeTone.Neutral

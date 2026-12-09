@@ -279,6 +279,7 @@ struct EventDetailView: View, Equatable {
     func sections(_ event: Event, _ view: DetailScreenState) -> some View {
         VStack(alignment: .leading, spacing: Space.lg) {
             if let pending = view.pendingMeet, let parent = view.companionOf { meetDecision(event, parent, pending, view) }
+            if let goal = view.gather, let room = view.room { gatherBlock(event, goal, room, view) }
             if let room = view.room, room.hasAgeLimit || room.approvalRequired { restrictions(room) }
             if let parent = view.companionOf {
                 NavigationLink(value: EventRoute(id: parent.id)) {

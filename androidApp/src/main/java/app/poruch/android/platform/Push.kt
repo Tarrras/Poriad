@@ -71,7 +71,7 @@ class PushService : FirebaseMessagingService() {
             "companion" -> eventId?.let { alerts.notifyCompanion(it, title, body) }
             "company" -> eventId?.let { alerts.notifyCompany(it, title, body) }
         }
-        app.pushReceived(kind, data["key"].orEmpty())
+        app.pushReceived(kind, data["key"].orEmpty(), eventId)
     }
 
     private fun foreground() = ActivityManager.RunningAppProcessInfo().also(ActivityManager::getMyMemoryState)

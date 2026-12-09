@@ -209,7 +209,7 @@ final class LocalReminderScheduler: NSObject, ReminderScheduler, RequestNotifier
     ) {
         let info = notification.request.content.userInfo
         if let kind = info["kind"] as? String {
-            PushDelegate.app?.pushReceived(kind: kind, key: info["key"] as? String ?? "")
+            PushDelegate.app?.pushReceived(kind: kind, key: info["key"] as? String ?? "", eventId: info["eventId"] as? String)
         }
         completionHandler([.banner, .list, .sound])
     }

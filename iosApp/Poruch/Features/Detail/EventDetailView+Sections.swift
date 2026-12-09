@@ -857,6 +857,32 @@ extension EventDetailView {
         .padding(Space.lg).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
     }
 
+    /// Поріг «Зберемо — проведемо» (docs/gathering.md). Ставить і міняє його лише кабінет; тут — стан і «Покликати друзів».
+    func gatherBlock(_ event: Event, _ goal: GatherGoal, _ room: Gathering, _ view: DetailScreenState) -> some View {
+        VStack(alignment: .leading, spacing: Space.md) {
+            if goal.state == .gathered {
+                Text(Copy.gather_done).font(PoruchFont.title3).foregroundStyle(Palette.success)
+            } else if goal.state == .unmet {
+                Text(Copy.gather_unmet("\(goal.min)")).font(PoruchFont.title3).foregroundStyle(Palette.danger)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text(Copy.gather_goal("\(goal.min)")).font(PoruchFont.title3).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                GatherMeter(count: Int(room.attendeeCount), min: Int(goal.min))
+                let by = gatherWhen(goal.by, zone: event.timeZone)
+                Text(room.gatheredSoFar.map { Copy.gather_progress("\($0)", "\(room.stillNeeded)", by) }
+                    ?? Copy.gather_progress_empty("\(room.stillNeeded)", by))
+                    .font(PoruchFont.bodyText).foregroundStyle(Palette.inkSecondary).fixedSize(horizontal: false, vertical: true)
+                if view.callFriends {
+                    Text(Copy.gather_joined("\(room.stillNeeded)"))
+                        .font(PoruchFont.bodyText).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                    PrimaryButton(title: Copy.gather_invite, glyph: PoruchIcons.personAdd, loading: inviting) { invite(event) }
+                }
+            }
+        }
+        .padding(Space.lg).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
+    }
+
     func meetDecision(_ event: Event, _ parent: CompanionParent, _ pending: PendingMeet, _ view: DetailScreenState) -> some View {
         let zone = event.timeZone
         let newStart = parent.startsAt.map { meetWhen($0, ref: nil, zone: zone) } ?? ""

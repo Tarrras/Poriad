@@ -5,6 +5,8 @@ import app.poruch.domain.ArtistRole
 import app.poruch.domain.EventCategory
 import app.poruch.domain.EventStatus
 import app.poruch.domain.FollowKind
+import app.poruch.domain.GatherGoal
+import app.poruch.domain.GatherState
 import app.poruch.domain.ImportStatus
 import app.poruch.domain.ListingState
 import app.poruch.domain.Membership
@@ -79,6 +81,23 @@ class EventDtoTest {
         val old = parse("organizer_id" to "\"u1\"", "capacity" to "4", "companion_of" to "\"p1\"").gathering!!
         assertNull(old.companionOf?.startsAt, "old server: no move")
         assertNull(old.pendingMeet)
+    }
+
+    @Test fun aThresholdArrivesWithTheRoomAndItsAbsenceIsAPlainEvent() {
+        val room = parse(
+            "organizer_id" to "\"u1\"", "capacity" to "20", "attendee_count" to "5",
+            "gather_min" to "8", "gather_by" to "\"2030-09-04T09:00:00Z\"", "gather_state" to "\"gathering\""
+        ).gathering!!
+        assertEquals(GatherGoal(8, "2030-09-04T09:00:00Z", GatherState.GATHERING), room.goal)
+        assertEquals(3, room.stillNeeded)
+        assertNull(parse("organizer_id" to "\"u1\"", "capacity" to "20").gathering!!.goal, "old server: no columns")
+        assertNull(parse("organizer_id" to "\"u1\"", "capacity" to "20", "gather_min" to "null", "gather_state" to "null").gathering!!.goal)
+        assertNull(parse("organizer_id" to "\"u1\"", "capacity" to "20", "gather_min" to "8",
+            "gather_by" to "\"2030-09-04T09:00:00Z\"", "gather_state" to "\"maybe\"").gathering!!.goal, "unknown state")
+        val unmet = parse("organizer_id" to "\"u1\"", "capacity" to "20", "status" to "\"cancelled\"", "gather_min" to "8",
+            "gather_by" to "\"2030-09-04T09:00:00Z\"", "gather_state" to "\"unmet\"")
+        assertTrue(unmet.isCancelled)
+        assertEquals(GatherState.UNMET, unmet.gathering?.goal?.state)
     }
 
     @Test fun anOldServerOrAnUnknownStateFallsBackToImportStatus() {

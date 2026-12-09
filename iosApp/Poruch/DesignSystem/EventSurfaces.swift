@@ -38,12 +38,20 @@ func eventState(_ event: Event, waitlisted: Bool = false) -> (String, BadgeTone,
     if let listing = event.listing { return listingStamp(listing) }
     guard let room = event.gathering else { return nil }
     if event.hasEnded(now: nowInstant()) { return nil }
+    if let stamp = gatherStamp(room) { return stamp }
     if room.joined { return (Copy.going, .success, PoruchIcons.check) }
     if room.awaitingApproval { return (room.payOnline ? Copy.stamp_pay : Copy.request_pending, .accent, PoruchIcons.queue) }
     if waitlisted { return (Copy.in_queue, .accent, PoruchIcons.queue) }
     if room.isFull { return (Copy.full, .neutral, nil) }
     if room.isScarce { return (Copy.seats_left_short("\(room.seatsLeft)"), .accent, nil) }
     return nil
+}
+
+/// «Збираємо M/N» першим: поки поріг не взято, «Ви йдете» ще не обіцянка (docs/gathering.md).
+func gatherStamp(_ room: Gathering) -> (String, BadgeTone, PoruchGlyph?)? {
+    guard room.isGathering, let goal = room.goal else { return nil }
+    let text = room.gatheredSoFar.map { Copy.gather_card("\($0)", "\(goal.min)") } ?? Copy.gather_card_empty("\(goal.min)")
+    return (text, .accent, nil)
 }
 
 /// Скасовану афішу бере `eventState`.
