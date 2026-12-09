@@ -41,11 +41,11 @@ python3 -m http.server 8766 --directory site
 
 ## Кеш
 
-Cloudflare каже браузерам тримати файли 4 години. Тому CSS і JS підключені з версією (`web.css?v=39`, `import … from "./ui.js?v=39"`, на правових сторінках — `style.css?v=39`):
+Cloudflare каже браузерам тримати файли 4 години. Тому CSS і JS підключені з версією (`web.css?v=40`, `import … from "./ui.js?v=40"`, на правових сторінках — `style.css?v=40`):
 змінили CSS чи JS — підніміть номер усюди однаково, інакше людина побачить новий HTML зі старими стилями. Одним рядком:
 
 ```bash
-sed -i '' -E 's/\?v=39"/?v=40"/g' site/*.html site/js/*.js worker/index.mjs worker/*.test.mjs
+sed -i '' -E 's/\?v=40"/?v=41"/g' site/*.html site/js/*.js worker/index.mjs worker/*.test.mjs
 ```
 
 Новий номер не можна відкривати, доки Pages не виклав сайт: Cloudflare на 4 години закешує під ним старий файл. Тому
