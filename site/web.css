@@ -1364,7 +1364,7 @@ a.row:hover { background: var(--surface-muted); }
   .printer { position: static; max-width: 560px; order: 2; }
   .slip { order: 3; margin-top: 8px; padding: 20px 18px 0; }
   .slip .total { margin: 20px -18px 0; padding: 0 18px 10px; }
-  .gathers .slip { margin-top: 28px; }
+  .gathers .slip, .orders-sec .slip { margin-top: 28px; }
 }
 .org-roles { margin-top: 48px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .org-role { --stub-h: 84px; --hole: 9px; --r: var(--r-lg); }
@@ -1379,15 +1379,18 @@ a.row:hover { background: var(--surface-muted); }
 .org-mail { margin-top: 40px; max-width: 44em; font: 400 18px/27px var(--font); color: var(--ink-secondary); }
 .org-mail a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 /* Способи входу: текст ліворуч, стос горизонтальних квитків праворуч — інша композиція, ніж три вертикальні ролі нижче. */
-.entry, .faq, .gathers { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px clamp(32px, 6vw, 96px); align-items: start; }
-.entry .copy, .gathers .copy { margin-top: 24px; }
+.entry, .faq, .gathers, .orders-sec { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px clamp(32px, 6vw, 96px); align-items: start; }
+.entry .copy, .gathers .copy, .orders-sec .copy { margin-top: 24px; }
+/* «Замовити» йде одразу за порогом — дзеркально: квитки ліворуч, текст праворуч (вузький екран — текст першим). */
+.orders-sec { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.orders-sec > .orders-demo { order: -1; }
 /* Поріг: справжній блок зі сторінки події як зразок; кнопка в ньому лише картинка. */
-.gather-demo { display: flex; flex-direction: column; gap: 16px; max-width: 520px; }
+.gather-demo, .orders-demo { display: flex; flex-direction: column; gap: 16px; max-width: 520px; }
 .gather-demo .gather { padding: 24px 26px 26px; box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--ink) 45%, transparent); }
 .gather-demo .gather > b { font-size: clamp(26px, 2.6vw, 34px); line-height: 1.05; text-wrap: balance; }
 .gather-demo .seats i { width: 20px; height: 28px; }
-.gather-demo .btn { pointer-events: none; }
-.gather-demo .hint { font: 400 16px/22px var(--font); color: var(--ink-secondary); }
+.gather-demo .btn, .orders-demo .btn { pointer-events: none; }
+.gather-demo .hint, .orders-demo .hint { font: 400 16px/22px var(--font); color: var(--ink-secondary); }
 .entry-list { display: flex; flex-direction: column; gap: 16px; }
 .entry-t { --stub-w: clamp(150px, 14vw, 196px); --hole: 9px; --r: var(--r-lg); --stub: var(--ink); min-height: 150px; }
 .entry-t > .face { padding: 24px 28px; gap: 10px; justify-content: center; }
@@ -1415,7 +1418,8 @@ a.row:hover { background: var(--surface-muted); }
 .final-t > .stub .btn:hover { background: color-mix(in srgb, var(--on-brand), var(--ink) 10%); }
 .final-in { display: inline-flex; align-items: center; min-height: 44px; font: 600 16px/20px var(--font); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 1100px) {
-  .entry, .faq, .gathers, .night-head { grid-template-columns: minmax(0, 1fr); }
+  .entry, .faq, .gathers, .orders-sec, .night-head { grid-template-columns: minmax(0, 1fr); }
+  .orders-sec > .orders-demo { order: 0; }
   .faq .h2 { position: static; }
   .menus { grid-template-columns: minmax(0, 1fr); }
   .menus .menu { max-width: 600px; }

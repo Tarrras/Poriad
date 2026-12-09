@@ -1,8 +1,8 @@
 // Розмова з організатором — спільне для сторінки події (join.js) і кабінету (kabinet.js, «Розмови з учасниками» й чат події):
 // повідомлення, скріншоти оплати з приватного бакета, стрічка з опитуванням і JPEG з файлу (скріншот, фото події,
 // аватар). Правила без DOM — експорти, перевірка — `node tools/join_test.mjs`.
-import { rpc, upload, download } from "./auth.js?v=35";
-import { esc } from "./poriad.js?v=35";
+import { rpc, upload, download } from "./auth.js?v=36";
+import { esc } from "./poriad.js?v=36";
 
 // ---- Повідомлення
 

@@ -17,12 +17,12 @@
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://poriad.app/organizatoram">
 <link rel="preload" href="fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=35">
-<link rel="stylesheet" href="web.css?v=35">
+<link rel="stylesheet" href="tokens.css?v=36">
+<link rel="stylesheet" href="web.css?v=36">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script src="js/boot.js?v=35"></script>
-<script type="module" src="js/org.js?v=35"></script>
+<script src="js/boot.js?v=36"></script>
+<script type="module" src="js/org.js?v=36"></script>
 </head>
 <body>
 
@@ -170,6 +170,39 @@
   </div>
 </section>
 
+<!-- «Замовити» (docs/orders.md): праворуч ті самі квитки пропозицій, що бачить гість на /p/ і /a/, лише без живих даних. -->
+<section class="section" id="orders">
+  <div class="wrap orders-sec">
+    <div>
+      <h2 class="h2 reveal">Проводите й&nbsp;на замовлення?</h2>
+      <p class="copy reveal d06">Додайте, що у&nbsp;вас можна замовити: квіз для команди, майстер-клас на день народження, екскурсію для своїх. Пропозиції з’являться на сторінці вашого закладу, клубу чи артиста. Гість пише, коли, скільки людей і&nbsp;що хоче, а&nbsp;запит приходить вам на пошту й&nbsp;у&nbsp;кабінет.</p>
+      <div class="slip reveal d12">
+        <div class="group"><h3>Як це працює</h3>
+          <div class="ln"><span>Пропозиції</span><span>до шести</span></div>
+          <div class="ln"><span>Ціна</span><span>«від» чи за запитом</span></div>
+          <div class="ln"><span>Запит гостя</span><span>на пошту й у кабінет</span></div>
+          <div class="ln"><span>Відповідаєте</span><span>звичайним листом</span></div></div>
+        <div class="total"><span>Оплата за замовлення</span><b>вам напряму</b></div>
+      </div>
+    </div>
+
+    <div class="orders-demo reveal d10">
+      <div class="offer-list">
+        <article class="ticket offer"><div class="face"><h3>Квіз для команди</h3>
+          <p class="offer-people"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-people"/></svg>20–60 людей</p>
+          <p class="about">Дві години, ведучий і&nbsp;бланки. Проведемо у&nbsp;вас в&nbsp;офісі чи в&nbsp;нашому залі.</p>
+          <span class="btn secondary">Залишити запит</span></div>
+          <div class="stub"><small>від</small><b class="t">8&nbsp;000 ₴</b></div></article>
+        <article class="ticket offer"><div class="face"><h3>Майстер-клас на день народження</h3>
+          <p class="offer-people"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-people"/></svg>6–15 людей</p>
+          <span class="btn secondary">Залишити запит</span></div>
+          <div class="stub"><small>Ціна</small><b class="t">за запитом</b></div></article>
+      </div>
+      <p class="hint">Так пропозиції бачить гість на сторінці вашого закладу чи артиста. Додаєте їх у&nbsp;кабінеті, у&nbsp;розділі «Замовлення», а&nbsp;сторінку позначаєте в&nbsp;«Акаунті».</p>
+    </div>
+  </div>
+</section>
+
 <!-- Під ваш формат: у кожної ролі — свої можливості, на корінці — головний факт ролі. Обіцяємо лише те, що кабінет уже вміє. -->
 <section class="section" id="roles">
   <div class="wrap">
@@ -256,6 +289,7 @@
         <div class="group"><h3>Щоб вас знайшли й нові люди</h3>
           <div class="item"><div class="ln"><span>Мапа міста</span><span>поруч з афішею</span></div></div>
           <div class="item"><div class="ln"><span>Сторінка закладу чи артиста</span><span>/p/ і /a/</span></div><p>Хто стежить, дізнається про нові події.</p></div>
+          <div class="item"><div class="ln"><span>Замовити для своїх</span><span>до 6 пропозицій</span></div><p>Запит на приватну подію приходить вам на пошту.</p></div>
           <div class="item"><div class="ln"><span>Пост для Threads</span><span>готовий текст</span></div><p>З посиланням на запис, одразу після публікації.</p></div></div>
         <div class="group"><h3>Ваш кабінет</h3>
           <div class="item"><div class="ln"><span>Профіль організатора</span><span>фото й опис</span></div><p>Його бачать учасники біля ваших подій.</p></div>
