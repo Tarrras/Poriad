@@ -4,7 +4,7 @@
 import {
   APP_STORE_URL, PLAY_URL, CATEGORIES, cardsByIds, eventSafety, displayTitle, cardTitle, overline, dayLabel, timeOf, stubParts,
   price, sourceNote, httpsOrNull, ticketHref, esc, linkify, otherDays, qrPath, eventUrl, icsFile, googleCalendarUrl, addressLocked, lockedAddressText,
-} from "./poriad.js?v=37";
+} from "./poriad.js?v=38";
 
 const ua = navigator.userAgent;
 export const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);

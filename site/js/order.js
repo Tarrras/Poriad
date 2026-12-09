@@ -1,7 +1,7 @@
 // «Замовити» (docs/orders.md): аркуш запиту на сторінці закладу чи артиста. Розмітку малює воркер (orderSheet) і кешує
 // зі сторінкою, а цей скрипт перевіряє поля, входить кодом з пошти (auth.js) і надсилає `request_service`.
 // Правила без DOM — експорти, перевірка — `node tools/order_test.mjs`.
-import { session, sendCode, verifyCode, rpc } from "./auth.js?v=37";
+import { session, sendCode, verifyCode, rpc } from "./auth.js?v=38";
 
 /** Сьогодні за Києвом, `YYYY-MM-DD`: з цим порівнюємо бажану дату, як і сервер. */
 export const kyivToday = (now = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Kyiv" }).format(now);
