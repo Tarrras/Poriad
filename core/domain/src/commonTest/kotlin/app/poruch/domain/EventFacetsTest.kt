@@ -51,6 +51,8 @@ class EventFacetsTest {
         assertTrue(room.copy(goal = goal).isGathering)
         assertFalse(room.copy(goal = goal.copy(state = GatherState.GATHERED)).isGathering)
         assertFalse(room.isGathering)
+        assertEquals(5, room.copy(attendeeCount = 5, goal = goal).gatheredSoFar)
+        assertNull(room.copy(attendeeCount = 0, goal = goal).gatheredSoFar, "nobody yet reads as a count, not 0/8")
     }
 
     @Test fun onlyABorrowedDescriptionIsCut() {

@@ -900,11 +900,13 @@ enum Copy {
     static func seats_left_short(_ a0: String) -> String { "Лишилось \(a0)" }
     static func gather_goal(_ a0: String) -> String { "Відбудеться, якщо збереться \(a0)" }
     static func gather_progress(_ a0: String, _ a1: String, _ a2: String) -> String { "Вже \(a0) · ще \(a1) до \(a2)" }
+    static func gather_progress_empty(_ a0: String, _ a1: String) -> String { "Ще \(a0) до \(a1)" }
     static func gather_joined(_ a0: String) -> String { "Ви в списку. Бракує ще \(a0) — покличте друзів" }
     static let gather_invite = "Покликати друзів"
     static let gather_done = "Набралось — подія відбудеться"
     static func gather_unmet(_ a0: String) -> String { "Не набралось \(a0) людей — подію скасовано" }
     static func gather_card(_ a0: String, _ a1: String) -> String { "Збираємо \(a0)/\(a1)" }
+    static func gather_card_empty(_ a0: String) -> String { "Збираємо \(a0)" }
     static let chat_members_hint = "організатор і підтверджені"
     static let block_user_body_chat = "Ви більше не побачите подій і повідомлень цієї людини, а вона — ваших. Скасувати можна у профілі."
     static func new_messages_count(_ a0: String) -> String { "Нових повідомлень: \(a0)" }

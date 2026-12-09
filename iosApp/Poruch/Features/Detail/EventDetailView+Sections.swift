@@ -869,7 +869,9 @@ extension EventDetailView {
                 Text(Copy.gather_goal("\(goal.min)")).font(PoruchFont.title3).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 GatherMeter(count: Int(room.attendeeCount), min: Int(goal.min))
-                Text(Copy.gather_progress("\(room.attendeeCount)", "\(room.stillNeeded)", gatherWhen(goal.by, zone: event.timeZone)))
+                let by = gatherWhen(goal.by, zone: event.timeZone)
+                Text(room.gatheredSoFar.map { Copy.gather_progress("\($0)", "\(room.stillNeeded)", by) }
+                    ?? Copy.gather_progress_empty("\(room.stillNeeded)", by))
                     .font(PoruchFont.bodyText).foregroundStyle(Palette.inkSecondary).fixedSize(horizontal: false, vertical: true)
                 if view.callFriends {
                     Text(Copy.gather_joined("\(room.stillNeeded)"))

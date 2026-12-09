@@ -50,7 +50,8 @@ func eventState(_ event: Event, waitlisted: Bool = false) -> (String, BadgeTone,
 /// «Збираємо M/N» першим: поки поріг не взято, «Ви йдете» ще не обіцянка (docs/gathering.md).
 func gatherStamp(_ room: Gathering) -> (String, BadgeTone, PoruchGlyph?)? {
     guard room.isGathering, let goal = room.goal else { return nil }
-    return (Copy.gather_card("\(room.attendeeCount)", "\(goal.min)"), .accent, nil)
+    let text = room.gatheredSoFar.map { Copy.gather_card("\($0)", "\(goal.min)") } ?? Copy.gather_card_empty("\(goal.min)")
+    return (text, .accent, nil)
 }
 
 /// Скасовану афішу бере `eventState`.

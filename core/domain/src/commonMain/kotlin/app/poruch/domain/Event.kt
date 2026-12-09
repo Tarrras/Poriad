@@ -178,6 +178,9 @@ data class Gathering(
     /** «Ще k» — те саме число, що на сайті: мінімум мінус лічильник місць, не менше 0. */
     val stillNeeded get() = goal?.let { (it.min - attendeeCount).coerceAtLeast(0) } ?: 0
 
+    /** «Вже M» у тексті порога; null, поки нікого, як місця на корінці: «0/6» читається як «нікого» (docs/gathering.md). */
+    val gatheredSoFar: Int? get() = attendeeCount.takeIf { it > 0 }
+
     val hasContact get() = !contactUrl.isNullOrBlank()
     val isFull get() = seatsLeft == 0
     val awaitingApproval get() = membership == Membership.REQUESTED

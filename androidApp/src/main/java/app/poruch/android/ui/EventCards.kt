@@ -95,8 +95,11 @@ fun eventState(event: Event, waitlisted: Boolean = false): Pair<String, BadgeTon
 
 /** «Збираємо M/N» першим: поки поріг не взято, «Ви йдете» ще не обіцянка (docs/gathering.md). */
 @Composable
-private fun gatherStamp(room: Gathering): Pair<String, BadgeTone> =
-    stringResource(R.string.gather_card, room.attendeeCount, room.goal?.min ?: 0) to BadgeTone.Accent
+private fun gatherStamp(room: Gathering): Pair<String, BadgeTone> {
+    val min = room.goal?.min ?: 0
+    return room.gatheredSoFar.let { if (it != null) stringResource(R.string.gather_card, it, min) else stringResource(R.string.gather_card_empty, min) } to
+        BadgeTone.Accent
+}
 
 /** Стан афіші з усіх продавців (docs/event-offers.md R8). Скасовану бере [eventState]. */
 @Composable

@@ -178,8 +178,10 @@ internal fun GatherBlock(state: DetailState, event: Event, onIntent: (DetailInte
             GatherState.GATHERING -> {
                 Text(stringResource(R.string.gather_goal, goal.min), style = MaterialTheme.typography.titleMedium, color = colors.ink)
                 GatherMeter(room.attendeeCount, goal.min)
+                val by = gatherWhen(goal.by, event.timeZone)
                 Text(
-                    stringResource(R.string.gather_progress, room.attendeeCount, room.stillNeeded, gatherWhen(goal.by, event.timeZone)),
+                    room.gatheredSoFar?.let { stringResource(R.string.gather_progress, it, room.stillNeeded, by) }
+                        ?: stringResource(R.string.gather_progress_empty, room.stillNeeded, by),
                     style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary
                 )
                 if (state.screen.callFriends) {
