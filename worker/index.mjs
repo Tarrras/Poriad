@@ -5,7 +5,7 @@
 
 // Назви, дати й ціна — ті самі правила, що на сайті (site/js/poriad.js, порт TitleRules і формату застосунку).
 // wrangler збирає цей імпорт у воркер; той самий файл сайт віддає браузеру.
-import { displayTitle, overline, stubParts, price, httpsOrNull, ticketHref, esc, linkify, CATEGORIES, playUrl, discover, cardsByIds, fold, tierFirst, inWhen, dayLabel, timeOf, cityOf, plural, EVENTS, icsFile, payNote, payWhen, payWay, PAY_ONLINE_FINE, refundText, addressLocked, lockedAddressText, offerPeople } from "../site/js/poriad.js";
+import { displayTitle, overline, stubParts, price, httpsOrNull, ticketHref, esc, linkify, CATEGORIES, playUrl, discover, cardsByIds, fold, tierFirst, inWhen, dayLabel, timeOf, cityOf, plural, EVENTS, icsFile, payNote, payWhen, payWay, PAY_ONLINE_FINE, refundText, addressLocked, lockedAddressText, offerPeople, nightDay, nightTime, nightStub, nightGroups } from "../site/js/poriad.js";
 import { kabinetPage, geocode, reverse } from "./kabinet.mjs";
 import { track } from "./track.mjs";
 export { esc };
@@ -333,9 +333,9 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
       <div class="stores">${storeButtons(ct)}</div></div>
   </div>
 </article>
-${listed ? (live ? `<script type="module" src="/js/event.js?v=36"></script>` : "") : `${joinSheet(e, ct, now)}
-<script type="module" src="/js/join.js?v=36"></script>`}${promo ? `
-<script type="module" src="/js/promo.js?v=36"></script>` : ""}`,
+${listed ? (live ? `<script type="module" src="/js/event.js?v=37"></script>` : "") : `${joinSheet(e, ct, now)}
+<script type="module" src="/js/join.js?v=37"></script>`}${promo ? `
+<script type="module" src="/js/promo.js?v=37"></script>` : ""}`,
   });
 }
 
@@ -760,21 +760,25 @@ export async function profileResponse(kind, key, env, now = new Date()) {
     if (!row.ok) throw new Error("db");
     const [who] = await row.json();
     if (!who) return html(notFoundPage(spec.lost), 404, policy);
-    const [events, services] = await Promise.all([
+    const owned = UUID.test(who.owner_id ?? "");
+    const extra = (rpc, body) => fetch(`${env.SUPABASE_URL}/rest/v1/rpc/${rpc}`, { method: "POST", headers, body: JSON.stringify(body) })
+      .then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    const [events, services, nights] = await Promise.all([
       fetch(`${env.SUPABASE_URL}/rest/v1/rpc/${spec.rpc}`, { method: "POST", headers, body: JSON.stringify({ [spec.arg]: who.id }) }),
-      // Пропозиції — доповнення: збій лишає сторінку з подіями.
-      UUID.test(who.owner_id ?? "") ? fetch(`${env.SUPABASE_URL}/rest/v1/rpc/page_services`, { method: "POST", headers, body: JSON.stringify({ p_owner: who.owner_id }) })
-        .then((r) => (r.ok ? r.json() : [])).catch(() => []) : [],
+      // Пропозиції й вільні вечори — доповнення: збій лишає сторінку з подіями.
+      owned ? extra("page_services", { p_owner: who.owner_id }) : [],
+      owned && kind === "p" ? extra("open_nights", { p_place: who.id }) : [],
     ]);
     if (!events.ok) throw new Error("db");
-    return html(profilePage(kind, who, (await events.json()).filter(isLive), now, Array.isArray(services) ? services : []), 200, policy);
+    const list = (x) => (Array.isArray(x) ? x : []);
+    return html(profilePage(kind, who, (await events.json()).filter(isLive), now, list(services), list(nights)), 200, policy);
   } catch {
     // Збій бази не кешуємо й не видаємо за «не знайдено».
     return html(notFoundPage("Не вдалося завантажити сторінку. Спробуйте ще раз за хвилину."), 503, policy);
   }
 }
 
-export function profilePage(kind, who, cards, now, services = []) {
+export function profilePage(kind, who, cards, now, services = [], nights = []) {
   const { ct } = PROFILES[kind];
   const place = kind === "p";
   const name = String(who.name ?? "");
@@ -793,7 +797,7 @@ export function profilePage(kind, who, cards, now, services = []) {
     url,
     from: ct,
     // Сторінку, яку веде власник і на якій є події, бачать пошуковики; решта — лише за посиланням.
-    head: `${who.owner_id && (cards.length || services.length) ? `<meta name="robots" content="index, follow">
+    head: `${who.owner_id && (cards.length || services.length || nights.length) ? `<meta name="robots" content="index, follow">
 <link rel="canonical" href="${url}">` : `<meta name="robots" content="noindex, follow">`}
 <meta name="apple-itunes-app" content="app-id=6813543772, affiliate-data=ct=${ct}&amp;pt=129478154">`,
     body: `<article class="sheet-box"><div class="detail">
@@ -807,12 +811,13 @@ export function profilePage(kind, who, cards, now, services = []) {
   ${cards.length ? [...days].map(([day, list]) => `<section class="block"><h2>${esc(day)}</h2><div class="rows">${list.map((c) => cityRow(c, now, !place)).join("")}</div></section>`).join("")
     : `<div class="empty"><b>Поки без подій</b><span>Щойно з’явиться нова, вона буде тут і в застосунку.</span></div>`}
   ${offersBlock(services)}
+  ${nightsBlock(nights)}
   <div class="app-only"><b>Стежте в застосунку</b>
     <ul><li>${icon("bell")}${cards.length ? `Знайдіть «${esc(name)}» у пошуку й натисніть «Стежити»: про нову подію прийде сповіщення`
       : "«Стежити» за закладами й артистами: про нову подію прийде сповіщення"}</li><li>${icon("people")}«Шукаю компанію», якщо нема з ким піти</li><li>${icon("map")}Що ще відбувається поряд — на мапі</li></ul>
     <div class="stores">${storeButtons(ct)}</div></div>
 </div></article>${services.length ? `${orderSheet(name)}
-<script type="module" src="/js/order.js?v=36"></script>` : ""}`,
+<script type="module" src="/js/order.js?v=37"></script>` : ""}`,
   });
 }
 
@@ -829,6 +834,19 @@ export function offersBlock(services) {
       return `<article class="ticket offer"><div class="face"><h3>${esc(s.title)}</h3>${people ? `<p class="offer-people">${icon("people")}${esc(people)}</p>` : ""}${s.description ? `<p class="about">${linkify(s.description)}</p>` : ""}
       <button class="btn secondary" type="button" data-order="${esc(s.id)}" data-order-title="${esc(s.title)}">Залишити запит</button></div>
       <div class="stub">${stub}</div></article>`;
+    }).join("")}</div></section>`;
+}
+
+/** «Сцени» (docs/scenes.md): вільні вечори закладу для організаторів; заявка — у кабінеті, там видно й історію. */
+export function nightsBlock(nights) {
+  if (!nights.length) return "";
+  return `<section class="block offers nights" aria-labelledby="nights-title"><h2 id="nights-title">Провести тут свою подію</h2>
+    <p class="offers-lead">Вільні вечори для квізів, лекцій, концертів і зустрічей. Заявку подаєте з кабінету організатора.</p>
+    <div class="offer-list">${nightGroups(nights).map((list) => {
+      const n = list[0], people = offerPeople(null, n.capacity), t = nightStub(n);
+      return `<article class="ticket offer"><div class="face"><h3>${esc(nightTime(n))}</h3>${people ? `<p class="offer-people">${icon("people")}${esc(people)}</p>` : ""}${n.note ? `<p class="about">${linkify(n.note)}</p>` : ""}
+      <p class="night-days">${list.map((d) => `<a class="btn secondary small" href="/kabinet#/scenes/${esc(d.id)}">${esc(nightDay(d.day))}</a>`).join("")}</p></div>
+      <div class="stub">${t.label ? `<small>${esc(t.label)}</small>` : ""}<b class="t">${esc(t.value)}</b></div></article>`;
     }).join("")}</div></section>`;
 }
 
@@ -900,8 +918,8 @@ function layout({ title, description, image, url, head, body, from = "event" }) 
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 ${head}
 <link rel="preload" href="/fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/tokens.css?v=36">
-<link rel="stylesheet" href="/web.css?v=36">
+<link rel="stylesheet" href="/tokens.css?v=37">
+<link rel="stylesheet" href="/web.css?v=37">
 <link rel="icon" href="/icon.png">
 </head>
 <body class="event-page">

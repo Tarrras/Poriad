@@ -3,10 +3,10 @@
 // організатора. Вхід (Google або пошта з паролем, docs/web-auth.md) — auth.js, дані —
 // ті самі функції бази, що в застосунку; сторінка перевіряє лише очевидне, решту каже сервер. Чисті правила вгорі (дати,
 // тривалість, медіа, текст для Threads) перевіряє `node tools/kabinet_test.mjs`; DOM — нижче, лише в браузері.
-import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track, offerFacts } from "./poriad.js?v=36";
-import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=36";
+import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track, offerFacts, offerPeople, nightDay, nightTime, nightTerms } from "./poriad.js?v=37";
+import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=37";
 import { session, verifyCode, google, completeRedirect, rpc, upload, signOut, inAppBrowser, browserLink, signInWithPassword, signUp, resendSignup,
-  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=36";
+  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=37";
 
 // ---- Дати. Усі п'ять міст в одному поясі; подія з іншим поясом (з застосунку) редагується у своєму.
 export const TZ = "Europe/Kyiv";
@@ -161,7 +161,7 @@ export function priceProblem(price) {
 export const priceParam = (price) => String(price ?? "").trim() ? Math.round(Number(price)) : 0;
 
 // ---- «Пост для Threads» (1.5) — у poriad.js: той самий текст ділить і сторінка події (1.6).
-export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=36";
+export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=37";
 
 // ---- Анімації публікації (1.6, design/lottie/LICENSES.md): корінець запечений кольором музики — фарбуємо в жанр.
 const MUSIC_STUB = [0x60, 0x41, 0xb1].map((v) => v / 255);
@@ -262,6 +262,10 @@ const ERRORS = {
   SERVICE_INVALID: "Перевірте пропозицію: назва від 3 до 80 символів, людей від 1 до 1000, ціна до 1 000 000 ₴",
   SERVICES_LIMIT: "Можна до шести пропозицій. Приберіть одну, щоб додати нову",
   NOT_FOUND: "Цього вже немає. Оновіть сторінку",
+  NIGHT_INVALID: "Перевірте вечір: дата не в минулому й не далі пів року, місткість до 2000, сума до 1 000 000 ₴",
+  NIGHTS_LIMIT: "Можна до 40 вільних вечорів наперед. Приберіть кілька, щоб додати нові",
+  REQUEST_INVALID: "Опишіть подію (до 1000 символів) і підтвердьте пошту",
+  REQUEST_LIMIT: "Ви вже подали заявку на цей вечір або 5 заявок за добу. Спробуйте завтра",
   otp_expired: "Код не підійшов або застарів. Надішліть новий",
   over_email_send_rate_limit: "Забагато листів за годину. Спробуйте трохи пізніше",
   over_request_rate_limit: "Забагато спроб. Спробуйте трохи пізніше",
@@ -518,7 +522,7 @@ const cardName = () => nameOf(card);
 const avatarHtml = (name, url) => (url ? `<img src="${esc(url)}" alt="">` : esc([...(name || "?").trim()][0]?.toUpperCase() ?? "?"));
 /** «Акаунт» у шапці — лише з входом, з фото чи літерою. */
 function paintNav() {
-  $("[data-account-link]").hidden = $("[data-orders-link]").hidden = !me;
+  $("[data-account-link]").hidden = $("[data-orders-link]").hidden = $("[data-scenes-link]").hidden = !me;
   if (me) $("[data-nav-avatar]").innerHTML = avatarHtml(cardName() || me.email, card?.user_id === me.id ? card.avatar_url : null);
   // Підпис біля кнопки «Опублікувати»: від чийого імені вийде подія.
   const name = me && card?.user_id === me.id ? cardName() : "";
@@ -775,7 +779,7 @@ async function leave({ everywhere = false } = {}) {
 
 function view(name) {
   for (const el of $$("[data-view]")) el.hidden = el.dataset.view !== name;
-  const section = name === "account" || name === "orders" ? name : "list";
+  const section = ["account", "orders", "scenes"].includes(name) ? name : "list";
   for (const link of $$("[data-nav]")) {
     if (link.dataset.nav === section) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -789,6 +793,7 @@ async function route() {
     if (page === "new") return await showEditor(null);
     if (page === "account") return await showAccount();
     if (page === "orders") return await showOrders();
+    if (page === "scenes") return await showScenes(UUID.test(id ?? "") ? id : null);
     if (page === "e" && UUID.test(id ?? "")) return await (sub === "edit" ? showEditor(id) : sub === "done" ? showDone(id) : showEvent(id));
     return await showList();
   } catch (e) {
@@ -3065,8 +3070,230 @@ function setupOrders() {
   });
 }
 
+// ---- Сцени (docs/scenes.md): вільні вечори закладів, заявки на них і рішення закладу.
+
+let scenes = null; // my_scenes: { places, nights, sent }
+let openNights = []; // open_nights усіх міст: їх небагато, місто фільтруємо тут
+const NIGHT_STATUS = { new: "Чекає відповіді", accepted: "Вечір ваш", declined: "Не вийшло" };
+
+/** Поля вечора → аргументи `save_nights` або `{ error }`; щотижневий повтор — дати через 7 днів. Межі ті самі, що в базі. */
+export function nightDraft({ place = "", day = "", from = "", to = "", weeks = "1", capacity = "", terms = "free", price = "", note = "" }, today) {
+  const num = (v) => (String(v ?? "").trim() === "" ? null : Number(v));
+  const cap = num(capacity), sum = num(price), text = String(note).trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return { error: "Оберіть дату" };
+  if (day < today) return { error: "Ця дата вже минула" };
+  if (!/^\d{2}:\d{2}$/.test(from)) return { error: "Вкажіть, коли починається вечір" };
+  if (to === from) return { error: "Кінець не може збігатися з початком" };
+  if (cap !== null && !(Number.isInteger(cap) && cap >= 1 && cap <= 2000)) return { error: "Місткість — від 1 до 2000 людей" };
+  if (terms !== "free" && !(Number.isInteger(sum) && sum >= 1 && sum <= 1_000_000)) return { error: "Вкажіть суму цілими гривнями, до 1 000 000" };
+  if (text.length > 400) return { error: "«Що варто знати» — до 400 символів" };
+  const days = Array.from({ length: Math.min(Math.max(Number(weeks) || 1, 1), 12) }, (_, k) => addDays(day, 7 * k));
+  if (days.at(-1) > addDays(today, 180)) return { error: "Вечори — не далі ніж на пів року вперед" };
+  return { args: { p_place: place, p_days: days, p_time_from: from, p_time_to: to || null, p_capacity: cap, p_terms: terms,
+    p_price: terms === "free" ? null : sum, p_note: text || null } };
+}
+/** Що організатор уже провів у «Поряд» — заклад вирішує за цим рядком; та сама фраза, що в листі закладу. */
+export function historyText(h) {
+  if (!h?.events && !h?.upcoming) return "У «Поряд» ще не проводили подій";
+  return `У «Поряд»: ${[h.events ? `проведено подій — ${h.events}` : "", h.people ? `записалось людей — ${h.people}` : "",
+    h.upcoming ? `попереду — ${h.upcoming}` : ""].filter(Boolean).join(", ")}`;
+}
+/** «вт, 22 грудня · 19:00–23:00 · до 40 людей · Мін. чек з гостя 250 ₴». */
+export const nightLine = (n) => [nightDay(n.day), nightTime(n), offerPeople(null, n.capacity), nightTerms(n)].filter(Boolean).join(" · ");
+/** Чернетка нової події на прийнятий вечір: адреса закладу, дата й час; після опівночі — кінець наступного дня. */
+export function nightEventDraft(night, place, base) {
+  const address = [place.name, place.address].filter(Boolean).join(", ");
+  return { ...base, city: CITIES.some((c) => c.name === place.city) ? place.city : base.city, address, lat: place.lat, lon: place.lon,
+    placed: place.lat != null, startDate: night.day, startTime: night.time_from,
+    endDate: night.time_to ? (night.time_to < night.time_from ? addDays(night.day, 1) : night.day) : "", endTime: night.time_to ?? "",
+    capacity: night.capacity ?? base.capacity };
+}
+/** Нові заявки на вечори закладу — число біля «Сцени». */
+export const newNightRequests = (sc) => (sc?.nights ?? []).reduce((n, night) => n + night.requests.filter((r) => r.status === "new").length, 0);
+
+async function loadScenes() {
+  scenes = await rpc("my_scenes").catch(() => null);
+  const count = $("[data-scenes-count]"), n = newNightRequests(scenes);
+  count.hidden = !n;
+  count.textContent = n || "";
+}
+
+async function showScenes(nightId = null) {
+  view("scenes");
+  const box = $("[data-scenes]"), note = $("[data-scenes-note]");
+  box.hidden = true;
+  if (!(await signedIn()) && !(await signIn({ lead: "Увійдіть як організатор, щоб подати заявку на вечір чи опублікувати свій." }))) return void (location.hash = "#/");
+  note.textContent = "Завантажуємо…";
+  const [, list] = await Promise.all([loadScenes(), rpc("open_nights", {}).catch(() => null)]);
+  openNights = Array.isArray(list) ? list : [];
+  note.textContent = scenes && list ? "" : "Не вдалося завантажити. Перевірте інтернет і оновіть сторінку";
+  if (!scenes || !list) return;
+  box.hidden = false;
+  $("[data-night-form]").hidden = $("[data-apply-form]").hidden = true;
+  const city = $("[data-scenes-city]"), wanted = openNights.find((n) => n.id === nightId);
+  const cities = [...new Set([...CITIES.map((c) => c.name), ...openNights.map((n) => n.place.city)])];
+  city.innerHTML = cities.map((c) => `<option>${esc(c)}</option>`).join("");
+  city.value = wanted?.place.city ?? editorDefaults(me?.user_metadata).city ?? (cities.includes(ui.savedCity.get()) ? ui.savedCity.get() : cities[0]);
+  paintScenes();
+  if (nightId && !wanted) ui.toast("Цей вечір уже зайнятий або минув. Ось інші вільні");
+  if (wanted && !scenes.sent.some((r) => r.night.id === nightId)) openApply(nightId);
+}
+
+function incomingItem(r, night) {
+  const reply = r.organizer_email ? esc(`mailto:${r.organizer_email}?subject=${encodeURIComponent(`Вечір ${nightDay(night.day)}`)}`) : "";
+  const accepted = r.status === "accepted";
+  return `<li class="kab-request${r.status === "new" ? " new" : ""}">
+    <div class="kab-request-head"><b>${esc(r.organizer_name || "Організатор")}</b><small>${esc([nightDay(night.day), nightTime(night), r.people ? plural(r.people, PEOPLE) : "", accepted ? "вечір віддано" : ""].filter(Boolean).join(" · "))}</small></div>
+    <p class="kab-request-facts">${esc(historyText(r.history))}</p>
+    <p class="kab-request-text">${esc(r.message)}</p>
+    ${reply ? `<p class="kab-request-contact"><a href="${reply}">${esc(r.organizer_email)}</a></p>` : ""}
+    <div class="kab-row">${r.status === "new" ? `<button class="btn small primary" type="button" data-night-decide="${esc(r.id)}" data-accept="true">Прийняти</button><button class="btn small" type="button" data-night-decide="${esc(r.id)}" data-accept="false">Відмовити</button>`
+      : reply ? `<a class="btn small" href="${reply}">Написати</a>` : ""}</div>
+  </li>`;
+}
+
+function openItem(n) {
+  const sent = scenes.sent.find((r) => r.night.id === n.id);
+  const page = `/p/${esc(n.place.slug || n.place.id)}`;
+  return `<li class="kab-request" data-night="${esc(n.id)}">
+    <div class="kab-request-head"><b><a href="${page}" target="_blank" rel="noopener">${esc(n.place.name)}</a></b>${n.place.address ? `<small>${esc(n.place.address)}</small>` : ""}</div>
+    <p class="kab-request-facts">${esc(nightLine(n))}</p>
+    ${n.note ? `<p class="kab-request-text">${esc(n.note)}</p>` : ""}
+    <div class="kab-row">${sent ? `<span class="kab-hint">Заявку подано · ${esc(NIGHT_STATUS[sent.status])}</span>`
+      : `<button class="btn small primary" type="button" data-night-apply="${esc(n.id)}">Подати заявку</button>`}</div>
+  </li>`;
+}
+
+function sentItem(r) {
+  const accepted = r.status === "accepted";
+  const mail = accepted && r.place_email ? esc(`mailto:${r.place_email}?subject=${encodeURIComponent(`Вечір ${nightDay(r.night.day)}`)}`) : "";
+  return `<li class="kab-request${accepted ? " new" : ""}">
+    <div class="kab-request-head"><b>${esc(r.place.name)}</b><small>${esc(NIGHT_STATUS[r.status])}</small></div>
+    <p class="kab-request-facts">${esc(nightLine(r.night))}</p>
+    <p class="kab-request-text">${esc(r.message)}</p>
+    ${accepted ? `<div class="kab-row"><button class="btn small primary" type="button" data-night-create="${esc(r.id)}">Створити подію тут</button>${mail ? `<a class="btn small" href="${mail}">Написати закладу</a>` : ""}</div>` : ""}
+  </li>`;
+}
+
+function paintScenes() {
+  const { places, nights, sent } = scenes, today = local(new Date().toISOString()).date;
+  $("[data-venue-card]").hidden = !places.length;
+  const upcoming = nights.filter((n) => n.day >= today);
+  $("[data-incoming]").innerHTML = upcoming.flatMap((n) => n.requests.filter((r) => r.status !== "declined").map((r) => incomingItem(r, n))).join("");
+  $("[data-my-nights]").innerHTML = upcoming.map((n) => {
+    const taken = n.requests.find((r) => r.status === "accepted"), waiting = n.requests.filter((r) => r.status === "new").length;
+    const state = taken ? `Віддано: ${taken.organizer_name || "організатор"}` : waiting ? `Заявок: ${waiting}` : "Чекає заявок";
+    return `<li><span><b>${esc(`${nightDay(n.day)} · ${nightTime(n)}`)}</b><small>${esc([nightTerms(n), state].join(" · "))}</small></span>${n.status === "open"
+      ? `<button class="btn small" type="button" data-night-delete="${esc(n.id)}" aria-label="Прибрати вечір ${esc(nightDay(n.day))}">Прибрати</button>` : ""}</li>`;
+  }).join("");
+  $("[data-my-nights-empty]").hidden = upcoming.length > 0;
+  $("[data-night-add]").hidden = !$("[data-night-form]").hidden;
+  const links = places.map((p) => `<a href="/p/${esc(p.slug || p.id)}" target="_blank" rel="noopener">${esc(p.name)}</a>`).join(", ");
+  $("[data-venue-line]").innerHTML = places.length ? `Вільні вечори видно на ${places.length > 1 ? "сторінках" : "сторінці"} ${links} і в списку для організаторів. Заявка приходить на пошту.` : "";
+
+  // Свої вечори заклад бачить вище, у «Ваш заклад».
+  const city = $("[data-scenes-city]").value, list = openNights.filter((n) => n.place.city === city && !places.some((p) => p.id === n.place.id));
+  const form = $("[data-apply-form]");
+  // Форма заявки живе в картці вечора: перед перемальовуванням — назовні, інакше зникне разом зі списком.
+  $("[data-open-nights]").after(form);
+  form.hidden = true;
+  $("[data-open-nights]").innerHTML = list.map(openItem).join("");
+  $("[data-open-empty]").textContent = list.length ? "" : `У місті ${city} вільних вечорів поки нема. Заклади додають їх щодня.`;
+  $("[data-sent-card]").hidden = !sent.length;
+  $("[data-sent]").innerHTML = sent.map(sentItem).join("");
+}
+
+function openApply(nightId) {
+  const item = $(`[data-night="${CSS.escape(nightId)}"]`), form = $("[data-apply-form]");
+  if (!item) return;
+  form.dataset.night = nightId;
+  form.reset();
+  $("[data-apply-error]").textContent = "";
+  item.append(form);
+  form.hidden = false;
+  item.scrollIntoView({ block: "center", behavior: "smooth" });
+  form.elements.message.focus({ preventScroll: true });
+}
+
+function setupScenes() {
+  const root = $('[data-view="scenes"]'), nightForm = $("[data-night-form]"), applyForm = $("[data-apply-form]");
+  const reload = async () => {
+    const [, list] = await Promise.all([loadScenes(), rpc("open_nights", {}).catch(() => null)]);
+    if (Array.isArray(list)) openNights = list;
+    if (scenes) paintScenes();
+  };
+  const priceField = () => { $("[data-night-price]").hidden = nightForm.elements.terms.value === "free"; };
+  nightForm.elements.terms.addEventListener("change", priceField);
+  $("[data-scenes-city]").addEventListener("change", paintScenes);
+  $("[data-night-add]").addEventListener("click", () => {
+    const today = local(new Date().toISOString()).date, select = nightForm.elements.place;
+    nightForm.reset();
+    select.innerHTML = scenes.places.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+    $("[data-night-place]").hidden = scenes.places.length < 2;
+    nightForm.elements.day.min = today;
+    nightForm.elements.day.max = addDays(today, 180);
+    $("[data-night-error]").textContent = "";
+    priceField();
+    nightForm.hidden = false;
+    paintScenes();
+    nightForm.elements.day.focus();
+  });
+  $("[data-night-cancel]").addEventListener("click", () => { nightForm.hidden = true; paintScenes(); });
+  nightForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    act(nightForm.querySelector('[type="submit"]'), { error: $("[data-night-error]") }, async () => {
+      const draft = nightDraft(Object.fromEntries(new FormData(nightForm)), local(new Date().toISOString()).date);
+      if (draft.error) throw new Problem(draft.error);
+      const added = await rpc("save_nights", draft.args);
+      nightForm.hidden = true;
+      await reload();
+      ui.toast(added?.length ? `Опубліковано: ${added.length === 1 ? "вечір" : plural(added.length, ["вечір", "вечори", "вечорів"])}` : "Такі вечори вже є");
+      track("kab_scenes", { action: "nights", count: added?.length ?? 0 });
+    });
+  });
+  $("[data-apply-cancel]").addEventListener("click", () => { applyForm.hidden = true; });
+  applyForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    act(applyForm.querySelector('[type="submit"]'), { error: $("[data-apply-error]") }, async () => {
+      const message = applyForm.elements.message.value.trim(), people = applyForm.elements.people.value.trim();
+      if (!message) throw new Problem("Опишіть подію: формат, як часто, що потрібно від закладу");
+      if (people && !(Number.isInteger(Number(people)) && Number(people) >= 1 && Number(people) <= 2000)) throw new Problem("Людей — від 1 до 2000");
+      await rpc("request_night", { p_night: applyForm.dataset.night, p_people: people ? Number(people) : null, p_message: message });
+      applyForm.hidden = true;
+      await reload();
+      ui.toast("Заявку надіслано. Відповідь прийде на пошту");
+      track("kab_scenes", { action: "request" });
+    });
+  });
+  root.addEventListener("click", (event) => {
+    const apply = event.target.closest("[data-night-apply]"), decide = event.target.closest("[data-night-decide]");
+    const remove = event.target.closest("[data-night-delete]"), create = event.target.closest("[data-night-create]");
+    if (apply) openApply(apply.dataset.nightApply);
+    if (decide) {
+      const accept = decide.dataset.accept === "true";
+      if (accept && !confirm("Віддати вечір цьому організатору? Іншим заявкам на нього прийде відмова.")) return;
+      act(decide, { error: $("[data-nights-error]") }, async () => {
+        await rpc("decide_night_request", { p_id: decide.dataset.nightDecide, p_accept: accept });
+        await reload();
+        ui.toast(accept ? "Вечір віддано. Організатор отримав лист" : "Відмову надіслано");
+        track("kab_scenes", { action: accept ? "accept" : "decline" });
+      });
+    }
+    if (remove && confirm("Прибрати вільний вечір? Заявки на нього зникнуть.")) {
+      act(remove, { error: $("[data-nights-error]") }, async () => { await rpc("delete_night", { p_id: remove.dataset.nightDelete }); await reload(); });
+    }
+    if (create) {
+      const r = scenes.sent.find((x) => x.id === create.dataset.nightCreate);
+      if (!r) return;
+      writeDraft(nightEventDraft(r.night, r.place, blank()));
+      track("kab_scenes", { action: "create" });
+      location.hash = "#/new";
+    }
+  });
+}
+
 async function start() {
-  ui = await import("./ui.js?v=36");
+  ui = await import("./ui.js?v=37");
   window.poriadReady = true;
   setupAuth();
   setupAccount();
@@ -3075,6 +3302,7 @@ async function start() {
   setupTalk();
   setupEditor();
   setupOrders();
+  setupScenes();
   rpc("pay_online_enabled").then((on) => { payOnlineOn = on !== false; payView(); }).catch(() => {});
   $("[data-signin]").addEventListener("click", () => signIn().then((ok) => ok && route()));
   // Повернення від Google чи з листа: намір несе маршрут і «опублікувати», з якими людина пішла; лист відновлення —
@@ -3100,6 +3328,7 @@ async function start() {
   }
   await route();
   if (me && location.hash !== "#/orders") loadOrders();
+  if (me && !location.hash.startsWith("#/scenes")) loadScenes();
 }
 
 if (globalThis.document) start();

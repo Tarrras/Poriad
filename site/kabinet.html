@@ -11,11 +11,11 @@
 <meta name="theme-color" content="#F3EEE4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=36">
-<link rel="stylesheet" href="web.css?v=36">
+<link rel="stylesheet" href="tokens.css?v=37">
+<link rel="stylesheet" href="web.css?v=37">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script type="module" src="js/kabinet.js?v=36"></script>
+<script type="module" src="js/kabinet.js?v=37"></script>
 </head>
 <body class="kab">
 
@@ -27,6 +27,7 @@
     <nav class="links" aria-label="Кабінет">
       <a href="#/" data-nav="list" aria-current="page"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-ticket"/></svg>Мої події</a>
       <a class="btn small" href="#/orders" data-nav="orders" data-orders-link hidden><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-chat"/></svg><span class="kab-nav-label">Замовлення</span><span class="kab-count" data-orders-count hidden></span></a>
+      <a class="btn small" href="#/scenes" data-nav="scenes" data-scenes-link hidden><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-pin"/></svg><span class="kab-nav-label">Сцени</span><span class="kab-count" data-scenes-count hidden></span></a>
       <a class="btn small kab-me-link" href="#/account" data-nav="account" data-account-link hidden><span class="kab-avatar tiny" data-nav-avatar aria-hidden="true"></span>Акаунт</a>
     </nav>
     <nav class="kab-nav-site" aria-label="Сайт">
@@ -339,6 +340,69 @@
           <p class="kab-error" data-services-error role="alert"></p>
           <button class="btn kab-service-add" type="button" data-service-add><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-plus"/></svg>Додати пропозицію</button>
         </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- «Сцени» (docs/scenes.md): вільні вечори закладів, заявки організаторів і рішення закладу -->
+  <section data-view="scenes" hidden>
+    <a class="kab-back" href="#/">← Мої події</a>
+    <div class="kab-head"><h1>Сцени</h1></div>
+    <p class="kab-note" data-scenes-note role="status"></p>
+    <div class="kab-settings" data-scenes hidden>
+      <section class="kab-card" data-venue-card hidden aria-labelledby="kab-venue-title">
+        <div class="kab-card-head">
+          <h2 class="kab-card-title" id="kab-venue-title">Ваш заклад</h2>
+          <p class="kab-hint" data-venue-line></p>
+        </div>
+        <div class="kab-card-body">
+          <ul class="kab-requests" data-incoming></ul>
+          <ul class="kab-claims" data-my-nights></ul>
+          <p class="kab-hint" data-my-nights-empty>Порожній вівторок? Додайте вільний вечір: організатори квізів, лекцій і концертів подадуть заявки, а ви оберете.</p>
+          <form class="kab-service-form" data-night-form novalidate hidden>
+            <label class="kab-field" data-night-place hidden><span>Заклад</span><select name="place"></select></label>
+            <div class="kab-three">
+              <label class="kab-field"><span>Дата</span><input name="day" type="date" required></label>
+              <label class="kab-field"><span>Початок</span><input name="from" type="time" required value="19:00"></label>
+              <label class="kab-field"><span>Кінець <small>(необовʼязково)</small></span><input name="to" type="time" value="23:00"></label>
+            </div>
+            <div class="kab-three">
+              <label class="kab-field"><span>Повторювати</span><select name="weeks"><option value="1">Лише цей день</option><option value="4">Щотижня, 4 тижні</option><option value="8">Щотижня, 8 тижнів</option><option value="12">Щотижня, 12 тижнів</option></select></label>
+              <label class="kab-field"><span>Місткість <small>(людей)</small></span><input name="capacity" type="number" inputmode="numeric" min="1" max="2000"></label>
+              <label class="kab-field"><span>Умови</span><select name="terms"><option value="free">Безкоштовно</option><option value="min_check">Мінімальний чек з гостя</option><option value="rent">Оренда</option></select></label>
+            </div>
+            <label class="kab-field" data-night-price hidden><span>Сума, ₴</span><input name="price" type="number" inputmode="numeric" min="1" max="1000000"></label>
+            <label class="kab-field"><span>Що варто знати <small>(необовʼязково)</small></span><textarea name="note" rows="2" maxlength="400" placeholder="Зала, звук, проєктор, які формати чекаєте"></textarea></label>
+            <p class="kab-error" data-night-error role="alert"></p>
+            <div class="kab-row"><button class="btn primary" type="submit">Опублікувати</button><button class="btn" type="button" data-night-cancel>Скасувати</button></div>
+          </form>
+          <p class="kab-error" data-nights-error role="alert"></p>
+          <button class="btn kab-service-add" type="button" data-night-add><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-plus"/></svg>Додати вільний вечір</button>
+        </div>
+      </section>
+      <section class="kab-card" aria-labelledby="kab-open-title">
+        <div class="kab-card-head">
+          <h2 class="kab-card-title" id="kab-open-title">Вільні вечори</h2>
+          <p class="kab-hint">Заклад побачить вашу заявку й що ви вже провели в «Поряд». Відповідь прийде на пошту.</p>
+        </div>
+        <div class="kab-card-body">
+          <label class="kab-field kab-scenes-city"><span>Місто</span><select data-scenes-city></select></label>
+          <ul class="kab-requests" data-open-nights></ul>
+          <p class="kab-hint" data-open-empty></p>
+          <form class="kab-service-form" data-apply-form novalidate hidden>
+            <label class="kab-field"><span>Що за подія</span><textarea name="message" rows="3" maxlength="1000" required placeholder="Формат, як часто, що потрібно від закладу"></textarea></label>
+            <label class="kab-field"><span>Скільки людей чекаєте <small>(необовʼязково)</small></span><input name="people" type="number" inputmode="numeric" min="1" max="2000"></label>
+            <p class="kab-error" data-apply-error role="alert"></p>
+            <div class="kab-row"><button class="btn primary" type="submit">Надіслати заявку</button><button class="btn" type="button" data-apply-cancel>Скасувати</button></div>
+          </form>
+        </div>
+      </section>
+      <section class="kab-card" data-sent-card hidden aria-labelledby="kab-sent-title">
+        <div class="kab-card-head">
+          <h2 class="kab-card-title" id="kab-sent-title">Мої заявки</h2>
+          <p class="kab-hint">Погодили — створіть подію: адресу й час заповнимо.</p>
+        </div>
+        <div class="kab-card-body"><ul class="kab-requests" data-sent></ul></div>
       </section>
     </div>
   </section>

@@ -12,9 +12,11 @@ const cards = [card(0, { starts_at: "2026-10-01T07:00:00Z", ends_at: "2026-11-20
 const calls = [];
 let row = [{ id, name: "Кафе <b>", city: "Київ", address: "Хрещатик, 22", latitude: 50.45, longitude: 30.52 }];
 let services = []; // page_services; null — база відповіла помилкою
+let nights = []; // open_nights; null — помилка
 globalThis.fetch = async (url, init) => {
   calls.push([url, init.body]);
   if (url.includes("/rpc/page_services")) return new Response(JSON.stringify(services ?? {}), { status: services ? 200 : 500 });
+  if (url.includes("/rpc/open_nights")) return new Response(JSON.stringify(nights ?? {}), { status: nights ? 200 : 500 });
   return new Response(JSON.stringify(url.includes("/rpc/") ? cards : row), { status: 200 });
 };
 
@@ -52,6 +54,26 @@ const failed = await profileResponse("p", id, env, now);
 assert.equal(failed.status, 200, "збій пропозицій не валить сторінку");
 assert.ok(!(await failed.text()).includes("Замовити для своїх"));
 services = [];
+
+// «Сцени» (docs/scenes.md): вільні вечори закладу — однакові однією карткою з датами, заявка в кабінеті.
+const night = (n, extra) => ({ id: `f1000000-0000-4000-8000-00000000000${n}`, day: `2026-11-0${n}`, time_from: "19:00", time_to: "23:00",
+  capacity: 40, terms: "min_check", price: 250, note: "Зала <й> проєктор", status: "open", ...extra });
+nights = [night(3), night(4, { day: "2026-11-10" }), night(5, { time_to: null, terms: "free", price: null, note: null, capacity: null })];
+calls.length = 0;
+const venue = await (await profileResponse("p", id, env, now)).text();
+assert.deepEqual(JSON.parse(calls.find(([url]) => url.endsWith("/rpc/open_nights"))[1]), { p_place: id });
+assert.ok(venue.includes('<h2 id="nights-title">Провести тут свою подію</h2>') && venue.includes("Зала &lt;й&gt; проєктор"), "примітка екранована");
+assert.equal(venue.match(/class="ticket offer"/g).length, 2, "два однакові вечори — одна картка");
+assert.ok(venue.includes('href="/kabinet#/scenes/f1000000-0000-4000-8000-000000000004">вт, 10 листопада</a>') && venue.includes("<small>мін. чек з гостя</small><b class=\"t\">250 ₴</b>"));
+assert.ok(venue.includes("<h3>з 19:00</h3>") && venue.includes("<b class=\"t\">Безкоштовно</b>") && venue.includes("до 40 людей"));
+assert.ok(!venue.includes("order.js"), "вечори без пропозицій — без скрипту запиту");
+nights = null;
+const nightsFailed = await profileResponse("p", id, env, now);
+assert.ok(nightsFailed.status === 200 && !(await nightsFailed.text()).includes("Провести тут"), "збій вечорів не валить сторінку");
+nights = [];
+calls.length = 0;
+await profileResponse("a", id, env, now);
+assert.ok(!calls.some(([url]) => url.includes("open_nights")), "в артиста вечорів не питаємо");
 calls.length = 0;
 row = [{ ...row[0], owner_id: "not-a-uuid" }];
 await profileResponse("p", id, env, now);

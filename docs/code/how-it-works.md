@@ -107,6 +107,16 @@ Everything a client may do is decided in Postgres:
   sends `type: service_request` to `push`, which mails the organizer (Reply-To is the guest, the button opens
   `kabinet#/orders`) and the guest (a confirmation). There is no app push for it yet, and no money goes through
   Poriad.
+- **Venue evenings** ("Сцени", [docs/scenes.md](../scenes.md), migration `20261214120000_scenes`). The owner of a
+  claimed place publishes free evenings in `public.venue_nights` (date, time, capacity, terms: free, minimum spend
+  or rent). Organizers apply with `request_night`; the row in `public.night_requests` is what the venue decides on
+  with `decide_night_request` (accepting takes the evening and declines the other new requests). Both tables are
+  closed: only RPCs. `open_nights` is public (anon) and hides evenings of inactive or blocked owners; the worker
+  shows a place's open evenings on its `/p/` page only when the place has an owner. `my_scenes` gives the cabinet
+  the owner's places and evenings with requests and the organizer's Poriad history (`private.organizer_history`:
+  events run, people signed up, upcoming), plus the organizer's own requests. A trigger sends `night_request` /
+  `night_decision` to `push`, which mails the venue (Reply-To the organizer) or the organizer (Reply-To the venue
+  once accepted). Web only; no money goes through Poriad.
 - **Discovery** is `search_events_in_view` for the map and home, `event_details` for one event, and
   `search_places`, `place_events` and artist RPCs for search.
 - **Notifications** start in the database. Triggers (new chat message, join request, cancellation or
@@ -223,6 +233,10 @@ app was opened, for win-back pushes.
   a Monday email report from the `push` function. See [organizer-tools.md](../organizer-tools.md). «Замовлення»
   (`#/orders`) holds up to six private-event offers and the requests guests leave on the organizer's `/p/` and `/a/`
   pages (`my_services`); each request is also emailed to the organizer by `push`. See [orders.md](../orders.md).
+  «Сцени» (`#/scenes`, `#/scenes/{nightId}` from the venue page) lists open evenings by city with an inline
+  request form, the venue's own evenings and incoming requests, and the organizer's requests; «Створити подію тут»
+  on an accepted one writes an editor draft with the venue's address, point, date, time and capacity. See
+  [scenes.md](../scenes.md).
 - **Telegram channels** for each city get a daily "today" post and a Friday "weekend" post from
   `tools/telegram_post.mjs`, run by `telegram.yml`. It reads the same public RPCs as a guest.
 

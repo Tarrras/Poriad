@@ -17,6 +17,8 @@ export const TRACKED = {
   kab_failed: ["mode", "code", "mobile"],
   kab_claim: ["kind", "fresh", "mobile"],
   kab_promo: ["action", "mode", "mobile"],
+  // «Сцени» (docs/scenes.md): вечори опубліковано, заявку подано, рішення закладу, «Створити подію тут».
+  kab_scenes: ["action", "count", "mobile"],
   // Сторінка події (site/js/promo.js): «Скопіювати» промокод.
   promo_copy: ["event_id", "code", "mobile"],
   // Запис з вебу (site/js/join.js): перегляд події від людей → «Йду» → вхід → запис. `from` — канал (SOURCES).

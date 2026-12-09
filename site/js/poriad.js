@@ -468,6 +468,26 @@ export function offerPeople(min, max) {
 }
 /** «від 8 000 ₴»; 0 — «безкоштовно»; не вказано — "". */
 export const offerPrice = (from) => (from == null || from === "" ? "" : Number(from) === 0 ? "безкоштовно" : `від ${Number(from).toLocaleString("uk-UA")} ₴`);
+// «Сцени» (docs/scenes.md): вільний вечір закладу. day — 'YYYY-MM-DD', час — 'HH:MI'.
+const money = (n) => `${Number(n).toLocaleString("uk-UA")} ₴`;
+/** «вт, 22 грудня». */
+export const nightDay = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString("uk-UA", { weekday: "short", day: "numeric", month: "long", timeZone: "UTC" });
+/** «19:00–01:00» або «з 19:00». */
+export const nightTime = (n) => (n.time_to ? `${n.time_from}–${n.time_to}` : `з ${n.time_from}`);
+/** Умови для корінця: підпис і сума; безкоштовно — без підпису. */
+export const nightStub = (n) => (n.terms === "free" ? { label: "", value: "Безкоштовно" }
+  : { label: n.terms === "rent" ? "оренда" : "мін. чек з гостя", value: money(n.price) });
+/** Умови одним рядком: «Безкоштовно», «Мін. чек з гостя 250 ₴», «Оренда 3 000 ₴». */
+export const nightTerms = (n) => { const t = nightStub(n); return t.label ? `${t.label[0].toUpperCase()}${t.label.slice(1)} ${t.value}` : t.value; };
+/** Однакові вечори (час, місткість, умови, примітка) — одна картка з датами. */
+export function nightGroups(nights) {
+  const groups = new Map();
+  for (const n of nights) {
+    const key = [n.place?.id ?? n.place_id, n.time_from, n.time_to, n.capacity, n.terms, n.price, n.note].join("|");
+    groups.set(key, [...(groups.get(key) ?? []), n]);
+  }
+  return [...groups.values()];
+}
 /** Рядок під назвою: «20–60 людей · від 8 000 ₴». */
 export const offerFacts = (s) => [offerPeople(s.people_min, s.people_max), offerPrice(s.price_from)].filter(Boolean).join(" · ");
 
