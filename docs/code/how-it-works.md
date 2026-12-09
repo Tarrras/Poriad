@@ -196,7 +196,9 @@ app was opened, for win-back pushes.
   contains the landing page, web listings, legal pages and the organizer cabinet (`kabinet.html`).
 - **`worker/`** sits in front of the whole `poriad.app/*` domain:
   - adds the CSP and security headers;
-  - renders event pages;
+  - renders event pages and venue/artist pages (`/p/`, `/a/`); the latter show the owner's private-event offers
+    from `page_services`, and `site/js/order.js` sends guest requests (`request_service`) after an email-code
+    sign-in;
   - serves `/api/geocode` for the cabinet editor;
   - forwards site analytics from `/api/t` to Amplitude, from a closed list of event names, and counts event page
     views by channel for the organizer's stats (`note_event_view`);
@@ -206,7 +208,9 @@ app was opened, for win-back pushes.
 - **The cabinet** lets organizers sign in and create events on the web. "Paste an announcement" calls the
   `parse-announcement` edge function, which uses the Anthropic API to turn free text into form fields. It is
   rate-limited per address. Organizers see views by channel, sign-ups and followers there (`organizer_stats`) and get
-  a Monday email report from the `push` function. See [organizer-tools.md](../organizer-tools.md).
+  a Monday email report from the `push` function. See [organizer-tools.md](../organizer-tools.md). «Замовлення»
+  (`#/orders`) holds up to six private-event offers and the requests guests leave on the organizer's `/p/` and `/a/`
+  pages (`my_services`); each request is also emailed to the organizer by `push`. See [orders.md](../orders.md).
 - **Telegram channels** for each city get a daily "today" post and a Friday "weekend" post from
   `tools/telegram_post.mjs`, run by `telegram.yml`. It reads the same public RPCs as a guest.
 

@@ -1,6 +1,6 @@
 // poriad.app/ua.html: що бачить сайт у вбудованому браузері й куди ведуть «Відкрити в браузері» (перевірка 4 у
 // docs/organizers-1.5.md). Обидва посилання — на цю ж сторінку: у справжньому браузері вона скаже «Ні».
-import { inAppBrowser, browserLink } from "./auth.js?v=33";
+import { inAppBrowser, browserLink } from "./auth.js?v=35";
 
 document.querySelector("[data-inapp]").textContent = inAppBrowser()
   ? "Так. Кнопку Google тут сховаємо й запропонуємо відкрити сторінку в браузері."

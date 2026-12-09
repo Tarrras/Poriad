@@ -11,8 +11,10 @@ const card = (n, extra) => ({ id: `d5000000-0000-4000-8000-00000000000${n}`, tit
 const cards = [card(0, { starts_at: "2026-10-01T07:00:00Z", ends_at: "2026-11-20T17:00:00Z", title: "Виставка" }), card(1), card(2, { status: "cancelled" })];
 const calls = [];
 let row = [{ id, name: "Кафе <b>", city: "Київ", address: "Хрещатик, 22", latitude: 50.45, longitude: 30.52 }];
+let services = []; // page_services; null — база відповіла помилкою
 globalThis.fetch = async (url, init) => {
   calls.push([url, init.body]);
+  if (url.includes("/rpc/page_services")) return new Response(JSON.stringify(services ?? {}), { status: services ? 200 : 500 });
   return new Response(JSON.stringify(url.includes("/rpc/") ? cards : row), { status: 200 });
 };
 
@@ -31,6 +33,30 @@ assert.ok(html.includes('content="noindex, follow"') && html.includes("ct=place&
 row = [{ ...row[0], owner_id: "c1000000-0000-4000-8000-000000000001" }];
 const owned = await (await profileResponse("p", id, env, now)).text();
 assert.ok(owned.includes('content="index, follow"') && owned.includes(`rel="canonical" href="https://poriad.app/p/${id}"`), "сторінку власника з подіями — пошуковикам");
+
+// «Замовити» (docs/orders.md): пропозиції власника — блок, аркуш запиту й скрипт; без власника про них не питаємо.
+const owner = "c1000000-0000-4000-8000-000000000001";
+assert.ok(!html.includes("Замовити для своїх") && !html.includes("order.js"), "без пропозицій — ні блоку, ні скрипту");
+services = [{ id: "e1000000-0000-4000-8000-000000000001", title: "Квіз <для> команди", people_min: 20, people_max: 60, price_from: 8000, description: "Дві години" },
+  { id: "e1000000-0000-4000-8000-000000000002", title: "Свято", people_max: 21, price_from: null }];
+calls.length = 0;
+const offered = await profileResponse("p", id, env, now);
+const offers = await offered.text();
+assert.deepEqual(JSON.parse(calls.find(([url]) => url.endsWith("/rpc/page_services"))[1]), { p_owner: owner });
+assert.ok(offers.includes("<h2 id=\"offers-title\">Замовити для своїх</h2>") && offers.includes("<h3>Квіз &lt;для&gt; команди</h3>"), "назва екранована");
+assert.ok(offers.includes("20–60 людей") && offers.includes("8\u00a0000 ₴") && offers.includes("до 21 людини") && offers.includes("за запитом"));
+assert.ok(offers.includes('data-order="e1000000-0000-4000-8000-000000000001"') && offers.includes("data-order-sheet") && offers.includes('src="/js/order.js'));
+assert.ok(offered.headers.get("content-security-policy").includes(env.SUPABASE_URL), "форма запиту ходить у Supabase");
+services = null;
+const failed = await profileResponse("p", id, env, now);
+assert.equal(failed.status, 200, "збій пропозицій не валить сторінку");
+assert.ok(!(await failed.text()).includes("Замовити для своїх"));
+services = [];
+calls.length = 0;
+row = [{ ...row[0], owner_id: "not-a-uuid" }];
+await profileResponse("p", id, env, now);
+assert.ok(!calls.some(([url]) => url.includes("page_services")), "власник не uuid — у базу не ходимо");
+
 row = [{ ...row[0], owner_id: undefined }];
 assert.ok(html.includes('href="/afisha/kyiv"') && html.includes("destination=50.45,30.52") && html.includes("data-share"));
 

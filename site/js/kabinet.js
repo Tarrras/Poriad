@@ -3,10 +3,10 @@
 // організатора. Вхід (Google або пошта з паролем, docs/web-auth.md) — auth.js, дані —
 // ті самі функції бази, що в застосунку; сторінка перевіряє лише очевидне, решту каже сервер. Чисті правила вгорі (дати,
 // тривалість, медіа, текст для Threads) перевіряє `node tools/kabinet_test.mjs`; DOM — нижче, лише в браузері.
-import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track } from "./poriad.js?v=33";
-import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=33";
+import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track, offerFacts } from "./poriad.js?v=35";
+import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=35";
 import { session, verifyCode, google, completeRedirect, rpc, upload, signOut, inAppBrowser, browserLink, signInWithPassword, signUp, resendSignup,
-  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=33";
+  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=35";
 
 // ---- Дати. Усі п'ять міст в одному поясі; подія з іншим поясом (з застосунку) редагується у своєму.
 export const TZ = "Europe/Kyiv";
@@ -161,7 +161,7 @@ export function priceProblem(price) {
 export const priceParam = (price) => String(price ?? "").trim() ? Math.round(Number(price)) : 0;
 
 // ---- «Пост для Threads» (1.5) — у poriad.js: той самий текст ділить і сторінка події (1.6).
-export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=33";
+export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=35";
 
 // ---- Анімації публікації (1.6, design/lottie/LICENSES.md): корінець запечений кольором музики — фарбуємо в жанр.
 const MUSIC_STUB = [0x60, 0x41, 0xb1].map((v) => v / 255);
@@ -259,6 +259,9 @@ const ERRORS = {
   NOT_ORGANIZER: "Ця дія доступна лише організатору",
   EVENT_FULL: "Вільних місць уже немає",
   TOO_MANY_MOVES: "Забагато спроб. Спробуйте трохи пізніше",
+  SERVICE_INVALID: "Перевірте пропозицію: назва від 3 до 80 символів, людей від 1 до 1000, ціна до 1 000 000 ₴",
+  SERVICES_LIMIT: "Можна до шести пропозицій. Приберіть одну, щоб додати нову",
+  NOT_FOUND: "Цього вже немає. Оновіть сторінку",
   otp_expired: "Код не підійшов або застарів. Надішліть новий",
   over_email_send_rate_limit: "Забагато листів за годину. Спробуйте трохи пізніше",
   over_request_rate_limit: "Забагато спроб. Спробуйте трохи пізніше",
@@ -515,7 +518,7 @@ const cardName = () => nameOf(card);
 const avatarHtml = (name, url) => (url ? `<img src="${esc(url)}" alt="">` : esc([...(name || "?").trim()][0]?.toUpperCase() ?? "?"));
 /** «Акаунт» у шапці — лише з входом, з фото чи літерою. */
 function paintNav() {
-  $("[data-account-link]").hidden = !me;
+  $("[data-account-link]").hidden = $("[data-orders-link]").hidden = !me;
   if (me) $("[data-nav-avatar]").innerHTML = avatarHtml(cardName() || me.email, card?.user_id === me.id ? card.avatar_url : null);
   // Підпис біля кнопки «Опублікувати»: від чийого імені вийде подія.
   const name = me && card?.user_id === me.id ? cardName() : "";
@@ -772,7 +775,7 @@ async function leave({ everywhere = false } = {}) {
 
 function view(name) {
   for (const el of $$("[data-view]")) el.hidden = el.dataset.view !== name;
-  const section = name === "account" ? "account" : "list";
+  const section = name === "account" || name === "orders" ? name : "list";
   for (const link of $$("[data-nav]")) {
     if (link.dataset.nav === section) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -785,6 +788,7 @@ async function route() {
   try {
     if (page === "new") return await showEditor(null);
     if (page === "account") return await showAccount();
+    if (page === "orders") return await showOrders();
     if (page === "e" && UUID.test(id ?? "")) return await (sub === "edit" ? showEditor(id) : sub === "done" ? showDone(id) : showEvent(id));
     return await showList();
   } catch (e) {
@@ -2942,8 +2946,127 @@ function setupEditor() {
   setupPlace();
 }
 
+// ---- Замовлення (docs/orders.md): пропозиції на /p/ і /a/ організатора та запити гостей з них.
+
+let orders = null; // my_services: { services, requests, pages }
+const PEOPLE = ["людина", "людини", "людей"];
+const SERVICE_FIELDS = ["title", "description", "people_min", "people_max", "price_from"];
+
+/** Поля пропозиції → аргументи `save_service` (без p_id і p_position) або `{ error }`; межі ті самі, що в базі. */
+export function serviceDraft({ title = "", description = "", people_min = "", people_max = "", price_from = "" }) {
+  const name = String(title).trim(), about = String(description).trim();
+  const num = (v) => (String(v ?? "").trim() === "" ? null : Number(v));
+  const min = num(people_min), max = num(people_max), price = num(price_from);
+  const people = (n) => n === null || (Number.isInteger(n) && n >= 1 && n <= 1000);
+  if (name.length < 3 || name.length > 80) return { error: "Назва — від 3 до 80 символів" };
+  if (about.length > 600) return { error: "Опис — до 600 символів" };
+  if (!people(min) || !people(max) || (min !== null && max !== null && min > max)) return { error: "Людей — від 1 до 1000, і «від» не більше за «до»" };
+  if (price !== null && !(Number.isInteger(price) && price >= 0 && price <= 1_000_000)) return { error: "Ціна — ціле число гривень, до 1 000 000. Без ціни — «за запитом»" };
+  return { args: { p_title: name, p_description: about || null, p_people_min: min, p_people_max: max, p_price_from: price } };
+}
+/** «пт, 25 грудня · 25 людей»: бажана дата (календарний день, без поясу) і скільки людей. */
+export function requestFacts(r) {
+  const date = r.wish_date ? new Intl.DateTimeFormat("uk-UA", { timeZone: "UTC", weekday: "short", day: "numeric", month: "long" }).format(new Date(`${r.wish_date}T00:00:00Z`)) : "";
+  return [date, r.people ? plural(r.people, PEOPLE) : ""].filter(Boolean).join(" · ");
+}
+/** Відповідь листом: тема з назвою пропозиції, щоб гість упізнав, на що відповідають. */
+export const replyHref = (r) => `mailto:${r.requester_email}?subject=${encodeURIComponent(`Ваш запит: ${r.service_title}`)}`;
+/** Нові запити — число біля «Замовлення» в меню. */
+export const newRequests = (o) => (o?.requests ?? []).filter((r) => r.status === "new").length;
+
+async function loadOrders() {
+  orders = await rpc("my_services").catch(() => null);
+  const count = $("[data-orders-count]"), n = newRequests(orders);
+  count.hidden = !n;
+  count.textContent = n || "";
+}
+
+async function showOrders() {
+  view("orders");
+  const box = $("[data-orders]"), note = $("[data-orders-note]");
+  box.hidden = true;
+  if (!(await signedIn()) && !(await signIn({ lead: "Увійдіть, щоб побачити замовлення." }))) return void (location.hash = "#/");
+  note.textContent = "Завантажуємо…";
+  await loadOrders();
+  note.textContent = orders ? "" : "Не вдалося завантажити. Перевірте інтернет і оновіть сторінку";
+  if (!orders) return;
+  box.hidden = false;
+  $("[data-service-form]").hidden = true;
+  paintOrders();
+}
+
+function requestItem(r) {
+  const archived = r.status === "archived", facts = requestFacts(r), reply = r.requester_email ? esc(replyHref(r)) : "";
+  const sent = new Intl.DateTimeFormat("uk-UA", { timeZone: TZ, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(r.created_at));
+  const phone = r.phone ? `<a href="tel:${esc(r.phone.replace(/[^+\d]/g, ""))}">${esc(r.phone)}</a>` : "";
+  return `<li class="kab-request${archived ? "" : " new"}">
+    <div class="kab-request-head"><b>${esc(r.requester_name || "Гість")}</b><small>${esc(r.service_title)} · ${esc(sent)}</small></div>
+    ${facts ? `<p class="kab-request-facts">${esc(facts)}</p>` : ""}
+    <p class="kab-request-text">${esc(r.message)}</p>
+    <p class="kab-request-contact">${[reply ? `<a href="${reply}">${esc(r.requester_email)}</a>` : "", phone].filter(Boolean).join(" · ")}</p>
+    <div class="kab-row">${reply ? `<a class="btn small primary" href="${reply}">Відповісти</a>` : ""}<button class="btn small" type="button" data-request-archive="${esc(r.id)}" data-to="${!archived}">${archived ? "Повернути" : "В архів"}</button></div>
+  </li>`;
+}
+
+function paintOrders() {
+  const { services = [], requests = [], pages = [] } = orders;
+  const open = requests.filter((r) => r.status !== "archived"), archived = requests.filter((r) => r.status === "archived");
+  $("[data-requests]").innerHTML = open.map(requestItem).join("");
+  $("[data-requests-empty]").hidden = open.length > 0;
+  $("[data-archive]").hidden = !archived.length;
+  $("[data-archived]").innerHTML = archived.map(requestItem).join("");
+  const links = pages.map((p) => `<a href="/${p.kind === "a" ? "a" : "p"}/${esc(p.slug || p.id)}" target="_blank" rel="noopener">${esc(p.name)}</a>`).join(", ");
+  $("[data-pages-line]").innerHTML = pages.length
+    ? `Гості бачать їх на ${pages.length > 1 ? "сторінках" : "сторінці"} ${links} і залишають запит. До шести пропозицій.`
+    : `Пропозиції видно на сторінці вашого закладу, клубу чи артиста. Позначте її в <a href="#/account">«Акаунті»</a> — це хвилина.`;
+  $("[data-services]").innerHTML = services.map((s) =>
+    `<li><span><b>${esc(s.title)}</b><small>${esc(offerFacts(s) || "Ціна за запитом")}</small></span><button class="btn small" type="button" data-service-edit="${esc(s.id)}">Змінити</button><button class="btn small" type="button" data-service-delete="${esc(s.id)}" aria-label="Прибрати ${esc(s.title)}">Прибрати</button></li>`).join("");
+  $("[data-services-empty]").hidden = services.length > 0;
+  $("[data-service-add]").hidden = services.length >= 6 || !$("[data-service-form]").hidden;
+}
+
+function setupOrders() {
+  const root = $('[data-view="orders"]'), form = $("[data-service-form]"), error = $("[data-service-error]"), listError = $("[data-services-error]");
+  let editing = null;
+  const edit = (service) => {
+    editing = service;
+    for (const key of SERVICE_FIELDS) form.elements[key].value = service?.[key] ?? "";
+    error.textContent = "";
+    form.hidden = false;
+    paintOrders();
+    form.elements.title.focus();
+  };
+  const close = () => { form.hidden = true; editing = null; paintOrders(); };
+  const reload = async () => { await loadOrders(); if (orders) paintOrders(); };
+  $("[data-service-add]").addEventListener("click", () => edit(null));
+  $("[data-service-cancel]").addEventListener("click", close);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    act(form.querySelector('[type="submit"]'), { error }, async () => {
+      const draft = serviceDraft(Object.fromEntries(new FormData(form)));
+      if (draft.error) throw new Problem(draft.error);
+      await rpc("save_service", { p_id: editing?.id ?? null, ...draft.args, p_position: editing?.position ?? orders.services.length });
+      await loadOrders();
+      if (orders) close();
+    });
+  });
+  root.addEventListener("click", (event) => {
+    const change = event.target.closest("[data-service-edit]"), remove = event.target.closest("[data-service-delete]"), move = event.target.closest("[data-request-archive]");
+    if (change) edit(orders.services.find((s) => s.id === change.dataset.serviceEdit) ?? null);
+    if (remove && confirm("Прибрати пропозицію зі сторінки? Запити, що вже прийшли, лишаться.")) {
+      act(remove, { error: listError }, async () => { await rpc("delete_service", { p_id: remove.dataset.serviceDelete }); await reload(); });
+    }
+    if (move) {
+      act(move, { error: listError }, async () => {
+        await rpc("archive_service_request", { p_id: move.dataset.requestArchive, p_archived: move.dataset.to === "true" });
+        await reload();
+      });
+    }
+  });
+}
+
 async function start() {
-  ui = await import("./ui.js?v=33");
+  ui = await import("./ui.js?v=35");
   window.poriadReady = true;
   setupAuth();
   setupAccount();
@@ -2951,6 +3074,7 @@ async function start() {
   setupEvent();
   setupTalk();
   setupEditor();
+  setupOrders();
   rpc("pay_online_enabled").then((on) => { payOnlineOn = on !== false; payView(); }).catch(() => {});
   $("[data-signin]").addEventListener("click", () => signIn().then((ok) => ok && route()));
   // Повернення від Google чи з листа: намір несе маршрут і «опублікувати», з якими людина пішла; лист відновлення —
@@ -2975,6 +3099,7 @@ async function start() {
     await signIn({ at: "password" });
   }
   await route();
+  if (me && location.hash !== "#/orders") loadOrders();
 }
 
 if (globalThis.document) start();

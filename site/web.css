@@ -1673,3 +1673,55 @@ main:has([data-t3][hidden]):has([data-hero-note][hidden]) .dock[data-dock="hero"
   .board-head { grid-template-columns: minmax(0, 1fr); }
   .board-head .dock { justify-self: center; margin-top: 8px; }
 }
+
+/* ================= «Замовити» на /p/ і /a/ (docs/orders.md; розмітка — worker/index.mjs, offersBlock і orderSheet) ================= */
+/* Пропозиція — квиток: ліворуч що й для скількох, на корінці ціна. Аркуш запиту бере кроки й поля в «Йду» (.join-sheet). */
+.offers-lead { margin-top: -8px; font: 400 15px/21px var(--font); color: var(--ink-secondary); }
+.offer-list { display: flex; flex-direction: column; gap: 12px; }
+.ticket.offer { --stub-w: 128px; --hole: 9px; --r: var(--r-lg); }
+.offer > .face { gap: 8px; padding: 20px 22px 22px; }
+.offer h3 { font: 800 26px/28px var(--cond); letter-spacing: -.2px; text-wrap: balance; }
+.offer .offer-people { display: inline-flex; align-items: center; gap: 6px; font: 600 15px/20px var(--font); font-variant-numeric: tabular-nums; }
+.offer .offer-people .ico { width: 18px; height: 18px; color: var(--ink-secondary); }
+.offer .about { font: 400 15px/22px var(--font); color: var(--ink-secondary); overflow-wrap: anywhere; }
+.offer .btn { align-self: flex-start; margin-top: 6px; }
+.offer > .stub { padding: 12px 10px; }
+.offer > .stub .t { font-size: 24px; line-height: 26px; white-space: normal; }
+.order-sheet .order-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.order-sheet .field textarea { padding: 12px 16px; min-height: 112px; resize: vertical; font: 400 17px/24px var(--font); }
+.order-sheet .field input[name="people"] { font: 400 17px/22px var(--font); letter-spacing: 0; }
+.order-sheet .fine { font: 400 13px/18px var(--font); color: var(--ink-tertiary); }
+@media (max-width: 640px) {
+  .ticket.offer { --stub-w: 96px; }
+  .offer > .face { padding: 18px 16px 18px; }
+  .offer h3 { font-size: 22px; line-height: 24px; }
+  .offer > .stub .t { font-size: 20px; line-height: 22px; }
+}
+
+/* ---- Кабінет, «Замовлення» (docs/orders.md): запити гостей — картки з листом і діями; пропозиції — рядки, як «своє» в акаунті. */
+.kab-count { margin-left: auto; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; background: var(--accent); color: #fff; font: 700 12px/22px var(--font); text-align: center; font-variant-numeric: tabular-nums; }
+.kab-requests { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.kab-requests:empty { display: none; }
+.kab-request { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; border-radius: var(--r-md); background: var(--surface-muted); }
+.kab-request.new { background: var(--surface); box-shadow: inset 3px 0 0 var(--accent), 0 0 0 1px var(--edge); }
+.kab-request-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.kab-request-head b { font: 700 20px/24px var(--cond); }
+.kab-request-head small, .kab-request-contact { font: 400 14px/20px var(--font); color: var(--ink-secondary); overflow-wrap: anywhere; }
+.kab-request-facts { font: 600 15px/20px var(--font); font-variant-numeric: tabular-nums; }
+.kab-request-text { font: 400 16px/24px var(--font); white-space: pre-line; overflow-wrap: anywhere; }
+.kab-request-contact a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.kab-request .kab-row { margin-top: 4px; }
+.kab-archive summary { cursor: pointer; font: 600 15px/20px var(--font); color: var(--ink-secondary); }
+.kab-archive[open] summary { margin-bottom: 10px; }
+.kab-service-form { display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: var(--r-md); background: var(--surface-muted); }
+.kab-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.kab-service-add { align-self: flex-start; }
+@media (max-width: 520px) { .kab-three { grid-template-columns: 1fr 1fr; } .kab-three > :last-child { grid-column: 1 / -1; } }
+.kab-hint a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+/* Вужче за бічну панель «Замовлення» в шапці — кругла кнопка з гліфом і лічильником, щоб поруч уміщалось «Акаунт». */
+@media (max-width: 1023px) {
+  .kab-nav [data-orders-link] { position: relative; width: 40px; padding: 0; justify-content: center; }
+  .kab-nav [data-orders-link] .ico { display: block; width: 20px; height: 20px; }
+  .kab-nav [data-orders-link] .kab-nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .kab-nav [data-orders-link] .kab-count { position: absolute; top: -4px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; line-height: 18px; font-size: 11px; }
+}

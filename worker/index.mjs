@@ -5,7 +5,7 @@
 
 // Назви, дати й ціна — ті самі правила, що на сайті (site/js/poriad.js, порт TitleRules і формату застосунку).
 // wrangler збирає цей імпорт у воркер; той самий файл сайт віддає браузеру.
-import { displayTitle, overline, stubParts, price, httpsOrNull, ticketHref, esc, linkify, CATEGORIES, playUrl, discover, cardsByIds, fold, tierFirst, inWhen, dayLabel, timeOf, cityOf, plural, EVENTS, icsFile, payNote, payWhen, payWay, PAY_ONLINE_FINE, refundText, addressLocked, lockedAddressText } from "../site/js/poriad.js";
+import { displayTitle, overline, stubParts, price, httpsOrNull, ticketHref, esc, linkify, CATEGORIES, playUrl, discover, cardsByIds, fold, tierFirst, inWhen, dayLabel, timeOf, cityOf, plural, EVENTS, icsFile, payNote, payWhen, payWay, PAY_ONLINE_FINE, refundText, addressLocked, lockedAddressText, offerPeople } from "../site/js/poriad.js";
 import { kabinetPage, geocode, reverse } from "./kabinet.mjs";
 import { track } from "./track.mjs";
 export { esc };
@@ -57,6 +57,8 @@ function csp(...parts) {
 const CSP = {
   event: (env) => csp(BASE, SHARE, supabase(env), storage(env), PROOFS),
   city: () => csp(BASE, SHARE),
+  // Сторінка закладу чи артиста з «Замовити» (docs/orders.md): форма запиту входить і пише в Supabase напряму.
+  profile: (env) => csp(BASE, SHARE, supabase(env)),
   pages: (env) => csp(BASE, MAP, supabase(env), storage(env), LOCAL_MEDIA),
   // Кабінет (worker/kabinet.mjs) тримає токен організатора: картинки — лише свої, сховище й прев'ю з blob:, а не будь-який https.
   kabinet: (env) => csp({ ...BASE, "img-src": "'self' data:" }, MAP, supabase(env), storage(env), LOCAL_MEDIA,
@@ -331,9 +333,9 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
       <div class="stores">${storeButtons(ct)}</div></div>
   </div>
 </article>
-${listed ? (live ? `<script type="module" src="/js/event.js?v=33"></script>` : "") : `${joinSheet(e, ct, now)}
-<script type="module" src="/js/join.js?v=33"></script>`}${promo ? `
-<script type="module" src="/js/promo.js?v=33"></script>` : ""}`,
+${listed ? (live ? `<script type="module" src="/js/event.js?v=35"></script>` : "") : `${joinSheet(e, ct, now)}
+<script type="module" src="/js/join.js?v=35"></script>`}${promo ? `
+<script type="module" src="/js/promo.js?v=35"></script>` : ""}`,
   });
 }
 
@@ -748,7 +750,7 @@ async function profileRoute(request, env, ctx, match) {
 }
 
 export async function profileResponse(kind, key, env, now = new Date()) {
-  const spec = PROFILES[kind], policy = CSP.city();
+  const spec = PROFILES[kind], policy = CSP.profile(env);
   const name = String(key).toLowerCase();
   const by = UUID.test(name) ? "id" : SLUG.test(name) ? "slug" : null;
   if (!by) return html(notFoundPage(spec.lost), 404, policy);
@@ -758,16 +760,21 @@ export async function profileResponse(kind, key, env, now = new Date()) {
     if (!row.ok) throw new Error("db");
     const [who] = await row.json();
     if (!who) return html(notFoundPage(spec.lost), 404, policy);
-    const events = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/${spec.rpc}`, { method: "POST", headers, body: JSON.stringify({ [spec.arg]: who.id }) });
+    const [events, services] = await Promise.all([
+      fetch(`${env.SUPABASE_URL}/rest/v1/rpc/${spec.rpc}`, { method: "POST", headers, body: JSON.stringify({ [spec.arg]: who.id }) }),
+      // Пропозиції — доповнення: збій лишає сторінку з подіями.
+      UUID.test(who.owner_id ?? "") ? fetch(`${env.SUPABASE_URL}/rest/v1/rpc/page_services`, { method: "POST", headers, body: JSON.stringify({ p_owner: who.owner_id }) })
+        .then((r) => (r.ok ? r.json() : [])).catch(() => []) : [],
+    ]);
     if (!events.ok) throw new Error("db");
-    return html(profilePage(kind, who, (await events.json()).filter(isLive), now), 200, policy);
+    return html(profilePage(kind, who, (await events.json()).filter(isLive), now, Array.isArray(services) ? services : []), 200, policy);
   } catch {
     // Збій бази не кешуємо й не видаємо за «не знайдено».
     return html(notFoundPage("Не вдалося завантажити сторінку. Спробуйте ще раз за хвилину."), 503, policy);
   }
 }
 
-export function profilePage(kind, who, cards, now) {
+export function profilePage(kind, who, cards, now, services = []) {
   const { ct } = PROFILES[kind];
   const place = kind === "p";
   const name = String(who.name ?? "");
@@ -786,7 +793,7 @@ export function profilePage(kind, who, cards, now) {
     url,
     from: ct,
     // Сторінку, яку веде власник і на якій є події, бачать пошуковики; решта — лише за посиланням.
-    head: `${who.owner_id && cards.length ? `<meta name="robots" content="index, follow">
+    head: `${who.owner_id && (cards.length || services.length) ? `<meta name="robots" content="index, follow">
 <link rel="canonical" href="${url}">` : `<meta name="robots" content="noindex, follow">`}
 <meta name="apple-itunes-app" content="app-id=6813543772, affiliate-data=ct=${ct}&amp;pt=129478154">`,
     body: `<article class="sheet-box"><div class="detail">
@@ -799,12 +806,71 @@ export function profilePage(kind, who, cards, now) {
   </div>
   ${cards.length ? [...days].map(([day, list]) => `<section class="block"><h2>${esc(day)}</h2><div class="rows">${list.map((c) => cityRow(c, now, !place)).join("")}</div></section>`).join("")
     : `<div class="empty"><b>Поки без подій</b><span>Щойно з’явиться нова, вона буде тут і в застосунку.</span></div>`}
+  ${offersBlock(services)}
   <div class="app-only"><b>Стежте в застосунку</b>
     <ul><li>${icon("bell")}${cards.length ? `Знайдіть «${esc(name)}» у пошуку й натисніть «Стежити»: про нову подію прийде сповіщення`
       : "«Стежити» за закладами й артистами: про нову подію прийде сповіщення"}</li><li>${icon("people")}«Шукаю компанію», якщо нема з ким піти</li><li>${icon("map")}Що ще відбувається поряд — на мапі</li></ul>
     <div class="stores">${storeButtons(ct)}</div></div>
-</div></article>`,
+</div></article>${services.length ? `${orderSheet(name)}
+<script type="module" src="/js/order.js?v=35"></script>` : ""}`,
   });
+}
+
+/** «Замовити для своїх» (docs/orders.md): пропозиції власника сторінки; без них — нічого. */
+export function offersBlock(services) {
+  if (!services.length) return "";
+  return `<section class="block offers" aria-labelledby="offers-title"><h2 id="offers-title">Замовити для своїх</h2>
+    <p class="offers-lead">Приватна подія для вашої компанії, команди чи свята</p>
+    <div class="offer-list">${services.map((s) => {
+      const people = offerPeople(s.people_min, s.people_max), free = s.price_from != null && Number(s.price_from) === 0;
+      // Корінець несе ціну, як квиток; без ціни — «за запитом».
+      const stub = s.price_from == null ? `<small>Ціна</small><b class="t">за запитом</b>`
+        : free ? `<b class="t">Безкоштовно</b>` : `<small>від</small><b class="t">${Number(s.price_from).toLocaleString("uk-UA")} ₴</b>`;
+      return `<article class="ticket offer"><div class="face"><h3>${esc(s.title)}</h3>${people ? `<p class="offer-people">${icon("people")}${esc(people)}</p>` : ""}${s.description ? `<p class="about">${linkify(s.description)}</p>` : ""}
+      <button class="btn secondary" type="button" data-order="${esc(s.id)}" data-order-title="${esc(s.title)}">Залишити запит</button></div>
+      <div class="stub">${stub}</div></article>`;
+    }).join("")}</div></section>`;
+}
+
+/** Аркуш запиту: однаковий для всіх і кешується зі сторінкою; вхід, поля й відповідь веде site/js/order.js. */
+function orderSheet(name) {
+  return `<dialog class="install join-sheet order-sheet" aria-labelledby="order-head" data-order-sheet data-organizer-name="${esc(name)}">
+<div class="install-box">
+  <button class="round" type="button" data-close aria-label="Закрити">${icon("close")}</button>
+  <section data-step="form">
+    <h2 id="order-head" data-head>Запит</h2>
+    <form data-form="order" novalidate>
+      <div class="order-two"><label class="field"><span>Коли</span><input type="date" name="date"></label>
+        <label class="field"><span>Скільки людей</span><input type="number" name="people" inputmode="numeric" min="1" max="1000"></label></div>
+      <label class="field"><span>Що хочете</span><textarea name="message" rows="4" maxlength="1000" required placeholder="Привід, місце, побажання"></textarea></label>
+      <label class="field"><span>Телефон, якщо зручніше</span><input type="tel" name="phone" autocomplete="tel" maxlength="32"></label>
+      <p class="error" data-error role="alert"></p>
+      <button class="btn primary" type="submit">Надіслати запит</button>
+    </form>
+    <p class="fine">Організатор побачить ваше ім’я, пошту й те, що ви напишете. Відповідь прийде на пошту.</p>
+  </section>
+  <section data-step="email" hidden>
+    <h2>Куди відповісти</h2>
+    <p class="lead">Увійдіть кодом з пошти — на неї організатор і відповість.</p>
+    <form data-form="email"><label class="field"><span>Ваша пошта</span><input type="email" name="email" autocomplete="email" required></label>
+      <p class="error" data-error role="alert"></p>
+      <button class="btn primary" type="submit">Надіслати код</button></form>
+    <p class="fine">Продовжуючи, ви підтверджуєте, що вам уже є 18, і погоджуєтесь з <a href="/terms.html">Умовами користування</a> та <a href="/privacy.html">Політикою конфіденційності</a>.</p>
+  </section>
+  <section data-step="code" hidden>
+    <h2>Код з листа</h2>
+    <p class="lead">Надіслали на <b data-email></b>.</p>
+    <form data-form="code"><label class="field"><span>Код з листа</span><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8" required></label>
+      <p class="error" data-error role="alert"></p>
+      <button class="btn primary" type="submit">Підтвердити й надіслати</button></form>
+    <p class="links"><button class="link" type="button" data-back>Інша пошта</button></p>
+  </section>
+  <section data-step="sent" hidden>
+    <h2 data-sent-head>Запит надіслано</h2>
+    <p class="lead" data-sent-text></p>
+    <button class="btn" type="button" data-close>Готово</button>
+  </section>
+</div></dialog>`;
 }
 
 function storeButtons(ct = "event") {
@@ -834,8 +900,8 @@ function layout({ title, description, image, url, head, body, from = "event" }) 
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 ${head}
 <link rel="preload" href="/fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/tokens.css?v=33">
-<link rel="stylesheet" href="/web.css?v=33">
+<link rel="stylesheet" href="/tokens.css?v=35">
+<link rel="stylesheet" href="/web.css?v=35">
 <link rel="icon" href="/icon.png">
 </head>
 <body class="event-page">

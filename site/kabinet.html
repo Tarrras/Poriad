@@ -11,11 +11,11 @@
 <meta name="theme-color" content="#F3EEE4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=33">
-<link rel="stylesheet" href="web.css?v=33">
+<link rel="stylesheet" href="tokens.css?v=35">
+<link rel="stylesheet" href="web.css?v=35">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script type="module" src="js/kabinet.js?v=33"></script>
+<script type="module" src="js/kabinet.js?v=35"></script>
 </head>
 <body class="kab">
 
@@ -26,6 +26,7 @@
     <a class="btn primary kab-nav-new" href="#/new"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-plus"/></svg>Створити подію</a>
     <nav class="links" aria-label="Кабінет">
       <a href="#/" data-nav="list" aria-current="page"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-ticket"/></svg>Мої події</a>
+      <a class="btn small" href="#/orders" data-nav="orders" data-orders-link hidden><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-chat"/></svg><span class="kab-nav-label">Замовлення</span><span class="kab-count" data-orders-count hidden></span></a>
       <a class="btn small kab-me-link" href="#/account" data-nav="account" data-account-link hidden><span class="kab-avatar tiny" data-nav-avatar aria-hidden="true"></span>Акаунт</a>
     </nav>
     <nav class="kab-nav-site" aria-label="Сайт">
@@ -296,6 +297,49 @@
         <div class="kab-row"><button class="btn primary" type="submit" data-submit>Опублікувати</button></div>
       </form>
       <aside class="kab-preview" aria-label="Квиток-чернетка"><p class="overline">Так подію побачать гості</p><div data-preview inert></div></aside>
+    </div>
+  </section>
+
+  <!-- Замовлення (docs/orders.md): пропозиції для приватних подій на /p/ і /a/ організатора та запити гостей з них. -->
+  <section data-view="orders" hidden>
+    <a class="kab-back" href="#/">← Мої події</a>
+    <div class="kab-head"><h1>Замовлення</h1></div>
+    <p class="kab-note" data-orders-note role="status"></p>
+    <div class="kab-settings" data-orders hidden>
+      <section class="kab-card" aria-labelledby="kab-requests-title">
+        <div class="kab-card-head">
+          <h2 class="kab-card-title" id="kab-requests-title">Запити</h2>
+          <p class="kab-hint">Кожен приходить і на пошту. Відповідайте листом: гість отримає його на свою пошту.</p>
+        </div>
+        <div class="kab-card-body">
+          <ul class="kab-requests" data-requests></ul>
+          <p class="kab-hint" data-requests-empty>Запити з вашої сторінки з’являться тут і прийдуть на пошту.</p>
+          <details class="kab-archive" data-archive hidden><summary>Архів</summary><ul class="kab-requests" data-archived></ul></details>
+        </div>
+      </section>
+      <section class="kab-card" aria-labelledby="kab-services-title">
+        <div class="kab-card-head">
+          <h2 class="kab-card-title" id="kab-services-title">Що можна замовити</h2>
+          <p class="kab-hint" data-pages-line></p>
+        </div>
+        <div class="kab-card-body">
+          <p class="kab-hint" data-services-empty>Додайте, що можна замовити: квіз для команди, майстер-клас на день народження, екскурсію для своїх.</p>
+          <ul class="kab-claims" data-services></ul>
+          <form class="kab-service-form" data-service-form novalidate hidden>
+            <label class="kab-field"><span>Назва</span><input name="title" maxlength="80" required placeholder="Квіз для команди"></label>
+            <label class="kab-field"><span>Опис <small>(необовʼязково)</small></span><textarea name="description" rows="3" maxlength="600" placeholder="Що входить, скільки триває, де можна провести"></textarea></label>
+            <div class="kab-three">
+              <label class="kab-field"><span>Людей від</span><input name="people_min" type="number" inputmode="numeric" min="1" max="1000"></label>
+              <label class="kab-field"><span>до</span><input name="people_max" type="number" inputmode="numeric" min="1" max="1000"></label>
+              <label class="kab-field"><span>Ціна від, ₴</span><input name="price_from" type="number" inputmode="numeric" min="0" max="1000000" placeholder="за запитом"></label>
+            </div>
+            <p class="kab-error" data-service-error role="alert"></p>
+            <div class="kab-row"><button class="btn primary" type="submit">Зберегти</button><button class="btn" type="button" data-service-cancel>Скасувати</button></div>
+          </form>
+          <p class="kab-error" data-services-error role="alert"></p>
+          <button class="btn kab-service-add" type="button" data-service-add><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-plus"/></svg>Додати пропозицію</button>
+        </div>
+      </section>
     </div>
   </section>
 

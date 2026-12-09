@@ -457,6 +457,20 @@ export function plural(n, [one, few, many]) {
 }
 export const EVENTS = ["подія", "події", "подій"];
 
+// ---- «Замовити» (docs/orders.md): пропозиція організатора — рядки під назвою на /p/, /a/ і в кабінеті.
+const PEOPLE_OF = (n) => (n % 10 === 1 && n % 100 !== 11 ? "людини" : "людей");
+/** «20–60 людей», «від 20 людей», «до 21 людини»; без меж — "". */
+export function offerPeople(min, max) {
+  const a = Number(min) || 0, b = Number(max) || 0;
+  if (a && b) return a === b ? `${a} ${PEOPLE_OF(a)}` : `${a}–${b} ${PEOPLE_OF(b)}`;
+  if (a) return `від ${a} ${PEOPLE_OF(a)}`;
+  return b ? `до ${b} ${PEOPLE_OF(b)}` : "";
+}
+/** «від 8 000 ₴»; 0 — «безкоштовно»; не вказано — "". */
+export const offerPrice = (from) => (from == null || from === "" ? "" : Number(from) === 0 ? "безкоштовно" : `від ${Number(from).toLocaleString("uk-UA")} ₴`);
+/** Рядок під назвою: «20–60 людей · від 8 000 ₴». */
+export const offerFacts = (s) => [offerPeople(s.people_min, s.people_max), offerPrice(s.price_from)].filter(Boolean).join(" · ");
+
 // ---- QR-код (ISO 18004): байтовий режим, рівень M, версії 1–6 (до 106 байтів; посиланню на подію вистачає 4-ї).
 // Маску вибирає штраф, як у `npx qrcode`, тож poriad.app/app дає той самий знак, що друкувався раніше (site_test).
 
