@@ -7,8 +7,8 @@
 // відкривали застосунок (docs/guest-channel.md), а учаснику — про рішення організатора й місце з черги
 // (docs/organizers-1.5.md, 1.1) і лист після запису з сайту (`web_join`, лише листом), а щопонеділка — звіт
 // організаторам (`report`, лише листом, docs/organizer-tools.md), а учасникам і організатору — «зібралась», «не набралось» і
-// «бракує» події з порогом (`gather`, docs/gathering.md), а на запит зі сторінки організатора — два листи
-// (`service_request`, docs/orders.md).
+// «бракує» події з порогом (`gather`, docs/gathering.md), а на запит на приватну подію зі сторінки закладу чи
+// артиста — два листи (`service_request`, docs/orders.md).
 // Вона вирішує, кому слати, бере токени й шле у FCM (Android) і APNs (iOS). Хто не має жодного пристрою, отримує лист
 // (Resend), але лише там, де від нього чекають відповіді чи змінилась його подія: `MAIL_KINDS` у mail.ts.
 // Тихі години для «Стежити» (22:00–09:00 за Києвом) тримає база в `private.notify_push`, ще до виклику: сюди нічний
@@ -57,7 +57,7 @@ type Payload =
   | { type: "report"; user_ids: string[] }
   // Поріг «Зберемо — проведемо» (20261212120000): тригер рішення й крон. forced — «Проводимо попри все».
   | { type: "gather"; change: GatherChange; event_id: string; forced?: boolean }
-  // Запит зі сторінки організатора (20261213120000): лише листами, пуша застосунки ще не знають.
+  // Запит на приватну подію (20261213120000): лише листами, пуша застосунки ще не знають.
   | { type: "service_request"; request_id: string };
 
 type EventKind = "moved" | "cancelled";
@@ -646,17 +646,17 @@ async function sendReports(db: ReturnType<typeof createClient>, people: string[]
   return deliver(letters);
 }
 
-/** Запит з `/o/`: організатору (Reply-To — пошта гостя) і підтвердження гостю. Без пошти гостя не шлемо нічого. */
+/** Запит на приватну подію: організатору (Reply-To — пошта гостя) і підтвердження гостю. Без пошти гостя не шлемо нічого. */
 async function sendServiceRequest(db: ReturnType<typeof createClient>, id: string): Promise<{ mailed: number; mail_error?: string }> {
   const { data: r } = await db.from("service_requests").select("organizer_id,requester_id,service_title,wish_date,people,message,phone").eq("id", id).maybeSingle();
   if (!r) return { mailed: 0 };
   const [{ data: people }, [to], [from]] = await Promise.all([
-    db.from("profiles").select("id,display_name,slug").in("id", [r.organizer_id, r.requester_id]),
+    db.from("profiles").select("id,display_name").in("id", [r.organizer_id, r.requester_id]),
     confirmedEmails(db, [r.organizer_id]), confirmedEmails(db, [r.requester_id]),
   ]);
   const host = people?.find((p) => p.id === r.organizer_id), guest = people?.find((p) => p.id === r.requester_id);
   if (!host || !guest || !from) return { mailed: 0 };
-  const mails = serviceRequestMails({ organizer: host.display_name, slug: host.slug, requester: guest.display_name, email: from,
+  const mails = serviceRequestMails({ organizer: host.display_name, requester: guest.display_name, email: from,
     phone: r.phone, wish_date: r.wish_date, people: r.people, message: r.message, service_title: r.service_title });
   return deliver([...(to ? [{ to, reply_to: from, ...mails.organizer }] : []), { to: from, ...mails.requester }]);
 }

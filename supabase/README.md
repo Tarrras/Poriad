@@ -446,10 +446,10 @@ R6–R7).
   `my_events`, `address_hidden`, `feed_tiers`, `promo_pins`, `lineup_series`, `pay_online*`, `event_state_client`,
   `companions`, `hand_over_account`, `event_city`, `web_join_mail`, `attendees`, `safety`, `ugc_and_limits`,
   `event_media`, `event_price`, `event_prepay`, `invites`.
-- `20261213120000_orders.sql` — «Замовити» (docs/orders.md): `profiles.slug` (сторінка `/o/`), `services` (до 6
-  пропозицій), `service_requests` (запити гостей; таблиці закриті, лише RPC), `set_my_page`, `my_page`, `save_service`,
-  `delete_service`, `organizer_page`, `organizer_events`, `organizer_slug`, `request_service` (підтверджена пошта,
+- `20261213120000_orders.sql` — «Замовити» (docs/orders.md): `services` (до 6 пропозицій організатора, видно на
+  його сторінках `/p/` і `/a/` за `owner_id`), `service_requests` (запити гостей зі знімком назви; таблиці закриті,
+  лише RPC), `my_services`, `page_services`, `save_service`, `delete_service`, `request_service` (підтверджена пошта,
   1 запит організатору й 3 усього за добу), `archive_service_request`; тригер → пуш `type: service_request` (два листи:
-  організатору з Reply-To гостя й гостю). `tests/orders.sql` — PASS на dev 2026-12-09, як і `page_slugs`, `gathering`,
-  `web_join_mail`, `account_deletion`, `feed_tiers`, `safety` (`profiles.sql` падає на даних dev: `created_at` з
-  auth.users, без зв'язку з міграцією). `push` v33 на dev.
+  організатору з Reply-To гостя й гостю). `tests/orders.sql` — PASS на dev 2026-12-09, як і `owned_places`,
+  `claim_place_artist`, `page_slugs`, `gathering`, `web_join_mail`, `account_deletion`, `safety` (`profiles.sql` падає
+  на даних dev: `created_at` з auth.users, без зв'язку з міграцією). `push` v34 на dev.
