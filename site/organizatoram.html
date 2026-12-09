@@ -18,7 +18,7 @@
 <link rel="canonical" href="https://poriad.app/organizatoram">
 <link rel="preload" href="fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="tokens.css?v=33">
-<link rel="stylesheet" href="web.css?v=33">
+<link rel="stylesheet" href="web.css?v=34">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <script src="js/boot.js?v=33"></script>
@@ -143,6 +143,33 @@
   </div>
 </section>
 
+<!-- «Зберемо — проведемо» (docs/gathering.md): праворуч той самий блок порога, що бачить гість на /e/, лише без живих даних. -->
+<section class="section" id="gather">
+  <div class="wrap gathers">
+    <div>
+      <h2 class="h2 reveal">Не знаєте, чи зберете людей?</h2>
+      <p class="copy reveal d06">Поставте мінімум: подія відбудеться, якщо до дедлайну запишеться, скажімо, восьмеро. Поки людей бракує, сторінка показує, скільки ще треба, і&nbsp;просить тих, хто вже записався, покликати друзів.</p>
+      <div class="slip reveal d12">
+        <div class="group"><h3>Як вирішиться</h3>
+          <div class="ln"><span>Набралось вісім</span><span>подія відбудеться</span></div>
+          <div class="ln"><span>До дедлайну менше</span><span>скасуємо самі</span></div>
+          <div class="ln"><span>Хочете провести</span><span>одна кнопка</span></div></div>
+        <div class="total"><span>Написати кожному учаснику</span><b>на нас</b></div>
+      </div>
+    </div>
+
+    <div class="gather-demo reveal d10">
+      <div class="gather cat-games">
+        <b>Відбудеться, якщо збереться 8</b><span data-gather-sub>Вже 5 · ще 3 до чт, 12:00</span>
+        <span class="seats" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span>
+        <p class="mine">Ви в списку. Бракує ще 3 — покличте друзів</p>
+        <span class="btn secondary"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-share"/></svg>Покликати друзів</span>
+      </div>
+      <p class="hint">Так подію з&nbsp;порогом бачить гість за вашим посиланням. Мінімум і&nbsp;дедлайн ставите в&nbsp;розділі «Запис», коли гості записуються через «Поряд».</p>
+    </div>
+  </div>
+</section>
+
 <!-- Під ваш формат: у кожної ролі — свої можливості, на корінці — головний факт ролі. Обіцяємо лише те, що кабінет уже вміє. -->
 <section class="section" id="roles">
   <div class="wrap">
@@ -216,6 +243,7 @@
           <div class="item"><div class="ln"><span>Без застосунку</span><span>Google чи пошта</span></div><p>Гість записується просто на сторінці події.</p></div>
           <div class="item"><div class="ln"><span>За підтвердженням</span><span>якщо хочете</span></div><p>Ви вирішуєте, кого взяти.</p></div>
           <div class="item"><div class="ln"><span>Черга</span><span>сама</span></div><p>Звільнене місце отримує перший у черзі.</p></div>
+          <div class="item"><div class="ln"><span>Мінімум людей</span><span>до дедлайну</span></div><p>Не набереться — скасуємо самі й напишемо кожному.</p></div>
           <div class="item"><div class="ln"><span>Адреса</span><span>лише учасникам</span></div><p>Іншим видно тільки місто.</p></div>
           <div class="item"><div class="ln"><span>Лише за посиланням</span><span>не на мапі</span></div><p>І не в пошуку: прийдуть ті, кому надішлете.</p></div></div>
       </div>
