@@ -95,6 +95,18 @@ Everything a client may do is decided in Postgres:
   deadline and outside quiet hours in the event's zone, it sends a reminder. Pushes go as `type: gather` to the `push`
   function, which sends kind `moved` (`gathered`, `gather_short`) or `cancelled` (`unmet`) with the exact `change`,
   so released apps show the server text and open the event; the plain "Подію скасовано" push is skipped for `unmet`.
+- **Organizer page and requests** ("Замовити", [docs/orders.md](../orders.md), migration `20261213120000_orders`).
+  An organizer turns on `poriad.app/o/{slug}` with `set_my_page` (`profiles.slug`, same pattern as `places.slug`;
+  `null` turns it off). The page is visible only while the slug is set, the account is active and the viewer is not
+  blocked either way, as with `profile_card`. `public.services` holds up to 6 offers ("Квіз для команди · 20–60 людей
+  · від 8 000 ₴"); `public.service_requests` holds what signed-in guests send through `request_service`. Both tables
+  are closed: only RPCs read and write them. Guests read `organizer_page`, `organizer_events` (the organizer's
+  `private.indexable` events, at most 30, empty when the page is off) and `organizer_slug` (the link from `/e/`).
+  The cabinet reads `my_page` (address, offers, 180 days of requests with the guest's e-mail taken from `auth.users`).
+  `request_service` needs a confirmed e-mail and allows 1 request per organizer and 3 in total per guest per 24 h.
+  An insert trigger sends `type: service_request` to `push`, which mails the organizer (Reply-To is the guest, the
+  button opens `kabinet#/page`) and the guest (a confirmation). There is no app push for it yet, and no money
+  goes through Poriad.
 - **Discovery** is `search_events_in_view` for the map and home, `event_details` for one event, and
   `search_places`, `place_events` and artist RPCs for search.
 - **Notifications** start in the database. Triggers (new chat message, join request, cancellation or

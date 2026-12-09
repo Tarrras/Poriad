@@ -166,3 +166,58 @@ ${nudge ? p(nudge) : ""}${list}<p style="margin:0 0 32px"><a href="${esc(button.
 </body></html>`;
   return { subject, html, text };
 }
+
+// ---- Запит на приватну подію з `/o/{slug}` (docs/orders.md, «Листи»): організатору — сам запит, «Відповісти» в
+// поштовику пише гостю (Reply-To ставить index.ts); гостю — що надіслали й звідки чекати відповідь. Текст гостя
+// організатор отримує з нашої адреси, тож усі рядки від людей — без посилань ([unlink]), крім пошти гостя: вона
+// підтверджена, і посиланням їй бути можна.
+
+export type ServiceRequest = { organizer: string; slug: string | null; requester: string; email: string; phone: string | null;
+  wish_date: string | null; people: number | null; message: string; service_title: string | null };
+
+function wishDay(date: string): string {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString("uk-UA", { weekday: "short", day: "numeric", month: "long", timeZone: "UTC" });
+}
+
+function letter(heading: string, blocks: { text: string; style?: string }[], button: { label: string; url: string } | null, why: string) {
+  const p = (s: string, style = "") => `<p style="margin:0 0 16px;${style}">${esc(s)}</p>`;
+  const text = [heading, ...blocks.map((b) => b.text), ...(button ? [`${button.label}: ${button.url}`] : []), "", "—", why].join("\n");
+  const html = `<!doctype html><html lang="uk"><body style="margin:0;padding:24px;background:#ffffff;color:#1a1a1a;font:16px/1.5 -apple-system,Segoe UI,Roboto,sans-serif">
+<div style="max-width:520px">
+${p(heading, "font-size:20px;font-weight:600")}
+${blocks.map((b) => p(b.text, b.style)).join("")}${button ? `<p style="margin:0 0 32px"><a href="${esc(button.url)}" style="display:inline-block;padding:12px 20px;background:#1a1a1a;color:#ffffff;border-radius:8px;text-decoration:none">${esc(button.label)}</a></p>` : ""}
+<p style="margin:0;color:#666666;font-size:13px">${esc(why)}</p>
+</div>
+</body></html>`;
+  return { html, text };
+}
+
+export function serviceRequestMails(r: ServiceRequest): { organizer: Mail; requester: Mail } {
+  const cut = (s: string) => { s = s.replace(/\s+/g, " ").trim(); return s.length <= SUBJECT_MAX ? s : `${s.slice(0, SUBJECT_MAX - 1).trimEnd()}…`; };
+  const service = r.service_title ? unlink(r.service_title) : null;
+  const facts = [
+    ...(r.wish_date ? [`Коли: ${wishDay(r.wish_date)}`] : []),
+    ...(r.people ? [`Скільки людей: ${r.people}`] : []),
+  ];
+  const message = { text: unlink(r.message), style: "white-space:pre-line;padding:12px 16px;background:#f5f5f5;border-radius:8px" };
+  const phone = r.phone ? [`Телефон: ${r.phone}`] : [];
+
+  const toOrganizer = letter(service ? `Запит: ${service}` : "Запит на приватну подію", [
+    { text: `Від: ${unlink(r.requester)}` }, ...facts.map((text) => ({ text })), message,
+    { text: [`Пошта: ${r.email}`, ...phone].join("\n"), style: "white-space:pre-line" },
+    { text: "Щоб відповісти, просто відповідайте на цей лист: він піде гостю на пошту." },
+  ], { label: "Усі запити", url: `${SITE}/kabinet#/page` },
+  "Ви отримали цей лист, бо ввімкнули свою сторінку в «Поряд». Повідомлення написав гість, ми його не перевіряємо.");
+
+  const toRequester = letter(`Запит надіслано: ${unlink(r.organizer)}`, [
+    { text: `${unlink(r.organizer)} відповість на цю пошту.` },
+    { text: service ? `Ваш запит: ${service}` : "Ваш запит:" }, ...facts.map((text) => ({ text })), message, ...phone.map((text) => ({ text })),
+    { text: "«Поряд» не приймає оплату: про ціну й оплату домовляйтесь з організатором напряму." },
+  ], r.slug ? { label: "Сторінка організатора", url: `${SITE}/o/${r.slug}` } : null,
+  "Ви отримали цей лист, бо надіслали запит через «Поряд».");
+
+  return {
+    organizer: { subject: cut(r.service_title ? `Запит: ${r.service_title}` : "Запит на приватну подію"), ...toOrganizer },
+    requester: { subject: cut(`Запит надіслано: ${r.organizer}`), ...toRequester },
+  };
+}

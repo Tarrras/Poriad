@@ -139,3 +139,28 @@ console.log("mail: ok");
   assert.ok(reportMail({ name: "<b>", followers: 0, followers_week: 0, events: [soon] }, now).html.includes("Вітаємо, &lt;b&gt;!"));
 }
 console.log("report ok");
+
+// Запит зі сторінки організатора: організатору — увесь запит і пошта гостя, гостю — підтвердження.
+{
+  const { serviceRequestMails } = await import("./mail.ts");
+  const base = { organizer: "Квіз.Club", slug: "kviz-club", requester: "Олена", email: "olena@example.com", phone: "+380 (67) 123-45-67",
+    wish_date: "2026-12-20", people: 25, message: "Корпоратив.\nМожна на Подолі?", service_title: "Квіз для команди" };
+  const { organizer: o, requester: g } = serviceRequestMails(base);
+  assert.equal(o.subject, "Запит: Квіз для команди");
+  assert.ok(o.text.startsWith("Запит: Квіз для команди\nВід: Олена\nКоли: нд, 20 грудня\nСкільки людей: 25\nКорпоратив.\u2060\nМожна на Подолі?\n"), o.text);
+  assert.ok(o.text.includes("Пошта: olena@example.com\nТелефон: +380 (67) 123-45-67") && o.text.includes("Усі запити: https://poriad.app/kabinet#/page"));
+  assert.ok(o.html.includes('href="https://poriad.app/kabinet#/page"') && o.html.includes("white-space:pre-line"));
+  assert.equal(g.subject, "Запит надіслано: Квіз.Club", "тема без розривів");
+  assert.ok(g.text.startsWith("Запит надіслано: Квіз.⁠Club\nКвіз.⁠Club відповість на цю пошту.\nВаш запит: Квіз для команди\n"), g.text);
+  assert.ok(g.html.includes('href="https://poriad.app/o/kviz-club"') && g.text.includes("не приймає оплату"));
+  assert.ok(!g.text.includes("Пошта:"), "гостю його ж пошту не повторюємо");
+
+  // Без пропозиції, дати, кількості й телефону; сторінку вимкнули — без кнопки. Посилання в тексті гостя розірвано.
+  const bare = serviceRequestMails({ ...base, slug: null, phone: null, wish_date: null, people: null, service_title: null, message: "Див. evil.com <b>" });
+  assert.equal(bare.organizer.subject, "Запит на приватну подію");
+  assert.ok(!/Коли:|Скільки людей:|Телефон:/.test(bare.organizer.text + bare.requester.text));
+  assert.ok(bare.organizer.text.includes("evil.⁠com") && bare.organizer.html.includes("evil.⁠com &lt;b&gt;"));
+  assert.ok(!bare.requester.html.includes("<a ") && bare.requester.text.includes("Ваш запит:\n"));
+  assert.ok(serviceRequestMails({ ...base, service_title: "Я".repeat(200) }).organizer.subject.length <= 150);
+}
+console.log("service request ok");
