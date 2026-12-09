@@ -220,3 +220,50 @@ export function serviceRequestMails(r: ServiceRequest): { organizer: Mail; reque
     requester: { subject: cut(`Запит надіслано: ${r.organizer}`), ...toRequester },
   };
 }
+
+// ---- «Сцени» (docs/scenes.md): заявка на вільний вечір — закладу («Відповісти» пише організатору), рішення —
+// організатору («Відповісти» пише закладу, Reply-To ставить index.ts). Рядки від людей — без посилань ([unlink]).
+
+export type NightMail = { status: "new" | "accepted" | "declined"; people: number | null; message: string; organizer: string;
+  organizer_email: string | null; history: { events: number; people: number; upcoming: number }; place: string;
+  address: string | null; owner_email: string | null; day: string; time_from: string; time_to: string | null };
+
+const nightWhen = (n: NightMail) => `${wishDay(n.day)}, ${n.time_from}${n.time_to ? `–${n.time_to}` : ""}`;
+const cutSubject = (s: string) => { s = s.replace(/\s+/g, " ").trim(); return s.length <= SUBJECT_MAX ? s : `${s.slice(0, SUBJECT_MAX - 1).trimEnd()}…`; };
+
+/** Що організатор уже провів у «Поряд» — заклад вирішує за цим рядком. */
+export function historyLine(h: NightMail["history"]): string {
+  if (!h.events && !h.upcoming) return "У «Поряд» ще не проводили подій.";
+  return `У «Поряд»: ${[h.events ? `проведено подій — ${h.events}` : "", h.people ? `записалось людей — ${h.people}` : "",
+    h.upcoming ? `попереду — ${h.upcoming}` : ""].filter(Boolean).join(", ")}.`;
+}
+
+export function nightRequestMail(n: NightMail): Mail {
+  const when = nightWhen(n), place = unlink(n.place), who = unlink(n.organizer);
+  const body = letter(`Заявка на вечір: ${who}`, [
+    { text: `${when} · ${place}` }, { text: historyLine(n.history) },
+    ...(n.people ? [{ text: `Скільки людей: ${n.people}` }] : []),
+    { text: unlink(n.message), style: "white-space:pre-line;padding:12px 16px;background:#f5f5f5;border-radius:8px" },
+    ...(n.organizer_email ? [{ text: `Пошта: ${n.organizer_email}` }] : []),
+    { text: "Прийняти чи відмовити — у кабінеті. Щоб уточнити деталі, просто відповідайте на цей лист: він піде організатору." },
+  ], { label: "Прийняти чи відмовити", url: `${SITE}/kabinet#/scenes` },
+  "Ви отримали цей лист, бо опублікували вільний вечір у «Поряд». Повідомлення написав організатор, ми його не перевіряємо.");
+  return { subject: cutSubject(`Заявка на ${when}: ${n.organizer}`), ...body };
+}
+
+export function nightDecisionMail(n: NightMail): Mail {
+  const when = nightWhen(n), place = unlink(n.place);
+  const why = "Ви отримали цей лист, бо подали заявку на вечір через «Поряд».";
+  if (n.status === "accepted") {
+    const body = letter(`Вечір ваш: ${place}`, [
+      { text: when }, ...(n.address ? [{ text: `Адреса: ${unlink(n.address)}` }] : []),
+      { text: "Заклад погодив вашу заявку. Створіть подію: адресу й час ми вже заповнили." },
+      { text: "Деталі уточнюйте із закладом: просто відповідайте на цей лист." },
+    ], { label: "Створити подію", url: `${SITE}/kabinet#/scenes` }, why);
+    return { subject: cutSubject(`Вечір ваш: ${n.place}, ${when}`), ...body };
+  }
+  const body = letter(`${place}: цей вечір не вийде`, [
+    { text: when }, { text: "Заклад не зможе прийняти вашу подію цього вечора. Подивіться інші вільні вечори." },
+  ], { label: "Інші вільні вечори", url: `${SITE}/kabinet#/scenes` }, why);
+  return { subject: cutSubject(`${n.place}: вечір ${when} не вийде`), ...body };
+}

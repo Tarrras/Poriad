@@ -453,3 +453,8 @@ R6–R7).
   організатору з Reply-To гостя й гостю). `tests/orders.sql` — PASS на dev 2026-12-09, як і `owned_places`,
   `claim_place_artist`, `page_slugs`, `gathering`, `web_join_mail`, `account_deletion`, `safety` (`profiles.sql` падає
   на даних dev: `created_at` з auth.users, без зв'язку з міграцією). `push` v34 на dev.
+- `20261214120000_scenes.sql` — «Сцени» (docs/scenes.md): `venue_nights` (вільні вечори закладу з власником, до 40
+  відкритих наперед), `night_requests` (заявки організаторів; обидві таблиці закриті, лише RPC), `open_nights`
+  (anon), `my_scenes`, `save_nights`, `delete_night`, `request_night` (підтверджена пошта, 1 на вечір і 5 за добу),
+  `decide_night_request`, `night_request_mail` (лише service_role); тригер → пуш `night_request` / `night_decision`.
+  `tests/scenes.sql` — PASS на dev 2026-12-09.

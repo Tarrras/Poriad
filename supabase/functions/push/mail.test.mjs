@@ -164,3 +164,30 @@ console.log("report ok");
   assert.ok(serviceRequestMails({ ...base, service_title: "Я".repeat(200) }).organizer.subject.length <= 150);
 }
 console.log("service request ok");
+
+// «Сцени»: заявка закладу з історією організатора; рішення організатору — прийнято з адресою, відмова з кнопкою.
+{
+  const { historyLine, nightDecisionMail, nightRequestMail } = await import("./mail.ts");
+  const base = { status: "new", people: 30, message: "Квіз щотижня.\nДив. evil.com", organizer: "Квіз.Club", organizer_email: "q@example.com",
+    history: { events: 3, people: 41, upcoming: 1 }, place: "Бар «Тиша»", address: "вул. Тестова, 1", owner_email: "bar@example.com",
+    day: "2026-12-22", time_from: "19:00", time_to: "01:00" };
+  assert.equal(historyLine(base.history), "У «Поряд»: проведено подій — 3, записалось людей — 41, попереду — 1.");
+  assert.equal(historyLine({ events: 0, people: 0, upcoming: 2 }), "У «Поряд»: попереду — 2.");
+  assert.equal(historyLine({ events: 0, people: 0, upcoming: 0 }), "У «Поряд» ще не проводили подій.");
+
+  const r = nightRequestMail(base);
+  assert.equal(r.subject, "Заявка на вт, 22 грудня, 19:00–01:00: Квіз.Club");
+  assert.ok(r.text.startsWith("Заявка на вечір: Квіз.⁠Club\nвт, 22 грудня, 19:00–01:00 · Бар «Тиша»\nУ «Поряд»: проведено подій — 3"), r.text);
+  assert.ok(r.text.includes("Скільки людей: 30") && r.text.includes("evil.⁠com") && r.text.includes("Пошта: q@example.com"));
+  assert.ok(r.html.includes('href="https://poriad.app/kabinet#/scenes"'));
+  assert.ok(!nightRequestMail({ ...base, people: null, time_to: null }).text.includes("Скільки людей"));
+  assert.ok(nightRequestMail({ ...base, time_to: null }).text.includes("вт, 22 грудня, 19:00 · "));
+
+  const yes = nightDecisionMail({ ...base, status: "accepted" });
+  assert.equal(yes.subject, "Вечір ваш: Бар «Тиша», вт, 22 грудня, 19:00–01:00");
+  assert.ok(yes.text.includes("Адреса: вул.\u2060 Тестова, 1") && yes.text.includes("Створити подію: https://poriad.app/kabinet#/scenes"));
+  const no = nightDecisionMail({ ...base, status: "declined" });
+  assert.equal(no.subject, "Бар «Тиша»: вечір вт, 22 грудня, 19:00–01:00 не вийде");
+  assert.ok(no.text.includes("Інші вільні вечори") && !no.text.includes("Адреса"));
+}
+console.log("scenes ok");

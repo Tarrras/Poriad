@@ -27,7 +27,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import * as jose from "npm:jose@5.10.0";
 import { artistText, companionText, organizerText, placeText, winbackText, zoneText, type ArtistLine, type EventLine, type PlaceLine } from "./follow_text.ts";
-import { mailText, reportMail, route, serviceRequestMails, type MailKind, type Report, type TokenRow } from "./mail.ts";
+import { mailText, nightDecisionMail, nightRequestMail, reportMail, route, serviceRequestMails, type MailKind, type NightMail, type Report, type TokenRow } from "./mail.ts";
 
 type Payload =
   | { type: "message"; message_id: string; event_id: string }
@@ -58,7 +58,9 @@ type Payload =
   // Поріг «Зберемо — проведемо» (20261212120000): тригер рішення й крон. forced — «Проводимо попри все».
   | { type: "gather"; change: GatherChange; event_id: string; forced?: boolean }
   // Запит на приватну подію (20261213120000): лише листами, пуша застосунки ще не знають.
-  | { type: "service_request"; request_id: string };
+  | { type: "service_request"; request_id: string }
+  // «Сцени» (docs/scenes.md): нова заявка — лист закладу, рішення — організатору.
+  | { type: "night_request" | "night_decision"; request_id: string };
 
 type EventKind = "moved" | "cancelled";
 type Decision = "approved" | "declined" | "promoted";
@@ -97,6 +99,7 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   if (payload.type === "report") return json(await sendReports(db, payload.user_ids));
   if (payload.type === "service_request") return json(await sendServiceRequest(db, payload.request_id));
+  if (payload.type === "night_request" || payload.type === "night_decision") return json(await sendNight(db, payload.request_id, payload.type === "night_decision"));
 
   let push: Push | null;
   const list: Token[] = [];
@@ -492,7 +495,7 @@ function isPayload(p: unknown): p is Payload {
   }
   if (o.type === "zone") return isDevice(o.token, o.platform) && isUuid(o.event_id) && isCount(o.total);
   if (o.type === "gather") return typeof o.change === "string" && GATHER_CHANGES.includes(o.change) && isUuid(o.event_id) && (o.forced === undefined || typeof o.forced === "boolean");
-  if (o.type === "service_request") return isUuid(o.request_id);
+  if (o.type === "service_request" || o.type === "night_request" || o.type === "night_decision") return isUuid(o.request_id);
   if (o.type === "report") return Array.isArray(o.user_ids) && o.user_ids.length >= 1 && o.user_ids.length <= 1000 && o.user_ids.every(isUuid);
   if (o.type === "winback") {
     return isDevice(o.token, o.platform)
@@ -659,6 +662,15 @@ async function sendServiceRequest(db: ReturnType<typeof createClient>, id: strin
   const mails = serviceRequestMails({ organizer: host.display_name, requester: guest.display_name, email: from,
     phone: r.phone, wish_date: r.wish_date, people: r.people, message: r.message, service_title: r.service_title });
   return deliver([...(to ? [{ to, reply_to: from, ...mails.organizer }] : []), { to: from, ...mails.requester }]);
+}
+
+// Дані листа дає база одним рядком (`night_request_mail`, лише service_role): пошта там уже тільки підтверджена.
+async function sendNight(db: ReturnType<typeof createClient>, id: string, decision: boolean): Promise<{ mailed: number; mail_error?: string }> {
+  const { data: n } = await db.rpc("night_request_mail", { p_id: id }) as { data: NightMail | null };
+  if (!n) return { mailed: 0 };
+  if (!decision) return n.owner_email ? deliver([{ to: n.owner_email, ...(n.organizer_email ? { reply_to: n.organizer_email } : {}), ...nightRequestMail(n) }]) : { mailed: 0 };
+  if (n.status === "new" || !n.organizer_email) return { mailed: 0 };
+  return deliver([{ to: n.organizer_email, ...(n.status === "accepted" && n.owner_email ? { reply_to: n.owner_email } : {}), ...nightDecisionMail(n) }]);
 }
 
 // Лише підтверджена пошта: інакше лист піде на чужу адресу, яку хтось вписав при реєстрації.
