@@ -631,6 +631,13 @@ a.row:hover { background: var(--surface-muted); }
   .event-shell .detail.lost { grid-column: 1 / -1; grid-row: 1; justify-self: center; width: min(640px, 100%); }
   .event-shell .hold { grid-column: 2; grid-row: 1 / -1; position: sticky; top: 88px; display: flex; flex-direction: column; gap: 24px; }
   .event-shell .bar { order: 0; position: relative; bottom: auto; margin: 0; filter: none; }
+  /* Афіша міста й сторінка закладу (лише .detail): список ліворуч, «застосунок» — липкою колонкою праворуч. Відступи —
+     полями, не gap: колонка займає 50 рядків, і порожні рядки не мають додавати висоти. */
+  .event-shell .sheet-box > .detail:only-child:not(.lost) { grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 48px; align-items: start; }
+  .event-shell .sheet-box > .detail:only-child:not(.lost) > * { grid-column: 1; }
+  .event-shell .sheet-box > .detail:only-child:not(.lost) > * + * { margin-top: 26px; }
+  .event-shell .sheet-box > .detail:only-child:not(.lost) > .chips { flex-wrap: wrap; overflow: visible; }
+  .event-shell .sheet-box > .detail:only-child:not(.lost) > .app-only { grid-column: 2; grid-row: 1 / span 50; margin-top: 30px; position: sticky; top: 88px; }
 }
 /* Обкладинка — сам квиток (design-wow-1.5): назва display на поверхні, корінець жанру 56 за перфорацією з вирізами,
    на ньому білим — гліф і жанр, «Від людей» чи «Афіша» й вік. Квиток у потоці плаский. */
@@ -664,6 +671,19 @@ a.row:hover { background: var(--surface-muted); }
 @media (max-width: 640px) {
   .event-shell { padding: 0 12px; margin-top: 8px; }
 }
+
+/* Поріг «Зберемо — проведемо» (worker/index.mjs gatherBlock): місця квиточками — вільні пунктиром, зайняті кольором жанру. */
+.gather { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px 18px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--edge); }
+.gather[hidden], .gather [hidden] { display: none; }
+.gather > b { font: 800 24px/28px var(--cond); color: var(--ink); }
+.gather [data-gather-sub] { font: 400 15px/21px var(--font); color: var(--ink-secondary); }
+.gather .seats { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.gather .seats i { width: 14px; height: 20px; border-radius: 4px; border: 1.5px dashed color-mix(in srgb, var(--ink-tertiary) 70%, transparent); }
+.gather .seats i.on { border: 0; background: var(--hue, var(--ink)); }
+.gather .mine { margin: 10px 0 0; font: 600 15px/21px var(--font); color: var(--ink); }
+.gather .btn { align-self: flex-start; margin-top: 8px; }
+.gather.done { flex-direction: row; align-items: center; gap: 10px; font: 600 16px/22px var(--font); color: var(--on-success-container); background: var(--success-container); border-color: transparent; }
+.gather.done .ico { width: 22px; height: 22px; flex: none; }
 
 /* ================= Афіша ================= */
 .afisha-head { padding: 28px 0 4px; }
@@ -1021,6 +1041,12 @@ a.row:hover { background: var(--surface-muted); }
 }
 .kab-people .kab-hint { margin-top: 12px; }
 /* «Записались не через «Поряд»»: число з − / + над таблицею, кожен дотик одразу зберігається. */
+/* Поріг «Зберемо — проведемо»: рядок під назвою події; зібралась — тон успіху, не набралось — тон скасування. */
+.kab-gather { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin: 18px 0 0; padding: 14px 16px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--edge); }
+.kab-gather p { display: flex; flex-direction: column; gap: 2px; margin: 0; flex: 1 1 240px; font: 400 14px/20px var(--font); color: var(--ink-secondary); }
+.kab-gather b { font: 800 22px/26px var(--cond); color: var(--ink); }
+.kab-gather[data-state="gathered"] b { color: var(--success); }
+.kab-gather[data-state="unmet"] b { color: var(--danger); }
 .kab-offline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin: 0 0 14px; padding: 12px 16px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--edge); }
 .kab-offline p { display: flex; flex-direction: column; gap: 2px; flex: 1 1 260px; font: 400 14px/20px var(--font); color: var(--ink-secondary); }
 .kab-offline b { font: 600 15px/21px var(--font); color: var(--ink); }
@@ -1030,14 +1056,18 @@ a.row:hover { background: var(--surface-muted); }
 
 /* Редактор: форма зліва, квиток-чернетка справа (на телефоні — лише форма). */
 .kab-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: start; }
-.kab-form { display: flex; flex-direction: column; gap: 16px; }
-.kab-card { margin: 0; padding: 22px 24px 24px; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--surface); display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.kab-card-title { font: 800 26px/30px var(--cond); letter-spacing: -.01em; }
+.kab-form { display: flex; flex-direction: column; container: kab-form / inline-size; }
+/* Секції форм — пласкі, як у редакторі застосунку: заголовок і поля на полотні, між секціями волосина. Від 720 px
+   форми заголовок з підказкою стоїть колонкою ліворуч, поля — праворуч (див. «Кабінет на компʼютері»). */
+.kab-card { margin: 0; padding: 28px 0; border: 0; border-top: 1px solid var(--hairline); display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.kab-card-head { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.kab-card-body { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.kab-card-title { font: 800 24px/28px var(--cond); letter-spacing: -.01em; }
 .kab-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .kab-field > span:first-child, .kab-field > label { font: 600 14px/18px var(--font); color: var(--ink-secondary); }
 .kab-field small { font-weight: 400; color: var(--ink-tertiary); }
 .kab input:not([type=checkbox]):not([type=radio]):not([type=file]), .kab textarea, .kab select { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--field-edge); border-radius: var(--r-sm);
-  background: var(--canvas); color: var(--ink); font: 400 16px/22px var(--font); transition: box-shadow .2s; }
+  background: var(--surface); color: var(--ink); font: 400 16px/22px var(--font); transition: box-shadow .2s; }
 .kab textarea { padding: 12px 14px; resize: vertical; }
 /* Safari на iPhone: дата, час і список з рідним виглядом не тягнуться на ширину й не тримають висоту поля. */
 .kab input[type=date], .kab input[type=time], .kab select { -webkit-appearance: none; appearance: none; }
@@ -1134,7 +1164,7 @@ a.row:hover { background: var(--surface-muted); }
 .kab-me-link { padding-left: 8px; }
 .kab-me-link[aria-current] { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .kab-head.kab-me { justify-content: flex-start; align-items: center; }
-.kab-settings { display: flex; flex-direction: column; gap: 16px; max-width: 720px; }
+.kab-settings { display: flex; flex-direction: column; max-width: 920px; container: kab-form / inline-size; }
 .kab-photo { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 .kab-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 20px; margin: 0; font: 400 16px/22px var(--font); }
 .kab-facts > div { display: contents; }
@@ -1191,7 +1221,6 @@ a.row:hover { background: var(--surface-muted); }
 }
 @media (max-width: 640px) {
   .kab-created-actions { grid-template-columns: minmax(0, 1fr); }
-  .kab-card { padding: 18px 16px 20px; }
   .kab-event { --stub-w: 84px; min-height: 96px; }
   .kab-event > .face { padding: 12px 14px; }
   .kab-event h3 { font-size: 19px; line-height: 22px; }
@@ -1201,6 +1230,70 @@ a.row:hover { background: var(--surface-muted); }
   .kab-facts { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .kab-facts > div + div dt { margin-top: 10px; }
   .kab-settings .kab-row .btn { flex: 1 1 auto; }
+}
+
+/* ================= Кабінет на компʼютері ================= */
+/* Робочий інструмент, а не сторінка сайту: від 1024 px шапка стає бічною панеллю (створити, мої події, акаунт, внизу
+   сайт), вміст — по центру решти вікна. Вужче лишається звичайна шапка; її «Створити подію» й гліфи пунктів не потрібні. */
+.kab-nav .kab-nav-new, .kab-nav .kab-nav-site, .kab-nav .links .ico { display: none; }
+@media (min-width: 1024px) {
+  html:has(body.kab) { scroll-padding-top: 24px; }
+  body.kab { display: grid; grid-template-columns: 248px minmax(0, 1fr); grid-template-rows: 1fr auto; min-height: 100svh; }
+  .kab .nav.kab-nav { grid-row: 1 / -1; position: sticky; top: 0; height: 100svh; background: var(--canvas-tint); border-right: 1px solid var(--edge); box-shadow: none; }
+  .kab-nav .wrap { height: 100%; max-width: none; padding: 20px 14px 16px; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 2px; }
+  .kab-nav .brand { padding: 2px 10px 20px; font-size: 22px; line-height: 26px; }
+  .kab-nav .brand img { width: 30px; height: 30px; }
+  .kab-nav .kab-nav-new { display: flex; height: 44px; margin-bottom: 18px; padding: 0 16px; font-size: 15px; }
+  .kab-nav .links, .kab-nav .kab-nav-site { display: flex; flex-direction: column; align-items: stretch; gap: 2px; }
+  .kab-nav .links > a, .kab-nav .links > a.btn { display: flex; justify-content: flex-start; gap: 12px; height: 40px; padding: 0 12px; border-radius: var(--r-sm);
+    background: none; color: var(--ink-secondary); font: 600 15px/20px var(--font); box-shadow: none; transform: none; }
+  .kab-nav .links > a:hover { background: var(--surface-muted); color: var(--ink); }
+  .kab-nav .links > a[aria-current] { background: var(--surface); color: var(--ink); }
+  .kab-nav .links .ico { display: block; width: 20px; height: 20px; }
+  .kab-nav .links .kab-avatar.tiny { width: 22px; height: 22px; margin: 0 -1px; background: var(--brand-container); }
+  .kab-nav .kab-nav-site { margin-top: auto; padding-top: 16px; }
+  .kab-nav .kab-nav-site a { display: flex; align-items: center; height: 34px; padding: 0 12px; border-radius: var(--r-sm); font: 500 14px/18px var(--font); color: var(--ink-secondary); }
+  .kab-nav .kab-nav-site a:hover { background: var(--surface-muted); color: var(--ink); }
+  .kab .kab-main { grid-column: 2; width: 100%; max-width: 1240px; margin: 0 auto; padding: 36px 48px 0; container: kab / inline-size; }
+  .kab footer.site { grid-column: 2; margin-top: 72px; background: none; }
+  .kab footer.site .wrap { max-width: 1240px; padding: 20px 48px 28px; border-top: 1px solid var(--hairline); }
+  .kab-head-new { display: none; }
+  .kab-main .empty { max-width: 640px; padding: 32px; align-items: flex-start; text-align: left; }
+  [data-view="account"] .kab-back { display: none; }
+  .kab-head { margin: 4px 0 28px; }
+  .kab-head h1 { font-size: 44px; line-height: 46px; }
+  .kab-preview { top: 32px; }
+  /* Довга форма: «Опублікувати» тримається внизу вікна, поки її гортають. */
+  .kab-form > .kab-row:last-child { position: sticky; bottom: 0; z-index: 5; padding: 14px 0 18px; background: var(--canvas); border-top: 1px solid var(--hairline); }
+}
+/* Секція форми — дві колонки: заголовок з підказкою ліворуч, поля праворуч. Рядки після секцій (помилка, «Від
+   імені», «Опублікувати», видалення акаунта) стають під полями. */
+@container kab-form (min-width: 720px) {
+  .kab-card { display: grid; grid-template-columns: 188px minmax(0, 1fr); gap: 0 44px; padding: 32px 0; }
+  .kab-card-title { font-size: 22px; line-height: 26px; }
+  .kab-card-body { max-width: 600px; }
+  .kab-form > :not(.kab-card), .kab-settings > :not(.kab-card) { margin-left: 232px; }
+  .kab-form > .kab-error, .kab-form > [data-byline] { margin-top: 16px; }
+  .kab-form > .kab-row:last-child { margin-left: 0; padding-left: 232px; }
+}
+/* Вузький вміст поруч із панеллю (1024–1180 px): прев'ю квитка забирало б у форми половину ширини. */
+@container kab (max-width: 860px) {
+  .kab-grid { grid-template-columns: minmax(0, 1fr); }
+  .kab-preview { display: none; }
+}
+/* Подія: від 880 px вмісту — подія, учасники й розмови ліворуч, дії й перегляди в липкій колонці праворуч. */
+@container kab (min-width: 880px) {
+  .kab-event-view { display: grid; grid-template-columns: minmax(0, 1fr) 288px; grid-template-rows: auto auto auto 1fr; gap: 0 56px; }
+  .kab-event-view > :not(.kab-aside) { grid-column: 1; }
+  .kab-aside { grid-column: 2; grid-row: 1 / -1; position: sticky; top: 32px; align-self: start; display: flex; flex-direction: column; gap: 12px; padding-top: 34px; }
+  .kab-aside .kab-tools { flex-direction: column; gap: 8px; }
+  .kab-aside .kab-tools .btn { justify-content: flex-start; height: 44px; padding: 0 14px; font-size: 15px; }
+  .kab-aside .kab-tools .btn.primary { justify-content: center; height: 48px; margin-bottom: 4px; }
+  .kab-aside .kab-reach { margin: 16px 0 0; padding-top: 20px; border-top: 1px solid var(--hairline); }
+  .kab-aside .kab-sub { margin: 0 0 4px; font-size: 22px; line-height: 26px; }
+  .kab-aside .kab-sources { flex-direction: column; gap: 4px; }
+  .kab-event-view .kab-head { margin-bottom: 8px; }
+  .kab-event-view .kab-people { margin-top: 36px; }
 }
 
 /* ================= Рух «Друк і штамп» (design-wow-1.5, docs/design-wow-1.5.md) ================= */

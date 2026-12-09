@@ -2,9 +2,9 @@
 // кешує зі сторінкою, а цей скрипт входить (auth.js), записує, показує стан запису й «Після запису». Він же робить
 // `?unfollow` з листа. На сторінці без шторки (афіша) нічого не робить. Правила без DOM — експорти, перевірка —
 // `node tools/join_test.mjs`.
-import { session, sendCode, verifyCode, google, completeRedirect, rpc, signOut, inAppBrowser, browserLink } from "./auth.js?v=32";
-import { SUPABASE, discover, fold, cardsByIds, esc, displayTitle, stubParts, timeOf, CATEGORIES, price, priceText, threadsPost, threadsIntent, plural, POST_MONTHS, track } from "./poriad.js?v=32";
-import { threadFeed, sendProof, forgetProofs, openProof, payStage } from "./chat.js?v=32";
+import { session, sendCode, verifyCode, google, completeRedirect, rpc, signOut, inAppBrowser, browserLink } from "./auth.js?v=33";
+import { SUPABASE, discover, fold, cardsByIds, esc, displayTitle, stubParts, timeOf, CATEGORIES, price, priceText, threadsPost, threadsIntent, plural, POST_MONTHS, track } from "./poriad.js?v=33";
+import { threadFeed, sendProof, forgetProofs, openProof, payStage } from "./chat.js?v=33";
 
 /** Відповідь бази на запис → стан шторки (таблиця «Інші відповіді на запис»). Невідома — null: показуємо помилку. */
 const OUTCOMES = {
@@ -97,6 +97,19 @@ export function shareMode(event, me, now = Date.now()) {
   const ended = event?.ends_at ? Date.parse(event.ends_at) <= now : false;
   return me && event?.origin === "community" && !event.companion_of && event.organizer_id === me && !event.link_only && event.status !== "cancelled" && !ended
     ? "promote" : "friend";
+}
+
+/**
+ * Поріг «Зберемо — проведемо» (docs/gathering.md) — свіжий стан для блоку, який намалював воркер (worker/index.mjs
+ * gatherBlock). `state` — стан людини на події. `null` — блоку нема чи порога вже нема.
+ */
+export function gatherNow(event, state) {
+  if (event?.gather_min == null || !["gathering", "gathered"].includes(event.gather_state)) return null;
+  if (event.gather_state === "gathered") return { gathered: true };
+  const n = Number(event.gather_min), m = Math.max(0, Number(event.attendee_count) || 0), k = Math.max(0, n - m);
+  const by = new Intl.DateTimeFormat("uk-UA", { timeZone: event.time_zone || "Europe/Kyiv", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(event.gather_by));
+  const mine = state === "approved" && k > 0;
+  return { gathered: false, n, m: Math.min(m, n), sub: m ? `Вже ${m}${k ? ` · ще ${k}` : ""} до ${by}` : `Ще ${k} до ${by}`, mine: mine ? `Ви в списку. Бракує ще ${k} — покличте друзів` : "" };
 }
 
 /** Питання перед відпискою з листа: імʼя — прикладкою, щоб не відмінювати («за організатором Марта»). */
@@ -395,7 +408,26 @@ export function start(sheet) {
     if (next === "none" && event?.capacity && ((await rpc("my_waitlist")) ?? []).includes(id)) next = "waitlist";
     if (quiet && (working || version !== seen)) return state !== "none";
     setState(next);
+    paintGather(event, next);
     return next !== "none";
+  }
+  function paintGather(event, who) {
+    const box = document.querySelector("[data-gather]"), g = gatherNow(event, who);
+    if (!box) return;
+    box.hidden = !g; // кеш сторінки старший: поріг уже зняли чи не набралось
+    if (!g) return;
+    if (g.gathered) {
+      box.className = "gather done";
+      box.dataset.gather = "gathered";
+      box.innerHTML = `<svg class="ico" aria-hidden="true"><use href="/img/icons.svg#i-check"/></svg>Набралось — подія відбудеться`;
+      return;
+    }
+    box.querySelector("[data-gather-sub]").textContent = g.sub;
+    const seats = box.querySelector(".seats");
+    if (seats) seats.innerHTML = '<i class="on"></i>'.repeat(g.m) + "<i></i>".repeat(g.n - g.m);
+    const mine = box.querySelector("[data-gather-mine]"), share = box.querySelector("[data-gather-share]");
+    mine.textContent = g.mine;
+    mine.hidden = share.hidden = !g.mine;
   }
   /** Адреса лише учасникам: сторінка з кешу в усіх без неї, а підтвердженому й організатору база вже віддала справжню. */
   function revealAddress(event) {
@@ -697,6 +729,7 @@ export function start(sheet) {
     followed($("[data-follow]"));
   }));
   $("[data-invite]").addEventListener("click", (event) => shareWithFriend(event.currentTarget));
+  document.querySelector("[data-gather-share]")?.addEventListener("click", () => document.querySelector(".actions [data-share]")?.click());
   document.querySelector("[data-copy-link]")?.addEventListener("click", async (event) => {
     const button = event.currentTarget;
     if (await copy(plain())) flash(button, "Посилання скопійовано"); else prompt("Посилання на подію", plain());

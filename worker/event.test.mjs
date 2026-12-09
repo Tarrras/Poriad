@@ -102,7 +102,7 @@ assert.equal(curfewNote({ ...base, ends_at: null }, curfew, now), null, "без 
 assert.equal(curfewNote(base, { starts: "x", ends: "05:00" }, now), null, "зламані години — без рядка");
 // «Шукаю компанію» — друга дія афішної події, шторкою з event.js; на зустрічі людей і минулій — нема.
 const company = eventPage({ ...base, origin: "import", canonical_url: "https://concert.ua/x", source_name: "Concert.ua" }, now);
-assert.ok(company.includes('data-lock="company">') && company.includes('<script type="module" src="/js/event.js?v=32"></script>'));
+assert.ok(company.includes('data-lock="company">') && company.includes('<script type="module" src="/js/event.js?v=33"></script>'));
 assert.ok(company.indexOf("Квитки на Concert.ua") < company.indexOf('data-lock="company"'), "квитки — головна, компанія — під ними");
 assert.ok(!community.includes('data-lock="company"') && !community.includes("/js/event.js"), "зустріч людей — без неї");
 assert.ok(!eventPage({ ...base, origin: "import", canonical_url: "https://concert.ua/x" }, new Date("2026-10-05T00:00:00Z")).includes('data-lock="company"'), "минула — ні");
@@ -215,7 +215,7 @@ assert.ok(promoted.includes("<b>PORIAD15</b> · −15% на квитки &lt;b&g
 assert.ok(promoted.includes('data-promo="PORIAD15" data-event=') && promoted.includes("Скопіювати</button>"));
 assert.ok(promoted.indexOf("data-promo=") < promoted.indexOf('class="actions"') && promoted.indexOf("data-promo=") < promoted.indexOf("Квитки на Concert.ua"),
   "над діями й квитками");
-assert.ok(promoted.includes('<script type="module" src="/js/promo.js?v=32"></script>'), "кнопка — файлом з домену, без inline");
+assert.ok(promoted.includes('<script type="module" src="/js/promo.js?v=33"></script>'), "кнопка — файлом з домену, без inline");
 assert.ok(eventPage({ ...base, promo_code: "PORIAD15" }, now).includes("<b>PORIAD15</b></p>"), "без «що дає» — лише код, і на події від людей");
 for (const [why, e, at] of [["без коду", afisha, now], ["минула", { ...afisha, promo_code: "X1" }, new Date("2026-10-05T00:00:00Z")],
   ["скасована", { ...afisha, promo_code: "X1", status: "cancelled" }, now]]) {
@@ -224,3 +224,18 @@ for (const [why, e, at] of [["без коду", afisha, now], ["минула", {
 }
 
 console.log("event ok");
+
+// Поріг «Зберемо — проведемо» (docs/gathering.md): блок, квиточки місць і стани.
+{
+  const gather = { ...base, approval_required: false, gather_min: 6, gather_by: "2026-10-03T16:00:00Z", gather_state: "gathering", category: "games" };
+  const page = eventPage(gather, now);
+  assert.ok(page.includes("Відбудеться, якщо збереться 6"));
+  assert.ok(page.includes("data-gather-sub>Вже 5 · ще 1 до "), "скільки бракує і до коли");
+  assert.equal((page.match(/<i class="on"><\/i>/g) ?? []).length, 5, "зайняті місця квиточками");
+  assert.ok(page.includes('class="gather cat-games"'), "колір жанру");
+  assert.ok(eventPage({ ...gather, gather_state: "gathered" }, now).includes("Набралось — подія відбудеться"));
+  const unmet = eventPage({ ...gather, gather_state: "unmet", status: "cancelled" }, now);
+  assert.ok(unmet.includes("Не набралось 6 людей — подію скасовано.") && !unmet.includes("data-gather="), "не набралось — лише оголошення");
+  assert.ok(!eventPage(base, now).includes("data-gather="), "звичайна подія без блоку");
+  assert.ok(eventPage({ ...gather, attendee_count: 0 }, now).includes("data-gather-sub>Ще 6 до "), "без учасників — без «Вже 0»");
+}

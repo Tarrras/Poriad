@@ -3,10 +3,10 @@
 // організатора. Вхід (Google або пошта з паролем, docs/web-auth.md) — auth.js, дані —
 // ті самі функції бази, що в застосунку; сторінка перевіряє лише очевидне, решту каже сервер. Чисті правила вгорі (дати,
 // тривалість, медіа, текст для Threads) перевіряє `node tools/kabinet_test.mjs`; DOM — нижче, лише в браузері.
-import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track } from "./poriad.js?v=32";
-import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=32";
+import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track } from "./poriad.js?v=33";
+import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=33";
 import { session, verifyCode, google, completeRedirect, rpc, upload, signOut, inAppBrowser, browserLink, signInWithPassword, signUp, resendSignup,
-  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=32";
+  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=33";
 
 // ---- Дати. Усі п'ять міст в одному поясі; подія з іншим поясом (з застосунку) редагується у своєму.
 export const TZ = "Europe/Kyiv";
@@ -161,7 +161,7 @@ export function priceProblem(price) {
 export const priceParam = (price) => String(price ?? "").trim() ? Math.round(Number(price)) : 0;
 
 // ---- «Пост для Threads» (1.5) — у poriad.js: той самий текст ділить і сторінка події (1.6).
-export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=32";
+export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=33";
 
 // ---- Анімації публікації (1.6, design/lottie/LICENSES.md): корінець запечений кольором музики — фарбуємо в жанр.
 const MUSIC_STUB = [0x60, 0x41, 0xb1].map((v) => v / 255);
@@ -248,6 +248,8 @@ const ERRORS = {
   INVALID_PLACE: "Оберіть адресу з підказок",
   TOO_MANY_ARTISTS: "У складі — до 8 імен, нових артистів — до 10 на добу",
   INVALID_LINEUP: "Склад не зберігся. Спробуйте ще раз",
+  GATHER_INVALID: "Поріг не підходить: мінімум — від 2 до кількості місць, рішення — не пізніше ніж за годину до початку",
+  GATHER_CLOSED: "Рішення про поріг уже ухвалено, його не змінити",
   INVALID_SERIES: "Серію не вдалося продовжити. Додайте решту дат через «Повторити»",
   INVALID_TICKET_URL: "Посилання на квитки — адреса сторінки продажу, що починається з https://",
   ENTRY_LOCKED: "Спосіб входу вже не змінити: на подію записались або шукають компанію",
@@ -770,8 +772,11 @@ async function leave({ everywhere = false } = {}) {
 
 function view(name) {
   for (const el of $$("[data-view]")) el.hidden = el.dataset.view !== name;
-  const link = $("[data-account-link]");
-  if (name === "account") link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
+  const section = name === "account" ? "account" : "list";
+  for (const link of $$("[data-nav]")) {
+    if (link.dataset.nav === section) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
   scrollTo(0, 0);
 }
 
@@ -1328,6 +1333,7 @@ async function showEvent(id) {
   $("[data-threads]").hidden = event.status !== "published" || ended(event);
   shareOrder(event, $("[data-copy-link]"), $("[data-threads]"));
   current = event;
+  paintGather(event);
   $("[data-story]").hidden = event.status !== "published" || ended(event);
   if (!$("[data-story]").hidden) prepareStory(event); // щоразу: після редагування назва чи фото могли змінитись
   // Розмови й серія — окремо: таблиця учасників не чекає на них і не падає разом з ними.
@@ -1335,6 +1341,28 @@ async function showEvent(id) {
   loadSeries(event, live);
   loadReach(event.id);
   await loadPeople(event);
+}
+
+/**
+ * Стан порога (docs/gathering.md) одним рядком: кабінет, сторінка /e/ (worker/index.mjs gatherBlock) і афіша кажуть те
+ * саме. `null` — порога нема.
+ */
+export function gatherText(e, now = Date.now()) {
+  if (e?.gather_min == null || !e.gather_state) return null;
+  const n = e.gather_min, m = Math.max(0, e.attendee_count ?? 0), k = Math.max(0, n - m);
+  if (e.gather_state === "gathered") return { state: "gathered", lead: "Набралось — подія відбудеться", sub: "" };
+  if (e.gather_state === "unmet") return { state: "unmet", lead: `Не набралось ${n} людей — подію скасовано`, sub: "" };
+  const by = new Intl.DateTimeFormat("uk-UA", { timeZone: e.time_zone || TZ, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(e.gather_by));
+  return { state: "gathering", lead: `Збираємо: ${m} з ${n}`, sub: `Рішення — ${by}${k ? ` · бракує ще ${k}` : ""}`, late: Date.parse(e.gather_by) <= now };
+}
+function paintGather(event) {
+  const g = gatherText(event), box = $("[data-gather]");
+  box.hidden = !g;
+  if (!g) return;
+  box.dataset.state = g.state;
+  $("[data-gather-lead]").textContent = g.lead;
+  $("[data-gather-sub]").textContent = g.sub;
+  $("[data-gather-confirm]").hidden = g.state !== "gathering" || event.status !== "published";
 }
 
 /** «Хто дивився»: доповнення, як і розмови — стара база без `organizer_stats` лише ховає блок. */
@@ -1842,6 +1870,20 @@ function setupEvent() {
     repeated = true;
     location.hash = "#/new";
   });
+  $("[data-gather-confirm]").addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    if (button.disabled || !confirm("Провести подію, навіть якщо людей менше за мінімум? Учасники отримають сповіщення, що подія відбудеться.")) return;
+    button.disabled = true;
+    try {
+      await rpc("confirm_gathering", { p_event_id: current.id });
+      ui.toast("Подія відбудеться");
+      await showEvent(current.id);
+    } catch (e) {
+      ui.toast(errorText(e));
+    } finally {
+      button.disabled = false;
+    }
+  });
   $("[data-cancel]").addEventListener("click", async () => {
     if (!confirm("Скасувати подію? Учасники отримають сповіщення, а повернути подію не вийде.")) return;
     try {
@@ -1986,14 +2028,14 @@ function repeatView() {
 
 const form = () => $("[data-form]");
 const FIELDS = ["title", "description", "address", "startDate", "startTime", "endDate", "endTime", "capacity", "minAge", "maxAge", "contact", "price", "ticket", "repeatCount",
-  "promoCode", "promoNote", "promoUntil"];
+  "promoCode", "promoNote", "promoUntil", "gatherMin", "gatherDate", "gatherTime"];
 /** Порожня нова подія — з налаштувань «Нові події» в акаунті, якщо вони є. */
 const blank = () => {
   const d = editorDefaults(me?.user_metadata);
   return { title: "", description: "", category: null, city: d.city ?? (ui?.savedCity.get() || CITIES[0].name), address: "", lat: null, lon: null, placed: false,
     startDate: "", startTime: "", endDate: "", endTime: "", capacity: 10, minAge: 18, maxAge: "", approval: d.approval ?? false, contact: d.contact ?? "", price: "",
     payOnline: false, prepay: false, paid: false, refund: "", payTerms: false, id: null, how: "signup", ticket: "",
-    lineup: [], repeat: false, repeatCount: 4 };
+    lineup: [], repeat: false, repeatCount: 4, gather: false, gatherMin: "", gatherDate: "", gatherTime: "" };
 };
 
 function readDraft() { try { return JSON.parse(localStorage.getItem(DRAFT)); } catch { return null; } }
@@ -2018,8 +2060,10 @@ const saveMedia = () => { if (!editing) mediaStore(media.map(({ preview, ...item
 export function repeatDraft(e) {
   const d = eventDraft(e);
   const { start, end } = repeatTimes(instant(d.startDate, d.startTime, d.tz), instant(d.endDate, d.endTime, d.tz), d.tz);
-  // Промокод той самий, строк — знову до початку нової дати.
-  return { ...d, startDate: start.date, startTime: start.time, endDate: end.date, endTime: end.time, promoUntil: "" };
+  // Промокод той самий, строк — знову до початку нової дати. Поріг — той самий відступ від нового початку.
+  const lead = d.gather && e.gather_by ? Date.parse(e.starts_at) - Date.parse(e.gather_by) : null;
+  const gather = lead == null ? {} : gatherWall(local(new Date(Date.parse(instant(start.date, start.time, d.tz)) - lead).toISOString(), d.tz));
+  return { ...d, ...gather, startDate: start.date, startTime: start.time, endDate: end.date, endTime: end.time, promoUntil: "" };
 }
 /** Медіа повтору копіюються в теку нової події з публікацією; подія до 1.5 — її обкладинка. */
 function repeatMedia(e) {
@@ -2101,6 +2145,7 @@ export function eventDraft(e) {
     capacity: e.capacity ?? 10, minAge: e.min_age ?? 18, maxAge: e.max_age ?? "", approval: Boolean(e.approval_required), contact: e.contact_url ?? "", tz,
     payOnline: Boolean(e.pay_online), prepay: Boolean(e.prepay), paid: Number(e.price_min) > 0, refund: e.refund_policy ?? "",
     linkOnly: Boolean(e.link_only), addressHidden: Boolean(e.address_hidden),
+    gather: e.gather_min != null, gatherMin: e.gather_min ?? "", ...(e.gather_by ? gatherWall(local(e.gather_by, tz)) : {}),
     price: Number(e.price_min) > 0 ? String(Math.round(Number(e.price_min))) : "",
     how: howOf(e), ticket: e.origin === "partner" ? e.canonical_url ?? "" : "",
     // Промокод `event_details` віддає, поки діє. Строк «до початку» — порожнім полем, свій — останнім днем дії.
@@ -2116,6 +2161,7 @@ function fill(d) {
   f.approval.checked = Boolean(d.approval);
   f.linkOnly.checked = Boolean(d.linkOnly);
   f.addressHidden.checked = Boolean(d.addressHidden);
+  f.gather.checked = Boolean(d.gather);
   // Стара чернетка без прапорця — платна, якщо є ціна.
   for (const radio of $$("[name=entry]", f)) radio.checked = radio.value === ((d.paid ?? Boolean(String(d.price ?? "").trim())) ? "paid" : "free");
   for (const radio of $$("[name=pay]", f)) radio.checked = radio.value === (d.payOnline ? "online" : d.prepay ? "prepay" : "onsite");
@@ -2143,8 +2189,10 @@ function draft() {
   const f = form();
   const d = { id: f.dataset.id || null, tz: f.dataset.tz || TZ, category: f.dataset.category || null, approval: f.approval.checked, linkOnly: f.linkOnly.checked, addressHidden: f.addressHidden.checked, city: f.city.value, ...place,
     payOnline: f.pay.value === "online", prepay: f.pay.value === "prepay", paid: f.entry.value === "paid", refund: f.refund.value, payTerms: f.payterms.checked, how: f.how.value,
-    lineup: lineup.map((a) => ({ id: a.id ?? null, name: a.name, own: Boolean(a.own) })), repeat: f.repeat.checked };
+    lineup: lineup.map((a) => ({ id: a.id ?? null, name: a.name, own: Boolean(a.own) })), repeat: f.repeat.checked, gather: f.gather.checked };
   for (const name of FIELDS) d[name] = f[name].value;
+  // Дедлайн порога — відступом від початку: у серії кожна подія вирішується так само відносно свого початку.
+  d.gatherLead = Date.parse(instant(d.startDate, d.startTime, d.tz)) - Date.parse(instant(d.gatherDate, d.gatherTime, d.tz));
   return d;
 }
 
@@ -2193,6 +2241,52 @@ function payView() {
   $("[data-approval-note]").textContent = plan.online
     ? "З оплатою онлайн — завжди: людина подає заявку, а ви підтверджуєте оплату"
     : "Ви вирішуєте, кого взяти: людина надсилає заявку, а не записується одразу";
+  gatherView();
+}
+
+/**
+ * «Зберемо — проведемо» (docs/gathering.md): мінімум людей і дедлайн рішення. Після рішення поріг уже не змінити, тож
+ * поля замкнені, а в правку він не йде (gatherParams).
+ */
+const GATHER_NOTE = "Не набереться до дедлайну — скасуємо самі й напишемо кожному";
+const gatherWall = ({ date, time }) => ({ gatherDate: date, gatherTime: time });
+export const gatherDecided = (e) => e?.gather_state === "gathered" || e?.gather_state === "unmet";
+/** За добу до початку; коли до початку менше 26 годин — за дві. */
+export function gatherDefault(startIso, now = Date.now()) {
+  const start = Date.parse(startIso);
+  return new Date(start - (start - now < 26 * HOUR ? 2 : 24) * HOUR).toISOString();
+}
+function gatherView() {
+  const f = form(), room = f.how.value === "signup", decided = gatherDecided(editing);
+  $("[data-gather-box]").hidden = !(room && f.gather.checked);
+  for (const el of [f.gather, f.gatherMin, f.gatherDate, f.gatherTime]) el.disabled = decided;
+  $("[data-gather-note]").textContent = !decided ? GATHER_NOTE
+    : editing.gather_state === "gathered" ? "Набралось — подія відбудеться" : "Не набралось — подію скасовано";
+  const start = instant(f.startDate.value, f.startTime.value, f.dataset.tz || TZ);
+  if (room && f.gather.checked && !f.gatherDate.value && start) {
+    const at = gatherWall(local(gatherDefault(start), f.dataset.tz || TZ));
+    f.gatherDate.value = at.gatherDate;
+    f.gatherTime.value = at.gatherTime;
+    if (!f.gatherMin.value) f.gatherMin.value = Math.min(8, Math.max(2, Math.round(+f.capacity.value / 2) || 2));
+  }
+}
+export function gatherProblem(d, before = null, now = Date.now()) {
+  if ((d.how ?? "signup") !== "signup" || !d.gather || gatherDecided(before)) return "";
+  const min = +d.gatherMin;
+  if (!(Number.isInteger(min) && min >= 2 && min <= +d.capacity)) return "Мінімум людей — від 2 до кількості місць";
+  const start = Date.parse(instant(d.startDate, d.startTime, d.tz)), by = Date.parse(instant(d.gatherDate, d.gatherTime, d.tz));
+  if (!(by >= now + HOUR / 2 && by <= start - HOUR)) return "Вирішити — не раніше ніж за 30 хвилин від зараз і не пізніше ніж за годину до початку";
+  return "";
+}
+/** Параметри порога для create_event / update_event. `null` у правці — «не міняти», 0 — прибрати. */
+export function gatherParams(d, target = null) {
+  if (gatherDecided(target)) return {};
+  if ((d.how ?? "signup") === "signup" && d.gather) {
+    const start = Date.parse(instant(d.startDate, d.startTime, d.tz));
+    const lead = Number.isFinite(d.gatherLead) ? d.gatherLead : start - Date.parse(instant(d.gatherDate, d.gatherTime, d.tz));
+    return { p_gather_min: Math.round(+d.gatherMin), p_gather_by: new Date(start - lead).toISOString() };
+  }
+  return target?.gather_state === "gathering" ? { p_gather_min: 0 } : {};
 }
 
 function setCategory(key) {
@@ -2546,6 +2640,8 @@ function problems(d) {
   if (room && payOnlineOn && payPlan(d.price, d.payOnline).online) out.push(...payProblems(d, payLimits, editing));
   const promo = promoProblem(d);
   if (promo) out.push(promo);
+  const gather = gatherProblem(d, editing);
+  if (gather) out.push(gather);
   return out;
 }
 
@@ -2581,7 +2677,7 @@ export function payLimitsText(l) {
   return now + next;
 }
 
-export function params(d, id) {
+export function params(d, id, target = editing) {
   const how = d.how ?? "signup", room = how === "signup";
   const online = room && payPlan(d.price, payOnlineOn && d.payOnline).online; // онлайн — завжди за підтвердженням
   return {
@@ -2600,6 +2696,8 @@ export function params(d, id) {
     p_address_hidden: room && Boolean(d.addressHidden),
     // Спосіб входу шлемо, лише коли він не «запис» (чи був не «запис»): звичайна подія публікується й на базі без 20261129120000.
     ...(room && editing?.origin !== "partner" ? {} : { p_entry: how, p_ticket_url: how === "tickets" ? String(d.ticket ?? "").trim() : null }),
+    // Поріг шлемо, лише коли він є чи був: звичайна подія публікується й на базі без 20261212120000.
+    ...gatherParams(d, target),
   };
 }
 
@@ -2729,7 +2827,7 @@ async function publish() {
       try {
         for (const next of rest) {
           progress.textContent = `Зберігаємо подію ${series.made + 1} з ${series.count}`;
-          await rpc("update_event", { ...params({ ...d, ...seriesWhen(d, was, next) }, next.id), p_image_url: next.image_url ?? null, p_media: null });
+          await rpc("update_event", { ...params({ ...d, ...seriesWhen(d, was, next) }, next.id, next), p_image_url: next.image_url ?? null, p_media: null });
           if (lineupChanged) await rpc("set_event_lineup", { p_event: next.id, ...lineupArgs });
           series.made++;
         }
@@ -2783,6 +2881,7 @@ function setupEditor() {
   f.addEventListener("input", changed);
   f.price.addEventListener("input", payView);
   for (const radio of $$("[name=pay], [name=how]", f)) radio.addEventListener("change", payView);
+  for (const el of [f.gather, f.startDate, f.startTime]) el.addEventListener("change", gatherView);
   // Серія: дати під перемикачем рахуються з початку події.
   for (const name of ["repeat", "repeatCount", "startDate", "endDate"]) f[name].addEventListener("change", repeatView);
   f.repeatCount.addEventListener("input", repeatView);
@@ -2844,7 +2943,7 @@ function setupEditor() {
 }
 
 async function start() {
-  ui = await import("./ui.js?v=32");
+  ui = await import("./ui.js?v=33");
   window.poriadReady = true;
   setupAuth();
   setupAccount();

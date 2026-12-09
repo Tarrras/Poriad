@@ -4,7 +4,7 @@
 import {
   APP_STORE_URL, PLAY_URL, CATEGORIES, cardsByIds, eventSafety, displayTitle, cardTitle, overline, dayLabel, timeOf, stubParts,
   price, sourceNote, httpsOrNull, ticketHref, esc, linkify, otherDays, qrPath, eventUrl, icsFile, googleCalendarUrl, addressLocked, lockedAddressText,
-} from "./poriad.js?v=32";
+} from "./poriad.js?v=33";
 
 const ua = navigator.userAgent;
 export const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -44,6 +44,9 @@ const placeOf = (card) => card.place_name || card.address || card.city || "";
 const href = (card) => `afisha.html?e=${encodeURIComponent(card.id)}`;
 /** «3/8» на корінці — лише з першого учасника: «0/6» на вітрині читається як «нікого» (PRODUCT, принцип 3). */
 export const seatsOf = (card) => card.origin === "community" && card.capacity && card.attendee_count > 0 ? `${card.attendee_count}/${card.capacity}` : null;
+/** «Збираємо 5/8» — подія з порогом, що ще збирається (docs/gathering.md); без учасників — «Збираємо 8», як seatsOf. */
+export const gatherOf = (card) => card.origin === "community" && card.status !== "cancelled" && card.gather_state === "gathering" && card.gather_min
+  ? (card.attendee_count > 0 ? `${Math.min(card.attendee_count, card.gather_min)}/${card.gather_min}` : `${card.gather_min}`) : null;
 const stamp = (text, cls = "", glyph = null) => `<span class="stamp ${cls}">${glyph ? icon(glyph) : ""}${esc(text)}</span>`;
 
 /** Друк корінця: година табличними цифрами, день, а в зустрічі від людей — місця «3/8». `qr` — знак над годиною. */
@@ -60,7 +63,8 @@ export function poster(card, entry) {
   const image = httpsOrNull(card.image_url);
   const more = otherDays(entry?.sessions);
   const cost = price(card);
-  const mark = card.status === "cancelled" ? ["Скасовано", "danger"] : card.origin === "community" ? ["Від людей", ""] : null;
+  const gather = gatherOf(card);
+  const mark = card.status === "cancelled" ? ["Скасовано", "danger"] : gather ? [`Збираємо ${gather}`, ""] : card.origin === "community" ? ["Від людей", ""] : null;
   return `<article class="ticket v poster cat-${esc(card.category)}${image ? "" : " bare"}" data-id="${esc(card.id)}" data-ui>
   <a class="face" href="${href(card)}">
     ${image ? `<div class="cover">${photo(card)}${mark ? stamp(mark[0], `photo ${mark[1]}`) : ""}${cost ? `<span class="price">${esc(cost)}</span>` : ""}</div>`
@@ -195,6 +199,7 @@ function renderEvent(card, entry) {
       <div class="facts">
         <div><span class="overline">Коли</span><b>${esc(overline(card, new Date(), true))}</b>${sessions ? `<small>Дат у прокаті: ${sessions.length}</small>` : ""}</div>
         ${imported ? "" : `<div><span class="overline">Організовує</span><b>${esc(card.organizer_name || "Організатор")}</b></div>`}
+        ${gatherOf(card) ? `<div><span class="overline">Відбудеться, якщо збереться ${Number(card.gather_min)}</span><b>${card.attendee_count > 0 ? `Вже ${esc(gatherOf(card).replace("/", " з "))}` : `Ще ${Number(card.gather_min)}`}</b></div>` : ""}
       </div>
       ${sessions ? `<div class="block"><h3>Інші дати</h3><div class="sessions">${sessions.slice(0, 12).map((s) =>
         `<button type="button" data-session="${esc(s.id)}"${s.id === card.id ? ' aria-current="true"' : ""}>${esc(dayLabel(new Date(s.startsAt), s.tz))} · ${esc(timeOf(new Date(s.startsAt), s.tz))}</button>`).join("")}

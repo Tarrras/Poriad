@@ -237,6 +237,7 @@ export function eventPage(e, now, shelters = [], invite = null) {
   const spots = !imported && e.capacity ? `Учасників: ${e.attendee_count} з ${e.capacity}` : !imported && e.attendee_count > 0 ? `Учасників: ${e.attendee_count}` : null;
   // Скасована онлайн-подія: організатор повертає гроші (Умови, «Оплата онлайн»), розмова про це лишається відкритою.
   const notice = past ? "Ця подія вже минула." : cancelled ? (imported ? STATES.cancelled
+      : e.gather_state === "unmet" ? `Не набралось ${Number(e.gather_min)} людей — подію скасовано.`
       : e.pay_online ? "Подію скасовано. Якщо ви вже оплатили, організатор має повернути гроші — напишіть йому в розмові." : "Подію скасовано.")
     : withdrawn ? STATES[state] : moved ? `Перенесено: було ${moved}. Якщо нова дата не підходить, квиток повертають там, де купували.` : null;
   const live = !cancelled && !withdrawn && !past;
@@ -297,6 +298,7 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
     ${notice ? `<p class="notice${calm ? " calm" : ""}">${notice}</p>` : ""}
     ${parent ? `<p class="note">Разом на: <a href="/e/${parent.id}">${esc(parent.title)}</a></p>` : ""}
     ${promo}
+    ${live && !listed ? gatherBlock(e) : ""}
     <div class="bar"><div class="ticket cat-${category}"><div class="face"><div class="top"><div class="meta">${listed ? "" : `<b class="stamp" data-going hidden></b>`}${spots && !cost ? `<small>Учасники</small><span data-spots>${esc(spots.replace("Учасників: ", ""))}</span>`
         : `${cost || !spots ? `<small>${!listed && cost ? `Ціна · ${payWay(e)}` : "Ціна"}</small>` : ""}<span>${esc(cost || spots || "Вхід уточнюйте")}</span>`}</div>
       ${ticketUrl && live ? `<a class="btn primary" href="${esc(ticketHref(ticketUrl))}" rel="nofollow noopener">Квитки${e.source_name ? ` на ${esc(e.source_name)}` : ""}</a>`
@@ -329,13 +331,36 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
       <div class="stores">${storeButtons(ct)}</div></div>
   </div>
 </article>
-${listed ? (live ? `<script type="module" src="/js/event.js?v=32"></script>` : "") : `${joinSheet(e, ct, now)}
-<script type="module" src="/js/join.js?v=32"></script>`}${promo ? `
-<script type="module" src="/js/promo.js?v=32"></script>` : ""}`,
+${listed ? (live ? `<script type="module" src="/js/event.js?v=33"></script>` : "") : `${joinSheet(e, ct, now)}
+<script type="module" src="/js/join.js?v=33"></script>`}${promo ? `
+<script type="module" src="/js/promo.js?v=33"></script>` : ""}`,
   });
 }
 
 // Що сторінка каже про стан афіші — ті самі слова, що в застосунку (strings.xml, state_*_hint).
+/**
+ * Поріг «Зберемо — проведемо» (docs/gathering.md): «Відбудеться, якщо збереться N» і місця квиточками. Сторінка в кеші
+ * однакова для всіх; свіже число, «Ви в списку» і «Покликати друзів» підставляє site/js/join.js (paintGather).
+ */
+export function gatherBlock(e) {
+  if (e.gather_min == null || !["gathering", "gathered"].includes(e.gather_state)) return "";
+  if (e.gather_state === "gathered") return `<p class="gather done" data-gather="gathered">${icon("check")}Набралось — подія відбудеться</p>`;
+  const n = Number(e.gather_min), m = Math.min(n, Math.max(0, Number(e.attendee_count) || 0));
+  const category = CATEGORIES[e.category] ? e.category : "social";
+  return `<div class="gather cat-${category}" data-gather="gathering" data-min="${n}" data-by="${esc(e.gather_by)}" data-tz="${esc(e.time_zone || "Europe/Kyiv")}">
+      <b>Відбудеться, якщо збереться ${n}</b><span data-gather-sub>${esc(gatherSub(e))}</span>
+      ${n <= 40 ? `<span class="seats" aria-hidden="true">${"<i class=\"on\"></i>".repeat(m)}${"<i></i>".repeat(n - m)}</span>` : ""}
+      <p class="mine" data-gather-mine hidden></p>
+      <button class="btn secondary" type="button" data-gather-share hidden>${icon("share")}Покликати друзів</button>
+    </div>`;
+}
+/** «Вже 5 · ще 3 до чт, 12 груд., 12:00» — те саме пише join.js після запису. */
+export function gatherSub(e) {
+  const n = Number(e.gather_min), m = Math.max(0, Number(e.attendee_count) || 0), k = Math.max(0, n - m);
+  const by = new Intl.DateTimeFormat("uk-UA", { timeZone: e.time_zone || "Europe/Kyiv", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(e.gather_by));
+  return m ? `Вже ${m}${k ? ` · ще ${k}` : ""} до ${by}` : `Ще ${k} до ${by}`;
+}
+
 const STATES = {
   scheduled: null,
   cancelled: "Подію скасовано: продавець позначив її скасованою. Квиток повертають там, де купували.",
@@ -809,8 +834,8 @@ function layout({ title, description, image, url, head, body, from = "event" }) 
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 ${head}
 <link rel="preload" href="/fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/tokens.css?v=32">
-<link rel="stylesheet" href="/web.css?v=32">
+<link rel="stylesheet" href="/tokens.css?v=33">
+<link rel="stylesheet" href="/web.css?v=33">
 <link rel="icon" href="/icon.png">
 </head>
 <body class="event-page">

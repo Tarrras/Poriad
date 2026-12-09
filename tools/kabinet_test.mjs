@@ -4,7 +4,7 @@ import {
   instant, local, repeatTimes, endAfter, durationLabel, DURATIONS, mediaProblem, videoTooLong, fit, MEDIA,
   threadsPost, threadsIntent, firstLine, cleanText, rosterText, errorText, publishPlan, writeDraft, forgetDraft, recolorStub,
   priceProblem, priceParam, PRICE_TEXT, eventDraft, params, repeatDraft, passwordProblem, passwordMode, providersText, editorDefaults, sinceText,
-  weakPasswordText, redirectErrorText, promoArgs, promoKey, promoProblem, payPlan, payProblems, payLimitsText, TALK_PAYMENT_DETAILS, TALK_PAY_OFF, talkStatus, talkFacts, payWords, declineQuestion, nameProblem, contactOk, wrapLines, stubColor,
+  weakPasswordText, redirectErrorText, gatherDefault, gatherProblem, gatherParams, gatherText, promoArgs, promoKey, promoProblem, payPlan, payProblems, payLimitsText, TALK_PAYMENT_DETAILS, TALK_PAY_OFF, talkStatus, talkFacts, payWords, declineQuestion, nameProblem, contactOk, wrapLines, stubColor,
 } from "../site/js/kabinet.js";
 import { readFileSync } from "node:fs";
 
@@ -437,3 +437,38 @@ console.log("claims ok");
   assert.equal(stubColor("#FF8000"), "#e07100", "корінець на 12 % темніший за колір жанру");
 }
 console.log("story ok");
+
+// Поріг «Зберемо — проведемо» (docs/gathering.md).
+{
+  const now = Date.parse("2026-12-10T10:00:00Z");
+  assert.equal(gatherDefault("2026-12-12T17:00:00Z", now), "2026-12-11T17:00:00.000Z", "за добу до початку");
+  assert.equal(gatherDefault("2026-12-11T09:00:00Z", now), "2026-12-11T07:00:00.000Z", "менше 26 год — за дві");
+  const d = { how: "signup", gather: true, gatherMin: "8", capacity: "20", startDate: "2026-12-12", startTime: "19:00", gatherDate: "2026-12-11", gatherTime: "19:00", tz: "Europe/Kyiv" };
+  assert.equal(gatherProblem(d, null, now), "");
+  assert.match(gatherProblem({ ...d, gatherMin: "1" }, null, now), /Мінімум/);
+  assert.match(gatherProblem({ ...d, gatherMin: "21" }, null, now), /Мінімум/, "не більше за місця");
+  assert.match(gatherProblem({ ...d, gatherDate: "2026-12-12", gatherTime: "18:30" }, null, now), /годину до початку/);
+  assert.match(gatherProblem({ ...d, gatherDate: "2026-12-10", gatherTime: "12:10" }, null, now), /30 хвилин/);
+  assert.equal(gatherProblem({ ...d, gatherMin: "1" }, { gather_state: "gathered" }, now), "", "після рішення поля замкнені");
+  assert.equal(gatherProblem({ ...d, how: "open", gatherMin: "1" }, null, now), "", "без запису порога нема");
+  assert.deepEqual(gatherParams(d), { p_gather_min: 8, p_gather_by: "2026-12-11T17:00:00.000Z" });
+  assert.deepEqual(gatherParams({ ...d, gather: false }), {}, "нова без порога — нічого не шлемо (база без міграції теж публікує)");
+  assert.deepEqual(gatherParams({ ...d, gather: false }, { gather_state: "gathering" }), { p_gather_min: 0 }, "зняли поріг");
+  assert.deepEqual(gatherParams(d, { gather_state: "gathered" }), {}, "після рішення не шлемо");
+  assert.deepEqual(gatherParams({ ...d, gather: false }, { gather_state: null }), {}, "правка звичайної — null, тобто «не міняти»");
+  assert.deepEqual(gatherParams({ ...d, gatherLead: 24 * 36e5, startDate: "2026-12-19" }), { p_gather_min: 8, p_gather_by: "2026-12-18T17:00:00.000Z" },
+    "серія: той самий відступ від свого початку");
+  assert.equal(params({ ...d, title: "Квіз", description: "Опис квізу", category: "games", city: "Київ", address: "Хрещатик, 1", lat: 50, lon: 30,
+    endDate: "2026-12-12", endTime: "21:00", minAge: 18, maxAge: "", contact: "", price: "" }, "x", null).p_gather_min, 8);
+  const ev = { id: "e1", title: "Квіз", description: "Опис квізу", category: "games", city: "Київ", address: "Хрещатик, 1", latitude: 50, longitude: 30,
+    starts_at: "2030-03-05T17:00:00Z", ends_at: "2030-03-05T19:00:00Z", time_zone: "Europe/Kyiv", capacity: 20, min_age: 18, origin: "community",
+    gather_min: 8, gather_by: "2030-03-04T17:00:00Z", gather_state: "gathering", attendee_count: 5 };
+  const again = repeatDraft(ev);
+  assert.deepEqual([again.gather, again.gatherMin, again.gatherDate, again.gatherTime], [true, 8, "2030-03-11", "19:00"], "«Повторити»: дедлайн їде з початком");
+  assert.equal(gatherText(ev, now).lead, "Збираємо: 5 з 8");
+  assert.match(gatherText(ev, now).sub, /^Рішення — .* · бракує ще 3$/);
+  assert.equal(gatherText({ ...ev, gather_state: "gathered" }).lead, "Набралось — подія відбудеться");
+  assert.equal(gatherText({ ...ev, gather_state: "unmet" }).lead, "Не набралось 8 людей — подію скасовано");
+  assert.equal(gatherText({ ...ev, gather_min: null, gather_state: null }), null);
+}
+console.log("gather ok");

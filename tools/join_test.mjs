@@ -1,6 +1,6 @@
 // Правила шторки «Йду» (site/js/join.js) без браузера: node tools/join_test.mjs
 import assert from "node:assert/strict";
-import { outcome, STATUS, STAMPS, ageLimit, needsBirthDate, weekPool, weekPicks, weekRow, shareMode, unfollowTitle, statusKind, payStatus, PAY_BAR, organizerTrust, channel } from "../site/js/join.js";
+import { outcome, STATUS, STAMPS, ageLimit, needsBirthDate, weekPool, weekPicks, weekRow, shareMode, unfollowTitle, gatherNow, statusKind, payStatus, PAY_BAR, organizerTrust, channel } from "../site/js/join.js";
 import { bubble, payStage, paymentNumber } from "../site/js/chat.js";
 
 // Таблиця «Інші відповіді на запис» (docs/organizers-1.5.md, 1.1).
@@ -129,5 +129,20 @@ for (const [href, ref, ua, want] of [
   [page, "https://t.me/", "", "telegram"], [page, "https://www.google.com.ua/", "", "google"],
   [page, "https://poriad.app/afisha/odesa", "", "poriad"], [page, "https://example.com/", "", "other"], [page, "", "", "direct"],
 ]) assert.equal(channel(href, ref, ua), want, `${href} ${ref} ${ua}`);
+
+// Поріг на сторінці події: свіже число й «покличте друзів» лише тому, хто вже в списку.
+{
+  const ev = { gather_min: 8, gather_state: "gathering", attendee_count: 5, gather_by: "2026-12-11T10:00:00Z", time_zone: "Europe/Kyiv" };
+  const g = gatherNow(ev, "approved");
+  assert.equal(g.mine, "Ви в списку. Бракує ще 3 — покличте друзів");
+  assert.match(g.sub, /^Вже 5 · ще 3 до /);
+  assert.deepEqual([g.n, g.m], [8, 5]);
+  assert.equal(gatherNow(ev, "requested").mine, "", "заявка ще не в списку");
+  assert.match(gatherNow({ ...ev, attendee_count: 0 }, "none").sub, /^Ще 8 до /, "без «Вже 0»");
+  assert.equal(gatherNow(ev, "none").mine, "");
+  assert.deepEqual(gatherNow({ ...ev, gather_state: "gathered" }, "approved"), { gathered: true });
+  assert.equal(gatherNow({ ...ev, gather_state: "unmet" }, "approved"), null);
+  assert.equal(gatherNow({ ...ev, gather_min: null, gather_state: null }, "approved"), null);
+}
 
 console.log("join rules ok");
