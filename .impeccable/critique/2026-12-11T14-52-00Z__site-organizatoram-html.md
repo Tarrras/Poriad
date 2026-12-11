@@ -6,7 +6,7 @@ na_heuristics:
 p0_count: 0
 p1_count: 1
 target_identity: "file:site/organizatoram.html"
-target_fingerprint: "sha256:998411e7f41c8758419d805ebf6ec97361877d80a17c8febe90ce997c24fb9b9"
+target_fingerprint: "sha256:526a2415f58108e09243aa62cfceb98ef11e79e23e32551502e046578ac6a88f"
 target_path: site/organizatoram.html
 timestamp: 2026-12-11T14-52-00Z
 slug: site-organizatoram-html
