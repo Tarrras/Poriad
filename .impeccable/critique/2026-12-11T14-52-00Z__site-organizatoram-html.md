@@ -36,7 +36,7 @@ Brand false positives as before: zigzag clip-path, --spring easing, system font 
 ## Remaining priority issues
 - [P2] On mobile the risk block («Нічого не ламаєте») renders after the «Створити подію» button in #how. Move the button below the slip on narrow screens.
 - [P2] Page length: consider moving #gather, #orders, #scenes below #roles or folding them into one «Ще вміє» block. Not changed: these features are not confirmed on prod in marketing/outreach §3.
-- [P2] og:image (img/og-org.png) still says «Ви робите подію. Решта на нас.» — regenerate with the new headline; alt text left matching the old image until then.
+- [P2] og:image: generator text and alt now carry «Менше переписок. Більше подій.», but img/og-org.png itself must be re-rendered on a Mac (`node tools/store_creative.mjs og-org`, needs Chrome).
 - [P3] Mock buttons («Йду», «Покликати друзів», «Залишити запит») look tappable but are spans; consider a muted style or a caption.
 - [P3] Desktop hero: face stretches to stub height, leaving a gap between headline and lead at ~1280 px.
 

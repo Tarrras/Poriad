@@ -406,8 +406,8 @@ const AD2 = join(META, "v2");
 // із заголовком і чорнильний корінець «Кабінет бере на себе». Функції — ті самі, що на сторінці, лише живі на prod.
 const P = { canvas: "#F3EEE4", surface: "#FFFDF8", ink: "#1B1712", ink2: "#625B50" };
 function orgOgHtml() {
-  const rows = [["link", "Запис без застосунку"], ["queue", "Заявки й черга"], ["ticket", "Квитки й оплата"],
-    ["chat", "Розмови з гостями"], ["calendar", "Серії щотижня"], ["map", "Мапа міста"]];
+  const rows = [["link", "Запис за посиланням"], ["list", "Один список з іменами"], ["queue", "Черга сама"],
+    ["bell", "Листи про зміни"], ["calendar", "Серії щотижня"], ["map", "Мапа міста"]];
   const stub = 196, hole = `radial-gradient(circle 8px at calc(100% - ${stub}px) var(--y), #0000 7.5px, #000 8px)`;
   return `<!doctype html><html><head><meta charset="utf-8"><style>${FONTS}${INTER}*{margin:0;box-sizing:border-box}
 body{width:600px;height:315px;background:${P.canvas};color:${P.ink};font-family:Sys,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
@@ -428,10 +428,10 @@ i{display:grid;place-items:center;width:23px;height:23px;border-radius:6px;backg
 .url{margin-top:auto;font:600 11px/1 Sys;opacity:.72}
 </style></head><body>${ICONS}<div class="tk"><div class="face">
 <div class="brand"><img src="${pathToFileURL(join(ROOT, "site", "icon.png")).href}">Поряд<span>· для організаторів</span></div>
-<h1>Ви робите подію.<br>Решта на нас.</h1>
-<p>Один кабінет замість гугл-форм, таблиць і «+» у діректах.</p>
+<h1>Менше переписок.<br>Більше подій.</h1>
+<p>Запис, список і черга живуть за одним посиланням, поки ви готуєте наступну подію.</p>
 <span class="stamp">Безкоштовно й без комісії</span></div>
-<div class="stub"><h2>Кабінет бере на себе</h2><ul>${rows.map(([icon, text]) => `<li><i><svg class="ico"><use href="#i-${icon}"/></svg></i>${text}</li>`).join("")}</ul><span class="url">poriad.app/organizatoram</span></div></div>
+<div class="stub"><h2>Рутину беремо на себе</h2><ul>${rows.map(([icon, text]) => `<li><i><svg class="ico"><use href="#i-${icon}"/></svg></i>${text}</li>`).join("")}</ul><span class="url">poriad.app/organizatoram</span></div></div>
 <script>Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]).then(() => document.title = "ready")</script></body></html>`;
 }
 
