@@ -473,13 +473,15 @@ console.log("story ok");
 }
 console.log("gather ok");
 
-// Карусель для Instagram: ближчий край квитка більший, лінія відриву лягає рівно на шов першого й другого слайдів.
+// Карусель для Instagram: стрічка через усі три слайди — згин на першому шві, відрив на другому, краї в кадрі.
 {
-  const { tilt, frontCenter, SLIDE } = await import("../site/js/kabinet.js");
-  const yaw = (22 * Math.PI) / 180;
-  assert.ok(tilt(-500, yaw).k > 1 && tilt(500, yaw).k < 1, "лівий край ближче — більший");
-  assert.equal(tilt(0, yaw).x, 0);
+  const { wave, STRIP, SLIDE } = await import("../site/js/kabinet.js");
   assert.deepEqual(SLIDE, { w: 1080, h: 1350, count: 3 });
-  const center = frontCenter();
-  assert.ok(center > SLIDE.w && center < SLIDE.w * 1.2, "центр квитка трохи правіше шва: корінець ширший за лице");
+  assert.equal(wave(STRIP.fold).x, SLIDE.w);
+  assert.equal(wave(STRIP.tear).x, SLIDE.w * 2);
+  assert.ok(wave(0).x > 0 && wave(STRIP.w).x < SLIDE.w * SLIDE.count, "обидва краї стрічки видно");
+  for (let u = 0; u <= STRIP.w; u += 50) {
+    const { cy, k } = wave(u);
+    assert.ok(cy - (STRIP.h * k) / 2 > 100 && cy + (STRIP.h * k) / 2 < SLIDE.h - 100, "хвиля не виходить за слайд");
+  }
 }

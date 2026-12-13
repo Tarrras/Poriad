@@ -1829,26 +1829,20 @@ async function shareStory() {
     : `У сторіз додайте наліпку «Посилання» з адресою ${url}`;
 }
 
-// ---- «Карусель для Instagram»: три слайди 1080×1350 для стрічки. Один великий квиток лежить у перспективі через перші
-// два слайди: лице (фото, назва, «Збирає …») на першому, корінець (жанр, день, година, місце, ціна) на другому, і лінія
-// відриву припадає рівно на шов, тож гортання ніби відриває корінець. Третій слайд — зворот квитка, розвернутий в інший
-// бік: як записатися й «Посилання — у біо» (у дописі стрічки посилання не клікабельне). Canvas 2D перспективи не вміє,
-// тож квиток малюємо вертикальними смужками, кожна зі своїм масштабом (`tilt`).
+// ---- «Карусель для Instagram»: три слайди 1080×1350 для стрічки. Один довгий квиток тягнеться через усі три слайди,
+// як стрічка: лице (фото, назва, «Збирає …») на першому, корінець (жанр, день, година, місце, ціна) на другому, зворот
+// кольору жанру (як записатися й «Посилання — у біо», бо в дописі стрічки посилання не клікабельне) на третьому. Згин
+// стоїть рівно на першому шві, лінія відриву — на другому, тож при гортанні квиток не рветься. Папір злегка вигнутий
+// хвилею: canvas 2D перспективи не вміє, тож квиток малюємо вертикальними смужками, кожна зі своїм масштабом (`wave`).
 export const SLIDE = { w: 1080, h: 1350, count: 3 };
-const FRONT = { w: 2200, h: 940, tear: 1000, scale: 0.86, yaw: (22 * Math.PI) / 180 };
-const BACK = { w: 780, h: 1080, tear: 840, scale: 1, yaw: (-16 * Math.PI) / 180, x: 2700 };
-const FOCUS = 2600, CY = 690;
+export const STRIP = { w: 3000, h: 1000, fold: 960, tear: 2040, x: 120, cy: 700 };
+const NIGHT = "#14110D";
 let carousel = null; // { id, promise } — JPEG-слайди поточної події чи null, якщо не вийшло
 
-/** Точка `u` (від центру картки) після повороту навколо вертикальної осі на `yaw` і проєкції з фокусом `f`: зсув і масштаб. */
-export function tilt(u, yaw, f = FOCUS) {
-  const k = f / (f + u * Math.sin(yaw));
-  return { x: u * Math.cos(yaw) * k, k };
-}
-
-/** Де стоїть центр великого квитка, щоб лінія відриву лягла на шов першого й другого слайдів. */
-export function frontCenter() {
-  return SLIDE.w - tilt((FRONT.tear - FRONT.w / 2) * FRONT.scale, FRONT.yaw).x;
+/** Смужка `u` пласкої стрічки на полотні: x, центр по висоті, масштаб і світло (хвиля — підйом до глядача й назад). */
+export function wave(u) {
+  const phase = 2 * Math.PI * ((u / STRIP.w) * 1.15 + 0.1), z = 110 * Math.sin(phase);
+  return { x: STRIP.x + u, cy: STRIP.cy - z * 0.25, k: (2200 / (2200 + z)) * 0.98, light: Math.cos(phase) * 0.07 };
 }
 
 const sheet = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
@@ -1868,11 +1862,11 @@ function ticketPathFlat(ctx, x, y, w, h, r, tear, notch) {
   ctx.closePath();
 }
 
-/** Перфорація — справжні дірки (прозорі), щоб крізь них було видно тло й тінь. */
+/** Перфорація — справжні дірки (прозорі), щоб крізь них було видно тло. */
 function punch(ctx, points) {
   ctx.save();
   ctx.globalCompositeOperation = "destination-out";
-  for (const [px, py] of points) { ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill(); }
+  for (const [px, py] of points) { ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill(); }
   ctx.restore();
 }
 
@@ -1882,151 +1876,123 @@ function stamp(ctx, cx, cy) {
   ctx.font = `800 40px ${COND}`;
   const label = "ЗАПИС ВІДКРИТО", sw = [...label].reduce((s, c) => s + ctx.measureText(c).width, 0) + 4 * (label.length - 1) + 52;
   ctx.beginPath(); ctx.roundRect(-sw / 2, -40, sw, 80, 14);
-  ctx.fillStyle = "rgba(255,253,248,.94)"; ctx.fill();
+  ctx.fillStyle = "rgba(255,253,248,.95)"; ctx.fill();
   ctx.lineWidth = 5; ctx.strokeStyle = PAPER.stamp; ctx.stroke();
   ctx.fillStyle = PAPER.stamp; ctx.textBaseline = "middle";
   spaced(ctx, label, 0, 3, 4, "center");
   ctx.restore();
 }
 
-/** Лице квитка, пласке: зліва фото, назва й «Збирає …», справа корінець кольору жанру з днем, годиною, місцем і ціною. */
-function ticketFront(event, poster, color) {
-  const { w, h, tear } = FRONT, pad = 70, r = 56, notch = 34, inner = tear - 2 * pad;
+/** Пласка стрічка: лице | корінець | зворот кольору жанру. */
+function strip(event, poster, color) {
+  const { w, h, fold, tear } = STRIP, pad = 70, r = 60, notch = 36;
   const tex = sheet(w, h), ctx = tex.getContext("2d"), measure = (s) => ctx.measureText(s).width;
   const genre = CATEGORY_COLORS[event.category] ? event.category : null;
   const { date, time, place, cost, partner } = announceFacts(event);
   const price = Number(event.price_min) > 0 ? priceText(event.price_min) : null;
   const host = event.organizer_name?.trim() || null;
-  ctx.font = `400 34px ${SANS}`;
-  const title = fitTitle(ctx, displayTitle(event.title), inner, poster ? 96 : 140, host ? 3 : 4);
-  const lineH = Math.round(title.size * 1.02);
-  // Коротка назва — більше фото: лице завжди заповнене, як у сторіз.
-  const posterH = poster ? Math.max(380, Math.min(600, h - 2 * pad - 20 - title.lines.length * lineH - (host ? 96 : 0))) : 0;
+  const inner = fold - 2 * pad;
+  // Без фото назва займає лице між плашкою зі штампом і «Збирає …»: найбільший кегль, що влазить і вшир, і ввис.
+  const free = h - 170 - (host ? 150 : pad);
+  let title = fitTitle(ctx, displayTitle(event.title), inner, poster ? 112 : 150, poster ? (host ? 3 : 4) : (host ? 5 : 6));
+  while (!poster && title.size > 60 && title.lines.length * title.size > free - 20) {
+    title = fitTitle(ctx, displayTitle(event.title), inner, title.size - 6, host ? 5 : 6);
+  }
+  const lineH = Math.round(title.size * 1.0);
+  // Коротка назва — більше фото: лице завжди заповнене.
+  const posterH = poster ? Math.max(420, Math.min(620, h - 2 * pad - title.lines.length * lineH - (host ? 90 : 0))) : 0;
 
   ticketPathFlat(ctx, 0, 0, w, h, r, tear, notch);
   ctx.fillStyle = PAPER.ticket; ctx.fill();
   ctx.save();
   ctx.clip();
   if (poster) {
-    const k = Math.max(tear / poster.width, posterH / poster.height), sw = tear / k, sh = posterH / k;
-    ctx.drawImage(poster, (poster.width - sw) / 2, (poster.height - sh) / 2, sw, sh, 0, 0, tear, posterH);
+    const k = Math.max(fold / poster.width, posterH / poster.height), sw = fold / k, sh = posterH / k;
+    ctx.drawImage(poster, (poster.width - sw) / 2, (poster.height - sh) / 2, sw, sh, 0, 0, fold, posterH);
   }
   ctx.fillStyle = color; ctx.fillRect(tear, 0, w - tear, h);
   ctx.restore();
   const holes = [];
-  for (let py = notch + 26; py <= h - notch - 26; py += 24) holes.push([tear, py]);
+  for (let py = notch + 30; py <= h - notch - 30; py += 25) holes.push([tear, py]);
   punch(ctx, holes);
 
-  // Ціна — чорнильна плашка в куті фото (без фото — над назвою).
+  // Лице: ціна — чорнильна плашка в куті, штамп праворуч, назва найбільшим кеглем, «Збирає …» внизу.
   if (price) {
-    ctx.font = `800 46px ${COND}`;
-    ctx.beginPath(); ctx.roundRect(40, 40, measure(price) + 44, 70, 14); ctx.fillStyle = PAPER.ink; ctx.fill();
-    ctx.fillStyle = PAPER.ticket; ctx.textBaseline = "middle"; ctx.fillText(price, 62, 77);
+    ctx.font = `800 48px ${COND}`;
+    ctx.beginPath(); ctx.roundRect(50, 50, measure(price) + 48, 76, 16); ctx.fillStyle = PAPER.ink; ctx.fill();
+    ctx.fillStyle = PAPER.ticket; ctx.textBaseline = "middle"; ctx.fillText(price, 74, 90);
     ctx.textBaseline = "alphabetic";
   }
-  if (!partner) stamp(ctx, tear - 230, 70);
-
-  // Назва найбільшим кеглем, що влазить; «Збирає …» — внизу лиця.
-  const pill = poster ? 0 : 110; // без фото верхній рядок лиця — плашка ціни й штамп, назва під ними
-  let y = posterH + pad + pill;
+  if (!partner) stamp(ctx, fold - 250, 88);
+  let y = poster ? posterH + pad - 10 : 170 + Math.max(0, (free - title.lines.length * lineH) / 2);
   ctx.fillStyle = PAPER.ink; ctx.font = `800 ${title.size}px ${COND}`;
-  for (const line of title.lines) { y += lineH; ctx.fillText(line, pad, y - lineH * 0.2); }
+  for (const line of title.lines) { y += lineH; ctx.fillText(line, pad, y - lineH * 0.18); }
   if (host) {
-    const hy = h - pad - 48;
-    ctx.beginPath(); ctx.arc(pad + 24, hy + 24, 24, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
-    ctx.fillStyle = "#FFFFFF"; ctx.font = `800 28px ${COND}`; ctx.textAlign = "center";
-    ctx.fillText([...host][0].toUpperCase(), pad + 24, hy + 34);
-    ctx.textAlign = "left"; ctx.fillStyle = PAPER.ink2; ctx.font = `400 34px ${SANS}`;
-    ctx.fillText(wrapLines(`Збирає ${host}`, inner - 64, measure, 1)[0], pad + 64, hy + 36);
+    const hy = h - pad - 26;
+    ctx.beginPath(); ctx.arc(pad + 26, hy, 26, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+    ctx.fillStyle = "#FFFFFF"; ctx.font = `800 30px ${COND}`; ctx.textAlign = "center";
+    ctx.fillText([...host][0].toUpperCase(), pad + 26, hy + 11);
+    ctx.textAlign = "left"; ctx.fillStyle = PAPER.ink2; ctx.font = `400 36px ${SANS}`;
+    ctx.fillText(wrapLines(`Збирає ${host}`, inner - 70, measure, 1)[0], pad + 70, hy + 12);
   }
 
-  // Корінець: жанр, день, година великими цифрами, під пунктиром — місце й ціна (знизу вгору).
-  const sx = tear + pad, sw = w - tear - 2 * pad;
-  ctx.fillStyle = "#FFFFFF"; ctx.font = `800 34px ${COND}`;
-  spaced(ctx, wrapLines((CATEGORIES[genre] ?? "Подія").toUpperCase(), sw, measure, 1)[0], sx, 130, 5);
-  ctx.font = `700 64px ${COND}`;
+  // Корінець: жанр, день, година на всю ширину, знизу місце й ціна.
+  const sx = fold + 90, sw = tear - fold - 180;
+  ctx.fillStyle = color; ctx.font = `800 38px ${COND}`;
+  spaced(ctx, wrapLines((CATEGORIES[genre] ?? "Подія").toUpperCase(), sw, measure, 1)[0], sx, 140, 6);
+  ctx.fillStyle = PAPER.ink; ctx.font = `700 92px ${COND}`;
   const days = wrapLines(date.toUpperCase(), sw, measure, 2);
-  days.forEach((line, i) => ctx.fillText(line, sx, 214 + i * 70));
-  ctx.font = `800 360px ${XCOND}`;
-  ctx.fillText(time, sx - 8, 214 + (days.length - 1) * 70 + 380);
-  let by = h - 84;
+  days.forEach((line, i) => ctx.fillText(line, sx, 246 + i * 94));
+  let size = 470;
+  for (; size > 200; size -= 10) { ctx.font = `800 ${size}px ${XCOND}`; if (measure(time) <= sw + 16) break; }
+  ctx.fillStyle = color;
+  ctx.fillText(time, sx - 10, 246 + (days.length - 1) * 94 + 20 + size * 0.88);
+  let by = h - 96;
   if (cost) {
-    ctx.font = `800 44px ${COND}`; ctx.fillStyle = "#FFFFFF";
+    ctx.fillStyle = PAPER.ink; ctx.font = `800 48px ${COND}`;
     ctx.fillText(wrapLines(cost, sw, measure, 1)[0], sx, by);
-    by -= 62;
+    by -= 72;
   }
-  ctx.font = `400 38px ${SANS}`; ctx.fillStyle = "rgba(255,255,255,.88)";
-  const places = wrapLines(place, sw, measure, 2);
-  places.reverse().forEach((line, i) => ctx.fillText(line, sx, by - i * 50));
-  const lineY = by - places.length * 50 - 16;
-  ctx.save();
-  ctx.setLineDash([14, 12]); ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,255,255,.45)";
-  ctx.beginPath(); ctx.moveTo(sx, lineY); ctx.lineTo(sx + sw, lineY); ctx.stroke();
-  ctx.restore();
-  return tex;
-}
+  ctx.fillStyle = PAPER.ink2; ctx.font = `400 42px ${SANS}`;
+  wrapLines(place, sw, measure, 2).reverse().forEach((line, i) => ctx.fillText(line, sx, by - i * 54));
 
-/** Зворот квитка: як записатися й порожній квиток пунктиром «Посилання — у біо»; корінець з «Поряд». */
-function ticketBack(event, color) {
-  const { w, h, tear } = BACK, pad = 64, r = 48, notch = 30, inner = w - 2 * pad;
-  const tex = sheet(w, h), ctx = tex.getContext("2d"), measure = (s) => ctx.measureText(s).width;
-  const { date, time, partner } = announceFacts(event);
-  ticketPath(ctx, 0, 0, w, h, r, tear, notch);
-  ctx.fillStyle = PAPER.back; ctx.fill();
+  // Зворот: як потрапити, порожній квиток пунктиром «Посилання — у біо», знизу «Поряд».
+  const bx = tear + 90, bw = w - tear - 170;
+  ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.font = `800 38px ${COND}`;
+  spaced(ctx, "ЯК ПОТРАПИТИ", bx, 140, 6);
+  ctx.fillStyle = "#FFFFFF"; ctx.font = `800 120px ${COND}`;
+  const how = wrapLines(partner ? "Деталі за посиланням" : "Запис за посиланням", bw, measure, 2);
+  how.forEach((line, i) => ctx.fillText(line, bx, 280 + i * 122));
+  const slotY = 280 + (how.length - 1) * 122 + 90, slotH = 170;
   ctx.save();
-  ctx.clip();
-  ctx.fillStyle = color; ctx.fillRect(0, tear, w, h - tear);
-  ctx.restore();
-  const holes = [];
-  for (let px = notch + 26; px <= w - notch - 26; px += 22) holes.push([px, tear]);
-  punch(ctx, holes);
-
-  ctx.fillStyle = PAPER.ink3; ctx.font = `800 32px ${COND}`;
-  spaced(ctx, "ЯК ПОТРАПИТИ", pad, 124, 6);
-  ctx.fillStyle = PAPER.ink; ctx.font = `800 96px ${COND}`;
-  wrapLines(partner ? "Деталі за посиланням" : "Запис за посиланням", inner, measure, 2).forEach((line, i) => ctx.fillText(line, pad, 232 + i * 98));
-  ctx.fillStyle = PAPER.ink2; ctx.font = `400 36px ${SANS}`;
-  wrapLines(partner ? "Усі деталі — на сторінці події в «Поряд»." : "Усі деталі й запис — на сторінці події в «Поряд».", inner, measure, 2)
-    .forEach((line, i) => ctx.fillText(line, pad, 404 + i * 46));
-
-  const slotW = inner, slotH = 150, slotX = pad, slotY = 520;
-  ctx.save();
-  ctx.setLineDash([16, 12]); ctx.lineWidth = 4; ctx.strokeStyle = "rgba(107,100,88,.65)";
-  ticketPath(ctx, slotX, slotY, slotW, slotH, 24, slotY + slotH / 2, 14);
+  ctx.setLineDash([18, 12]); ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,.7)";
+  ticketPath(ctx, bx, slotY, bw, slotH, 26, slotY + slotH / 2, 16);
   ctx.stroke();
   ctx.restore();
-  ctx.fillStyle = PAPER.ink; ctx.font = `800 40px ${COND}`; ctx.textBaseline = "middle";
-  spaced(ctx, "ПОСИЛАННЯ — У БІО", w / 2, slotY + slotH / 2 + 2, 5, "center");
+  ctx.fillStyle = "#FFFFFF"; ctx.font = `800 44px ${COND}`; ctx.textBaseline = "middle";
+  spaced(ctx, "ПОСИЛАННЯ — У БІО", bx + bw / 2, slotY + slotH / 2 + 2, 5, "center");
   ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = PAPER.ink2; ctx.font = `400 36px ${SANS}`;
-  ctx.fillText(wrapLines(`${date} · ${time}`, inner, measure, 1)[0], pad, 770);
-
-  ctx.fillStyle = "#FFFFFF"; ctx.font = `800 64px ${COND}`;
-  spaced(ctx, "ПОРЯД", w / 2, tear + (h - tear) / 2 + 22, 14, "center");
+  ctx.font = `800 56px ${COND}`;
+  spaced(ctx, "ПОРЯД", bx, h - 80, 16);
   return tex;
 }
 
-/** Пласку текстуру — на полотно з поворотом `yaw`: смужки по 2 px, світліше ближчий край, тінь під квитком, нахил `roll`. */
-function drawTilted(ctx, tex, cx, cy, scale, yaw, roll = 0) {
-  const layer = sheet(ctx.canvas.width, ctx.canvas.height), l = layer.getContext("2d");
-  const step = 2, half = tex.width / 2;
-  for (let i = 0; i < tex.width; i += step) {
-    const a = tilt((i - half) * scale, yaw), b = tilt((i + step - half) * scale, yaw);
-    const hh = tex.height * scale * (a.k + b.k) / 2;
-    l.drawImage(tex, i, 0, Math.min(step, tex.width - i), tex.height, cx + a.x, cy - hh / 2, b.x - a.x + 0.6, hh);
+/** Стрічку — на полотно хвилею: смужки по 2 px зі своїм масштабом, світло хвилі одним градієнтом, тінь під усім квитком. */
+function drawWave(ctx, tex) {
+  const layer = sheet(ctx.canvas.width, ctx.canvas.height), l = layer.getContext("2d"), step = 2;
+  for (let u = 0; u < tex.width; u += step) {
+    const a = wave(u), b = wave(Math.min(u + step, tex.width)), hh = tex.height * (a.k + b.k) / 2;
+    l.drawImage(tex, u, 0, Math.min(step, tex.width - u), tex.height, a.x, a.cy - hh / 2, b.x - a.x + 0.7, hh);
   }
-  const left = cx + tilt(-half * scale, yaw).x, right = cx + tilt(half * scale, yaw).x;
-  const light = l.createLinearGradient(left, 0, right, 0);
-  const near = "rgba(255,255,255,.05)", far = "rgba(27,23,18,.16)";
-  light.addColorStop(0, yaw > 0 ? near : far);
-  light.addColorStop(0.3, yaw > 0 ? "rgba(255,255,255,.14)" : "rgba(27,23,18,.06)");
-  light.addColorStop(0.42, "rgba(255,255,255,0)");
-  light.addColorStop(1, yaw > 0 ? far : near);
+  const light = l.createLinearGradient(wave(0).x, 0, wave(tex.width).x, 0);
+  for (let i = 0; i <= 30; i++) {
+    const v = wave((tex.width * i) / 30).light;
+    light.addColorStop(i / 30, v > 0 ? `rgba(255,255,255,${v.toFixed(3)})` : `rgba(10,8,6,${(-v).toFixed(3)})`);
+  }
   l.globalCompositeOperation = "source-atop";
   l.fillStyle = light; l.fillRect(0, 0, layer.width, layer.height);
   ctx.save();
-  if (roll) { ctx.translate(cx, cy); ctx.rotate(roll); ctx.translate(-cx, -cy); }
-  ctx.shadowColor = "rgba(27,23,18,.24)"; ctx.shadowBlur = 72; ctx.shadowOffsetY = 36; ctx.shadowOffsetX = yaw > 0 ? 26 : -26;
+  ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 90; ctx.shadowOffsetY = 50;
   ctx.drawImage(layer, 0, 0);
   ctx.restore();
 }
@@ -2037,17 +2003,21 @@ export async function carouselSlides(event) {
   const color = stubColor(CATEGORY_COLORS[genre] ?? "#6B675E");
   await Promise.all([`800 100px ${XCOND}`, `700 36px ${COND}`, `800 64px ${COND}`].map((f) => document.fonts.load(f)));
   const poster = event.image_url ? await loadImage(event.image_url).catch(() => null) : null;
-  const front = ticketFront(event, poster, color), back = ticketBack(event, color);
   const wide = sheet(SLIDE.w * SLIDE.count, SLIDE.h), ctx = wide.getContext("2d");
-  ctx.fillStyle = PAPER.canvas;
+  // Ніч і світло жанру з-за квитка — на кожному слайді своє, тож слайди різні, а стрічка одна.
+  ctx.fillStyle = NIGHT;
   ctx.fillRect(0, 0, wide.width, wide.height);
-
-  ctx.fillStyle = PAPER.ink3; ctx.font = `800 30px ${COND}`;
-  spaced(ctx, "ПОРЯД", 90, 132, 8);
-  drawTilted(ctx, back, BACK.x, CY, BACK.scale, BACK.yaw, (3 * Math.PI) / 180);
-  drawTilted(ctx, front, frontCenter(), CY, FRONT.scale, FRONT.yaw);
-  ctx.fillStyle = PAPER.ink3; ctx.font = `800 30px ${COND}`;
-  spaced(ctx, "ГОРТАЙТЕ →", SLIDE.w - 70, SLIDE.h - 96, 6, "right");
+  ctx.globalAlpha = 0.8;
+  for (const gx of [700, 1700, 2700]) {
+    const glow = ctx.createRadialGradient(gx, 760, 0, gx, 760, 950);
+    glow.addColorStop(0, CATEGORY_COLORS[genre] ?? "#6B675E"); glow.addColorStop(1, "rgba(20,17,13,0)");
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, wide.width, wide.height);
+  }
+  ctx.globalAlpha = 1;
+  drawWave(ctx, strip(event, poster, color));
+  ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.font = `800 30px ${COND}`;
+  spaced(ctx, "ПОРЯД", 90, 110, 8);
+  spaced(ctx, "ГОРТАЙТЕ →", SLIDE.w - 80, SLIDE.h - 70, 6, "right");
 
   return Promise.all(Array.from({ length: SLIDE.count }, (_, i) => {
     const slide = sheet(SLIDE.w, SLIDE.h);
