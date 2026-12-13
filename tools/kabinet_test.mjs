@@ -472,3 +472,16 @@ console.log("story ok");
   assert.equal(gatherText({ ...ev, gather_min: null, gather_state: null }), null);
 }
 console.log("gather ok");
+
+// Карусель для Instagram: стрічка через усі три слайди — згин на першому шві, відрив на другому, краї в кадрі.
+{
+  const { wave, STRIP, SLIDE } = await import("../site/js/kabinet.js");
+  assert.deepEqual(SLIDE, { w: 1080, h: 1350, count: 3 });
+  assert.equal(wave(STRIP.fold).x, SLIDE.w);
+  assert.equal(wave(STRIP.tear).x, SLIDE.w * 2);
+  assert.ok(wave(0).x > 0 && wave(STRIP.w).x < SLIDE.w * SLIDE.count, "обидва краї стрічки видно");
+  for (let u = 0; u <= STRIP.w; u += 50) {
+    const { cy, k } = wave(u);
+    assert.ok(cy - (STRIP.h * k) / 2 > 100 && cy + (STRIP.h * k) / 2 < SLIDE.h - 100, "хвиля не виходить за слайд");
+  }
+}

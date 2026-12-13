@@ -3,10 +3,10 @@
 // організатора. Вхід (Google або пошта з паролем, docs/web-auth.md) — auth.js, дані —
 // ті самі функції бази, що в застосунку; сторінка перевіряє лише очевидне, решту каже сервер. Чисті правила вгорі (дати,
 // тривалість, медіа, текст для Threads) перевіряє `node tools/kabinet_test.mjs`; DOM — нижче, лише в браузері.
-import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track, offerFacts, offerPeople, nightDay, nightTime, nightTerms } from "./poriad.js?v=41";
-import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=41";
+import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track, offerFacts, offerPeople, nightDay, nightTime, nightTerms } from "./poriad.js?v=42";
+import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=42";
 import { session, verifyCode, google, completeRedirect, rpc, upload, signOut, inAppBrowser, browserLink, signInWithPassword, signUp, resendSignup,
-  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=41";
+  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=42";
 
 // ---- Дати. Усі п'ять міст в одному поясі; подія з іншим поясом (з застосунку) редагується у своєму.
 export const TZ = "Europe/Kyiv";
@@ -161,7 +161,7 @@ export function priceProblem(price) {
 export const priceParam = (price) => String(price ?? "").trim() ? Math.round(Number(price)) : 0;
 
 // ---- «Пост для Threads» (1.5) — у poriad.js: той самий текст ділить і сторінка події (1.6).
-export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=41";
+export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=42";
 
 // ---- Анімації публікації (1.6, design/lottie/LICENSES.md): корінець запечений кольором музики — фарбуємо в жанр.
 const MUSIC_STUB = [0x60, 0x41, 0xb1].map((v) => v / 255);
@@ -1344,7 +1344,8 @@ async function showEvent(id) {
   current = event;
   paintGather(event);
   $("[data-story]").hidden = event.status !== "published" || ended(event);
-  if (!$("[data-story]").hidden) prepareStory(event); // щоразу: після редагування назва чи фото могли змінитись
+  $("[data-carousel]").hidden = $("[data-story]").hidden;
+  if (!$("[data-story]").hidden) { prepareStory(event); prepareCarousel(event); } // щоразу: після редагування назва чи фото могли змінитись
   // Розмови й серія — окремо: таблиця учасників не чекає на них і не падає разом з ними.
   loadTalks(event).catch(() => { $("[data-talks]").hidden = true; });
   loadSeries(event, live);
@@ -1821,15 +1822,237 @@ async function shareStory() {
   if (navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file] }); shared = true; } catch (e) { if (e.name === "AbortError") return; }
   }
-  if (!shared) {
-    const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: file.name });
-    document.body.append(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
-  }
+  if (!shared) download(file);
   // Тост зникає, поки людина в Instagram, тож підказка лишається і під кнопками.
   $("[data-event-note]").textContent = (await copied)
     ? "Посилання на подію вже в буфері: у сторіз додайте наліпку «Посилання» і вставте його."
     : `У сторіз додайте наліпку «Посилання» з адресою ${url}`;
+}
+
+// ---- «Карусель для Instagram»: три слайди 1080×1350 для стрічки. Один довгий квиток тягнеться через усі три слайди,
+// як стрічка: лице (фото, назва, «Збирає …») на першому, корінець (жанр, день, година, місце, ціна) на другому, зворот
+// кольору жанру (як записатися й «Посилання — у біо», бо в дописі стрічки посилання не клікабельне) на третьому. Згин
+// стоїть рівно на першому шві, лінія відриву — на другому, тож при гортанні квиток не рветься. Папір злегка вигнутий
+// хвилею: canvas 2D перспективи не вміє, тож квиток малюємо вертикальними смужками, кожна зі своїм масштабом (`wave`).
+export const SLIDE = { w: 1080, h: 1350, count: 3 };
+export const STRIP = { w: 3000, h: 1000, fold: 960, tear: 2040, x: 120, cy: 700 };
+const NIGHT = "#14110D";
+let carousel = null; // { id, promise } — JPEG-слайди поточної події чи null, якщо не вийшло
+
+/** Смужка `u` пласкої стрічки на полотні: x, центр по висоті, масштаб і світло (хвиля — підйом до глядача й назад). */
+export function wave(u) {
+  const phase = 2 * Math.PI * ((u / STRIP.w) * 1.15 + 0.1), z = 110 * Math.sin(phase);
+  return { x: STRIP.x + u, cy: STRIP.cy - z * 0.25, k: (2200 / (2200 + z)) * 0.98, light: Math.cos(phase) * 0.07 };
+}
+
+const sheet = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
+
+/** Квиток лежачи: лінія відриву вертикальна (`tear` — x), півкруглі вирізи зверху й знизу. */
+function ticketPathFlat(ctx, x, y, w, h, r, tear, notch) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(tear - notch, y);
+  ctx.arc(tear, y, notch, Math.PI, 0, true);
+  ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(tear + notch, y + h);
+  ctx.arc(tear, y + h, notch, 0, Math.PI, true);
+  ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath();
+}
+
+/** Перфорація — справжні дірки (прозорі), щоб крізь них було видно тло. */
+function punch(ctx, points) {
+  ctx.save();
+  ctx.globalCompositeOperation = "destination-out";
+  for (const [px, py] of points) { ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+}
+
+function stamp(ctx, cx, cy) {
+  ctx.save();
+  ctx.translate(cx, cy); ctx.rotate((-8 * Math.PI) / 180);
+  ctx.font = `800 40px ${COND}`;
+  const label = "ЗАПИС ВІДКРИТО", sw = [...label].reduce((s, c) => s + ctx.measureText(c).width, 0) + 4 * (label.length - 1) + 52;
+  ctx.beginPath(); ctx.roundRect(-sw / 2, -40, sw, 80, 14);
+  ctx.fillStyle = "rgba(255,253,248,.95)"; ctx.fill();
+  ctx.lineWidth = 5; ctx.strokeStyle = PAPER.stamp; ctx.stroke();
+  ctx.fillStyle = PAPER.stamp; ctx.textBaseline = "middle";
+  spaced(ctx, label, 0, 3, 4, "center");
+  ctx.restore();
+}
+
+/** Пласка стрічка: лице | корінець | зворот кольору жанру. */
+function strip(event, poster, color) {
+  const { w, h, fold, tear } = STRIP, pad = 70, r = 60, notch = 36;
+  const tex = sheet(w, h), ctx = tex.getContext("2d"), measure = (s) => ctx.measureText(s).width;
+  const genre = CATEGORY_COLORS[event.category] ? event.category : null;
+  const { date, time, place, cost, partner } = announceFacts(event);
+  const price = Number(event.price_min) > 0 ? priceText(event.price_min) : null;
+  const host = event.organizer_name?.trim() || null;
+  const inner = fold - 2 * pad;
+  // Без фото назва займає лице між плашкою зі штампом і «Збирає …»: найбільший кегль, що влазить і вшир, і ввис.
+  const free = h - 170 - (host ? 150 : pad);
+  let title = fitTitle(ctx, displayTitle(event.title), inner, poster ? 112 : 150, poster ? (host ? 3 : 4) : (host ? 5 : 6));
+  while (!poster && title.size > 60 && title.lines.length * title.size > free - 20) {
+    title = fitTitle(ctx, displayTitle(event.title), inner, title.size - 6, host ? 5 : 6);
+  }
+  const lineH = Math.round(title.size * 1.0);
+  // Коротка назва — більше фото: лице завжди заповнене.
+  const posterH = poster ? Math.max(420, Math.min(620, h - 2 * pad - title.lines.length * lineH - (host ? 90 : 0))) : 0;
+
+  ticketPathFlat(ctx, 0, 0, w, h, r, tear, notch);
+  ctx.fillStyle = PAPER.ticket; ctx.fill();
+  ctx.save();
+  ctx.clip();
+  if (poster) {
+    const k = Math.max(fold / poster.width, posterH / poster.height), sw = fold / k, sh = posterH / k;
+    ctx.drawImage(poster, (poster.width - sw) / 2, (poster.height - sh) / 2, sw, sh, 0, 0, fold, posterH);
+  }
+  ctx.fillStyle = color; ctx.fillRect(tear, 0, w - tear, h);
+  ctx.restore();
+  const holes = [];
+  for (let py = notch + 30; py <= h - notch - 30; py += 25) holes.push([tear, py]);
+  punch(ctx, holes);
+
+  // Лице: ціна — чорнильна плашка в куті, штамп праворуч, назва найбільшим кеглем, «Збирає …» внизу.
+  if (price) {
+    ctx.font = `800 48px ${COND}`;
+    ctx.beginPath(); ctx.roundRect(50, 50, measure(price) + 48, 76, 16); ctx.fillStyle = PAPER.ink; ctx.fill();
+    ctx.fillStyle = PAPER.ticket; ctx.textBaseline = "middle"; ctx.fillText(price, 74, 90);
+    ctx.textBaseline = "alphabetic";
+  }
+  if (!partner) stamp(ctx, fold - 250, 88);
+  let y = poster ? posterH + pad - 10 : 170 + Math.max(0, (free - title.lines.length * lineH) / 2);
+  ctx.fillStyle = PAPER.ink; ctx.font = `800 ${title.size}px ${COND}`;
+  for (const line of title.lines) { y += lineH; ctx.fillText(line, pad, y - lineH * 0.18); }
+  if (host) {
+    const hy = h - pad - 26;
+    ctx.beginPath(); ctx.arc(pad + 26, hy, 26, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+    ctx.fillStyle = "#FFFFFF"; ctx.font = `800 30px ${COND}`; ctx.textAlign = "center";
+    ctx.fillText([...host][0].toUpperCase(), pad + 26, hy + 11);
+    ctx.textAlign = "left"; ctx.fillStyle = PAPER.ink2; ctx.font = `400 36px ${SANS}`;
+    ctx.fillText(wrapLines(`Збирає ${host}`, inner - 70, measure, 1)[0], pad + 70, hy + 12);
+  }
+
+  // Корінець: жанр, день, година на всю ширину, знизу місце й ціна.
+  const sx = fold + 90, sw = tear - fold - 180;
+  ctx.fillStyle = color; ctx.font = `800 38px ${COND}`;
+  spaced(ctx, wrapLines((CATEGORIES[genre] ?? "Подія").toUpperCase(), sw, measure, 1)[0], sx, 140, 6);
+  ctx.fillStyle = PAPER.ink; ctx.font = `700 92px ${COND}`;
+  const days = wrapLines(date.toUpperCase(), sw, measure, 2);
+  days.forEach((line, i) => ctx.fillText(line, sx, 246 + i * 94));
+  let size = 470;
+  for (; size > 200; size -= 10) { ctx.font = `800 ${size}px ${XCOND}`; if (measure(time) <= sw + 16) break; }
+  ctx.fillStyle = color;
+  ctx.fillText(time, sx - 10, 246 + (days.length - 1) * 94 + 20 + size * 0.88);
+  let by = h - 96;
+  if (cost) {
+    ctx.fillStyle = PAPER.ink; ctx.font = `800 48px ${COND}`;
+    ctx.fillText(wrapLines(cost, sw, measure, 1)[0], sx, by);
+    by -= 72;
+  }
+  ctx.fillStyle = PAPER.ink2; ctx.font = `400 42px ${SANS}`;
+  wrapLines(place, sw, measure, 2).reverse().forEach((line, i) => ctx.fillText(line, sx, by - i * 54));
+
+  // Зворот: як потрапити, порожній квиток пунктиром «Посилання — у біо», знизу «Поряд».
+  const bx = tear + 90, bw = w - tear - 170;
+  ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.font = `800 38px ${COND}`;
+  spaced(ctx, "ЯК ПОТРАПИТИ", bx, 140, 6);
+  ctx.fillStyle = "#FFFFFF"; ctx.font = `800 120px ${COND}`;
+  const how = wrapLines(partner ? "Деталі за посиланням" : "Запис за посиланням", bw, measure, 2);
+  how.forEach((line, i) => ctx.fillText(line, bx, 280 + i * 122));
+  const slotY = 280 + (how.length - 1) * 122 + 90, slotH = 170;
+  ctx.save();
+  ctx.setLineDash([18, 12]); ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,.7)";
+  ticketPath(ctx, bx, slotY, bw, slotH, 26, slotY + slotH / 2, 16);
+  ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = "#FFFFFF"; ctx.font = `800 44px ${COND}`; ctx.textBaseline = "middle";
+  spaced(ctx, "ПОСИЛАННЯ — У БІО", bx + bw / 2, slotY + slotH / 2 + 2, 5, "center");
+  ctx.textBaseline = "alphabetic";
+  ctx.font = `800 56px ${COND}`;
+  spaced(ctx, "ПОРЯД", bx, h - 80, 16);
+  return tex;
+}
+
+/** Стрічку — на полотно хвилею: смужки по 2 px зі своїм масштабом, світло хвилі одним градієнтом, тінь під усім квитком. */
+function drawWave(ctx, tex) {
+  const layer = sheet(ctx.canvas.width, ctx.canvas.height), l = layer.getContext("2d"), step = 2;
+  for (let u = 0; u < tex.width; u += step) {
+    const a = wave(u), b = wave(Math.min(u + step, tex.width)), hh = tex.height * (a.k + b.k) / 2;
+    l.drawImage(tex, u, 0, Math.min(step, tex.width - u), tex.height, a.x, a.cy - hh / 2, b.x - a.x + 0.7, hh);
+  }
+  const light = l.createLinearGradient(wave(0).x, 0, wave(tex.width).x, 0);
+  for (let i = 0; i <= 30; i++) {
+    const v = wave((tex.width * i) / 30).light;
+    light.addColorStop(i / 30, v > 0 ? `rgba(255,255,255,${v.toFixed(3)})` : `rgba(10,8,6,${(-v).toFixed(3)})`);
+  }
+  l.globalCompositeOperation = "source-atop";
+  l.fillStyle = light; l.fillRect(0, 0, layer.width, layer.height);
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 90; ctx.shadowOffsetY = 50;
+  ctx.drawImage(layer, 0, 0);
+  ctx.restore();
+}
+
+/** Три JPEG-слайди каруселі (Blob 1080×1350) для події. */
+export async function carouselSlides(event) {
+  const genre = CATEGORY_COLORS[event.category] ? event.category : null;
+  const color = stubColor(CATEGORY_COLORS[genre] ?? "#6B675E");
+  await Promise.all([`800 100px ${XCOND}`, `700 36px ${COND}`, `800 64px ${COND}`].map((f) => document.fonts.load(f)));
+  const poster = event.image_url ? await loadImage(event.image_url).catch(() => null) : null;
+  const wide = sheet(SLIDE.w * SLIDE.count, SLIDE.h), ctx = wide.getContext("2d");
+  // Ніч і світло жанру з-за квитка — на кожному слайді своє, тож слайди різні, а стрічка одна.
+  ctx.fillStyle = NIGHT;
+  ctx.fillRect(0, 0, wide.width, wide.height);
+  ctx.globalAlpha = 0.8;
+  for (const gx of [700, 1700, 2700]) {
+    const glow = ctx.createRadialGradient(gx, 760, 0, gx, 760, 950);
+    glow.addColorStop(0, CATEGORY_COLORS[genre] ?? "#6B675E"); glow.addColorStop(1, "rgba(20,17,13,0)");
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, wide.width, wide.height);
+  }
+  ctx.globalAlpha = 1;
+  drawWave(ctx, strip(event, poster, color));
+  ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.font = `800 30px ${COND}`;
+  spaced(ctx, "ПОРЯД", 90, 110, 8);
+  spaced(ctx, "ГОРТАЙТЕ →", SLIDE.w - 80, SLIDE.h - 70, 6, "right");
+
+  return Promise.all(Array.from({ length: SLIDE.count }, (_, i) => {
+    const slide = sheet(SLIDE.w, SLIDE.h);
+    slide.getContext("2d").drawImage(wide, i * SLIDE.w, 0, SLIDE.w, SLIDE.h, 0, 0, SLIDE.w, SLIDE.h);
+    return new Promise((resolve) => slide.toBlob(resolve, "image/jpeg", 0.92));
+  }));
+}
+
+function prepareCarousel(event) {
+  carousel = { id: event.id, promise: carouselSlides(event).then((blobs) => (blobs.every(Boolean) ? blobs : null)).catch(() => null) };
+}
+
+function download(file) {
+  const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: file.name });
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+}
+
+async function shareCarousel() {
+  const event = current;
+  if (!event) return;
+  const copied = copyText(threadsPost(event)); // одразу, поки тап «свіжий»: підпис до допису з посиланням текстом
+  if (carousel?.id !== event.id) prepareCarousel(event);
+  const blobs = await carousel.promise;
+  if (!blobs) { carousel = null; return ui.toast("Не вдалося зробити карусель. Спробуйте ще раз."); }
+  const files = blobs.map((blob, i) => new File([blob], `poriad-karusel-${event.id.slice(0, 8)}-${i + 1}.jpg`, { type: "image/jpeg" }));
+  let shared = false;
+  if (navigator.canShare?.({ files })) {
+    try { await navigator.share({ files }); shared = true; } catch (e) { if (e.name === "AbortError") return; }
+  }
+  // Кілька завантажень поспіль браузер може спитати дозволу, тож з паузою.
+  if (!shared) files.forEach((file, i) => setTimeout(() => download(file), i * 400));
+  $("[data-event-note]").textContent = (await copied)
+    ? "Підпис до допису вже в буфері: вставте його в Instagram. Посилання на подію поставте в біо, бо в дописі воно не клікабельне."
+    : `Посилання на подію поставте в біо, бо в дописі воно не клікабельне: https://poriad.app/e/${event.id}`;
 }
 
 function setupEvent() {
@@ -1866,6 +2089,7 @@ function setupEvent() {
   });
   $("[data-threads]").addEventListener("click", () => shareAnnouncement(current));
   $("[data-story]").addEventListener("click", shareStory);
+  $("[data-carousel]").addEventListener("click", shareCarousel);
   $("[data-done-share]").addEventListener("click", () => shareAnnouncement(current));
   $("[data-done-copy]").addEventListener("click", copyLink);
   $("[data-copy-link]").addEventListener("click", copyLink);
@@ -3293,7 +3517,7 @@ function setupScenes() {
 }
 
 async function start() {
-  ui = await import("./ui.js?v=41");
+  ui = await import("./ui.js?v=42");
   window.poriadReady = true;
   setupAuth();
   setupAccount();
