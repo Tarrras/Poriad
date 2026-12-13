@@ -1,0 +1,47 @@
+/* ================= «Організаторам», варіант «Тиждень клубу» ================= */
+.b-hero { min-height: 0; }
+.b-week h2 { font: 800 40px/1 var(--cond); letter-spacing: -.01em; padding: 0 4px; text-wrap: balance; }
+.b-week ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.b-week li { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 4px 12px 4px 4px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--on-brand) 9%, transparent); }
+.b-week li b { display: grid; place-items: center; width: 44px; height: 40px; flex: none; border-radius: var(--r-xs); background: color-mix(in srgb, var(--on-brand) 16%, transparent); font: 800 20px/1 var(--xcond); text-transform: uppercase; }
+.b-week li span { font: 500 17px/22px var(--font); }
+.b-week .go { min-height: 44px; }
+
+/* Дні: стрічка горизонтальних квитків, корінець ліворуч (день і година), між днями — лінія часу. */
+.b-week-sec { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 32px clamp(32px, 6vw, 96px); align-items: start; }
+.b-head { position: sticky; top: 104px; }
+.b-head .copy { margin-top: 24px; }
+.days { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px; position: relative; }
+.day { --stub-w: 108px; --hole: 9px; --r: var(--r-lg); --at: var(--stub-w); flex-direction: row-reverse; }
+.day > .stub { border-left: 0; border-right: 3px dotted var(--ground); }
+.day:nth-child(5) > .stub { --stub: var(--cat-games-stub); }
+.day > .stub .t { font-size: 40px; line-height: 40px; text-transform: uppercase; }
+.day > .face { padding: 22px 26px 24px; gap: 8px; }
+.day h3 { font: 800 30px/1.05 var(--cond); letter-spacing: -.01em; }
+.day p { font: 400 17px/25px var(--font); color: var(--ink-secondary); max-width: 34em; }
+.chip { align-self: flex-start; margin-top: 6px; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--surface-muted); font: 600 15px/1 var(--font); color: var(--ink); font-variant-numeric: tabular-nums; }
+.chip .ico { width: 18px; height: 18px; }
+
+.a-safe { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px clamp(32px, 6vw, 96px); align-items: start; }
+.a-safe .copy { margin-top: 24px; }
+.a-safe .slip { margin-top: 0; }
+
+@media (max-width: 1100px) {
+  .b-week-sec, .a-safe { grid-template-columns: minmax(0, 1fr); }
+  .b-head { position: static; }
+}
+@media (max-width: 900px) {
+  .b-hero { --stub-h: 470px; }
+}
+@media (max-width: 640px) {
+  .b-hero { --stub-h: 440px; }
+  .b-week h2 { font-size: 32px; }
+  .b-week li { min-height: 44px; }
+  .day { --stub-w: 72px; }
+  .day > .stub { padding: 12px 4px; }
+  .day > .stub .t { font-size: 28px; line-height: 30px; }
+  .day > .stub small { font-size: 11px; letter-spacing: .2px; }
+  .day > .face { padding: 18px 18px 20px; }
+  .day h3 { font-size: 26px; }
+  .day p { font-size: 16px; line-height: 23px; }
+}
