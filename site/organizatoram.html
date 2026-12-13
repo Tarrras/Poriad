@@ -19,6 +19,7 @@
 <link rel="preload" href="fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="tokens.css?v=41">
 <link rel="stylesheet" href="web.css?v=41">
+<link rel="stylesheet" href="org.css?v=41">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <script src="js/boot.js?v=41"></script>
@@ -49,311 +50,141 @@
 </header>
 
 <main>
-<!-- Героїня — квиток сторінки, як на головній. Оффер «першу подію заведемо за вас» тут свідомо не ставимо (рішення Тараса 11.12): його пропонують лише в листах, вибірково. На корінці — перешкоди й що кабінет з ними робить: лише те, що вже працює на prod. -->
+<!-- Варіант «Директ проти посилання»: одна аудиторія (регулярні події з місцями), на першому екрані — список, яким стає
+     директ. Лише те, що вже працює на prod (marketing/outreach/README.md §3); без оффера «першу подію за вас» (11.12). -->
 <section class="hero">
   <div class="wrap">
-    <div class="ticket page-ticket org-hero">
+    <div class="ticket page-ticket a-hero">
       <div class="face">
-        <h1 class="fit"><span>Менше переписок.</span> <span>Більше подій.</span></h1>
         <div>
-        <p class="lead">Запис, список і&nbsp;черга живуть за&nbsp;одним посиланням, поки ви готуєте наступну подію.</p>
-        <div class="actions-row">
-          <a class="btn primary" href="kabinet?from=org#/new"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-edit"/></svg>Створити подію</a>
-          <a class="btn" href="kabinet?from=org">Увійти в кабінет</a>
-          <span class="cities">Безкоштовно й без комісії. Директ і&nbsp;ваш звичний запис лишаються.</span>
+          <span class="stamp">Для клубів, квізів, мафії й&nbsp;майстер-класів</span>
+          <h1 class="fit"><span>Менше переписок.</span> <span>Більше подій.</span></h1>
         </div>
+        <div>
+          <p class="lead">Гості записуються за&nbsp;одним посиланням у&nbsp;біо. Список, черга й&nbsp;листи про зміни ведуться самі, а&nbsp;директ лишається для розмов.</p>
+          <div class="actions-row"><a class="btn primary" href="kabinet?from=org#/new"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-edit"/></svg>Створити подію</a><a class="btn" href="kabinet?from=org">Увійти в кабінет</a>
+            <span class="cities">Безкоштовно й&nbsp;без комісії. Гостям застосунок не потрібен.</span></div>
         </div>
       </div>
-      <div class="stub does">
-        <h2>Рутину беремо на себе</h2>
-        <ul class="does-list">
-          <li><i class="does-ico"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-link"/></svg></i><div><b>Запис за посиланням</b><span>У пості й біо, гостям без застосунку</span></div></li>
-          <li><i class="does-ico"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-list"/></svg></i><div><b>Замість «+» у директі</b><span>Один список з іменами</span></div></li>
-          <li><i class="does-ico"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-queue"/></svg></i><div><b>Хтось відписався</b><span>Місце дістається першому з черги</span></div></li>
-          <li><i class="does-ico"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-bell"/></svg></i><div><b>Перенесли чи скасували</b><span>Кожному лист, а в застосунку пуш</span></div></li>
-          <li><i class="does-ico"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-calendar"/></svg></i><div><b>Та сама подія щотижня</b><span>Серія до 12 дат за раз</span></div></li>
-          <li><i class="does-ico"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-map"/></svg></i><div><b>Бонус: мапа міста</b><span>Вас побачать і люди «Поряд»</span></div></li>
-        </ul>
-        <a class="go" href="#features">Усе, що вміє кабінет<svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></a>
+      <div class="stub a-list" role="group" aria-label="Приклад списку учасників">
+        <p class="a-ev"><b>Мафія в&nbsp;п’ятницю</b><span>poriad.app/e/…</span></p>
+        <p class="a-count"><b>8</b><span>з&nbsp;10 місць</span></p>
+        <ol><li><i>ОК</i><span>Оля К.</span></li><li><i>М</i><span>Макс</span></li><li><i>ІР</i><span>Ірина</span><small>+1</small></li><li><i>Д</i><span>Дмитро</span></li><li><i>А</i><span>Аня</span></li><li><i>ТС</i><span>Тарас С.</span></li><li><i>Л</i><span>Лєна</span><small>директ</small></li></ol>
+        <p class="a-queue"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-queue"/></svg>Ще двоє в&nbsp;черзі</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- Від анонсу до запису: квитанція ліворуч знімає ризик до кнопки, готовий квиток праворуч. -->
-<section class="section" id="how">
-  <div class="wrap people">
-    <div>
-      <h2 class="h2 reveal">Від анонсу до запису за кілька хвилин</h2>
-      <p class="copy reveal d08">Анонс у&nbsp;вас уже є. Вставте його текст, і&nbsp;кабінет сам заповнить назву, опис, дату й&nbsp;місце. Лишається перевірити, поставити точку на мапі й&nbsp;додати посилання в&nbsp;біо.</p>
-      <div class="slip reveal d16">
-        <div class="group"><h3>Нічого не ламаєте</h3>
-          <div class="ln"><span>Запис у директі</span><span>лишається, як був</span></div>
-          <div class="ln"><span>Гостям застосунок</span><span>не потрібен</span></div>
-          <div class="ln"><span>Не підійде</span><span>скасуєте, гостям прийде лист</span></div></div>
-        <div class="group"><h3>Що отримуєте</h3>
-          <div class="ln"><span>Готова сторінка</span><span>із записом і чергою</span></div>
-          <div class="ln"><span>Нові люди</span><span>бонусом, з мапи «Поряд»</span></div>
-          <div class="ln"><span>Вартість</span><span>безкоштовно, без комісії</span></div></div>
-        <div class="total"><span>Вам лишається</span><b>провести подію</b></div>
-      </div>
-    </div>
+<!-- Три болі з директу: ліворуч їхні власні повідомлення, праворуч — що з ними робить посилання. -->
+<section class="section" id="pains">
+  <div class="wrap">
+    <h2 class="h2 reveal">Що ви більше не робите</h2>
+    <ul class="pains">
+      <li class="pain reveal">
+        <div class="dm" aria-hidden="true"><p class="bub in">+</p><p class="bub in">+ я і подруга</p><p class="bub in">а місця ще є?</p></div>
+        <div class="fix"><p class="was"><s>Рахувати плюси під постом</s></p><h3>Список рахує місця сам</h3><p>Гості записуються за посиланням, а&nbsp;ви бачите імена й&nbsp;скільки місць лишилось.</p></div>
+      </li>
+      <li class="pain reveal d08">
+        <div class="dm" aria-hidden="true"><p class="bub in">вибачте, не зможу в&nbsp;п’ятницю</p></div>
+        <div class="fix"><p class="was"><s>Шукати, кому віддати місце</s></p><h3>Звільнене місце йде черзі</h3><p>Перший у&nbsp;черзі отримує місце й&nbsp;лист. Вам нічого не треба робити.</p></div>
+      </li>
+      <li class="pain reveal d16">
+        <div class="dm" aria-hidden="true"><p class="bub out">Друзі, гра переноситься на суботу!</p><p class="bub out">Друзі, гра переноситься на суботу!</p></div>
+        <div class="fix"><p class="was"><s>Писати кожному про перенос</s></p><h3>Про перенос дізнаються всі</h3><p>Змінюєте дату в&nbsp;кабінеті, і&nbsp;кожному записаному приходить лист, а&nbsp;в&nbsp;застосунку ще й&nbsp;пуш.</p></div>
+      </li>
+    </ul>
+  </div>
+</section>
 
+<!-- Від поста до запису: три кроки ліворуч, праворуч квиток, який бачить гість. -->
+<section class="section" id="how">
+  <div class="wrap a-how">
+    <div>
+      <h2 class="h2 reveal">Від поста до запису за&nbsp;дві хвилини</h2>
+      <ol class="steps">
+        <li class="reveal d06"><b>1</b><div><h3>Вставте текст анонсу</h3><p>Кабінет сам заповнить назву, опис, дату й&nbsp;місце. Гра щотижня? Поставте повтор до&nbsp;12 дат за&nbsp;раз.</p></div></li>
+        <li class="reveal d10"><b>2</b><div><h3>Перевірте й&nbsp;опублікуйте</h3><p>Увійти треба лише на «Опублікувати».</p></div></li>
+        <li class="reveal d14"><b>3</b><div><h3>Поставте посилання в&nbsp;біо й&nbsp;сторіз</h3><p>Кнопка «Згенерувати анонс» робить картинку-квиток для сторіз, а&nbsp;посилання кладе в&nbsp;буфер.</p></div></li>
+      </ol>
+    </div>
     <div class="printer reveal d10">
-      <div class="ticket v blank org-sample cat-games" data-ui aria-hidden="true">
+      <div class="ticket v blank org-sample cat-games" aria-hidden="true">
         <div class="face">
           <span class="stamp">Від людей</span>
-          <h3>Настолки щочетверга</h3>
-          <div class="descr"><span class="dot cat"></span><span>Ігри</span><span class="muted">Київ · Поділ</span></div>
+          <h3>Мафія щоп’ятниці</h3>
+          <div class="descr"><span class="dot cat"></span><span>Ігри</span><span class="muted">Одеса · Центр</span></div>
         </div>
         <div class="stub">
-          <div><b class="t">19:00</b><small>Четвер</small></div>
+          <div><b class="t">19:00</b><small>8 з 10 місць</small></div>
           <div class="org-go"><b>Йду</b></div>
         </div>
       </div>
-      <p class="hint">Так подію бачить гість за вашим посиланням: у&nbsp;біо, сторіз чи пості. Натискає «Йду», входить через Google або кодом з пошти, і&nbsp;вже у вашому списку.</p>
-      <a class="btn primary" href="kabinet?from=org#/new"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-edit"/></svg>Створити подію</a>
+      <p class="hint">Так подію бачить гість за вашим посиланням. Натискає «Йду», входить через Google або кодом з&nbsp;пошти, і&nbsp;він уже у&nbsp;вашому списку.</p>
     </div>
   </div>
 </section>
 
-<!-- Як потрапити: ті самі три способи, що в кабінеті («Хто» → «Як потрапити»). Корінець несе головне слово способу. -->
-<section class="section" id="entry">
-  <div class="wrap entry">
+<!-- Мапа: головна ідея платформи. Подія з адресою стає точкою на мапі міста й у афіші сайту (marketing/outreach/README.md §3).
+     Чесно: людей у «Поряд» поки мало, тож це бонус, а не обіцянка потоку гостей (README §1). -->
+<section class="section" id="map">
+  <div class="wrap a-map-wrap">
+    <div class="a-map reveal d06" aria-hidden="true">
+      <span class="pin p1 cat-music"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-music"/></svg></span>
+      <span class="pin p2 cat-food"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-food"/></svg></span>
+      <span class="pin p3 cat-art"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-art"/></svg></span>
+      <span class="pin p4 cat-sport"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-sport"/></svg></span>
+      <span class="me"></span>
+      <span class="pin p0 cat-games"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-games"/></svg></span>
+      <div class="a-pop cat-games">
+        <b>Мафія щоп’ятниці</b>
+        <span><i class="dot cat"></i>Ігри · 400&nbsp;м від вас</span>
+        <span>19:00 · 8 з&nbsp;10 місць</span>
+      </div>
+    </div>
     <div>
-      <h2 class="h2 reveal">Запис, квитки чи вільний вхід</h2>
-      <p class="copy reveal d06">Ви обираєте, як люди потрапляють на подію. «Поряд» підлаштовується під ваш формат, а&nbsp;не навпаки.</p>
-    </div>
-    <div class="entry-list">
-      <article class="ticket entry-t reveal">
-        <div class="face"><h3>Запис у «Поряд»</h3><p>Місця, черга, заявки й список. Гості записуються за посиланням, без застосунку.</p></div>
-        <div class="stub"><b class="t">Список</b><small>у кабінеті</small></div>
-      </article>
-      <article class="ticket entry-t reveal d08">
-        <div class="face"><h3>Квитки за посиланням</h3><p>Продаєте на своєму сайті чи квитковому сервісі? Кнопка «Квитки» веде туди, а&nbsp;промокод для гостей «Поряд» покажемо на сторінці події.</p></div>
-        <div class="stub"><b class="t">Промокод</b><small>з кнопкою</small></div>
-      </article>
-      <article class="ticket entry-t reveal d16">
-        <div class="face"><h3>Вільний вхід</h3><p>Без запису й списку: люди просто приходять. А&nbsp;в застосунку подію можна зберегти, отримати нагадування й знайти компанію.</p></div>
-        <div class="stub"><b class="t">Вхід</b><small>без запису</small></div>
-      </article>
+      <h2 class="h2 reveal">Вас знайдуть ті, хто шукає, куди піти поруч</h2>
+      <p class="copy reveal d06">Подія з&nbsp;адресою з’являється на мапі міста й&nbsp;в&nbsp;афіші сайту. Її бачать люди поблизу, які вже вирішили кудись вибратись і&nbsp;дивляться, що є неподалік. Пост в&nbsp;Instagram бачать лише ті, хто вже на вас підписаний.</p>
+      <p class="a-honest reveal d10"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-info"/></svg><span>«Поряд» ще молодий, і&nbsp;людей на мапі поки небагато. Тому головне тут запис для ваших гостей, а&nbsp;мапа повнішає з&nbsp;кожною подією в&nbsp;місті.</span></p>
     </div>
   </div>
 </section>
 
-<!-- «Зберемо — проведемо» (docs/gathering.md): праворуч той самий блок порога, що бачить гість на /e/, лише без живих даних. -->
-<section class="section" id="gather">
-  <div class="wrap gathers">
+<!-- Ризик: квитанція «що лишається / що додається» знімає страх зламати звичний запис. -->
+<section class="section" id="safe">
+  <div class="wrap a-safe">
     <div>
-      <h2 class="h2 reveal">Не знаєте, чи зберете людей?</h2>
-      <p class="copy reveal d06">Поставте мінімум: подія відбудеться, якщо до дедлайну запишеться, скажімо, восьмеро. Поки людей бракує, сторінка показує, скільки ще треба, і&nbsp;просить тих, хто вже записався, покликати друзів.</p>
-      <div class="slip reveal d12">
-        <div class="group"><h3>Що це вам дає</h3>
-          <div class="ln"><span>Проводите, коли набралось</span><span>ваш мінімум</span></div>
-          <div class="ln"><span>Поки бракує</span><span>записані кличуть друзів</span></div>
-          <div class="ln"><span>Не хочете чекати</span><span>«Проводимо попри все»</span></div></div>
-        <div class="total"><span>Скасувати й написати кожному</span><b>на нас</b></div>
-      </div>
+      <h2 class="h2 reveal">Нічого не ламаєте</h2>
+      <p class="copy reveal d06">Ставте посилання поруч зі своїм записом. Хто написав у&nbsp;директ, додаєте кнопкою +, і&nbsp;ці місця зайняті й&nbsp;на сторінці події. Не підійде, скасуєте подію, і&nbsp;кожному прийде лист.</p>
     </div>
-
-    <div class="gather-demo reveal d10">
-      <div class="gather cat-games" aria-hidden="true">
-        <b>Відбудеться, якщо збереться 8</b><span data-gather-sub>Вже 5 · ще 3 до чт, 12:00</span>
-        <span class="seats" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span>
-        <p class="mine">Ви в списку. Бракує ще 3, покличте друзів</p>
-        <span class="btn secondary"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-share"/></svg>Покликати друзів</span>
-      </div>
-      <p class="hint">Так подію з&nbsp;порогом бачить гість за вашим посиланням. Мінімум і&nbsp;дедлайн ставите в&nbsp;розділі «Запис», коли гості записуються через «Поряд».</p>
+    <div class="slip reveal d10">
+      <div class="group"><h3>Лишається як було</h3>
+        <div class="ln"><span>Запис у директі</span><span>кнопка +</span></div>
+        <div class="ln"><span>Чат вашої спільноти</span><span>лише учасникам</span></div>
+        <div class="ln"><span>Ваш продаж квитків</span><span>кнопка «Квитки»</span></div></div>
+      <div class="group"><h3>Додається</h3>
+        <div class="ln"><span>Список і черга</span><span>самі</span></div>
+        <div class="ln"><span>Листи про зміни</span><span>кожному</span></div>
+        <div class="ln"><span>Хто дивився й звідки</span><span>щопонеділка</span></div>
+        <div class="ln"><span>Точка на мапі міста</span><span>для людей поряд</span></div></div>
+      <div class="total"><span>Вартість</span><b>0 ₴, без комісії</b></div>
     </div>
   </div>
 </section>
 
-<!-- «Замовити» (docs/orders.md): праворуч ті самі квитки пропозицій, що бачить гість на /p/ і /a/, лише без живих даних. -->
-<section class="section" id="orders">
-  <div class="wrap orders-sec">
-    <div>
-      <h2 class="h2 reveal">Проводите й&nbsp;на замовлення?</h2>
-      <p class="copy reveal d06">Додайте, що у&nbsp;вас можна замовити: квіз для команди, майстер-клас на день народження, екскурсію для своїх. Пропозиції з’являться на сторінці вашого закладу, клубу чи артиста. Гість пише, коли, скільки людей і&nbsp;що хоче, а&nbsp;запит приходить вам на пошту й&nbsp;у&nbsp;кабінет.</p>
-      <div class="slip reveal d12">
-        <div class="group"><h3>Що це вам дає</h3>
-          <div class="ln"><span>Новий канал доходу</span><span>замовлення зі сторінки</span></div>
-          <div class="ln"><span>Запит з датою й людьми</span><span>без зайвих питань</span></div>
-          <div class="ln"><span>Відповідаєте гостю</span><span>напряму, своїм листом</span></div>
-          <div class="ln"><span>Комісія «Поряд»</span><span>0 ₴</span></div></div>
-        <div class="total"><span>Оплата за замовлення</span><b>вам напряму</b></div>
-      </div>
-    </div>
-
-    <div class="orders-demo reveal d10">
-      <div class="offer-list" aria-hidden="true">
-        <article class="ticket offer"><div class="face"><h3>Квіз для команди</h3>
-          <p class="offer-people"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-people"/></svg>20–60 людей</p>
-          <p class="about">Дві години, ведучий і&nbsp;бланки. Проведемо у&nbsp;вас в&nbsp;офісі чи в&nbsp;нашому залі.</p>
-          <span class="btn secondary">Залишити запит</span></div>
-          <div class="stub"><small>від</small><b class="t">8&nbsp;000 ₴</b></div></article>
-        <article class="ticket offer"><div class="face"><h3>Майстер-клас на день народження</h3>
-          <p class="offer-people"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-people"/></svg>6–15 людей</p>
-          <span class="btn secondary">Залишити запит</span></div>
-          <div class="stub"><small>Ціна</small><b class="t">за запитом</b></div></article>
-      </div>
-      <p class="hint">Так пропозиції бачить гість на сторінці вашого закладу чи артиста. Додаєте їх у&nbsp;кабінеті, у&nbsp;розділі «Замовлення», а&nbsp;сторінку позначаєте в&nbsp;«Акаунті».</p>
-    </div>
-  </div>
-</section>
-
-<!-- «Сцени» (docs/scenes.md): праворуч той самий квиток вільних вечорів, що бачить організатор на /p/ закладу, без живих даних. -->
-<section class="section" id="scenes">
-  <div class="wrap scenes-sec">
-    <div>
-      <h2 class="h2 reveal">Шукаєте, де провести?</h2>
-      <p class="copy reveal d06">Заклади публікують вільні вечори: коли, скільки людей уміщається й&nbsp;на яких умовах. Ви подаєте заявку з&nbsp;кабінету, заклад бачить, що ви вже провели в&nbsp;«Поряд», і&nbsp;відповідає на пошту. Погодили, і&nbsp;подія створюється вже з&nbsp;адресою, датою й&nbsp;часом.</p>
-      <p class="copy reveal d08">Маєте заклад, де вівторок стоїть порожній? Позначте його сторінку в&nbsp;«Акаунті» й&nbsp;додайте вільні вечори. Організатори квізів, лекцій і&nbsp;концертів подадуть заявки, а&nbsp;ви оберете.</p>
-      <div class="slip reveal d12">
-        <div class="group"><h3>Що це вам дає</h3>
-          <div class="ln"><span>Пошук залу</span><span>без обдзвону закладів</span></div>
-          <div class="ln"><span>Умови видно одразу</span><span>місткість, чек, оренда</span></div>
-          <div class="ln"><span>Ваша історія в «Поряд»</span><span>заклад її бачить</span></div>
-          <div class="ln"><span>Погодили</span><span>подія вже з адресою</span></div></div>
-        <div class="total"><span>Оплата вечора</span><b>напряму закладу</b></div>
-      </div>
-    </div>
-
-    <div class="scenes-demo reveal d10">
-      <div class="offer-list" aria-hidden="true">
-        <article class="ticket offer"><div class="face"><h3>19:00–23:00</h3>
-          <p class="offer-people"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-people"/></svg>до 40 людей</p>
-          <p class="about">Зала, проєктор і&nbsp;звук. Чекаємо квізи, лекції, настолки.</p>
-          <p class="night-days"><span class="btn secondary small">вт, 12 січня</span><span class="btn secondary small">вт, 19 січня</span><span class="btn secondary small">вт, 26 січня</span></p></div>
-          <div class="stub"><small>мін. чек з гостя</small><b class="t">250 ₴</b></div></article>
-      </div>
-      <p class="hint">Так вільні вечори бачать організатори на сторінці закладу. Заявку подають, а&nbsp;вечори додають у&nbsp;кабінеті, у&nbsp;розділі «Сцени».</p>
-    </div>
-  </div>
-</section>
-
-<!-- Під ваш формат: у кожної ролі — свої можливості, на корінці — головний факт ролі. Обіцяємо лише те, що кабінет уже вміє. -->
-<section class="section" id="roles">
-  <div class="wrap">
-    <h2 class="h2 reveal">Під ваш формат</h2>
-    <div class="org-roles">
-      <article class="ticket v org-role cat-games reveal" id="club">
-        <div class="face">
-          <span class="stamp">Клуб</span>
-          <h3>Збираєтесь щотижня</h3>
-          <ul>
-            <li>Серія на кожен тиждень: до 12 дат за раз. Змінити чи скасувати можна одну зустріч або всі наступні.</li>
-            <li>Місця скінчились? Люди стають у&nbsp;чергу, а&nbsp;звільнене місце дістається першому.</li>
-            <li>Посилання на ваш чат бачать лише підтверджені учасники.</li>
-          </ul>
-        </div>
-        <div class="stub"><b class="t">12 дат</b><small>однією серією</small></div>
-      </article>
-      <article class="ticket v org-role cat-food reveal d08" id="venue">
-        <div class="face">
-          <span class="stamp">Заклад</span>
-          <h3>Ваша сцена на мапі міста</h3>
-          <ul>
-            <li>Сторінка закладу poriad.app/p/…: хто стежить за вами, дізнається про кожну нову подію.</li>
-            <li>Квитки продаєте деінде? Кнопка «Квитки» веде туди, а&nbsp;промокод видно на сторінці події.</li>
-            <li>У складі до 8 артистів, і&nbsp;подія з’явиться на сторінці кожного.</li>
-          </ul>
-        </div>
-        <div class="stub"><b class="t">Сторінка</b><small>закладу на мапі</small></div>
-      </article>
-      <article class="ticket v org-role cat-music reveal d16" id="artist">
-        <div class="face">
-          <span class="stamp">Артист</span>
-          <h3>Концерт чи квартирник</h3>
-          <ul>
-            <li>Квартирник для своїх: адресу бачать лише учасники, а&nbsp;саму подію лише ті, кому ви дали посилання.</li>
-            <li>Передоплата чи на місці: як платити, пишете гостям самі.</li>
-            <li>Сторінка артиста poriad.app/a/…: хто стежить, дізнається про новий концерт.</li>
-          </ul>
-        </div>
-        <div class="stub"><b class="t">Для своїх</b><small>адреса лише учасникам</small></div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- Що вміє кабінет — повний прейскурант на нічному полі: два аркуші, від створення до «вас знайшли». Без оплати онлайн і
-     повернень: прапорець pay_online на prod вимкнено. -->
-<section class="night" id="features">
-  <div class="wrap">
-    <div class="night-head">
-      <h2 class="h2 reveal">Що кабінет робить за вас</h2>
-      <div>
-        <p class="copy reveal d06">Усе, що потрібно від анонсу до останнього гостя, і&nbsp;все безкоштовно. А&nbsp;чат вашої спільноти лишається там, де він є: посилання на нього бачать лише підтверджені учасники.</p>
-        <p class="note reveal d12">Події в застосунку й кабінеті ті самі: створили на комп’ютері, заявки схвалюєте з телефона.</p>
-      </div>
-    </div>
-    <div class="menus">
-      <div class="menu reveal d10">
-        <div class="group"><h3>Створення</h3>
-          <div class="item"><div class="ln"><span>Готовий анонс</span><span>вставити текст</span></div><p>Назву, опис, дату й місце заповнимо з вашого поста.</p></div>
-          <div class="item"><div class="ln"><span>Фото й відео</span><span>до 5</span></div><p>Перше стане обкладинкою. Відео до 30 секунд.</p></div>
-          <div class="item"><div class="ln"><span>Хто виступає</span><span>до 8 імен</span></div><p>Подія з’явиться на сторінках артистів.</p></div>
-          <div class="item"><div class="ln"><span>Серія</span><span>щотижня</span></div><p>До 12 дат за раз, у той самий день і час.</p></div></div>
-        <div class="group"><h3>Вхід і гроші</h3>
-          <div class="item"><div class="ln"><span>Як потрапити</span><span>на вибір</span></div><p>Запис у «Поряд», квитки за посиланням чи вільний вхід.</p></div>
-          <div class="item"><div class="ln"><span>Ціна</span><span>якщо є</span></div><p>Платять вам, на місці чи передоплатою. Без комісії.</p></div>
-          <div class="item"><div class="ln"><span>Промокод</span><span>для квитків</span></div><p>Покажемо на сторінці події з кнопкою «Скопіювати».</p></div>
-          <div class="item"><div class="ln"><span>Вік</span><span>від 18</span></div><p>Верхню межу ставите ви, якщо треба.</p></div></div>
-        <div class="group"><h3>Хто прийде</h3>
-          <div class="item"><div class="ln"><span>Без застосунку</span><span>Google чи пошта</span></div><p>Гість записується просто на сторінці події.</p></div>
-          <div class="item"><div class="ln"><span>За підтвердженням</span><span>якщо хочете</span></div><p>Ви вирішуєте, кого взяти.</p></div>
-          <div class="item"><div class="ln"><span>Черга</span><span>сама</span></div><p>Звільнене місце отримує перший у черзі.</p></div>
-          <div class="item"><div class="ln"><span>Мінімум людей</span><span>до дедлайну</span></div><p>Не набереться, скасуємо самі й напишемо кожному.</p></div>
-          <div class="item"><div class="ln"><span>Адреса</span><span>лише учасникам</span></div><p>Іншим видно тільки місто.</p></div>
-          <div class="item"><div class="ln"><span>Лише за посиланням</span><span>не на мапі</span></div><p>І не в пошуку: прийдуть ті, кому надішлете.</p></div></div>
-      </div>
-      <div class="menu reveal d16">
-        <div class="group"><h3>Коли посилання пішло</h3>
-          <div class="item"><div class="ln"><span>Список учасників</span><span>скопіювати</span></div><p>Імʼя, стан, коли й звідки записались.</p></div>
-          <div class="item"><div class="ln"><span>Записались у директі</span><span>кнопки − і +</span></div><p>Місця рахуються разом з вашим записом, а коли їх нема, гостей ставимо в чергу.</p></div>
-          <div class="item"><div class="ln"><span>Хто дивився</span><span>і звідки</span></div><p>Скільки разів відкрили сторінку й з&nbsp;якої соцмережі. Щопонеділка звіт на пошту.</p></div>
-          <div class="item"><div class="ln"><span>Розмови</span><span>на двох</span></div><p>Пишете гостю з кабінету, без обміну телефонами.</p></div>
-          <div class="item"><div class="ln"><span>Заявки й питання</span><span>вам на пошту</span></div></div>
-          <div class="item"><div class="ln"><span>Зміни й скасування</span><span>лист і пуш</span></div><p>Учасникам повідомляємо ми. У&nbsp;серії можна змінити одну дату чи всі наступні.</p></div></div>
-        <div class="group"><h3>Щоб вас знайшли й нові люди</h3>
-          <div class="item"><div class="ln"><span>Мапа міста</span><span>поруч з афішею</span></div></div>
-          <div class="item"><div class="ln"><span>Сторінка закладу чи артиста</span><span>/p/ і /a/</span></div><p>Хто стежить, дізнається про нові події.</p></div>
-          <div class="item"><div class="ln"><span>Замовити для своїх</span><span>до 6 пропозицій</span></div><p>Запит на приватну подію приходить вам на пошту.</p></div>
-          <div class="item"><div class="ln"><span>Сцени</span><span>вільні вечори закладів</span></div><p>Заявка з&nbsp;кабінету, відповідь закладу на пошту.</p></div>
-          <div class="item"><div class="ln"><span>Пост для Threads</span><span>готовий текст</span></div><p>З посиланням на запис, одразу після публікації.</p></div></div>
-        <div class="group"><h3>Ваш кабінет</h3>
-          <div class="item"><div class="ln"><span>Профіль організатора</span><span>фото й опис</span></div><p>Його бачать учасники біля ваших подій.</p></div>
-          <div class="item"><div class="ln"><span>Нові події</span><span>з вашими налаштуваннями</span></div><p>Місто, чат і підтвердження заповнимо самі.</p></div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Перш ніж почати: відповіді на те, на чому організатор вагається. Лише правда з prod: без оплати онлайн і повернень. -->
 <section class="section" id="faq">
   <div class="wrap faq">
     <h2 class="h2 reveal">Перш ніж почати</h2>
-    <dl class="reveal d08">
-      <div><dt>Скільки людей у «Поряд»?</dt><dd>Застосунок молодий, тож головне для вас тут: запис для ваших власних гостей за посиланням з&nbsp;поста й біо. Те, що вас побачать на мапі люди «Поряд», це бонус, і&nbsp;він росте разом з&nbsp;містом.</dd></div>
-      <div><dt>Що, як не підійде?</dt><dd>Скасуйте подію в кабінеті, і&nbsp;кожному, хто записався, прийде лист. Ваш звичний запис у директі весь час лишається.</dd></div>
-      <div><dt>Скільки це коштує?</dt><dd>Нічого. Кабінет і запис безкоштовні, а&nbsp;гроші за вхід ідуть вам напряму, без комісії.</dd></div>
-      <div><dt>Гостям потрібен застосунок?</dt><dd>Ні. Записуються на сторінці події через Google або кодом з пошти. Із застосунком ще й отримують пуші про зміни.</dd></div>
-      <div><dt>Я вже продаю квитки деінде</dt><dd>Оберіть «Квитки за посиланням»: кнопка поведе на ваш продаж, а&nbsp;промокод для гостей «Поряд» покажемо на сторінці події.</dd></div>
-      <div><dt>Мої події вже є в афіші «Поряд»</dt><dd>Позначте свій заклад чи гурт у кабінеті й <a href="mailto:hello@poriad.app?subject=%D0%9F%D0%BE%D0%B4%D1%96%D1%97%20%D0%B2%20%C2%AB%D0%9F%D0%BE%D1%80%D1%8F%D0%B4%C2%BB">напишіть нам</a>: допоможемо, щоб події не задвоювались.</dd></div>
-      <div><dt>Хто бачить список і адресу?</dt><dd>Імена бачите ви й самі учасники, решта лише кількість. Адресу можна відкрити тільки учасникам, а&nbsp;подію сховати з мапи й пошуку.</dd></div>
-      <div><dt>Можна з підлітками?</dt><dd>Поки ні: учасники мають бути від 18. Верхню межу віку можна поставити самим.</dd></div>
-      <div><dt>Як із передоплатою?</dt><dd>Позначте її в події, а&nbsp;як платити, напишіть гостям самі. Гроші через «Поряд» не проходять.</dd></div>
-    </dl>
+    <dl class="reveal d08"><div><dt>Гостям потрібен застосунок?</dt><dd>Ні. Гість натискає «Йду» на сторінці події й&nbsp;входить через Google або кодом з&nbsp;пошти. Із застосунком ще й&nbsp;отримує нагадування перед початком.</dd></div><div><dt>Скільки це коштує?</dt><dd>Нічого. Кабінет і&nbsp;запис безкоштовні, а&nbsp;гроші за вхід ідуть вам напряму, без комісії.</dd></div><div><dt>Хто бачить список і&nbsp;адресу?</dt><dd>Імена бачите ви й&nbsp;підтверджені учасники, решта лише кількість. Адресу можна відкрити тільки учасникам, а&nbsp;подію сховати з&nbsp;мапи й&nbsp;пошуку.</dd></div><div><dt>Що, як не підійде?</dt><dd>Скасуйте подію в&nbsp;кабінеті, і&nbsp;кожному, хто записався, прийде лист. Ваш запис у&nbsp;директі весь час лишається.</dd></div></dl>
   </div>
 </section>
 
-<!-- Фінал — порожній квиток «Ваша подія», як у застосунку: пунктир на лицьовій стороні, «Створити подію» на корінці. -->
 <section class="section org-final">
   <div class="wrap">
     <div class="ticket v final-t reveal">
       <div class="face">
-        <h2 class="h2">Наступна подія вже із записом</h2>
-        <p class="copy">Вставте текст анонсу, і&nbsp;за кілька хвилин подія буде із записом. Вхід потрібен лише на «Опублікувати». Не підійде, скасуєте, і&nbsp;гостям прийде лист. Безкоштовно.</p>
+        <h2 class="h2">Наступна гра вже із&nbsp;записом</h2>
+        <p class="copy">Вставте текст анонсу, і&nbsp;за&nbsp;дві хвилини посилання буде готове для біо. Безкоштовно.</p>
       </div>
       <div class="stub">
         <a class="btn" href="kabinet?from=org#/new"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-edit"/></svg>Створити подію</a>
