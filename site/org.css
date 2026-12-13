@@ -1,3 +1,6 @@
+/* Сторінка коротша, ніж була: менші відступи між секціями й перед підвалом. */
+.section { padding-top: clamp(96px, 9vw, 150px); }
+.tear { margin-top: clamp(96px, 9vw, 150px); }
 /* ================= «Організаторам», варіант «Тиждень клубу» ================= */
 .b-hero { min-height: 0; }
 .b-week h2 { font: 800 40px/1 var(--cond); letter-spacing: -.01em; padding: 0 4px; text-wrap: balance; }
@@ -12,7 +15,7 @@
 .b-head { position: sticky; top: 104px; }
 .b-head .copy { margin-top: 24px; }
 .days { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px; position: relative; }
-.day { --stub-w: 108px; --hole: 9px; --r: var(--r-lg); --at: var(--stub-w); flex-direction: row-reverse; }
+.day { --stub-w: 108px; --hole: 9px; --r: var(--r-lg); --at: var(--stub-w); }
 .day > .stub { border-left: 0; border-right: 3px dotted var(--ground); }
 .day:nth-child(5) > .stub { --stub: var(--cat-games-stub); }
 .day > .stub .t { font-size: 40px; line-height: 40px; text-transform: uppercase; }
