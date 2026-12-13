@@ -472,3 +472,14 @@ console.log("story ok");
   assert.equal(gatherText({ ...ev, gather_min: null, gather_state: null }), null);
 }
 console.log("gather ok");
+
+// Карусель для Instagram: ближчий край квитка більший, лінія відриву лягає рівно на шов першого й другого слайдів.
+{
+  const { tilt, frontCenter, SLIDE } = await import("../site/js/kabinet.js");
+  const yaw = (22 * Math.PI) / 180;
+  assert.ok(tilt(-500, yaw).k > 1 && tilt(500, yaw).k < 1, "лівий край ближче — більший");
+  assert.equal(tilt(0, yaw).x, 0);
+  assert.deepEqual(SLIDE, { w: 1080, h: 1350, count: 3 });
+  const center = frontCenter();
+  assert.ok(center > SLIDE.w && center < SLIDE.w * 1.2, "центр квитка трохи правіше шва: корінець ширший за лице");
+}
