@@ -236,9 +236,10 @@ footer.site a:hover { color: var(--ink); }
 .page-ticket h1 { font-size: clamp(64px, 9.6vw, 150px); line-height: .88; letter-spacing: -.025em; }
 .page-ticket h1 span { display: block; }
 /* Заголовок-фрази («Одне посилання. / Один список.»): кожна фраза — рядок, тож кегль іде за шириною лиця квитка, а не
-   екрана: на 1440 і 390 «Одне посилання.» ламалось на два, і заголовок ставав на три рядки. 16.5cqi — фраза в 5,9 em. */
+   екрана: на 1440 і 390 «Одне посилання.» ламалось на два, і заголовок ставав на три рядки. 14cqi — фраза в 7 em
+   («Менше переписок.», 11.12). */
 .page-ticket > .face { container-type: inline-size; }
-.page-ticket h1.fit { font-size: min(16.5cqi, clamp(64px, 9.6vw, 150px)); }
+.page-ticket h1.fit { font-size: min(14cqi, clamp(64px, 9.6vw, 128px)); }
 .page-ticket .lead { margin-bottom: 28px; }
 .page-ticket .actions-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .page-ticket .cities { flex-basis: 100%; margin-top: 2px; font: 500 16px/20px var(--font); color: var(--ink-secondary); text-wrap: balance; }
@@ -794,7 +795,7 @@ a.row:hover { background: var(--surface-muted); }
   .page-ticket { --hole: 10px; }
   .page-ticket > .face { padding: 24px 20px 24px; gap: 28px; }
   .page-ticket h1 { font-size: clamp(56px, 17vw, 80px); }
-  .page-ticket h1.fit { font-size: min(16.5cqi, clamp(56px, 17vw, 80px)); }
+  .page-ticket h1.fit { font-size: min(14cqi, clamp(56px, 17vw, 80px)); }
   #org .h2 { font-size: min(16.5cqi, clamp(36px, 11vw, 48px)); }
   .page-ticket .lead { margin-bottom: 20px; font-size: 17px; line-height: 25px; }
   .page-ticket .actions-row { flex-direction: column; align-items: stretch; }

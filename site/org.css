@@ -1,0 +1,98 @@
+/* Сторінка коротша, ніж була: менші відступи між секціями й перед підвалом. */
+.section { padding-top: clamp(96px, 9vw, 150px); }
+.tear { margin-top: clamp(96px, 9vw, 150px); }
+/* ================= «Організаторам», варіант «Директ проти посилання» ================= */
+/* Перший екран: лице квитка — заголовок і дія, корінець — список, яким стає директ. Без порожнечі: заголовок угорі, дія
+   внизу, корінець заповнений рядками списку. */
+.a-hero { min-height: 0; --stub-w: clamp(300px, 30vw, 400px); }
+.a-hero > .face { gap: 48px; }
+.a-hero .stamp { margin-bottom: 28px; color: var(--ink-secondary); }
+.a-list { gap: 14px !important; }
+.a-ev { display: flex; flex-direction: column; gap: 2px; padding: 0 4px; }
+.a-ev b { font: 700 24px/28px var(--cond); }
+.a-ev span { font: 400 15px/20px var(--font); opacity: .72; }
+.a-count { display: flex; align-items: baseline; gap: 10px; padding: 0 4px; }
+.a-count b { font: 800 72px/.9 var(--xcond); font-variant-numeric: tabular-nums; }
+.a-count span { font: 600 16px/20px var(--font); opacity: .8; }
+.a-list ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.a-list li { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 4px 10px 4px 4px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--on-brand) 9%, transparent); }
+.a-list li i { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: color-mix(in srgb, var(--on-brand) 18%, transparent); font: 700 13px/1 var(--font); font-style: normal; }
+.a-list li span { font: 500 16px/20px var(--font); }
+.a-list li small { margin-left: auto; font: 600 12px/14px var(--font); letter-spacing: .4px; text-transform: uppercase; opacity: .72; }
+.a-queue { margin-top: auto; display: flex; align-items: center; gap: 8px; padding: 0 4px; font: 600 16px/20px var(--font); }
+.a-queue .ico { width: 20px; height: 20px; }
+
+/* Болі: рядок на біль — їхні ж повідомлення ліворуч, закреслена звичка й що замість неї праворуч. */
+.pains { margin: 48px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 20px; }
+.pain { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px clamp(32px, 6vw, 96px); align-items: center; padding: clamp(24px, 3vw, 36px); border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--edge); }
+.dm { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: var(--r-md); background: var(--surface-muted); }
+.bub { max-width: 85%; padding: 8px 14px; border-radius: 18px; font: 400 16px/21px var(--font); background: var(--surface); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 6px; }
+.bub.out { align-self: flex-end; background: var(--ink); color: var(--on-brand); border-radius: 18px 18px 6px 18px; }
+.fix .was { font: 600 15px/20px var(--font); letter-spacing: .4px; text-transform: uppercase; color: var(--ink-secondary); }
+.fix .was s { text-decoration-thickness: 2px; text-decoration-color: var(--accent); }
+.fix h3 { margin-top: 8px; font: 800 clamp(30px, 3vw, 40px)/1 var(--cond); letter-spacing: -.01em; text-wrap: balance; }
+.fix h3 + p { margin-top: 12px; font: 400 18px/27px var(--font); max-width: 30em; }
+.a-how .org-sample { min-height: 300px; }
+
+/* Кроки: три пронумеровані рядки ліворуч, квиток гостя праворуч. */
+.a-how { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 40px clamp(32px, 6vw, 96px); align-items: start; }
+.steps { margin: 40px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 28px; }
+.steps li { display: flex; gap: 20px; }
+.steps li > b { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 50%; background: var(--ink); color: var(--on-brand); font: 800 26px/1 var(--xcond); }
+.steps h3 { font: 700 28px/32px var(--cond); }
+.steps p { margin-top: 6px; font: 400 17px/25px var(--font); color: var(--ink-secondary); max-width: 30em; }
+
+.a-safe { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px clamp(32px, 6vw, 96px); align-items: start; }
+.a-safe .copy { margin-top: 24px; }
+.a-safe .slip { margin-top: 0; }
+
+/* Мапа: умовна мапа міста з вулицями, точками подій і «ви тут»; підказка над точкою — так подію бачать люди поруч. */
+.a-map-wrap { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 40px clamp(32px, 6vw, 96px); align-items: center; }
+.a-map { position: relative; aspect-ratio: 6 / 5; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--edge);
+  background:
+    linear-gradient(28deg, transparent 47%, color-mix(in srgb, var(--surface) 90%, transparent) 47% 53%, transparent 53%),
+    linear-gradient(-62deg, transparent 58%, color-mix(in srgb, var(--surface) 90%, transparent) 58% 62%, transparent 62%),
+    repeating-linear-gradient(0deg, transparent 0 58px, color-mix(in srgb, var(--surface) 70%, transparent) 58px 64px),
+    repeating-linear-gradient(90deg, transparent 0 74px, color-mix(in srgb, var(--surface) 70%, transparent) 74px 80px),
+    var(--surface-muted); }
+.a-map .pin { position: absolute; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg);
+  background: var(--stub); color: var(--stub-text); box-shadow: 0 4px 12px color-mix(in srgb, var(--ink) 18%, transparent); }
+.a-map .pin .ico { width: 20px; height: 20px; transform: rotate(45deg); }
+.a-map .p0 { left: 54%; top: 46%; width: 56px; height: 56px; }
+.a-map .p0 .ico { width: 26px; height: 26px; }
+.a-map .p1 { left: 16%; top: 18%; }
+.a-map .p2 { left: 76%; top: 14%; }
+.a-map .p3 { left: 22%; top: 70%; }
+.a-map .p4 { left: 82%; top: 72%; }
+.a-map .me { position: absolute; left: 38%; top: 58%; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); border: 3px solid var(--surface);
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 18%, transparent); }
+.a-pop { position: absolute; left: calc(54% + 28px); bottom: calc(54% + 16px); display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-radius: var(--r-md);
+  background: var(--surface); box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 16%, transparent); transform: translateX(-50%); white-space: nowrap; }
+.a-pop::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 14px; height: 14px; background: var(--surface); transform: translateX(-50%) rotate(45deg); }
+.a-pop b { font: 700 22px/26px var(--cond); }
+.a-pop span { display: flex; align-items: center; gap: 6px; font: 500 14px/19px var(--font); color: var(--ink-secondary); }
+.a-pop .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--hue); }
+.a-map-wrap .copy { margin-top: 24px; }
+.a-honest { margin-top: 24px; display: flex; gap: 10px; padding: 14px 16px; border-radius: var(--r-md); background: var(--surface-muted); font: 400 16px/23px var(--font); color: var(--ink-secondary); max-width: 32em; }
+.a-honest .ico { width: 20px; height: 20px; flex: none; margin-top: 2px; }
+
+@media (max-width: 1100px) {
+  .a-map-wrap > div:last-child { order: -1; }
+  .pain, .a-how, .a-safe, .a-map-wrap { grid-template-columns: minmax(0, 1fr); }
+  .a-how .printer { position: static; max-width: 560px; }
+}
+@media (max-width: 900px) {
+  .a-hero { --stub-h: 430px; }
+  .a-list li:nth-child(n+5) { display: none; }
+}
+@media (max-width: 640px) {
+  .a-hero > .face { gap: 32px; }
+  .a-hero .stamp { margin-bottom: 20px; }
+  .pain { padding: 20px; }
+  .a-map { aspect-ratio: 1 / 1; }
+  .a-map .p0 ~ .a-pop { left: calc(54% + 23px); }
+  .a-map .pin { width: 34px; height: 34px; }
+  .a-pop { bottom: calc(54% + 12px); padding: 10px 12px; }
+  .a-map .p0 { width: 46px; height: 46px; }
+  .a-pop b { font-size: 19px; line-height: 22px; }
+}
