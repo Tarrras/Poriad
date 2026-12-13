@@ -1,3 +1,6 @@
+/* Сторінка коротша, ніж була: менші відступи між секціями й перед підвалом. */
+.section { padding-top: clamp(96px, 9vw, 150px); }
+.tear { margin-top: clamp(96px, 9vw, 150px); }
 /* ================= «Організаторам», варіант «Директ проти посилання» ================= */
 /* Перший екран: лице квитка — заголовок і дія, корінець — список, яким стає директ. Без порожнечі: заголовок угорі, дія
    внизу, корінець заповнений рядками списку. */
@@ -25,9 +28,11 @@
 .dm { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: var(--r-md); background: var(--surface-muted); }
 .bub { max-width: 85%; padding: 8px 14px; border-radius: 18px; font: 400 16px/21px var(--font); background: var(--surface); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 6px; }
 .bub.out { align-self: flex-end; background: var(--ink); color: var(--on-brand); border-radius: 18px 18px 6px 18px; }
-.fix h3 { font: 800 clamp(30px, 3vw, 40px)/1 var(--cond); letter-spacing: -.01em; color: var(--ink-secondary); }
-.fix h3 s { text-decoration-thickness: 3px; text-decoration-color: var(--accent); }
-.fix p { margin-top: 12px; font: 400 18px/27px var(--font); max-width: 30em; }
+.fix .was { font: 600 15px/20px var(--font); letter-spacing: .4px; text-transform: uppercase; color: var(--ink-secondary); }
+.fix .was s { text-decoration-thickness: 2px; text-decoration-color: var(--accent); }
+.fix h3 { margin-top: 8px; font: 800 clamp(30px, 3vw, 40px)/1 var(--cond); letter-spacing: -.01em; text-wrap: balance; }
+.fix h3 + p { margin-top: 12px; font: 400 18px/27px var(--font); max-width: 30em; }
+.a-how .org-sample { min-height: 300px; }
 
 /* Кроки: три пронумеровані рядки ліворуч, квиток гостя праворуч. */
 .a-how { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 40px clamp(32px, 6vw, 96px); align-items: start; }
