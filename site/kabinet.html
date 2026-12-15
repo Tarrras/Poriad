@@ -11,11 +11,11 @@
 <meta name="theme-color" content="#F3EEE4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=42">
-<link rel="stylesheet" href="web.css?v=42">
+<link rel="stylesheet" href="tokens.css?v=43">
+<link rel="stylesheet" href="web.css?v=43">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script type="module" src="js/kabinet.js?v=42"></script>
+<script type="module" src="js/kabinet.js?v=43"></script>
 </head>
 <body class="kab">
 
@@ -53,7 +53,13 @@
       <button class="btn primary" type="button" data-signin>Увійти</button>
     </div>
     <p class="kab-note" data-list-note role="status"></p>
-    <p class="kab-summary" data-summary hidden></p>
+    <!-- Тиждень числами й найближча подія великим квитком (kabinet.js showList): відлік, місця, черга, заявки. -->
+    <div class="kab-week" data-week hidden>
+      <p><b data-week-n="views">0</b><span data-week-w="views"></span></p>
+      <p><b data-week-n="joins">0</b><span data-week-w="joins"></span></p>
+      <p><b data-week-n="fans">0</b><span data-week-w="fans"></span></p>
+    </div>
+    <div data-next></div>
     <div data-upcoming></div>
     <h2 class="kab-sub" data-past-title hidden>Минулі</h2>
     <div data-past></div>
@@ -65,12 +71,12 @@
       <a class="kab-back" href="#/">← Мої події</a>
       <div class="kab-done" data-published hidden role="status"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-check"/></svg><b>Подію опубліковано</b><span data-published-note></span></div>
       <div class="kab-head">
-        <div><p class="overline" data-event-when></p><h1 data-event-title></h1><p class="kab-place" data-event-place></p><p class="kab-series" data-series hidden></p>
+        <div><p class="overline" data-event-when></p><h1 data-event-title></h1><p class="kab-place" data-event-place></p><span class="until" data-event-until data-within="172800000" hidden></span><p class="kab-series" data-series hidden></p>
           <a class="kab-open" data-open target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-external"/></svg>Сторінка події</a></div>
       </div>
       <!-- Поріг «Зберемо — проведемо» (kabinet.js paintGather). -->
       <div class="kab-gather" data-gather hidden role="status">
-        <p><b data-gather-lead></b><span data-gather-sub></span></p>
+        <p><b data-gather-lead></b><span data-gather-sub></span><span class="kab-meter" data-gather-meter hidden><i></i></span></p>
         <button class="btn small" type="button" data-gather-confirm>Проводимо попри все</button>
       </div>
     </div>
@@ -97,6 +103,12 @@
       <div class="kab-head small">
         <h2 data-people-title>Учасники</h2>
         <button class="btn small" type="button" data-copy>Скопіювати список</button>
+      </div>
+      <!-- Місця крапками й черга (kabinet.js paintSeats): +/− «не через «Поряд»» одразу займає чи звільняє крапку. -->
+      <div class="kab-seats" data-seats hidden>
+        <p class="kab-next-count"><b data-seats-n></b><span data-seats-word></span></p>
+        <div data-seats-dots></div>
+        <p class="kab-hint" data-queue hidden></p>
       </div>
       <!-- Запис у директі, «+» у коментарях, телефоном: займає місця на сторінці події й у черзі (kabinet.js). -->
       <div class="kab-offline" data-offline hidden>
@@ -298,7 +310,14 @@
         <p class="kab-hint" data-byline hidden>Від імені: <b data-byline-name></b> · <button class="kab-link" type="button" data-byline-edit>Змінити</button></p>
         <div class="kab-row"><button class="btn primary" type="submit" data-submit>Опублікувати</button></div>
       </form>
-      <aside class="kab-preview" aria-label="Квиток-чернетка"><p class="overline">Так подію побачать гості</p><div data-preview inert></div></aside>
+      <aside class="kab-preview" aria-label="Квиток-чернетка"><p class="overline">Так подію побачать гості</p><div class="kab-tilt" data-tilt><div data-preview inert></div></div>
+        <!-- Що вже заповнено (kabinet.js readiness): пункт відмічається, щойно розділ готовий до публікації; клік — до розділу. -->
+        <ol class="kab-ready" data-ready>
+          <li data-part="about"><button type="button" data-goto="kab-f-about">Назва, опис і жанр<span class="sr" data-state></span></button></li>
+          <li data-part="place"><button type="button" data-goto="kab-f-place">Точка на мапі<span class="sr" data-state></span></button></li>
+          <li data-part="when"><button type="button" data-goto="kab-f-when">Дата й час<span class="sr" data-state></span></button></li>
+          <li data-part="who"><button type="button" data-goto="kab-f-who">Вхід і місця<span class="sr" data-state></span></button></li>
+        </ol></aside>
     </div>
   </section>
 
@@ -424,6 +443,11 @@
           <p class="kab-hint">Так вас бачать учасники: на сторінці події, у запитах на участь і в чаті.</p>
         </div>
         <div class="kab-card-body">
+          <!-- Картка, яку бачать учасники, — оновлюється, поки людина пише (kabinet.js paintMeCard). -->
+          <div class="kab-me-card" data-me-card aria-hidden="true">
+            <span class="kab-avatar big" data-me-card-avatar></span>
+            <p><b data-me-card-name></b><small data-me-card-line></small><span data-me-card-bio></span></p>
+          </div>
           <div class="kab-photo">
             <span class="kab-avatar big" data-photo-preview aria-hidden="true"></span>
             <div class="kab-row">
@@ -603,6 +627,20 @@
     </div>
     <p class="kab-error" data-talk-error role="alert"></p>
   </form>
+</dialog>
+
+<!-- Карусель для Instagram: три слайди гортанням, як у стрічці, а потім поділитися чи завантажити -->
+<dialog class="install" data-carousel-view aria-labelledby="kab-carousel-title">
+  <div class="install-box kab-carousel">
+    <button class="round" type="button" data-carousel-close aria-label="Закрити"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-close"/></svg></button>
+    <h2 id="kab-carousel-title">Карусель для Instagram</h2>
+    <div class="kab-slides" data-slides tabindex="0" role="group" aria-label="Три слайди: гортайте вбік або натисніть"></div>
+    <p class="kab-hint">Так квиток побачать у стрічці, коли гортатимуть. Підпис до допису покладемо в буфер, а посилання поставте в біо: у дописі воно не клікабельне.</p>
+    <div class="kab-row">
+      <button class="btn primary" type="button" data-carousel-share><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-share"/></svg>Поділитися</button>
+      <button class="btn" type="button" data-carousel-download>Завантажити</button>
+    </div>
+  </div>
 </dialog>
 
 <!-- Публікація (1.6): квиток друкується, поки вантажаться файли -->

@@ -222,6 +222,8 @@ app was opened, for win-back pushes.
     from `page_services`, and `site/js/order.js` sends guest requests (`request_service`) after an email-code
     sign-in;
   - serves `/api/geocode` for the cabinet editor;
+  - serves `/api/week?city=` for the landing: the guest `discover_events` result from the edge cache (refreshed in
+    the background once it is a minute old), because a cold call to the prod database takes 3+ s;
   - forwards site analytics from `/api/t` to Amplitude, from a closed list of event names, and counts event page
     views by channel for the organizer's stats (`note_event_view`);
   - marks cabinet-made events indexable (schema.org `Event`, city pages) when the database says so (`event_indexed`).

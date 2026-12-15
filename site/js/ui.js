@@ -4,7 +4,7 @@
 import {
   APP_STORE_URL, PLAY_URL, CATEGORIES, cardsByIds, eventSafety, displayTitle, cardTitle, overline, dayLabel, timeOf, stubParts,
   price, sourceNote, httpsOrNull, ticketHref, esc, linkify, otherDays, qrPath, eventUrl, icsFile, googleCalendarUrl, addressLocked, lockedAddressText,
-} from "./poriad.js?v=42";
+} from "./poriad.js?v=43";
 
 const ua = navigator.userAgent;
 export const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -59,6 +59,9 @@ export function stubPrint(card, { row = false, qr = "" } = {}) {
 }
 
 /** Вертикальний квиток (PosterCard): обкладинка 4:5 зі штампом і ціною або друкована сторона; корінець 52 знизу. */
+/** Живий відлік на обкладинці за 3 години до старту (js/live.js рахує щосекунди). */
+const soon = (card) => `<span class="until" data-until="${esc(card.starts_at)}" data-within="10800000" aria-hidden="true" hidden></span>`;
+
 export function poster(card, entry) {
   const image = httpsOrNull(card.image_url);
   const more = otherDays(entry?.sessions);
@@ -67,8 +70,8 @@ export function poster(card, entry) {
   const mark = card.status === "cancelled" ? ["Скасовано", "danger"] : gather ? [`Збираємо ${gather}`, ""] : card.origin === "community" ? ["Від людей", ""] : null;
   return `<article class="ticket v poster cat-${esc(card.category)}${image ? "" : " bare"}" data-id="${esc(card.id)}" data-ui>
   <a class="face" href="${href(card)}">
-    ${image ? `<div class="cover">${photo(card)}${mark ? stamp(mark[0], `photo ${mark[1]}`) : ""}${cost ? `<span class="price">${esc(cost)}</span>` : ""}</div>`
-      : `<div class="printed">${mark ? stamp(mark[0], mark[1]) : ""}</div>`}
+    ${image ? `<div class="cover">${photo(card)}${mark ? stamp(mark[0], `photo ${mark[1]}`) : ""}${cost ? `<span class="price">${esc(cost)}</span>` : ""}${soon(card)}</div>`
+      : `<div class="printed">${mark ? stamp(mark[0], mark[1]) : ""}${soon(card)}</div>`}
     <h3>${esc(cardTitle(card))}</h3>
     <div class="where"><span class="dot"></span><span>${esc(placeOf(card))}</span></div>
     ${!image && cost ? `<div class="note">${esc(cost)}</div>` : ""}
@@ -84,7 +87,7 @@ export const skeletons = (n) => Array.from({ length: n }, () =>
 
 /** Великий горизонтальний квиток (EventHeroCard) для стрічки «Не пропустіть»: на корінці «зберегти» й час. */
 export const heroCard = (card) => `<article class="ticket hero-ticket cat-${esc(card.category)}" data-id="${esc(card.id)}" data-ui>
-  <a class="face" href="${href(card)}"><div class="cover">${photo(card)}${card.status === "cancelled" ? stamp("Скасовано", "photo danger") : ""}${price(card) ? `<span class="price">${esc(price(card))}</span>` : ""}</div>
+  <a class="face" href="${href(card)}"><div class="cover">${photo(card)}${card.status === "cancelled" ? stamp("Скасовано", "photo danger") : ""}${price(card) ? `<span class="price">${esc(price(card))}</span>` : ""}${soon(card)}</div>
     <h3>${esc(cardTitle(card))}</h3><div class="where"><span class="dot"></span><span>${esc(placeOf(card))}</span></div>
     <div class="note"><span class="genre-word">${esc(CATEGORIES[card.category] || "Подія")}</span> · ${esc(sourceNote(card))}</div></a>
   <div class="stub"><button class="save" type="button" data-lock="save" aria-label="Зберегти в застосунку">${icon("bookmark")}</button>
@@ -113,12 +116,13 @@ export function bindCards(root, entryOf = () => null) {
 
 // ---- Шторки
 
-function dialog(cls, close = () => el.close()) {
+function dialog(cls, close) {
   const el = document.createElement("dialog");
   el.className = cls;
   document.body.append(el);
-  // Клік по затемненню (сам <dialog>, не його вміст) закриває.
-  el.addEventListener("click", (event) => { if (event.target === el) close(); });
+  // Клік по затемненню (сам <dialog>, не його вміст) закриває. Типовий close — тут, а не в параметрі: замикання
+  // в значенні параметра не бачить el з тіла функції (ReferenceError).
+  el.addEventListener("click", (event) => { if (event.target === el) (close ?? (() => el.close()))(); });
   return el;
 }
 
@@ -387,14 +391,6 @@ export function reveal(root = document) {
     if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
   }), { rootMargin: "0px 0px -8% 0px" });
   items.forEach((el) => io.observe(el));
-}
-
-/** Шапка — проста смуга кольору полотна; після першого пікселя прокрутки під нею з’являється волосина. */
-export function navLine() {
-  const nav = document.querySelector(".nav");
-  const update = () => nav.classList.toggle("scrolled", scrollY > 8);
-  addEventListener("scroll", update, { passive: true });
-  update();
 }
 
 /** Кнопки «Завантажити» з `data-lock` поза картками. */

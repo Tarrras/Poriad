@@ -30,6 +30,8 @@ assert.equal(calls[1][1], JSON.stringify({ p_place_id: id }));
 assert.ok(html.includes("<h1>Кафе &lt;b&gt;</h1>") && html.includes("Заклад · Київ") && !html.includes("<b>\""), "назва екранована");
 assert.ok(html.includes("Київ, Хрещатик, 22. 2 події попереду."), "скасоване не рахуємо");
 assert.ok(html.includes("<h2>Сьогодні</h2>") && html.includes("Виставка"), "те, що триває, — під «Сьогодні»");
+const hero = html.match(/<a class="next-up[^]*?<\/a>/)?.[0] ?? "";
+assert.ok(hero.includes("Вечір 1") && hero.includes('data-until="2026-10-31T17:00:00Z"') && html.includes('src="/js/live.js'), "найближчий початок — великим квитком з відліком");
 assert.ok(html.includes("20:00 · Музика · Безкоштовно") || html.includes("19:00 · Музика · Безкоштовно"), "у рядку закладу назву закладу не повторюємо");
 assert.ok(html.includes('content="noindex, follow"') && html.includes("ct=place&") && html.includes('href="/app?from=place"'));
 row = [{ ...row[0], owner_id: "c1000000-0000-4000-8000-000000000001" }];

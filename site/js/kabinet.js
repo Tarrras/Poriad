@@ -3,10 +3,11 @@
 // організатора. Вхід (Google або пошта з паролем, docs/web-auth.md) — auth.js, дані —
 // ті самі функції бази, що в застосунку; сторінка перевіряє лише очевидне, решту каже сервер. Чисті правила вгорі (дати,
 // тривалість, медіа, текст для Threads) перевіряє `node tools/kabinet_test.mjs`; DOM — нижче, лише в браузері.
-import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track, offerFacts, offerPeople, nightDay, nightTime, nightTerms } from "./poriad.js?v=42";
-import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=42";
+import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track, offerFacts, offerPeople, nightDay, nightTime, nightTerms } from "./poriad.js?v=43";
+import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=43";
+import { alive, roll, still } from "./live.js?v=43";
 import { session, verifyCode, google, completeRedirect, rpc, upload, signOut, inAppBrowser, browserLink, signInWithPassword, signUp, resendSignup,
-  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=42";
+  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=43";
 
 // ---- Дати. Усі п'ять міст в одному поясі; подія з іншим поясом (з застосунку) редагується у своєму.
 export const TZ = "Europe/Kyiv";
@@ -161,7 +162,7 @@ export function priceProblem(price) {
 export const priceParam = (price) => String(price ?? "").trim() ? Math.round(Number(price)) : 0;
 
 // ---- «Пост для Threads» (1.5) — у poriad.js: той самий текст ділить і сторінка події (1.6).
-export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=42";
+export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=43";
 
 // ---- Анімації публікації (1.6, design/lottie/LICENSES.md): корінець запечений кольором музики — фарбуємо в жанр.
 const MUSIC_STUB = [0x60, 0x41, 0xb1].map((v) => v / 255);
@@ -1059,6 +1060,16 @@ function setupClaims() {
 function bioCount() {
   const length = $("[data-profile-form]").bio.value.trim().length;
   $("[data-bio-count]").textContent = length ? `${length} з 300` : "До 300 символів. Учасники бачать це у вашій картці.";
+  paintMeCard();
+}
+/** Картка організатора, як її бачать учасники: те, що зараз у полях, а не збережене. */
+function paintMeCard() {
+  const f = $("[data-profile-form]"), name = f.name.value.trim() || cardName() || "Ваше імʼя";
+  const shown = photo.preview ?? (photo.removed ? null : card?.avatar_url ?? null), organized = Number(card?.organized) || 0;
+  $("[data-me-card-avatar]").innerHTML = avatarHtml(name, shown);
+  $("[data-me-card-name]").textContent = name;
+  $("[data-me-card-line]").textContent = ["Організатор", organized ? plural(organized, EVENTS) : "", sinceText(card?.member_since)].filter(Boolean).join(" · ");
+  $("[data-me-card-bio]").textContent = f.bio.value.trim();
 }
 function setPhoto(next) {
   if (photo.preview && photo.preview !== next.preview) URL.revokeObjectURL(photo.preview);
@@ -1067,6 +1078,7 @@ function setPhoto(next) {
   $("[data-photo-preview]").innerHTML = avatarHtml($("[data-profile-form]").name.value || cardName() || me?.email, shown);
   $("[data-photo-remove]").hidden = !shown;
   $("[data-photo-pick]").textContent = shown ? "Змінити фото" : "Завантажити фото";
+  paintMeCard();
 }
 /** Фото профілю: JPEG без метаданих, довша сторона до 512 — як аватар у застосунку. */
 const avatarJpeg = (file) => jpegFile(file, { side: 512, bytes: Infinity, qualities: [0.86] });
@@ -1094,6 +1106,7 @@ function setupAccount() {
 
   // ---- Профіль
   profileForm.bio.addEventListener("input", bioCount);
+  profileForm.name.addEventListener("input", paintMeCard);
   profileForm.name.addEventListener("input", () => { if (!photo.preview && !(card?.avatar_url && !photo.removed)) setPhoto(photo); });
   $("[data-photo-pick]").addEventListener("click", () => $("[data-photo-file]").click());
   $("[data-photo-file]").addEventListener("change", async (event) => {
@@ -1215,13 +1228,19 @@ function setupAccount() {
 
 export const SOURCE_NAMES = { instagram: "Instagram", threads: "Threads", telegram: "Telegram", facebook: "Facebook", google: "Google",
   app: "Застосунок «Поряд»", poriad: "Сайт «Поряд»", direct: "Напряму за посиланням", other: "Інші сайти" };
-const VIEWS = ["перегляд", "перегляди", "переглядів"], JOINS = ["запис", "записи", "записів"], TIMES = ["раз", "рази", "разів"];
+const VIEWS = ["перегляд", "перегляди", "переглядів"], JOINS = ["запис", "записи", "записів"], FANS = ["стежить за вами", "стежать за вами", "стежать за вами"], TIMES = ["раз", "рази", "разів"];
 const sum = (list, key) => list.reduce((n, e) => n + (Number(e[key]) || 0), 0);
 /** Рядок над «Моїми подіями»: тиждень усіх подій і ті, хто стежить. Нема статистики (стара база) — порожньо. */
-export function weekSummary(stats) {
-  if (!stats) return "";
-  const events = stats.events ?? [], fans = Number(stats.followers) || 0, fresh = Number(stats.followers_week) || 0;
-  return `За тиждень: ${plural(sum(events, "views_week"), VIEWS)}, ${plural(sum(events, "joined_week"), JOINS)} · стежать за вами: ${fans}${fresh ? ` (+${fresh} за тиждень)` : ""}.`;
+export function weekNumbers(stats) {
+  if (!stats) return null;
+  const events = stats.events ?? [], fresh = Number(stats.followers_week) || 0;
+  const label = (n, forms) => plural(n, forms).replace(/^[\d\s\u00a0\u202f]+/, "");
+  const views = sum(events, "views_week"), joins = sum(events, "joined_week"), fans = Number(stats.followers) || 0;
+  return [
+    { key: "views", n: views, text: `${label(views, VIEWS)} за тиждень` },
+    { key: "joins", n: joins, text: `${label(joins, JOINS)} за тиждень` },
+    { key: "fans", n: fans, text: `${label(fans, FANS)}${fresh ? ` · +${fresh} за тиждень` : ""}` },
+  ];
 }
 /** «Хто дивився» на екрані події: скільки разів, джерела (найбільші першими) і скільки записалось з сайту. */
 export function reach(stat) {
@@ -1258,27 +1277,74 @@ async function showList() {
   const upcoming = mine.filter((e) => !ended(e));
   const past = mine.filter(ended).reverse();
   note.textContent = mine.length ? "" : "Тут будуть ваші події. Створіть першу — з готового анонсу це хвилина.";
-  const summary = $("[data-summary]");
-  summary.textContent = mine.length ? weekSummary(stats) : "";
-  summary.hidden = !summary.textContent;
-  $("[data-upcoming]").innerHTML = upcoming.map((e) => row(e, waiting.get(e.id), seen.get(e.id))).join("");
+  const week = mine.length ? weekNumbers(stats) : null;
+  $("[data-week]").hidden = !week;
+  for (const x of week ?? []) {
+    roll($(`[data-week-n="${x.key}"]`), x.n);
+    $(`[data-week-w="${x.key}"]`).textContent = x.text;
+  }
+  // Найближча жива подія — нагорі великим квитком, решта — рядками.
+  const next = upcoming.find((e) => e.status === "published");
+  $("[data-next]").innerHTML = next ? nextCard(next, waiting.get(next.id), seen.get(next.id)) : "";
+  $("[data-upcoming]").innerHTML = upcoming.filter((e) => e !== next).map((e) => row(e, waiting.get(e.id), seen.get(e.id))).join("");
   $("[data-past]").innerHTML = past.map((e) => row(e, 0, seen.get(e.id))).join("");
   $("[data-past-title]").hidden = !past.length;
+  meters($("[data-view=list]"));
+  alive($("[data-view=list]"));
+}
+
+/**
+ * Місця крапками: спершу записані через «Поряд», далі поза ним (обведені), далі вільні, а за рискою — черга (до 12).
+ * Понад 40 місць — смужка (`meters` ставить її довжину). Порожньо — у події нема місць.
+ */
+export function seatsHtml(taken, offline, capacity, queue = 0) {
+  const cap = Number(capacity) || 0;
+  if (!cap) return "";
+  const all = Math.min(cap, Math.max(0, Number(taken) || 0)), off = Math.min(all, Math.max(0, Number(offline) || 0));
+  if (cap > 40) return `<span class="kab-meter" data-p="${all / cap}"><i></i></span>`;
+  const q = Math.min(12, Math.max(0, Number(queue) || 0));
+  return `<span class="seats" aria-hidden="true">${"<i class=on></i>".repeat(all - off)}${"<i class='on off'></i>".repeat(off)}${"<i></i>".repeat(cap - all)}${q ? `<b></b>${"<i class=q></i>".repeat(q)}` : ""}</span>`;
+}
+/** Довжина смужок заповнення: CSP не пускає style= у розмітці, тож — через CSSOM. */
+function meters(root) {
+  root.querySelectorAll("[data-p]").forEach((el) => el.style.setProperty("--p", Math.min(1, Number(el.dataset.p) || 0)));
+}
+const queueText = (n) => (n ? `у черзі ${n}` : "");
+
+function nextCard(e, waiting, stat) {
+  const signup = e.origin !== "partner", cap = Number(e.capacity) || 0, taken = Number(e.attendee_count) || 0;
+  const off = Number(e.offline_taken) || 0, queue = Number(stat?.waitlist) || 0, week = Number(stat?.views_week) || 0;
+  const head = signup && cap ? `<p class="kab-next-count"><b>${taken} з ${cap}</b><span>${taken >= cap ? "усі місця зайняті" : `вільно ${cap - taken}`}${queue ? ` · ${queueText(queue)}` : ""}</span></p>`
+    : `<p class="kab-next-count"><span>${e.origin === "partner" ? (e.canonical_url ? "Квитки за посиланням" : "Вільний вхід, без запису") : `Записалось ${taken}`}</span></p>`;
+  return `<article class="kab-next ticket cat-${esc(e.category)}">
+  <div class="face">
+    <h2><a href="#/e/${esc(e.id)}">${esc(displayTitle(e.title))}</a></h2>
+    <p class="kab-next-when">${esc(overline(e, new Date(), true))} · ${esc(e.address || e.city || "")}<span class="until" data-until="${esc(e.starts_at)}" data-within="172800000" hidden></span></p>
+    ${head}${signup ? seatsHtml(taken, off, cap, queue) : ""}
+    ${off && signup ? `<p class="kab-hint">З них ${off} — записались не через «Поряд».</p>` : ""}
+    <p class="kab-stats">${waiting ? `<a class="kab-waiting" href="#/e/${esc(e.id)}">Чекають підтвердження: ${waiting}</a>` : ""}${week ? `<span>${plural(week, VIEWS)} за тиждень</span>` : ""}</p>
+    <div class="kab-row"><button class="btn primary small" type="button" data-copy-url="https://poriad.app/e/${esc(e.id)}"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-link"/></svg>Скопіювати посилання</button>
+      <a class="btn small" href="#/e/${esc(e.id)}">Учасники й дії</a></div>
+  </div>
+  ${ui.stubPrint({ ...e, capacity: null })}</article>`;
 }
 
 function row(e, waiting, stat) {
+  const kind = e.status === "cancelled" ? " void" : ended(e) ? " past" : "";
   const stats = [
     e.status === "cancelled" ? `<span class="stamp danger">Скасовано</span>` : "",
     e.origin === "partner" ? `<span>${e.canonical_url ? "Квитки за посиланням" : "Вільний вхід, без запису"}</span>`
       : `<span>Записалось ${e.attendee_count ?? 0}${e.capacity ? ` з ${e.capacity}` : ""}</span>`,
+    stat?.waitlist ? `<span>${queueText(Number(stat.waitlist))}</span>` : "",
     stat ? `<span>${plural(Number(stat.views) || 0, VIEWS)}</span>` : "",
     waiting ? `<span class="kab-waiting">Чекають підтвердження: ${waiting}</span>` : "",
+    kind ? "" : `<span class="until" data-until="${esc(e.starts_at)}" hidden></span>`,
   ].join("");
+  const meter = !kind && e.origin !== "partner" && e.capacity ? `<span class="kab-meter" data-p="${(Number(e.attendee_count) || 0) / e.capacity}"><i></i></span>` : "";
   // Пачка корінців (DESIGN.md, My events): квиток із часом на корінці жанру; минула пробита, скасована — сірий корінець.
   // Місця — словами в рядку під назвою, тож на корінці їх не дублюємо.
-  const kind = e.status === "cancelled" ? " void" : ended(e) ? " past" : "";
   return `<a class="kab-event ticket cat-${esc(e.category)}${kind}" href="#/e/${esc(e.id)}">
-  <div class="face"><h3>${esc(displayTitle(e.title))}</h3><p>${esc(overline(e, new Date(), true))} · ${esc(e.address || e.city || "")}</p><p class="kab-stats">${stats}</p></div>
+  <div class="face"><h3>${esc(displayTitle(e.title))}</h3><p>${esc(overline(e, new Date(), true))} · ${esc(e.address || e.city || "")}</p><p class="kab-stats">${stats}</p>${meter}</div>
   ${ui.stubPrint({ ...e, capacity: null })}</a>`;
 }
 
@@ -1309,7 +1375,10 @@ async function showEvent(id) {
   $("[data-end]").hidden = true;
   for (const el of $$("[data-view=event] [data-event-title], [data-view=event] [data-event-when], [data-view=event] [data-event-place]")) el.textContent = "";
   $("[data-people]").innerHTML = "";
-  $("[data-series]").hidden = $("[data-cancel-series]").hidden = $("[data-reach]").hidden = true;
+  $("[data-series]").hidden = $("[data-cancel-series]").hidden = $("[data-reach]").hidden = $("[data-seats]").hidden = true;
+  $("[data-event-until]").removeAttribute("data-until");
+  $("[data-event-until]").hidden = true;
+  seatsShown = queue = null;
   if (!(await signedIn()) && !(await signIn({ lead: "Увійдіть тією поштою чи Google, з якими створювали подію." }))) return void (location.hash = "#/");
   const note = $("[data-event-note]");
   note.textContent = "Завантажуємо…";
@@ -1336,6 +1405,7 @@ async function showEvent(id) {
   $("[data-open]").href = `/e/${event.id}`;
   $("[data-edit]").href = `#/e/${event.id}/edit`;
   const live = event.status === "published" && Date.parse(event.starts_at) > Date.now();
+  if (event.status === "published" && !ended(event)) $("[data-event-until]").dataset.until = event.starts_at;
   $("[data-edit]").hidden = !live;
   $("[data-cancel]").hidden = !live;
   $("[data-end]").hidden = !live;
@@ -1372,15 +1442,23 @@ function paintGather(event) {
   box.dataset.state = g.state;
   $("[data-gather-lead]").textContent = g.lead;
   $("[data-gather-sub]").textContent = g.sub;
+  const meter = $("[data-gather-meter]");
+  meter.hidden = g.state !== "gathering";
+  meter.dataset.p = (Number(event.attendee_count) || 0) / event.gather_min;
+  meters(box);
   $("[data-gather-confirm]").hidden = g.state !== "gathering" || event.status !== "published";
 }
 
 /** «Хто дивився»: доповнення, як і розмови — стара база без `organizer_stats` лише ховає блок. */
 async function loadReach(id) {
-  const r = reach((await loadStats())?.events?.find((x) => x.id === id));
+  const stat = (await loadStats())?.events?.find((x) => x.id === id), r = reach(stat);
   if (!r || current?.id !== id) return;
+  queue = { id, n: Number(stat.waitlist) || 0 };
+  if (seatsShown?.id === id) paintSeats(current);
   $("[data-reach-lead]").textContent = r.lead;
-  $("[data-reach-sources]").innerHTML = r.sources.map((x) => `<li>${esc(x.name)} <b>${x.n}</b></li>`).join("");
+  const top = Math.max(1, ...r.sources.map((x) => x.n));
+  $("[data-reach-sources]").innerHTML = r.sources.map((x) => `<li><span>${esc(x.name)}</span><b>${x.n}</b><span class="kab-meter" data-p="${x.n / top}"><i></i></span></li>`).join("");
+  meters($("[data-reach-sources]"));
   $("[data-reach-web]").textContent = r.web;
   $("[data-reach]").hidden = false;
 }
@@ -1444,10 +1522,38 @@ async function loadPeople(event) {
   $("[data-copy]").hidden = !roster.length;
 }
 
+let queue = null; // { id, n } — скільки людей у черзі події на екрані (organizer_stats.waitlist)
+let seatsShown = null; // { id, taken } — уже намальовані місця: перемальовка анімує лише нові крапки
+const pop = (el) => still || el.animate([{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1.3)", offset: .6 }, { transform: "none", opacity: 1 }],
+  { duration: 450, easing: "cubic-bezier(.3,1.4,.5,1)" });
+/** Місця крапками над таблицею й черга під ними: те саме число, що на сторінці події. */
+function paintSeats(event) {
+  const box = $("[data-seats]"), cap = Number(event.capacity) || 0;
+  box.hidden = event.origin === "partner" || !cap;
+  if (box.hidden) return;
+  const offline = Number(event.offline_taken) || 0, taken = roster.length + offline, n = queue?.id === event.id ? queue.n : 0;
+  const again = seatsShown?.id === event.id, before = again ? seatsShown.taken : 0;
+  seatsShown = { id: event.id, taken };
+  $("[data-seats-n]").textContent = `${taken} з ${cap}`;
+  $("[data-seats-word]").textContent = taken >= cap ? "усі місця зайняті" : `вільно ${cap - taken}`;
+  const dots = $("[data-seats-dots]");
+  dots.className = `cat-${event.category}`;
+  dots.innerHTML = seatsHtml(taken, offline, cap, n);
+  dots.classList.toggle("quiet", again);
+  meters(dots);
+  alive(dots);
+  if (again) [...dots.querySelectorAll("i.on")].slice(before).forEach(pop);
+  const line = $("[data-queue]"), live = event.status === "published" && Date.parse(event.starts_at) > Date.now();
+  line.hidden = !n;
+  if (n) line.innerHTML = `У черзі ${n}. Звільниться місце — першого з черги запишемо самі.${live ? ` <a href="#/e/${esc(event.id)}/edit">Додати місця</a>` : ""}`;
+}
+
 /** «Учасники · N з M»: разом із записаними поза «Поряд» — те саме число, що на сторінці події. */
 function paintTaken(event) {
+  paintSeats(event);
   const offline = Number(event.offline_taken) || 0;
-  $("[data-people-title]").textContent = `Учасники · ${roster.length + offline}${event.capacity ? ` з ${event.capacity}` : ""}${requests.length ? ` · заявок ${requests.length}` : ""}`;
+  // Скільки з скількох — великим числом над крапками (paintSeats); у заголовку лише заявки.
+  $("[data-people-title]").textContent = `Учасники${event.capacity ? "" : ` · ${roster.length + offline}`}${requests.length ? ` · заявок ${requests.length}` : ""}`;
   $("[data-offline-count]").textContent = offline;
   $("[data-offline-step='-1']").disabled = !offline;
   $("[data-offline-step='1']").disabled = roster.length + offline >= event.capacity;
@@ -1477,6 +1583,7 @@ async function decide(user, approve) {
   await rpc(approve ? "approve_member" : "decline_member", { p_event_id: current.id, p_user_id: user });
   ui.toast(approve ? payWords(current.pay_online).done : "Відхилено");
   await loadPeople(current);
+  if (approve) $(`[data-write="${CSS.escape(user)}"]`)?.closest("tr")?.classList.add("kab-new");
 }
 
 const talk = { user: null, name: "", card: null, stage: "details", from: "[data-talk-list]", saved: null }; // з ким розмова на екрані; user null — чат події
@@ -1606,16 +1713,15 @@ async function shareAnnouncement(event) {
   if (await copyText(text)) ui.toast("Текст скопійовано");
 }
 
-// ---- «Згенерувати анонс» (docs/organizer-handover.md): картинка 1080×1920 для сторіз у світі «Корінець» — нахилений
-// квиток події з корінцем жанру поверх віяла квитків, штамп «Запис відкрито» і порожній квиток під наліпку з посиланням.
+// ---- «Згенерувати анонс» (docs/organizer-handover.md): картинка 1080×1920 для сторіз у світі «Корінець», як плакат-
+// підсумок: тло кольору жанру, день тижня на весь екран, квиток події у 3D з товщиною, порожній квиток під наліпку.
 // Посилання в сторіз — наліпка Instagram, тож його кладемо в буфер. Картинка готується разом з екраном: Safari ділиться
 // лише одразу після тапу.
 let story = null; // { id, promise } — PNG поточної події чи null, якщо не вийшло
 const XCOND = "'Sofia Sans Extra Condensed', sans-serif", COND = "'Sofia Sans Condensed', sans-serif",
   SANS = "-apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
-// «Папір» (tokens.css): полотно, квиток, квиток позаду, чорнило в три тони, штампова фарба.
-const PAPER = { canvas: "#F3EEE4", ticket: "#FFFDF8", back: "#F7F1E6", ink: "#1B1712", ink2: "#625B50", ink3: "#6B6458", stamp: "#B93F1C" };
-const FAN = ["music", "food", "sport", "art", "games", "outdoors"];
+// «Папір» (tokens.css): квиток, чорнило у два тони, штампова фарба.
+const PAPER = { ticket: "#FFFDF8", ink: "#1B1712", ink2: "#625B50", stamp: "#B93F1C" };
 
 function loadImage(src) {
   return new Promise((resolve, reject) => {
@@ -1665,143 +1771,227 @@ function fitTitle(ctx, text, max, from, lines) {
   }
 }
 
-export async function storyImage(event) {
-  const W = 1080, H = 1920, w = 860, x = (W - w) / 2, pad = 60, r = 44, stubH = 250, notch = 26, inner = w - 2 * pad;
+/** Квиток для сторіз пласко, стоячи: лице (фото, назва, «Збирає …», місце), перфорація дірками, корінець жанру. */
+function storyTicket(event, poster, color) {
+  const w = 820, pad = 56, r = 46, stubH = 230, notch = 28, inner = w - 2 * pad, maxH = 860;
   const genre = CATEGORY_COLORS[event.category] ? event.category : null;
-  const color = stubColor(CATEGORY_COLORS[genre] ?? "#6B675E");
   const { date, time, place, partner } = announceFacts(event);
   const price = Number(event.price_min) > 0 ? priceText(event.price_min) : null;
-  await Promise.all([`800 100px ${XCOND}`, `700 36px ${COND}`, `800 64px ${COND}`].map((f) => document.fonts.load(f)));
-  const poster = event.image_url ? await loadImage(event.image_url).catch(() => null) : null;
-  const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
-  const ctx = canvas.getContext("2d");
-  const measure = (s) => ctx.measureText(s).width;
-
-  // Висоти: без фото — «друкована сторона», назва більша й до чотирьох рядків (DESIGN.md, EventHeroCard).
-  const title = fitTitle(ctx, displayTitle(event.title), inner, poster ? 92 : 124, poster ? 3 : 4);
+  const probe = sheet(1, 1).getContext("2d"), pm = (s) => probe.measureText(s).width;
+  const title = fitTitle(probe, displayTitle(event.title), inner, poster ? 84 : 112, poster ? 3 : 4);
   const lineH = Math.round(title.size * 1.02);
-  ctx.font = `400 36px ${SANS}`;
-  const places = wrapLines(place, inner, measure, 2);
+  probe.font = `400 34px ${SANS}`;
+  const places = wrapLines(place, inner, pm, 2);
   const host = event.organizer_name?.trim() || null;
-  const pill = price && !poster ? 96 : 0; // без фото плашка ціни стоїть над назвою, а не на ній
-  const bodyH = pad + pill + title.lines.length * lineH + (host ? 30 + 48 : 0) + (places.length ? 22 + places.length * 46 : 0) + 64;
-  const posterH = poster ? Math.max(320, Math.min(640, 1150 - bodyH - stubH)) : 0;
-  const ticketH = posterH + bodyH + stubH;
-  // Квиток і «Запис за посиланням» — посередині між шапкою (до ~170) і рядком відповіді Instagram (від ~1720).
-  const below = 92 + 52 + 34 + 150 + 96;
-  const top = Math.max(190, Math.round((170 + 1720 - ticketH - below) / 2));
-  const tear = top + posterH + bodyH;
-  const twoGenres = FAN.filter((g) => g !== genre);
-  const seed = [...event.id].reduce((sum, c) => sum + c.charCodeAt(0), 0);
-  const fan = [twoGenres[seed % twoGenres.length], twoGenres[(seed + 2) % twoGenres.length]];
+  // Без фото плашка ціни й штамп стоять над назвою, а не на фото.
+  const head = poster ? 0 : price || !partner ? 96 : 0;
+  const bodyH = pad + head + title.lines.length * lineH + (host ? 28 + 46 : 0) + (places.length ? 20 + places.length * 44 : 0) + 52;
+  const posterH = poster ? Math.max(260, Math.min(520, maxH - bodyH - stubH)) : 0;
+  const h = posterH + bodyH + stubH, tear = posterH + bodyH;
+  const tex = sheet(w, h), ctx = tex.getContext("2d"), measure = (s) => ctx.measureText(s).width;
 
-  ctx.fillStyle = PAPER.canvas;
-  ctx.fillRect(0, 0, W, H);
-
-  // Віяло: два порожні квитки інших жанрів позаду, розвернуті від точки під квитком.
-  const pivotY = top + ticketH + 60;
-  [[-9, fan[0]], [8, fan[1]]].forEach(([deg, g]) => {
-    ctx.save();
-    ctx.translate(W / 2, pivotY); ctx.rotate((deg * Math.PI) / 180); ctx.translate(-W / 2, -pivotY);
-    ctx.shadowColor = "rgba(27,23,18,.10)"; ctx.shadowBlur = 36; ctx.shadowOffsetY = 10;
-    ticketPath(ctx, x, top + 30, w, ticketH - 30, r, tear, notch);
-    ctx.fillStyle = PAPER.back; ctx.fill();
-    ctx.shadowColor = "transparent";
-    ctx.clip();
-    ctx.fillStyle = stubColor(CATEGORY_COLORS[g]); ctx.fillRect(x, tear, w, ticketH);
-    ctx.restore();
-  });
-
-  // Головний квиток, трохи нахилений, з тінню: він «лежить» поверх віяла.
-  ctx.save();
-  const cy = top + ticketH / 2;
-  ctx.translate(W / 2, cy); ctx.rotate((-2.2 * Math.PI) / 180); ctx.translate(-W / 2, -cy);
-  ctx.save();
-  ctx.shadowColor = "rgba(27,23,18,.20)"; ctx.shadowBlur = 64; ctx.shadowOffsetY = 26;
-  ticketPath(ctx, x, top, w, ticketH, r, tear, notch);
+  ticketPath(ctx, 0, 0, w, h, r, tear, notch);
   ctx.fillStyle = PAPER.ticket; ctx.fill();
-  ctx.restore();
   ctx.save();
-  ticketPath(ctx, x, top, w, ticketH, r, tear, notch);
   ctx.clip();
   if (poster) {
     const k = Math.max(w / poster.width, posterH / poster.height), sw = w / k, sh = posterH / k;
-    ctx.drawImage(poster, (poster.width - sw) / 2, (poster.height - sh) / 2, sw, sh, x, top, w, posterH);
+    ctx.drawImage(poster, (poster.width - sw) / 2, (poster.height - sh) / 2, sw, sh, 0, 0, w, posterH);
   }
-  ctx.fillStyle = color; ctx.fillRect(x, tear, w, stubH);
+  ctx.fillStyle = color; ctx.fillRect(0, tear, w, stubH);
   ctx.restore();
+  const holes = [];
+  for (let dx = notch + 26; dx <= w - notch - 26; dx += 22) holes.push([dx, tear]);
+  punch(ctx, holes);
 
-  // Перфорація: дірочки кольору полотна.
-  ctx.fillStyle = PAPER.canvas;
-  for (let dx = x + notch + 26; dx <= x + w - notch - 26; dx += 22) { ctx.beginPath(); ctx.arc(dx, tear, 4.5, 0, Math.PI * 2); ctx.fill(); }
-
-  // Ціна — чорнильна плашка в куті фото (без фото — у куті квитка).
   if (price) {
     ctx.font = `800 46px ${COND}`;
-    const pw = measure(price) + 44;
-    ctx.beginPath(); ctx.roundRect(x + 30, top + 30, pw, 70, 14); ctx.fillStyle = PAPER.ink; ctx.fill();
-    ctx.fillStyle = PAPER.ticket; ctx.textBaseline = "middle"; ctx.fillText(price, x + 52, top + 67);
+    ctx.beginPath(); ctx.roundRect(28, 28, measure(price) + 44, 70, 14); ctx.fillStyle = PAPER.ink; ctx.fill();
+    ctx.fillStyle = PAPER.ticket; ctx.textBaseline = "middle"; ctx.fillText(price, 50, 65);
     ctx.textBaseline = "alphabetic";
   }
+  if (!partner) stamp(ctx, w - 200, 64);
 
-  // Основна частина: назва кондензом, «Збирає …», місце.
-  let y = top + posterH + pad + pill;
+  let y = posterH + pad + head;
   ctx.fillStyle = PAPER.ink; ctx.font = `800 ${title.size}px ${COND}`;
-  for (const line of title.lines) { y += lineH; ctx.fillText(line, x + pad, y - lineH * 0.2); }
+  for (const line of title.lines) { y += lineH; ctx.fillText(line, pad, y - lineH * 0.2); }
   if (host) {
-    y += 30;
-    ctx.beginPath(); ctx.arc(x + pad + 24, y + 24, 24, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
-    ctx.fillStyle = "#FFFFFF"; ctx.font = `800 28px ${COND}`; ctx.textAlign = "center";
-    ctx.fillText([...host][0].toUpperCase(), x + pad + 24, y + 34);
-    ctx.textAlign = "left"; ctx.fillStyle = PAPER.ink2; ctx.font = `400 34px ${SANS}`;
-    ctx.fillText(wrapLines(`Збирає ${host}`, inner - 64, measure, 1)[0], x + pad + 64, y + 36);
-    y += 48;
+    y += 28;
+    ctx.beginPath(); ctx.arc(pad + 23, y + 23, 23, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+    ctx.fillStyle = "#FFFFFF"; ctx.font = `800 27px ${COND}`; ctx.textAlign = "center";
+    ctx.fillText([...host][0].toUpperCase(), pad + 23, y + 33);
+    ctx.textAlign = "left"; ctx.fillStyle = PAPER.ink2; ctx.font = `400 32px ${SANS}`;
+    ctx.fillText(wrapLines(`Збирає ${host}`, inner - 62, measure, 1)[0], pad + 62, y + 35);
+    y += 46;
   }
-  ctx.fillStyle = PAPER.ink2; ctx.font = `400 36px ${SANS}`;
-  if (places.length) y += 22;
-  for (const line of places) { y += 46; ctx.fillText(line, x + pad, y - 10); }
+  ctx.fillStyle = PAPER.ink2; ctx.font = `400 34px ${SANS}`;
+  if (places.length) y += 20;
+  for (const line of places) { y += 44; ctx.fillText(line, pad, y - 10); }
 
   // Корінець: жанр і день ліворуч, година великими цифрами праворуч — як на касовому бланку.
-  ctx.fillStyle = "#FFFFFF"; ctx.font = `800 196px ${XCOND}`;
+  ctx.fillStyle = "#FFFFFF"; ctx.font = `800 176px ${XCOND}`;
   const timeW = measure(time);
-  ctx.fillText(time, x + w - pad - timeW, tear + stubH - 46);
-  const left = inner - timeW - 32;
-  ctx.font = `800 32px ${COND}`;
-  spaced(ctx, wrapLines((CATEGORIES[genre] ?? "Подія").toUpperCase(), left, measure, 1)[0], x + pad, tear + 92, 4);
-  ctx.font = `700 46px ${COND}`;
-  const days = wrapLines(date.toUpperCase(), left, measure, 2);
-  days.forEach((line, i) => ctx.fillText(line, x + pad, tear + 156 + i * 50));
+  ctx.fillText(time, w - pad - timeW, tear + stubH - 42);
+  const left = inner - timeW - 28;
+  ctx.font = `800 30px ${COND}`;
+  spaced(ctx, wrapLines((CATEGORIES[genre] ?? "Подія").toUpperCase(), left, measure, 1)[0], pad, tear + 84, 4);
+  ctx.font = `700 42px ${COND}`;
+  wrapLines(date.toUpperCase(), left, measure, 2).forEach((line, i) => ctx.fillText(line, pad, tear + 142 + i * 46));
+  return { tex, outline: ticketOutline(w, h, r, tear, notch) };
+}
+
+/** Обрис `ticketPath` точками, за годинниковою стрілкою: з нього торець квитка в 3D. */
+function ticketOutline(w, h, r, tear, notch) {
+  const pts = [];
+  const arc = (cx, cy, rad, from, to) => {
+    for (let i = 0; i <= 10; i++) { const a = from + ((to - from) * i) / 10; pts.push([cx + rad * Math.cos(a), cy + rad * Math.sin(a)]); }
+  };
+  arc(w - r, r, r, -Math.PI / 2, 0);
+  arc(w, tear, notch, -Math.PI / 2, -1.5 * Math.PI); // виріз — усередину квитка
+  arc(w - r, h - r, r, 0, Math.PI / 2);
+  arc(r, h - r, r, Math.PI / 2, Math.PI);
+  arc(0, tear, notch, Math.PI / 2, -Math.PI / 2);
+  arc(r, r, r, Math.PI, 1.5 * Math.PI);
+  return pts;
+}
+
+/** Трикутник текстури [u, v] → трикутник кадру [x, y] афінно; кліп ширший на 0,8 px, щоб між сусідами не світились шви. */
+function textureTriangle(ctx, img, ...p) {
+  const [[u0, v0, x0, y0], [u1, v1, x1, y1], [u2, v2, x2, y2]] = p;
+  const det = (u1 - u0) * (v2 - v0) - (u2 - u0) * (v1 - v0);
+  const a = ((x1 - x0) * (v2 - v0) - (x2 - x0) * (v1 - v0)) / det, c = ((u1 - u0) * (x2 - x0) - (u2 - u0) * (x1 - x0)) / det;
+  const b = ((y1 - y0) * (v2 - v0) - (y2 - y0) * (v1 - v0)) / det, d = ((u1 - u0) * (y2 - y0) - (u2 - u0) * (y1 - y0)) / det;
+  const mx = (x0 + x1 + x2) / 3, my = (y0 + y1 + y2) / 3;
+  ctx.save();
+  ctx.beginPath();
+  for (const [x, y] of [[x0, y0], [x1, y1], [x2, y2]]) {
+    const l = Math.hypot(x - mx, y - my) || 1;
+    ctx.lineTo(x + ((x - mx) / l) * 0.8, y + ((y - my) / l) * 0.8);
+  }
+  ctx.clip();
+  ctx.setTransform(a, b, c, d, x0 - a * u0 - c * v0, y0 - b * u0 - d * v0);
+  const su = Math.max(0, Math.min(u0, u1, u2) - 2), sv = Math.max(0, Math.min(v0, v1, v2) - 2);
+  const sw = Math.min(img.width, Math.max(u0, u1, u2) + 2) - su, sh = Math.min(img.height, Math.max(v0, v1, v2) + 2) - sv;
+  ctx.drawImage(img, su, sv, sw, sh, su, sv, sw, sh);
+  ctx.restore();
+}
+
+/**
+ * Квиток у 3D: поворот навколо осей Y (правий край від нас) і X (верх від нас), трохи в площині кадру, перспектива —
+ * і вписуємо в рамку `box` по центру. canvas 2D перспективи не вміє, тож лице кладемо сіткою дрібних трикутників
+ * (на клітинці 48 px афінна похибка менша пікселя), а торець паперу — смужками між обрисом лиця й тим самим обрисом
+ * на глибину `depth`, лише ті, що дивляться на нас. Під усім — м'яка тінь.
+ */
+function card3d(ctx, { tex, outline }, box, depth = 16) {
+  const P = 2400, [ry, rx, rz] = [24, 10, -5].map((d) => (d * Math.PI) / 180);
+  const turn = (x, y, z) => {
+    const x1 = x * Math.cos(ry) - z * Math.sin(ry), z1 = x * Math.sin(ry) + z * Math.cos(ry);
+    const y2 = y * Math.cos(rx) + z1 * Math.sin(rx), z2 = z1 * Math.cos(rx) - y * Math.sin(rx);
+    return [x1 * Math.cos(rz) - y2 * Math.sin(rz), x1 * Math.sin(rz) + y2 * Math.cos(rz), z2];
+  };
+  let s = 1, dx = 0, dy = 0;
+  const space = (u, v, z = 0) => turn((u - tex.width / 2) * s, (v - tex.height / 2) * s, z * s);
+  const screen = ([x, y, z]) => [dx + (x * P) / (P + z), dy + (y * P) / (P + z)];
+  const bounds = () => {
+    const pts = outline.map(([u, v]) => screen(space(u, v))), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), pts };
+  };
+  for (let i = 0; i < 3; i++) { const b = bounds(); s = Math.min(1.1, s * Math.min(box.w / (b.x1 - b.x0), box.h / (b.y1 - b.y0))); }
+  let b = bounds();
+  dx = box.cx - (b.x0 + b.x1) / 2; dy = box.cy - (b.y0 + b.y1) / 2;
+  b = bounds();
+
+  // Тінь: обрис далеко за кадром, а тінь зсунута назад — так canvas малює саму тінь без фігури.
+  const off = ctx.canvas.width * 2;
+  ctx.save();
+  Object.assign(ctx, { shadowColor: "rgba(10,8,6,.42)", shadowBlur: 90, shadowOffsetX: off + 30, shadowOffsetY: 60, fillStyle: "#000" });
+  ctx.beginPath(); for (const [x, y] of b.pts) ctx.lineTo(x - off, y); ctx.fill();
   ctx.restore();
 
-  // Штамп «Запис відкрито» навскіс через кут квитка: контур, як гумовий штамп стану.
-  if (!partner) {
-    ctx.save();
-    ctx.translate(x + w - 150, top + 8); ctx.rotate((-8 * Math.PI) / 180);
-    ctx.font = `800 40px ${COND}`;
-    const label = "ЗАПИС ВІДКРИТО", sw = [...label].reduce((s, c) => s + measure(c), 0) + 4 * (label.length - 1) + 52;
-    ctx.beginPath(); ctx.roundRect(-sw / 2, -40, sw, 80, 14);
-    ctx.fillStyle = "rgba(255,253,248,.94)"; ctx.fill();
-    ctx.lineWidth = 5; ctx.strokeStyle = PAPER.stamp; ctx.stroke();
-    ctx.fillStyle = PAPER.stamp; ctx.textBaseline = "middle";
-    spaced(ctx, label, 0, 3, 4, "center");
-    ctx.restore();
+  // Торець: світло зліва згори спереду, грань тим світліша, чим більше дивиться на нього.
+  const light = [-0.5, -0.6, -0.62], ll = Math.hypot(...light), sides = [];
+  outline.forEach(([u0, v0], i) => {
+    const [u1, v1] = outline[(i + 1) % outline.length], len = Math.hypot(u1 - u0, v1 - v0);
+    if (!len) return;
+    const quad = [space(u0, v0), space(u1, v1), space(u1, v1, depth), space(u0, v0, depth)];
+    const n = turn((v1 - v0) / len, -(u1 - u0) / len, 0), m = [0, 1, 2].map((k) => quad.reduce((sum, q) => sum + q[k], 0) / 4);
+    if (-n[0] * m[0] - n[1] * m[1] + n[2] * (-P - m[2]) <= 0) return; // грань від нас
+    const lit = Math.max(0, (n[0] * light[0] + n[1] * light[1] + n[2] * light[2]) / ll), k = 0.62 + 0.38 * lit;
+    sides.push({ z: m[2], pts: quad.map(screen), fill: `rgb(${[236, 226, 206].map((ch) => Math.round(ch * k)).join(",")})` });
+  });
+  for (const side of sides.sort((p, q) => q.z - p.z)) {
+    ctx.beginPath(); for (const [x, y] of side.pts) ctx.lineTo(x, y); ctx.closePath();
+    ctx.fillStyle = ctx.strokeStyle = side.fill; ctx.lineWidth = 1; ctx.fill(); ctx.stroke();
   }
 
-  // Під квитком: підпис і порожній квиток пунктиром — місце для наліпки з посиланням.
-  const ctaY = top + ticketH + 92;
-  ctx.fillStyle = PAPER.ink; ctx.font = `800 40px ${COND}`; ctx.textBaseline = "alphabetic";
-  spaced(ctx, partner ? "ДЕТАЛІ ЗА ПОСИЛАННЯМ" : "ЗАПИС ЗА ПОСИЛАННЯМ", W / 2, ctaY + 40, 5, "center");
-  const slotW = 560, slotH = 150, slotY = ctaY + 52 + 34;
+  // Лице окремим шаром, щоб відблиск ліг лише на квиток.
+  const face = sheet(ctx.canvas.width, ctx.canvas.height), f = face.getContext("2d"), N = 48;
+  const cols = Math.ceil(tex.width / N), rows = Math.ceil(tex.height / N), grid = [];
+  for (let j = 0; j <= rows; j++) {
+    for (let i = 0; i <= cols; i++) { const u = Math.min(i * N, tex.width), v = Math.min(j * N, tex.height); grid.push([u, v, ...screen(space(u, v))]); }
+  }
+  const at = (i, j) => grid[j * (cols + 1) + i];
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      textureTriangle(f, tex, at(i, j), at(i + 1, j), at(i + 1, j + 1));
+      textureTriangle(f, tex, at(i, j), at(i + 1, j + 1), at(i, j + 1));
+    }
+  }
+  const sheen = f.createLinearGradient(b.x0, b.y0, b.x1, b.y1);
+  sheen.addColorStop(0, "rgba(255,255,255,.16)"); sheen.addColorStop(0.45, "rgba(255,255,255,0)"); sheen.addColorStop(1, "rgba(10,8,6,.14)");
+  f.globalCompositeOperation = "source-atop";
+  f.fillStyle = sheen; f.fillRect(0, 0, face.width, face.height);
+  ctx.drawImage(face, 0, 0);
+}
+
+export async function storyImage(event) {
+  const W = 1080, H = 1920, side = 80, ctaY = 1540;
+  const genre = CATEGORY_COLORS[event.category] ? event.category : null;
+  const base = CATEGORY_COLORS[genre] ?? "#6B675E", color = stubColor(base);
+  const { date, partner } = announceFacts(event);
+  const weekday = new Intl.DateTimeFormat("uk-UA", { weekday: "long", timeZone: event.time_zone || TZ }).format(new Date(event.starts_at)).toUpperCase();
+  const day = date.split(", ").at(-1).toUpperCase();
+  await Promise.all([`800 100px ${XCOND}`, `700 36px ${COND}`, `800 64px ${COND}`].map((f) => document.fonts.load(f)));
+  const poster = event.image_url ? await loadImage(event.image_url).catch(() => null) : null;
+  const canvas = sheet(W, H), ctx = canvas.getContext("2d"), measure = (s) => ctx.measureText(s).width;
+
+  // Тло: колір жанру, по ньому навскіс назва жанру тон у тон, рядок за рядком, ширше за кадр — як плакат-підсумок.
+  ctx.fillStyle = base; ctx.fillRect(0, 0, W, H);
+  const word = `${(CATEGORIES[genre] ?? "Подія").toUpperCase()} · `;
   ctx.save();
-  ctx.setLineDash([16, 12]); ctx.lineWidth = 4; ctx.strokeStyle = "rgba(107,100,88,.65)";
+  ctx.translate(W / 2, H / 2); ctx.rotate((-12 * Math.PI) / 180);
+  ctx.font = `800 230px ${XCOND}`; ctx.fillStyle = "rgba(10,8,6,.13)";
+  const ww = measure(word), run = word.repeat(Math.ceil(3200 / ww) + 1);
+  for (let i = -6; i <= 6; i++) ctx.fillText(run, -1600 - (i & 1) * (ww / 2), i * 220);
+  ctx.restore();
+
+  // Шапка і день тижня на весь екран — найбільші слова кадру.
+  ctx.fillStyle = PAPER.ticket; ctx.font = `800 34px ${COND}`;
+  spaced(ctx, "ПОРЯД", side, 240, 10);
+  if (event.city) spaced(ctx, event.city.toUpperCase(), W - side, 240, 10, "right");
+  const fit = (text, from) => { let s = from; for (; s > 80; s -= 4) { ctx.font = `800 ${s}px ${XCOND}`; if (measure(text) <= W - 2 * side) break; } return s; };
+  const s1 = fit(weekday, 270);
+  let y = 270 + s1 * 0.8;
+  ctx.fillText(weekday, side, y);
+  const s2 = fit(day, 150);
+  y += 16 + s2 * 0.8;
+  ctx.fillStyle = PAPER.ink; ctx.fillText(day, side, y);
+
+  // Квиток у 3D — між днем тижня і закликом унизу.
+  const top = y + 60, bottom = ctaY - 80;
+  card3d(ctx, storyTicket(event, poster, color), { cx: W / 2, cy: (top + bottom) / 2, w: W - 2 * side, h: bottom - top });
+
+  // Унизу: заклик і порожній квиток пунктиром — місце для наліпки з посиланням.
+  ctx.fillStyle = PAPER.ticket; ctx.font = `800 40px ${COND}`;
+  spaced(ctx, partner ? "ДЕТАЛІ ЗА ПОСИЛАННЯМ" : "ЗАПИС ЗА ПОСИЛАННЯМ", W / 2, ctaY, 5, "center");
+  const slotW = 560, slotH = 140, slotY = ctaY + 34;
+  ctx.save();
+  ctx.setLineDash([16, 12]); ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,253,248,.75)";
   ticketPath(ctx, (W - slotW) / 2, slotY, slotW, slotH, 24, slotY + slotH / 2, 14);
   ctx.stroke();
   ctx.restore();
-  ctx.fillStyle = "rgba(107,100,88,.75)"; ctx.font = `700 30px ${COND}`; ctx.textBaseline = "middle";
+  ctx.fillStyle = "rgba(255,253,248,.85)"; ctx.font = `700 30px ${COND}`; ctx.textBaseline = "middle";
   spaced(ctx, "ВАШЕ МІСЦЕ", W / 2, slotY + slotH / 2 + 2, 6, "center");
-  ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = PAPER.ink3; ctx.font = `800 30px ${COND}`;
-  spaced(ctx, "ПОРЯД", W / 2, slotY + slotH + 84, 8, "center");
   return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 }
 
@@ -2027,7 +2217,10 @@ export async function carouselSlides(event) {
 }
 
 function prepareCarousel(event) {
-  carousel = { id: event.id, promise: carouselSlides(event).then((blobs) => (blobs.every(Boolean) ? blobs : null)).catch(() => null) };
+  const name = (i) => `poriad-karusel-${event.id.slice(0, 8)}-${i + 1}.jpg`;
+  carousel = { id: event.id, promise: carouselSlides(event)
+    .then((blobs) => (blobs.every(Boolean) ? blobs.map((blob, i) => new File([blob], name(i), { type: "image/jpeg" })) : null))
+    .catch(() => null) };
 }
 
 function download(file) {
@@ -2036,20 +2229,32 @@ function download(file) {
   setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
 }
 
-async function shareCarousel() {
+/** Перегляд: ті самі три слайди гортанням, як у стрічці Instagram; ділитися — уже звідти. */
+async function openCarousel() {
   const event = current;
   if (!event) return;
-  const copied = copyText(threadsPost(event)); // одразу, поки тап «свіжий»: підпис до допису з посиланням текстом
   if (carousel?.id !== event.id) prepareCarousel(event);
-  const blobs = await carousel.promise;
-  if (!blobs) { carousel = null; return ui.toast("Не вдалося зробити карусель. Спробуйте ще раз."); }
-  const files = blobs.map((blob, i) => new File([blob], `poriad-karusel-${event.id.slice(0, 8)}-${i + 1}.jpg`, { type: "image/jpeg" }));
+  const files = await carousel.promise;
+  if (!files) { carousel = null; return ui.toast("Не вдалося зробити карусель. Спробуйте ще раз."); }
+  const box = $("[data-slides]");
+  box.replaceChildren(...files.map((file, i) => Object.assign(new Image(), { src: URL.createObjectURL(file), alt: `Слайд ${i + 1} з ${files.length}` })));
+  box.scrollLeft = 0;
+  $("[data-carousel-share]").hidden = !navigator.canShare?.({ files });
+  $("[data-carousel-view]").showModal();
+}
+
+async function shareCarousel(share) {
+  const event = current;
+  if (!event || carousel?.id !== event.id) return;
+  const copied = copyText(threadsPost(event)); // одразу, поки тап «свіжий»: підпис до допису з посиланням текстом
+  const files = await carousel.promise; // уже готові: перегляд відкривається лише з ними
   let shared = false;
-  if (navigator.canShare?.({ files })) {
+  if (share) {
     try { await navigator.share({ files }); shared = true; } catch (e) { if (e.name === "AbortError") return; }
   }
   // Кілька завантажень поспіль браузер може спитати дозволу, тож з паузою.
   if (!shared) files.forEach((file, i) => setTimeout(() => download(file), i * 400));
+  $("[data-carousel-view]").close();
   $("[data-event-note]").textContent = (await copied)
     ? "Підпис до допису вже в буфері: вставте його в Instagram. Посилання на подію поставте в біо, бо в дописі воно не клікабельне."
     : `Посилання на подію поставте в біо, бо в дописі воно не клікабельне: https://poriad.app/e/${event.id}`;
@@ -2089,10 +2294,26 @@ function setupEvent() {
   });
   $("[data-threads]").addEventListener("click", () => shareAnnouncement(current));
   $("[data-story]").addEventListener("click", shareStory);
-  $("[data-carousel]").addEventListener("click", shareCarousel);
+  $("[data-carousel]").addEventListener("click", openCarousel);
+  $("[data-carousel-share]").addEventListener("click", () => shareCarousel(true));
+  $("[data-carousel-download]").addEventListener("click", () => shareCarousel(false));
+  $("[data-carousel-close]").addEventListener("click", () => $("[data-carousel-view]").close());
+  $("[data-carousel-view]").addEventListener("close", () => {
+    for (const img of $$("[data-slides] img")) URL.revokeObjectURL(img.src);
+    $("[data-slides]").replaceChildren();
+  });
+  // Мишею вбік не погортаєш, тож клік — наступний слайд, з останнього — на перший.
+  $("[data-slides]").addEventListener("click", ({ currentTarget: box }) => {
+    const next = box.scrollLeft + box.clientWidth;
+    box.scrollTo({ left: next >= box.scrollWidth - 1 ? 0 : next, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
   $("[data-done-share]").addEventListener("click", () => shareAnnouncement(current));
   $("[data-done-copy]").addEventListener("click", copyLink);
   $("[data-copy-link]").addEventListener("click", copyLink);
+  $("[data-next]").addEventListener("click", async (event) => {
+    const url = event.target.closest("[data-copy-url]")?.dataset.copyUrl;
+    if (url) { if (await copyText(url)) ui.toast("Посилання скопійовано"); else prompt("Посилання на подію", url); }
+  });
   $("[data-repeat]").addEventListener("click", async (event) => {
     event.preventDefault();
     if (!current) return;
@@ -2554,6 +2775,7 @@ function preview() {
     ...(room ? { origin: "community", capacity: +d.capacity || null, attendee_count: 0 } : { origin: "partner" }),
     price_min: priceProblem(d.price) ? null : priceParam(d.price) || null, is_free: !room && d.how === "open" && !priceParam(d.price) ? true : undefined };
   $("[data-preview]").innerHTML = ui.poster(card);
+  paintReady(d);
 }
 
 // ---- Фото й відео
@@ -2854,6 +3076,29 @@ async function fillFromAnnouncement() {
 let pendingPublish = false; // повернулись від Google з наміром опублікувати
 
 /** Очевидне: порожні поля, точка, кінець раніше за початок. Решту перевірить сервер. */
+/**
+ * Які розділи чернетки вже готові до публікації — ті самі умови, що в `problems`, по розділах (без промокоду й оплати
+ * онлайн: їх перевіряє публікація). Для списку «що вже заповнено» біля квитка-чернетки.
+ */
+export function readiness(d, now = Date.now()) {
+  const start = Date.parse(instant(d.startDate, d.startTime, d.tz)), end = Date.parse(instant(d.endDate, d.endTime, d.tz));
+  const how = d.how ?? "signup";
+  return {
+    about: d.title.trim().length >= 3 && d.description.trim().length >= 10 && Boolean(d.category),
+    place: Boolean(d.address.trim()) && Boolean(d.placed),
+    when: start > now && end > start,
+    who: (how === "signup" ? +d.capacity >= 1 : how !== "tickets" || TICKET_URL.test(String(d.ticket ?? "").trim()))
+      && !(d.paid && !String(d.price ?? "").trim()) && !priceProblem(d.price),
+  };
+}
+function paintReady(d) {
+  for (const [part, ok] of Object.entries(readiness(d))) {
+    const li = $(`[data-ready] [data-part="${part}"]`);
+    li.classList.toggle("done", ok);
+    li.querySelector("[data-state]").textContent = ok ? " — готово" : " — ще ні";
+  }
+}
+
 function problems(d) {
   const out = [];
   if (d.title.trim().length < 3) out.push("Назва — щонайменше 3 символи");
@@ -3099,6 +3344,14 @@ function removeFiles(before, after) {
 
 function setupEditor() {
   const f = form();
+  alive($(".kab-preview"));
+  $("[data-ready]").addEventListener("click", (event) => {
+    const id = event.target.closest("[data-goto]")?.dataset.goto;
+    if (!id) return;
+    const card = document.getElementById(id).closest("fieldset");
+    card.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+    card.querySelector("input:not([type=hidden]):not([hidden]), textarea, select")?.focus({ preventScroll: true });
+  });
   $("[data-genres]").innerHTML = Object.entries(CATEGORIES).map(([key, label]) =>
     `<button class="chip cat-${key}" type="button" data-cat="${key}" aria-pressed="false"><span class="dot"></span>${esc(label)}</button>`).join("");
   $("[data-durations]").insertAdjacentHTML("afterbegin", DURATIONS.map((h) => `<button class="chip" type="button" data-hours="${h}" aria-pressed="false">${h} год</button>`).join(""));
@@ -3517,7 +3770,7 @@ function setupScenes() {
 }
 
 async function start() {
-  ui = await import("./ui.js?v=42");
+  ui = await import("./ui.js?v=43");
   window.poriadReady = true;
   setupAuth();
   setupAccount();

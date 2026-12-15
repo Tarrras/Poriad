@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Поряд. Є куди. Буде з ким.</title>
+<title>Поряд. Місто щось затіває.</title>
 <meta name="description" content="Афіша Києва, Львова, Одеси, Дніпра й Харкова на одній мапі — і зустрічі, які збирають самі люди. Знайдіть, куди піти сьогодні, або зберіть своїх у застосунку «Поряд».">
-<meta property="og:title" content="Поряд. Є куди. Буде з ким.">
+<meta property="og:title" content="Поряд. Місто щось затіває.">
 <meta property="og:description" content="Афіша міста на мапі й зустрічі від людей. Знайдіть, куди піти сьогодні, і з ким.">
 <meta property="og:image" content="https://poriad.app/img/og.png">
 <meta property="og:url" content="https://poriad.app/">
@@ -16,222 +16,151 @@
 <link rel="canonical" href="https://poriad.app/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Поряд","alternateName":"Poriad","url":"https://poriad.app/"}</script>
 <link rel="preconnect" href="https://tzdogzdvctlumsqlqskr.supabase.co" crossorigin>
+<link rel="preload" href="fonts/sofia-sans-extra-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=42">
-<link rel="stylesheet" href="web.css?v=42">
+<link rel="stylesheet" href="tokens.css?v=43">
+<link rel="stylesheet" href="web.css?v=43">
+<link rel="stylesheet" href="home.css?v=43">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script src="js/boot.js?v=42"></script>
-<script type="module" src="js/home.js?v=42"></script>
+<script src="js/boot.js?v=43"></script>
+<script type="module" src="js/home.js?v=43"></script>
 </head>
-<body>
+<body class="week-page">
 
-<header class="nav">
-  <div class="wrap">
-    <a class="brand" href="./"><img src="icon.png" alt="">Поряд</a>
-    <nav class="links" aria-label="Розділи">
-      <a href="#people">Від людей</a>
-      <a href="#afisha">Афіша</a>
-      <a href="#safety">Безпека</a>
-      <a href="organizatoram">Організаторам</a>
-      <a class="btn primary small" href="https://apps.apple.com/app/apple-store/id6813543772?pt=129478154&amp;ct=site&amp;mt=8" data-lock="app">Завантажити</a>
-      <details class="nav-more">
-        <summary aria-label="Меню"><svg class="ico i-open" aria-hidden="true"><use href="img/icons.svg#i-menu"/></svg><svg class="ico i-shut" aria-hidden="true"><use href="img/icons.svg#i-close"/></svg></summary>
-        <div class="nav-pop">
-          <a href="#people">Від людей</a>
-          <a href="#afisha">Афіша</a>
-          <a href="#safety">Безпека</a>
-          <a href="organizatoram">Організаторам</a>
-        </div>
-      </details>
-    </nav>
-  </div>
+<!-- Головна — тиждень міста (DESIGN.md, «Тиждень міста»): живі цифри з афіші prod на «Папері»; колір — у квитках, смугах
+     жанрів і кількох панелях. Зверху — перфорація корінця, вона ж прогрес сторінки. Без постерів і без рядків-підказок. -->
+<div class="perf" aria-hidden="true" data-perf></div>
+<header class="bar">
+  <a class="brand" href="./"><img src="icon.png" alt="">Поряд</a>
+  <nav aria-label="Розділи">
+    <a href="afisha.html" data-all>Афіша</a>
+    <a href="organizatoram">Організаторам</a>
+  </nav>
+  <a class="get" href="https://apps.apple.com/app/apple-store/id6813543772?pt=129478154&amp;ct=site&amp;mt=8" data-lock="app">Завантажити</a>
 </header>
 
 <main>
-<!-- Квиток-мандрівник: один об'ємний квиток на всю сторінку. Прокрутка веде його від причалу до причалу ([data-dock] у кожній
-     секції), і на кожному він стає іншим: подія вечора, свій квиток, «Шукаю компанію», афіша, правила, перепустка в застосунок. -->
-<div class="t3-fly">
-      <div class="t3" data-t3 hidden>
-        <div class="t3-shadow"></div>
-        <div class="t3-float"><div class="t3-body" data-t3-body>
-          <div class="t3-panel top"><i class="t3-edge"></i><i class="t3-edge"></i><i class="t3-edge"></i><i class="t3-edge"></i><i class="t3-edge"></i><div class="t3-side a" data-t3-face></div><div class="t3-side b" data-t3-face></div></div>
-          <div class="t3-panel stub" data-t3-hinge><i class="t3-edge"></i><i class="t3-edge"></i><i class="t3-edge"></i><i class="t3-edge"></i><i class="t3-edge"></i><div class="t3-side a" data-t3-stub></div><div class="t3-side b" data-t3-stub></div></div>
-        </div></div>
-      </div>
-</div>
-<!-- Героїня — перший причал квитка-мандрівника: тут його крутять курсором чи пальцем, на кожному боці — справжня подія
-     вечора з афіші prod. Півоберта — наступна подія. -->
-<section class="hero">
-  <div class="wrap hero-grid">
-    <h1><span>Є куди.</span> <span>Буде з ким.</span></h1>
-    <div class="hero-say">
-      <p class="lead">Афіша вашого міста на одній мапі і&nbsp;зустрічі, які збирають самі люди. Знайдіть, куди піти сьогодні, або зберіть своїх.</p>
-      <div class="actions-row">
-        <a class="store" data-store href="https://apps.apple.com/app/apple-store/id6813543772?pt=129478154&amp;ct=site&amp;mt=8"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-apple"/></svg><span><small>Завантажити в</small>App Store</span></a>
-        <a class="btn" href="afisha.html" data-all><span data-tonight-all>Афіша</span><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></a>
-        <span class="cities"><span data-platforms="short">Для iPhone</span> · Київ, Львів, Одеса, Дніпро, Харків</span>
-      </div>
-      <p class="org-line"><a href="organizatoram">Організовуєте події? Кабінет організатора<svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></a></p>
-    </div>
-    <div class="hero-stage">
-      <h2 class="sr" data-tonight-title>Сьогодні ввечері</h2>
-      <div class="dock" data-dock="hero"></div>
-      <div class="hero-stops" role="group" aria-label="Події вечора" data-hero-stops></div>
-      <p class="hero-hint" data-hero-hint hidden>Покрутіть квиток: на звороті наступна подія.</p>
-      <div class="hero-note" data-hero-note hidden></div>
-    </div>
+<section class="slide hook" id="week" data-slide>
+  <div class="hero-tk">
+  <div class="hook-say">
+    <h1 class="say"><span class="say-ln">Цього тижня <button class="city" type="button" popovertarget="cities" aria-haspopup="true" data-city-name>Київ</button> затіває</span>
+      <b class="num" data-num="week">сотні</b>
+      <span class="say-ln" data-unit="week">подій.</span> <span class="say-ln">Одна з них — ваша.</span></h1>
+    <div class="stores"><a class="store" data-store href="https://apps.apple.com/app/apple-store/id6813543772?pt=129478154&amp;ct=site&amp;mt=8"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-apple"/></svg><span><small>Завантажити в</small>App Store</span></a></div>
+  </div>
+  <div class="stubmap" data-map>
+    <p class="map-title"><b data-map-city>Київ</b><span data-range></span></p>
+    <div class="dots-box" data-dots></div>
+    <div class="livemap" data-livemap></div>
+    <div class="pick" data-pick></div>
+  </div>
+  </div>
+  <div class="org-tk">
+    <p class="org-say"><b>Збираєте людей?</b> Ви робите подію, решта на&nbsp;нас: запис за&nbsp;посиланням, черга, серії. Безкоштовно.</p>
+    <div class="org-acts"><a class="cta" href="kabinet?from=home#/new">Створити подію</a><a class="cta ghost" href="organizatoram">Організаторам</a></div>
   </div>
 </section>
+<div class="cities-pop" id="cities" popover data-cities></div>
+<!-- Біжучий рядок найближчих подій: прикраса, ті самі події є в рейках нижче. -->
+<div class="ticker" aria-hidden="true" data-ticker></div>
 
-<!-- Від людей — серце продукту. Квиток-мандрівник тут порожній: жанр, назву й місця на ньому друкує відвідувач.
-     Що входить у зустріч — звичайний список (.incl), не ще один квиток. -->
-<section class="section" id="people">
-  <div class="wrap people">
-    <div>
-      <h2 class="h2 reveal">Зберіть своїх</h2>
-      <p class="copy reveal d08">Зустріч від людей&nbsp;— квиток, який друкуєте самі. Опишіть, що збираєте, поставте точку на мапі, виберіть час і скільки людей шукаєте. Хто хоче долучитися, натискає «Приєднатися», а коли місць нема, стає в чергу.</p>
-    </div>
-
-    <div class="dock" data-dock="people"></div>
-    <div class="print-ctl reveal d10">
-      <div class="chips" role="group" aria-label="Жанр зустрічі" data-genres></div>
-      <div class="print-form">
-        <label class="sr" for="blank-title">Що збираєте</label>
-        <input id="blank-title" type="text" maxlength="60" placeholder="Що збираєте?" value="Настолки після роботи" autocomplete="off" enterkeyhint="done">
-        <span class="seats-lbl" aria-hidden="true">Місця</span>
-        <div class="seats-ctl" role="group" aria-label="Місця">
-          <button type="button" data-seats="-1" aria-label="Менше місць">−</button>
-          <span><span data-seats-text>1/6</span><span class="sr"> місць зайнято</span></span>
-          <button type="button" data-seats="1" aria-label="Більше місць">+</button>
-        </div>
-      </div>
-      <p class="hint">Спробуйте: напишіть свою зустріч, виберіть жанр і кількість місць. Надрукувати її по-справжньому можна в застосунку.</p>
-      <button class="btn primary" type="button" data-lock="create"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-edit"/></svg>Організувати подію в застосунку</button>
-      <div class="incl">
-        <div class="group"><h3>Замість опитування в чаті</h3>
-          <div class="ln"><span>Хто йде, а хто ні</span><span>видно на квитку</span></div>
-          <div class="ln"><span>Друзі друзів</span><span>підтверджуєте самі</span></div>
-          <div class="ln"><span>Хтось не зможе</span><span>черга підхопить</span></div></div>
-        <div class="group"><h3>Далі робить Поряд</h3>
-          <div class="ln"><span>Деталі</span><span>чат лише для своїх</span></div>
-          <div class="ln"><span>Перед зустріччю</span><span>нагадування</span></div>
-          <div class="ln"><span>Нові люди</span><span>побачать на мапі</span></div></div>
-      </div>
-    </div>
-  </div>
-  <div class="wrap found" data-found hidden><h3 data-found-title>Уже збирають</h3><div class="rail" data-found-rail></div></div>
+<section class="slide plain top" id="top" data-slide>
+  <h2 class="say">Топ жанрів тижня <span data-city-in>у Києві</span></h2>
+  <ol class="ranks" data-ranks></ol>
+  <a class="more" href="afisha.html" data-all>Уся афіша <span data-city-of>Києва</span><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></a>
 </section>
 
-<!-- Організаторам: разова зустріч — у застосунку (вище), а хто збирає людей регулярно — клуб, заклад, артист — веде події в
-     кабінеті на сайті. Мандрівник сідає подією клубу з уже зібраним списком. Обіцяємо лише те, що вміє кабінет («Організаторам»). -->
-<section class="section" id="org">
-  <div class="wrap people">
-    <div>
-      <h2 class="h2 reveal">Збираєте людей регулярно?</h2>
-      <p class="copy reveal d08">Для клубів, закладів і&nbsp;артистів є кабінет організатора на сайті. Вставте готовий анонс, і&nbsp;подія готова. Люди записуються за одним посиланням без застосунку, а&nbsp;ви бачите один список замість «+» по діректах.</p>
-      <div class="org-acts reveal d12">
-        <a class="btn primary" href="kabinet?from=home#/new"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-edit"/></svg>Створити подію</a>
-        <a class="btn" href="organizatoram">Як це працює</a>
-        <span class="cities">З комп’ютера чи телефона, без встановлення</span>
-      </div>
-    </div>
-
-    <div class="dock" data-dock="org"></div>
-    <div class="incl reveal d10">
-      <div class="group"><h3>Рутину беремо на себе</h3>
-        <div class="ln"><span>Анонс з Instagram</span><span>подія за хвилину</span></div>
-        <div class="ln"><span>Хтось відписався</span><span>черга підхопить</span></div>
-        <div class="ln"><span>Зміни в події</span><span>лист і пуш усім</span></div>
-        <div class="ln"><span>Щотижнева подія</span><span>серія на 12 дат</span></div></div>
-      <div class="group"><h3>Що отримуєте</h3>
-        <div class="ln"><span>Запис за посиланням</span><span>без застосунку</span></div>
-        <div class="ln"><span>Нові люди</span><span>з мапи «Поряд»</span></div>
-        <div class="ln"><span>Вартість</span><span>безкоштовно</span></div></div>
-    </div>
-  </div>
+<section class="slide deep tonight" id="tonight" data-slide>
+  <h2 class="say"><b class="num" data-num="tonight"></b> <span data-unit="tonight">Сьогодні ввечері</span></h2>
+  <div class="rail" data-rail="tonight"></div>
 </section>
 
-<!-- Шукаю компанію: мандрівник сідає зі справжньою подією з афіші й дістає штамп. -->
-<section class="section" id="company">
-  <div class="wrap plate-row">
-    <div class="plate-col">
-    <div class="dock" data-dock="company"></div>
-    <div class="queue reveal d10" role="group" aria-label="Інші події з афіші" data-plate-queue></div>
-    </div>
-    <div class="story">
-      <div class="tabs reveal" role="group" aria-label="Можливості" data-story-tabs>
-        <button type="button" aria-pressed="true" data-story="company">Шукаю компанію</button>
-        <button type="button" aria-pressed="false" data-story="follow">Стежити</button>
-        <button type="button" aria-pressed="false" data-story="remind">Нагадування</button>
-      </div>
-      <div class="reveal d08" aria-live="polite">
-        <h2 class="h2" data-story-title>Є квиток, нема з ким піти?</h2>
-        <p class="copy" data-story-text>На будь-якій події з афіші натисніть «Шукаю компанію» й зберіть невелику компанію. Хто хоче долучитися, надсилає запит, а ви вирішуєте, кого взяти. Лише 18+.</p>
-      </div>
-      <div class="cells reveal d16">
-        <a class="btn primary" href="https://apps.apple.com/app/apple-store/id6813543772?pt=129478154&amp;ct=site&amp;mt=8" data-reason="company" data-story-action>Знайти компанію в застосунку</a>
-        <a class="btn" href="afisha.html" data-plate-link>Подивитися цю подію</a>
-      </div>
-    </div>
-  </div>
+
+<section class="slide panel t-orange people" id="people" data-slide>
+  <h2 class="say"><b class="num" data-num="people"></b> <span data-unit="people">Зустрічі збирають самі люди</span></h2>
+  <p class="copy">Настолки, пробіжка, кіно в&nbsp;когось удома. Зустріч стає точкою на&nbsp;мапі, і&nbsp;приходять ті, кому теж цікаво. Місця скінчились&nbsp;— далі черга.</p>
+  <div class="kinds" role="group" aria-label="Яку зустріч зібрати" data-kinds></div>
+  <div class="acts"><button class="cta" type="button" data-lock="create">Зібрати своїх</button></div>
+  <!-- Віяло «ваших» зустрічей: приклад, підписаний як ваша зустріч, а не чужа активність. Виходить за край панелі. -->
+  <div class="fan" data-fan></div>
+  <div class="rail" data-rail="people" hidden></div>
 </section>
 
-<!-- Афіша — опора: що є в місті, за жанрами. Кожен рядок відкривається на місці, подія — шторкою. -->
-<section class="section" id="afisha">
-  <div class="wrap">
-    <div class="board">
-      <div class="board-head">
-        <h2 class="word reveal">Афіша</h2>
-        <div class="board-side">
-          <p class="copy reveal d06">Сотні подій з квиткових сервісів і майданчиків міста на одній мапі, з джерелом на кожній картці. Дивитися можна просто тут, без застосунку.</p>
-          <div class="controls reveal d12"><div class="tabs" role="group" aria-label="Місто" data-cities></div></div>
-        </div>
-        <div class="dock mini" data-dock="afisha"></div>
-      </div>
-      <div class="genres" data-genre-list></div>
-      <a class="btn all" href="afisha.html" data-all>Відкрити афішу й мапу<svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></a>
-    </div>
+<section class="slide panel t-blue split org" id="org" data-slide>
+  <h2 class="say">Ви робите подію. Решта на&nbsp;нас.</h2>
+  <p class="copy">Кабінет організатора для клубів, закладів і&nbsp;артистів. Анонс з&nbsp;Instagram стає подією за&nbsp;хвилину. Люди записуються за&nbsp;одним посиланням, без застосунку, а&nbsp;у&nbsp;вас один список замість «+» у&nbsp;директі.</p>
+  <ul class="perks" data-chores>
+    <li><b>Анонс з Instagram</b><span>подія за хвилину</span></li>
+    <li><b>Хтось відписався</b><span>черга підхопить</span></li>
+    <li><b>Щотижнева подія</b><span>серія на 12 дат</span></li>
+    <li><b>Вартість</b><span>безкоштовно</span></li>
+  </ul>
+  <div class="acts"><a class="cta" href="kabinet?from=home#/new">Створити подію</a><a class="cta ghost" href="organizatoram">Організаторам</a></div>
+</section>
+<section class="slide plain peak" id="peak" data-slide>
+  <h2 class="say" data-peak-say>Тиждень по днях</h2>
+  <ol class="days" data-days></ol>
+</section>
+<section class="slide plain split company" id="company" data-slide>
+  <h2 class="say">Є квиток. Нема з&nbsp;ким піти?</h2>
+  <p class="copy">«Шукаю компанію» є на&nbsp;кожній події з&nbsp;афіші. Невелика компанія, і&nbsp;кого взяти, вирішуєте ви. Лише&nbsp;18+.</p>
+  <!-- Компанія збирається наживо: приклад, підписаний як приклад. Без руху — підсумковий кадр. -->
+  <div class="ask" data-ask role="group" aria-label="Приклад: компанія на подію з афіші">
+    <p class="ask-ev g-comedy"><span class="ask-stub"><b>20:00</b><small>пʼятниця</small></span>
+      <span class="ask-what"><b>Стендап-вечір</b><small>Шукаю компанію · <span data-ask-left>компанія зібрана</span></small></span></p>
+    <ol class="ask-who" data-who>
+      <li class="took"><i class="g-music">М</i><span>Макс<small>хоче піти з вами</small></span><em>Іде</em></li>
+      <li class="took"><i class="g-art">ОК</i><span>Оля К.<small>хоче піти з вами</small></span><em>Іде</em></li>
+    </ol>
+    <div class="ask-chat" data-chat><p>Зустрінемось біля входу о 19:45?</p><p class="out">Так! Я в жовтій куртці</p></div>
   </div>
+  <div class="acts"><button class="cta" type="button" data-lock="company">Шукаю компанію</button></div>
 </section>
 
-<!-- Довіра — прейскурант на нічному полі. -->
-<section class="night" id="safety">
-  <div class="wrap">
-    <div>
-      <h2 class="h2 reveal">Спокійно, як удома</h2>
-      <p class="copy reveal d06">Тривоги й комендантська&nbsp;— частина вечора, а не тема для паніки. Правила тримає база, а не обіцянки.</p>
-      <p class="note reveal d12">Укриття за відкритими даними КМДА (CC BY), поки що лише для Києва.</p>
-      <div class="dock mini" data-dock="safety"></div>
-    </div>
-    <div class="menu reveal d10">
-      <div class="group"><h3>Безпека</h3>
-        <div class="item"><div class="ln"><span>Укриття біля події</span><span>Київ</span></div><p>Найближчі укриття й метро на сторінці кожної київської події, з маршрутом пішки.</p></div>
-        <div class="item"><div class="ln"><span>До комендантської</span><span>усі міста</span></div><p>Скільки вечора лишається після події, одним рядком.</p></div></div>
-      <div class="group"><h3>Люди</h3>
-        <div class="item"><div class="ln"><span>Профіль</span><span>з 18 років</span></div><p>Вікові межі події й підтвердження учасників перевіряє база.</p></div>
-        <div class="item"><div class="ln"><span>Імена учасників</span><span>лише своїм</span></div><p>Організатор і учасники бачать одне одного, решта бачить лише лічильник.</p></div>
-        <div class="item"><div class="ln"><span>Скарга й блокування</span><span>з кожної події</span></div></div></div>
-      <div class="group"><h3>Дані</h3>
-        <div class="item"><div class="ln"><span>Реклама</span><span>нема</span></div><p>Жодної реклами й рекламних ідентифікаторів.</p></div>
-        <div class="item"><div class="ln"><span>Геолокація</span><span>приблизна</span></div><p>Лише щоб визначити місто. Без дозволу застосунок теж працює.</p></div>
-        <div class="item"><div class="ln"><span>Рекомендації</span><span>на пристрої</span></div><p>Відповіді про інтереси лишаються в телефоні й лише сортують афішу.</p></div></div>
-    </div>
-  </div>
+
+<section class="slide panel t-yellow split notify" id="notify" data-slide>
+  <h2 class="say">Застосунок пише першим</h2>
+  <p class="copy">За годину до початку. Коли подію перенесли чи скасували. Перед вихідними&nbsp;— що варте уваги у&nbsp;місті. І&nbsp;коли в&nbsp;місці чи в&nbsp;артиста, за якими ви стежите, зʼявляється нове.</p>
+  <ul class="pushes" data-pushes data-cycle aria-label="Приклади сповіщень">
+    <li class="g-music"><img src="icon.png" alt="" width="36" height="36"><p><small><i>Стежите</i>Поряд</small><b>Нові події в&nbsp;місцях, за якими ви стежите</b><span>Приходять, щойно їх оголосили</span></p></li>
+    <li class="g-art"><img src="icon.png" alt="" width="36" height="36"><p><small><i>Зміни</i>Поряд</small><b>Подію перенесли</b><span>Скажемо одразу, щойно організатор змінить час чи місце</span></p></li>
+    <li class="g-social"><img src="icon.png" alt="" width="36" height="36"><p><small><i>Компанія</i>Поряд</small><b>На збережену подію шукають компанію</b><span>Можна приєднатися до збору</span></p></li>
+  </ul>
 </section>
 
-<!-- Фінал: ряд плиток, ніби обрізаний з довшого: обабіч — справжні афіші міста. -->
-<section class="tiles" id="download" aria-label="Завантажити застосунок">
-  <div class="side left" data-tile-photo aria-hidden="true"></div>
-  <div class="main">
-    <div>
-      <h2 class="reveal">Поряд у телефоні</h2>
-      <p class="reveal d06">Нагадування за годину до початку, «Шукаю компанію», свої зустрічі й мапа навколо вас. <span data-platforms="long">Поки лише для iPhone з iOS&nbsp;17.</span></p>
-      <div class="stores reveal d12"><a class="store" data-store href="https://apps.apple.com/app/apple-store/id6813543772?pt=129478154&amp;ct=site&amp;mt=8"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-apple"/></svg><span><small>Завантажити в</small>App Store</span></a></div>
+<section class="slide deep split safety" id="safety" data-slide>
+  <h2 class="say">Спокійно, як удома</h2>
+  <p class="copy">Тривоги й&nbsp;комендантська&nbsp;— частина вечора, а&nbsp;не&nbsp;привід сидіти вдома. Правила тримає база, а&nbsp;не&nbsp;обіцянки.</p>
+  <ul class="perks">
+    <li><b>Укриття біля події</b><span>Київ</span></li>
+    <li><b>До комендантської</b><span>усі міста</span></li>
+    <li><b>Профіль</b><span>з 18 років</span></li>
+    <li><b>Імена учасників</b><span>лише своїм</span></li>
+    <li><b>Реклама</b><span>нема</span></li>
+    <li><b>Геолокація</b><span>приблизна</span></li>
+  </ul>
+  <p class="note">Укриття за відкритими даними КМДА (CC BY), поки що лише для Києва.</p>
+</section>
+
+<section class="slide panel t-violet finale" id="app" data-slide>
+  <div class="recap" data-recap>
+    <div class="face">
+      <p class="rc-title">Тиждень <span data-city-in>у Києві</span></p>
+      <dl>
+        <div><dt>Подій</dt><dd data-rc="week">сотні</dd></div>
+        <div><dt>Топ-жанр</dt><dd data-rc="top">—</dd></div>
+        <div><dt>Найгарячіший день</dt><dd data-rc="peak">—</dd></div>
+        <div><dt data-rc-label="tonight">Сьогодні ввечері</dt><dd data-rc="tonight">—</dd></div>
+      </dl>
     </div>
-    <div class="dock" data-dock="download"></div>
+    <div class="stub" data-recap-qr><img src="icon.png" alt=""></div>
   </div>
-  <div class="side right" data-tile-photo aria-hidden="true"></div>
+  <div class="end">
+    <h2 class="say">Один із цих вечорів&nbsp;— ваш.</h2>
+    <div class="stores"><a class="store" data-store href="https://apps.apple.com/app/apple-store/id6813543772?pt=129478154&amp;ct=site&amp;mt=8"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-apple"/></svg><span><small>Завантажити в</small>App Store</span></a></div>
+    <p class="plat" data-platforms="long">Поки лише для iPhone з iOS&nbsp;17.</p>
+  </div>
 </section>
 </main>
 
@@ -245,7 +174,7 @@
     <a class="mail" href="mailto:hello@poriad.app">hello@poriad.app</a>
     <div class="meta">
       <nav aria-label="Документи"><a href="afisha.html">Афіша</a><a href="organizatoram">Організаторам</a><a href="privacy.html">Конфіденційність</a><a href="terms.html">Умови</a><a href="delete-account.html">Видалити акаунт</a><a href="privacy-en.html">English</a></nav>
-      <span>Є куди. Буде з ким.</span>
+      <span>Місто щось затіває.</span>
       <span><a href="afisha/kyiv">Київ</a> · <a href="afisha/lviv">Львів</a> · <a href="afisha/odesa">Одеса</a> · <a href="afisha/dnipro">Дніпро</a> · <a href="afisha/kharkiv">Харків</a></span>
     </div>
   </div>

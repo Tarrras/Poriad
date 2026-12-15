@@ -1,9 +1,9 @@
 // Веб-афіша — режим перегляду: місто, дати, категорії, пошук, сітка з довантаженням і мапа.
 // Стан — у адресі (?city=&when=&cat=&q=&view=&e=), тож будь-який вигляд можна надіслати посиланням.
-import { discover, fold, soonFirst, tierFirst, inWhen, onMap, CITIES, cityOf, CATEGORIES, CATEGORY_COLORS, WHEN, plural, EVENTS, httpsOrNull, mapStyle, displayTitle, cardTitle, timeOf, esc } from "./poriad.js?v=42";
-import { ensureCards, remember, poster, heroCard, skeletons, bindCards, openEvent, reveal, navLine, bindLocks, savedCity, icon, stubTile, isIOS } from "./ui.js?v=42";
+import { discover, fold, soonFirst, tierFirst, inWhen, onMap, CITIES, cityOf, CATEGORIES, CATEGORY_COLORS, WHEN, plural, EVENTS, httpsOrNull, mapStyle, displayTitle, cardTitle, timeOf, esc } from "./poriad.js?v=43";
+import { scene, alive } from "./live.js?v=43";
+import { ensureCards, remember, poster, heroCard, skeletons, bindCards, openEvent, reveal, bindLocks, savedCity, icon, stubTile, isIOS } from "./ui.js?v=43";
 
-navLine();
 bindLocks();
 
 const $ = (selector) => document.querySelector(selector);
@@ -53,7 +53,7 @@ const toolbar = $("[data-toolbar]");
 addEventListener("scroll", () => toolbar.classList.toggle("stuck", toolbar.getBoundingClientRect().top <= 80), { passive: true });
 // Шапка й панель фільтрів липкі, тож фокус з клавіатури браузер має ставити нижче за обидві (WCAG 2.4.11). Панель
 // переноситься в кілька рядків — запас згори (scroll-padding, у web.css 88 px) міряємо, а не вгадуємо.
-const header = $("header.nav");
+const header = $("header.bar");
 new ResizeObserver(() => { document.documentElement.style.scrollPaddingTop = `${header.offsetHeight + toolbar.offsetHeight + 16}px`; })
   .observe(toolbar);
 
@@ -93,6 +93,7 @@ async function load() {
     if (token !== renderToken) return;
     state.index = indexCache.get(key);
     state.shown = PAGE;
+    paintBoard();
     await render();
   } catch {
     if (token !== renderToken) return;
@@ -102,6 +103,30 @@ async function load() {
     $("[data-retry]").onclick = load;
   }
 }
+
+// ---- Табло «Далі»: найближчі старти міста по одному, як на вокзалі, з живим відліком. Не залежить від фільтрів.
+const board = $("[data-board]");
+let next = [], at = 0;
+function paintBoard() {
+  const now = Date.now();
+  next = fold(state.index).filter((e) => { const d = new Date(e.startsAt) - now; return d > 0 && d < 864e5; })
+    .sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt)).slice(0, 8);
+  at = 0;
+  flip(false);
+}
+function flip(turn = true) {
+  const e = next[at % next.length];
+  board.classList.toggle("on", Boolean(e));
+  if (!e) { board.innerHTML = ""; return; }
+  board.innerHTML = `<button class="row cat-${esc(e.category)}" type="button" aria-label="Далі: ${esc(displayTitle(e.title))} о ${timeOf(new Date(e.startsAt), e.tz)}">
+    <small>Далі</small><b>${timeOf(new Date(e.startsAt), e.tz)}</b><span class="what"><span class="dot"></span>${esc(displayTitle(e.title))}</span>
+    <span class="until" data-until="${esc(e.startsAt)}" aria-hidden="true"></span></button>`;
+  alive(board);
+  if (turn) board.firstElementChild.animate([{ transform: "rotateX(-80deg)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 480, easing: "cubic-bezier(.2,.8,.2,1)" });
+}
+// Під курсором чи фокусом табло стоїть: інакше подія мінялася б просто перед кліком.
+scene(board, () => { if (next.length > 1 && !board.matches(":hover, :focus-within")) { at++; flip(); } }, 3800);
+board.addEventListener("click", () => { const e = next[at % next.length]; if (e) openEvent(e.id, e); });
 
 async function render() {
   syncUrl();
@@ -158,6 +183,7 @@ async function renderRail() {
   const got = (await ensureCards(soon.map((e) => e.id))).filter((c) => httpsOrNull(c.image_url)).slice(0, 10);
   wrap.hidden = got.length < 3;
   $("[data-rail]").innerHTML = got.map(heroCard).join("");
+  alive($("[data-rail]"));
 }
 
 /** Сітка: заново після зміни фільтрів, або `append` — наступна порція до вже показаних. */
@@ -183,6 +209,7 @@ async function renderGrid(append = false) {
     else grid.innerHTML = html;
     grid.querySelectorAll(".poster:not(.reveal)").forEach((el, i) => { el.classList.add("reveal"); el.style.setProperty("--d", `${(i % 4) * 0.05}s`); });
     reveal(grid);
+    alive(grid);
   } finally {
     more.disabled = false;
   }

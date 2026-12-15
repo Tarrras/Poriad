@@ -411,11 +411,30 @@ console.log("kabinet ok");
 }
 // Статистика: рядок тижня й «Хто дивився».
 {
-  const { weekSummary, reach } = await import("../site/js/kabinet.js");
-  assert.equal(weekSummary(null), "");
-  assert.equal(weekSummary({ followers: 3, followers_week: 1, events: [{ views_week: 10, joined_week: 2 }, { views_week: 1, joined_week: 0 }] }),
-    "За тиждень: 11 переглядів, 2 записи · стежать за вами: 3 (+1 за тиждень).");
-  assert.equal(weekSummary({ followers: 0, followers_week: 0, events: [] }), "За тиждень: 0 переглядів, 0 записів · стежать за вами: 0.");
+  const { weekNumbers, reach, seatsHtml } = await import("../site/js/kabinet.js");
+  assert.equal(weekNumbers(null), null);
+  assert.deepEqual(weekNumbers({ followers: 3, followers_week: 1, events: [{ views_week: 10, joined_week: 2 }, { views_week: 1, joined_week: 0 }] }).map((x) => `${x.n} ${x.text}`),
+    ["11 переглядів за тиждень", "2 записи за тиждень", "3 стежать за вами · +1 за тиждень"]);
+  assert.deepEqual(weekNumbers({ followers: 1, followers_week: 0, events: [] }).map((x) => `${x.n} ${x.text}`), ["0 переглядів за тиждень", "0 записів за тиждень", "1 стежить за вами"]);
+  // Місця: через «Поряд», поза ним, вільні; більше, ніж місць, не малюємо; понад 40 — смужка.
+  const dots = seatsHtml(5, 2, 6);
+  assert.equal([(dots.match(/<i class=on>/g) ?? []).length, (dots.match(/'on off'/g) ?? []).length, (dots.match(/<i><\/i>/g) ?? []).length].join(), "3,2,1");
+  assert.equal((seatsHtml(9, 0, 6).match(/<i/g) ?? []).length, 6);
+  assert.match(seatsHtml(30, 0, 60), /kab-meter" data-p="0.5"/);
+  assert.equal(seatsHtml(3, 0, null), "");
+  assert.equal((seatsHtml(6, 0, 6, 20).match(/class=q/g) ?? []).length, 12, "черга — до 12 крапок за рискою");
+}
+// «Що вже заповнено» біля квитка-чернетки.
+{
+  const { readiness, reach } = await import("../site/js/kabinet.js");
+  const now = Date.parse("2026-12-15T10:00:00Z");
+  const d = { title: "Мафія", description: "Граємо до півночі", category: "games", address: "Липа", placed: true, tz: "Europe/Kyiv",
+    startDate: "2026-12-16", startTime: "19:00", endDate: "2026-12-16", endTime: "22:00", how: "signup", capacity: "12", paid: false, price: "" };
+  assert.deepEqual(readiness(d, now), { about: true, place: true, when: true, who: true });
+  assert.deepEqual(readiness({ ...d, title: "М", placed: false, startDate: "2026-12-14", capacity: "" }, now), { about: false, place: false, when: false, who: false });
+  assert.equal(readiness({ ...d, endTime: "18:00" }, now).when, false, "кінець раніше за початок");
+  assert.equal(readiness({ ...d, how: "tickets", capacity: "", ticket: "https://karabas.com/x" }, now).who, true, "квитки — без місць");
+  assert.equal(readiness({ ...d, paid: true, price: "" }, now).who, false, "платно без ціни");
   assert.equal(reach(undefined), null);
   const r = reach({ views: 25, views_week: 5, sources: { direct: 3, instagram: 20, app: 2, weird: 0 }, joined: 3, requested: 1, web: 2 });
   assert.equal(r.lead, "Сторінку відкрили 25 разів, з них 5 за тиждень.");

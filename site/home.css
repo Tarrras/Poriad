@@ -1,0 +1,377 @@
+/* Головна «Тиждень міста» (DESIGN.md): живі цифри тижня на «Папері». Розділи стоять у 12-колонковій сітці; яскравий колір —
+   у квитках, смугах жанрів і трьох-чотирьох обрамлених панелях, а не заливкою кожного екрана. Єдина форма — корінець квитка. */
+.week-page { --pad: clamp(20px, 4vw, 56px); --side: max(var(--pad), calc((100% - 1320px) / 2)); --cream: #FFF8EE; --night: #14110D;
+  --hot: #D41E6B; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .week-page { --night: #221E19; --hot: #FF5C9F; } }
+:root[data-theme="dark"] .week-page { --night: #221E19; --hot: #FF5C9F; }
+
+.plain    { --bg: var(--canvas); --fg: var(--ink); --alt: #E5487E; --rule: var(--hairline); }
+.deep     { --bg: var(--night); --fg: #F6F0E4; --alt: #F2C23A; --rule: rgb(246 240 228 / .22); --focus: #F6F0E4; }
+/* Синій — колір організаторів на всій сторінці: квиток під героєм і розділ «Решта на нас». */
+.t-orange { --bg: #EE7440; --fg: #140F1F; --alt: #FFF8EE; --rule: rgb(20 15 31 / .28); }
+.t-blue   { --bg: #3A60D6; --fg: #FFF8EE; --alt: #C9E25A; --rule: rgb(255 248 238 / .36); }
+.t-yellow { --bg: #F2C23A; --fg: #140F1F; --alt: #FFF8EE; --rule: rgb(20 15 31 / .28); }
+.t-violet { --bg: #6A4FD8; --fg: #FFF8EE; --alt: #E5487E; --rule: rgb(255 248 238 / .36); }
+
+/* ---- Перфорація-прогрес і шапка */
+.perf { position: fixed; inset: 0 0 auto; z-index: 31; display: flex; gap: 6px; padding: 0 var(--side); color: var(--ink); pointer-events: none; }
+.perf i { flex: 1; height: 3px;
+  background: linear-gradient(90deg, currentColor calc(var(--p, 0) * 100%), transparent 0),
+    repeating-linear-gradient(90deg, color-mix(in srgb, currentColor 28%, transparent) 0 5px, transparent 5px 10px); }
+.week-page header.bar { position: fixed; inset: 0 0 auto; z-index: 30; padding-inline: var(--side); }
+
+/* ---- Розділ: сітка на 12 колонок, ліва частина — заголовок, права — дані. */
+.slide { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(16px, 2vw, 32px); row-gap: clamp(24px, 2.6vw, 40px);
+  align-content: start; padding: clamp(80px, 9vw, 136px) var(--side); background: var(--bg); color: var(--fg); }
+.slide > * { grid-column: 1 / -1; min-width: 0; }
+.slide ::selection { background: var(--fg); color: var(--bg); }
+.slide :focus-visible { outline: 3px solid var(--fg); outline-offset: 4px; }
+/* Панель — обрамлене поле кольору на папері, як вкладений квиток. */
+.panel { margin: clamp(8px, 1vw, 16px) var(--side); padding-inline: clamp(24px, 5vw, 80px); border-radius: 36px; }
+.plain + .plain::before { content: ""; position: absolute; top: 0; left: var(--side); right: var(--side); border-top: 3px dotted var(--rule); }
+
+.say { margin: 0; font: 800 clamp(38px, 4.4vw, 70px)/.96 var(--cond); letter-spacing: -.022em; text-wrap: balance; }
+.say b { font-weight: 800; }
+.say .say-ln { display: block; }
+.num { display: block; font: 800 clamp(120px, 15vw, 230px)/.8 var(--xcond); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.num[hidden] { display: none; }
+.slide .copy { color: inherit; } .copy { margin: 0; max-width: 34ch; font: 600 clamp(20px, 1.7vw, 25px)/1.32 var(--cond); text-wrap: pretty; }
+.slide .note { color: inherit; } .note { margin: 0; max-width: 46ch; font: 500 15px/1.45 var(--font); opacity: .78; }
+.acts { display: flex; flex-wrap: wrap; gap: 12px; }
+.cta { display: inline-flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 24px; border: 0; border-radius: 14px; cursor: pointer;
+  background: var(--fg); color: var(--bg); font: 800 20px/1 var(--cond); transition: transform .2s var(--ease); }
+.cta:hover { transform: translateY(-2px); }
+.cta:active { transform: scale(.98); }
+.cta.ghost { background: none; color: var(--fg); box-shadow: inset 0 0 0 2px var(--fg); }
+.slide .stores { display: flex; flex-wrap: wrap; gap: 12px; }
+.slide .store { background: var(--fg); color: var(--bg); height: 56px; }
+/* Дрібний підпис на кнопці стору — без приглушення: на кольорових панелях .8 не дотягувало до 4,5:1. На нічній кнопці
+   першого екрана рожевий світліший — #D41E6B на #140F1F лише 3,8:1. */
+.slide .store small { opacity: 1; }
+.hook .store { color: #FF5C9F; }
+.slide .store:hover { background: var(--fg); transform: translateY(-2px); }
+.more { display: inline-flex; align-items: center; gap: 10px; width: fit-content; font: 800 21px/1 var(--cond); color: var(--fg); padding: 10px 0; }
+.more .ico { width: 20px; height: 20px; transition: transform .2s var(--ease); }
+.more:hover .ico { transform: translateX(4px); }
+
+/* ---- 1. Тиждень — один великий квиток: рожева основна частина з реченням, темний корінець з трьома жанрами тижня. */
+.hook { padding-top: clamp(84px, 10vh, 104px); padding-bottom: clamp(40px, 5vw, 72px); row-gap: 14px; }
+/* Другий квиток під героєм — для тих, хто збирає людей: текст на основній частині, дії на корінці. */
+.org-tk { --stub: clamp(300px, 30vw, 400px); --cut: calc(100% - var(--stub)); display: grid; grid-template-columns: 1fr var(--stub); align-items: stretch;
+  border-radius: 28px; background: #3A60D6; color: #FFF8EE;
+  -webkit-mask: radial-gradient(circle 13px at var(--cut) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 13px at var(--cut) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle 13px at var(--cut) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 13px at var(--cut) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
+.org-say { margin: 0; align-self: center; padding: 26px clamp(24px, 3.4vw, 48px); font: 600 clamp(19px, 1.6vw, 24px)/1.3 var(--cond); text-wrap: pretty; }
+.org-say b { display: block; font: 800 clamp(28px, 2.6vw, 40px)/1 var(--cond); letter-spacing: -.015em; margin-bottom: 6px; }
+.org-acts { --bg: #3A60D6; --fg: #FFF8EE; margin: 0; display: flex; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; gap: 10px; padding: 22px 24px;
+  border-left: 3px dotted rgb(255 248 238 / .55); }
+.org-acts .cta { min-height: 50px; padding: 0 20px; font-size: 19px; }
+.hero-tk { --seam: 60%; display: grid; grid-template-columns: var(--seam) 1fr; min-height: min(calc(100svh - 300px), 640px); border-radius: 36px; overflow: hidden;
+  -webkit-mask: radial-gradient(circle 18px at var(--seam) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 18px at var(--seam) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle 18px at var(--seam) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 18px at var(--seam) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
+.hook-say { --bg: #E5487E; --fg: #140F1F; display: grid; align-content: center; gap: clamp(20px, 2.8vh, 32px); padding: clamp(28px, 3.6vw, 56px) clamp(28px, 5vw, 80px);
+  background: var(--bg); color: var(--fg); }
+.hook .say { font-size: clamp(28px, 2.9vw, 46px); max-width: none; }
+.hook .say .say-ln:last-child { font-size: 1.2em; }
+.hook .num { font-size: clamp(120px, 14vw, 210px); margin: .06em 0 .04em -.04em; }
+.city { font: inherit; color: inherit; background: none; border: 0; padding: 0 .06em; cursor: pointer;
+  text-decoration: underline; text-decoration-style: dotted; text-decoration-thickness: .08em; text-underline-offset: .14em; }
+.city::after { content: ""; display: inline-block; width: .38em; height: .38em; margin: 0 0 .14em .16em; border: solid currentColor; border-width: 0 .1em .1em 0; rotate: 45deg; }
+.cities-pop { margin: auto; padding: 10px; border: 0; border-radius: 22px; background: #140F1F; color: var(--cream); display: none; min-width: 260px; }
+.cities-pop:popover-open, .cities-pop:not([popover]):not([hidden]) { display: grid; gap: 4px; }
+.cities-pop:not([popover]) { position: fixed; z-index: 40; top: 120px; left: var(--pad); }
+.cities-pop::backdrop { background: rgb(20 15 31 / .45); }
+.cities-pop button { font: 800 32px/1 var(--cond); color: inherit; background: none; border: 0; border-radius: 12px; padding: 12px 18px; text-align: left; cursor: pointer; }
+.cities-pop button:hover, .cities-pop button[aria-pressed="true"] { background: #E5487E; color: #140F1F; }
+
+/* Корінець героя — мапа тижня: назва міста й дати, мапа, під нею дні. Поки MapLibre вантажиться — сузір'я з SVG. */
+.stubmap { position: relative; overflow: hidden; min-height: 420px; display: grid; grid-template-rows: auto 1fr auto;
+  background: #0F0F13; border-left: 4px dotted var(--canvas); color: #F6F0E4; }
+.map-title { margin: 0; padding: 24px 28px 14px; display: flex; align-items: baseline; gap: 12px; }
+.map-title b { font: 800 clamp(30px, 2.6vw, 40px)/.9 var(--xcond); text-transform: uppercase; }
+.map-title span { font: 600 17px/1 var(--cond); opacity: .62; }
+.dots-box, .livemap { grid-row: 2; grid-column: 1; min-height: 0; position: relative; }
+.livemap { opacity: 0; transition: opacity .7s var(--ease); }
+.stubmap.live .livemap { opacity: 1; }
+.stubmap.live .dots-box { visibility: hidden; }
+/* Окремий шар: анімація крапок не перемальовує весь квиток під маскою. */
+.stubmap .dots { position: absolute; inset: 8px 28px; width: calc(100% - 56px); height: calc(100% - 16px); overflow: visible; will-change: transform; }
+.stubmap:not([data-day="-1"]) .dots g { opacity: .1; transition: opacity .35s; }
+.stubmap[data-day="0"] .dots .d0, .stubmap[data-day="1"] .dots .d1, .stubmap[data-day="2"] .dots .d2, .stubmap[data-day="3"] .dots .d3,
+.stubmap[data-day="4"] .dots .d4, .stubmap[data-day="5"] .dots .d5, .stubmap[data-day="6"] .dots .d6 { opacity: 1; }
+.pick { display: flex; gap: 4px; padding: 12px 16px 16px; border-top: 3px dotted rgb(246 240 228 / .22); overflow-x: auto; scrollbar-width: none; }
+.pick button { flex: 1 0 auto; display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 52px; padding: 6px 8px;
+  border: 0; border-radius: 12px; background: none; color: inherit; font: 700 14px/1 var(--cond); cursor: pointer; transition: background .2s, color .2s; }
+.pick button b { font: 800 22px/1 var(--xcond); font-variant-numeric: tabular-nums; }
+.pick button span { opacity: .7; }
+.pick button:hover { background: rgb(246 240 228 / .1); }
+.pick button[aria-pressed="true"] { background: #F6F0E4; color: #140F1F; }
+.pick button[aria-pressed="true"] span { opacity: 1; }
+.pick button:focus-visible { outline: 3px solid #F2C23A; outline-offset: 2px; }
+.livemap .maplibregl-ctrl-group { background: #F6F0E4; border-radius: 12px; }
+.livemap .maplibregl-ctrl-attrib { font: 400 11px/16px var(--font); }
+.week-tip .maplibregl-popup-content { padding: 9px 12px; border-radius: 12px; background: #F6F0E4; color: #140F1F; box-shadow: 0 8px 24px rgb(0 0 0 / .35);
+  display: grid; gap: 4px; max-width: 240px; }
+.week-tip b { font: 700 16px/1.15 var(--cond); }
+.week-tip span { font: 700 12px/1 var(--cond); text-transform: uppercase; letter-spacing: .04em; opacity: .6; }
+.week-tip.maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: #F6F0E4; }
+.week-tip.maplibregl-popup-anchor-top .maplibregl-popup-tip { border-bottom-color: #F6F0E4; }
+.week-tip.maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: #F6F0E4; }
+.week-tip.maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: #F6F0E4; }
+.dots circle { fill: var(--g); fill-opacity: .9; }
+.dots .rings circle { fill: none; stroke: var(--g); display: none; }
+
+/* Біжучий рядок найближчих подій — перфорована стрічка між першим екраном і даними. */
+.ticker { overflow: hidden; background: var(--night); color: #F6F0E4; border-block: 4px dotted var(--canvas); padding: 20px 0; }
+.ticker-run { display: flex; width: max-content; }
+.ticker span { display: inline-flex; align-items: center; gap: 12px; padding-right: 44px; white-space: nowrap; font: 800 28px/1 var(--xcond);
+  letter-spacing: .01em; text-transform: uppercase; }
+.ticker i { width: 12px; height: 12px; border-radius: 50%; background: var(--g); }
+.ticker b { font: 700 24px/1 var(--cond); text-transform: none; letter-spacing: 0; color: rgb(246 240 228 / .82); }
+
+/* ---- 2. Топ жанрів: заголовок ліворуч, смуги-корінці праворуч; довжина — частка подій тижня. */
+.top .say { grid-column: 1 / 6; }
+.top .more { grid-column: 1 / 6; grid-row: 2; align-self: end; }
+.top .ranks { grid-column: 6 / -1; grid-row: 1 / span 2; }
+.ranks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ranks a { display: grid; grid-template-columns: clamp(52px, 5vw, 76px) 1fr auto; align-items: center; gap: clamp(14px, 1.6vw, 24px);
+  width: calc(36% + 64% * var(--w, 1)); min-width: min(100%, 300px); min-height: clamp(60px, 6.4vw, 84px); padding-right: clamp(16px, 1.8vw, 26px);
+  border-radius: 6px 18px 18px 6px; background: var(--g); color: var(--gf); }
+.ranks .rk { align-self: stretch; display: grid; place-items: center; border-right: 3px dotted currentColor; font: 800 clamp(30px, 2.8vw, 46px)/1 var(--xcond); }
+.ranks .nm { font: 800 clamp(24px, 2.4vw, 38px)/1 var(--cond); letter-spacing: -.015em; }
+.ranks .ct { font: 800 clamp(34px, 3.4vw, 56px)/1 var(--xcond); font-variant-numeric: tabular-nums; }
+.ranks a:hover .nm { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+
+/* ---- 3, 5. Число й підпис у рядок, під ними рейка квитків. */
+.tonight .say, .people .say { display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: .32em; }
+.tonight .num, .people .num { margin: 0 0 -.03em -.04em; }
+.say .num:not([hidden]) + [data-unit] { max-width: 9ch; padding-bottom: .04em; }
+.tonight .num { color: var(--alt); }
+
+/* ---- 5. «Від людей»: ліворуч заголовок, текст, типи зустрічей і дія; праворуч віяло ваших зустрічей. Віяло виходить за
+   край панелі згори й праворуч: квитки «вилітають» з розділу. Передній — ваша зустріч, місця на ній займаються наживо. */
+/* Віяло вилітає за панель, але не за екран: обрізаємо по краях main, без горизонтальної прокрутки. */
+.week-page main { overflow-x: clip; }
+.people { grid-template-rows: repeat(4, auto) 1fr; }
+.people .say, .people .copy, .people .kinds, .people .acts { grid-column: 1 / 7; }
+.people .copy { align-self: start; }
+.people .acts { align-self: start; }
+.people .rail { grid-column: 1 / -1; }
+.kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.kinds button { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 15px 0 12px; border: 0; border-radius: 999px; cursor: pointer;
+  background: rgb(20 15 31 / .1); color: #140F1F; font: 800 18px/1 var(--cond); transition: background .2s, color .2s, transform .25s var(--spring); }
+.kinds button:hover { background: rgb(20 15 31 / .17); }
+.kinds button:active { transform: scale(.95); }
+.kinds button[aria-pressed="true"] { background: #140F1F; color: #FFF8EE; }
+.kinds i { width: 13px; height: 13px; border-radius: 50%; background: var(--g); box-shadow: 0 0 0 2px #FFF8EE; }
+.fan { --w: min(460px, 100%); --h: 214px; grid-column: 7 / -1; grid-row: 1 / span 5; position: relative; min-height: 500px;
+  margin: calc(-1 * clamp(70px, 8vw, 130px)) calc(-1 * clamp(24px, 5vw, 80px) - 48px) -40px 0; }
+.fan-tk { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); padding: 0; border: 0; background: none; cursor: pointer;
+  z-index: var(--z); transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(var(--s)); transform-origin: 30% 50%;
+  filter: drop-shadow(0 18px 26px rgb(20 15 31 / .3)); }
+.fan-tk[data-slot="0"] { --x: 40px; --y: 250px; --r: -4deg; --s: 1; --z: 5; }
+.fan-tk[data-slot="1"] { --x: 190px; --y: 110px; --r: 8deg; --s: .9; --z: 4; }
+.fan-tk[data-slot="2"] { --x: -20px; --y: 40px; --r: -12deg; --s: .86; --z: 3; }
+.fan-tk[data-slot="3"] { --x: 250px; --y: 380px; --r: 13deg; --s: .82; --z: 2; }
+.fan-tk[data-slot="4"] { --x: 230px; --y: -30px; --r: -4deg; --s: .8; --z: 1; }
+.fan-tk[data-slot="0"]:hover { --y: 240px; }
+.fan-tk:focus-visible { outline: none; }
+.fan-tk:focus-visible .tk-face { box-shadow: inset 0 0 0 3px #140F1F; }
+.tk.big { --cut: 118px; width: 100%; height: 100%; border-radius: 20px; }
+.tk.big:hover { transform: none; }
+.tk.big .tk-stub b { font-size: 54px; }
+.tk.big .tk-stub small { font-size: 14px; }
+.tk.big .tk-face { gap: 8px; padding: 18px 22px; }
+.tk.big .tk-face b { font-size: clamp(26px, 2.3vw, 32px); line-height: 1; -webkit-line-clamp: 2; }
+.tk.big .seats { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; overflow: visible; }
+.tk.big .seats i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgb(20 15 31 / .22);
+  transition: background .25s, border-color .25s, transform .4s var(--spring); }
+.tk.big .seats i.on { background: var(--g); border-color: var(--g); }
+.tk.big .tk-seats { width: fit-content; padding: 5px 9px 4px; margin-left: -9px; border-radius: 8px; font-size: 16px; transition: background .3s, color .3s; }
+.tk.big .tk-seats.full { margin-left: 0; background: #140F1F; color: #FFF8EE; }
+
+/* Квиток рядка: корінець жанру з часом і паперова частина. Край рейки обрізає квиток — видно, що далі ще. */
+.rail { display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  margin: 0 calc(-1 * var(--side)); padding: 4px var(--side) 8px; scroll-padding: 0 var(--side); }
+.panel .rail { margin: 0 calc(-1 * clamp(24px, 5vw, 80px)); padding-inline: clamp(24px, 5vw, 80px); scroll-padding: 0 clamp(24px, 5vw, 80px); }
+.rail::-webkit-scrollbar { display: none; }
+/* Місце під дані тримаємо заздалегідь: розділ не стрибає, коли афіша приходить. */
+.rail:empty { min-height: 124px; }
+.ranks:empty { min-height: calc(5 * clamp(58px, 5.4vw, 84px) + 40px); }
+.pick:empty { min-height: 84px; }
+.tk { --cut: 96px; flex: 0 0 auto; width: clamp(272px, 24vw, 320px); height: 124px; display: grid; grid-template-columns: var(--cut) 1fr; padding: 0; border: 0;
+  border-radius: 16px; overflow: hidden; scroll-snap-align: start; text-align: left; cursor: pointer; background: var(--cream); color: #140F1F;
+  transition: transform .25s var(--ease);
+  -webkit-mask: radial-gradient(circle 10px at var(--cut) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 10px at var(--cut) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle 10px at var(--cut) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 10px at var(--cut) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
+.tk:hover { transform: translateY(-4px); }
+.tk:focus-visible { outline: none; }
+.tk:focus-visible .tk-face { box-shadow: inset 0 0 0 3px #140F1F; }
+.tk-stub { display: grid; place-content: center; gap: 4px; text-align: center; background: var(--g); color: var(--gf); border-right: 3px dotted var(--cream); }
+.tk-stub b { font: 800 40px/.85 var(--xcond); font-variant-numeric: tabular-nums; }
+.tk-stub small { font: 800 12px/1.1 var(--cond); text-transform: uppercase; letter-spacing: .05em; max-width: 82px; }
+.tk-face { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 14px 18px; min-width: 0; border-radius: 0 16px 16px 0; }
+.tk-face b { font: 800 21px/1.05 var(--cond); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.tk-face span { font: 500 14px/1.25 var(--font); color: #5A5248; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.tk-face .tk-seats { font: 800 15px/1 var(--cond); color: #140F1F; }
+.oops { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font: 800 26px/1.1 var(--cond); }
+
+/* ---- 4. Тиждень по днях: заголовок ліворуч, стовпчики-корінці праворуч; найгарячіший — рожевий. */
+.peak .say { grid-column: 1 / 5; align-self: end; }
+.peak .say b { color: var(--hot); }
+.days { grid-column: 5 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(6px, 1vw, 16px);
+  height: clamp(260px, 34vw, 400px); }
+.days li { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 10px; min-width: 0; }
+.days b { align-self: end; font: 800 clamp(24px, 2.4vw, 40px)/1 var(--xcond); font-variant-numeric: tabular-nums; }
+.days .col { align-self: end; width: 100%; height: calc(var(--h, .1) * 100%); min-height: 8px; border-radius: 14px 14px 5px 5px; background-color: var(--fg);
+  background-image: linear-gradient(transparent calc(100% - 20px), var(--bg) calc(100% - 20px) calc(100% - 17px), transparent 0); }
+.days span { font: 700 clamp(14px, 1.2vw, 18px)/1 var(--cond); text-transform: uppercase; letter-spacing: .04em; }
+.days .peak .col { background-color: #E5487E; }
+
+/* ---- 6–8. Заголовок і текст ліворуч, перелік-чек праворуч. */
+.split > .say, .split > .copy, .split > .acts, .split > .note { grid-column: 1 / 6; }
+.split > .perks, .split > .pushes { grid-column: 7 / -1; grid-row: 1 / span 4; align-self: center; }
+.perks { list-style: none; margin: 0; padding: 0; display: grid; }
+.perks li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 18px 0; border-top: 3px dotted var(--rule);
+  font: 600 clamp(19px, 1.6vw, 24px)/1.25 var(--cond); }
+.perks li:last-child { border-bottom: 3px dotted var(--rule); }
+.perks b { font-weight: 800; font-size: 1.12em; letter-spacing: -.01em; }
+.perks span { text-align: right; opacity: .86; }
+.t-blue .perks span { opacity: 1; }
+
+/* ---- Синя панель: справи кабінету закриваються самі — кружок перед справою стає жовтою галочкою. */
+.js [data-chores] b::before { content: "✓"; display: inline-grid; place-items: center; width: 1.05em; height: 1.05em; margin-right: .45em; vertical-align: -.12em;
+  border-radius: 50%; box-shadow: inset 0 0 0 3px rgb(255 248 238 / .4); color: transparent; font: 800 .7em/1 var(--font);
+  transition: background .25s, color .25s, box-shadow .25s; }
+.js [data-chores] li.done b::before { background: #F2C23A; color: #140F1F; box-shadow: none; }
+.js [data-chores] li.done b::before { animation: seat .45s var(--spring); }
+
+/* ---- «Шукаю компанію»: нічна картка, де компанія збирається наживо. Висота стала, щоб сторінка не стрибала. */
+.company .ask { grid-column: 7 / -1; grid-row: 1 / span 4; align-self: center; }
+.ask { display: flex; flex-direction: column; gap: 14px; min-height: 430px; padding: 22px; border-radius: 28px; background: var(--night); color: #F6F0E4;
+  rotate: 1.5deg; box-shadow: inset 0 0 0 1px rgb(246 240 228 / .12), 0 24px 48px rgb(20 15 31 / .28); }
+.ask-ev { margin: 0; display: grid; grid-template-columns: 86px 1fr; border-radius: 16px; overflow: hidden; background: #FFF8EE; color: #140F1F; }
+.ask-stub { display: grid; place-content: center; text-align: center; padding: 12px 6px; background: var(--g); color: var(--gf); border-right: 3px dotted #FFF8EE; }
+.ask-stub b { font: 800 32px/.9 var(--xcond); }
+.ask-stub small { font: 800 11px/1.1 var(--cond); text-transform: uppercase; letter-spacing: .05em; }
+.ask-what { display: grid; align-content: center; gap: 4px; padding: 12px 16px; }
+.ask-what b { font: 800 24px/1.05 var(--cond); }
+.ask-what small { font: 700 15px/1.2 var(--cond); color: #5A5248; }
+.ask-what [data-ask-left] { color: #140F1F; }
+.ask-who { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ask-who li { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: rgb(246 240 228 / .08); }
+.ask-who i { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--g); color: var(--gf); font: 800 14px/1 var(--cond); font-style: normal; }
+.ask-who span { display: grid; font: 800 19px/1.1 var(--cond); }
+.ask-who small { font: 600 14px/1.2 var(--cond); color: rgb(246 240 228 / .66); }
+.ask-who em { padding: 9px 14px 8px; border-radius: 10px; background: #FFF8EE; color: #140F1F; font: 800 16px/1 var(--cond); font-style: normal; }
+.ask-who .took em { background: #F2C23A; }
+.ask-chat { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.ask-chat p { margin: 0; max-width: 80%; width: fit-content; padding: 9px 14px; border-radius: 18px 18px 18px 6px; background: #FFF8EE; color: #140F1F;
+  font: 600 17px/1.25 var(--cond); }
+.ask-chat .out { align-self: flex-end; border-radius: 18px 18px 6px 18px; background: #3A60D6; color: #FFF8EE; }
+
+/* ---- 9. Підсумок тижня — квиток з корінцем-QR. */
+.finale > .recap { grid-column: 1 / 7; align-self: center; }
+.finale > .end { grid-column: 8 / -1; align-self: center; }
+.recap { --stub: clamp(140px, 13vw, 190px); --cut: calc(100% - var(--stub)); display: grid; grid-template-columns: 1fr var(--stub); rotate: -2deg;
+  border-radius: 26px; background: var(--cream); color: #140F1F;
+  -webkit-mask: radial-gradient(circle 14px at var(--cut) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 14px at var(--cut) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle 14px at var(--cut) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 14px at var(--cut) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
+.recap .face { padding: clamp(22px, 2.6vw, 38px); display: grid; gap: 16px; }
+.rc-title { margin: 0; font: 800 clamp(30px, 2.8vw, 44px)/.95 var(--cond); letter-spacing: -.02em; }
+.recap dl { margin: 0; display: grid; }
+.recap dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 11px 0; border-top: 3px dotted #D5CBBD; }
+.recap dt { font: 600 17px/1.2 var(--cond); }
+.recap dd { margin: 0; font: 800 clamp(26px, 2.2vw, 36px)/1 var(--xcond); text-align: right; }
+.recap .stub { display: grid; place-items: center; padding: 18px; background: var(--alt); border-left: 3px dotted var(--cream); }
+.recap .stub img { width: 64px; height: 64px; border-radius: 16px; }
+.recap .qr { display: grid; justify-items: center; gap: 8px; color: #140F1F; }
+.recap .qr .code { width: 100%; max-width: 140px; height: auto; }
+.recap .qr small { font: 700 13px/1.2 var(--cond); opacity: 1; }
+.end { display: grid; gap: 24px; }
+.plat { margin: 0; font: 500 15px/1.4 var(--font); }
+
+.week-page .tear { margin-top: clamp(40px, 5vw, 80px); }
+
+/* ---- Рух: число рахується (home.js), смуги друкуються, стовпчики ростуть — один раз, коли розділ уперше з'являється. */
+@media (prefers-reduced-motion: no-preference) {
+  .ranks li { clip-path: inset(0 100% 0 0); transition: clip-path .7s var(--ease) calc(var(--i, 0) * 80ms); }
+  .in .ranks li { clip-path: inset(0 -20px 0 0); }
+  .days .col { transform: scaleY(0); transform-origin: bottom; transition: transform .8s var(--ease) calc(var(--i, 0) * 60ms); }
+  .in .days .col { transform: none; }
+  /* Мапа: тиждень загоряється день за днем, сьогоднішні вечірні крапки дихають кільцем. */
+  .dots circle { transform-box: fill-box; transform-origin: center; animation: dot-in .55s var(--spring) both; }
+  .dots .d1 circle { animation-delay: .28s; } .dots .d2 circle { animation-delay: .56s; } .dots .d3 circle { animation-delay: .84s; }
+  .dots .d4 circle { animation-delay: 1.12s; } .dots .d5 circle { animation-delay: 1.4s; } .dots .d6 circle { animation-delay: 1.68s; }
+  .dots .rings circle { display: block; animation: ring 2.6s ease-out 2.2s 4 both; }
+  .ticker-run { animation: run var(--dur, 90s) linear infinite; }
+  .ticker:hover .ticker-run { animation-play-state: paused; }
+  /* Заголовок розділу друкується згори вниз, коли розділ з'являється; фінальний квиток виїжджає, як з принтера. */
+  .js .slide:not(.hook) > .say { clip-path: inset(-30% -24px); transition: clip-path .6s var(--ease), translate .6s var(--ease); }
+  .js .slide:not(.hook):not(.in) > .say { clip-path: inset(0 0 100% 0); translate: 0 -14px; }
+  /* Сповіщення прилітають згори по одному, коли розділ з'являється. */
+  .js .people:not(.in) .fan-tk { --x: 40px; --y: 250px; --r: 0deg; --s: .96; }
+  .fan-tk { transition: transform .85s var(--spring) calc(var(--z) * -60ms + 360ms); }
+  .tk.big .seats i.on { animation: seat .45s var(--spring); }
+  .js .notify .pushes li { transition: transform .7s var(--spring), opacity .35s var(--ease); }
+  .js .notify .pushes li:nth-child(2) { transition-delay: .12s; } .js .notify .pushes li:nth-child(3) { transition-delay: .24s; }
+  .js .notify .pushes li:nth-child(4) { transition-delay: .36s; } .js .notify .pushes li:nth-child(5) { transition-delay: .48s; }
+  .js .notify:not(.in) .pushes li { transform: translateY(-24px) scale(.96); opacity: 0; }
+  .js .finale .recap { transition: transform 1s var(--spring), opacity .4s var(--ease); }
+  .js .finale:not(.in) .recap { transform: translateY(70px) rotate(-6deg); opacity: 0; }
+}
+@keyframes seat { from { transform: scale(.2); } 60% { transform: scale(1.3); } }
+@keyframes dot-in { from { opacity: 0; transform: scale(0); } }
+@keyframes ring { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(4); } }
+@keyframes run { to { translate: -50% 0; } }
+@media (prefers-reduced-motion: reduce) { .ticker { overflow-x: auto; scrollbar-width: none; } }
+
+/* ---- Вузько: одна колонка; квиток героя — корінцем донизу. */
+@media (max-width: 900px) {
+  .slide > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
+  .fan { --w: min(380px, 86vw); --h: 184px; min-height: 420px; margin: 4px calc(-1 * var(--pad) - 24px) -20px -8px; }
+  .fan-tk[data-slot="0"] { --x: 8px; --y: 200px; }
+  .fan-tk[data-slot="0"]:hover { --y: 194px; }
+  .fan-tk[data-slot="1"] { --x: 90px; --y: 96px; }
+  .fan-tk[data-slot="2"] { --x: -10px; --y: 20px; }
+  .fan-tk[data-slot="3"] { --x: 120px; --y: 300px; }
+  .fan-tk[data-slot="4"] { --x: 130px; --y: -10px; }
+  .tk.big { --cut: 96px; }
+  .tk.big .tk-stub b { font-size: 44px; }
+  .tk.big .tk-face { padding: 14px 16px; gap: 6px; }
+  .tk.big .seats i { width: 13px; height: 13px; }
+  .panel { border-radius: 28px; }
+  .hero-tk { --stub-h: 440px; grid-template-columns: 1fr; grid-template-rows: auto var(--stub-h); min-height: 0; border-radius: 28px;
+    -webkit-mask: radial-gradient(circle 15px at 0 calc(100% - var(--stub-h)), #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 15px at 100% calc(100% - var(--stub-h)), #0000 98%, #000) right / 51% 100% no-repeat;
+    mask: radial-gradient(circle 15px at 0 calc(100% - var(--stub-h)), #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 15px at 100% calc(100% - var(--stub-h)), #0000 98%, #000) right / 51% 100% no-repeat; }
+  .hook-say { padding: 28px 24px 32px; }
+  .hook .say { font-size: clamp(24px, 6.6vw, 36px); }
+  .hook .num { font-size: clamp(120px, 38vw, 220px); }
+  .stubmap { border-left: 0; border-top: 4px dotted var(--canvas); min-height: 0; }
+  .map-title { padding: 20px 20px 10px; }
+  .stubmap .dots { inset: 6px 18px; width: calc(100% - 36px); height: calc(100% - 12px); }
+  .pick { padding: 10px 10px 14px; }
+  .pick button { min-height: 48px; padding: 6px; }
+  .ticker { padding: 14px 0; }
+  .ticker span { font-size: 22px; padding-right: 32px; }
+  .ticker b { font-size: 19px; }
+  .org-tk { --stub-h: 96px; grid-template-columns: 1fr; grid-template-rows: auto var(--stub-h); border-radius: 24px;
+    -webkit-mask: radial-gradient(circle 12px at 0 calc(100% - var(--stub-h)), #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 12px at 100% calc(100% - var(--stub-h)), #0000 98%, #000) right / 51% 100% no-repeat;
+    mask: radial-gradient(circle 12px at 0 calc(100% - var(--stub-h)), #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 12px at 100% calc(100% - var(--stub-h)), #0000 98%, #000) right / 51% 100% no-repeat; }
+  .org-say { padding: 22px 22px 18px; }
+  .org-acts { border-left: 0; border-top: 3px dotted rgb(255 248 238 / .55); padding: 16px 22px; justify-content: stretch; }
+  .org-acts .cta { flex: 1 1 140px; justify-content: center; }
+  .num { font-size: clamp(110px, 34vw, 200px); }
+  .ranks a { grid-template-columns: 48px 1fr auto; min-height: 58px; }
+  .days { height: 240px; }
+  .days b { font-size: 20px; }
+  .days span { font-size: 12px; }
+  .split > .perks, .split > .pushes, .split > .ask { margin-top: 8px; }
+  .ask { min-height: 400px; padding: 16px; rotate: 0deg; }
+  .recap { rotate: -1.5deg; --stub: 96px; }
+  .recap dt { white-space: nowrap; font-size: 15px; }
+  .recap dd { font-size: 24px; }
+  .recap .stub { padding: 12px; }
+  .recap .stub img { width: 52px; height: 52px; }
+  .slide .stores .store { flex: 1 1 200px; justify-content: center; }
+}

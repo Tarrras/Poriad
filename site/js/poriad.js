@@ -54,12 +54,28 @@ async function rpc(name, body, db = SUPABASE) {
  * Текст шукає сервер: він бачить ще опис і адресу, яких в індексі нема.
  */
 export async function discover(city, { text = null, cards = 24, category = null, to = null, db = SUPABASE } = {}) {
-  const c = cityOf(city);
-  const data = await rpc("discover_events", {
-    p_south: c.lat - 0.15, p_west: c.lng - 0.25, p_north: c.lat + 0.15, p_east: c.lng + 0.25,
-    p_text: text || null, p_cards: cards, p_category: category, p_to: to,
-  }, db);
+  const data = await rpc("discover_events", discoverArgs(city, { text, cards, category, to }), db);
   return { index: data.index.map(toEntry), cards: data.cards };
+}
+export function discoverArgs(city, { text = null, cards = 24, category = null, to = null } = {}) {
+  const c = cityOf(city);
+  return { p_south: c.lat - 0.15, p_west: c.lng - 0.25, p_north: c.lat + 0.15, p_east: c.lng + 0.25,
+    p_text: text || null, p_cards: cards, p_category: category, p_to: to };
+}
+
+/**
+ * Афіша міста для головної: з кешу воркера (`/api/week`, worker/index.mjs), бо холодний запит у базу на prod іде 3+ с.
+ * Де воркера нема (локальний сервер, Pages напряму) чи він не відповів — той самий запит у базу.
+ */
+export async function discoverWeek(city) {
+  try {
+    const response = await fetch(`/api/week?city=${encodeURIComponent(city)}`);
+    if (response.ok) {
+      const data = await response.json();
+      return { index: data.index.map(toEntry), cards: data.cards };
+    }
+  } catch { /* воркер недоступний — далі напряму */ }
+  return discover(city, { cards: 24 });
 }
 
 // lat і lng — null у події з адресою лише для учасників (20261207120000): у списках вона є, на мапі — ні (`onMap`).

@@ -5,7 +5,7 @@
 
 // Назви, дати й ціна — ті самі правила, що на сайті (site/js/poriad.js, порт TitleRules і формату застосунку).
 // wrangler збирає цей імпорт у воркер; той самий файл сайт віддає браузеру.
-import { displayTitle, overline, stubParts, price, httpsOrNull, ticketHref, esc, linkify, CATEGORIES, playUrl, discover, cardsByIds, fold, tierFirst, inWhen, dayLabel, timeOf, cityOf, plural, EVENTS, icsFile, payNote, payWhen, payWay, PAY_ONLINE_FINE, refundText, addressLocked, lockedAddressText, offerPeople, nightDay, nightTime, nightStub, nightGroups } from "../site/js/poriad.js";
+import { displayTitle, overline, stubParts, price, httpsOrNull, ticketHref, esc, linkify, CATEGORIES, playUrl, discover, cardsByIds, fold, tierFirst, inWhen, dayLabel, timeOf, cityOf, plural, EVENTS, icsFile, payNote, payWhen, payWay, PAY_ONLINE_FINE, refundText, addressLocked, lockedAddressText, offerPeople, nightDay, nightTime, nightStub, nightGroups, CITIES, discoverArgs } from "../site/js/poriad.js";
 import { kabinetPage, geocode, reverse } from "./kabinet.mjs";
 import { track } from "./track.mjs";
 export { esc };
@@ -86,6 +86,7 @@ const ROUTES = [
   [/^\/kabinet(?:\.html)?$/, readOnly(async (request, env) => kabinetPage(await pages(request, env, CSP.kabinet(env))))],
   [/^\/api\/geocode$/, readOnly(geocode)],
   [/^\/api\/reverse$/, readOnly(reverse)],
+  [/^\/api\/week$/, readOnly(weekRoute)],
   [/^\/api\/t$/, track],
 ];
 
@@ -129,6 +130,35 @@ async function eventRoute(request, env, ctx, match) {
   const response = await eventResponse(match[1], env);
   if (response.status === 200 || response.status === 404) ctx.waitUntil(caches.default.put(cacheKey, response.clone()));
   return response;
+}
+
+/**
+ * Тиждень міста для головної (site/js/home.js → discoverWeek): той самий `discover_events`, що бачить гість, але з кешу
+ * на краю. Холодний запит у базу на prod іде 3+ с, з кешу — десятки мілісекунд. Кеш, старший за хвилину, віддаємо
+ * одразу й оновлюємо у фоні; збій бази при оновленні лишає старий. Місто — лише зі списку: інших запитів маршрут не робить.
+ */
+const WEEK_FRESH_MS = 60_000;
+export async function weekRoute(request, env, ctx, _match, now = Date.now()) {
+  const city = new URL(request.url).searchParams.get("city");
+  if (!CITIES.some((c) => c.name === city)) return new Response(null, { status: 404 });
+  const key = new Request(`https://poriad.app/api/week?city=${encodeURIComponent(city)}`);
+  const fill = async () => {
+    const upstream = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/discover_events`, {
+      method: "POST", headers: { apikey: env.SUPABASE_KEY, "content-type": "application/json" }, body: JSON.stringify(discoverArgs(city)),
+    });
+    if (!upstream.ok) throw new Error(`discover_events ${upstream.status}`);
+    const response = new Response(await upstream.text(), {
+      headers: { "content-type": "application/json", "cache-control": "public, max-age=60, s-maxage=900", "x-filled": String(now) },
+    });
+    await caches.default.put(key, response.clone());
+    return response;
+  };
+  const cached = await caches.default.match(key);
+  if (cached) {
+    if (now - Number(cached.headers.get("x-filled")) > WEEK_FRESH_MS) ctx.waitUntil(fill().catch(() => {}));
+    return cached;
+  }
+  return fill().catch(() => new Response(null, { status: 502 }));
 }
 
 /** Ім'я того, хто кличе, або null: збій бази тут не помилка, а звичайна сторінка. */
@@ -289,7 +319,7 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
     // Промокод (над «Квитки»: спершу копіюють код), панель дії й кнопки — в .hold: на широкому екрані це липка колонка
     // праворуч, у вузькому панель стає останньою й липне донизу (web.css, «Сторінка події»).
     body: `<article class="sheet-box">
-  <header class="cover-big ticket v cat-${category}">${media.length ? mediaCarousel(media, category) : `<div class="art cat-${category}">${icon(category, "glyph")}${image ? `<img class="fill" src="${esc(image)}" alt=""><img src="${esc(image)}" alt="">` : ""}</div>`}
+  <header class="cover-big ticket v cat-${category}" data-tilt>${media.length ? mediaCarousel(media, category) : `<div class="art cat-${category}">${icon(category, "glyph")}${image ? `<img class="fill" src="${esc(image)}" alt=""><img src="${esc(image)}" alt="">` : ""}</div>`}${past || cancelled ? "" : `<span class="until" data-until="${esc(e.starts_at)}" aria-hidden="true" hidden></span>`}
     ${invite ? `<p class="quiet"><b>${esc(invite.name)}</b> кличе тебе</p>` : ""}<h1${title.length > 64 ? ` class="long"` : ""}>${esc(title)}</h1>
     <div class="facts">${facts.map(([label, value, sub, info]) => `<div><span class="overline">${label}</span><b${label === "Учасники" ? " data-spots" : ""}>${esc(value)}${info
       ? ` <button class="info" type="button" popovertarget="fact-info" aria-label="Як платити">${icon("info")}</button>` : ""}</b>${sub && sub !== value ? `<small${label === "Де" && locked ? " data-address-hidden" : ""}>${esc(sub)}</small>` : ""}${info
@@ -329,13 +359,14 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
     ${e.description ? `<div class="block"><h2>Опис</h2><p class="description">${linkify(e.description)}</p></div>` : ""}
     ${live ? safetySection(shelters, e, now) : ""}
     <div class="app-only"><b>${listed ? "Підете? Не забудьте" : "У застосунку ще зручніше"}</b>
-      <ul><li>${icon("bell")}Нагадування за годину до початку</li><li>${icon("people")}«Шукаю компанію» — знайдіть, з ким піти</li><li>${icon("map")}Що ще відбувається поряд — на мапі</li></ul>
+      <ul class="pushes" data-cycle aria-label="Що надішле застосунок">${push(category, "За годину", title, `Початок о ${timeOf(new Date(e.starts_at), tz)} · ${place.split(", ")[0] || e.city || ""}`)}
+        ${push("art", "Зміни", "Подію перенесли", "Скажемо одразу, щойно зміниться час чи місце")}${push("social", "Компанія", "Шукаю компанію", "Знайдіть, з ким піти, або приєднайтеся до збору")}</ul>
       <div class="stores">${storeButtons(ct)}</div></div>
   </div>
 </article>
-${listed ? (live ? `<script type="module" src="/js/event.js?v=42"></script>` : "") : `${joinSheet(e, ct, now)}
-<script type="module" src="/js/join.js?v=42"></script>`}${promo ? `
-<script type="module" src="/js/promo.js?v=42"></script>` : ""}`,
+${listed ? (live ? `<script type="module" src="/js/event.js?v=43"></script>` : "") : `${joinSheet(e, ct, now)}
+<script type="module" src="/js/join.js?v=43"></script>`}${promo ? `
+<script type="module" src="/js/promo.js?v=43"></script>` : ""}`,
   });
 }
 
@@ -427,7 +458,7 @@ function safetySection(shelters, e, now) {
     return `<a class="row" href="https://www.google.com/maps/dir/?api=1&destination=${Number(s.latitude)},${Number(s.longitude)}&travelmode=walking" rel="noopener">
       <i>${icon("shield")}</i><div class="txt"><small>${esc(SHELTER_KINDS[s.kind] || "Укриття")} · ${Number(s.distance_m)} м${extras ? ` · ${extras}` : ""}</small><b>${esc(s.address)}</b></div></a>`;
   }).join("");
-  return `<div class="block"><h2>Безпека</h2><div class="rows">${curfew}${rows}</div>${list.length ? `<p class="fine">Укриття — за відкритими даними КМДА (CC BY).</p>` : ""}</div>`;
+  return `<div class="block safety"><h2>Безпека</h2><div class="rows">${curfew}${rows}</div>${list.length ? `<p class="fine">Укриття — за відкритими даними КМДА (CC BY).</p>` : ""}</div>`;
 }
 
 /**
@@ -693,12 +724,24 @@ export function cityPage(slug, key, cards, total, now) {
   });
 }
 
-function cityRow(card, now, where = true) {
+function cityRow(card, now, where = true, live = false) {
   const category = CATEGORIES[card.category] ? card.category : "social";
   const [stubTime, stubDay] = stubParts(card, now, true);
   const meta = [timeOf(new Date(card.starts_at), card.time_zone || "Europe/Kyiv"), CATEGORIES[category], where && (card.place_name || card.address), price(card)].filter(Boolean).join(" · ");
   return `<a class="row" href="/e/${card.id}"><div class="ticket v stub-tile cat-${category}" aria-hidden="true"><div class="face"><b class="t">${esc(stubTime)}</b></div><div class="stub"><small>${esc(stubDay)}</small></div></div>
-    <div class="txt"><small>${esc(meta)}</small><b>${esc(displayTitle(card.title))}</b></div></a>`;
+    <div class="txt"><small>${esc(meta)}</small><b>${esc(displayTitle(card.title))}</b></div>${live ? `<span class="until" data-until="${esc(card.starts_at)}" aria-hidden="true" hidden></span>` : ""}</a>`;
+}
+
+/** Найближча подія сторінки закладу чи артиста — великим квитком з постером і відліком (за тиждень — днями). */
+function nextUp(card, now, where) {
+  const category = CATEGORIES[card.category] ? card.category : "social";
+  const [stubTime, stubDay] = stubParts(card, now, true);
+  const image = httpsOrNull(card.image_url);
+  const meta = [timeOf(new Date(card.starts_at), card.time_zone || "Europe/Kyiv"), CATEGORIES[category], where && (card.place_name || card.address), price(card)].filter(Boolean).join(" · ");
+  return `<a class="next-up ticket cat-${category}" href="/e/${card.id}" data-tilt>
+    <span class="art">${icon(category, "glyph")}${image ? `<img src="${esc(image)}" alt="" loading="lazy">` : ""}</span>
+    <span class="face"><b>${esc(displayTitle(card.title))}</b><small>${esc(meta)}</small><span class="until" data-until="${esc(card.starts_at)}" data-within="604800000" aria-hidden="true" hidden></span></span>
+    <span class="stub"><b class="t">${esc(stubTime)}</b><small>${esc(stubDay)}</small></span></a>`;
 }
 
 /**
@@ -787,8 +830,9 @@ export function profilePage(kind, who, cards, now, services = [], nights = []) {
   const lead = [where, count].filter(Boolean).join(". ");
   // Пошук у застосунку знаходить лише тих, у кого є майбутні події: без подій «знайдіть у пошуку» не радимо.
   const citySlug = place ? Object.keys(CITY_PAGES).find((s) => CITY_PAGES[s][0] === who.city) : null;
-  // Те, що вже йде (виставка, прокат), — під «Сьогодні», а не під днем відкриття.
-  const days = groupBy(cards, (c) => dayLabel(new Date(Math.max(Date.parse(c.starts_at), +now)), c.time_zone || "Europe/Kyiv", now, true));
+  // Найближчий початок — великим квитком нагорі, решта — по днях. Те, що вже йде (виставка, прокат), — під «Сьогодні».
+  const next = cards.find((c) => Date.parse(c.starts_at) > +now) ?? null;
+  const days = groupBy(cards.filter((c) => c !== next), (c) => dayLabel(new Date(Math.max(Date.parse(c.starts_at), +now)), c.time_zone || "Europe/Kyiv", now, true));
   const url = `https://poriad.app/${kind}/${SLUG.test(who.slug ?? "") ? who.slug : who.id}`;
   return layout({
     title: place ? `${name}: афіша` : `${name}: найближчі події`,
@@ -800,7 +844,7 @@ export function profilePage(kind, who, cards, now, services = [], nights = []) {
     head: `${who.owner_id && (cards.length || services.length || nights.length) ? `<meta name="robots" content="index, follow">
 <link rel="canonical" href="${url}">` : `<meta name="robots" content="noindex, follow">`}
 <meta name="apple-itunes-app" content="app-id=6813543772, affiliate-data=ct=${ct}&amp;pt=129478154">`,
-    body: `<article class="sheet-box"><div class="detail">
+    body: `<article class="sheet-box" data-alive><div class="detail">
   <div class="block"><p class="overline">${esc(place ? ["Заклад", who.city].filter(Boolean).join(" · ") : ARTIST_KINDS[who.kind] ?? "Артист")}</p><h1>${esc(name)}</h1>
     <p class="lead">${esc(lead)}.</p></div>
   <div class="actions">
@@ -808,7 +852,7 @@ export function profilePage(kind, who, cards, now, services = [], nights = []) {
     <button type="button" data-share><i>${icon("share")}</i>Поділитися</button>
     <a href="${citySlug ? `/afisha/${citySlug}` : "/afisha.html"}"><i>${icon("map")}</i>Афіша${citySlug ? ` ${esc(cityOf(who.city).of)}` : ""}</a>
   </div>
-  ${cards.length ? [...days].map(([day, list]) => `<section class="block"><h2>${esc(day)}</h2><div class="rows">${list.map((c) => cityRow(c, now, !place)).join("")}</div></section>`).join("")
+  ${cards.length ? `${next ? nextUp(next, now, !place) : ""}${[...days].map(([day, list]) => `<section class="block"><h2>${esc(day)}</h2><div class="rows">${list.map((c) => cityRow(c, now, !place, true)).join("")}</div></section>`).join("")}`
     : `<div class="empty"><b>Поки без подій</b><span>Щойно з’явиться нова, вона буде тут і в застосунку.</span></div>`}
   ${offersBlock(services)}
   ${nightsBlock(nights)}
@@ -816,8 +860,9 @@ export function profilePage(kind, who, cards, now, services = [], nights = []) {
     <ul><li>${icon("bell")}${cards.length ? `Знайдіть «${esc(name)}» у пошуку й натисніть «Стежити»: про нову подію прийде сповіщення`
       : "«Стежити» за закладами й артистами: про нову подію прийде сповіщення"}</li><li>${icon("people")}«Шукаю компанію», якщо нема з ким піти</li><li>${icon("map")}Що ще відбувається поряд — на мапі</li></ul>
     <div class="stores">${storeButtons(ct)}</div></div>
-</div></article>${services.length ? `${orderSheet(name)}
-<script type="module" src="/js/order.js?v=42"></script>` : ""}`,
+</div></article>
+<script type="module" src="/js/live.js?v=43"></script>${services.length ? `${orderSheet(name)}
+<script type="module" src="/js/order.js?v=43"></script>` : ""}`,
   });
 }
 
@@ -891,6 +936,9 @@ function orderSheet(name) {
 </div></dialog>`;
 }
 
+/** Сповіщення у форматі пушу застосунку (як «Застосунок пише першим» на головній); текст екрануємо тут. */
+const push = (genre, tag, title, text) => `<li class="g-${genre}"><img src="/icon.png" alt="" width="36" height="36"><p><small><i>${esc(tag)}</i>Поряд</small><b>${esc(title)}</b><span>${esc(text)}</span></p></li>`;
+
 function storeButtons(ct = "event") {
   const play = playUrl(ct);
   return `<a class="store" href="${appStoreUrl(ct)}">${icon("apple")}<span><small>Завантажити в</small>App Store</span></a>
@@ -918,19 +966,22 @@ function layout({ title, description, image, url, head, body, from = "event" }) 
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 ${head}
 <link rel="preload" href="/fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/tokens.css?v=42">
-<link rel="stylesheet" href="/web.css?v=42">
+<link rel="stylesheet" href="/tokens.css?v=43">
+<link rel="stylesheet" href="/web.css?v=43">
 <link rel="icon" href="/icon.png">
 </head>
 <body class="event-page">
-<header class="nav scrolled"><div class="wrap"><a class="brand" href="/"><img src="/icon.png" alt="">Поряд</a>
-  <nav class="links" aria-label="Розділи"><a href="/afisha.html">Афіша</a><a href="/organizatoram">Організаторам</a><a class="btn primary small" href="/app?from=${from}">Завантажити</a>
-  <details class="nav-more"><summary aria-label="Меню"><svg class="ico i-open" aria-hidden="true"><use href="/img/icons.svg#i-menu"/></svg><svg class="ico i-shut" aria-hidden="true"><use href="/img/icons.svg#i-close"/></svg></summary>
-  <div class="nav-pop"><a href="/afisha.html">Афіша</a><a href="/organizatoram">Організаторам</a></div></details></nav></div></header>
+<header class="bar"><a class="brand" href="/"><img src="/icon.png" alt="">Поряд</a>
+  <nav aria-label="Розділи"><a href="/afisha.html">Афіша</a><a href="/organizatoram">Організаторам</a></nav>
+  <a class="get" href="/app?from=${from}">Завантажити</a></header>
 <main class="event-shell">${body}</main>
-<footer class="site"><div class="wrap"><span>Питання й скарги: <a href="mailto:hello@poriad.app">hello@poriad.app</a></span>
-  <nav aria-label="Афіша міст">${Object.entries(CITY_PAGES).map(([s, [n]]) => `<a href="/afisha/${s}">${n}</a>`).join("")}</nav>
-  <nav aria-label="Документи"><a href="/afisha.html">Афіша</a><a href="/privacy.html">Конфіденційність</a><a href="/terms.html">Умови</a></nav></div></footer>
+<footer class="tear"><div class="wrap">
+  <div class="top"><p>Поряд&nbsp;— афіша міста й зустрічі від людей. Питання, скарги й запити правовласників пишіть на пошту, відповідаємо протягом 24 годин.</p><a href="#">Нагору ↑</a></div>
+  <a class="mail" href="mailto:hello@poriad.app">hello@poriad.app</a>
+  <div class="meta"><nav aria-label="Документи"><a href="/afisha.html">Афіша</a><a href="/organizatoram">Організаторам</a><a href="/privacy.html">Конфіденційність</a><a href="/terms.html">Умови</a></nav>
+    <span>Місто щось затіває.</span>
+    <span>${Object.entries(CITY_PAGES).map(([s, [n]]) => `<a href="/afisha/${s}">${n}</a>`).join(" · ")}</span></div>
+</div></footer>
 <script>
 document.querySelector("[data-share]")?.addEventListener("click", async () => {
   const url = location.origin + location.pathname;

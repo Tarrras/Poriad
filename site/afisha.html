@@ -16,35 +16,22 @@
 <link rel="canonical" href="https://poriad.app/afisha.html">
 <link rel="preconnect" href="https://tzdogzdvctlumsqlqskr.supabase.co" crossorigin>
 <link rel="preload" href="fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=42">
-<link rel="stylesheet" href="web.css?v=42">
+<link rel="stylesheet" href="tokens.css?v=43">
+<link rel="stylesheet" href="web.css?v=43">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script src="js/boot.js?v=42"></script>
-<script type="module" src="js/afisha.js?v=42"></script>
+<script src="js/boot.js?v=43"></script>
+<script type="module" src="js/afisha.js?v=43"></script>
 </head>
 <body>
 
-<header class="nav">
-  <div class="wrap">
-    <a class="brand" href="./"><img src="icon.png" alt="">Поряд</a>
-    <nav class="links" aria-label="Розділи">
-      <a href="afisha.html" aria-current="page">Афіша</a>
-      <a href="./#people">Від людей</a>
-      <a href="./#safety">Безпека</a>
-      <a href="organizatoram">Організаторам</a>
-      <a class="btn primary small" href="https://apps.apple.com/app/apple-store/id6813543772?pt=129478154&amp;ct=site&amp;mt=8" data-lock="app">Завантажити</a>
-      <details class="nav-more">
-        <summary aria-label="Меню"><svg class="ico i-open" aria-hidden="true"><use href="img/icons.svg#i-menu"/></svg><svg class="ico i-shut" aria-hidden="true"><use href="img/icons.svg#i-close"/></svg></summary>
-        <div class="nav-pop">
-          <a href="afisha.html" aria-current="page">Афіша</a>
-          <a href="./#people">Від людей</a>
-          <a href="./#safety">Безпека</a>
-          <a href="organizatoram">Організаторам</a>
-        </div>
-      </details>
-    </nav>
-  </div>
+<header class="bar">
+  <a class="brand" href="./"><img src="icon.png" alt="">Поряд</a>
+  <nav aria-label="Розділи">
+    <a href="afisha.html" aria-current="page">Афіша</a>
+    <a href="organizatoram">Організаторам</a>
+  </nav>
+  <a class="get" href="https://apps.apple.com/app/apple-store/id6813543772?pt=129478154&amp;ct=site&amp;mt=8" data-lock="app">Завантажити</a>
 </header>
 
 <main>
@@ -52,6 +39,7 @@
     <div class="wrap afisha-title">
       <h1 data-title>Афіша Києва</h1>
       <div class="meta"><span data-count role="status">Завантажуємо…</span></div>
+      <div class="board" data-board></div>
     </div>
   </section>
 
@@ -93,11 +81,18 @@
   <div class="stub"><button class="x" type="button" data-dismiss aria-label="Сховати"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-close"/></svg></button></div>
 </div></aside>
 
-<footer class="site">
+<footer class="tear" id="support">
   <div class="wrap">
-    <span>Афішні події&nbsp;— з відкритих джерел із зазначенням джерела; квитки купуються на сайті організатора. Мапа: © OpenStreetMap, OpenFreeMap.</span>
-    <nav aria-label="Афіша міст"><a href="afisha/kyiv">Київ</a><a href="afisha/lviv">Львів</a><a href="afisha/odesa">Одеса</a><a href="afisha/dnipro">Дніпро</a><a href="afisha/kharkiv">Харків</a></nav>
-    <nav aria-label="Документи"><a href="./">Головна</a><a href="privacy.html">Конфіденційність</a><a href="terms.html">Умови</a><a href="mailto:hello@poriad.app">hello@poriad.app</a></nav>
+    <div class="top">
+      <p>Афішні події&nbsp;— з відкритих джерел із зазначенням джерела; квитки купуються на сайті організатора. Питання, скарги й запити правовласників пишіть на пошту, відповідаємо протягом 24 годин. Мапа: © OpenStreetMap, OpenFreeMap.</p>
+      <a href="#">Нагору ↑</a>
+    </div>
+    <a class="mail" href="mailto:hello@poriad.app">hello@poriad.app</a>
+    <div class="meta">
+      <nav aria-label="Документи"><a href="./">Головна</a><a href="organizatoram">Організаторам</a><a href="privacy.html">Конфіденційність</a><a href="terms.html">Умови</a></nav>
+      <span>Місто щось затіває.</span>
+      <span><a href="afisha/kyiv">Київ</a> · <a href="afisha/lviv">Львів</a> · <a href="afisha/odesa">Одеса</a> · <a href="afisha/dnipro">Дніпро</a> · <a href="afisha/kharkiv">Харків</a></span>
+    </div>
   </div>
 </footer>
 </body>
