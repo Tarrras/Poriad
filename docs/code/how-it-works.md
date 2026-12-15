@@ -120,7 +120,10 @@ Everything a client may do is decided in Postgres:
 - **Discovery** is `discover_events` for the map, home and web listings (`private.discover_index` builds the index,
   `private.event_cards` the first cards; `search_events_in_view` is the fallback for older servers), `event_details`
   for one event, and `search_places`, `place_events` and artist RPCs for search. `discover_events` is the heaviest
-  call guests make (a city is ~1.5k index rows) and runs under `anon`'s `statement_timeout` of 3 s. The per-row
+  call guests make (a city is ~1.5k index rows). `anon` has a `statement_timeout` of 3 s, but on the small
+  instance the first query on a fresh connection can take longer, so the guest RPCs (`discover_events`,
+  `event_details`, `event_cards_by_ids`, `event_safety`, `indexed_event_ids`) set their own 8 s, the same as
+  `authenticated`. A new heavy RPC for guests should get the same setting. The per-row
   helpers are SQL functions Postgres cannot inline (`set search_path`, subqueries), about 10 µs a call, so
   `discover_index` filters on plain columns first (`ends_at > now()`, the first condition of `is_listed`) and calls
   `sees_address` and `is_pinned` only when they can change the answer (`address_hidden` set, a row in `event_pins`).
