@@ -117,8 +117,14 @@ Everything a client may do is decided in Postgres:
   events run, people signed up, upcoming), plus the organizer's own requests. A trigger sends `night_request` /
   `night_decision` to `push`, which mails the venue (Reply-To the organizer) or the organizer (Reply-To the venue
   once accepted). Web only; no money goes through Poriad.
-- **Discovery** is `search_events_in_view` for the map and home, `event_details` for one event, and
-  `search_places`, `place_events` and artist RPCs for search.
+- **Discovery** is `discover_events` for the map, home and web listings (`private.discover_index` builds the index,
+  `private.event_cards` the first cards; `search_events_in_view` is the fallback for older servers), `event_details`
+  for one event, and `search_places`, `place_events` and artist RPCs for search. `discover_events` is the heaviest
+  call guests make (a city is ~1.5k index rows) and runs under `anon`'s `statement_timeout` of 3 s. The per-row
+  helpers are SQL functions Postgres cannot inline (`set search_path`, subqueries), about 10 µs a call, so
+  `discover_index` filters on plain columns first (`ends_at > now()`, the first condition of `is_listed`) and calls
+  `sees_address` and `is_pinned` only when they can change the answer (`address_hidden` set, a row in `event_pins`).
+  If either helper starts to depend on anything else, change these fast paths with it.
 - **Notifications** start in the database. Triggers (new chat message, join request, cancellation or
   rescheduling, a new event from someone you follow, …) call `private.notify_push`. It holds back pushes during
   quiet hours, then `pg_net` POSTs to the `push` edge function. That function picks the recipients and their tokens
