@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-30T19:36:35+00:00",
+  "generatedAt": "2026-12-15T10:25:32+00:00",
   "title": "Design System: Поряд",
   "extensions": {
     "colorMeta": {
@@ -9,14 +9,14 @@
         "displayName": "Чорнило",
         "canonical": "#1B1712",
         "tonalRamp": [
-          "#0B0B0E",
-          "#262629",
-          "#454548",
-          "#666669",
-          "#89898D",
-          "#ADADB2",
-          "#D0D0D5",
-          "#EEEEF2"
+          "#0C0B09",
+          "#272521",
+          "#45413D",
+          "#65605A",
+          "#86827C",
+          "#A8A4A0",
+          "#CBC9C5",
+          "#F0EEEC"
         ]
       },
       "ink-pressed": {
@@ -24,14 +24,14 @@
         "displayName": "Ink pressed",
         "canonical": "#35302A",
         "tonalRamp": [
-          "#0B0B0F",
-          "#26262B",
-          "#44444A",
-          "#65656B",
-          "#88888E",
-          "#ADADB3",
-          "#D0D0D7",
-          "#EEEEF4"
+          "#0D0B09",
+          "#272521",
+          "#45413C",
+          "#66605A",
+          "#86817B",
+          "#A8A49F",
+          "#CCC8C5",
+          "#F0EEEC"
         ]
       },
       "ink-secondary": {
@@ -39,14 +39,14 @@
         "displayName": "Ink secondary",
         "canonical": "#625B50",
         "tonalRamp": [
-          "#0B0A10",
-          "#26262D",
-          "#44444C",
-          "#65656D",
-          "#888891",
-          "#ADADB6",
-          "#D0D0D9",
-          "#EDEDF7"
+          "#0D0B08",
+          "#28241F",
+          "#464139",
+          "#676055",
+          "#888178",
+          "#A9A49C",
+          "#CCC9C3",
+          "#F0EEEA"
         ]
       },
       "ink-tertiary": {
@@ -54,14 +54,14 @@
         "displayName": "Ink tertiary",
         "canonical": "#6B6458",
         "tonalRamp": [
-          "#0B0A11",
-          "#26262D",
-          "#44444C",
-          "#65656E",
-          "#888891",
-          "#ADADB7",
-          "#D0D0DA",
-          "#EDEDF8"
+          "#0D0B07",
+          "#28251E",
+          "#464138",
+          "#676055",
+          "#888177",
+          "#A9A49C",
+          "#CCC9C2",
+          "#F0EEEA"
         ]
       },
       "on-brand": {
@@ -70,12 +70,12 @@
         "canonical": "#FFFFFF",
         "tonalRamp": [
           "#0B0B0B",
-          "#262626",
-          "#454545",
-          "#666666",
-          "#898989",
-          "#AEAEAE",
-          "#D1D1D1",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
           "#EEEEEE"
         ]
       },
@@ -84,14 +84,14 @@
         "displayName": "Тонова плашка",
         "canonical": "#E8E1D4",
         "tonalRamp": [
-          "#0B0B0D",
-          "#262629",
-          "#454548",
-          "#666669",
-          "#89898C",
-          "#ADADB1",
-          "#D0D0D4",
-          "#EEEEF2"
+          "#0D0B08",
+          "#28251F",
+          "#464139",
+          "#666056",
+          "#878278",
+          "#A9A49C",
+          "#CCC9C3",
+          "#F0EEEA"
         ]
       },
       "accent": {
@@ -99,14 +99,14 @@
         "displayName": "Штампова фарба",
         "canonical": "#E0582F",
         "tonalRamp": [
-          "#1B0300",
-          "#481001",
-          "#7B2101",
-          "#B23402",
-          "#DF572E",
-          "#FE8866",
-          "#FEC0AE",
-          "#FDEAE4"
+          "#1C0200",
+          "#460F01",
+          "#761F00",
+          "#AA3000",
+          "#CC5C3B",
+          "#E48A6F",
+          "#FAB6A3",
+          "#FEE9E3"
         ]
       },
       "accent-text": {
@@ -114,13 +114,13 @@
         "displayName": "Штампова фарба для тексту",
         "canonical": "#B93F1C",
         "tonalRamp": [
-          "#1C0300",
-          "#4A0E00",
-          "#7C2002",
-          "#B23309",
-          "#DC5B38",
-          "#FF8767",
-          "#FEC0AF",
+          "#1C0200",
+          "#470E01",
+          "#771D01",
+          "#A8330E",
+          "#C76044",
+          "#E08C75",
+          "#F7B8A7",
           "#FFE9E3"
         ]
       },
@@ -129,14 +129,14 @@
         "displayName": "Accent container",
         "canonical": "#FDE7DF",
         "tonalRamp": [
-          "#140704",
-          "#32221C",
-          "#52413A",
-          "#74615B",
-          "#98847D",
-          "#BEA9A1",
-          "#E1CCC4",
-          "#FFE9E1"
+          "#0F0A08",
+          "#2C231F",
+          "#4C3F3A",
+          "#6F5D56",
+          "#8F7E78",
+          "#AFA29D",
+          "#D1C7C3",
+          "#F3EDEB"
         ]
       },
       "on-accent-container": {
@@ -144,14 +144,14 @@
         "displayName": "On accent container",
         "canonical": "#7A2E14",
         "tonalRamp": [
-          "#1C0300",
-          "#481100",
-          "#75290E",
-          "#9B4C32",
-          "#C36F55",
-          "#EB9479",
-          "#FEC1AD",
-          "#FFE9E2"
+          "#1B0400",
+          "#401709",
+          "#682E1C",
+          "#94482F",
+          "#B36E58",
+          "#CE9583",
+          "#E9BEB0",
+          "#FEE9E3"
         ]
       },
       "success": {
@@ -160,13 +160,13 @@
         "canonical": "#2C794C",
         "tonalRamp": [
           "#000F05",
-          "#012F17",
-          "#03532D",
-          "#28774A",
-          "#4F9C6C",
-          "#75C290",
-          "#98E6B2",
-          "#C6FFD8"
+          "#032E17",
+          "#144E2E",
+          "#277246",
+          "#55926B",
+          "#83B292",
+          "#B1D3BB",
+          "#E0F5E6"
         ]
       },
       "success-container": {
@@ -174,14 +174,14 @@
         "displayName": "Success container",
         "canonical": "#DFF3E6",
         "tonalRamp": [
-          "#020F07",
-          "#1B2B21",
-          "#394A3F",
-          "#5A6B60",
-          "#7C8E83",
-          "#A1B3A7",
-          "#C3D7CA",
-          "#E0F4E7"
+          "#070D09",
+          "#1F2822",
+          "#39463E",
+          "#55665B",
+          "#78877D",
+          "#9CA9A1",
+          "#C3CCC6",
+          "#EAF0EC"
         ]
       },
       "on-success-container": {
@@ -189,14 +189,14 @@
         "displayName": "On success container",
         "canonical": "#1B4C2F",
         "tonalRamp": [
-          "#001005",
-          "#003017",
-          "#205033",
-          "#427353",
-          "#659675",
-          "#89BC9A",
-          "#ACE0BC",
-          "#C9FED9"
+          "#020F06",
+          "#122B1B",
+          "#274B34",
+          "#3F6D4F",
+          "#658E72",
+          "#8EAE98",
+          "#B9D0BF",
+          "#E4F3E8"
         ]
       },
       "danger": {
@@ -205,13 +205,13 @@
         "canonical": "#C0392B",
         "tonalRamp": [
           "#1F0000",
-          "#4F0200",
-          "#850501",
-          "#B42D20",
-          "#DF5645",
-          "#FD8775",
-          "#FEBFB5",
-          "#FDE9E6"
+          "#4C0301",
+          "#7B150D",
+          "#AD2A1E",
+          "#CB5A4B",
+          "#E4897A",
+          "#FAB6AA",
+          "#FEE9E5"
         ]
       },
       "danger-container": {
@@ -219,14 +219,14 @@
         "displayName": "Danger container",
         "canonical": "#FBE3E0",
         "tonalRamp": [
-          "#150706",
-          "#322120",
-          "#53403D",
-          "#75605E",
-          "#998381",
-          "#BFA8A5",
-          "#E2CBC8",
-          "#FFE9E6"
+          "#100909",
+          "#2C2221",
+          "#4D3E3C",
+          "#6F5C59",
+          "#907D7B",
+          "#B0A19F",
+          "#D1C6C5",
+          "#F4EDEC"
         ]
       },
       "canvas": {
@@ -234,14 +234,14 @@
         "displayName": "Полотно",
         "canonical": "#F3EEE4",
         "tonalRamp": [
-          "#0B0B0C",
-          "#262628",
-          "#454546",
-          "#666667",
-          "#89898B",
-          "#AEAEAF",
-          "#D1D1D3",
-          "#EEEEF0"
+          "#0C0B08",
+          "#272520",
+          "#45423B",
+          "#656158",
+          "#86827A",
+          "#A8A59E",
+          "#CBC9C4",
+          "#F0EEEB"
         ]
       },
       "canvas-tint": {
@@ -249,29 +249,29 @@
         "displayName": "Canvas tint",
         "canonical": "#E9E3D6",
         "tonalRamp": [
-          "#0B0B0D",
-          "#262629",
-          "#454548",
-          "#666669",
-          "#89898C",
-          "#ADADB1",
-          "#D0D0D4",
-          "#EEEEF2"
+          "#0D0B08",
+          "#27251F",
+          "#454239",
+          "#666156",
+          "#868278",
+          "#A8A59D",
+          "#CCC9C3",
+          "#F0EEEA"
         ]
       },
       "surface": {
         "role": "neutral",
         "displayName": "Квиток",
-        "canonical": "#FFFFFF",
+        "canonical": "#FFFDF8",
         "tonalRamp": [
-          "#0B0B0B",
-          "#262626",
-          "#454545",
-          "#666666",
-          "#898989",
-          "#AEAEAE",
-          "#D1D1D1",
-          "#EEEEEE"
+          "#0C0B0A",
+          "#262523",
+          "#43423F",
+          "#63615D",
+          "#84827E",
+          "#A6A5A2",
+          "#CAC9C7",
+          "#EFEEED"
         ]
       },
       "surface-muted": {
@@ -279,14 +279,14 @@
         "displayName": "Surface muted",
         "canonical": "#EEE8DC",
         "tonalRamp": [
-          "#0B0B0D",
-          "#262628",
-          "#454547",
-          "#666668",
-          "#89898B",
-          "#ADADB0",
-          "#D0D0D3",
-          "#EEEEF1"
+          "#0D0B08",
+          "#27251F",
+          "#45423A",
+          "#666157",
+          "#868279",
+          "#A8A59D",
+          "#CBC9C3",
+          "#F0EEEB"
         ]
       },
       "hairline": {
@@ -294,14 +294,14 @@
         "displayName": "Волосина",
         "canonical": "#E2DACB",
         "tonalRamp": [
-          "#0B0B0E",
-          "#26262A",
-          "#454449",
-          "#66666A",
-          "#89898D",
-          "#ADADB2",
-          "#D0D0D5",
-          "#EEEEF3"
+          "#0D0B07",
+          "#28251E",
+          "#464138",
+          "#676054",
+          "#888276",
+          "#A9A49B",
+          "#CCC9C2",
+          "#F0EEEA"
         ]
       },
       "void-stub": {
@@ -309,14 +309,14 @@
         "displayName": "Погашений корінець",
         "canonical": "#625B50",
         "tonalRamp": [
-          "#0B0A10",
-          "#24242B",
-          "#414149",
-          "#606068",
-          "#81818A",
-          "#A4A4AD",
-          "#C8C8D1",
-          "#EDEDF7"
+          "#0D0B08",
+          "#28241F",
+          "#464139",
+          "#676055",
+          "#888178",
+          "#A9A49C",
+          "#CCC9C3",
+          "#F0EEEA"
         ]
       },
       "night-ink": {
@@ -324,14 +324,14 @@
         "displayName": "Папір",
         "canonical": "#F6F0E4",
         "tonalRamp": [
-          "#0B0B09",
-          "#272724",
-          "#454543",
-          "#666664",
-          "#898987",
-          "#AEAEAB",
-          "#D1D1CE",
-          "#EFEFEC"
+          "#0D0B08",
+          "#27251F",
+          "#45423A",
+          "#666157",
+          "#868279",
+          "#A8A59D",
+          "#CBC9C3",
+          "#F0EEEB"
         ]
       },
       "night-ink-pressed": {
@@ -339,14 +339,14 @@
         "displayName": "Night ink pressed",
         "canonical": "#DAD3C6",
         "tonalRamp": [
-          "#0B0B09",
-          "#272724",
-          "#454542",
-          "#666663",
-          "#898986",
-          "#AEAEAA",
-          "#D1D1CD",
-          "#EFEFEB"
+          "#0D0B08",
+          "#28251F",
+          "#464139",
+          "#666055",
+          "#878278",
+          "#A9A49C",
+          "#CCC9C3",
+          "#F0EEEA"
         ]
       },
       "night-ink-secondary": {
@@ -354,14 +354,14 @@
         "displayName": "Night ink secondary",
         "canonical": "#AEA698",
         "tonalRamp": [
-          "#0B0A10",
-          "#2C2721",
-          "#45444B",
-          "#66656C",
-          "#898890",
-          "#AEADB5",
-          "#D1D0D8",
-          "#EEEDF6"
+          "#0D0B07",
+          "#28251E",
+          "#474138",
+          "#676054",
+          "#888176",
+          "#AAA49B",
+          "#CCC9C2",
+          "#F0EEEA"
         ]
       },
       "night-ink-tertiary": {
@@ -369,14 +369,14 @@
         "displayName": "Night ink tertiary",
         "canonical": "#9E9688",
         "tonalRamp": [
-          "#0B0A10",
-          "#26252D",
-          "#45444C",
-          "#66656D",
-          "#898891",
-          "#AEADB6",
-          "#D1D0D9",
-          "#EEEDF7"
+          "#0D0B07",
+          "#28251E",
+          "#474138",
+          "#676054",
+          "#888176",
+          "#AAA49B",
+          "#CCC9C2",
+          "#F1EEEA"
         ]
       },
       "night-on-brand": {
@@ -384,14 +384,14 @@
         "displayName": "Night on brand",
         "canonical": "#1B1712",
         "tonalRamp": [
-          "#0B0B0E",
-          "#262629",
-          "#454548",
-          "#666669",
-          "#89898D",
-          "#ADADB2",
-          "#D0D0D5",
-          "#EEEEF2"
+          "#0C0B09",
+          "#272521",
+          "#45413D",
+          "#65605A",
+          "#86827C",
+          "#A8A4A0",
+          "#CBC9C5",
+          "#F0EEEC"
         ]
       },
       "night-brand-container": {
@@ -399,14 +399,14 @@
         "displayName": "Night brand container",
         "canonical": "#302B24",
         "tonalRamp": [
-          "#0B0A10",
-          "#2C2721",
-          "#45444B",
-          "#66656D",
-          "#898890",
-          "#AEADB6",
-          "#D1D0D9",
-          "#EEEDF7"
+          "#0D0B08",
+          "#272520",
+          "#45413B",
+          "#666059",
+          "#87817A",
+          "#A8A49F",
+          "#CCC9C4",
+          "#F0EEEB"
         ]
       },
       "night-accent": {
@@ -415,13 +415,13 @@
         "canonical": "#FF8A5B",
         "tonalRamp": [
           "#1A0400",
-          "#451400",
-          "#752902",
-          "#A93F05",
-          "#D46333",
-          "#FE895A",
-          "#FEC1A9",
-          "#FDEAE3"
+          "#431300",
+          "#702805",
+          "#A13D0A",
+          "#C2643E",
+          "#DB8F72",
+          "#F3BAA4",
+          "#FEE9E2"
         ]
       },
       "night-accent-container": {
@@ -429,14 +429,14 @@
         "displayName": "Night accent container",
         "canonical": "#3F2419",
         "tonalRamp": [
-          "#1A0400",
-          "#391F14",
-          "#5A3D31",
-          "#7D5E51",
-          "#A28173",
-          "#C8A597",
-          "#ECC8BA",
-          "#FFE9E1"
+          "#120905",
+          "#31211A",
+          "#533C33",
+          "#77594D",
+          "#977B70",
+          "#B69F96",
+          "#D6C5BE",
+          "#F7ECE8"
         ]
       },
       "night-on-accent-container": {
@@ -444,14 +444,14 @@
         "displayName": "Night on accent container",
         "canonical": "#FFD9C8",
         "tonalRamp": [
-          "#190500",
-          "#3A1E11",
-          "#5B3D2F",
-          "#7E5E4F",
-          "#A38071",
-          "#C9A595",
-          "#EDC8B7",
-          "#FFE9E0"
+          "#120805",
+          "#312119",
+          "#533C31",
+          "#78594B",
+          "#987B6E",
+          "#B79F95",
+          "#D7C5BD",
+          "#F7ECE7"
         ]
       },
       "night-success": {
@@ -459,14 +459,14 @@
         "displayName": "Night success",
         "canonical": "#5DC389",
         "tonalRamp": [
-          "#000F05",
-          "#012F19",
-          "#02532F",
-          "#037A48",
-          "#36A068",
-          "#60C68C",
-          "#85EAAE",
-          "#C5FFD9"
+          "#001005",
+          "#012E18",
+          "#00502D",
+          "#017444",
+          "#439567",
+          "#78B58F",
+          "#AAD6B9",
+          "#DCF6E5"
         ]
       },
       "night-success-container": {
@@ -474,14 +474,14 @@
         "displayName": "Night success container",
         "canonical": "#16311F",
         "tonalRamp": [
-          "#001004",
-          "#122D1B",
-          "#314D39",
-          "#516E59",
-          "#74927C",
-          "#98B7A0",
-          "#BADBC3",
-          "#D8F8E0"
+          "#050E07",
+          "#1A291F",
+          "#334839",
+          "#4D6955",
+          "#718A77",
+          "#97AB9C",
+          "#BFCEC2",
+          "#E8F1EA"
         ]
       },
       "night-on-success-container": {
@@ -489,14 +489,14 @@
         "displayName": "Night on success container",
         "canonical": "#BFEBD0",
         "tonalRamp": [
-          "#000F06",
-          "#042F1B",
-          "#274F39",
-          "#487159",
-          "#6B947C",
-          "#8FBAA0",
-          "#B2DDC3",
-          "#CFFBE0"
+          "#030E07",
+          "#152A1E",
+          "#2C4A39",
+          "#456B55",
+          "#6A8C77",
+          "#92AD9C",
+          "#BBCFC2",
+          "#E6F2EA"
         ]
       },
       "night-danger": {
@@ -504,14 +504,14 @@
         "displayName": "Night danger",
         "canonical": "#FF6B5B",
         "tonalRamp": [
-          "#1E0000",
-          "#4F0001",
-          "#850505",
-          "#B8251D",
-          "#E35143",
-          "#FD8777",
-          "#FEBFB6",
-          "#FEE9E6"
+          "#1F0000",
+          "#4C0202",
+          "#7D0E0A",
+          "#B0221B",
+          "#CF574A",
+          "#E78679",
+          "#FDB4A9",
+          "#FFE9E5"
         ]
       },
       "night-danger-container": {
@@ -519,14 +519,14 @@
         "displayName": "Night danger container",
         "canonical": "#3C1A16",
         "tonalRamp": [
-          "#1D0101",
-          "#3D1B17",
-          "#5F3A34",
-          "#835A55",
-          "#A87D77",
-          "#CEA19B",
-          "#F3C4BD",
-          "#FFE9E5"
+          "#140806",
+          "#331F1C",
+          "#573935",
+          "#7D5650",
+          "#9C7873",
+          "#BB9D99",
+          "#D9C3C0",
+          "#F9EBE9"
         ]
       },
       "night-canvas": {
@@ -534,14 +534,14 @@
         "displayName": "Графітове полотно",
         "canonical": "#14110D",
         "tonalRamp": [
-          "#0B0B0F",
-          "#26262A",
-          "#444449",
-          "#65656B",
-          "#88888E",
-          "#ADADB3",
-          "#D0D0D6",
-          "#EEEEF4"
+          "#0C0B09",
+          "#272522",
+          "#44413E",
+          "#64615C",
+          "#85827D",
+          "#A7A4A1",
+          "#CBC9C6",
+          "#EFEEEC"
         ]
       },
       "night-canvas-tint": {
@@ -549,14 +549,14 @@
         "displayName": "Night canvas tint",
         "canonical": "#1B1712",
         "tonalRamp": [
-          "#0B0B0F",
-          "#26262B",
-          "#44444A",
-          "#65656C",
-          "#88888F",
-          "#ADADB4",
-          "#D0D0D7",
-          "#EDEEF5"
+          "#0C0B09",
+          "#272521",
+          "#45413D",
+          "#65605A",
+          "#86827C",
+          "#A8A4A0",
+          "#CBC9C5",
+          "#F0EEEC"
         ]
       },
       "night-surface": {
@@ -564,14 +564,14 @@
         "displayName": "Квиток (ніч)",
         "canonical": "#221E19",
         "tonalRamp": [
-          "#0B0A10",
-          "#2C2721",
-          "#45444B",
-          "#66656C",
-          "#898890",
-          "#AEADB5",
-          "#D1D0D8",
-          "#EEEDF6"
+          "#0C0B09",
+          "#272522",
+          "#45413D",
+          "#65605B",
+          "#86827C",
+          "#A8A4A0",
+          "#CBC9C5",
+          "#F0EEEC"
         ]
       },
       "night-surface-raised": {
@@ -579,14 +579,14 @@
         "displayName": "Night surface raised",
         "canonical": "#2C2721",
         "tonalRamp": [
-          "#0B0A10",
-          "#2C2721",
-          "#45444C",
-          "#66656D",
-          "#898891",
-          "#AEADB6",
-          "#D1D0D9",
-          "#EEEDF7"
+          "#0D0B09",
+          "#272421",
+          "#45413C",
+          "#66605A",
+          "#87817B",
+          "#A8A49F",
+          "#CCC8C5",
+          "#F0EEEC"
         ]
       },
       "night-surface-muted": {
@@ -594,14 +594,14 @@
         "displayName": "Night surface muted",
         "canonical": "#302B24",
         "tonalRamp": [
-          "#0B0A10",
-          "#2C2721",
-          "#45444B",
-          "#66656D",
-          "#898890",
-          "#AEADB6",
-          "#D1D0D9",
-          "#EEEDF7"
+          "#0D0B08",
+          "#272520",
+          "#45413B",
+          "#666059",
+          "#87817A",
+          "#A8A49F",
+          "#CCC9C4",
+          "#F0EEEB"
         ]
       },
       "night-hairline": {
@@ -609,14 +609,14 @@
         "displayName": "Волосина (ніч)",
         "canonical": "#363029",
         "tonalRamp": [
-          "#0B0A11",
-          "#26252D",
-          "#45444C",
-          "#66656E",
-          "#898891",
-          "#AEACB7",
-          "#D1CFDA",
-          "#EEEDF8"
+          "#0D0B08",
+          "#282420",
+          "#46413B",
+          "#676058",
+          "#87817A",
+          "#A9A49F",
+          "#CCC8C4",
+          "#F0EEEB"
         ]
       },
       "night-void-stub": {
@@ -624,14 +624,14 @@
         "displayName": "Погашений корінець (ніч)",
         "canonical": "#4F4A42",
         "tonalRamp": [
-          "#0B0A10",
-          "#25242A",
-          "#424148",
-          "#616067",
-          "#828189",
-          "#A5A4AC",
-          "#C9C8D0",
-          "#EEEDF6"
+          "#0C0B08",
+          "#272520",
+          "#45413B",
+          "#666058",
+          "#86827A",
+          "#A8A49E",
+          "#CBC9C4",
+          "#F0EEEB"
         ]
       },
       "cat-music": {
@@ -639,13 +639,13 @@
         "displayName": "Cat music",
         "canonical": "#6D4AC9",
         "tonalRamp": [
-          "#0E002B",
-          "#2C0167",
-          "#4C1E9E",
-          "#6B48C7",
-          "#8D6EF0",
-          "#AF9DFD",
-          "#D0CAFC",
+          "#0E0128",
+          "#281356",
+          "#462B88",
+          "#6644BE",
+          "#856DD8",
+          "#A696EC",
+          "#C9C0FF",
           "#EEECFE"
         ]
       },
@@ -654,14 +654,14 @@
         "displayName": "Cat music stub",
         "canonical": "#6041B1",
         "tonalRamp": [
-          "#0E002B",
-          "#2C0267",
-          "#4B2696",
-          "#6A4DBD",
-          "#8C72E6",
-          "#AF9DFD",
-          "#D1C9FD",
-          "#EEECFF"
+          "#0D0326",
+          "#281651",
+          "#452F82",
+          "#6549B5",
+          "#8470D0",
+          "#A698E5",
+          "#C9C1FA",
+          "#EEECFE"
         ]
       },
       "cat-music-wash": {
@@ -669,14 +669,14 @@
         "displayName": "Cat music wash",
         "canonical": "#EBE4FB",
         "tonalRamp": [
-          "#0D0816",
-          "#292334",
-          "#474154",
-          "#686276",
-          "#8C859A",
-          "#B1AAC0",
-          "#D4CDE3",
-          "#F1EBFF"
+          "#0C0A10",
+          "#26232D",
+          "#443F4E",
+          "#645E71",
+          "#847F90",
+          "#A7A2B1",
+          "#CAC7D2",
+          "#EFEDF4"
         ]
       },
       "cat-sport": {
@@ -685,13 +685,13 @@
         "canonical": "#0F7F73",
         "tonalRamp": [
           "#000F0C",
-          "#022E29",
-          "#005149",
-          "#03776B",
-          "#3A9B8E",
-          "#63C1B4",
-          "#87E5D7",
-          "#B8FFF3"
+          "#022C27",
+          "#044D45",
+          "#0A7166",
+          "#459287",
+          "#79B2A9",
+          "#ABD3CC",
+          "#DCF5F0"
         ]
       },
       "cat-sport-stub": {
@@ -700,13 +700,13 @@
         "canonical": "#0D7065",
         "tonalRamp": [
           "#000F0C",
-          "#022E28",
-          "#005148",
-          "#18766A",
-          "#459A8E",
-          "#6CC0B3",
-          "#8FE4D6",
-          "#B8FFF3"
+          "#022C27",
+          "#034D45",
+          "#157065",
+          "#4D9086",
+          "#7EB1A8",
+          "#AED2CB",
+          "#DEF4F0"
         ]
       },
       "cat-sport-wash": {
@@ -714,14 +714,14 @@
         "displayName": "Cat sport wash",
         "canonical": "#DDF0EC",
         "tonalRamp": [
-          "#020E0C",
-          "#1B2A27",
-          "#394946",
-          "#5A6A67",
-          "#7C8D8A",
-          "#A0B2AF",
-          "#C3D6D2",
-          "#E0F3EF"
+          "#070C0B",
+          "#1F2725",
+          "#394543",
+          "#556562",
+          "#778683",
+          "#9CA8A5",
+          "#C3CBC9",
+          "#EAF0EF"
         ]
       },
       "cat-art": {
@@ -729,14 +729,14 @@
         "displayName": "Cat art",
         "canonical": "#C43B6B",
         "tonalRamp": [
-          "#1E0008",
-          "#4C0221",
-          "#81043C",
-          "#B1275B",
-          "#DB517E",
-          "#FE7FA3",
-          "#FFBCCB",
-          "#FCE9ED"
+          "#1D0009",
+          "#4A0020",
+          "#78103A",
+          "#A92457",
+          "#C85679",
+          "#E1859D",
+          "#F8B3C3",
+          "#FFE8ED"
         ]
       },
       "cat-art-stub": {
@@ -745,13 +745,13 @@
         "canonical": "#AC345E",
         "tonalRamp": [
           "#1D0009",
-          "#4C0121",
-          "#81033D",
-          "#AB335D",
-          "#D4597F",
-          "#FE7FA4",
-          "#FFBCCC",
-          "#FDE8ED"
+          "#470720",
+          "#731B3B",
+          "#A32F58",
+          "#C25C7A",
+          "#DC899E",
+          "#F4B5C4",
+          "#FFE8ED"
         ]
       },
       "cat-art-wash": {
@@ -759,14 +759,14 @@
         "displayName": "Cat art wash",
         "canonical": "#FBE1EA",
         "tonalRamp": [
-          "#15060C",
-          "#332027",
-          "#533E46",
-          "#755F67",
-          "#99828A",
-          "#BFA6AF",
-          "#E3C9D2",
-          "#FFE7EF"
+          "#10090B",
+          "#2D2125",
+          "#4D3D43",
+          "#705A62",
+          "#907C83",
+          "#B0A0A6",
+          "#D1C5C9",
+          "#F4ECEF"
         ]
       },
       "cat-food": {
@@ -775,13 +775,13 @@
         "canonical": "#C96A1E",
         "tonalRamp": [
           "#170600",
-          "#3E1C02",
-          "#6C3300",
-          "#9C4D04",
-          "#CB6C21",
-          "#F4914D",
-          "#FEC29E",
-          "#FDEADF"
+          "#3C1A02",
+          "#673103",
+          "#954A07",
+          "#BA6B33",
+          "#D5946B",
+          "#EEBEA0",
+          "#FEEADE"
         ]
       },
       "cat-food-stub": {
@@ -790,12 +790,12 @@
         "canonical": "#B15D1A",
         "tonalRamp": [
           "#170600",
-          "#3E1B01",
-          "#6B3404",
-          "#9D4D00",
-          "#C67032",
-          "#EE9559",
-          "#FFC29C",
+          "#3C1A01",
+          "#673103",
+          "#954A06",
+          "#B66E3D",
+          "#D09671",
+          "#EABFA4",
           "#FEEADE"
         ]
       },
@@ -804,14 +804,14 @@
         "displayName": "Cat food wash",
         "canonical": "#FBEBD9",
         "tonalRamp": [
-          "#130901",
-          "#302416",
-          "#4F4334",
-          "#716454",
-          "#958676",
-          "#BAAB9A",
-          "#DECEBD",
-          "#FCECDA"
+          "#0E0A06",
+          "#2B241C",
+          "#4A4035",
+          "#6C5F50",
+          "#8C8073",
+          "#ADA398",
+          "#CFC8C0",
+          "#F2EEE8"
         ]
       },
       "cat-games": {
@@ -820,13 +820,13 @@
         "canonical": "#2F63C4",
         "tonalRamp": [
           "#000827",
-          "#001F60",
-          "#083C99",
-          "#2C60C1",
-          "#4F85EA",
-          "#81AEFD",
-          "#B8D2FF",
-          "#E7EFFD"
+          "#072153",
+          "#173D84",
+          "#2A5CB9",
+          "#5380D3",
+          "#80A5E8",
+          "#AECAFC",
+          "#E6EFFF"
         ]
       },
       "cat-games-stub": {
@@ -834,14 +834,14 @@
         "displayName": "Cat games stub",
         "canonical": "#2957AC",
         "tonalRamp": [
-          "#000727",
-          "#001F5F",
-          "#113E91",
-          "#3362B8",
-          "#5587E0",
-          "#80AEFE",
-          "#B9D2FD",
-          "#E6EFFE"
+          "#010924",
+          "#0A224F",
+          "#1C3F7E",
+          "#305DB0",
+          "#5881CB",
+          "#83A5E1",
+          "#B1CAF7",
+          "#E6EFFF"
         ]
       },
       "cat-games-wash": {
@@ -849,14 +849,14 @@
         "displayName": "Cat games wash",
         "canonical": "#E1EAFB",
         "tonalRamp": [
-          "#060B16",
-          "#202633",
-          "#3E4553",
-          "#5F6675",
-          "#818999",
-          "#A6AEBE",
-          "#C9D1E2",
-          "#E6EFFF"
+          "#090B10",
+          "#21252D",
+          "#3D424D",
+          "#5A616F",
+          "#7C838F",
+          "#A0A5B0",
+          "#C5C9D1",
+          "#ECEEF3"
         ]
       },
       "cat-outdoors": {
@@ -865,13 +865,13 @@
         "canonical": "#3E7D3A",
         "tonalRamp": [
           "#001000",
-          "#023001",
-          "#11540F",
-          "#387734",
-          "#5C9B57",
-          "#80C17B",
-          "#A3E59D",
-          "#CCFFC7"
+          "#0B2D0A",
+          "#1F4E1D",
+          "#347131",
+          "#5D9259",
+          "#89B285",
+          "#B5D3B2",
+          "#E2F5E0"
         ]
       },
       "cat-outdoors-stub": {
@@ -879,14 +879,14 @@
         "displayName": "Cat outdoors stub",
         "canonical": "#376E33",
         "tonalRamp": [
-          "#001000",
-          "#013100",
-          "#1B5318",
-          "#3E753A",
-          "#619A5C",
-          "#86BF80",
-          "#A8E3A2",
-          "#CCFFC6"
+          "#011001",
+          "#0F2D0E",
+          "#244D21",
+          "#3B7037",
+          "#62905E",
+          "#8CB188",
+          "#B7D2B4",
+          "#E3F4E1"
         ]
       },
       "cat-outdoors-wash": {
@@ -894,14 +894,14 @@
         "displayName": "Cat outdoors wash",
         "canonical": "#E4F1E2",
         "tonalRamp": [
-          "#060E05",
-          "#202A1E",
-          "#3E483C",
-          "#5F6A5D",
-          "#818D80",
-          "#A6B2A4",
-          "#C9D5C7",
-          "#E6F3E4"
+          "#090C08",
+          "#212720",
+          "#3D453B",
+          "#5A6558",
+          "#7C867A",
+          "#A0A89E",
+          "#C5CBC4",
+          "#ECF0EB"
         ]
       },
       "cat-social": {
@@ -910,13 +910,13 @@
         "canonical": "#B8562F",
         "tonalRamp": [
           "#1A0400",
-          "#461400",
-          "#762803",
-          "#A4441B",
-          "#CD6942",
-          "#F68E67",
-          "#FFC0A9",
-          "#FEEAE2"
+          "#431401",
+          "#6F2808",
+          "#9D4119",
+          "#BC6849",
+          "#D69279",
+          "#EFBCA9",
+          "#FFE9E1"
         ]
       },
       "cat-social-stub": {
@@ -925,13 +925,13 @@
         "canonical": "#A24C29",
         "tonalRamp": [
           "#1A0400",
-          "#451501",
-          "#762801",
-          "#9F4926",
-          "#C76D4A",
-          "#F0926E",
-          "#FEC1AA",
-          "#FEEAE2"
+          "#411503",
+          "#6B2C12",
+          "#984523",
+          "#B76C4F",
+          "#D1947D",
+          "#EBBDAC",
+          "#FFE9E1"
         ]
       },
       "cat-social-wash": {
@@ -939,14 +939,14 @@
         "displayName": "Cat social wash",
         "canonical": "#FAE5DA",
         "tonalRamp": [
-          "#140803",
-          "#32231A",
-          "#524138",
-          "#746258",
-          "#98857B",
-          "#BDA99F",
-          "#E1CCC1",
-          "#FFEADF"
+          "#0F0A07",
+          "#2C231E",
+          "#4C3F38",
+          "#6E5D54",
+          "#8E7F76",
+          "#AFA29B",
+          "#D1C7C2",
+          "#F3EDEA"
         ]
       },
       "cat-comedy": {
@@ -955,13 +955,13 @@
         "canonical": "#A07813",
         "tonalRamp": [
           "#110A00",
-          "#332400",
-          "#594102",
-          "#826006",
-          "#AA8223",
-          "#D1A74F",
-          "#F5CB73",
-          "#FFECC9"
+          "#312200",
+          "#553E04",
+          "#7B5B0A",
+          "#9E7D35",
+          "#BCA16C",
+          "#DAC7A1",
+          "#F9EDD6"
         ]
       },
       "cat-comedy-stub": {
@@ -970,13 +970,13 @@
         "canonical": "#8D6A11",
         "tonalRamp": [
           "#110A00",
-          "#322402",
-          "#594100",
-          "#826002",
-          "#A78333",
-          "#CDA85A",
-          "#F2CC7D",
-          "#FFECC9"
+          "#312202",
+          "#553E03",
+          "#7B5C08",
+          "#9B7E3E",
+          "#BAA272",
+          "#D9C7A5",
+          "#F8EDD8"
         ]
       },
       "cat-comedy-wash": {
@@ -984,14 +984,14 @@
         "displayName": "Cat comedy wash",
         "canonical": "#F7ECD2",
         "tonalRamp": [
-          "#110A00",
-          "#2E2511",
-          "#4D442E",
-          "#6F654E",
-          "#928871",
-          "#B8AD94",
-          "#DBD0B7",
-          "#F9EED4"
+          "#0E0B05",
+          "#292519",
+          "#484131",
+          "#6A604A",
+          "#8A826E",
+          "#ABA495",
+          "#CEC9BD",
+          "#F1EEE7"
         ]
       },
       "cat-kids": {
@@ -999,14 +999,14 @@
         "displayName": "Cat kids",
         "canonical": "#1F8A8A",
         "tonalRamp": [
-          "#000E0E",
-          "#012D2D",
-          "#025050",
-          "#037575",
-          "#369A9A",
-          "#60C0C0",
-          "#84E4E3",
-          "#B2FFFE"
+          "#000E0F",
+          "#012C2C",
+          "#004C4D",
+          "#007070",
+          "#439190",
+          "#78B1B1",
+          "#AAD2D2",
+          "#DCF4F4"
         ]
       },
       "cat-kids-stub": {
@@ -1015,13 +1015,13 @@
         "canonical": "#1B7979",
         "tonalRamp": [
           "#000E0E",
-          "#012D2D",
-          "#025050",
-          "#137575",
-          "#439998",
-          "#6ABFBE",
-          "#8EE2E2",
-          "#B3FFFE"
+          "#012C2C",
+          "#084C4C",
+          "#106F6F",
+          "#4B908F",
+          "#7DB0AF",
+          "#ADD2D1",
+          "#DDF4F3"
         ]
       },
       "cat-kids-wash": {
@@ -1029,14 +1029,14 @@
         "displayName": "Cat kids wash",
         "canonical": "#D9EFEF",
         "tonalRamp": [
-          "#010E0E",
-          "#192A2A",
-          "#374949",
-          "#576A6B",
-          "#7A8E8E",
-          "#9EB3B3",
-          "#C0D6D6",
-          "#DEF4F4"
+          "#070C0C",
+          "#1D2727",
+          "#374545",
+          "#536565",
+          "#758686",
+          "#9BA8A8",
+          "#C1CBCB",
+          "#EAF0F0"
         ]
       },
       "cat-tours": {
@@ -1045,13 +1045,13 @@
         "canonical": "#5F7F1F",
         "tonalRamp": [
           "#070E00",
-          "#1D2C00",
-          "#374E03",
-          "#53720B",
-          "#75973A",
-          "#99BC60",
-          "#BBE083",
-          "#D8FEA0"
+          "#1D2A02",
+          "#354A03",
+          "#4F6D08",
+          "#728E44",
+          "#97AF76",
+          "#BFD1A7",
+          "#E8F3DA"
         ]
       },
       "cat-tours-stub": {
@@ -1060,13 +1060,13 @@
         "canonical": "#54701B",
         "tonalRamp": [
           "#070E00",
-          "#1E2C00",
-          "#384E03",
-          "#55711D",
-          "#779544",
-          "#9BBB69",
-          "#BEDF8B",
-          "#DBFDA8"
+          "#1D2A01",
+          "#364A09",
+          "#516C1A",
+          "#738D4B",
+          "#99AE7A",
+          "#C0D0AA",
+          "#E9F3DC"
         ]
       },
       "cat-tours-wash": {
@@ -1074,14 +1074,14 @@
         "displayName": "Cat tours wash",
         "canonical": "#ECF0E4",
         "tonalRamp": [
-          "#0A0C05",
-          "#25281F",
-          "#43473D",
-          "#64685D",
-          "#878B80",
-          "#ACB0A4",
-          "#CFD3C7",
-          "#ECF0E4"
+          "#0B0C09",
+          "#242621",
+          "#41433C",
+          "#606359",
+          "#81847B",
+          "#A4A69F",
+          "#C8CAC4",
+          "#EEEFEB"
         ]
       },
       "cat-conference": {
@@ -1089,14 +1089,14 @@
         "displayName": "Cat conference",
         "canonical": "#933FA8",
         "tonalRamp": [
-          "#17001D",
-          "#3F024C",
-          "#6A0F7E",
-          "#8F3BA4",
-          "#B560CB",
-          "#DD86F3",
-          "#F0BAFF",
-          "#F9E7FE"
+          "#17001E",
+          "#3A0C44",
+          "#60216F",
+          "#89379D",
+          "#A762B9",
+          "#C48DD3",
+          "#E1B8EC",
+          "#FAE7FF"
         ]
       },
       "cat-conference-stub": {
@@ -1104,14 +1104,14 @@
         "displayName": "Cat conference stub",
         "canonical": "#813794",
         "tonalRamp": [
-          "#17001D",
-          "#3F024C",
-          "#671B79",
-          "#8B419F",
-          "#B166C5",
-          "#D88BED",
-          "#F0BBFE",
-          "#F9E7FE"
+          "#16011C",
+          "#381042",
+          "#5D266B",
+          "#853E98",
+          "#A466B5",
+          "#C190CF",
+          "#DFBAE9",
+          "#FAE7FF"
         ]
       },
       "cat-conference-wash": {
@@ -1119,59 +1119,14 @@
         "displayName": "Cat conference wash",
         "canonical": "#F2E8F5",
         "tonalRamp": [
-          "#0F0811",
-          "#2B232D",
-          "#4A424C",
-          "#6B636E",
-          "#8F8591",
-          "#B4AAB6",
-          "#D7CDDA",
-          "#F4EAF7"
-        ]
-      },
-      "cat-cinema": {
-        "role": "tertiary",
-        "displayName": "Cat cinema",
-        "canonical": "#A6308A",
-        "tonalRamp": [
-          "#1B0014",
-          "#470039",
-          "#790062",
-          "#A42E88",
-          "#CC55AD",
-          "#F57BD3",
-          "#FFB6E8",
-          "#FFE6F6"
-        ]
-      },
-      "cat-cinema-stub": {
-        "role": "tertiary",
-        "displayName": "Cat cinema stub",
-        "canonical": "#922A79",
-        "tonalRamp": [
-          "#1B0014",
-          "#470038",
-          "#770761",
-          "#9F3785",
-          "#C75CAA",
-          "#EF81CF",
-          "#FFB7E8",
-          "#FFE6F6"
-        ]
-      },
-      "cat-cinema-wash": {
-        "role": "tertiary",
-        "displayName": "Cat cinema wash",
-        "canonical": "#F6E5F1",
-        "tonalRamp": [
-          "#12070F",
-          "#2E222B",
-          "#4D404A",
-          "#70616C",
-          "#93848F",
-          "#B8A8B3",
-          "#DCCBD7",
-          "#FAE9F5"
+          "#0D0A0D",
+          "#282329",
+          "#463F48",
+          "#665E69",
+          "#877F89",
+          "#A9A2AA",
+          "#CCC7CD",
+          "#F0EDF1"
         ]
       },
       "cat-unknown": {
@@ -1179,14 +1134,14 @@
         "displayName": "Cat unknown",
         "canonical": "#6B675E",
         "tonalRamp": [
-          "#0E0B05",
-          "#2A261E",
-          "#48453C",
-          "#6A665D",
-          "#8D897F",
-          "#B2ADA4",
-          "#D5D1C6",
-          "#F3EEE4"
+          "#0C0B08",
+          "#272520",
+          "#45423B",
+          "#656158",
+          "#85827A",
+          "#A8A59E",
+          "#CBC9C4",
+          "#F0EEEB"
         ]
       },
       "cat-unknown-stub": {
@@ -1194,14 +1149,14 @@
         "displayName": "Cat unknown stub",
         "canonical": "#5E5B53",
         "tonalRamp": [
-          "#0D0B05",
-          "#29261F",
-          "#48453D",
-          "#69665E",
-          "#8C8980",
-          "#B1AEA5",
-          "#D4D1C7",
-          "#F2EEE5"
+          "#0C0B09",
+          "#262521",
+          "#44423C",
+          "#646159",
+          "#85827B",
+          "#A7A59F",
+          "#CBC9C5",
+          "#EFEEEC"
         ]
       },
       "cat-unknown-wash": {
@@ -1209,14 +1164,14 @@
         "displayName": "Cat unknown wash",
         "canonical": "#EDEBE4",
         "tonalRamp": [
-          "#0C0B07",
-          "#282621",
-          "#47453F",
-          "#686660",
-          "#8B8983",
-          "#B0AEA7",
-          "#D3D1CA",
-          "#F0EEE7"
+          "#0C0B09",
+          "#262522",
+          "#43423E",
+          "#63615B",
+          "#84827D",
+          "#A6A5A1",
+          "#CAC9C6",
+          "#EFEEEC"
         ]
       }
     },
@@ -1332,11 +1287,6 @@
         "name": "press",
         "value": "scale 0.98 (таббар і створення 0.94), spring(response 0.28, damping 0.7)",
         "purpose": "Натискна поверхня сідає й повертається; зі зменшеним рухом без просідання."
-      },
-      {
-        "name": "unfold",
-        "value": "spring(response 0.32, damping 0.86)",
-        "purpose": "Єдиний морф застосунку: квиток розгортається в деталі чи квиток на весь екран (iOS 18 .navigationTransition(.zoom), Android Unfold у ui/Morph.kt) і складається назад; зі зменшеним рухом — згасання."
       }
     ],
     "breakpoints": [
@@ -1362,7 +1312,7 @@
       "refersTo": "button-secondary",
       "description": "Тонова плашка brand-container з тим самим кутом квитка.",
       "html": "<button class=\"ds-btn-secondary\">Купити квиток</button>",
-      "css": ".ds-btn-secondary{background:#E8E1D4;color:#1B1712;height:52px;padding:0 24px;min-width:260px;border:none;border-radius:14px;font:600 16px/20px -apple-system, 'SF Pro Text', Roboto, sans-serif;cursor:pointer;transition: transform .28s cubic-bezier(.34,1.56,.64,1);} .ds-btn-secondary:hover{background:#DCDCE1} .ds-btn-secondary:active{transform:scale(.98)} .ds-btn-secondary:focus-visible{outline:2px solid #1B1712;outline-offset:3px}"
+      "css": ".ds-btn-secondary{background:#E8E1D4;color:#1B1712;height:52px;padding:0 24px;min-width:260px;border:none;border-radius:14px;font:600 16px/20px -apple-system, 'SF Pro Text', Roboto, sans-serif;cursor:pointer;transition: transform .28s cubic-bezier(.34,1.56,.64,1);} .ds-btn-secondary:hover{background:#E2DACB} .ds-btn-secondary:active{transform:scale(.98)} .ds-btn-secondary:focus-visible{outline:2px solid #1B1712;outline-offset:3px}"
     },
     {
       "name": "Filter Chips",
@@ -1370,7 +1320,7 @@
       "refersTo": "chip",
       "description": "Пігулки 38: невибрана біла, вибрана залита чорнилом; крапка категорії опційна.",
       "html": "<div class=\"ds-chips\"><button class=\"ds-chip ds-chip-on\">Сьогодні</button><button class=\"ds-chip\">Безкоштовно</button><button class=\"ds-chip\"><span class=\"ds-dot\"></span>Стендап</button></div>",
-      "css": ".ds-chips{display:flex;gap:8px;padding:16px;background:#F3EEE4} .ds-chip{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;background:#FFFFFF;color:#1B1712;border:none;border-radius:9999px;font:500 15px/20px -apple-system, 'SF Pro Text', Roboto, sans-serif;cursor:pointer;transition: transform .28s cubic-bezier(.34,1.56,.64,1);} .ds-chip:active{transform:scale(.98)} .ds-chip:focus-visible{outline:2px solid #1B1712;outline-offset:2px} .ds-chip-on{background:#1B1712;color:#FFFFFF} .ds-dot{width:8px;height:8px;border-radius:50%;background:#A07813}"
+      "css": ".ds-chips{display:flex;gap:8px;padding:16px;background:#F3EEE4} .ds-chip{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;background:#FFFDF8;color:#1B1712;border:none;border-radius:9999px;font:500 15px/20px -apple-system, 'SF Pro Text', Roboto, sans-serif;cursor:pointer;transition: transform .28s cubic-bezier(.34,1.56,.64,1);} .ds-chip:active{transform:scale(.98)} .ds-chip:focus-visible{outline:2px solid #1B1712;outline-offset:2px} .ds-chip-on{background:#1B1712;color:#FFFFFF} .ds-dot{width:8px;height:8px;border-radius:50%;background:#A07813}"
     },
     {
       "name": "Search Field",
@@ -1378,7 +1328,7 @@
       "refersTo": "search-field",
       "description": "Пігулка пошуку 50; кругла кнопка фільтрів із лічильником на accent-text.",
       "html": "<div class=\"ds-search-wrap\"><label class=\"ds-search\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"M15.5 15.5 20 20\"/></svg><input placeholder=\"Подія, місце, артист\"></label><button class=\"ds-filters\" aria-label=\"Фільтри\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><path d=\"M4 7h16M4 12h16M4 17h16\"/></svg><span>2</span></button></div>",
-      "css": ".ds-search-wrap{display:flex;gap:8px;padding:16px;background:#F3EEE4} .ds-search{flex:1;display:flex;align-items:center;gap:12px;height:50px;padding:0 16px;background:#FFFFFF;color:#625B50;border-radius:9999px} .ds-search input{flex:1;border:none;outline:none;background:transparent;color:#1B1712;caret-color:#1B1712;font:400 16px/22px -apple-system, 'SF Pro Text', Roboto, sans-serif} .ds-search:focus-within{box-shadow:0 0 0 2px #1B1712} .ds-filters{position:relative;width:48px;height:48px;border:none;border-radius:50%;background:#FFFFFF;color:#1B1712;cursor:pointer} .ds-filters:focus-visible{outline:2px solid #1B1712;outline-offset:2px} .ds-filters span{position:absolute;top:-2px;right:-2px;width:18px;height:18px;border-radius:50%;background:#B93F1C;color:#FFFFFF;font:600 11px/18px -apple-system, 'SF Pro Text', Roboto, sans-serif}"
+      "css": ".ds-search-wrap{display:flex;gap:8px;padding:16px;background:#F3EEE4} .ds-search{flex:1;display:flex;align-items:center;gap:12px;height:50px;padding:0 16px;background:#FFFDF8;color:#625B50;border-radius:9999px} .ds-search input{flex:1;border:none;outline:none;background:transparent;color:#1B1712;caret-color:#1B1712;font:400 16px/22px -apple-system, 'SF Pro Text', Roboto, sans-serif} .ds-search:focus-within{box-shadow:0 0 0 2px #1B1712} .ds-filters{position:relative;width:48px;height:48px;border:none;border-radius:50%;background:#FFFDF8;color:#1B1712;cursor:pointer} .ds-filters:focus-visible{outline:2px solid #1B1712;outline-offset:2px} .ds-filters span{position:absolute;top:-2px;right:-2px;width:18px;height:18px;border-radius:50%;background:#B93F1C;color:#FFFFFF;font:600 11px/18px -apple-system, 'SF Pro Text', Roboto, sans-serif}"
     },
     {
       "name": "Labelled Field",
@@ -1386,7 +1336,7 @@
       "refersTo": "input-field",
       "description": "Підпис overline над білим полем радіуса 12 без рамки.",
       "html": "<div class=\"ds-field-wrap\"><label class=\"ds-field\"><span class=\"ds-field-label\">Назва події</span><input value=\"Настолки в суботу\"></label><span class=\"ds-field-hint\">Видно всім на мапі</span></div>",
-      "css": ".ds-field-wrap{padding:16px;background:#F3EEE4;display:grid;gap:6px} .ds-field{display:grid;gap:8px} .ds-field-label{color:#6B6458;font:600 11px/14px -apple-system, 'SF Pro Text', Roboto, sans-serif;letter-spacing:1px;text-transform:uppercase} .ds-field input{height:56px;padding:0 16px;border:none;border-radius:12px;background:#FFFFFF;color:#1B1712;caret-color:#1B1712;font:400 16px/22px -apple-system, 'SF Pro Text', Roboto, sans-serif;outline:none} .ds-field input:focus-visible{box-shadow:0 0 0 2px #1B1712} .ds-field-hint{color:#6B6458;font:400 13px/18px -apple-system, 'SF Pro Text', Roboto, sans-serif}"
+      "css": ".ds-field-wrap{padding:16px;background:#F3EEE4;display:grid;gap:6px} .ds-field{display:grid;gap:8px} .ds-field-label{color:#6B6458;font:600 11px/14px -apple-system, 'SF Pro Text', Roboto, sans-serif;letter-spacing:1px;text-transform:uppercase} .ds-field input{height:56px;padding:0 16px;border:none;border-radius:12px;background:#FFFDF8;color:#1B1712;caret-color:#1B1712;font:400 16px/22px -apple-system, 'SF Pro Text', Roboto, sans-serif;outline:none} .ds-field input:focus-visible{box-shadow:0 0 0 2px #1B1712} .ds-field-hint{color:#6B6458;font:400 13px/18px -apple-system, 'SF Pro Text', Roboto, sans-serif}"
     },
     {
       "name": "Event Ticket",
@@ -1394,7 +1344,7 @@
       "refersTo": "ticket",
       "description": "Квиток: поверхня з назвою, «Збирає …» і тихою причиною показу; перфорація з вирізами; корінець кольору жанру з жанром, часом і місцями; штамп лише для стану.",
       "html": "<div class=\"ds-wrap\"><a class=\"ds-ticket\" href=\"#\"><div class=\"ds-main\"><span class=\"ds-stamp\">Лишилось 3</span><h3 class=\"ds-title\">Йдемо разом: Великий Стендап на Подолі</h3><p class=\"ds-host\"><b>Т</b>Збирає Тарас</p><p class=\"ds-place\"><i></i>F-Bar, Київ</p><p class=\"ds-reason\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 19c.8-3.2 3.3-5 6.5-5s5.7 1.8 6.5 5\"/><circle cx=\"17\" cy=\"9\" r=\"2.5\"/><path d=\"M17.5 14c2.2.3 3.6 1.9 4 5\"/></svg>Від людей</p></div><div class=\"ds-stub\"><span class=\"ds-genre\">СТЕНДАП</span><span class=\"ds-time\">19:00</span><span class=\"ds-day\">СЬОГОДНІ</span><span class=\"ds-day\">0/3</span></div></a><a class=\"ds-ticket ds-void\" href=\"#\"><div class=\"ds-main\"><span class=\"ds-stamp ds-stamp-no\">Скасовано</span><h3 class=\"ds-title\">Настолки в суботу</h3><p class=\"ds-place\"><i></i>Antresoli, Київ</p></div><div class=\"ds-stub\"><span class=\"ds-genre\">ІГРИ</span><span class=\"ds-time\">18:00</span><span class=\"ds-day\">СБ</span></div></a></div>",
-      "css": ".ds-wrap{padding:16px;background:#F3EEE4;display:flex;gap:12px;align-items:stretch} .ds-ticket{display:flex;width:340px;border-radius:14px;overflow:hidden;background:#FFFFFF;color:#1B1712;text-decoration:none;transition: transform .28s cubic-bezier(.34,1.56,.64,1);position:relative} .ds-ticket:active{transform:scale(.98)} .ds-ticket:focus-visible{outline:2px solid #1B1712;outline-offset:3px} .ds-main{flex:1;padding:16px;display:grid;gap:8px} .ds-title{margin:0;font:700 20px/23px 'Sofia Sans Condensed', 'Arial Narrow', sans-serif} .ds-place{display:flex;align-items:center;gap:8px;color:#625B50;font:400 13px/18px -apple-system, 'SF Pro Text', Roboto, sans-serif} .ds-place i{width:8px;height:8px;border-radius:50%;background:#A07813} .ds-stub{width:84px;flex:none;background:#8D6A11;color:#fff;display:grid;place-content:center;justify-items:center;gap:2px;border-left:2.5px dotted #F3EEE4;position:relative} .ds-stub::before,.ds-stub::after{content:'';position:absolute;left:-8.5px;width:14px;height:14px;border-radius:50%;background:#F3EEE4} .ds-stub::before{top:-7px} .ds-stub::after{bottom:-7px} .ds-time{font:800 34px/36px 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;font-variant-numeric:tabular-nums} .ds-day{font:600 11px/14px -apple-system, 'SF Pro Text', Roboto, sans-serif;letter-spacing:.6px} .ds-stamp{justify-self:start;padding:3px 7px;border:1.5px solid #B93F1C;border-radius:5px;color:#B93F1C;font:800 13px/15px 'Sofia Sans Condensed', 'Arial Narrow', sans-serif;letter-spacing:.8px;text-transform:uppercase;transform:rotate(-4deg)} .ds-wrap{flex-wrap:wrap} .ds-genre{font:800 13px/15px 'Sofia Sans Condensed', 'Arial Narrow', sans-serif;letter-spacing:.6px;margin-bottom:4px} .ds-host{display:flex;align-items:center;gap:6px;margin:0;color:#625B50;font:400 13px/18px -apple-system, 'SF Pro Text', Roboto, sans-serif} .ds-host b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#E8E1D4;color:#1B1712;font:700 11px/1 -apple-system, 'SF Pro Text', Roboto, sans-serif} .ds-reason{display:flex;align-items:center;gap:4px;margin:0;color:#6B6458;font:400 13px/18px -apple-system, 'SF Pro Text', Roboto, sans-serif} .ds-void .ds-stub{background:#625B50} .ds-stamp-no{border-color:#C0392B;color:#C0392B}"
+      "css": ".ds-wrap{padding:16px;background:#F3EEE4;display:flex;gap:12px;align-items:stretch} .ds-ticket{display:flex;width:340px;border-radius:14px;overflow:hidden;background:#FFFDF8;color:#1B1712;text-decoration:none;transition: transform .28s cubic-bezier(.34,1.56,.64,1);position:relative} .ds-ticket:active{transform:scale(.98)} .ds-ticket:focus-visible{outline:2px solid #1B1712;outline-offset:3px} .ds-main{flex:1;padding:16px;display:grid;gap:8px} .ds-title{margin:0;font:700 20px/23px 'Sofia Sans Condensed', 'Arial Narrow', sans-serif} .ds-place{display:flex;align-items:center;gap:8px;color:#625B50;font:400 13px/18px -apple-system, 'SF Pro Text', Roboto, sans-serif} .ds-place i{width:8px;height:8px;border-radius:50%;background:#A07813} .ds-stub{width:84px;flex:none;background:#8D6A11;color:#fff;display:grid;place-content:center;justify-items:center;gap:2px;border-left:2.5px dotted #F3EEE4;position:relative} .ds-stub::before,.ds-stub::after{content:'';position:absolute;left:-8.5px;width:14px;height:14px;border-radius:50%;background:#F3EEE4} .ds-stub::before{top:-7px} .ds-stub::after{bottom:-7px} .ds-time{font:800 34px/36px 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;font-variant-numeric:tabular-nums} .ds-day{font:600 11px/14px -apple-system, 'SF Pro Text', Roboto, sans-serif;letter-spacing:.6px} .ds-stamp{justify-self:start;padding:3px 7px;border:1.5px solid #B93F1C;border-radius:5px;color:#B93F1C;font:800 13px/15px 'Sofia Sans Condensed', 'Arial Narrow', sans-serif;letter-spacing:.8px;text-transform:uppercase;transform:rotate(-4deg)} .ds-wrap{flex-wrap:wrap} .ds-genre{font:800 13px/15px 'Sofia Sans Condensed', 'Arial Narrow', sans-serif;letter-spacing:.6px;margin-bottom:4px} .ds-host{display:flex;align-items:center;gap:6px;margin:0;color:#625B50;font:400 13px/18px -apple-system, 'SF Pro Text', Roboto, sans-serif} .ds-host b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#E8E1D4;color:#1B1712;font:700 11px/1 -apple-system, 'SF Pro Text', Roboto, sans-serif} .ds-reason{display:flex;align-items:center;gap:4px;margin:0;color:#6B6458;font:400 13px/18px -apple-system, 'SF Pro Text', Roboto, sans-serif} .ds-void .ds-stub{background:#625B50} .ds-stamp-no{border-color:#C0392B;color:#C0392B}"
     },
     {
       "name": "Create Event Ticket",
@@ -1402,7 +1352,7 @@
       "refersTo": "create-event-ticket",
       "description": "Порожній квиток пунктиром із чорнильним корінцем і олівцем — свою зустріч друкуєш сам.",
       "html": "<div class=\"ds-cw\"><a class=\"ds-ce\" href=\"#\"><span class=\"ds-ce-main\"><b>Організувати подію</b><small>Зберіть людей на настолки, пробіжку чи кіно</small></span><span class=\"ds-ce-stub\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"M13 7l4 4\"/></svg></span></a></div>",
-      "css": ".ds-cw{padding:16px;background:#F3EEE4} .ds-ce{display:flex;min-height:72px;border:1.5px dashed rgba(106,106,115,.7);border-radius:14px;overflow:hidden;background:#FFFFFF;color:#1B1712;text-decoration:none;transition: transform .28s cubic-bezier(.34,1.56,.64,1);} .ds-ce:active{transform:scale(.98)} .ds-ce:focus-visible{outline:2px solid #1B1712;outline-offset:3px} .ds-ce-main{flex:1;display:grid;align-content:center;gap:2px;padding:12px 16px} .ds-ce-main b{font:700 20px/23px 'Sofia Sans Condensed', 'Arial Narrow', sans-serif} .ds-ce-main small{color:#625B50;font:400 13px/18px -apple-system, 'SF Pro Text', Roboto, sans-serif} .ds-ce-stub{width:64px;flex:none;display:grid;place-items:center;background:#1B1712;color:#FFFFFF;border-left:2.5px dotted #F3EEE4}"
+      "css": ".ds-cw{padding:16px;background:#F3EEE4} .ds-ce{display:flex;min-height:72px;border:1.5px dashed rgba(106,106,115,.7);border-radius:14px;overflow:hidden;background:#FFFDF8;color:#1B1712;text-decoration:none;transition: transform .28s cubic-bezier(.34,1.56,.64,1);} .ds-ce:active{transform:scale(.98)} .ds-ce:focus-visible{outline:2px solid #1B1712;outline-offset:3px} .ds-ce-main{flex:1;display:grid;align-content:center;gap:2px;padding:12px 16px} .ds-ce-main b{font:700 20px/23px 'Sofia Sans Condensed', 'Arial Narrow', sans-serif} .ds-ce-main small{color:#625B50;font:400 13px/18px -apple-system, 'SF Pro Text', Roboto, sans-serif} .ds-ce-stub{width:64px;flex:none;display:grid;place-items:center;background:#1B1712;color:#FFFFFF;border-left:2.5px dotted #F3EEE4}"
     },
     {
       "name": "Ticket Stamps",
@@ -1410,7 +1360,7 @@
       "refersTo": "ticket-stamp",
       "description": "Гумові штампи-контури з нахилом −4°: участь, терміновість, скасування, нейтральний.",
       "html": "<div class=\"ds-stamps\"><span class=\"ds-st ds-ok\">Ви йдете</span><span class=\"ds-st ds-hot\">Лишилось 2</span><span class=\"ds-st ds-no\">Скасовано</span><span class=\"ds-st\">Знято</span></div>",
-      "css": ".ds-stamps{display:flex;gap:14px;flex-wrap:wrap;padding:20px 16px;background:#FFFFFF} .ds-st{padding:3px 7px;border:1.5px solid #625B50;border-radius:5px;color:#625B50;font:800 13px/15px 'Sofia Sans Condensed', 'Arial Narrow', sans-serif;letter-spacing:.8px;text-transform:uppercase;transform:rotate(-4deg)} .ds-ok{border-color:#2C794C;color:#2C794C} .ds-hot{border-color:#B93F1C;color:#B93F1C} .ds-no{border-color:#C0392B;color:#C0392B}"
+      "css": ".ds-stamps{display:flex;gap:14px;flex-wrap:wrap;padding:20px 16px;background:#FFFDF8} .ds-st{padding:3px 7px;border:1.5px solid #625B50;border-radius:5px;color:#625B50;font:800 13px/15px 'Sofia Sans Condensed', 'Arial Narrow', sans-serif;letter-spacing:.8px;text-transform:uppercase;transform:rotate(-4deg)} .ds-ok{border-color:#2C794C;color:#2C794C} .ds-hot{border-color:#B93F1C;color:#B93F1C} .ds-no{border-color:#C0392B;color:#C0392B}"
     },
     {
       "name": "Tab Bar",
@@ -1431,7 +1381,7 @@
   ],
   "narrative": {
     "northStar": "Корінець",
-    "overview": "Кожна подія — квиток, а зустріч від людей — квиток, який друкуєш сам. Квиток — головний предмет застосунку: поверхня з назвою, за перфорацією з двома півкруглими вирізами — корінець, залитий кольором жанру, з часом великими табличними цифрами. Нейтральна оболонка не має власного кольору: денне прохолодне полотно з білими квитками й нічне графітове полотно з трохи світлішими квитками стоять на одній шкалі. Колір на екрані мають лише корінці й стани. Стан події — гумовий штамп-контур із нахилом, а не залита плашка. Мої події — пачка корінців: скасоване гаситься сірим корінцем і штампом, минуле пробивається дірочкою, нічого не зникає.\n\nСерце продукту — зустрічі від людей, афіша — опора. Тому головна відкривається секцією «Від людей», а порожній квиток «Організувати подію» стоїть у ній завжди: коли зустрічей мало, секцію веде він, і активності ніхто не вигадує. Нічна тема головна й рівноправна з денною. Свідомо **не** беремо стрічку фото з текстом на затемненні (Dice/Fever) і безбарвний аркуш із засічками попереднього світу.",
+    "overview": "Кожна подія — квиток, а зустріч від людей — квиток, який друкуєш сам. Квиток — головний предмет застосунку: поверхня з назвою, за перфорацією з двома півкруглими вирізами — корінець, залитий кольором жанру, з часом великими табличними цифрами. Нейтральна оболонка не має власного кольору, але має температуру паперу («Папір», 10.11): денне тепле полотно з паперовими квитками й нічне тепле графітове полотно з трохи світлішими квитками стоять на одній шкалі. Колір на екрані мають лише корінці й стани. Стан події — гумовий штамп-контур із нахилом, а не залита плашка. Мої події — пачка корінців: скасоване гаситься сірим корінцем і штампом, минуле пробивається дірочкою, нічого не зникає.\n\nСерце продукту — зустрічі від людей, афіша — опора. Тому головна відкривається секцією «Від людей», коли в місті є хоча б 3 зустрічі чи афіші з наміром; коли менше, першою йде афіша, а «З ким піти» стає рядками під її великими квитками (порядок за щільністю, 07.11). Порожній квиток «Організувати подію» стоїть у секції завжди: коли зустрічей мало, її веде він, і активності ніхто не вигадує. Нічна тема головна й рівноправна з денною. Настрій — теплий, позитивний, захопливий і грайливий, але не яскравий (власник, 10.11): грайливість дають предмети світу — квитки з корінцями різних жанрів, віяла й стоси, — а не кольорова оболонка. Свідомо **не** беремо стрічку фото з текстом на затемненні (Dice/Fever) і безбарвний аркуш із засічками попереднього світу.\n\nСвідомо лишено з попереднього світу, рішеннями поза цим проходом:\n- **Плаваючий таббар із кнопкою створення поруч** — рішення застосунку з попередніх релізів: створення зустрічі завжди під рукою. Таббар лише бере нові токени.\n- **Знак-пін і іконка застосунку** — бренд-актив, у цей прохід не перероблялись.\n- **Коралова фарба `accent`** — лише штампова фарба для терміновості, лічильників і станів черги.\n- **Системна кнопка «Увійти з Apple»** з власним текстом і знаком Apple (HIG).",
     "keyCharacteristics": [
       "Квиток із корінцем за перфорацією — одиниця кожної події: стрічка, сітка, рейка, мапа, рядок, панель дії на деталях.",
       "Колір жанру живе на корінці; поверхня квитка нейтральна.",
@@ -1462,6 +1412,11 @@
         "section": "colors"
       },
       {
+        "name": "Правило смуги-корінця (сайт, 14.12)",
+        "body": "На сторінках, що переконують (головна, «Організаторам»), секція може стати корінцем на всю ширину: `.band` у [site/web.css](site/web.css). Її колір — жанр квитка, що в ній стоїть (`cat-*-stub`, на 34 % ближче до `#120D08` в oklab), і він міняється разом із квитком: «Зберіть своїх» бере вибраний жанр, «Шукаю компанію» — жанр події на пластині. Квиток на смузі не губиться, бо корінець світліший за неї; кремовий друк тримає 8,2–10,8:1, приглушений (80 %) — 5,9–7,5:1. Краї — перфорація крапками кольору полотна, за вмістом — назва жанру тон у тон. Дія на смузі паперова, як уночі (чорнило дало б 1,6–2,1:1), чипи й вкладки — кремова вуаль 14 %. Однакова в обох темах. Робочі екрани (кабінет, афіша, сторінка події) смуг не мають.",
+        "section": "colors"
+      },
+      {
         "name": "Правило голосу квитка",
         "body": "Кондензом набирається лише те, що надруковане на квитку: назва події (`Event.displayTitle`), заголовок екрана чи секції, жанр і час на корінці й штамп. Місце, чипи, кнопки, підписи й службові рядки — системний гротеск.",
         "section": "typography"
@@ -1478,7 +1433,7 @@
       },
       {
         "name": "Правило людей першими",
-        "body": "Зустрічі від людей і порожній квиток «Організувати подію» стоять над афішею. Коли зустрічей нема, секцію веде порожній квиток, а не вигадана активність.",
+        "body": "Зустрічі від людей і порожній квиток «Організувати подію» стоять над афішею, щойно є хоч одна (`HomeRules.PEOPLE_FIRST_MIN` = 1, число «Усі N»; власник 30.11: події організаторів завжди вище за афішу, навіть якщо рейка майже порожня). Закріплена лишається першою в «У місті». Коли зустрічей нема, «З ким піти» — порожній квиток між великими квитками «У місті» й чипами, без рядка входу, а не вигадана активність.",
         "section": "layout"
       },
       {
@@ -1488,7 +1443,7 @@
       },
       {
         "name": "Правило плаского потоку",
-        "body": "Тінь має лише те, що плаває над вмістом. Квиток у стрічці не отримує ні тіні, ні рамки вдень.",
+        "body": "Тінь має лише те, що плаває над вмістом (і квитки віяла порожнього стану, що лежать один на одному). Квиток у стрічці не отримує ні тіні, ні рамки вдень.",
         "section": "elevation"
       },
       {
@@ -1502,6 +1457,7 @@
       "**Do** показуй кожну подію квитком із корінцем: колір жанру — на корінці (`categoryStub`), поверхня нейтральна.",
       "**Do** друкуй час на корінці numeral табличними цифрами білим, а для зустрічі від людей додавай місця «3/8».",
       "**Do** позначай стан квитка штампом-контуром із нахилом −4° (`TicketStamp`), а причину показу — тихим `ReasonLine`.",
+      "**Do** оживляй сірий заповнювач (порожній стан, заглушку) маленькою ілюстрацією з квитків із корінцями різних жанрів: тепло й грайливо, без нових кольорів.",
       "**Do** гаси скасоване сірим корінцем `void-stub` і штампом «СКАСОВАНО», не прибираючи й не знебарвлюючи квиток.",
       "**Do** озвучуй квиток одним реченням (`ticketA11yLabel`), а «Зберегти» давай окремою дією.",
       "**Do** став «Від людей» і порожній квиток «Організувати подію» над афішею на головній.",
@@ -1511,7 +1467,8 @@
       "**Do** перевіряй кожен екран в обох темах і з великим текстом: корінець і гліфи ростуть до 1,5×, картка мапи до 1,6×, висоти квитків — найменші, а не сталі."
     ],
     "donts": [
-      "**Don't** вводь хроматичний бренд-колір для дій чи тла: колір належить корінцям і станам.",
+      "**Don't** вводь хроматичний бренд-колір для дій чи тла: колір належить корінцям і станам. Тепло й грайливість — не привід фарбувати оболонку чи додавати градієнти. Виняток — смуга-корінець сайту: вона теж корінець, кольору жанру свого квитка.",
+      "**Don't** повертай холодну шкалу (`#F2F2F4`, `#0F0F13`): оболонка — папір.",
       "**Don't** використовуй корал як тло поверхні, прикрасу чи колір причини показу — лише терміновість і лічильники; дрібний текст на ньому й ним — `accent-text`.",
       "**Don't** штампуй причину показу («Для вас», «Від людей», «Ви стежите»): штамп — лише стан квитка.",
       "**Don't** заливай корінець сирим відтінком категорії: білий дрібний друк на ньому не тримає 4.5:1.",

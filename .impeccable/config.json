@@ -143,5 +143,6 @@
         "reason": "video mock of a messenger: the message column (#msgs) starts at top 0 in static layout but GSAP translates it to y 390+ under the header; rendered frames show proper insets (checked 17.11)"
       }
     ]
-  }
+  },
+  "buildPath": "comp"
 }
