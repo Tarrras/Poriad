@@ -157,6 +157,9 @@
 .people .copy { align-self: start; }
 .people .acts { align-self: start; }
 .people .rail { grid-column: 1 / -1; }
+.people .real { grid-column: 1 / -1; display: flex; align-items: flex-end; column-gap: .3em; margin: clamp(32px, 4vw, 56px) 0 0;
+  font: 800 clamp(26px, 2.6vw, 40px)/1.05 var(--cond); letter-spacing: -.015em; }
+.people .real .num { font-size: clamp(64px, 6.4vw, 104px); margin: 0 0 -.06em -.04em; }
 .kinds { display: flex; flex-wrap: wrap; gap: 8px; }
 .kinds button { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 15px 0 12px; border: 0; border-radius: 999px; cursor: pointer;
   background: rgb(20 15 31 / .1); color: #140F1F; font: 800 18px/1 var(--cond); transition: background .2s, color .2s, transform .25s var(--spring); }
@@ -336,6 +339,8 @@
   .fan-tk[data-slot="2"] { --x: -10px; --y: 20px; }
   .fan-tk[data-slot="3"] { --x: 120px; --y: 300px; }
   .fan-tk[data-slot="4"] { --x: 130px; --y: -10px; }
+  /* Нижній квиток віяла звисає за рамку на ~90: рядок зі справжнім числом стоїть нижче за нього. */
+  .people .real { margin-top: 112px; }
   .tk.big { --cut: 96px; }
   .tk.big .tk-stub b { font-size: 44px; }
   .tk.big .tk-face { padding: 14px 16px; gap: 6px; }

@@ -18,13 +18,13 @@
 <link rel="preconnect" href="https://tzdogzdvctlumsqlqskr.supabase.co" crossorigin>
 <link rel="preload" href="fonts/sofia-sans-extra-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=43">
-<link rel="stylesheet" href="web.css?v=43">
-<link rel="stylesheet" href="home.css?v=43">
+<link rel="stylesheet" href="tokens.css?v=44">
+<link rel="stylesheet" href="web.css?v=44">
+<link rel="stylesheet" href="home.css?v=44">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script src="js/boot.js?v=43"></script>
-<script type="module" src="js/home.js?v=43"></script>
+<script src="js/boot.js?v=44"></script>
+<script type="module" src="js/home.js?v=44"></script>
 </head>
 <body class="week-page">
 
@@ -78,12 +78,14 @@
 
 
 <section class="slide panel t-orange people" id="people" data-slide>
-  <h2 class="say"><b class="num" data-num="people"></b> <span data-unit="people">Зустрічі збирають самі люди</span></h2>
+  <h2 class="say">Зустрічі збирають самі люди</h2>
   <p class="copy">Настолки, пробіжка, кіно в&nbsp;когось удома. Зустріч стає точкою на&nbsp;мапі, і&nbsp;приходять ті, кому теж цікаво. Місця скінчились&nbsp;— далі черга.</p>
   <div class="kinds" role="group" aria-label="Яку зустріч зібрати" data-kinds></div>
   <div class="acts"><button class="cta" type="button" data-lock="create">Зібрати своїх</button></div>
   <!-- Віяло «ваших» зустрічей: приклад, підписаний як ваша зустріч, а не чужа активність. Виходить за край панелі. -->
   <div class="fan" data-fan></div>
+  <!-- Справжнє число — над справжніми зустрічами, а не в заголовку поруч із віялом-прикладом. -->
+  <p class="real" data-people-real hidden><b class="num" data-num="people"></b> <span data-unit="people"></span></p>
   <div class="rail" data-rail="people" hidden></div>
 </section>
 

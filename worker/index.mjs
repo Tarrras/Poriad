@@ -364,9 +364,9 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
       <div class="stores">${storeButtons(ct)}</div></div>
   </div>
 </article>
-${listed ? (live ? `<script type="module" src="/js/event.js?v=43"></script>` : "") : `${joinSheet(e, ct, now)}
-<script type="module" src="/js/join.js?v=43"></script>`}${promo ? `
-<script type="module" src="/js/promo.js?v=43"></script>` : ""}`,
+${listed ? (live ? `<script type="module" src="/js/event.js?v=44"></script>` : "") : `${joinSheet(e, ct, now)}
+<script type="module" src="/js/join.js?v=44"></script>`}${promo ? `
+<script type="module" src="/js/promo.js?v=44"></script>` : ""}`,
   });
 }
 
@@ -861,8 +861,8 @@ export function profilePage(kind, who, cards, now, services = [], nights = []) {
       : "«Стежити» за закладами й артистами: про нову подію прийде сповіщення"}</li><li>${icon("people")}«Шукаю компанію», якщо нема з ким піти</li><li>${icon("map")}Що ще відбувається поряд — на мапі</li></ul>
     <div class="stores">${storeButtons(ct)}</div></div>
 </div></article>
-<script type="module" src="/js/live.js?v=43"></script>${services.length ? `${orderSheet(name)}
-<script type="module" src="/js/order.js?v=43"></script>` : ""}`,
+<script type="module" src="/js/live.js?v=44"></script>${services.length ? `${orderSheet(name)}
+<script type="module" src="/js/order.js?v=44"></script>` : ""}`,
   });
 }
 
@@ -966,8 +966,8 @@ function layout({ title, description, image, url, head, body, from = "event" }) 
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 ${head}
 <link rel="preload" href="/fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/tokens.css?v=43">
-<link rel="stylesheet" href="/web.css?v=43">
+<link rel="stylesheet" href="/tokens.css?v=44">
+<link rel="stylesheet" href="/web.css?v=44">
 <link rel="icon" href="/icon.png">
 </head>
 <body class="event-page">

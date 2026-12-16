@@ -1,9 +1,9 @@
 // Головна — тиждень міста розділами (DESIGN.md, «Тиждень міста»). Кожна цифра рахується з афіші prod на льоту:
 // нічого не вигадуємо, а поки афіша не прийшла, у реченні стоїть «сотні».
-import { inWhen, cityOf, CATEGORIES, displayTitle, stubParts, esc, plural, EVENTS } from "./poriad.js?v=43";
-import { ensureCards, openEvent, openInstall, bindLocks, applyStores, qr, reveal, seatsOf } from "./ui.js?v=43";
-import { scene, alive } from "./live.js?v=43";
-import { $, $$, calm, word, setNum, slides, entries, ahead, thisWeek, evening, cityIndex, days, weekday, state, cityPicker, markCity, bootMap, mapWeek } from "./week.js?v=43";
+import { inWhen, cityOf, CATEGORIES, displayTitle, stubParts, esc, plural, EVENTS } from "./poriad.js?v=44";
+import { ensureCards, openEvent, openInstall, bindLocks, applyStores, qr, reveal, seatsOf } from "./ui.js?v=44";
+import { scene, alive } from "./live.js?v=44";
+import { $, $$, calm, word, setNum, slides, entries, ahead, thisWeek, evening, cityIndex, days, weekday, state, cityPicker, markCity, bootMap, mapWeek } from "./week.js?v=44";
 
 applyStores();
 bindLocks();
@@ -125,10 +125,9 @@ function paintDays(list) {
 }
 async function paintPeople(folded) {
   const people = folded.filter((e) => e.origin === "community" && ahead(e)).sort((a, b) => (b.count > 0) - (a.count > 0));
-  const num = $('[data-num="people"]');
-  num.hidden = !people.length;
-  if (people.length) setNum(num, people.length);
-  $('[data-unit="people"]').textContent = people.length ? `${word(people.length, ["зустріч", "зустрічі", "зустрічей"])} збирають самі люди` : "Зустрічі збирають самі люди";
+  $("[data-people-real]").hidden = !people.length;
+  if (people.length) setNum($('[data-num="people"]'), people.length);
+  $('[data-unit="people"]').textContent = `${word(people.length, ["зустріч", "зустрічі", "зустрічей"])} у місті вже збирають люди`;
   const shown = people.slice(0, 8);
   const rail = $('[data-rail="people"]');
   rail.hidden = !shown.length;

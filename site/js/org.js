@@ -1,10 +1,10 @@
 // «Організаторам» у стилі головної (js/week.js): розділи з перфорацією й нічна мапа міста. На мапі не афіша міста, а
 // те, що отримає організатор: його подія крапкою поруч з гостем і картка, яку гість бачить. Приклади — типові події з
 // аудиторії сторінки, не справжні записи. MapLibre вантажиться, лише коли розділ мапи наближається.
-import { cityOf, CATEGORIES, esc } from "./poriad.js?v=43";
-import { reveal } from "./ui.js?v=43";
-import { scene } from "./live.js?v=43";
-import { $, $$, calm, slides, state, cityPicker, markCity, loadLibre, nightMap } from "./week.js?v=43";
+import { cityOf, CATEGORIES, esc } from "./poriad.js?v=44";
+import { reveal } from "./ui.js?v=44";
+import { scene } from "./live.js?v=44";
+import { $, $$, calm, slides, state, cityPicker, markCity, loadLibre, nightMap } from "./week.js?v=44";
 
 reveal();
 slides();

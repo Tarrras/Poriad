@@ -1,7 +1,7 @@
 // Спільне для сторінок «Тиждень міста» (головна й «Організаторам», DESIGN.md): перфорація-прогрес, поява розділів, числа,
 // що рахуються, афіша тижня міста, нічна мапа тижня з днями й вибір міста.
-import { discoverWeek, fold, soonFirst, CITIES, CATEGORIES, displayTitle, stubParts, timeOf, esc, plural, mapStyle } from "./poriad.js?v=43";
-import { remember, openEvent, savedCity } from "./ui.js?v=43";
+import { discoverWeek, fold, soonFirst, CITIES, CATEGORIES, displayTitle, stubParts, timeOf, esc, plural, mapStyle } from "./poriad.js?v=44";
+import { remember, openEvent, savedCity } from "./ui.js?v=44";
 
 export const $ = (selector) => document.querySelector(selector);
 export const $$ = (selector) => [...document.querySelectorAll(selector)];
