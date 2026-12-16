@@ -117,9 +117,11 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
 - Home: open rooms from people come first (three hero cards, then first in each round-robin lane); with
   `PEOPLE_SECTION_MIN` or more they get their own rail instead. The finished feed is then stably sorted by tier
   (`HomeRules.feed(tiers)`): pinned, then organizers' events, then listings, each keeping the lane order; only events
-  already present in the filtered lists take part. A pinned event is never taken into the people or company rails
-  (`HomePresenter`): the feed skips whatever the rails show, so a pin with people looking for company used to vanish
-  from the top. The "Yours" block has a budget of four rows shared by plans, waiting, deck, artist dates and
+  already present in the filtered lists take part. The people and company rails feed the "From people" world
+  (`HomePresenter`): every open room of the city, interests first, your own included, so the list matches
+  `openRooms` (which is never smaller than the list: the map does not count rooms without a seat limit). The feed
+  skips what the rails show, except a pinned event, which stays at the top of "Afisha" and may also sit in a rail.
+  The "Yours" block has a budget of four rows shared by plans, waiting, deck, artist dates and
   "following".
 - Duplicates: only listings at the same point and the same minute, different sources, title similarity ≥ 0.55
   (max of Dice and containment over 5-letter stems without genre words). Same-source events are never merged
