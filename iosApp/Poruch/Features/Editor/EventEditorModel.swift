@@ -188,14 +188,15 @@ func meetupAbout(_ template: MeetupTemplate?) -> String {
         bump += 1
     }
 
-    /// Відповіді онбордингу: шаблон, місця, адреса лише записаним, схвалення.
+    /// Відповіді онбордингу поверх відновленої чернетки (`CreateStart.applyTo`): шаблон тапом, потім решта.
     private func begin(_ start: CreateStart) {
-        if let template = start.template_, let entry = meetupTemplates.first(where: { $0.template == template }) {
+        let draft = start.applyTo(capacity: Int32(form.capacity), addressHidden: form.addressHidden == true, approvalRequired: form.approvalRequired)
+        if let template = draft.template_, let entry = meetupTemplates.first(where: { $0.template == template }) {
             pick(template, label: entry.label)
         }
-        if let seats = start.seats { form.capacity = seats.intValue }
-        if start.addressHidden { form.addressHidden = true }
-        if start.approvalRequired { form.approvalRequired = true }
+        form.capacity = Int(draft.capacity)
+        form.addressHidden = draft.addressHidden
+        form.approvalRequired = draft.approvalRequired
     }
 
     /// Жанр за назвою (`QuickEvent.guessCategory`), поки назва своя, а не з шаблону.
