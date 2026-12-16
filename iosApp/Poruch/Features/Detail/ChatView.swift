@@ -17,7 +17,6 @@ struct ChatView: View {
     var fromDetail = false
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var draft = ""
     @State private var reporting: ChatMessage?
@@ -28,7 +27,6 @@ struct ChatView: View {
     @State private var menu: MessageMenu?
     /// Скарга й блокування — окремі аркуші: їх відкриваємо, лише коли меню вже закрилось.
     @State private var afterMenu: (() -> Void)?
-    @State private var held: String?
     @State private var copied = false
     @FocusState private var composing: Bool
     @State private var proofItem: PhotosPickerItem?
@@ -296,7 +294,6 @@ struct ChatView: View {
         let name = message.authorName.isEmpty ? Copy.chat_member : message.authorName
         let fromOrganizer = !mine && !organizer && message.authorId == event?.organizerId
         let tone = event.map { paint($0.category) } ?? Palette.surface
-        let shape = BubbleShape(mine: mine, tail: last)
         return HStack(alignment: .bottom, spacing: 8) {
             if mine {
                 Spacer(minLength: 56)
@@ -321,23 +318,16 @@ struct ChatView: View {
                     }
                     .padding(.leading, 4).padding(.bottom, 4)
                 }
-                messageBody(message, mine: mine)
-                    .padding(.horizontal, 13).padding(.vertical, 10)
-                    .background {
-                        if mine { shape.fill(Palette.ink) }
-                        else { shape.fill(Palette.surface).overlay { if fromOrganizer { shape.fill(tone.opacity(0.3)) } } }
-                    }
-                    .overlay { if scheme == .dark && !mine && !fromOrganizer { shape.strokeBorder(Palette.hairline, lineWidth: 1) } }
-                    .scaleEffect(held == message.id ? 0.96 : 1)
-                    .motion(Motion.quick, value: held == message.id)
-                    // Порожній тап: без нього довге натискання забирає прокрутку стрічки.
-                    .onTapGesture {}
-                    .onLongPressGesture(minimumDuration: 0.45) {
-                        held = nil
-                        menu = MessageMenu(message: message)
-                    } onPressingChanged: { pressing in
-                        held = pressing ? message.id : nil
-                    }
+                MessageBubble(
+                    shape: BubbleShape(mine: mine, tail: last),
+                    fill: mine ? Palette.ink : Palette.surface,
+                    tint: fromOrganizer ? tone.opacity(0.3) : nil,
+                    edged: !mine && !fromOrganizer
+                ) {
+                    menu = MessageMenu(message: message)
+                } content: {
+                    messageBody(message, mine: mine)
+                }
                 if last {
                     Text(clock(message.createdAt)).font(.caption.weight(.medium)).foregroundStyle(Palette.inkTertiary)
                         .padding(.horizontal, 6).padding(.top, 4)
@@ -479,7 +469,7 @@ struct ChatView: View {
                     .frame(minHeight: 46)
                     .background(Palette.surface, in: RoundedRectangle(cornerRadius: 23, style: .continuous))
                     .overlay {
-                        if scheme == .dark { RoundedRectangle(cornerRadius: 23, style: .continuous).strokeBorder(Palette.hairline, lineWidth: 1) }
+                        RoundedRectangle(cornerRadius: 23, style: .continuous).strokeBorder(Palette.edge, lineWidth: 1)
                     }
                 Button {
                     let text = draft
@@ -775,5 +765,31 @@ private struct MessageMenuSheet: View {
             .buttonStyle(PressableStyle())
             .padding(.top, 20)
         }
+    }
+}
+
+/// Натискання тримає сама бульбашка: стан на всьому екрані перемальовував би всю стрічку.
+private struct MessageBubble<Content: View>: View {
+    let shape: BubbleShape
+    let fill: Color
+    let tint: Color?
+    let edged: Bool
+    let hold: () -> Void
+    @ViewBuilder let content: () -> Content
+    @State private var held = false
+
+    var body: some View {
+        content()
+            .padding(.horizontal, 13).padding(.vertical, 10)
+            .background { shape.fill(fill).overlay { if let tint { shape.fill(tint) } } }
+            .overlay { if edged { shape.strokeBorder(Palette.edge, lineWidth: 1) } }
+            .scaleEffect(held ? 0.96 : 1)
+            .motion(Motion.quick, value: held)
+            // Порожній тап: без нього довге натискання забирає прокрутку стрічки.
+            .onTapGesture {}
+            .onLongPressGesture(minimumDuration: 0.45) {
+                held = false
+                hold()
+            } onPressingChanged: { held = $0 }
     }
 }
