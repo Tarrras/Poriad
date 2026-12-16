@@ -80,6 +80,10 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
 - While the map has no filters, the map request also carries the home feed (`sharedPending`), and `home.index` is the
   *same list instance* as `map.index` (`===`), so ranking runs once. A filtered map makes home issue its own request.
 - Category and district are screen-side filters: they never go to the server, because one index serves every screen.
+- The date filter is the one that does go to the server: `dateRange` turns today, tomorrow or the weekend into
+  device-local day bounds (`p_from`, `p_to`), and `private.discover_index` keeps an event that starts before `p_to`
+  and ends after `p_from`. That is the overlap rule of `HomeRules.dayKey`, so the map and the home day panel count the
+  same running exhibitions (migration `20261216140000`; before it only the start counted). The site sends `p_to` only.
   So is "catch from" (`ExplorePresenter.catchFrom`): with the "today" date filter it hides events that end before the
   chosen time (`EventIndexEntry.endInstant`); an entry without a duration (older server) stays. The bar's bounds are
   `ExploreScreenState.catchWindow` (null without "today" or when it is too late today), taken from the clock on each fold
