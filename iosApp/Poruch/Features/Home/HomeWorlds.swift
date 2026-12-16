@@ -243,8 +243,9 @@ private struct GridTicket: View {
 
 /// Помаранчева панель: віяло прикладів зустрічей, яке саме перебирає види, поки його видно й не торкались.
 struct PeoplePanel: View {
-    /// Світ «Від людей» відкрито: сторінки `TabView` лишаються змонтованими й у межах свого скролу.
-    let active: Bool
+    /// Привʼязка, а не `world == .people`: сторінку за екраном `TabView` не оновлює, і після тапу по вкладці
+    /// панель лишалась «неактивною» — віяло не розкладалось.
+    @Binding var world: HomeWorld
     let gather: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.homeCovered) private var covered
@@ -257,6 +258,8 @@ struct PeoplePanel: View {
     @State private var live = false
 
     private var tone: PanelTone { .orange }
+    /// Світ «Від людей» відкрито: сторінки `TabView` лишаються змонтованими й у межах свого скролу.
+    private var active: Bool { world == .people }
     /// Під шторкою чи на іншій сторінці нічого не крутиться.
     private var running: Bool { live && active && !covered }
     private var touring: Bool { running && !touched && !reduceMotion }

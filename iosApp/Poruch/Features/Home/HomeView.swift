@@ -169,9 +169,9 @@ struct HomeView: View, Equatable {
                 if !view.signedIn { guestLogin }
             }
             .padding(.horizontal, Space.page).padding(.top, 14)
-            PeoplePanel(active: world == .people) { createEvent("home_people") }.padding(.top, 30)
+            PeoplePanel(world: $world) { createEvent("home_people") }.padding(.top, 30)
         } else {
-            PeoplePanel(active: world == .people) { createEvent("home_people") }.padding(.top, 2)
+            PeoplePanel(world: $world) { createEvent("home_people") }.padding(.top, 2)
             if !view.signedIn { guestLogin.padding(.horizontal, Space.page).padding(.top, 14) }
         }
     }
