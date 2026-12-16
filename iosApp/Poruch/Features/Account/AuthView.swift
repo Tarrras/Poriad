@@ -230,7 +230,8 @@ struct AuthView: View {
                 let digits = String(value.filter(\.isNumber).prefix(10))
                 if digits != value { code = digits; return }
                 if !digits.isEmpty { codeError = false }
-                if digits.count == 6, old.count < 6, !mutating { submitCode() }
+                let length = Int(AccountRules.shared.CODE_DIGITS)
+                if digits.count == length, old.count < length, !mutating { submitCode() }
             }
     }
 
@@ -482,6 +483,19 @@ struct AuthHeader: View {
     }
 }
 
+/// Друк зверху вниз. Ширший і довший за квиток: корінець, що відривається, падає за його межі.
+private struct PrintReveal: Shape {
+    var progress: CGFloat
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        Path(CGRect(x: rect.minX - 60, y: rect.minY, width: rect.width + 120, height: (rect.height + 160) * progress))
+    }
+}
+
 /// Фіолетовий квиток (фарба музики): кремовий верх і корінець, що відривається.
 struct AuthTicket<Stub: View>: View {
     let kicker: String
@@ -527,11 +541,8 @@ struct AuthTicket<Stub: View>: View {
                 .offset(x: torn ? 18 : 0, y: torn ? 90 : 0)
                 .opacity(torn ? 0 : 1)
         }
-        // Маска ширша й довша за квиток: корінець, що відривається, падає за його межі.
-        .mask(alignment: .top) {
-            Rectangle().padding(.horizontal, -60).padding(.bottom, -160)
-                .scaleEffect(x: 1, y: printed || reduceMotion ? 1 : 0.001, anchor: .top)
-        }
+        // Обрізка, а не `.mask`: під маскою цифри коду з п'ятої переставали малюватися.
+        .clipShape(PrintReveal(progress: printed || reduceMotion ? 1 : 0))
         .offset(y: printed || reduceMotion ? 0 : -14)
         .opacity(printed || reduceMotion ? 1 : 0.5)
         .onAppear {
@@ -570,15 +581,15 @@ private struct HalfTicket: Shape {
     }
 }
 
-/// «№» і шість клітинок; більше, якщо код довший.
+/// «№» і клітинки за довжиною коду з ядра; більше, якщо код довший. Вісім — до 10 — вміщаються й на 320 pt.
 private struct CodeCells: View {
     let code: String
     @ScaledMetric(relativeTo: .largeTitle) private var digit: CGFloat = 40
 
     var body: some View {
         let digits = Array(code)
-        let count = max(6, digits.count)
-        HStack(spacing: 6) {
+        let count = max(Int(AccountRules.shared.CODE_DIGITS), digits.count)
+        HStack(spacing: count > 6 ? 4 : 6) {
             Text("№").font(PoruchFont.figure(22, .title2)).opacity(0.8).padding(.trailing, 2)
             ForEach(0..<count, id: \.self) { index in
                 let filled = index < digits.count
