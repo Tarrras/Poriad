@@ -165,6 +165,8 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
   (`countdownText`, `seatsSentence`); tickets combine into one element via `ticketAccessibility`.
 - **Detail** (`DetailHero.swift`; sections split by area: `DetailGuestSections`, `DetailStickyBar`, `DetailListing`,
   `DetailSafety`, the rest in `EventDetailView+Sections`): the big ticket with perforation, live countdown, seats and the going stamp.
+  The sticky bar's big word is `DetailScreenState.guestBar` from the core (`detailBarText`); under it a listing with a
+  price shows where tickets come from (`badge`), otherwise the state hint (`seatsSummary`), as on Android.
 - **Home** (`HomeWorlds.swift`): two worlds. «Афіша» is the day panel (`dayChips`, `day`, `dayCount` from the core)
   with a rail of tickets; «Від людей» puts the city's open meetups first (count, tickets, «Усі N»), then the orange
   panel with the fan of example meetups; with no meetups the fan stands alone on top. The fan deals once per app
@@ -186,7 +188,7 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
   guest sections: the hall (`HallSeats` from `seats`: via Poriad = paint + initial, or a person glyph when the name
   is not known, i.e. attendees not loaded or past the list; outside Poriad = muted fill + glyph; queue seats after a
   dash; faces), join requests as tickets (decline : approve = 1 : 1.35; decline after confirmation), questions, the chat card (`chatUnread`), ratings once it ended, facts,
-  then edit / cancel (edit only before the start, from full details). The sticky bar shows seats left or the queue,
+  then edit / cancel (edit only before the start, from full details). The sticky bar shows `orgBar` from the core (seats left or the queue),
   and its button is promote / share with a friend, «Повторити» after the end (`canRepeat`, `repeatDraft`) or a disabled
   «Скасовано».
 - **Chat** ([ChatView.swift](../../iosApp/Poruch/Features/Detail/ChatView.swift)): the header carries the event stub

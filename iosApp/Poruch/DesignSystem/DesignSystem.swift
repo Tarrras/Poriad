@@ -894,6 +894,18 @@ func gatheringPrice(_ room: Gathering) -> String? {
     room.price.map { Copy.price_value(EventRules.shared.formatPrice(price: $0.int32Value)) }
 }
 
+/// Велике слово панелі гостя з ядра (`DetailScreenState.guestBar`).
+func detailBarText(_ bar: DetailBar) -> String {
+    switch bar {
+    case is DetailBarCancelled: Copy.cancelled
+    case is DetailBarYours: Copy.detail_bar_yours
+    case is DetailBarFree: Copy.listing_free
+    case let price as DetailBarPrice: Copy.price_value(EventRules.shared.formatPrice(price: price.amount))
+    case let from as DetailBarPriceFrom: priceLabel(isFree: nil, price: KotlinDouble(value: from.amount))
+    default: priceLabel(isFree: nil, price: nil)
+    }
+}
+
 func offerPrice(_ offer: Offer) -> String { priceLabel(isFree: offer.isFree, price: offer.priceMin) }
 
 private func priceLabel(isFree: KotlinBoolean?, price priceMin: KotlinDouble?) -> String {

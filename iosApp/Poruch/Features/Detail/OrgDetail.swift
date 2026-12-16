@@ -309,13 +309,16 @@ extension EventDetailView {
     }
 
     private func orgBarTitle(_ view: DetailScreenState) -> String {
-        if view.cancelled { return Copy.cancelled }
-        if view.ended { return Copy.event_ended }
-        guard let room = view.room, room.capacity > 0 else { return Copy.you_organize }
-        if room.seatsLeft > 0 { return Copy.seats("\(room.seatsLeft)") }
-        guard view.queue > 0 else { return Copy.full }
-        let next = Copy.detail_seats_queue_next
-        return next.prefix(1).uppercased() + next.dropFirst() + " · \(view.queue)"
+        switch view.orgBar {
+        case is OrgBarCancelled: return Copy.cancelled
+        case is OrgBarEnded: return Copy.event_ended
+        case let seats as OrgBarSeatsLeft: return Copy.seats("\(seats.count)")
+        case let queue as OrgBarQueue:
+            let next = Copy.detail_seats_queue_next
+            return next.prefix(1).uppercased() + next.dropFirst() + " · \(queue.count)"
+        case is OrgBarFull: return Copy.full
+        default: return Copy.you_organize
+        }
     }
 
     /// Обведення карток лише вночі (`Palette.edge`): удень край дає тінь полотна.

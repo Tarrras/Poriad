@@ -126,28 +126,27 @@ extension EventDetailView {
     }
 
     private func summary(_ view: DetailScreenState) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            if let title = barTitle(view) {
+        let title = view.guestBar.map(detailBarText)
+        let sub = barSub(view, titled: title != nil)
+        return VStack(alignment: .leading, spacing: 5) {
+            if let title {
                 Text(title).font(PoruchFont.ticket(22, .title3)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
             }
-            if view.listing == nil { subline(view) }
+            // «Подію скасовано» вже у великому слові — двічі не пишемо.
+            if !sub.isEmpty, sub != title {
+                Text(sub).font(PoruchFont.subhead)
+                    .foregroundStyle(view.event?.isCalledOff == true ? Palette.danger : Palette.inkSecondary)
+                    .lineLimit(3)
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func subline(_ view: DetailScreenState) -> some View {
-        Text([view.room.flatMap { $0.price != nil && !view.ended && !view.cancelled ? payWhenText($0) : nil }, view.seatsSummary]
-                .compactMap { $0 }.joined(separator: " · ")).font(PoruchFont.subhead)
-                .foregroundStyle(view.event?.isCalledOff == true ? Palette.danger : Palette.inkSecondary)
-                .lineLimit(3)
-    }
-
-    /// Афіша: ціна чи стан джерела голосом квитка; зустріч: «Місце ваше», ціна або «Безкоштовно».
-    func barTitle(_ view: DetailScreenState) -> String? {
-        if view.listing != nil { return view.seatsSummary }
-        guard let room = view.room, !view.ended, !view.cancelled else { return view.room.flatMap(gatheringPrice) }
-        if room.joined && !view.organizer { return Copy.detail_bar_yours }
-        return gatheringPrice(room) ?? Copy.listing_free
+    /// Афіша з ціною — звідки квитки, як на Android; без великого слова — підказка стану.
+    private func barSub(_ view: DetailScreenState, titled: Bool) -> String {
+        if let listing = view.listing { return titled && !view.cancelled ? listing.badge : view.seatsSummary }
+        return [view.room.flatMap { $0.price != nil && !view.ended && !view.cancelled ? payWhenText($0) : nil }, view.seatsSummary]
+            .compactMap { $0 }.joined(separator: " · ")
     }
 
     func secondaryAction(_ event: Event, _ view: DetailScreenState) -> some View {
