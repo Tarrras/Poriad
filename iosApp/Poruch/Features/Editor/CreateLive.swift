@@ -62,7 +62,7 @@ struct CreateChoiceSheet: View {
                 .frame(width: 96).frame(maxHeight: .infinity)
                 .background(paint(category), in: UnevenRoundedRectangle(topLeadingRadius: 20, bottomLeadingRadius: 20, style: .continuous))
                 .overlay(alignment: .trailing) { PaperPerforation(vertical: true) }
-                .animation(.easeInOut(duration: 0.3), value: flip)
+                .motion(.easeInOut(duration: 0.3), value: flip)
                 .offset(x: torn ? -10 : 0, y: torn ? 34 : 0).rotationEffect(.degrees(torn ? -18 : 0)).opacity(torn ? 0 : 1)
                 .accessibilityHidden(true)
                 choiceFace(Copy.create_choice_own, Copy.create_choice_own_hint, surface: Palette.paper, ink: Palette.paperInk, soft: Palette.paperInkSoft)
@@ -112,7 +112,7 @@ private extension View {
     /// Квитки заходять знизу з нахилом, по черзі.
     func dealt(_ dealt: Bool, tilt: Double, delay: Double) -> some View {
         offset(y: dealt ? 0 : 110).rotationEffect(.degrees(dealt ? 0 : tilt)).opacity(dealt ? 1 : 0)
-            .animation(.spring(duration: 0.7, bounce: 0.3).delay(delay), value: dealt)
+            .motion(.spring(duration: 0.7, bounce: 0.3).delay(delay), value: dealt)
     }
 }
 
@@ -247,7 +247,7 @@ private struct MiniTicket: View {
                 .overlay { shape.stroke(edge, lineWidth: on ? 2 : 1) }
                 .shadow(color: .black.opacity(on ? 0.28 : 0), radius: 10, y: 10)
                 .offset(y: on ? -10 : 0).rotationEffect(.degrees(on ? -3 : 0))
-                .animation(.spring(duration: 0.45, bounce: 0.35), value: on)
+                .motion(.spring(duration: 0.45, bounce: 0.35), value: on)
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
         .buttonStyle(PressableStyle())
@@ -310,7 +310,7 @@ struct ReadyBar: View {
                         }
                         .frame(width: 24, height: 24)
                         .rotationEffect(.degrees(ok ? -8 : 0))
-                        .animation(.spring(duration: 0.4, bounce: 0.4), value: ok)
+                        .motion(.spring(duration: 0.4, bounce: 0.4), value: ok)
                         Text(label).font(PoruchFont.ticket(15, .subheadline))
                             .foregroundStyle(ok ? Palette.ink : Palette.inkTertiary)
                     }
@@ -331,8 +331,8 @@ struct ReadyBar: View {
                 .foregroundStyle(ready ? paintInk(category) : Palette.inkTertiary)
                 .frame(maxWidth: .infinity, minHeight: 56)
                 .background(ready ? paint(category) : Palette.hairline, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .animation(.easeInOut(duration: 0.35), value: ready)
-                .animation(.easeInOut(duration: 0.35), value: category)
+                .motion(.easeInOut(duration: 0.35), value: ready)
+                .motion(.easeInOut(duration: 0.35), value: category)
             }
             .buttonStyle(PressableStyle())
             // Не вимикати за незаповнену форму: натискання показує, що не так.

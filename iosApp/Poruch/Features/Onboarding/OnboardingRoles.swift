@@ -78,6 +78,7 @@ struct RoleCard: View {
 
 /// «Почнімо з малого»: квиток першої зустрічі слухається місць, адреси й схвалення під ним.
 struct FirstMeetTicket: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let template: MeetupTemplate
     let label: String
     let seats: Int
@@ -97,7 +98,7 @@ struct FirstMeetTicket: View {
                     ForEach(0..<seats, id: \.self) { index in
                         RoundedRectangle(cornerRadius: 3).strokeBorder(paint(category), lineWidth: 2)
                             .frame(width: 12, height: 16)
-                            .transition(.scale.combined(with: .opacity).animation(.spring(duration: 0.35).delay(Double(index) * 0.04)))
+                            .transition(reduceMotion ? .identity : .scale.combined(with: .opacity).animation(.spring(duration: 0.35).delay(Double(index) * 0.04)))
                     }
                 }
                 HStack(spacing: 8) {

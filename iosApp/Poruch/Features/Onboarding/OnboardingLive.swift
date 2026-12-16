@@ -185,7 +185,7 @@ struct SlotCard: View {
     private func star(_ r: CGFloat, x: CGFloat, y: CGFloat, delay: Double) -> some View {
         Circle().fill(text).frame(width: r * 2, height: r * 2)
             .scaleEffect(on ? 1 : 0.2).opacity(on ? 1 : 0).offset(x: x, y: y)
-            .animation(.spring(duration: 0.5).delay(delay), value: on)
+            .motion(.spring(duration: 0.5).delay(delay), value: on)
     }
 }
 

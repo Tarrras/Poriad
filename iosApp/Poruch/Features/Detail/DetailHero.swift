@@ -218,7 +218,7 @@ struct GoButton: View {
             .foregroundStyle(going ? Color.white : Palette.onBrand)
             .padding(.horizontal, 20).frame(minWidth: 132, minHeight: 52)
             .background(going ? Palette.stampGreen : Palette.ink, in: RoundedRectangle(cornerRadius: Corner.md, style: .continuous))
-            .animation(.easeInOut(duration: 0.25), value: going)
+            .motion(.easeInOut(duration: 0.25), value: going)
         }
         .buttonStyle(PressableStyle())
         .disabled(!enabled || loading)
