@@ -20,23 +20,25 @@ class ProfileViewModel(private val app: PoruchApp, private val notifications: No
     private val presenter = ProfilePresenter(app, viewModelScope)
 
     init {
-        viewModelScope.launch { presenter.state.collect { pass -> reduce { copy(pass = pass) } } }
+        viewModelScope.launch {
+            presenter.state.collect { pass ->
+                reduce {
+                    copy(
+                        pass = pass, signedIn = pass.signedIn, profile = pass.profile, interests = pass.interests,
+                        needsAge = pass.needsAgeDeclaration, follows = pass.follows, newFollows = pass.newFollowEvents,
+                        mutating = pass.mutating, passwordRecovery = pass.passwordRecovery
+                    )
+                }
+            }
+        }
         observe(app) { shared ->
             copy(
-                signedIn = shared.signedIn,
-                profile = shared.library.profile,
                 signingOut = signingOut && shared.signedIn,
                 blockedOpen = blockedOpen && shared.library.blocked.isNotEmpty(),
                 editing = editing && shared.signedIn && shared.notice != AppNotice.Told(AppMessage.CHANGES_SAVED),
                 editError = (shared.notice as? AppNotice.Failed)?.error?.takeIf { editing && shared.signedIn },
-                interests = shared.interests,
-                needsAge = shared.needsAgeDeclaration,
                 blocked = shared.library.blocked,
-                follows = shared.library.follows,
-                newFollows = shared.library.newFollowEvents,
                 zones = shared.zones.size,
-                mutating = shared.mutating,
-                passwordRecovery = shared.session.passwordRecovery,
                 passwordless = shared.session.passwordless,
                 viaCode = shared.session.viaCode,
                 providers = shared.session.providers,
