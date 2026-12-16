@@ -2,7 +2,11 @@ package app.poruch.shared
 
 import app.poruch.domain.*
 import kotlinx.coroutines.*
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlin.time.Duration.Companion.milliseconds
 
 /** Стан акаунта: [clear] — єдине місце, що гарантує його зникнення при зміні акаунта. */
 internal class UserLibrary(
@@ -20,10 +24,12 @@ internal class UserLibrary(
     private val store: AppStore,
     private val scope: CoroutineScope,
     private val guestSaves: GuestSavedStore? = null,
-    private val guestArtists: GuestArtistStore? = null
+    private val guestArtists: GuestArtistStore? = null,
+    private val compute: CoroutineContext = EmptyCoroutineContext
 ) {
     private var detailJob: Job? = null
     private var listJob: Job? = null
+    private var listedAt: Instant? = null
     private var followJob: Job? = null
     var openEventId: String? = null
         private set
@@ -135,41 +141,60 @@ internal class UserLibrary(
                 if (openEventId == current) detail { copy(loading = false, failure = error) }
                 if (!(error is AppError.Network && store.value.detail.event == null)) store.failed(error)
             }
-            val placeId = store.value.detail.event?.takeIf { it.id == current }?.placeId
-            if (full && placeId != null) {
-                val atPlace = optional { events.placeEvents(placeId) }
-                if (openEventId == current && atPlace != null) detail { copy(placeEvents = PlaceEvents(placeId, atPlace)) }
-            }
-            if (full && store.value.detail.event?.takeIf { it.id == current }?.let { CompanionRules.canOffer(it, Clock.System.now()) } == true) {
-                val companions = optional { events.companions(current) }
-                if (openEventId == current) detail { copy(companions = companions) }
-                loadCompany(current)
-            }
-            if (store.value.signedIn && store.value.detail.event?.isCommunity == true) {
-                val roster = optional { events.attendees(current) }.orEmpty()
-                PoruchLog.d("detail") { "roster for ${current.shortId()}: ${roster.size} visible" }
-                if (openEventId == current) detail { copy(attendees = roster) }
-            }
-            val organizerId = store.value.detail.event?.takeIf { it.id == current && it.isCommunity }?.organizerId
-            if (store.value.signedIn && organizerId != null) {
-                val avatar = optional { profiles?.profile(organizerId)?.avatarUrl }
-                if (openEventId == current) detail { copy(organizerAvatar = avatar) }
-            }
-            val mine = store.value.detail.event?.let { it.id == current && store.value.organizes(it) } == true
-            val requests = if (mine) optional { requests.joinRequests(current) }.orEmpty() else emptyList()
-            if (openEventId == current) detail { copy(joinRequests = requests) }
-            if (store.value.signedIn && store.value.detail.event?.takeIf { it.id == current }?.let { it.isCommunity && it.organizerId != null } == true) {
-                val questions = optional { chat.questions(current) }
-                if (openEventId == current && questions != null) detail { copy(questions = questions) }
-            }
-            val ended = store.value.detail.event?.takeIf {
-                it.id == current && it.isCommunity && it.hasEnded(Clock.System.now()) && store.value.concerns(it)
-            }
-            val ratings = if (ended != null) optional { participation.ratings(current) }.orEmpty() else emptyList()
-            if (openEventId == current) detail { copy(ratings = ratings) }
-            if (full) {
-                val safety = optional { events.safety(current) }
-                if (openEventId == current) detail { copy(safety = safety) }
+            // Доповнення незалежні: паралельно, а не 5–7 запитів підряд. Збій кожного ковтає optional, тож сусідів він не скасує.
+            coroutineScope {
+                launch {
+                    val placeId = store.value.detail.event?.takeIf { it.id == current }?.placeId
+                    if (full && placeId != null) {
+                        val atPlace = optional { events.placeEvents(placeId) }
+                        if (openEventId == current && atPlace != null) detail { copy(placeEvents = PlaceEvents(placeId, atPlace)) }
+                    }
+                }
+                launch {
+                    if (full && store.value.detail.event?.takeIf { it.id == current }?.let { CompanionRules.canOffer(it, Clock.System.now()) } == true) {
+                        val companions = optional { events.companions(current) }
+                        if (openEventId == current) detail { copy(companions = companions) }
+                        loadCompany(current)
+                    }
+                }
+                launch {
+                    if (store.value.signedIn && store.value.detail.event?.isCommunity == true) {
+                        val roster = optional { events.attendees(current) }.orEmpty()
+                        PoruchLog.d("detail") { "roster for ${current.shortId()}: ${roster.size} visible" }
+                        if (openEventId == current) detail { copy(attendees = roster) }
+                    }
+                }
+                launch {
+                    val organizerId = store.value.detail.event?.takeIf { it.id == current && it.isCommunity }?.organizerId
+                    if (store.value.signedIn && organizerId != null) {
+                        val avatar = optional { profiles?.profile(organizerId)?.avatarUrl }
+                        if (openEventId == current) detail { copy(organizerAvatar = avatar) }
+                    }
+                }
+                launch {
+                    val mine = store.value.detail.event?.let { it.id == current && store.value.organizes(it) } == true
+                    val requests = if (mine) optional { requests.joinRequests(current) }.orEmpty() else emptyList()
+                    if (openEventId == current) detail { copy(joinRequests = requests) }
+                }
+                launch {
+                    if (store.value.signedIn && store.value.detail.event?.takeIf { it.id == current }?.let { it.isCommunity && it.organizerId != null } == true) {
+                        val questions = optional { chat.questions(current) }
+                        if (openEventId == current && questions != null) detail { copy(questions = questions) }
+                    }
+                }
+                launch {
+                    val ended = store.value.detail.event?.takeIf {
+                        it.id == current && it.isCommunity && it.hasEnded(Clock.System.now()) && store.value.concerns(it)
+                    }
+                    val ratings = if (ended != null) optional { participation.ratings(current) }.orEmpty() else emptyList()
+                    if (openEventId == current) detail { copy(ratings = ratings) }
+                }
+                launch {
+                    if (full) {
+                        val safety = optional { events.safety(current) }
+                        if (openEventId == current) detail { copy(safety = safety) }
+                    }
+                }
             }
         }
     }
@@ -251,13 +276,21 @@ internal class UserLibrary(
         store.update { it.copy(detail = DetailState()) }
     }
 
+    /** Повернення в застосунок і перша вкладка: не перечитувати те, що щойно прочитано або ще читається. */
+    fun loadIfStale() {
+        if (listJob?.isActive == true) return
+        val at = listedAt
+        if (at != null && Clock.System.now() - at < DiscoveryRules.RESUME_FRESH_MS.milliseconds) return
+        load()
+    }
+
     fun load() {
         val uid = auth.session.value?.userId ?: return loadGuest()
         listJob?.cancel()
         val edits = savedEdits
         val followsAtStart = followEdits
         listJob = scope.launch {
-            val cached = if (store.value.library.myEvents.isEmpty()) events.cachedMine() else null
+            val cached = if (store.value.library.myEvents.isEmpty()) withContext(compute) { events.cachedMine() } else null
             store.update {
                 val shown = cached?.let { c -> it.library.copy(myEvents = c.events, savedIds = c.savedIds, waitlistedIds = c.waitlistedIds) }
                 it.copy(library = (shown ?: it.library).copy(loading = true))
@@ -315,6 +348,7 @@ internal class UserLibrary(
                 loadQueues(uid)
                 consumePendingCompany()
                 afterAccountLoad?.invoke()
+                listedAt = Clock.System.now()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -481,7 +515,7 @@ internal class UserLibrary(
     }
 
     fun clear() {
-        listJob?.cancel(); detailJob?.cancel(); followJob?.cancel(); openEventId = null
+        listJob?.cancel(); detailJob?.cancel(); followJob?.cancel(); openEventId = null; listedAt = null
         events.clearPrivateCache()
     }
 }

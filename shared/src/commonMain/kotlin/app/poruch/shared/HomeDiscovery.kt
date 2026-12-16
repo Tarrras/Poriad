@@ -180,7 +180,7 @@ internal class HomeDiscovery(
     fun setTime(filter: FeedFilter) {
         if (filter == time) return
         time = filter
-        load(timed(curated(store.value.home.index)).map { it.id })?.let(timeJob::set)
+        loadIn(timeJob) { timed(curated(store.value.home.index)).map { it.id } }
     }
 
     private var day = FeedFilter(FeedFilterKind.TODAY)
@@ -188,20 +188,29 @@ internal class HomeDiscovery(
     fun setDay(filter: FeedFilter) {
         if (filter == day) return
         day = filter
-        load(onDay(curated(store.value.home.index)).map { it.id })?.let(dayJob::set)
+        loadIn(dayJob) { onDay(curated(store.value.home.index)).map { it.id } }
     }
 
     private fun onDay(city: List<EventIndexEntry>) =
         HomeRules.dayPanel(city, day, Clock.System.now(), TimeZone.currentSystemDefault().id).entries
 
-    private fun curated(index: List<EventIndexEntry>) = index.filter { store.value.taste.curates(it.category) }
+    private fun curated(index: List<EventIndexEntry>): List<EventIndexEntry> {
+        val taste = store.value.taste
+        return index.filter { taste.curates(it.category) }
+    }
 
     private fun timed(city: List<EventIndexEntry>) =
         HomeRules.startingWithin(city, time, Clock.System.now(), TimeZone.currentSystemDefault().id).take(DiscoveryRules.FIRST_CARDS)
 
-    fun materialize() {
+    fun materialize() = loadIn(cardsJob) {
         val home = store.value.home
-        load(firstCards(home.index, home.suggestedIndex, home.results))?.let(cardsJob::set)
+        firstCards(home.index, home.suggestedIndex, home.results)
+    }
+
+    /** Id рахуємо поза головним потоком (панель дня проходить увесь індекс); скасування [slot] скасовує й завантаження. */
+    private fun loadIn(slot: LatestJob, ids: () -> List<String>) = slot.launch {
+        val job = load(withContext(compute) { ids() }) ?: return@launch
+        try { job.join() } catch (e: CancellationException) { job.cancel(); throw e }
     }
 
     /**
@@ -212,7 +221,8 @@ internal class HomeDiscovery(
         val have = inline.mapTo(HashSet()) { it.id }
         // Не в cardsJob: наступний materialize() скасував би повільне довантаження разом з його id. Зміну акаунта
         // скасовує DiscoveryEngine.reset() через inFlight.
-        val job = load(firstCards(ranked.index, ranked.suggested, store.value.home.results).filterNot { it in have }) ?: return
+        val ids = withContext(compute) { firstCards(ranked.index, ranked.suggested, store.value.home.results).filterNot { it in have } }
+        val job = load(ids) ?: return
         withTimeoutOrNull(DiscoveryRules.HOME_CARDS_WAIT_MS) { job.join() }
     }
 

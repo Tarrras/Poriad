@@ -100,7 +100,7 @@ data class Event(
     val descriptionTruncated get() = displayDescription.length < description.length
 
     // Ліниво й поза конструктором: розбір раз на екземпляр, а `equals`/`copy` не зачіпає.
-    val startInstant: Instant? by lazy { runCatching { Instant.parse(startsAt) }.getOrNull() }
+    override val startInstant: Instant? by lazy { runCatching { Instant.parse(startsAt) }.getOrNull() }
     val endInstant: Instant? by lazy { runCatching { Instant.parse(endsAt) }.getOrNull() }
 
     /** Те саме правило, що й у відліку ([underway]): без кінця подія йде дві години. */

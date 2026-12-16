@@ -42,7 +42,7 @@ class ProfilePresenter(
     constructor(app: PoruchApp) : this(app, CoroutineScope(SupervisorJob() + Dispatchers.Main))
 
     init {
-        app.loadMyEvents()
+        app.loadMyEventsIfStale()
     }
 
     val state: StateFlow<ProfileScreenState> = app.state

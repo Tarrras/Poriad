@@ -301,7 +301,8 @@ class ExplorePresenter(
         else index.filter { it.located { latitude, longitude -> district?.contains(latitude, longitude) ?: true } == true }
 
     private fun sameInputs(old: AppState, new: AppState): Boolean =
-        old.map === new.map && old.cards === new.cards && old.detail === new.detail &&
+        // З деталей мапа читає лише саму подію: решта (учасники, чат, безпека) приходить кроками й мапу не чіпає.
+        old.map === new.map && old.cards === new.cards && old.detail.event === new.detail.event && old.home.index === new.home.index &&
             old.library === new.library && old.city === new.city && old.session === new.session
 
     private fun derive(shared: AppState, local: ExploreLocal): ExploreScreenState {

@@ -24,14 +24,14 @@ internal class SupabaseEventDiscovery(
     override suspend fun discover(query: EventQuery): DiscoveryPage {
         val owner = auth.session.value?.userId
         if (hasIndexRpc != false) {
-            val response = runCatching { rpc.readText("discover_events", query.indexParams()) }
-                .onSuccess { hasIndexRpc = true }
-                .getOrElse { failure ->
-                    if (!failure.isMissingFunction()) throw failure
-                    PoruchLog.w("discovery") { "server has no discover_events, falling back to search_events_in_view" }
-                    hasIndexRpc = false
-                    null
-                }
+            val response = try {
+                rpc.readText("discover_events", query.indexParams()).also { hasIndexRpc = true }
+            } catch (failure: AppFailure) {
+                if (!failure.isMissingFunction()) throw failure
+                PoruchLog.w("discovery") { "server has no discover_events, falling back to search_events_in_view" }
+                hasIndexRpc = false
+                null
+            }
             if (response != null) return withContext(compute) {
                 val page = rpc.json.decodeFromString<DiscoveryEnvelope>(response)
                 // Акаунт міг змінитися, поки запит був у дорозі: тоді не пишемо.
@@ -163,7 +163,9 @@ internal class SupabaseEventDiscovery(
             .also { PoruchLog.d("detail") { "companions for ${parentId.shortId()}: ${it.size}" } }
 
     override suspend fun companyTeaser(eventId: String): CompanyTeaser? {
-        val response = runCatching { rpc.read("company_teaser", rpc.eventParams(eventId)) }.getOrElse { failure ->
+        val response = try {
+            rpc.read("company_teaser", rpc.eventParams(eventId))
+        } catch (failure: AppFailure) {
             if (!failure.isMissingFunction()) throw failure
             return null
         }

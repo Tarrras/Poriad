@@ -92,7 +92,7 @@ internal fun AppState.ranked(now: Instant = Clock.System.now()): AppState {
 }
 
 internal fun AppState.rankedIfTasteChanged(before: Taste): AppState =
-    if (taste == before) this else ranked()
+    if (taste.ranksLike(before)) this else ranked()
 
 /** Стрічка обривається на першій незавантаженій картці, а не пропускає її: інакше після довантаження картки стрибали б. */
 internal fun AppState.materialized(): AppState {
@@ -101,13 +101,23 @@ internal fun AppState.materialized(): AppState {
     for (entry in map.index) shown += cards[entry.id] ?: break
     fun List<EventIndexEntry>.loaded() = mapNotNull { cards[it.id] }
     val homeEvents = if (home.index === map.index) map.index.loaded() else home.index.loaded()
+    // Пачка карток для мапи не будить головну й профіль: незмінний список лишається тим самим об'єктом.
+    val mapNext = map.copy(events = shown.or(map.events), suggested = map.suggestedIndex.loaded().or(map.suggested))
+    val homeNext = home.copy(
+        events = homeEvents.or(home.events), suggested = home.suggestedIndex.loaded().or(home.suggested),
+        found = home.results.loaded().or(home.found)
+    )
     return copy(
         cards = cards,
-        map = map.copy(events = shown, suggested = map.suggestedIndex.loaded()),
-        home = home.copy(events = homeEvents, suggested = home.suggestedIndex.loaded(), found = home.results.loaded()),
+        map = if (mapNext == map) map else mapNext,
+        home = if (homeNext == home) home else homeNext,
         feedVersion = feedVersion + 1
     )
 }
+
+/** [old], якщо в ньому ті самі картки тими самими об'єктами. */
+private fun List<Event>.or(old: List<Event>): List<Event> =
+    if (size == old.size && indices.all { this[it] === old[it] }) old else this
 
 /** Картка без змін лишається тим самим об'єктом: презентери порівнюють за посиланням. */
 private fun AppState.cardsWithSessions(): Map<String, Event> {

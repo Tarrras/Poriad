@@ -1,6 +1,5 @@
 package app.poruch.domain
 
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
@@ -72,9 +71,7 @@ object EventSeries {
     fun otherDays(sessions: List<EventSession>): Int {
         if (sessions.size < 2) return 0
         val days = sessions.mapNotNullTo(HashSet()) { session ->
-            runCatching {
-                Instant.parse(session.startsAt).toLocalDateTime(TimeZone.of(session.timeZone)).date
-            }.getOrNull()
+            session.startInstant?.toLocalDateTime(zoneOf(session.timeZone))?.date
         }
         return maxOf(days.size - 1, 0)
     }
@@ -86,8 +83,7 @@ object EventSeries {
         return place.latitude * 1_000_003L + place.longitude
     }
 
-    private fun EventIndexEntry.startsAtInstant(): Long? =
-        runCatching { Instant.parse(startsAt) }.getOrNull()?.epochSeconds
+    private fun EventIndexEntry.startsAtInstant(): Long? = startInstant?.epochSeconds
 
     /**
      * За точним збігом зведеної назви. Порога схожості навмисно нема: вкладеність зліпила б «Feels Garden Beer #9» і
