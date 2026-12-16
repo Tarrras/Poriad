@@ -553,18 +553,12 @@ private fun PointPicker(state: EditorState, onIntent: (EditorIntent) -> Unit) {
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically) {
                     Icon(PoruchIcons.pin, null, Modifier.size(18.dp), tint = colors.inkSecondary)
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            state.aimAddress.ifBlank { stringResource(R.string.point_searching) },
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = if (state.aimAddress.isBlank()) colors.inkTertiary else colors.ink,
-                            maxLines = 2, overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            stringResource(R.string.choose_point_hint),
-                            style = MaterialTheme.typography.bodySmall, color = colors.inkTertiary
-                        )
-                    }
+                    Text(
+                        state.aimAddress.ifBlank { stringResource(R.string.point_searching) }, Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = if (state.aimAddress.isBlank()) colors.inkTertiary else colors.ink,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis
+                    )
                 }
                 PrimaryButton(
                     stringResource(R.string.apply),
