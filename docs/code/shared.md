@@ -32,7 +32,7 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
 | [`ChatEngine`](../../shared/src/commonMain/kotlin/app/poruch/shared/ChatEngine.kt) | The open chat (event chat or "ask the organizer" thread): polling, sending, payment-proof images. |
 | [`PushSync`](../../shared/src/commonMain/kotlin/app/poruch/shared/PushSync.kt) | Push token registration per account, pending unregister retries, win-back `touch_device`, artist radar and zones. |
 | [`FollowUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/FollowUseCases.kt), [`ZoneUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/ZoneUseCases.kt) | "Follow" for places, organizers and artists (guests can follow artists), artist screen, "My places" zones. |
-| [`SafetyUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/SafetyUseCases.kt), [`ProfileUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/ProfileUseCases.kt), [`TasteUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/TasteUseCases.kt) | Reports/blocks/age, own profile and person cards, onboarding answers and device toggles. |
+| [`SafetyUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/SafetyUseCases.kt), [`ProfileUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/ProfileUseCases.kt), [`TasteUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/TasteUseCases.kt) | Reports/blocks/age, own profile and person cards, onboarding answers and device toggles. `choosePurpose` stores the purpose at once (the road depends on it) without finishing onboarding; `saveTaste` and `skipOnboarding` keep it. `finishOnboarding(…, start)` saves the answers and, for roles that end in creation, puts `AppState.createStart`: the platform opens the editor from it and calls `createStartTaken`. Analytics: `onboarding_purpose`, `onboarding_step`, `onboarding_done`. |
 | [`Reloader`](../../shared/src/commonMain/kotlin/app/poruch/shared/Reloader.kt) | What to re-read after a change or on resume; `awaitAll` for pull-to-refresh. |
 | [`PlaceLookup`](../../shared/src/commonMain/kotlin/app/poruch/shared/PlaceLookup.kt) | Editor helpers (address search, reverse geocoding, time zone) that answer through callbacks, not state. |
 | [`ReminderSync`](../../shared/src/commonMain/kotlin/app/poruch/shared/ReminderSync.kt), [`RequestAlertSync`](../../shared/src/commonMain/kotlin/app/poruch/shared/RequestAlertSync.kt), [`ChatAlertSync`](../../shared/src/commonMain/kotlin/app/poruch/shared/ChatAlertSync.kt) | State collectors that keep OS reminders/digests in sync and raise local notifications when push is not registered. |
@@ -79,6 +79,10 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
   from the city feed: picking a day loads that day's first cards (`HomeDiscovery.setDay`) and never narrows `feed`.
 - The organizer's queue counts (`LibraryState.queues`, `MyEventsScreenState.queueOf`) come from `organizer_stats`
   after the list loads, only when the person organizes something: that call is heavier than the rest.
+- The organizer's detail screen reads the same numbers: `DetailScreenState.queue` (0 for anyone else), `seats`
+  (`SeatLayout` from attendees, outside sign-ups, capacity and queue), `chatUnread` (the event's entry in
+  `AppState.chatUnread`: count, last author and text) and `canRepeat` (organizer and the event has ended; the action is
+  `repeatDraft`, as in My Events).
 - `MapFeed.queries` / `answered`: every map query change goes through `queryChanged()` and must then be answered,
   either by a `refresh` or by `answer(query)` when the existing index already answers it. Category-count tiles stay
   `null` until `answered == queries`.

@@ -36,6 +36,8 @@ data class AppState(
     /** Окремо від [detail]: деталі тієї ж події перевідкриваються по-різному, а «… кличе тебе» має лишатись. */
     val invite: Pair<String, Inviter>? = null,
     val reviewMoment: Boolean = false,
+    /** Платформа відкриває редактор з цим і кличе `createStartTaken`. */
+    val createStart: CreateStart? = null,
     val chat: ChatState? = null,
     val chatUnread: List<ChatUnread> = emptyList(),
     val person: PersonState? = null,

@@ -12,7 +12,9 @@ data class Taste(
     val crowd: Crowd = Crowd.ANY,
     val answered: Boolean = false,
     /** Акаунт, з яким синхронізовано [interests]. Null — відповіді гостя: їх отримує перший порожній акаунт. */
-    val interestsOwner: String? = null
+    val interestsOwner: String? = null,
+    /** Null — не питали або пропустили. */
+    val purpose: Purpose? = null
 ) {
     val isBlank get() = interests.isEmpty() && times.isEmpty() && crowd == Crowd.ANY
 
