@@ -19,14 +19,14 @@ struct WelcomeFan: View {
                     .rotationEffect(.degrees(fanned ? angles[index] : 0), anchor: UnitPoint(x: 0.5, y: 1.5))
                     .scaleEffect(fanned ? 1 : 0.92)
                     .offset(y: fanned ? 0 : 70)
-                    .animation(.spring(duration: 0.9, bounce: 0.3).delay(Double(abs(index - 2)) * 0.08), value: fanned)
+                    .motion(.spring(duration: 0.9, bounce: 0.3).delay(Double(abs(index - 2)) * 0.08), value: fanned)
                     .frame(maxHeight: .infinity, alignment: .top).padding(.top, 44)
             }
             front
                 .rotationEffect(.degrees(fanned ? -2 : 0))
                 .scaleEffect(fanned ? 1 : 0.94)
                 .offset(y: fanned ? 0 : 40)
-                .animation(.spring(duration: 0.9, bounce: 0.25).delay(0.25), value: fanned)
+                .motion(.spring(duration: 0.9, bounce: 0.25).delay(0.25), value: fanned)
                 .frame(maxHeight: .infinity, alignment: .bottom).padding(.bottom, 28)
         }
         .frame(height: 396).frame(maxWidth: .infinity)
@@ -57,7 +57,8 @@ struct WelcomeFan: View {
         .frame(width: 124, height: 196)
         .background(Palette.paper)
         .clipShape(TicketShape(vertical: true, stub: 132, radius: 16, notch: 7))
-        .shadow(color: Color(light: 0x140F1F, dark: 0x140F1F).opacity(0.26), radius: 9, y: 12)
+        // Нерозмитий силует замість тіні: розмиття на картці, що обертається, перераховується щокадру.
+        .background { TicketShape(vertical: true, stub: 132, radius: 16, notch: 7).fill(Palette.paperInk.opacity(0.22)).offset(y: 10) }
         .dynamicTypeSize(...DynamicTypeSize.large)
     }
 
@@ -74,7 +75,7 @@ struct WelcomeFan: View {
         .frame(width: 300, height: 168)
         .background(Palette.paper)
         .clipShape(TicketShape(stub: 88, radius: 20, notch: 10))
-        .shadow(color: Color(light: 0x140F1F, dark: 0x140F1F).opacity(0.34), radius: 13, y: 18)
+        .background { TicketShape(stub: 88, radius: 20, notch: 10).fill(Palette.paperInk.opacity(0.28)).offset(y: 12) }
         .dynamicTypeSize(...DynamicTypeSize.large)
     }
 }
