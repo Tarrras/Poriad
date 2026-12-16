@@ -36,13 +36,15 @@ import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.roundToInt
+import kotlin.time.Instant
 
 private data class ExploreLocal(
     val stackIds: List<String> = emptyList(),
     /** Стос — це місце, а не список: знятий фільтр повертає всі події цих точок, яких під час тапу у видачі не було. */
     val stackPoints: Set<Pair<Double, Double>> = emptySet(),
     val focusToken: Int = 0,
-    val near: NearPoint? = null
+    val near: NearPoint? = null,
+    val catchFrom: Instant? = null
 )
 
 private data class NearPoint(val latitude: Double, val longitude: Double, val accuracy: Double) {
@@ -90,7 +92,9 @@ data class ExploreScreenState(
     val nearLongitude: Double = 0.0,
     /** Геолокація свідомо приблизна (iOS — зменшена точність, Android — COARSE), тож чесно лише «до N км». */
     val nearWithinKm: Int = 1,
-    val nearAccuracy: Double = 0.0
+    val nearAccuracy: Double = 0.0,
+    /** «Встигнути з»: лише з «Сьогодні» гасить те, що закінчиться раніше. Null — від зараз. */
+    val catchFrom: Instant? = null
 ) {
     val activeFilters: Int get() = listOf(dateFilter != DateFilter.ANY, category != null, onlyAvailable).count { it }
     val hasMoreCards: Boolean get() = deckEvents.size < listEntries.size
@@ -119,7 +123,7 @@ class ExplorePresenter(
     private val local = MutableStateFlow(ExploreLocal())
     private var areaFrom: Pair<List<EventIndexEntry>, District?>? = null
     private var area: List<EventIndexEntry> = emptyList()
-    private var visibleFrom: Pair<List<EventIndexEntry>, EventCategory?>? = null
+    private var visibleFrom: Triple<List<EventIndexEntry>, EventCategory?, Instant?>? = null
     private var visible: List<EventIndexEntry> = emptyList()
     private val districtSearch = DistrictSearch()
     private val cityDistricts = DistrictSearch()
@@ -192,7 +196,7 @@ class ExplorePresenter(
         // ponytail: межі всього вікна, разом зі смугою під каруселлю; відступи врахувати, якщо пін під нею лишатиме екран «порожнім».
         val (south, west, north, east) = viewport ?: return
         val shared = app.state.value
-        val shown = visibleOf(inDistrict(shared.map.index, shared.map.district), shared.map.category)
+        val shown = visibleOf(inDistrict(shared.map.index, shared.map.district), shared.map.category, state.value.catchFrom)
         val onScreen = shown.count { it.located { latitude, longitude -> latitude in south..north && longitude in west..east } == true }
         PoruchLog.d("map") { "filter settled: ${shown.size} shown, $onScreen on screen" }
         if (shown.isEmpty() || onScreen > 0) return
@@ -209,6 +213,8 @@ class ExplorePresenter(
     }
 
     fun nearMeUnavailable() = PoruchAnalytics.track("map_nearest", "on" to true, "located" to false)
+
+    fun catchFrom(at: Instant?) = local.update { it.copy(catchFrom = at) }
 
     fun clearNearMe() {
         if (local.value.near == null) return
@@ -273,8 +279,12 @@ class ExplorePresenter(
 
     fun close() = scope.cancel()
 
-    private fun visibleOf(index: List<EventIndexEntry>, category: EventCategory?) =
-        if (category == null) index else index.filter { it.category == category }
+    /** Без кінця (старий сервер) подію не гасимо. */
+    private fun visibleOf(index: List<EventIndexEntry>, category: EventCategory?, catchFrom: Instant?) =
+        if (category == null && catchFrom == null) index
+        else index.filter { entry ->
+            (category == null || entry.category == category) && (catchFrom == null || entry.endInstant?.let { it > catchFrom } != false)
+        }
 
     /** Лише події з міткою: прихована адреса — у стрічці головної, не на мапі. */
     private fun inDistrict(index: List<EventIndexEntry>, district: District?) =
@@ -295,10 +305,11 @@ class ExplorePresenter(
             area = inDistrict(index, district)
             areaFrom = index to district
         }
+        val catchFrom = local.catchFrom?.takeIf { shared.map.dateFilter == DateFilter.TODAY }
         val from = visibleFrom
-        if (from == null || from.first !== area || from.second != category) {
-            visible = visibleOf(area, category)
-            visibleFrom = area to category
+        if (from == null || from.first !== area || from.second != category || from.third != catchFrom) {
+            visible = visibleOf(area, category, catchFrom)
+            visibleFrom = Triple(area, category, catchFrom)
         }
         val focused = shared.detail.event
         // Сеанс прокату «вже там» через представника, інакше пін майданчика рахував би прокат двічі.
@@ -359,7 +370,8 @@ class ExplorePresenter(
             nearLatitude = near?.latitude ?: 0.0,
             nearLongitude = near?.longitude ?: 0.0,
             nearWithinKm = near?.withinKm ?: 1,
-            nearAccuracy = near?.accuracy ?: 0.0
+            nearAccuracy = near?.accuracy ?: 0.0,
+            catchFrom = catchFrom
         )
     }
 }

@@ -112,6 +112,9 @@ interface EventRequests {
     suspend fun joinRequests(id: String): List<Attendee>
 
     suspend fun pendingRequests(): List<JoinRequest>
+
+    /** Скільки людей у черзі на події організатора (`organizer_stats`); події без черги не входять. */
+    suspend fun queues(): Map<String, Int> = emptyMap()
     suspend fun approveMember(eventId: String, userId: String)
     suspend fun declineMember(eventId: String, userId: String)
 }
