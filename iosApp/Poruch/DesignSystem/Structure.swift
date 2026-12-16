@@ -216,7 +216,7 @@ struct Avatar: View {
     var body: some View {
         ZStack {
             Circle().fill(Palette.surfaceMuted)
-            Text(name.trimmingCharacters(in: .whitespaces).prefix(1).uppercased())
+            Text(Faces.shared.initials(name: name))
                 .font(size >= 56 ? PoruchFont.title1 : PoruchFont.label).foregroundStyle(Palette.inkSecondary)
             if let url, let source = URL(string: url), source.scheme == "https" {
                 // Не `AsyncImage`: той нічого не кешує.
