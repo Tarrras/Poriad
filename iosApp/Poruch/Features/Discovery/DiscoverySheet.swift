@@ -75,6 +75,8 @@ struct DiscoverySheet: View {
     let createEvent: (String) -> Void
     let locating: Bool
     let toggleNear: () -> Void
+    var pitched = false
+    var toggle3D: () -> Void = {}
     @Environment(\.appModel) private var appModel
     private var model: AppModel { appModel! }
     private var explore: ExploreScreenModel { model.exploreScreen }
@@ -152,7 +154,7 @@ struct DiscoverySheet: View {
                     .contentShape(Rectangle())
                     .gesture(dragGesture)
             } else {
-                PeekHeader(recenter: recenter, locate: locate, openList: { open(.half) }, askAuth: askAuth)
+                PeekHeader(recenter: recenter, locate: locate, openList: { open(.half) }, askAuth: askAuth, pitched: pitched, toggle3D: toggle3D)
             }
         }
         .padding(.horizontal, Space.page)
@@ -271,11 +273,24 @@ private struct PeekHeader: View {
     let locate: () -> Void
     let openList: () -> Void
     let askAuth: () -> Void
+    let pitched: Bool
+    let toggle3D: () -> Void
     @Environment(\.appModel) private var appModel
     private var view: ExploreScreenState { appModel!.exploreScreen.state }
 
     var body: some View {
         HStack(spacing: Space.sm) {
+            Button(action: toggle3D) {
+                Text(verbatim: "3D")
+                    .font(PoruchFont.ticket(15, .caption))
+                    .foregroundStyle(pitched ? Palette.canvas : Palette.ink)
+                    .frame(width: 40, height: 40)
+                    .background(pitched ? Palette.ink : Palette.surface, in: Circle())
+                    .tapTarget()
+            }
+            .buttonStyle(PressableStyle())
+            .accessibilityLabel(Copy.map_3d)
+            .accessibilityAddTraits(pitched ? [.isButton, .isSelected] : .isButton)
             IconPill(glyph: PoruchIcons.recenter, label: Copy.recenter, size: 40, action: recenter)
             IconPill(glyph: PoruchIcons.myLocation, label: Copy.nearby, size: 40, action: locate)
             Spacer(minLength: 0)

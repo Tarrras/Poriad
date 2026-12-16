@@ -1144,6 +1144,10 @@ enum Copy {
     static let home_fan_picnic = "Пікнік на схилах"
     static func home_fan_yours(_ a0: String) -> String { "Ваша зустріч · \(a0)" }
     static func home_fan_queue(_ a0: String, _ a1: String, _ a2: String) -> String { "\(a0) з \(a1) · \(a2) в черзі" }
+    static let map_3d = "Обʼємна мапа"
+    static let map_catch = "Встигнути з"
+    static let map_catch_now = "зараз"
+    static func map_catch_from(_ a0: String) -> String { "з \(a0)" }
 
     // ---- Множини: `one` / `few` / `many` за українським правилом, число підставляється замість %d.
     static func media_failed(_ n: Int) -> String { ukrainianPlural(n, "Не вдалося додати \(n) файл. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файли. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файлів. Спробуйте ще раз у редагуванні.") }

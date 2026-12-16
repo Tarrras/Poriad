@@ -30,6 +30,7 @@ struct DiscoveryView: View, Equatable {
     @StateObject private var location = LocationFinder()
     /// Положення для «Ближче до мене»: без міста, бо порядок списку не має перемикати місто на екрані.
     @StateObject private var position = LocationFinder(resolvesCity: false)
+    @StateObject private var mapController = MapController()
     @State private var locating = false
     @State private var citySearch = false
     @State private var districtList = false
@@ -70,7 +71,8 @@ struct DiscoveryView: View, Equatable {
                     explore.showStack(ids); open(.peek)
                 },
                 moved: { region = $0 },
-                visibleChanged: { explore.viewport($0) }
+                visibleChanged: { explore.viewport($0) },
+                controller: mapController
             )
             .ignoresSafeArea()
             // Під повною шторкою мапу не видно: VoiceOver не має ходити її пінами.
@@ -79,6 +81,7 @@ struct DiscoveryView: View, Equatable {
                 .frame(height: 175).ignoresSafeArea(edges: .top).allowsHitTesting(false)
             VStack(spacing: Space.md) {
                 TopControls(openFilters: { filters = true }, openCitySearch: { citySearch = true }, openDistricts: { districtList = true })
+                if view.dateFilter == .today { CatchFromBar() }
                 AreaPrompts(mapFailed: $mapFailed, retryToken: $retryToken, undoFilters: $undoFilters, region: $region, restore: restore)
             }
             .padding(.horizontal, Space.page)
@@ -91,7 +94,8 @@ struct DiscoveryView: View, Equatable {
                 open: open, openDetail: openEvent,
                 recenter: { explore.clearStack(); centerToken += 1 }, locate: { location.request() },
                 askAuth: { auth = true }, resetFilters: resetFilters, createEvent: createEvent,
-                locating: locating, toggleNear: toggleNear
+                locating: locating, toggleNear: toggleNear,
+                pitched: mapController.pitched, toggle3D: { mapController.toggle3D(animated: !reduceMotion) }
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         }
@@ -363,6 +367,7 @@ let cardPage = 24
     }
 
     func showStack(_ ids: [String]) { presenter.showStack(ids: ids) }
+    func catchFrom(_ date: Date?) { presenter.catchFrom(at: date.map(instant)) }
     func resetStack() { presenter.resetStack() }
     func viewport(_ area: MapRegion) { presenter.viewport(south: area.south, west: area.west, north: area.north, east: area.east) }
     func clearStack() { presenter.clearStack() }
@@ -382,4 +387,48 @@ let cardPage = 24
     /// False для гостя: його ведуть на вхід.
     func toggleFollowStack() -> Bool { presenter.toggleFollowStack() }
     // Без `deinit`: модель живе стільки, скільки `AppModel`.
+}
+
+/// «Встигнути з»: з «Сьогодні» гасить події, що скінчаться раніше (правило — `ExplorePresenter.catchFrom`).
+private struct CatchFromBar: View {
+    @Environment(\.appModel) private var appModel
+    @State private var minutes: Double?
+    private let day = Calendar.current.startOfDay(for: .now)
+    private var earliest: Double {
+        let now = Date.now.timeIntervalSince(day) / 60
+        return (now / 10).rounded(.up) * 10
+    }
+    private let latest: Double = 23 * 60 + 30
+
+    var body: some View {
+        if earliest < latest {
+            let value = minutes ?? earliest
+            let label = value <= earliest ? Copy.map_catch_now : Copy.map_catch_from(clock(value))
+            HStack(spacing: Space.md) {
+                Text(label).font(PoruchFont.ticket(19, .headline)).foregroundStyle(Palette.ink)
+                    .frame(width: 62, alignment: .leading).lineLimit(1).minimumScaleFactor(0.7)
+                    .accessibilityHidden(true)
+                Slider(
+                    value: Binding(get: { value }, set: { set($0) }),
+                    in: earliest...latest, step: 10
+                )
+                .tint(Palette.ink)
+                .accessibilityLabel(Copy.map_catch)
+                .accessibilityValue(label)
+            }
+            .padding(.leading, 14).padding(.trailing, 16).frame(minHeight: 50)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .shadow(color: .black.opacity(0.18), radius: 5, y: 2)
+            .onDisappear { appModel?.exploreScreen.catchFrom(nil) }
+        }
+    }
+
+    private func set(_ value: Double) {
+        minutes = value
+        appModel?.exploreScreen.catchFrom(value <= earliest ? nil : day.addingTimeInterval(value * 60))
+    }
+
+    private func clock(_ minutes: Double) -> String {
+        String(format: "%02d:%02d", Int(minutes) / 60, Int(minutes) % 60)
+    }
 }

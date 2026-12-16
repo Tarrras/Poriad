@@ -1488,4 +1488,8 @@
     <item quantity="many">Ще %1$d місць</item>
     <item quantity="other">Ще %1$d місця</item>
   </plurals>
+  <string name="map_3d">Обʼємна мапа</string>
+  <string name="map_catch">Встигнути з</string>
+  <string name="map_catch_now">зараз</string>
+  <string name="map_catch_from">з %1$s</string>
 </resources>
