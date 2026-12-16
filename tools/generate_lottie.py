@@ -216,27 +216,33 @@ def vticket(t, genre, w, h, stub, radius=13, cut=7):
 # ---------- сплеш: квитки міста розкриваються віялом за шпилькою ----------
 
 def splash(t):
-    """1 с. Шпилька з іконки виростає з вістря, крапка «ви тут» спалахує, а з-за шпильки розкриваються віялом
-    п'ять квитків жанрів — як у вітанні онбордингу: спершу середній, далі крайні, з пружиною. Останній кадр
-    стоїть, поки застосунок не прибере сплеш. Назву застосунок малює під анімацією своїм шрифтом."""
-    end, w, h = 60, 104, 160
+    """Два маркери. «intro» — 1,5 с один раз: шпилька з іконки виростає з вістря, з-за неї віялом розкриваються
+    п'ять квитків жанрів, як у вітанні онбордингу (спершу середній, далі крайні, з пружиною), і наостанок
+    спалахує крапка «ви тут». «idle» — безшовна петля 1,2 с, поки застосунок довантажує головну: віяло ледь
+    дихає, крапка блимає. Назву застосунок малює під анімацією своїм шрифтом."""
+    intro, idle = 90, 72
+    end, w, h = intro + idle, 104, 160
+    breath = intro + idle // 2
     pivot = (200, 342)  # вісь віяла нижче квитків, як transform-origin 50% 150% у вітанні
     fan = [("music", -34), ("art", -17), ("games", 0), ("sport", 17), ("comedy", 34)]
     tickets = []
     for n, (genre, angle) in enumerate(fan):
-        go = 8 + abs(n - 2) * 3
+        go = 10 + abs(n - 2) * 4
         tickets.append(layer(f"Ticket {genre}", [group(*vticket(t, genre, w, h, 54))], transform(
             a=(0, h),
-            p=anim((go, [pivot[0], pivot[1] + 40], EASE_OUT), (go + 16, list(pivot))),
-            r=anim((go, 0, EASE_OUT), (go + 16, angle * 1.12), (go + 28, angle)),
-            s=anim((go, [88, 88], EASE_OUT), (go + 16, [100, 100])),
-            o=anim((go, 0), (go + 4, 100)))))
+            p=anim((go, [pivot[0], pivot[1] + 40], EASE_OUT), (go + 22, list(pivot))),
+            r=anim((go, 0, EASE_OUT), (go + 22, angle * 1.12), (go + 38, angle, HOLD), (intro, angle),
+                   (breath, angle * 1.05), (end, angle)),
+            s=anim((go, [88, 88], EASE_OUT), (go + 22, [100, 100])),
+            o=anim((go, 0), (go + 5, 100)))))
     tip, scale = (200, 354), 205
     pin = layer("Pin", [group(BRAND_PIN, fill(t["pin"]), stroke(t["canvas"], 9))], transform(
-        p=tip, s=anim((0, [55, 55], EASE_OUT), (12, [scale * 1.06] * 2), (20, [scale] * 2)), o=anim((0, 0), (5, 100))))
+        p=tip, s=anim((0, [55, 55], EASE_OUT), (16, [scale * 1.06] * 2), (27, [scale] * 2)), o=anim((0, 0), (6, 100))))
     dot = layer("Dot", [group(ellipse((17, 17)), fill(ORANGE))], transform(
-        p=(0, -42.5), s=anim((14, [0, 0], EASE_OUT), (22, [118, 118]), (30, [100, 100]))), parent=2)
-    return compose("Poriad splash", 400, 400, end, [dot, pin, *reversed(tickets)])
+        p=(0, -42.5), s=anim((50, [0, 0], EASE_OUT), (62, [118, 118]), (74, [100, 100], HOLD), (intro, [100, 100]),
+                             (intro + 12, [114, 114]), (intro + 24, [100, 100]))), parent=2)
+    return compose("Poriad splash", 400, 400, end, [dot, pin, *reversed(tickets)]) | {
+        "markers": [{"tm": 0, "cm": "intro", "dr": intro}, {"tm": intro, "cm": "idle", "dr": idle}]}
 
 
 # ---------- лоадер: квитки перебираються ----------
