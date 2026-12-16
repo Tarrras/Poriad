@@ -156,7 +156,7 @@ struct RailTicket: View {
         Button(action: open) {
             StubTicket(event: event) {
                 VStack(alignment: .leading, spacing: 6) {
-                    CountdownChip(event: event, withinDays: 7)
+                    CountdownChip(event: event, withinDays: CountdownCompanion.shared.TICKET_DAYS)
                     Text(event.cardTitle)
                         .font(PoruchFont.ticket(20, .headline)).foregroundStyle(Palette.paperInk)
                         .lineLimit(large ? 5 : 2).multilineTextAlignment(.leading)
@@ -512,7 +512,7 @@ struct PeopleTicket: View {
                 Text(leftText(count))
                 if count > 0, countdownLine(event) != nil { Text(" · ") }
             }
-            if count.map({ $0 > 0 }) ?? true { CountdownChip(event: event, withinDays: 7, plain: true) }
+            if count.map({ $0 > 0 }) ?? true { CountdownChip(event: event, withinDays: CountdownCompanion.shared.TICKET_DAYS, plain: true) }
         }
         .font(PoruchFont.ticket(15, .caption))
         .foregroundStyle(hot ? Palette.paper : Palette.paperInk)

@@ -182,7 +182,7 @@ struct PassGenres: View {
         VStack(alignment: .leading, spacing: 0) {
             CountHeader(title: Copy.pass_genres, count: Int(pass.genresSeen), total: genres.count)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: 4), spacing: 14) {
-                ForEach(genres, id: \.self) { genre in tile(genre, Int(pass.genres[genre]?.intValue ?? 0)) }
+                ForEach(genres, id: \.self) { genre in tile(genre, Int(pass.genreCount(genre: genre))) }
             }
             .padding(.top, 16)
             if let next { nextTicket(next).padding(.top, 20) }

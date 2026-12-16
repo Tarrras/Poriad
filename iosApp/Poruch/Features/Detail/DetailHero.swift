@@ -94,7 +94,7 @@ struct DetailTicket: View {
             }
             .foregroundStyle(ticketStubInk(event))
             Spacer(minLength: 0)
-            CountdownChip(event: event, withinDays: 7, size: .large)
+            CountdownChip(event: event, withinDays: CountdownCompanion.shared.TICKET_DAYS, size: .large)
                 .scaleEffect(chipIn ? 1 : 0.3).opacity(chipIn ? 1 : 0)
         }
         .padding(.horizontal, 20)

@@ -69,7 +69,7 @@ func countdownText(_ value: Countdown) -> String {
 /// Остання година й «почалось» — рожевий `hot` з крапкою; інакше чорнило з кремовим друком.
 func countdownIsHot(_ value: Countdown) -> Bool { value is CountdownClock || value is CountdownUnderway }
 
-/// Чип відліку з превʼю v3. `withinDays` — 7 на великому квитку («за 3 дні»), 1 у рейках.
+/// Чип відліку з превʼю v3. `withinDays` — `TICKET_DAYS` на великому квитку («за 3 дні»), 1 у рейках.
 struct CountdownChip: View {
     enum Size { case small, large }
     let event: Event

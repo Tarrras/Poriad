@@ -115,7 +115,7 @@ struct PassCard: View {
         if signedIn {
             VStack(spacing: 6) {
                 Text(Copy.pass_level.uppercased()).font(PoruchFont.ticket(12, .caption)).kerning(0.96).opacity(0.85)
-                Text("\((pass.level?.ordinal ?? -1) + 1)")
+                Text("\(pass.level?.number ?? 0)")
                     .font(PoruchFont.figure(78, .largeTitle)).monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.5)
                 if let level = pass.level {

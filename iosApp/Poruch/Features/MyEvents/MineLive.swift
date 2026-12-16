@@ -12,7 +12,7 @@ struct MinePanel<Content: View>: View {
             HStack(spacing: 12) {
                 Text(Copy.section_nearest).font(PoruchFont.ticket(28, .title)).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
-                CountdownChip(event: event, withinDays: 7, size: .large)
+                CountdownChip(event: event, withinDays: CountdownCompanion.shared.TICKET_DAYS, size: .large)
             }
             .padding(.horizontal, 4)
             VStack(spacing: 12) { content() }.padding(.top, 16)

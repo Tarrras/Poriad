@@ -77,7 +77,7 @@ struct ProfileView: View {
     /// Корінець із гаманця без події відкриває сам квиток.
     private func openStub(_ stub: Stub) {
         if let id = stub.eventId { openEvent(id); return }
-        model.root.shownTicket = TicketRoute(id: String(stub.id.dropFirst("ticket:".count)))
+        if let ticket = stub.ticketId { model.root.shownTicket = TicketRoute(id: ticket) }
     }
 
     private var recovery: some View {

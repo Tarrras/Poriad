@@ -275,7 +275,7 @@ struct EventMapCard: View {
                 VStack(spacing: 6) {
                     Text(parts.big).font(PoruchFont.figure(30, .title)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                     if countdownLine(event) != nil {
-                        CountdownChip(event: event, withinDays: 7)
+                        CountdownChip(event: event, withinDays: CountdownCompanion.shared.TICKET_DAYS)
                     } else {
                         Text(parts.small).font(PoruchFont.ticket(12, .caption)).kerning(0.5).lineLimit(2)
                             .multilineTextAlignment(.center).minimumScaleFactor(0.7)
