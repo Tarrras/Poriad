@@ -1525,4 +1525,12 @@
   <string name="create_template_meta">до %1$d · %2$s год</string>
   <string name="create_published_title">Квиток на місці</string>
   <string name="create_published_stamp">Опубліковано</string>
+  <string name="mine_you_gather">ви збираєте</string>
+  <string name="mine_wallet_tag">квиток у гаманці</string>
+  <string name="mine_write_all">Написати всім</string>
+  <string name="mine_link">Посилання</string>
+  <string name="mine_wants">%1$s хоче піти</string>
+  <string name="mine_taken">%1$d з %2$d</string>
+  <string name="mine_seats_full">%1$d з %2$d · повно</string>
+  <string name="mine_seats_queue">%1$d з %2$d · %3$d у черзі</string>
 </resources>

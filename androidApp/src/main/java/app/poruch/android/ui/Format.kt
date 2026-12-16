@@ -233,6 +233,9 @@ fun stubDayLong(event: Event, words: DateWords, now: Instant = Instant.now()): S
     return dayLabel(at, now.atZone(at.zone), words, short = false)
 }
 
+/** «16 грудня» під словом дня на корінці панелі «Найближча». */
+fun stubDate(event: Event): String? = zoned(event)?.format(pattern("d MMMM"))
+
 fun sessionLabel(session: EventSession, words: DateWords, now: Instant = Instant.now()): Pair<String, String> {
     val at = zoned(session) ?: return session.startsAt to ""
     return dayLabel(at, now.atZone(at.zone), words, short = true) to at.format(pattern(HOUR))

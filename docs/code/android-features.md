@@ -243,9 +243,15 @@ payment details sent to a payer. The feed is a reversed `LazyColumn`; times are 
 
 ### `mine` (My events)
 
-Wraps `MyEventsPresenter` ([my-events.md](../my-events.md)). Tabs GOING / ORGANIZING / SAVED, plus TICKETS opened from a
-header button (guests: SAVED and TICKETS only, [guest-saves.md](../guest-saves.md)). The opening tab is chosen once from
-the first non-empty board. Declining a request has a 5 s undo; a pending decline commits when another one starts or the
+Wraps `MyEventsPresenter` ([my-events.md](../my-events.md)). Tabs GOING / ORGANIZING / SAVED / TICKETS are all chips
+(guests: SAVED and TICKETS only, [guest-saves.md](../guest-saves.md)); a new tab deals in from 28 dp to the right. The
+opening tab is chosen once from the first non-empty board. The first event ahead (GOING: first non-past section;
+ORGANIZING: first upcoming) becomes the «Найближча» panel (`MineLive.kt`): violet for GOING with the wallet ticket,
+route and chat (two of them, in that order), blue for ORGANIZING with seat dots and the queue from `queueOf`, the first
+join request, «Написати всім» and «Посилання» (Share). Repeat lives in the long-press menu of the panel ticket and of
+organizing rows; SAVED rows unsave from the long-press menu or the TalkBack action. The panel ticket reads the countdown
+(and the queue) in its one TalkBack sentence. Other events are ticket rows with a time stub; past ones are cards with
+«Оцінити» or «Повторити». Declining a request has a 5 s undo; a pending decline commits when another one starts or the
 model is cleared, and Undo sits on the left because the next request's Approve takes the right side. Repeat and Threads
 post go through `withMedia`. `countdownOverline` is shared with detail.
 
@@ -256,7 +262,9 @@ post go through `withMedia`. `countdownOverline` is shared with detail.
 ticket id, the "you're not alone" hint and the `added` flag My events reacts to. `TicketOverlay` draws the full-screen
 ticket as a layer in the same window (not a `Dialog`, so Morph can unfold into it), maxes screen brightness for scanners,
 renders only the visited page, keeps codes on white even at night and scales code crops without filtering.
-`TicketsSection` (My events) and `TodayTickets` (Home) list wallet cards.
+`TicketsSection` (My events) stacks wallet cards (14 dp apart, 5 % smaller, three visible) until a tap spreads them
+with a spring; one ticket is a plain button, and TalkBack sees the folded stack as one «Квитки» button. Cards are paper
+tickets in the genre paint of the linked event («other» without one). `TodayTickets` (Home) lists the same cards.
 
 ### `artist`
 
@@ -283,4 +291,4 @@ already did with the name. Guests can follow (stored on the phone).
 - Several folds send effects or call the store from inside `reduce`/`observe` (`AuthViewModel`, `EditorViewModel`,
   `PublishedViewModel`). `MutableStateFlow.update` may retry its block; today everything runs on the main thread so it
   never does, but moving side effects out of the fold would make that explicit.
-- `WalletTicketCard` is public without a `modifier` parameter; no caller needs one yet.
+- `WalletTicketCard` is public without a `modifier` parameter; no caller needs one yet. Its `category` paints the stub.

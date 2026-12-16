@@ -43,6 +43,19 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
+import app.poruch.domain.EventCategory
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.draw.rotate
@@ -539,7 +552,11 @@ private fun Zoomable(modifier: Modifier = Modifier, content: @Composable () -> U
 }
 
 @Composable
-fun TicketsSection(tickets: List<WalletTicket>, past: List<WalletTicket>, modifier: Modifier = Modifier) {
+fun TicketsSection(
+    tickets: List<WalletTicket>, past: List<WalletTicket>, modifier: Modifier = Modifier,
+    /** Фарба жанру події, до якої привʼязаний квиток; без події — загальна. */
+    category: (WalletTicket) -> EventCategory = { EventCategory.UNKNOWN }
+) {
     val colors = Poruch.colors
     val app = koinInject<PoruchApp>()
     val context = LocalContext.current
@@ -559,12 +576,9 @@ fun TicketsSection(tickets: List<WalletTicket>, past: List<WalletTicket>, modifi
         stringResource(R.string.wallet_add_title),
         add
     )
-    Column(modifier.padding(horizontal = Spacing.page, vertical = Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-        SectionHeader(stringResource(R.string.wallet_title))
-        tickets.forEach { ticket -> WalletTicketCard(ticket, morph = "wallet") { WalletUi.shown = ticket.id } }
-        Box(Modifier.cardSurface(Radius.md)) {
-            LinkRow(PoruchIcons.ticket, stringResource(R.string.wallet_add_title), stringResource(R.string.wallet_add_hint), onClick = add)
-        }
+    Column(modifier.padding(start = Spacing.page, end = Spacing.page, top = 20.dp, bottom = Spacing.md), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        if (tickets.isNotEmpty()) WalletStack(tickets, category)
+        TicketButton(stringResource(R.string.wallet_add_title), add, Modifier.fillMaxWidth(), outline = true)
         if (past.isNotEmpty()) {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 48.dp).pressable(role = Role.Button, pressedScale = 1f) { showsPast = !showsPast }
@@ -574,7 +588,63 @@ fun TicketsSection(tickets: List<WalletTicket>, past: List<WalletTicket>, modifi
                 Text(stringResource(R.string.wallet_past, past.size.toString()), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary)
                 Icon(PoruchIcons.chevronDown, null, Modifier.size(16.dp).rotate(if (showsPast) 180f else 0f), tint = colors.inkTertiary)
             }
-            if (showsPast) past.forEach { ticket -> WalletTicketCard(ticket, punched = true, morph = "wallet") { WalletUi.shown = ticket.id } }
+            if (showsPast) past.forEach { ticket -> WalletTicketCard(ticket, punched = true, morph = "wallet", category = category(ticket)) { WalletUi.shown = ticket.id } }
+        }
+    }
+}
+
+/**
+ * Квитки складені стосом: кожен наступний на 14 нижче й на 5 % менший. Дотик розкладає їх один під одним пружиною 600 мс;
+ * один квиток — одразу кнопка. TalkBack бачить складений стос однією кнопкою «Квитки».
+ */
+@Composable
+private fun WalletStack(tickets: List<WalletTicket>, category: (WalletTicket) -> EventCategory) {
+    var spread by rememberSaveable { mutableStateOf(false) }
+    val open = spread || tickets.size < 2
+    val reduced = Poruch.reducedMotion
+    val progress by animateFloatAsState(
+        if (open) 1f else 0f, if (reduced) snap() else spring(0.6f, Spring.StiffnessLow), label = "wallet_spread"
+    )
+    val title = stringResource(R.string.wallet_title)
+    val collapsed = stringResource(R.string.collapsed)
+    val gap = 14.dp
+    val shadow = RoundedCornerShape(18.dp)
+    Layout(
+        content = {
+            tickets.forEachIndexed { i, ticket ->
+                Box(
+                    Modifier
+                        .zIndex((tickets.size - i).toFloat())
+                        .shadow(12.dp, shadow, clip = false, ambientColor = Color(0x47000000), spotColor = Color(0x47000000))
+                ) {
+                    // Складений стос — один дотик розкладає, а не відкриває верхній квиток.
+                    WalletTicketCard(ticket, morph = if (open) "wallet" else null, category = category(ticket)) {
+                        if (open) WalletUi.shown = ticket.id else spread = true
+                    }
+                }
+            }
+        },
+        modifier = if (open) Modifier else Modifier
+            .clearAndSetSemantics { contentDescription = title; stateDescription = collapsed; role = Role.Button; onClick { spread = true; true } }
+    ) { measurables, constraints ->
+        val placeables = measurables.map { it.measure(constraints.copy(minHeight = 0)) }
+        val step = gap.roundToPx()
+        val tops = placeables.runningFold(0) { y, p -> y + p.height + step }
+        val shown = placeables.indices.map { i ->
+            val folded = minOf(i, 2) * step
+            (folded + (tops[i] - folded) * progress).toInt()
+        }
+        val height = placeables.indices.maxOf { shown[it] + placeables[it].height }
+        layout(constraints.maxWidth, height) {
+            placeables.forEachIndexed { i, p ->
+                val shrink = minOf(i, 2) * 0.05f * (1f - progress)
+                val hidden = if (i > 2) progress else 1f
+                p.placeWithLayer(0, shown[i]) {
+                    scaleX = 1f - shrink; scaleY = 1f - shrink
+                    transformOrigin = TransformOrigin(0.5f, 0f)
+                    alpha = hidden
+                }
+            }
         }
     }
 }
@@ -591,42 +661,36 @@ fun TodayTickets(tickets: List<WalletTicket>, modifier: Modifier = Modifier) {
 fun WalletTicketCard(
     ticket: WalletTicket, punched: Boolean = false,
     morph: String? = null,
+    category: EventCategory = EventCategory.UNKNOWN,
     onClick: () -> Unit
 ) {
-    val colors = Poruch.colors
     val source = morph?.let { "$it:${ticket.id}" }
-    val open = if (source == null) onClick else ({ Unfold.open(TicketFlight(ticket.id, source) { WalletTicketCard(ticket, punched) {} }, onClick) })
+    val open = if (source == null) onClick else ({ Unfold.open(TicketFlight(ticket.id, source) { WalletTicketCard(ticket, punched, category = category) {} }, onClick) })
     // На великому шрифті корінець ширшає: два рядки обрізали б назву й місце.
     val lines = if (LocalDensity.current.fontScale >= 1.5f) Int.MAX_VALUE else 2
     val start = ticket.start()
     val label = listOfNotNull(ticket.title, ticketWhen(ticket), ticket.place, pluralStringResource(R.plurals.wallet_count, ticket.count, ticket.count))
         .filter { it.isNotBlank() }.joinToString(", ")
-    Ticket(
-        colors.ink,
-        stub = {
-            Column(Modifier.fillMaxHeight().padding(horizontal = Spacing.sm), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                // Як `StubTime`: цифри стискаються, а не обрізаються краєм корінця.
-                start?.let {
-                    val numeral = PoruchType.numeral.copy(color = colors.onBrand)
-                    val day = MaterialTheme.typography.labelSmall.copy(color = colors.onBrand)
-                    BasicText(it.format(STUB_HOUR), style = numeral, maxLines = 1,
-                        autoSize = TextAutoSize.StepBased(numeral.fontSize * 0.6f, numeral.fontSize))
-                    BasicText(it.format(STUB_DAY).uppercase(), style = day, maxLines = 1,
-                        autoSize = TextAutoSize.StepBased(day.fontSize * 0.7f, day.fontSize))
-                }
-            }
-        },
-        modifier = (if (source != null) Modifier.unfoldSource(source) else Modifier).fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = label },
-        punched = punched,
-        // На шторці (дубль) — тло її полів, інакше квиток зливається з шторкою.
-        surface = LocalFieldSurface.current ?: colors.surface,
-        onClick = open
+    val print = genrePrint(category)
+    val seats = ticketSeats(ticket) ?: pluralStringResource(R.plurals.wallet_count, ticket.count, ticket.count)
+    LiveTicket(
+        genrePaint(category),
+        stub = { start?.let { StubClock(it.format(STUB_HOUR), it.format(STUB_DAY), print, timeSize = 30f, daySize = 10f) } },
+        (if (source != null) Modifier.unfoldSource(source) else Modifier)
+            .fillMaxWidth()
+            .heightIn(min = 132.dp)
+            // Використаний квиток — блідий, як погашений.
+            .graphicsLayer { alpha = if (punched) 0.6f else 1f }
+            .semantics(mergeDescendants = true) { contentDescription = label }
+            .pressable(shape = RoundedCornerShape(18.dp), onClick = open),
+        stubLength = 76.dp, radius = 18.dp
     ) {
-        Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            Text(ticket.title, style = PoruchType.brandTitle3, color = colors.ink, maxLines = lines, overflow = TextOverflow.Ellipsis)
-            ticket.place?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary, maxLines = lines) }
-            Text(ticketSeats(ticket) ?: pluralStringResource(R.plurals.wallet_count, ticket.count, ticket.count),
-                style = MaterialTheme.typography.bodySmall, color = colors.inkTertiary, maxLines = lines)
+        Column(Modifier.align(Alignment.CenterStart).padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(ticket.title, style = heavy(22f, 22.5f), color = Paper.print, maxLines = lines, overflow = TextOverflow.Ellipsis)
+            ticket.place?.takeIf { it.isNotBlank() }?.let {
+                Text(it, style = PoruchType.descriptor.copy(fontSize = 13.sp), color = Paper.printSoft, maxLines = lines)
+            }
+            Text(seats.uppercase(), style = stubWord(13f, Paper.print), maxLines = lines)
         }
     }
 }
