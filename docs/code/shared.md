@@ -96,7 +96,11 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
   (`SeatLayout` from attendees, outside sign-ups, capacity and queue), `chatUnread` (the event's entry in
   `AppState.chatUnread`: count, last author and text) and `canRepeat` (organizer and the event has ended; the action is
   `repeatDraft`, as in My Events). `canEdit` (own meetup before it starts), `chatClosed` (the server's
-  `send_message` threshold) and `heroStamp` (which stamp the hero shows) are decided here, not in the apps.
+  `send_message` threshold) and `heroStamp` (which stamp the hero shows) are decided here, not in the apps. So are the
+  sticky bars (previews Detail and OrgDetail): `guestBar` (`DetailBar`: cancelled first; a listing shows its price —
+  free, "from N" or "price at the source" — or nothing without a source and a price; a meetup shows «Місце ваше» to a
+  joined guest, else its price or free; null after the end) and `orgBar` (`OrgBar`: cancelled, ended, «Ви
+  організовуєте» without seats, seats left, queue, full). The apps only turn the case into text.
   `ChatState.rows` groups messages once per snapshot; `MyEventsBoard.hero(tab)` and `MyEventsRules.goingActions` pick
   the big card and its two actions; `Faces` gives a person's paint and initials.
 - `MapFeed.queries` / `answered`: every map query change goes through `queryChanged()` and must then be answered,

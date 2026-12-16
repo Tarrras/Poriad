@@ -1355,6 +1355,41 @@ class PoruchAppTest {
         assertNull(DetailScreenState(event=with(true,GatherState.GATHERING),ended=true).gather,"after the end there is nothing to gather")
     }
 
+    @Test fun theStickyBarsSayOneThingOnBothPlatforms() {
+        val meet=event("m",EventCategory.GAMES,"2090-01-05T19:00:00Z")
+        val room=meet.gathering!!
+        fun guest(gathering:Gathering=room,ended:Boolean=false,cancelled:Boolean=false)=DetailScreenState(
+            event=meet.copy(gathering=gathering,status=if (cancelled) EventStatus.CANCELLED else EventStatus.PUBLISHED),ended=ended
+        ).guestBar
+        assertEquals(DetailBar.Free,guest())
+        assertEquals(DetailBar.Price(250),guest(room.copy(price=250)))
+        assertEquals(DetailBar.Yours,guest(room.copy(joined=true,price=250)))
+        assertNull(guest(room.copy(price=250),ended=true),"a past meetup shows only the hint")
+        assertEquals(DetailBar.Cancelled,guest(room.copy(price=250),cancelled=true),"cancelled wins over the price")
+        val listing=listed("l","2090-01-05T19:00:00Z").listing!!
+        fun afisha(listing:Listing,cancelled:Boolean=false)=DetailScreenState(
+            event=listed("l","2090-01-05T19:00:00Z").copy(listing=listing,status=if (cancelled) EventStatus.CANCELLED else EventStatus.PUBLISHED)
+        ).guestBar
+        val sold=listing.copy(canonicalUrl="https://karabas.com/e")
+        assertEquals(DetailBar.PriceFrom(300.0),afisha(sold.copy(priceMin=300.0)),"a listing shows its price, not its state")
+        assertEquals(DetailBar.PriceAtSource,afisha(sold))
+        assertEquals(DetailBar.Free,afisha(sold.copy(isFree=true)))
+        assertNull(afisha(listing.copy(isFree=true)),"open entry without a source: only the hint")
+        assertEquals(DetailBar.Cancelled,afisha(sold,cancelled=true))
+
+        fun org(gathering:Gathering?,queue:Int=0,ended:Boolean=false,cancelled:Boolean=false)=DetailScreenState(
+            event=meet.copy(gathering=gathering,status=if (cancelled) EventStatus.CANCELLED else EventStatus.PUBLISHED),
+            organizer=true,queue=queue,ended=ended
+        ).orgBar
+        assertEquals(OrgBar.SeatsLeft(20),org(room))
+        assertEquals(OrgBar.Full,org(room.copy(attendeeCount=20)))
+        assertEquals(OrgBar.Queue(3),org(room.copy(attendeeCount=20),queue=3))
+        assertEquals(OrgBar.Organize,org(room.copy(capacity=0)),"no seats: just «you organize»")
+        assertEquals(OrgBar.Organize,org(null))
+        assertEquals(OrgBar.Ended,org(room,ended=true))
+        assertEquals(OrgBar.Cancelled,org(room,ended=true,cancelled=true))
+    }
+
     @Test fun signingOutLeavesNoMembershipInTheCards()=runTest {
         val events=Events(); events.results=listOf(event("mine",EventCategory.GAMES,"2090-01-05T19:00:00Z").let { it.copy(gathering=it.gathering!!.copy(joined=true)) })
         val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(1000); runCurrent()
