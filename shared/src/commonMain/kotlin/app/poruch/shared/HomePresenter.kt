@@ -206,8 +206,7 @@ class HomePresenter(
         val mineIds = mineFirst.mapTo(HashSet()) { it.id }
         val pinned = home.index.filter { it.pinned }.mapTo(HashSet()) { it.id }
         // «Від людей» — ті самі зустрічі, що рахує лічильник: усі в місті, закріплена першою, далі з ваших інтересів, ваші теж.
-        val people = HomeRules.people(suggested, ranked.sortedBy { !shared.taste.curates(it.category) }, followedHere)
-            .sortedBy { it.event.id !in pinned }
+        val people = HomeRules.people(suggested, ranked.sortedBy { !shared.taste.curates(it.category) }, followedHere, pinned)
         val cards = home.events.associateBy { it.id }
         val company = HomeRules.company(home.index)
             .mapNotNull { entry -> cards[entry.id]?.takeIf { it.isListed(now) }?.let { CompanyEntry(it, entry.companyCount) } }

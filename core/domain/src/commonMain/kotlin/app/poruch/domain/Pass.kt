@@ -162,5 +162,3 @@ private fun WalletTicket.addedInTime(): Boolean {
     val added = runCatching { Instant.parse(addedAt) }.getOrNull() ?: return false
     return added < start + WalletTicket.PAST_AFTER
 }
-
-internal fun zoneOf(id: String): TimeZone = runCatching { TimeZone.of(id) }.getOrDefault(TimeZone.currentSystemDefault())

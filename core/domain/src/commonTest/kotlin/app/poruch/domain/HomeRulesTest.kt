@@ -87,8 +87,8 @@ class HomeRulesTest {
     }
 
     private fun rooms(count: Int, prefix: String = "r") = (1..count).map { room("$prefix$it") }
-    private fun people(city: List<Event> = emptyList(), forYou: List<Event> = emptyList(), skip: Set<String> = emptySet()) =
-        HomeRules.people(forYou, city, emptyList(), skip)
+    private fun people(city: List<Event> = emptyList(), forYou: List<Event> = emptyList(), pinned: Set<String> = emptySet()) =
+        HomeRules.people(forYou, city, emptyList(), pinned)
 
     @Test fun peopleSectionWaitsForEnoughRooms() {
         assertTrue(people(city = rooms(HomeRules.PEOPLE_SECTION_MIN - 1)).isEmpty())
@@ -101,10 +101,16 @@ class HomeRulesTest {
         assertEquals(listOf("mine", "r1", "r2"), ids.take(3))
     }
 
-    @Test fun peopleSectionSkipsFullCancelledAndAlreadyShownRooms() {
-        val city = listOf(room("full", seatsLeft = 0), room("gone", status = EventStatus.CANCELLED), room("own")) + rooms(HomeRules.PEOPLE_SECTION_MIN)
-        val ids = people(city = city, skip = setOf("own")).map { it.event.id }
+    @Test fun peopleSectionSkipsFullAndCancelledRooms() {
+        val city = listOf(room("full", seatsLeft = 0), room("gone", status = EventStatus.CANCELLED)) + rooms(HomeRules.PEOPLE_SECTION_MIN)
+        val ids = people(city = city).map { it.event.id }
         assertEquals(rooms(HomeRules.PEOPLE_SECTION_MIN).map { it.id }, ids)
+    }
+
+    @Test fun aPinnedRoomStaysEvenPastTheCap() {
+        val ids = people(city = rooms(12) + room("pin"), pinned = setOf("pin")).map { it.event.id }
+        assertEquals(HomeRules.PEOPLE_SECTION_MAX, ids.size)
+        assertEquals(listOf("pin", "r1"), ids.take(2))
     }
 
     @Test fun peopleSectionLabelsEntriesByStrongestSignal() {
@@ -277,7 +283,7 @@ class HomeRulesTest {
         fun entry(id: String, count: Int) = EventIndexEntry(id, 0.0, 0.0, EventCategory.MUSIC, "2026-09-30T16:00:00Z", zone, id,
             EventOrigin.IMPORT, companyCount = count)
         val index = listOf(entry("a", 0), entry("b", 1), entry("c", 3), entry("d", 1), entry("mine", 5))
-        assertEquals(listOf("c", "b", "d"), HomeRules.company(index, skip = setOf("mine")).map { it.id })
+        assertEquals(listOf("mine", "c", "b", "d"), HomeRules.company(index).map { it.id })
         assertTrue(HomeRules.company(listOf(entry("a", 0))).isEmpty(), "nobody — no rail")
         assertEquals(HomeRules.COMPANY_MAX, HomeRules.company((1..20).map { entry("e$it", 1) }).size)
     }
