@@ -364,6 +364,14 @@ class PoruchApp internal constructor(
 
     fun skipOnboarding() = tasteUseCases.skipOnboarding()
 
+    /** Кінець онбордингу. [start] — для [Purpose.endsInCreate]: після нього стан просить відкрити редактор. */
+    fun finishOnboarding(interests: List<EventCategory>, times: List<TimeSlot>, crowd: Crowd, start: CreateStart?) {
+        tasteUseCases.save(interests, times, crowd)
+        if (start != null) store.update { it.copy(createStart = start) }
+    }
+
+    fun createStartTaken() = store.update { it.copy(createStart = null) }
+
     /** Одразу на дотик: дорога далі залежить від відповіді ([OnboardingFlow.steps]). */
     fun choosePurpose(purpose: Purpose) = tasteUseCases.choosePurpose(purpose)
 

@@ -28,6 +28,14 @@ enum class Frequency(val key: String) {
 
 enum class OrganizerKind(val key: String) { VENUE("venue"), CLUB("club"), ARTIST("artist") }
 
+/** З чого онбординг відкриває створення. [seats] null — місця шаблону. Повторів у чернетці нема: серія лише в кабінеті. */
+data class CreateStart(
+    val template: MeetupTemplate? = null,
+    val seats: Int? = null,
+    val addressHidden: Boolean = false,
+    val approvalRequired: Boolean = false
+)
+
 object OnboardingFlow {
     /** Перша зустріч мала: 15 місць і один записаний виглядають провалом, 4 і один — початком. */
     val FIRST_SEATS = listOf(3, 4, 6, 8)
