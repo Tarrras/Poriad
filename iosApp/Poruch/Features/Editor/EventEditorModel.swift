@@ -150,13 +150,14 @@ func meetupAbout(_ template: MeetupTemplate?) -> String {
     private var aimed: (point: (latitude: Double, longitude: Double), place: PlaceResult)?
     private var aimPoint: (latitude: Double, longitude: Double)?
 
-    init(app: PoruchApp, event: Event?, home: AppState?, repeated: EventDraft? = nil) {
+    init(app: PoruchApp, event: Event?, home: AppState?, repeated: EventDraft? = nil, start: CreateStart? = nil) {
         self.app = app
         self.event = event
         self.home = home
         self.repeated = repeated
         edited = event.flatMap { app.editDraft(event: $0) }
         restore()
+        if let start, event == nil, repeated == nil { begin(start) }
         issues = form.issues(imageUrl: event?.imageUrl)
         resumed = canStartOver
         track("quick")
@@ -185,6 +186,16 @@ func meetupAbout(_ template: MeetupTemplate?) -> String {
         form.capacity = Int(template.seats)
         form.ends = form.starts.addingTimeInterval(TimeInterval(template.minutes) * 60)
         bump += 1
+    }
+
+    /// Відповіді онбордингу: шаблон, місця, адреса лише записаним, схвалення.
+    private func begin(_ start: CreateStart) {
+        if let template = start.template_, let entry = meetupTemplates.first(where: { $0.template == template }) {
+            pick(template, label: entry.label)
+        }
+        if let seats = start.seats { form.capacity = seats.intValue }
+        if start.addressHidden { form.addressHidden = true }
+        if start.approvalRequired { form.approvalRequired = true }
     }
 
     /// Жанр за назвою (`QuickEvent.guessCategory`), поки назва своя, а не з шаблону.

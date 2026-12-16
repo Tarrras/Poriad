@@ -1259,6 +1259,7 @@ enum Copy {
     static func mine_taken(_ a0: String, _ a1: String) -> String { "\(a0) з \(a1)" }
     static func mine_seats_full(_ a0: String, _ a1: String) -> String { "\(a0) з \(a1) · повно" }
     static func mine_seats_queue(_ a0: String, _ a1: String, _ a2: String) -> String { "\(a0) з \(a1) · \(a2) у черзі" }
+    static let onboarding_push_later = "Не зараз"
 
     // ---- Множини: `one` / `few` / `many` за українським правилом, число підставляється замість %d.
     static func media_failed(_ n: Int) -> String { ukrainianPlural(n, "Не вдалося додати \(n) файл. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файли. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файлів. Спробуйте ще раз у редагуванні.") }

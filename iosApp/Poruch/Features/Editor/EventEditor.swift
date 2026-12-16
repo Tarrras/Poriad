@@ -15,9 +15,9 @@ struct EventEditor: View {
     @FocusState private var addressFocused: Bool
     @State private var keyboardUp = false
 
-    init(event: Event?, app: PoruchApp, home: AppState?, repeated: EventDraft? = nil) {
+    init(event: Event?, app: PoruchApp, home: AppState?, repeated: EventDraft? = nil, start: CreateStart? = nil) {
         self.event = event
-        _editor = StateObject(wrappedValue: EventEditorModel(app: app, event: event, home: home, repeated: repeated))
+        _editor = StateObject(wrappedValue: EventEditorModel(app: app, event: event, home: home, repeated: repeated, start: start))
     }
 
     /// Відкритий, поки людина не ввійшла чи сервер питає галочку віку (KDoc `publishAfterSignIn`).

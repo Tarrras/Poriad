@@ -59,6 +59,7 @@
 		C22F64F6D160F393343B7B89 /* MineLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5C5779DCAC9110830398350 /* MineLive.swift */; };
 		8CC7C8A5EA1DB04241C97BCD /* MyEventsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7770E1E082C0714204979180 /* MyEventsView.swift */; };
 		1C88731EB2AC5D2A576D6CED /* OnboardingLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = C09826D739DA80A72173EF4B /* OnboardingLive.swift */; };
+		8D17ED5B5C225545B3FFDD2E /* OnboardingRoles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46BC07F11CABB7235B59EA5A /* OnboardingRoles.swift */; };
 		F964E02D3D84C3F3045221E6 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 839351932C693999DF84192A /* OnboardingView.swift */; };
 		A82FD3F9A88C8484F90FEDBE /* TicketWallet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2544D15BE7C465136A272CAD /* TicketWallet.swift */; };
 		01F323049824D969157C428C /* CachedImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2A16662CB532CE098E794F7 /* CachedImage.swift */; };
@@ -138,6 +139,7 @@
 		C5C5779DCAC9110830398350 /* MineLive.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MineLive.swift; path = Features/MyEvents/MineLive.swift; sourceTree = "<group>"; };
 		7770E1E082C0714204979180 /* MyEventsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MyEventsView.swift; path = Features/MyEvents/MyEventsView.swift; sourceTree = "<group>"; };
 		C09826D739DA80A72173EF4B /* OnboardingLive.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = OnboardingLive.swift; path = Features/Onboarding/OnboardingLive.swift; sourceTree = "<group>"; };
+		46BC07F11CABB7235B59EA5A /* OnboardingRoles.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = OnboardingRoles.swift; path = Features/Onboarding/OnboardingRoles.swift; sourceTree = "<group>"; };
 		839351932C693999DF84192A /* OnboardingView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = OnboardingView.swift; path = Features/Onboarding/OnboardingView.swift; sourceTree = "<group>"; };
 		2544D15BE7C465136A272CAD /* TicketWallet.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = TicketWallet.swift; path = Features/Wallet/TicketWallet.swift; sourceTree = "<group>"; };
 		A2A16662CB532CE098E794F7 /* CachedImage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CachedImage.swift; path = Platform/CachedImage.swift; sourceTree = "<group>"; };
@@ -252,6 +254,7 @@
 				C5C5779DCAC9110830398350 /* MineLive.swift */,
 				7770E1E082C0714204979180 /* MyEventsView.swift */,
 				C09826D739DA80A72173EF4B /* OnboardingLive.swift */,
+				46BC07F11CABB7235B59EA5A /* OnboardingRoles.swift */,
 				839351932C693999DF84192A /* OnboardingView.swift */,
 				2544D15BE7C465136A272CAD /* TicketWallet.swift */,
 				A2A16662CB532CE098E794F7 /* CachedImage.swift */,
@@ -494,6 +497,7 @@
 				C22F64F6D160F393343B7B89 /* MineLive.swift in Sources */,
 				8CC7C8A5EA1DB04241C97BCD /* MyEventsView.swift in Sources */,
 				1C88731EB2AC5D2A576D6CED /* OnboardingLive.swift in Sources */,
+				8D17ED5B5C225545B3FFDD2E /* OnboardingRoles.swift in Sources */,
 				F964E02D3D84C3F3045221E6 /* OnboardingView.swift in Sources */,
 				A82FD3F9A88C8484F90FEDBE /* TicketWallet.swift in Sources */,
 				01F323049824D969157C428C /* CachedImage.swift in Sources */,

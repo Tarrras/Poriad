@@ -193,7 +193,6 @@ struct CrowdPicker: View {
     let options: [(value: Crowd, title: String, hint: String)]
     @Binding var crowd: Crowd
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Namespace private var pill
     @State private var from = 75
 
     private static let seats: [Crowd: Int] = [.intimate: 12, .medium: 40, .any: 75]
@@ -201,29 +200,10 @@ struct CrowdPicker: View {
     var body: some View {
         let shown = Self.seats[crowd] ?? 75
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 0) {
-                ForEach(options, id: \.value) { option in
-                    let on = option.value == crowd
-                    Button {
-                        from = shown
-                        crowd = option.value
-                    } label: {
-                        Text(option.title).font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(on ? Palette.canvas : Palette.ink)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .background {
-                                if on { RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Palette.ink).matchedGeometryEffect(id: "pill", in: pill) }
-                            }
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? [.isSelected] : [])
-                }
-            }
-            .padding(4)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Palette.hairline))
-            .motion(.spring(duration: 0.4, bounce: 0.2), value: crowd)
+            PillPicker(options: options.map { ($0.value, $0.title) }, selection: Binding(get: { crowd }, set: {
+                from = shown
+                crowd = $0
+            }))
 
             FlowRow(spacing: 4) {
                 ForEach(0..<75, id: \.self) { index in

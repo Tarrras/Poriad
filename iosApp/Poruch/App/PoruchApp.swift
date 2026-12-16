@@ -112,6 +112,7 @@ struct RootView: View {
     @State private var tab = 0
     @State private var creating = false
     @State private var choosingCreate = false
+    @State private var createStart: CreateStart?
     @State private var tabBarHidden = false
     /// Явні шляхи, не `navigationDestination(isPresented:)`: після `dismiss()` SwiftUI не завжди скидав біндінг.
     @State private var homePath = NavigationPath()
@@ -330,7 +331,17 @@ struct RootView: View {
         .environment(\.openMap, showMap)
         .environment(\.morphSpace, morphs ? morph : nil)
         .createChoice(isPresented: $choosingCreate, app: model.app, own: { creating = true }, afisha: showMap)
-        .sheet(isPresented: $creating) { EventEditor(event: nil, app: model.app, home: model.state) }
+        .sheet(isPresented: $creating, onDismiss: { createStart = nil }) {
+            EventEditor(event: nil, app: model.app, home: model.state, start: createStart)
+        }
+        // Онбординг творця кінчається в редакторі; `initial`, бо стан приходить разом із появою застосунку.
+        .onChange(of: model.state?.createStart, initial: true) { _, start in
+            guard let start else { return }
+            model.app.createStartTaken()
+            model.app.createStarted(from: "onboarding")
+            createStart = start
+            creating = true
+        }
         .sheet(isPresented: Binding(get: { root.passwordRecovery }, set: { _ in })) { NewPasswordView() }
         .sheet(
             item: Binding(get: { root.ticketIntake.flatMap { $0.local ? nil : $0 } }, set: { root.ticketIntake = $0 }),
