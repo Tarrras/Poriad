@@ -138,9 +138,7 @@ private fun MineContent(state: MyEventsState, tab: MyEventsTab, onIntent: (MyEve
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + TabBarClearance
     val screen = state.screen
     if (tab == MyEventsTab.TICKETS) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = bottom)) {
-        TicketsSection(screen.tickets, screen.pastTickets) { ticket ->
-            screen.myEvents.firstOrNull { it.id == ticket.eventId }?.category ?: EventCategory.UNKNOWN
-        }
+        TicketsSection(screen.tickets, screen.pastTickets, category = screen::categoryOf)
     } else if (!screen.signedIn && screen.board.savedAhead == 0) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         EmptyState(
             PoruchIcons.ticket,
