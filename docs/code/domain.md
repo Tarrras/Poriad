@@ -87,7 +87,8 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
 - The countdown (`Event.countdown`) uses the site's formats (`until()` in `site/js/live.js`): `Clock` in the last
   hour ("за 42:15", tick every second), `Hours` within a day ("за 5 год 12 хв"), `Days` only when the caller allows
   more than a day (the big ticket passes `withinDays = 7`), `Underway` from start to end (two hours when the end is
-  unknown). It returns names and numbers; each app writes the text (`until_*` strings).
+  unknown). A cancelled or postponed event (`isCalledOff`) gets no countdown. It returns names and numbers; each app
+  writes the text (`until_*` strings).
 - Seats (`SeatLayout.of`) mirror the site's `seatsHtml()`: up to 40 seats are dots (via Poriad, booked outside it,
   free, then up to 12 queue dots after a dash); above 40 a meter. `taken` already includes the outside seats.
 - Ticket readiness (`DraftPart.ready`) groups the editor's own `DraftField` problems into title, when, place and
