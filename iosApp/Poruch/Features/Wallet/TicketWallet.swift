@@ -790,10 +790,14 @@ struct TicketsSection: View {
     @State private var spread = false
     @Namespace private var stack
 
-    private func ticketButton(_ ticket: WalletTicket, punched: Bool = false) -> some View {
+    /// [stacked] — квиток колоди: з тінню й переходом зі стосу.
+    private func ticketButton(_ ticket: WalletTicket, punched: Bool = false, stacked: Bool = false) -> some View {
         let morph = "mine/\(ticket.id)"
         return Button { model.root.shownTicket = TicketRoute(id: ticket.id, morph: morph) } label: {
-            WalletTicketCard(ticket: ticket, punched: punched, category: category(ticket)).morphSource(morph)
+            Group {
+                if stacked { card(ticket) } else { WalletTicketCard(ticket: ticket, punched: punched, category: category(ticket)) }
+            }
+            .morphSource(morph)
         }
         .buttonStyle(PressableStyle())
     }
@@ -847,12 +851,7 @@ struct TicketsSection: View {
     @ViewBuilder private var wallet: some View {
         if tickets.count < 2 || spread {
             VStack(spacing: 14) {
-                ForEach(tickets, id: \.id) { ticket in
-                    Button { model.root.shownTicket = TicketRoute(id: ticket.id, morph: "mine/\(ticket.id)") } label: {
-                        card(ticket).morphSource("mine/\(ticket.id)")
-                    }
-                    .buttonStyle(PressableStyle())
-                }
+                ForEach(tickets, id: \.id) { ticketButton($0, stacked: true) }
             }
         } else if !tickets.isEmpty {
             Button {

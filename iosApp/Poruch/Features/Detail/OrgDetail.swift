@@ -51,8 +51,8 @@ extension EventDetailView {
             }
             HStack(spacing: 12) {
                 HStack(spacing: -8) {
-                    InitialAvatar(name: room.organizerName, id: room.organizerId, url: view.organizerAvatar, size: 36)
-                    ForEach(view.attendees.prefix(3), id: \.userId) { InitialAvatar(name: $0.name, id: $0.userId, url: $0.avatarUrl, size: 36) }
+                    Avatar(name: room.organizerName, url: view.organizerAvatar, size: 36, paintId: room.organizerId)
+                    ForEach(view.attendees.prefix(3), id: \.userId) { Avatar(name: $0.name, url: $0.avatarUrl, size: 36, paintId: $0.userId) }
                 }
                 .accessibilityHidden(true)
                 Text(names.count > 4 ? Copy.orgdetail_faces_more(first, "\(names.count - 4)") : first)
@@ -105,7 +105,7 @@ extension EventDetailView {
         let proof = view.payOnline && view.proofInThread(userId: person.userId)
         return HStack(spacing: 0) {
             Button { openPerson(person.userId) } label: {
-                InitialAvatar(name: name, id: person.userId, url: person.avatarUrl, size: 40)
+                Avatar(name: name, url: person.avatarUrl, size: 40, paintId: person.userId)
                     .padding(3).background(Palette.paper, in: Circle())
                     .frame(width: 75).frame(maxHeight: .infinity)
                     .background(paint(event.category))
@@ -165,7 +165,7 @@ extension EventDetailView {
                     let name = question.askerName.isEmpty ? Copy.chat_member : question.askerName
                     NavigationLink(value: ChatRoute(id: event.id, thread: question.askerId, fromDetail: true)) {
                         HStack(spacing: 12) {
-                            InitialAvatar(name: name, id: question.askerId, url: question.askerAvatar, size: 42)
+                            Avatar(name: name, url: question.askerAvatar, size: 42, paintId: question.askerId)
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                                     Text(name).font(PoruchFont.ticket(18, .headline)).lineLimit(1)
@@ -208,7 +208,7 @@ extension EventDetailView {
                 }
                 if let unread = view.chatUnread {
                     HStack(alignment: .bottom, spacing: 8) {
-                        InitialAvatar(name: unread.lastAuthorName, id: unread.lastAuthorName, url: nil, size: 28)
+                        Avatar(name: unread.lastAuthorName, url: nil, size: 28, paintId: unread.lastAuthorName)
                         Text(unread.lastBody).textFont(15, .medium).lineLimit(3)
                             .padding(.horizontal, 12).padding(.vertical, 9)
                             .background(Palette.surfaceRaised, in: UnevenRoundedRectangle(
@@ -324,39 +324,11 @@ extension EventDetailView {
     }
 }
 
-private func threadTime(_ iso: String) -> String {
-    guard let date = parseEventDate(iso) else { return "" }
-    if Calendar.current.isDateInToday(date) { return formatter(zone: TimeZone.current.identifier, "HH:mm").string(from: date) }
-    if Calendar.current.isDateInYesterday(date) { return Copy.chat_yesterday.lowercased() }
-    return formatter(zone: TimeZone.current.identifier, "d.MM").string(from: date)
-}
-
 private extension View {
     func ticketButton(fill: Color, ink: Color) -> some View {
         font(PoruchFont.ticket(17, .headline)).foregroundStyle(ink).lineLimit(1).minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(fill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-    }
-}
-
-/// Кружок з ініціалами у фарбі палітри; фото — якщо є.
-struct InitialAvatar: View {
-    let name: String
-    let id: String
-    let url: String?
-    let size: CGFloat
-
-    var body: some View {
-        let tone = Faces.shared.paint(id: id)
-        ZStack {
-            Circle().fill(paint(tone))
-            Text(Faces.shared.initials(name: name))
-                .font(PoruchFont.ticket(size * 0.4, .headline)).foregroundStyle(paintInk(tone))
-            if url != nil { Avatar(name: name, url: url, size: size) }
-        }
-        .frame(width: size, height: size)
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .accessibilityHidden(true)
     }
 }
 

@@ -54,7 +54,7 @@ struct PassCard: View {
     private func signedFace(_ profile: Profile) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top) {
-                InitialAvatar(name: profile.name, id: profile.userId, url: profile.avatarUrl, size: 64)
+                Avatar(name: profile.name, url: profile.avatarUrl, size: 64, paintId: profile.userId)
                     .background(Circle().fill(Palette.paper).padding(-3))
                     .background(Circle().fill(Palette.paperInk).padding(-5))
                     .padding(5)

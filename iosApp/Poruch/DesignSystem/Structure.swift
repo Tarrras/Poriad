@@ -213,17 +213,23 @@ struct Avatar: View {
     let name: String
     let url: String?
     var size: CGFloat = 32
+    /// Ініціали в кружку фарби палітри за цим id (`Faces.paint`), голосом квитка; без нього — приглушений кружок.
+    var paintId: String?
     var body: some View {
+        let tone = paintId.map { Faces.shared.paint(id: $0) }
         ZStack {
-            Circle().fill(Palette.surfaceMuted)
+            Circle().fill(tone.map { paint($0) } ?? Palette.surfaceMuted)
             Text(Faces.shared.initials(name: name))
-                .font(size >= 56 ? PoruchFont.title1 : PoruchFont.label).foregroundStyle(Palette.inkSecondary)
+                .font(tone != nil ? PoruchFont.ticket(size * 0.4, .headline) : size >= 56 ? PoruchFont.title1 : PoruchFont.label)
+                .foregroundStyle(tone.map { paintInk($0) } ?? Palette.inkSecondary)
             if let url, let source = URL(string: url), source.scheme == "https" {
                 // Не `AsyncImage`: той нічого не кешує.
                 CachedImage(url: source, maxDimension: size).clipShape(Circle())
             }
         }
         .frame(width: size, height: size)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .accessibilityHidden(paintId != nil)
         // Обличчя людей не йдуть у Session Replay: маска `conservative` ховає лише текст.
         .amp_setBlocked(true)
     }

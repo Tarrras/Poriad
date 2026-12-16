@@ -634,6 +634,29 @@ func formatter(zone: String, _ pattern: String) -> DateFormatter {
     return formatter
 }
 
+// Час повідомлень — у поясі телефона: це момент, коли людина писала, а не час події.
+
+/// «14:05» у чаті.
+func messageClock(_ iso: String) -> String {
+    parseEventDate(iso).map { formatter(zone: TimeZone.current.identifier, "HH:mm").string(from: $0) } ?? ""
+}
+
+/// Розділювач дня в чаті: «Сьогодні», «Вчора», «5 грудня».
+func messageDay(_ iso: String) -> String {
+    guard let date = parseEventDate(iso) else { return "" }
+    if Calendar.current.isDateInToday(date) { return Copy.chat_today }
+    if Calendar.current.isDateInYesterday(date) { return Copy.chat_yesterday }
+    return formatter(zone: TimeZone.current.identifier, "d MMMM").string(from: date)
+}
+
+/// Час останнього питання в списку розмов: сьогодні — годинник, вчора — «вчора», раніше — дата.
+func threadTime(_ iso: String) -> String {
+    guard let date = parseEventDate(iso) else { return "" }
+    if Calendar.current.isDateInToday(date) { return messageClock(iso) }
+    if Calendar.current.isDateInYesterday(date) { return Copy.chat_yesterday.lowercased() }
+    return formatter(zone: TimeZone.current.identifier, "d.MM").string(from: date)
+}
+
 private func calendar(_ event: Event) -> Calendar { calendar(zone: event.timeZone) }
 
 func calendar(zone: String) -> Calendar {

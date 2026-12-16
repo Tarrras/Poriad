@@ -276,7 +276,7 @@ struct ChatView: View {
     private func dayLabel(_ iso: String) -> some View {
         HStack(spacing: 10) {
             PaperPerforation(color: Palette.hairline)
-            Text(dayTitle(iso))
+            Text(messageDay(iso))
                 .font(PoruchFont.ticket(13)).kerning(0.8).textCase(.uppercase).foregroundStyle(Palette.inkSecondary)
                 .padding(.horizontal, 10).padding(.top, 5).padding(.bottom, 4)
                 .background(Palette.surface, in: Capsule())
@@ -299,7 +299,7 @@ struct ChatView: View {
                 Spacer(minLength: 56)
             } else {
                 Button { showingPerson = true; model.app.openPerson(userId: message.authorId) } label: {
-                    InitialAvatar(name: name, id: message.authorId, url: message.avatarUrl, size: 32)
+                    Avatar(name: name, url: message.avatarUrl, size: 32, paintId: message.authorId)
                 }
                 .buttonStyle(.plain).accessibilityLabel(Copy.person_open("\(name)"))
                 .opacity(last ? 1 : 0).disabled(!last)
@@ -329,7 +329,7 @@ struct ChatView: View {
                     messageBody(message, mine: mine)
                 }
                 if last {
-                    Text(clock(message.createdAt)).textFont(12, .medium).foregroundStyle(Palette.inkTertiary)
+                    Text(messageClock(message.createdAt)).textFont(12, .medium).foregroundStyle(Palette.inkTertiary)
                         .padding(.horizontal, 6).padding(.top, 4)
                 }
             }
@@ -340,7 +340,7 @@ struct ChatView: View {
         }
         .frame(maxWidth: .infinity, alignment: mine ? .trailing : .leading)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(mine ? Copy.you : name), \(clock(message.createdAt)): \(message.body)")
+        .accessibilityLabel("\(mine ? Copy.you : name), \(messageClock(message.createdAt)): \(message.body)")
         // VoiceOver не робить довгого натискання: ті самі дії — через ротор.
         .accessibilityActions {
             if message.id == lastProofId, let thread { Button(Copy.approve_paid) { model.app.approveMember(eventId: eventID, userId: thread) } }
@@ -651,32 +651,6 @@ private struct BubbleShape: InsettableShape {
         )
         return UnevenRoundedRectangle(cornerRadii: radii, style: .continuous).path(in: r)
     }
-}
-
-private let clockFormatter: DateFormatter = {
-    let formatter = DateFormatter()
-    formatter.locale = Locale(identifier: "uk_UA")
-    formatter.dateFormat = "HH:mm"
-    return formatter
-}()
-
-private let dayFormatter: DateFormatter = {
-    let formatter = DateFormatter()
-    formatter.locale = Locale(identifier: "uk_UA")
-    formatter.dateFormat = "d MMMM"
-    return formatter
-}()
-
-private func clock(_ iso: String) -> String {
-    parseEventDate(iso).map { clockFormatter.string(from: $0) } ?? ""
-}
-
-private func dayTitle(_ iso: String) -> String {
-    guard let date = parseEventDate(iso) else { return "" }
-    let calendar = Calendar.current
-    if calendar.isDateInToday(date) { return Copy.chat_today }
-    if calendar.isDateInYesterday(date) { return Copy.chat_yesterday }
-    return dayFormatter.string(from: date)
 }
 
 /// `sheet(item:)` потребує identity: у Kotlin-класу вона є, лише не оголошена.

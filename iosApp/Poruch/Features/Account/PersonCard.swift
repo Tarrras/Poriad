@@ -200,8 +200,7 @@ struct EditProfileSheet: View {
                     Image(uiImage: preview).resizable().scaledToFill().frame(width: 56, height: 56).clipShape(Circle())
                         .amp_setBlocked(true)
                 } else {
-                    InitialAvatar(name: shownName.isEmpty ? "?" : shownName, id: profile.userId,
-                                  url: removingPhoto ? nil : savedPhoto, size: 56)
+                    Avatar(name: shownName.isEmpty ? "?" : shownName, url: removingPhoto ? nil : savedPhoto, size: 56, paintId: profile.userId)
                 }
                 if reading || mutating { ProgressView() }
             }
