@@ -186,8 +186,7 @@ struct CityGrid: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let onPanel = Set(view.day.map(\.event.id))
-        let shown = Array(view.feed.filter { !onPanel.contains($0.event.id) }.prefix(cityGridCount))
+        let shown = view.city
         if !shown.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 SectionHeader(
@@ -207,8 +206,6 @@ struct CityGrid: View {
         }
     }
 }
-
-private let cityGridCount = 6
 
 private struct GridTicket: View {
     let event: Event
