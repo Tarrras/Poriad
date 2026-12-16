@@ -91,6 +91,14 @@ Each store emission is a new `AppState`, and every read of a Kotlin list crosses
 `RootView` ([PoruchApp.swift](../../iosApp/Poruch/App/PoruchApp.swift)) holds four explicit `NavigationPath`s
 (home, map, my events, profile) and a custom `PoruchTabBar`; the system tab bar is hidden.
 
+- `PoruchTabBar` is one dark ticket (`Palette.tabBar` in both themes, 64 pt, radius 22) with the «+» stub on the right
+  (`paint(.art)`, 66 pt, notches and perforation like `TicketShape`). The stub paint is a shape over the whole ticket,
+  and the tab row is clipped at the stub, so the spring overshoot of the selection hides under it. The selected tab
+  sits on one cream mini-ticket (`SelectedChip`) that moves by index with `.spring(response: 0.5, dampingFraction:
+  0.68)` and lands from −7° / 0.92 via `keyframeAnimator`; with Reduce Motion it jumps and «+» does not turn. The
+  shadow comes from a static shape behind the bar, so the moving chip does not re-render it. Labels grow up to
+  `.xxLarge`, never wider than the chip; above that only icons stay (Large Content Viewer keeps the names).
+
 - Explicit paths instead of `navigationDestination(isPresented:)`: after `dismiss()` SwiftUI did not always
   reset the binding. Jumps across tabs (`showMap`, push taps) reset paths themselves rather than calling
   `dismiss()` in the same transaction, which SwiftUI dropped.
@@ -126,7 +134,7 @@ Tokens mirror `androidApp/.../ui/Tokens.kt`; spec in [design-system.md](../desig
 - **Motion**: `Motion.quick` (≤ 220 ms easeInOut) and `Motion.spring`. Animate via `withMotion {}` and
   `.motion(value:)`, which respect Reduce Motion.
 - **Accessibility**: `tapTarget()` gives ≥ 44 pt and must sit inside the button label (SwiftUI ignores padding
-  outside it). Dynamic Type is capped only where layout would break (tab bar at `.large`, ticket stubs, map
+  outside it). Dynamic Type is capped only where layout would break (tab bar labels at `.xxLarge`, then icons only; ticket stubs, map
   cards, badges); accessibility sizes switch rails/grids to one column. Banners and deck answers are announced
   to VoiceOver.
 - **Components**: tickets (`Ticket`, `TicketShape`, `StampDrop`), cards (`EventCard`, `EventHeroCard`,

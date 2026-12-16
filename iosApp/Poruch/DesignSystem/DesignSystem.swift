@@ -74,6 +74,14 @@ enum Palette {
     static let shadowFloat = Color.black.opacity(0.3)
     /// Тонка панель над мапою («Встигнути з»).
     static let shadowBar = Color.black.opacity(0.18)
+    /// Таббар-квиток: панель нерухома, тож розмита тінь під нею дозволена.
+    static let shadowTabBar = Color.black.opacity(0.34)
+    /// Таббар темний в обох темах.
+    static let tabBar = Color(light: 0x1B1712, dark: 0x2A251F)
+    /// Невибрані іконка й підпис таббара — папір крізь панель.
+    static let tabOff = Color(light: 0xFFF8EE, dark: 0xFFF8EE, lightAlpha: 0.64, darkAlpha: 0.62)
+    /// Лічильник і крапка таббара: панель завжди темна, тож один колір на обидві теми.
+    static let tabCount = Color(light: 0xFF8A5B, dark: 0xFF8A5B)
 
     /// Білий друк на ньому тримає ≥ 5:1; прозорість замість сірого опускала текст нижче 3:1.
     static let voidStub = Color(light: 0x625B50, dark: 0x4F4A42)

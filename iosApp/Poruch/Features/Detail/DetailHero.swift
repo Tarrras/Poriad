@@ -106,12 +106,14 @@ struct DetailTicket: View {
 struct PaperPerforation: View {
     var vertical = false
     var color: Color = Palette.paper
+    /// Проміжок між крапками; крок = 0,1 + gap.
+    var gap: CGFloat = 6
     var body: some View {
         Group {
             if vertical {
-                Line(vertical: true).stroke(color, style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [0.1, 6])).frame(width: 3)
+                Line(vertical: true).stroke(color, style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [0.1, gap])).frame(width: 3)
             } else {
-                Line(vertical: false).stroke(color, style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [0.1, 6])).frame(height: 3)
+                Line(vertical: false).stroke(color, style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [0.1, gap])).frame(height: 3)
             }
         }
         .accessibilityHidden(true)
