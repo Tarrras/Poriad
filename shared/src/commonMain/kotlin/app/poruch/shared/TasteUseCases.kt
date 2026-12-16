@@ -19,14 +19,26 @@ internal class TasteUseCases(
         PoruchLog.i("taste") {
             "answered: ${answered.interests.size} interests, ${answered.times.size} slots, crowd=${answered.crowd.key}"
         }
-        apply(answered)
+        val purpose = store.value.taste.purpose
+        PoruchAnalytics.track("onboarding_done", "purpose" to purpose?.key, "skipped" to false)
+        apply(answered.copy(purpose = purpose))
         if (store.value.signedIn) preferences?.setInterests(answered.interests)
     }
 
     fun skipOnboarding() {
         PoruchLog.i("taste") { "onboarding skipped" }
+        PoruchAnalytics.track("onboarding_done", "purpose" to store.value.taste.purpose?.key, "skipped" to true)
         apply(store.value.taste.copy(answered = true))
     }
+
+    fun choosePurpose(purpose: Purpose) {
+        PoruchAnalytics.track("onboarding_purpose", "purpose" to purpose.key)
+        apply(store.value.taste.copy(purpose = purpose))
+    }
+
+    fun onboardingStep(step: OnboardingStep, detail: String? = null) = PoruchAnalytics.track(
+        "onboarding_step", "step" to step.key, "purpose" to store.value.taste.purpose?.key, "detail" to detail
+    )
 
     fun restartOnboarding() = apply(store.value.taste.copy(answered = false))
 

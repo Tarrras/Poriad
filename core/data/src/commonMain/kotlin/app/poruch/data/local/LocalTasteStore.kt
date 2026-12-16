@@ -1,6 +1,7 @@
 package app.poruch.data.local
 
 import app.poruch.domain.EventCategory
+import app.poruch.domain.Purpose
 import app.poruch.domain.Crowd
 import app.poruch.domain.Taste
 import app.poruch.domain.TasteStore
@@ -18,7 +19,8 @@ class LocalTasteStore(private val database: PoruchDatabase) : TasteStore {
             times = json.strings("times").mapNotNull(TimeSlot::fromKey),
             crowd = Crowd.fromKey(json["crowd"]?.jsonPrimitive?.contentOrNull) ?: Crowd.ANY,
             answered = json["answered"]?.jsonPrimitive?.booleanOrNull ?: false,
-            interestsOwner = json["owner"]?.jsonPrimitive?.contentOrNull
+            interestsOwner = json["owner"]?.jsonPrimitive?.contentOrNull,
+            purpose = Purpose.fromKey(json["purpose"]?.jsonPrimitive?.contentOrNull)
         )
     }
 
@@ -29,6 +31,7 @@ class LocalTasteStore(private val database: PoruchDatabase) : TasteStore {
             put("crowd", taste.crowd.key)
             put("answered", taste.answered)
             taste.interestsOwner?.let { put("owner", it) }
+            taste.purpose?.let { put("purpose", it.key) }
         }
         database.cacheQueries.writeDevice(KEY, payload.toString())
     }

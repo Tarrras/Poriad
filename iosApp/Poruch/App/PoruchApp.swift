@@ -75,7 +75,6 @@ private struct SplashView: View {
                     .overlay(alignment: .bottom) {
                         VStack(spacing: Space.xs) {
                             Text(Copy.brand_name).font(PoruchFont.brandDisplay).kerning(-0.5).foregroundStyle(Palette.ink)
-                            Text(Copy.tagline).font(PoruchFont.subhead).foregroundStyle(Palette.inkSecondary)
                         }
                         .fixedSize()
                         .alignmentGuide(.bottom) { $0[.top] - Space.xs }
