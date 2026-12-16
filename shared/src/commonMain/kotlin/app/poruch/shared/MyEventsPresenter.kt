@@ -58,7 +58,7 @@ class MyEventsPresenter(
     private val minutes = flow { while (true) { emit(Unit); delay(MINUTE_MS) } }
 
     init {
-        app.loadMyEvents()
+        app.loadMyEventsIfStale()
     }
 
     val state: StateFlow<MyEventsScreenState> = combine(

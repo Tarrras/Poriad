@@ -5,7 +5,7 @@ internal class Reloader(private val discovery: DiscoveryEngine, private val libr
 
     fun all() { lists(); library.openEventId?.let { library.select(it, full = true) } }
 
-    fun resumed() { discovery.refreshIfStale(); library.load(); library.openEventId?.let { library.select(it, full = true) } }
+    fun resumed() { discovery.refreshIfStale(); library.loadIfStale(); library.openEventId?.let { library.select(it, full = true) } }
 
     /** Індекс міста (до 5000 подій) — лише з [index]: участь, черга чи оцінка міняють лише свою картку. */
     fun changed(id: String, index: Boolean = false) {
