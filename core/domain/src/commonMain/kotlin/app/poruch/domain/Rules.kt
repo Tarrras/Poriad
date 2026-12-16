@@ -67,6 +67,11 @@ enum class ReportReason(val key: String) {
 object AccountRules {
     val nameLength = 2..60
     const val MIN_PASSWORD = 8
+    /**
+     * Скільки клітинок коду малювати й на якій цифрі надсилати самим. Це налаштування Supabase Auth «Email OTP Length»:
+     * dev — 8 (перевірено 16.12). Змінили в дашборді — змініть і тут, інакше автовідправка завжди дає «код не підійшов».
+     */
+    const val CODE_DIGITS = 8
     private val email = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
     private val code = Regex("^\\d{6,10}$")
 

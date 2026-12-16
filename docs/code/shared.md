@@ -9,7 +9,8 @@ Two tiny companion modules hold validation that runs before the network:
 - [`feature/events`](../../feature/events/src/commonMain/kotlin/app/poruch/events/EventActions.kt) — `EventActions`:
   draft validation and the session check for create / update / join / leave / cancel.
 - [`feature/account`](../../feature/account/src/commonMain/kotlin/app/poruch/account/AccountActions.kt) — `AccountActions`:
-  e-mail, password and sign-in code checks.
+  e-mail, password and sign-in code checks. `AccountRules.CODE_DIGITS` is how many code cells the apps draw and the digit
+  that submits by itself; it must equal the Supabase Auth "Email OTP Length" of each environment (dev is 8).
 
 `shared` depends on `core:domain` (exported to the iOS framework, so domain types are visible from Swift) and
 `core:data` (Supabase, SQLite cache, device stores). Comments in the code are Ukrainian; this file is the English map.
@@ -32,7 +33,7 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
 | [`ChatEngine`](../../shared/src/commonMain/kotlin/app/poruch/shared/ChatEngine.kt) | The open chat (event chat or "ask the organizer" thread): polling, sending, payment-proof images. |
 | [`PushSync`](../../shared/src/commonMain/kotlin/app/poruch/shared/PushSync.kt) | Push token registration per account, pending unregister retries, win-back `touch_device`, artist radar and zones. |
 | [`FollowUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/FollowUseCases.kt), [`ZoneUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/ZoneUseCases.kt) | "Follow" for places, organizers and artists (guests can follow artists), artist screen, "My places" zones. |
-| [`SafetyUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/SafetyUseCases.kt), [`ProfileUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/ProfileUseCases.kt), [`TasteUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/TasteUseCases.kt) | Reports/blocks/age, own profile and person cards, onboarding answers and device toggles. `choosePurpose` stores the purpose at once (the road depends on it) without finishing onboarding; `saveTaste` and `skipOnboarding` keep it. `finishOnboarding(…, start)` saves the answers and, for roles that end in creation, puts `AppState.createStart`: the platform opens the editor from it and calls `createStartTaken`. Analytics: `onboarding_purpose`, `onboarding_step`, `onboarding_done`. |
+| [`SafetyUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/SafetyUseCases.kt), [`ProfileUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/ProfileUseCases.kt), [`TasteUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/TasteUseCases.kt) | Reports/blocks/age, own profile and person cards, onboarding answers and device toggles. `choosePurpose` stores the purpose at once (the road depends on it) without finishing onboarding; `saveTaste` and `skipOnboarding` keep it. `finishOnboarding(answers)` takes the raw `OnboardingAnswers`: a seeker follows the picked artists and districts (already followed districts are left alone), interests gain the templates' genres, and roles that end in creation put `AppState.createStart`: the platform opens the editor from it and calls `createStartTaken`. The four-argument `finishOnboarding` stays until both app branches switch. Choosing a purpose does not re-rank the city: only interests, times and crowd change the order. Analytics: `onboarding_purpose`, `onboarding_step`, `onboarding_done`. |
 | [`Reloader`](../../shared/src/commonMain/kotlin/app/poruch/shared/Reloader.kt) | What to re-read after a change or on resume; `awaitAll` for pull-to-refresh. |
 | [`PlaceLookup`](../../shared/src/commonMain/kotlin/app/poruch/shared/PlaceLookup.kt) | Editor helpers (address search, reverse geocoding, time zone) that answer through callbacks, not state. |
 | [`ReminderSync`](../../shared/src/commonMain/kotlin/app/poruch/shared/ReminderSync.kt), [`RequestAlertSync`](../../shared/src/commonMain/kotlin/app/poruch/shared/RequestAlertSync.kt), [`ChatAlertSync`](../../shared/src/commonMain/kotlin/app/poruch/shared/ChatAlertSync.kt) | State collectors that keep OS reminders/digests in sync and raise local notifications when push is not registered. |
@@ -74,9 +75,13 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
   *same list instance* as `map.index` (`===`), so ranking runs once. A filtered map makes home issue its own request.
 - Category and district are screen-side filters: they never go to the server, because one index serves every screen.
   So is "catch from" (`ExplorePresenter.catchFrom`): with the "today" date filter it hides events that end before the
-  chosen time (`EventIndexEntry.endInstant`); an entry without a duration (older server) stays.
+  chosen time (`EventIndexEntry.endInstant`); an entry without a duration (older server) stays. The bar's bounds come
+  from `catchWindow()` and a slider value goes back through `catchAt(window, minutes)`.
 - The home day panel (`HomeScreenState.dayChips` / `daySelected` / `day` / `dayCount`, intent `selectDay`) is separate
   from the city feed: picking a day loads that day's first cards (`HomeDiscovery.setDay`) and never narrows `feed`.
+  `city` is `feed` without what the panel already shows, up to `HomeRules.CITY_CARDS` (6); `showDayOnMap(day)` opens the map on the same day. Cards the
+  server did not return (`AppState.cardsMissing`) are skipped, so a hidden first event does not blank the panel.
+  `listedRooms` / `moreRooms` decide the «Усі N» button under «Від людей».
 - The organizer's queue counts (`LibraryState.queues`, `MyEventsScreenState.queueOf`) and followers
   (`LibraryState.followers`) come from `organizer_stats` after the list loads, only when the person organizes
   something: that call is heavier than the rest.
@@ -85,11 +90,15 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
   for someone who never organized).
 - After a code or Apple sign-in, `SessionState.askName` is true while the profile still has the default name
   ("Учасник"). The sign-in screen asks "Як вас підписувати?" after the age step; `nameYourself` saves it without a
-  toast and clears the flag, `dismissConfirmationStep` clears it too.
+  toast and clears the flag, `dismissConfirmationStep` clears it too. `SessionState.finishing` (age, name or new
+  password still on screen) keeps the sign-in open and holds a guest's pending publish until the name is given.
 - The organizer's detail screen reads the same numbers: `DetailScreenState.queue` (0 for anyone else), `seats`
   (`SeatLayout` from attendees, outside sign-ups, capacity and queue), `chatUnread` (the event's entry in
   `AppState.chatUnread`: count, last author and text) and `canRepeat` (organizer and the event has ended; the action is
-  `repeatDraft`, as in My Events).
+  `repeatDraft`, as in My Events). `canEdit` (own meetup before it starts), `chatClosed` (the server's
+  `send_message` threshold) and `heroStamp` (which stamp the hero shows) are decided here, not in the apps.
+  `ChatState.rows` groups messages once per snapshot; `MyEventsBoard.hero(tab)` and `MyEventsRules.goingActions` pick
+  the big card and its two actions; `Faces` gives a person's paint and initials.
 - `MapFeed.queries` / `answered`: every map query change goes through `queryChanged()` and must then be answered,
   either by a `refresh` or by `answer(query)` when the existing index already answers it. Category-count tiles stay
   `null` until `answered == queries`.

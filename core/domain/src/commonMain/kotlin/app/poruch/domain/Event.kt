@@ -56,6 +56,9 @@ data class Event(
 
     val isOpenRoom get() = gathering?.isFull == false && !isCancelled
 
+    /** Своя зустріч людей, а не «Йдемо разом» на чужу афішу: її можна повторити. */
+    val isOwnMeetup get() = gathering != null && gathering.companionOf == null
+
     val publisherName get() = gathering?.organizerName?.takeIf { it.isNotBlank() } ?: listing?.sourceName
 
     val organizerId get() = gathering?.organizerId
@@ -100,11 +103,8 @@ data class Event(
     val startInstant: Instant? by lazy { runCatching { Instant.parse(startsAt) }.getOrNull() }
     val endInstant: Instant? by lazy { runCatching { Instant.parse(endsAt) }.getOrNull() }
 
-    fun isUnderway(now: Instant): Boolean {
-        val start = startInstant ?: return false
-        val end = endInstant ?: return false
-        return start <= now && end > now
-    }
+    /** Те саме правило, що й у відліку ([underway]): без кінця подія йде дві години. */
+    fun isUnderway(now: Instant): Boolean = startInstant?.let { underway(it, endInstant, now) } ?: false
 
     /** Тривалістю, а не календарем: концерт з 23:00 до 02:00 — один вечір. */
     val isMultiDay: Boolean get() {

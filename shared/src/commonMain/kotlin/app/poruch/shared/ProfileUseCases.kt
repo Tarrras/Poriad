@@ -50,7 +50,11 @@ internal class ProfileUseCases(
         repository.rename(name.trim())
         own { copy(name = name.trim()) }
         store.update { it.copy(session = it.session.copy(askName = false)) }
+        onNamed?.invoke()
     }
+
+    /** Подія гостя чекала й на ім'я: її публікують після цього кроку. */
+    var onNamed: (() -> Unit)? = null
 
     fun open(userId: String) {
         personJob?.cancel()

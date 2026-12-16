@@ -1,5 +1,10 @@
 package app.poruch.domain
 
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+
 data class ChatMessage(
     val id: String,
     val eventId: String,
@@ -12,8 +17,33 @@ data class ChatMessage(
     val image: String? = null
 )
 
+/** Рядок стрічки чату. [newDay] — над ним заголовок дня; [first]/[last] — краї серії одного автора. */
+data class ChatRow(val message: ChatMessage, val newDay: Boolean, val first: Boolean, val last: Boolean)
+
 /** Сервер перевіряє ті самі ліміти. */
 object ChatRules {
+    /** Серія — той самий автор у межах [GROUP_MINUTES] хв того самого дня. */
+    const val GROUP_MINUTES = 5
+
+    /** Від старих до нових, як [messages]. День — за поясом [zone] телефона. */
+    fun rows(messages: List<ChatMessage>, zone: TimeZone): List<ChatRow> {
+        val at = messages.map { runCatching { Instant.parse(it.createdAt) }.getOrNull() }
+        val day = at.map { it?.toLocalDateTime(zone)?.date }
+        fun joined(a: Int, b: Int): Boolean {
+            val x = at[a] ?: return false
+            val y = at[b] ?: return false
+            return day[a] == day[b] && messages[a].authorId == messages[b].authorId && y - x < GROUP_MINUTES.minutes
+        }
+        return messages.indices.map { i ->
+            ChatRow(
+                messages[i],
+                newDay = i == 0 || day[i] == null || day[i] != day[i - 1],
+                first = i == 0 || !joined(i - 1, i),
+                last = i == messages.lastIndex || !joined(i, i + 1)
+            )
+        }
+    }
+
     const val MAX_BODY = 2000
 
     const val PAGE = 100

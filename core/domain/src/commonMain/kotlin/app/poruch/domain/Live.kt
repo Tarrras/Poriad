@@ -3,10 +3,19 @@ package app.poruch.domain
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toLocalDateTime
 
 /** Відлік до початку, як `until()` сайту (site/js/live.js). Текст складає кожен застосунок. */
 sealed interface Countdown {
+    companion object {
+        /** Великий квиток (головна, деталі, «Мої події») рахує дні вже за тиждень. */
+        const val TICKET_DAYS = 7
+    }
+
     /** Остання година: «за 42:15», оновлюється щосекунди. */
     data class Clock(val minutes: Int, val seconds: Int) : Countdown {
         val clock: String get() = "$minutes:${seconds.toString().padStart(2, '0')}"
@@ -36,6 +45,27 @@ fun Event.countdown(now: Instant, withinDays: Int = 1): Countdown? {
     val minutes = left.inWholeMinutes.toInt()
     return if (left < 1.hours) Countdown.Clock(minutes, (left.inWholeSeconds % 60).toInt())
     else Countdown.Hours(minutes / 60, minutes % 60)
+}
+
+/**
+ * Доріжка «Встигнути з» на мапі: хвилини від півночі сьогодні, від найближчих [STEP] хв до [LATEST], крок [STEP].
+ * На [earliest] — «зараз» ([at] null).
+ */
+data class CatchWindow(val earliest: Int, val latest: Int, val dayStart: Instant) {
+    fun at(minutes: Int): Instant? = if (minutes <= earliest) null else dayStart + minutes.coerceAtMost(latest).minutes
+
+    companion object {
+        const val STEP = 10
+        const val LATEST = 23 * 60 + 30
+
+        /** Null — сьогодні вже пізно ловити. */
+        fun of(now: Instant, zone: TimeZone): CatchWindow? {
+            val dayStart = now.toLocalDateTime(zone).date.atStartOfDayIn(zone)
+            val passed = (now - dayStart).inWholeMinutes.toInt()
+            val earliest = (passed + STEP - 1) / STEP * STEP
+            return if (earliest >= LATEST) null else CatchWindow(earliest, LATEST, dayStart)
+        }
+    }
 }
 
 /** Йде зараз: від початку до кінця, без кінця — дві години. Одне правило для відліку й стовпів мапи. */

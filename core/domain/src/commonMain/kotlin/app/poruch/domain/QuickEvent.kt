@@ -56,16 +56,16 @@ object QuickEvent {
         return GUESS.firstOrNull { (words, _) -> words.containsMatchIn(text) }?.second
     }
 
-    // Початок слова: «кав» не має знаходитись у «цікаво».
+    // Початок слова: «кав» не має знаходитись у «цікаво». Заглядання вперед: «кавер» — не кава, «малюк» — не малювання, «горизонт» — не гори.
     private fun word(stems: String) = Regex("(^|[^а-яіїєґ'’])($stems)")
 
     private val GUESS = listOf(
         word("настол|квіз|покер|мафі|ігр") to EventCategory.GAMES,
         word("біг|пробіж|футбол|волей|йог|велопро|трену") to EventCategory.SPORT,
-        word("прогул|пікнік|парк|похід|гори|озер") to EventCategory.OUTDOORS,
-        word("кав|вечер|сніда|піц|вин|їж") to EventCategory.FOOD,
-        word("малю|скетч|керамі|майстер|акварел") to EventCategory.ART,
-        word("джем|гітар|співа|музик|вініл") to EventCategory.MUSIC,
+        word("прогул|пікнік|парк|похід|гор(и|ах)(?![а-яіїєґ])|озер") to EventCategory.OUTDOORS,
+        word("кав(?!ер)|вечер|сніда|піц|вин|їж") to EventCategory.FOOD,
+        word("малю(?!к)|скетч|керамі|майстер|акварел") to EventCategory.ART,
+        word("джем|кавер|гітар|співа|музик|вініл") to EventCategory.MUSIC,
         word("стендап|імпров|гумор") to EventCategory.COMEDY,
         word("кіно|фільм|серіал") to EventCategory.SOCIAL,
         word("діт|сімей|малюк") to EventCategory.KIDS,
@@ -77,7 +77,7 @@ object QuickEvent {
         if (DraftField.LOCATION in problems) problems - DraftField.ADDRESS else problems
 
     fun days(now: Long, zone: String): List<QuickDay> {
-        val today = Instant.fromEpochMilliseconds(now).toLocalDateTime(zone(zone)).date
+        val today = Instant.fromEpochMilliseconds(now).toLocalDateTime(zoneOf(zone)).date
         val weekend = generateSequence(today.plus(2, DateTimeUnit.DAY)) { it.plus(1, DateTimeUnit.DAY) }
             .first { it.dayOfWeek == DayOfWeek.SATURDAY || it.dayOfWeek == DayOfWeek.SUNDAY }
         return listOf(
@@ -87,12 +87,12 @@ object QuickEvent {
     }
 
     fun dayOf(start: Long, now: Long, zone: String): QuickDayKind? {
-        val date = Instant.fromEpochMilliseconds(start).toLocalDateTime(zone(zone)).date
+        val date = Instant.fromEpochMilliseconds(start).toLocalDateTime(zoneOf(zone)).date
         return days(now, zone).firstOrNull { it.date == date }?.kind
     }
 
     fun defaultStart(now: Long, zone: String): Long {
-        val tz = zone(zone)
+        val tz = zoneOf(zone)
         val today = Instant.fromEpochMilliseconds(now).toLocalDateTime(tz).date
         val tonight = LocalDateTime(today, EVENING).toInstant(tz)
         val start = if (tonight >= Instant.fromEpochMilliseconds(now) + 2.hours) tonight
@@ -101,7 +101,7 @@ object QuickEvent {
     }
 
     fun startOn(day: QuickDay, current: Long?, now: Long, zone: String): Long {
-        val tz = zone(zone)
+        val tz = zoneOf(zone)
         val time = current?.let { Instant.fromEpochMilliseconds(it).toLocalDateTime(tz).time } ?: EVENING
         val start = LocalDateTime(day.date, LocalTime(time.hour, time.minute)).toInstant(tz)
         val soon = Instant.fromEpochMilliseconds(now) + 1.hours
@@ -116,5 +116,4 @@ object QuickEvent {
         return start + if (held > 0) held else minutes.minutes.inWholeMilliseconds
     }
 
-    private fun zone(id: String) = runCatching { TimeZone.of(id) }.getOrDefault(TimeZone.currentSystemDefault())
 }

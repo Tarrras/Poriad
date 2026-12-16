@@ -36,7 +36,61 @@ data class CreateStart(
     val approvalRequired: Boolean = false
 )
 
+/**
+ * Відповіді онбордингу як є, без висновків: застосунки лише збирають їх і віддають у `finishOnboarding`. Що з них іде в
+ * інтереси, стеження й редактор, вирішують [allInterests] і [start]. Значення за замовчуванням — ті, з яких починаються екрани.
+ */
+data class OnboardingAnswers(
+    val purpose: Purpose? = null,
+    val interests: List<EventCategory> = emptyList(),
+    val times: List<TimeSlot> = emptyList(),
+    val crowd: Crowd = Crowd.ANY,
+    val templates: List<MeetupTemplate> = emptyList(),
+    val seats: Int = OnboardingFlow.FIRST_DEFAULT_SEATS,
+    val addressHidden: Boolean = true,
+    val approve: Boolean = false,
+    val often: Frequency = Frequency.WEEKLY,
+    val organizer: OrganizerKind = OrganizerKind.CLUB,
+    /** Обрані на кроці «Стежити». [artistsShown] — скільки артистів показали (для аналітики й чи був вибір узагалі). */
+    val artists: List<PopularArtist> = emptyList(),
+    val artistsShown: Int = 0,
+    val districts: List<District> = emptyList()
+) {
+    val role: Purpose get() = purpose ?: Purpose.FIND
+
+    /** Те, що людина збирає, їй і цікаве: стрічка одразу покаже схоже. */
+    val allInterests: List<EventCategory> get() = interests + OnboardingFlow.interestsOf(templates).filter { it !in interests }
+
+    /** З чого відкрити редактор; null — шукач, далі головна. Місця, адреса й схвалення — лише для першої зустрічі. */
+    val start: CreateStart? get() {
+        if (!role.endsInCreate) return null
+        val first = role == Purpose.FIRST_MEETUP
+        return CreateStart(templates.firstOrNull(), seats.takeIf { first }, first && addressHidden, first && approve)
+    }
+
+    /** Грубий вибір на кроці для аналітики, ніяких текстів. */
+    fun detail(step: OnboardingStep): String? = when (step) {
+        OnboardingStep.KIND -> templates.takeIf { it.isNotEmpty() }?.joinToString(",") { it.key }
+        OnboardingStep.START_SMALL -> seats.toString()
+        OnboardingStep.OFTEN -> often.key
+        OnboardingStep.TOOLS -> organizer.key
+        else -> null
+    }
+
+    companion object {
+        /** Те, з чого починаються екрани. Swift не бачить аргументів за замовчуванням, тож бере звідси. */
+        val Initial = OnboardingAnswers()
+    }
+}
+
 object OnboardingFlow {
+    /** Перша зустріч — одна; хто вже збирає, обирає кілька. */
+    fun toggle(templates: List<MeetupTemplate>, template: MeetupTemplate, purpose: Purpose?): List<MeetupTemplate> = when {
+        purpose == Purpose.FIRST_MEETUP -> if (templates == listOf(template)) emptyList() else listOf(template)
+        template in templates -> templates - template
+        else -> templates + template
+    }
+
     /** Перша зустріч мала: 15 місць і один записаний виглядають провалом, 4 і один — початком. */
     val FIRST_SEATS = listOf(3, 4, 6, 8)
     const val FIRST_DEFAULT_SEATS = 4

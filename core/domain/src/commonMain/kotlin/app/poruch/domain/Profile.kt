@@ -38,3 +38,21 @@ interface ProfileRepository {
 
     suspend fun deleteImage(url: String)
 }
+
+/** Обличчя людини без фото: фарба й ініціали. Те саме в залі, запиті, питанні й чаті — і на обох платформах. */
+object Faces {
+    val PAINTS = listOf(
+        EventCategory.MUSIC, EventCategory.SPORT, EventCategory.COMEDY, EventCategory.ART, EventCategory.FOOD,
+        EventCategory.CINEMA, EventCategory.OUTDOORS
+    )
+
+    /** Від id, а не від імені: двоє «Олегів» різні. Сума кодів, бо `hashCode` рядка в Swift інший. */
+    fun paint(id: String): EventCategory = PAINTS[id.sumOf { it.code } % PAINTS.size]
+
+    /** «Христина Соловій» → «ХС», «Kalush» → «KA»; слова без літери на початку («+1», «—») пропускаємо. */
+    fun initials(name: String): String {
+        val words = name.split(' ', '-', '\t', '\n').filter { it.firstOrNull()?.isLetter() == true }
+        val first = words.firstOrNull() ?: return ""
+        return (if (words.size > 1) "${first.first()}${words.last().first()}" else first.take(2)).uppercase()
+    }
+}
