@@ -41,14 +41,8 @@ struct ProfileSummary: View {
 
 /// «вересня 2026»: `MMMM` дає родовий відмінок, бо стоїть після «з».
 func memberSince(_ iso: String?) -> String? {
-    guard let iso else { return nil }
-    let parser = ISO8601DateFormatter()
-    parser.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-    guard let date = parser.date(from: iso) ?? ISO8601DateFormatter().date(from: iso) else { return nil }
-    let format = DateFormatter()
-    format.locale = Locale(identifier: "uk_UA")
-    format.dateFormat = "MMMM yyyy"
-    return format.string(from: date)
+    guard let iso, let date = parseEventDate(iso) else { return nil }
+    return formatter(zone: TimeZone.current.identifier, "MMMM yyyy").string(from: date)
 }
 
 struct PersonRequest {
