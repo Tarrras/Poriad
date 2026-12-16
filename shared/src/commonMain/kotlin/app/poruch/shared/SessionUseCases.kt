@@ -40,6 +40,7 @@ internal class SessionUseCases(
             }
         }
         askAgeIfMissing()
+        askNameIfMissing()
         store.tell(AppMessage.SIGNED_IN)
     }
 
@@ -59,6 +60,13 @@ internal class SessionUseCases(
         store.update { it.copy(session = it.session.copy(askBirthDate = !ageDeclared)) }
     }
 
+    /** Код і Apple без імені лишають «Учасник»: платформа питає «Як вас підписувати?» після віку. */
+    private suspend fun askNameIfMissing() {
+        val uid = auth.session.value?.userId ?: return
+        val unnamed = optional { profiles?.profile(uid)?.name } == ProfileRules.DEFAULT_NAME
+        store.update { it.copy(session = it.session.copy(askName = unnamed)) }
+    }
+
     fun sendSignInCode(email: String) = store.mutate {
         PoruchLog.i("auth") { "sign-in code requested" }
         account.sendCode(email)
@@ -71,11 +79,12 @@ internal class SessionUseCases(
         PoruchAnalytics.track("login", "method" to "code")
         identity.synchronize(auth.session.value?.userId)
         askAgeIfMissing()
+        askNameIfMissing()
         store.tell(AppMessage.SIGNED_IN)
     }
 
     fun dismissConfirmationStep() = store.update {
-        it.copy(session = it.session.copy(awaitingCode = null, askBirthDate = false))
+        it.copy(session = it.session.copy(awaitingCode = null, askBirthDate = false, askName = false))
     }
 
     fun signOut() = store.mutate {

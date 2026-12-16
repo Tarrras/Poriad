@@ -1640,4 +1640,134 @@
   <string name="orgdetail_details">Деталі</string>
   <string name="orgdetail_ratings_of">з 5 · оцінок: %1$d</string>
   <string name="orgdetail_faces_more">%1$s і ще %2$d</string>
+  <!-- Профіль-пропуск, налаштування й вхід (живий «Корінець», погоджено 16.12; docs/code/domain.md, «Профіль»). -->
+  <string name="pass_guest_title">Ваш пропуск</string>
+  <string name="pass_guest_body">Корінці подій, жанри й штампи збираються тут.</string>
+  <string name="pass_level">Рівень</string>
+  <!-- Назви рівнів без роду: однакові для всіх. -->
+  <string name="pass_level_first">Перший корінець</string>
+  <string name="pass_level_regular">Своя людина</string>
+  <string name="pass_level_soul">Душа компанії</string>
+  <string name="pass_level_legend">Легенда міста</string>
+  <!-- %1$s — назва наступного рівня. -->
+  <plurals name="pass_tape_next">
+    <item quantity="one">До «%1$s»&#160;— ще %2$d корінець</item>
+    <item quantity="few">До «%1$s»&#160;— ще %2$d корінці</item>
+    <item quantity="many">До «%1$s»&#160;— ще %2$d корінців</item>
+    <item quantity="other">До «%1$s»&#160;— ще %2$d корінців</item>
+  </plurals>
+  <string name="pass_tape_first">Перший рівень&#160;— після першої події</string>
+  <string name="pass_tape_top">Найвищий рівень</string>
+  <string name="pass_stubs">Корінці</string>
+  <string name="pass_stubs_body">Кожна подія, на яку ви сходили, лишає корінець.</string>
+  <string name="pass_stubs_empty_body">Корінці лишають події, на які ви сходили, і квитки з гаманця.</string>
+  <string name="pass_stubs_empty">Перший корінець ляже сюди після першої події.</string>
+  <plurals name="a11y_pass_stubs_spread">
+    <item quantity="one">%1$d корінець, розкласти</item>
+    <item quantity="few">%1$d корінці, розкласти</item>
+    <item quantity="many">%1$d корінців, розкласти</item>
+    <item quantity="other">%1$d корінців, розкласти</item>
+  </plurals>
+  <string name="pass_stubs_stack">Стосом</string>
+  <string name="pass_genres">Жанри</string>
+  <string name="pass_stamps">Штампи</string>
+  <!-- Лічильник біля «Жанри» й «Штампи»: скісна, бо «з» у вузькому шрифті читається як «3». -->
+  <string name="pass_count_of">%1$d / %2$d</string>
+  <!-- %1$s — жанр малими: «стендап». -->
+  <string name="pass_next_new">Ще не були: %1$s</string>
+  <string name="pass_next_start">Почніть з того, що любите</string>
+  <string name="stamp_first_stub">Перший корінець</string>
+  <string name="stamp_early_bird">Ранній птах</string>
+  <string name="stamp_night_shift">Нічна зміна</string>
+  <string name="stamp_both_days">Обидва вихідні</string>
+  <string name="stamp_came_back">Повернулись</string>
+  <string name="stamp_five_genres">Пʼять жанрів</string>
+  <string name="stamp_honest_word">Чесне слово</string>
+  <string name="stamp_gathered">Своїх зібрали</string>
+  <string name="stamp_first_stub_need">Перша подія</string>
+  <string name="stamp_early_bird_need">Подія до 11:00</string>
+  <string name="stamp_night_shift_need">Подія після 22:00</string>
+  <string name="stamp_both_days_need">Субота й неділя одного тижня</string>
+  <string name="stamp_came_back_need">Двічі в одне місце</string>
+  <string name="stamp_five_genres_need">Пʼять різних жанрів</string>
+  <string name="stamp_honest_word_need">Оцініть 3 події</string>
+  <string name="stamp_gathered_need">Ваша зустріч, де прийшло троє</string>
+  <!-- Після умови, поки штамп не заробили: «Оцініть 3 події · 2 з 3». -->
+  <string name="stamp_progress">%1$d з %2$d</string>
+  <!-- Чим заробили: дата · назва корінця. -->
+  <string name="stamp_got_stub">%1$s · %2$s</string>
+  <plurals name="stamp_got_place">
+    <item quantity="one">«%1$s» · %2$d раз</item>
+    <item quantity="few">«%1$s» · %2$d рази</item>
+    <item quantity="many">«%1$s» · %2$d разів</item>
+    <item quantity="other">«%1$s» · %2$d разів</item>
+  </plurals>
+  <plurals name="stamp_got_genres">
+    <item quantity="one">%1$d жанр уже</item>
+    <item quantity="few">%1$d жанри вже</item>
+    <item quantity="many">%1$d жанрів уже</item>
+    <item quantity="other">%1$d жанрів уже</item>
+  </plurals>
+  <plurals name="stamp_got_ratings">
+    <item quantity="one">%1$d оцінка</item>
+    <item quantity="few">%1$d оцінки</item>
+    <item quantity="many">%1$d оцінок</item>
+    <item quantity="other">%1$d оцінок</item>
+  </plurals>
+  <plurals name="stamp_got_people">
+    <item quantity="one">«%1$s» · %2$d людина</item>
+    <item quantity="few">«%1$s» · %2$d людини</item>
+    <item quantity="many">«%1$s» · %2$d людей</item>
+    <item quantity="other">«%1$s» · %2$d людей</item>
+  </plurals>
+  <string name="a11y_stamp_got">%1$s, отримано: %2$s</string>
+  <string name="a11y_stamp_need">%1$s, ще ні: %2$s</string>
+  <string name="pass_org_kicker">Ви збираєте людей</string>
+  <!-- Підписи під великими числами синьої панелі. -->
+  <plurals name="pass_org_came">
+    <item quantity="one">людина прийшла</item>
+    <item quantity="few">людини прийшли</item>
+    <item quantity="many">людей прийшли</item>
+    <item quantity="other">людей прийшли</item>
+  </plurals>
+  <plurals name="pass_org_held">
+    <item quantity="one">зустріч</item>
+    <item quantity="few">зустрічі</item>
+    <item quantity="many">зустрічей</item>
+    <item quantity="other">зустрічей</item>
+  </plurals>
+  <plurals name="pass_org_followers">
+    <item quantity="one">стежить за вами</item>
+    <item quantity="few">стежать за вами</item>
+    <item quantity="many">стежать за вами</item>
+    <item quantity="other">стежать за вами</item>
+  </plurals>
+  <string name="pass_org_events">Мої зустрічі</string>
+  <string name="pass_org_create">Створити зустріч</string>
+  <string name="pass_row_interests">Інтереси</string>
+  <string name="pass_edit_title">Так вас бачать</string>
+  <string name="pass_edit_name_placeholder">Ваше імʼя</string>
+  <string name="settings_title">Налаштування</string>
+  <string name="settings_signout_title">Вийти з профілю?</string>
+  <string name="settings_signout_body">Корінці, штампи й ваші події чекатимуть, коли увійдете знову.</string>
+  <string name="settings_signout_confirm">Вийти</string>
+  <string name="settings_delete_box">Буде видалено профіль</string>
+  <!-- «Поряд» 1.6 (31): версія й номер збірки. -->
+  <string name="settings_version">«Поряд» %1$s (%2$s)</string>
+  <string name="auth_check_mail">Перевірте пошту</string>
+  <string name="auth_password_note">Для тих, хто колись задав пароль.</string>
+  <string name="auth_reset_body">Вкажіть пошту профілю&#160;— надішлемо лист із посиланням для нового пароля.</string>
+  <string name="auth_sent_title">Лист уже в дорозі</string>
+  <string name="auth_sent_stub">Надіслано</string>
+  <string name="auth_kicker_mail">Лист</string>
+  <string name="auth_kicker_new">Новий</string>
+  <!-- Крок після першого коду, коли в профілі ще «Учасник» (session.askName). -->
+  <string name="auth_name_kicker">Квиток на імʼя</string>
+  <string name="auth_name_title">Ваше імʼя</string>
+  <string name="auth_name_body">Так вас побачать організатори й ті, хто йде разом з вами.</string>
+  <string name="auth_name_label">Як вас підписувати?</string>
+  <string name="auth_name_hint">Організатор бачить це імʼя, коли ви записуєтесь.</string>
+  <string name="auth_name_stub">Новий профіль</string>
+  <string name="auth_done_title">Вітаємо, %1$s</string>
+  <string name="auth_done_body">Профіль, корінці й штампи&#160;— у вкладці «Профіль».</string>
 </resources>

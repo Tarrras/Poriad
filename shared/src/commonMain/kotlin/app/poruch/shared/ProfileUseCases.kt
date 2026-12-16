@@ -43,6 +43,15 @@ internal class ProfileUseCases(
         store.tell(AppMessage.CHANGES_SAVED)
     }
 
+    /** Крок «Як вас підписувати?» після першого входу: без тосту, далі — «Вітаємо». */
+    fun name(name: String) = store.mutate {
+        val repository = repository()
+        if (!AccountRules.isName(name)) fail(AppError.InvalidName)
+        repository.rename(name.trim())
+        own { copy(name = name.trim()) }
+        store.update { it.copy(session = it.session.copy(askName = false)) }
+    }
+
     fun open(userId: String) {
         personJob?.cancel()
         store.update { it.copy(person = PersonState(userId)) }

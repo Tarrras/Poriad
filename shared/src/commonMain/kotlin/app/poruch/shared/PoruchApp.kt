@@ -537,6 +537,8 @@ class PoruchApp internal constructor(
     fun saveProfile(name: String, bio: String?, photo: ByteArray? = null, photoType: String? = null, removePhoto: Boolean = false, instagram: String? = null) =
         profileUseCases.save(name, bio, photo, photoType, removePhoto, instagram)
 
+    fun nameYourself(name: String) = profileUseCases.name(name)
+
     fun openPerson(userId: String) = profileUseCases.open(userId)
     fun closePerson() = profileUseCases.close()
 
