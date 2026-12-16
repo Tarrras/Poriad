@@ -291,6 +291,7 @@ struct PushStack: View {
     @State private var index = 0
     @State private var prep = false
     @State private var stopped = false
+    @State private var live = false
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -306,8 +307,10 @@ struct PushStack: View {
         .frame(height: 300, alignment: .top)
         .contentShape(Rectangle())
         .onTapGesture { stopped = true }
-        .task(id: stopped) {
-            guard !stopped, !reduceMotion, notes.count > 1 else { return }
+        // За системним алертом сповіщень і у фоні стос стоїть.
+        .liveWhileVisible($live)
+        .task(id: live && !stopped) {
+            guard live, !stopped, !reduceMotion, notes.count > 1 else { return }
             while !Task.isCancelled {
                 guard (try? await Task.sleep(for: .seconds(2.8))) != nil else { return }
                 var quiet = Transaction()
