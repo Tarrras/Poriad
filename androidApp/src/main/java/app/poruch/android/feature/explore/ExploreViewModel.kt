@@ -29,7 +29,7 @@ class ExploreViewModel(private val app: PoruchApp) :
                 // Новий район: шторку вниз, щоб видно було його межу. Камеру ставить мапа.
                 val district = screen.district
                 val newDistrict = district != null && district != state.value.screen.district
-                val window = if (screen.dateFilter == DateFilter.TODAY) state.value.catchWindow ?: presenter.catchWindow() else null
+                val window = if (screen.dateFilter == DateFilter.TODAY) state.value.catchWindow ?: screen.catchWindow else null
                 reduce {
                     if (arrived) copy(
                         screen = screen, detent = SheetDetent.PEEK, sheet = ExploreSheet.NONE,
