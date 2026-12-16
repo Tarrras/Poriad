@@ -78,7 +78,7 @@ struct AuthView: View {
     private var askingName: Bool { session?.askName == true }
     private var finished: Bool {
         guard let state = model.state, state.session.userId != nil else { return false }
-        return !state.mutating && !state.session.askBirthDate && !state.session.askName && !state.session.passwordRecovery
+        return !state.mutating && !state.session.finishing
     }
 
     private var step: Step {
