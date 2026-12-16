@@ -6,21 +6,30 @@ struct ChatRoute: Hashable {
     let id: String
     /// Id того, хто питає організатора; nil — загальний чат події.
     var thread: String? = nil
+    /// Відкрито з деталей цієї події: корінець у шапці веде назад, а не відкриває деталі вдруге.
+    var fromDetail = false
 }
 
 /// Опитування чату веде спільний шар: екран лише відкриває (.task) і закриває (.onDisappear) його.
 struct ChatView: View {
     let eventID: String
     var thread: String? = nil
+    var fromDetail = false
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var draft = ""
     @State private var reporting: ChatMessage?
     @State private var confirmingDecline = false
     @State private var copiedNumber: String?
     @State private var showingPerson = false
-    @State private var deleting: ChatMessage?
     @State private var blocking: ChatMessage?
+    @State private var menu: MessageMenu?
+    /// Скарга й блокування — окремі аркуші: їх відкриваємо, лише коли меню вже закрилось.
+    @State private var afterMenu: (() -> Void)?
+    @State private var held: String?
+    @State private var copied = false
     @FocusState private var composing: Bool
     @State private var proofItem: PhotosPickerItem?
     @State private var preparingProof = false
@@ -83,9 +92,18 @@ struct ChatView: View {
         }
         .onDisappear { model.app.closeChat(eventId: eventID); model.app.closePerson() }
         .personSheet(model, isPresented: $showingPerson)
-        .confirmationDialog(Copy.chat_delete_title, isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible) {
-            Button(Copy.delete_account_confirm, role: .destructive) { if let message = deleting { model.app.deleteMessage(messageId: message.id) } }
-        } message: { Text(Copy.chat_delete_body) }
+        .sheet(item: $menu, onDismiss: { afterMenu?(); afterMenu = nil }) { item in
+            let mine = item.message.authorId == userId
+            MessageMenuSheet(
+                message: item.message, mine: mine, canDelete: organizer || mine, confirming: item.deleting,
+                copy: { UIPasteboard.general.string = item.message.body; menu = nil; afterMenu = showCopied },
+                report: { afterMenu = { reporting = item.message }; menu = nil },
+                block: { afterMenu = { blocking = item.message }; menu = nil },
+                delete: { model.app.deleteMessage(messageId: item.message.id); menu = nil }
+            )
+        }
+        .sensoryFeedback(.impact(weight: .light), trigger: menu?.id)
+        .overlay(alignment: .bottom) { if copied { copiedToast } }
         .confirmationDialog(
             Copy.block_user_body_chat,
             isPresented: Binding(get: { blocking != nil }, set: { if !$0 { blocking = nil } }), titleVisibility: .visible
@@ -127,34 +145,66 @@ struct ChatView: View {
     }
 
     private var header: some View {
-        HStack(spacing: Space.md) {
+        HStack(spacing: 12) {
             Button { dismiss() } label: {
-                PoruchIcon(glyph: PoruchIcons.chevronLeft, size: 19).foregroundStyle(Palette.ink)
-                    .frame(width: 40, height: 40).background(Palette.surface, in: Circle()).tapTarget()
+                PoruchIcon(glyph: PoruchIcons.chevronLeft, size: 20).foregroundStyle(Palette.ink)
+                    .frame(width: 44, height: 44).background(Palette.surface, in: Circle())
             }.buttonStyle(PressableStyle()).accessibilityLabel(Copy.back)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(event?.displayTitle ?? Copy.chat_short).font(PoruchFont.brandTitle3).kerning(-0.1).foregroundStyle(Palette.ink).lineLimit(1)
-                Text(subtitle).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary).lineLimit(2)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(titles.title).font(PoruchFont.ticket(21)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(titles.subtitle).font(PoruchFont.caption.weight(.medium)).foregroundStyle(Palette.inkSecondary)
+                    .lineLimit(typeSize.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.85)
             }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
-            PoruchIcon(glyph: PoruchIcons.chat, size: 18)
-                .foregroundStyle(Palette.inkSecondary).frame(width: 40, height: 40)
-                .background(Palette.surfaceMuted, in: Circle())
+            if let event { eventStub(event) }
         }
-        .padding(.horizontal, Space.page).padding(.vertical, Space.sm)
+        .padding(.horizontal, 16).padding(.top, Space.sm).padding(.bottom, 12)
         .background(Palette.canvas)
-        .overlay(alignment: .bottom) { Rectangle().fill(Palette.hairline).frame(height: 1) }
+        .overlay(alignment: .bottom) { PaperPerforation(color: Palette.hairline).padding(.horizontal, 16) }
     }
 
-    private var subtitle: String {
+    /// Організатору в розмові з людиною назва — хто це, а подія — рядком нижче.
+    private var titles: (title: String, subtitle: String) {
+        let name = event?.displayTitle ?? Copy.chat_short
         if let thread {
-            guard organizer else { return organizerTrust ?? Copy.question_subtitle }
-            return paymentStatus == nil && personHasWritten ? Copy.question_from(personName) : Copy.thread_with(personName)
+            guard organizer else { return (name, organizerTrust ?? Copy.question_subtitle) }
+            return (paymentStatus == nil && personHasWritten ? Copy.question_from(personName) : Copy.thread_with(personName), name)
         }
-        guard let room = event?.gathering else { return Copy.contact_label }
+        guard let room = event?.gathering else { return (name, Copy.contact_label) }
         // Підтверджені + організатор.
-        let people = Int(room.attendeeCount) + 1
-        return Copy.chat_members(people) + " · " + Copy.chat_members_hint
+        return (name, Copy.chat_subtitle(Copy.chat_members(Int(room.attendeeCount) + 1)))
+    }
+
+    /// Корінець події: день і час; тап — до деталей.
+    private func eventStub(_ event: Event) -> some View {
+        let date = parseEventDate(event.startsAt)
+        let label = VStack(spacing: 0) {
+            Text(date.map { formatter(zone: event.timeZone, "EEE").string(from: $0) } ?? "")
+                .font(PoruchFont.ticket(11)).kerning(0.9).textCase(.uppercase)
+                .foregroundStyle(Palette.paperInk)
+                .padding(.top, 5).padding(.bottom, 3)
+            Text(date.map { formatter(zone: event.timeZone, "HH:mm").string(from: $0) } ?? "—")
+                .font(PoruchFont.figure(19)).monospacedDigit()
+                .foregroundStyle(ticketStubInk(event))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(ticketStub(event))
+                .overlay(alignment: .top) { PaperPerforation().offset(y: -1.5) }
+        }
+        .frame(width: 58, height: 54)
+        .background(Palette.paper)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        return Group {
+            if fromDetail {
+                Button { dismiss() } label: { label }
+            } else {
+                NavigationLink(value: EventRoute(id: eventID)) { label }
+            }
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityLabel("\(event.displayTitle), \(eventDate(event))")
     }
 
     @ViewBuilder private var content: some View {
@@ -183,23 +233,29 @@ struct ChatView: View {
                     }
                     ForEach(Array(messages.enumerated()), id: \.element.id) { index, message in
                         let previous = index > 0 ? messages[index - 1] : nil
-                        if previous.map({ !sameDay($0.createdAt, message.createdAt) }) ?? true {
-                            dayLabel(message.createdAt)
-                        }
-                        let continued = previous.map { sameThread($0, message) } ?? false
-                        bubble(message, continued: continued)
-                            .padding(.top, continued ? 3 : Space.md)
+                        let next = index + 1 < messages.count ? messages[index + 1] : nil
+                        let newDay = previous.map { !sameDay($0.createdAt, message.createdAt) } ?? true
+                        if newDay { dayLabel(message.createdAt) }
+                        let first = newDay || !(previous.map { sameThread($0, message) } ?? false)
+                        let last = !(next.map { sameThread(message, $0) && sameDay(message.createdAt, $0.createdAt) } ?? false)
+                        bubble(message, first: first, last: last)
+                            .padding(.top, first ? 14 : 3)
                             .id(message.id)
+                            .transition(.asymmetric(
+                                insertion: .offset(y: 18).combined(with: .scale(scale: 0.94, anchor: .bottom)).combined(with: .opacity),
+                                removal: .opacity
+                            ))
                     }
                     Color.clear.frame(height: 1).id("bottom")
                 }
-                .padding(.horizontal, Space.page).padding(.bottom, Space.md)
+                .padding(.horizontal, 12).padding(.top, 14).padding(.bottom, 16)
+                .motion(Motion.bounce(0.5), value: messages.count)
             }
             .scrollDismissesKeyboard(.interactively)
             .defaultScrollAnchor(.bottom)
-            .onChange(of: messages.count) { _, _ in withAnimation { proxy.scrollTo("bottom", anchor: .bottom) } }
+            .onChange(of: messages.count) { _, _ in withMotion { proxy.scrollTo("bottom", anchor: .bottom) } }
             .onChange(of: composing) { _, focused in
-                if focused { DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { withAnimation { proxy.scrollTo("bottom", anchor: .bottom) } } }
+                if focused { DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { withMotion { proxy.scrollTo("bottom", anchor: .bottom) } } }
             }
         }
     }
@@ -213,108 +269,133 @@ struct ChatView: View {
     }
 
     private var rules: some View {
-        HStack(alignment: .top, spacing: Space.sm) {
-            PoruchIcon(glyph: PoruchIcons.hand, size: 16).foregroundStyle(Palette.inkTertiary).padding(.top, 1)
-            Text(Copy.chat_disclaimer)
-                .font(PoruchFont.caption).foregroundStyle(Palette.inkTertiary)
-        }
-        .padding(.vertical, Space.md)
+        Text(thread == nil ? Copy.chat_disclaimer : organizer ? Copy.questions_section_hint : Copy.question_subtitle)
+            .font(PoruchFont.caption.weight(.medium)).foregroundStyle(Palette.inkTertiary)
+            .multilineTextAlignment(.center)
+            .padding(.vertical, 10).padding(.horizontal, 14)
+            .frame(maxWidth: .infinity)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .padding(.horizontal, 8).padding(.bottom, 6)
     }
 
     private func dayLabel(_ iso: String) -> some View {
-        Text(dayTitle(iso))
-            .font(PoruchFont.overline).kerning(0.6).foregroundStyle(Palette.inkSecondary)
-            .padding(.horizontal, Space.md).padding(.vertical, 5)
-            .background(Palette.surfaceMuted, in: Capsule())
-            .frame(maxWidth: .infinity)
-            .padding(.top, Space.lg)
+        HStack(spacing: 10) {
+            PaperPerforation(color: Palette.hairline)
+            Text(dayTitle(iso))
+                .font(PoruchFont.ticket(13)).kerning(0.8).textCase(.uppercase).foregroundStyle(Palette.inkSecondary)
+                .padding(.horizontal, 10).padding(.top, 5).padding(.bottom, 4)
+                .background(Palette.surface, in: Capsule())
+                .fixedSize()
+            PaperPerforation(color: Palette.hairline)
+        }
+        .padding(.horizontal, 4).padding(.top, 18).padding(.bottom, 6)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 
-    private func bubble(_ message: ChatMessage, continued: Bool) -> some View {
+    /// Свої — праворуч чорнилом; гостю повідомлення організатора — з відтінком жанру й позначкою.
+    private func bubble(_ message: ChatMessage, first: Bool, last: Bool) -> some View {
         let mine = message.authorId == userId
         let name = message.authorName.isEmpty ? Copy.chat_member : message.authorName
-        return HStack(alignment: .bottom, spacing: Space.sm) {
+        let fromOrganizer = !mine && !organizer && message.authorId == event?.organizerId
+        let tone = event.map { paint($0.category) } ?? Palette.surface
+        let shape = BubbleShape(mine: mine, tail: last)
+        return HStack(alignment: .bottom, spacing: 8) {
             if mine {
                 Spacer(minLength: 56)
-            } else if continued {
-                Color.clear.frame(width: 28, height: 28)
             } else {
                 Button { showingPerson = true; model.app.openPerson(userId: message.authorId) } label: {
-                    Avatar(name: name, url: message.avatarUrl, size: 28)
-                }.buttonStyle(.plain).accessibilityLabel(Copy.person_open("\(name)"))
+                    InitialAvatar(name: name, id: message.authorId, url: message.avatarUrl, size: 32)
+                }
+                .buttonStyle(.plain).accessibilityLabel(Copy.person_open("\(name)"))
+                .opacity(last ? 1 : 0).disabled(!last)
             }
-            VStack(alignment: .leading, spacing: 3) {
-                if !mine && !continued {
-                    Text(name).font(PoruchFont.label).foregroundStyle(Palette.inkSecondary)
-                }
-                if let path = message.image {
-                    ProofThumb(bytes: chat?.proofs[path], missing: chat?.missingProofs.contains(path) == true, mine: mine) { image in
-                        viewing = ProofImage(id: path, image: image)
-                    }
-                }
-                if message.id == lastProofId { proofDecision }
-                Text(message.body).font(PoruchFont.bodyText).foregroundStyle(mine ? Palette.onBrand : Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    // Не вужче за час у кутку, інакше він вилазить за ліве поле короткого повідомлення.
-                    .frame(minWidth: 36, alignment: .leading)
-                    .overlay(alignment: .bottomTrailing) {
-                        Text(clock(message.createdAt)).font(.caption2)
-                            .foregroundStyle(mine ? Palette.onBrand.opacity(0.65) : Palette.inkTertiary)
-                            .offset(y: 15)
-                    }
-                    .padding(.bottom, 12)
-                if message.paymentDetails && !mine && !organizer {
-                    VStack(alignment: .leading, spacing: Space.xs) {
-                        if let number = ChatRules.shared.paymentNumber(text: message.body) {
-                            ViewThatFits(in: .horizontal) {
-                                HStack(spacing: Space.sm) { paymentNumber(number).fixedSize(); Spacer(minLength: 0); copyButton(number) }
-                                VStack(alignment: .leading, spacing: 0) { paymentNumber(number).padding(.top, Space.sm); copyButton(number) }
-                            }
-                            .padding(.horizontal, 10)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Palette.surfaceMuted, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            VStack(alignment: mine ? .trailing : .leading, spacing: 0) {
+                if first && !mine && thread == nil {
+                    HStack(spacing: 6) {
+                        Text(name).font(PoruchFont.ticket(15)).foregroundStyle(Palette.inkSecondary).lineLimit(1)
+                        if fromOrganizer, let event {
+                            Text(Copy.organizer_short)
+                                .font(PoruchFont.ticket(11)).kerning(0.66).textCase(.uppercase)
+                                .foregroundStyle(paintInk(event.category))
+                                .padding(.horizontal, 6).padding(.top, 3).padding(.bottom, 2)
+                                .background(tone, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
                         }
-                        Text(Copy.payment_warning).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Button { reporting = message } label: { Text(Copy.pay_report).font(PoruchFont.caption.weight(.semibold)).tapTarget() }
-                            .buttonStyle(.plain).foregroundStyle(Palette.ink)
                     }
-                    .padding(.top, Space.xs)
+                    .padding(.leading, 4).padding(.bottom, 4)
+                }
+                messageBody(message, mine: mine)
+                    .padding(.horizontal, 13).padding(.vertical, 10)
+                    .background {
+                        if mine { shape.fill(Palette.ink) }
+                        else { shape.fill(Palette.surface).overlay { if fromOrganizer { shape.fill(tone.opacity(0.3)) } } }
+                    }
+                    .overlay { if scheme == .dark && !mine && !fromOrganizer { shape.strokeBorder(Palette.hairline, lineWidth: 1) } }
+                    .scaleEffect(held == message.id ? 0.96 : 1)
+                    .motion(Motion.quick, value: held == message.id)
+                    .onTapGesture {}
+                    .onLongPressGesture(minimumDuration: 0.45) {
+                        held = nil
+                        menu = MessageMenu(message: message)
+                    } onPressingChanged: { pressing in
+                        held = pressing ? message.id : nil
+                    }
+                if last {
+                    Text(clock(message.createdAt)).font(.caption.weight(.medium)).foregroundStyle(Palette.inkTertiary)
+                        .padding(.horizontal, 6).padding(.top, 4)
                 }
             }
-            .padding(.horizontal, Space.md).padding(.top, Space.sm).padding(.bottom, Space.sm)
-            .background(mine ? Palette.brand : Palette.surface, in: BubbleShape(mine: mine, continued: continued))
-            .overlay(BubbleShape(mine: mine, continued: continued).strokeBorder(mine ? .clear : Palette.hairline, lineWidth: 1))
             // Пріоритет — щоб відступ забрав решту ширини, а не половину.
-            .frame(maxWidth: 300, alignment: mine ? .trailing : .leading)
+            .frame(maxWidth: 272, alignment: mine ? .trailing : .leading)
             .layoutPriority(1)
-            .contextMenu {
-                Button { UIPasteboard.general.string = message.body } label: { Label(Copy.chat_copy, systemImage: "doc.on.doc") }
-                if !mine {
-                    Button { reporting = message } label: { Label(Copy.chat_report, systemImage: "flag") }
-                    Button(role: .destructive) { blocking = message } label: { Label(Copy.chat_block, systemImage: "hand.raised") }
-                }
-                if organizer || mine {
-                    Button(role: .destructive) { deleting = message } label: { Label(Copy.delete_account_confirm, systemImage: "trash") }
-                }
-            }
-            if !mine { Spacer(minLength: 56) }
+            if !mine { Spacer(minLength: 40) }
         }
         .frame(maxWidth: .infinity, alignment: mine ? .trailing : .leading)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(mine ? Copy.you : name), \(clock(message.createdAt)): \(message.body)")
-        // VoiceOver не відкриває контекстне меню: ті самі дії — через ротор.
+        // VoiceOver не робить довгого натискання: ті самі дії — через ротор.
         .accessibilityActions {
             if message.id == lastProofId, let thread { Button(Copy.approve_paid) { model.app.approveMember(eventId: eventID, userId: thread) } }
             if message.paymentDetails && !mine && !organizer, let number = ChatRules.shared.paymentNumber(text: message.body) {
                 Button(Copy.copy_number) { copy(number) }
             }
-            Button(Copy.chat_copy) { UIPasteboard.general.string = message.body }
+            Button(Copy.chat_copy) { UIPasteboard.general.string = message.body; showCopied() }
             if !mine {
                 Button(Copy.chat_report) { reporting = message }
                 Button(Copy.chat_block) { blocking = message }
             }
-            if organizer || mine { Button(Copy.delete_account_confirm) { deleting = message } }
+            if organizer || mine { Button(Copy.chat_delete) { menu = MessageMenu(message: message, deleting: true) } }
+        }
+    }
+
+    private func messageBody(_ message: ChatMessage, mine: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            if let path = message.image {
+                ProofThumb(bytes: chat?.proofs[path], missing: chat?.missingProofs.contains(path) == true, mine: mine) { image in
+                    viewing = ProofImage(id: path, image: image)
+                }
+            }
+            if message.id == lastProofId { proofDecision }
+            Text(message.body).font(PoruchFont.bodyText.weight(.medium)).foregroundStyle(mine ? Palette.onBrand : Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if message.paymentDetails && !mine && !organizer {
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    if let number = ChatRules.shared.paymentNumber(text: message.body) {
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: Space.sm) { paymentNumber(number).fixedSize(); Spacer(minLength: 0); copyButton(number) }
+                            VStack(alignment: .leading, spacing: 0) { paymentNumber(number).padding(.top, Space.sm); copyButton(number) }
+                        }
+                        .padding(.horizontal, 10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Palette.surfaceMuted, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    }
+                    Text(Copy.payment_warning).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button { reporting = message } label: { Text(Copy.pay_report).font(PoruchFont.caption.weight(.semibold)).tapTarget() }
+                        .buttonStyle(.plain).foregroundStyle(Palette.ink)
+                }
+                .padding(.top, Space.xs)
+            }
         }
     }
 
@@ -352,26 +433,25 @@ struct ChatView: View {
     }
 
     private var closedNote: some View {
-        HStack(spacing: Space.sm) {
-            PoruchIcon(glyph: PoruchIcons.lock, size: 17).foregroundStyle(Palette.inkSecondary)
-            Text(Copy.chat_read_only)
-                .font(PoruchFont.subhead).foregroundStyle(Palette.inkSecondary)
-        }
-        .frame(maxWidth: .infinity).padding(Space.lg)
-        .background(Palette.surface)
-        .overlay(alignment: .top) { Rectangle().fill(Palette.hairline).frame(height: 1) }
+        Text(Copy.chat_read_only)
+            .font(PoruchFont.subhead.weight(.medium)).foregroundStyle(Palette.inkSecondary)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity).padding(.horizontal, 20).padding(.vertical, 16)
+            .background(Palette.surface)
     }
 
     private var composer: some View {
         let sending = chat?.sending == true
         let canSend = ChatRules.shared.isBody(text: draft) && !sending
+        let lit = canSend || sending
+        let placeholder = thread == nil ? Copy.chat_placeholder : organizer ? Copy.question_reply_placeholder : Copy.question_placeholder
         return VStack(alignment: .leading, spacing: Space.sm) {
             if let saved = model.state?.repeatablePaymentDetails(), draft.isEmpty {
                 Button { draft = saved; composing = true } label: {
                     Label(Copy.pay_details_again, systemImage: "arrow.uturn.down")
                         .font(PoruchFont.caption.weight(.semibold)).foregroundStyle(Palette.ink)
                         .padding(.horizontal, Space.md).frame(minHeight: 36)
-                        .background(Palette.surfaceMuted, in: Capsule())
+                        .background(Palette.surface, in: Capsule())
                         .tapTarget()
                 }.buttonStyle(.plain)
             }
@@ -380,48 +460,71 @@ struct ChatView: View {
                     .foregroundStyle(proofProblem == nil ? Palette.inkSecondary : Palette.danger)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            HStack(alignment: .bottom, spacing: Space.sm) {
+            HStack(alignment: .bottom, spacing: 10) {
                 if canSendProof {
                     PhotosPicker(selection: $proofItem, matching: .images) {
                         Group {
                             if preparingProof { ProgressView().tint(Palette.ink) }
                             else { PoruchIcon(glyph: PoruchIcons.plus, size: 20) }
                         }
-                        .foregroundStyle(Palette.ink).frame(width: 44, height: 44)
-                        .background(Palette.surfaceMuted, in: Circle())
+                        .foregroundStyle(Palette.ink).frame(width: 46, height: 46)
+                        .background(Palette.surface, in: Circle())
                     }
                     .disabled(sending || preparingProof)
                     .accessibilityLabel(Copy.proof_attach)
                 }
-                TextField(thread == nil ? Copy.chat_placeholder : organizer ? Copy.question_reply_placeholder : Copy.question_placeholder,
-                          text: $draft, axis: .vertical)
+                TextField(placeholder, text: $draft, prompt: Text(placeholder).foregroundStyle(Palette.inkTertiary), axis: .vertical)
                     .lineLimit(1...5)
                     .focused($composing)
-                    .font(PoruchFont.bodyText).foregroundStyle(Palette.ink).tint(Palette.ink)
-                    .padding(.horizontal, Space.lg).padding(.vertical, 11)
-                    .background(Palette.canvas, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(composing ? Palette.ink.opacity(0.35) : Palette.hairline, lineWidth: 1))
+                    .font(PoruchFont.bodyText.weight(.medium)).foregroundStyle(Palette.ink).tint(Palette.ink)
+                    .padding(.horizontal, 16).padding(.vertical, 12)
+                    .frame(minHeight: 46)
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 23, style: .continuous))
+                    .overlay {
+                        if scheme == .dark { RoundedRectangle(cornerRadius: 23, style: .continuous).strokeBorder(Palette.hairline, lineWidth: 1) }
+                    }
                 Button {
                     let text = draft
                     draft = ""
                     model.app.sendMessage(text: text)
                 } label: {
                     Group {
-                        if sending { ProgressView().tint(Palette.onBrand) }
-                        else { PoruchIcon(glyph: PoruchIcons.arrowUp, size: 20) }
+                        if sending { ProgressView().tint(sendInk) }
+                        else { PoruchIcon(glyph: PoruchIcons.arrowUp, size: 22) }
                     }
-                    .foregroundStyle(Palette.onBrand).frame(width: 44, height: 44)
-                    .background(canSend ? Palette.brand : Palette.inkTertiary, in: Circle())
+                    .foregroundStyle(lit ? sendInk : Palette.inkTertiary).frame(width: 46, height: 46)
+                    .background(lit ? sendTone : Palette.surface, in: Circle())
                 }
                 .buttonStyle(PressableStyle())
                 .disabled(!canSend)
-                .motion(value: canSend)
+                .motion(value: lit)
                 .accessibilityLabel(Copy.rate_send)
             }
         }
-        .padding(.horizontal, Space.page).padding(.top, Space.sm).padding(.bottom, Space.sm)
-        .background(Palette.surface)
+        .padding(.horizontal, 12).padding(.top, 10).padding(.bottom, Space.sm)
+        .background(Palette.canvas)
         .overlay(alignment: .top) { Rectangle().fill(Palette.hairline).frame(height: 1) }
+    }
+
+    private var sendTone: Color { event.map { ticketStub($0) } ?? Palette.ink }
+    private var sendInk: Color { event.map { ticketStubInk($0) } ?? Palette.onBrand }
+
+    private var copiedToast: some View {
+        Text(Copy.chat_copied)
+            .font(PoruchFont.bodyText.weight(.semibold)).foregroundStyle(Palette.onBrand)
+            .padding(.horizontal, 16).padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.ink, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .shadow(color: .black.opacity(0.3), radius: 12, y: 10)
+            .padding(.horizontal, 24).padding(.bottom, 104)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+            .accessibilityHidden(true)
+    }
+
+    private func showCopied() {
+        AccessibilityNotification.Announcement(Copy.chat_copied).post()
+        withMotion { copied = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { withMotion { copied = false } }
     }
 }
 
@@ -543,16 +646,17 @@ private struct ProofViewer: View {
     }
 }
 
+/// Хвостик — на останньому повідомленні групи.
 private struct BubbleShape: InsettableShape {
     let mine: Bool
-    let continued: Bool
+    let tail: Bool
     var inset: CGFloat = 0
 
     func inset(by amount: CGFloat) -> BubbleShape { var copy = self; copy.inset += amount; return copy }
 
     func path(in rect: CGRect) -> Path {
         let r = rect.insetBy(dx: inset, dy: inset)
-        let big: CGFloat = 18, small: CGFloat = continued ? 18 : 5
+        let big: CGFloat = 18, small: CGFloat = tail ? 6 : 18
         let radii = RectangleCornerRadii(
             topLeading: big, bottomLeading: mine ? big : small,
             bottomTrailing: mine ? small : big, topTrailing: big
@@ -589,7 +693,7 @@ private func clock(_ iso: String) -> String {
 private func dayTitle(_ iso: String) -> String {
     guard let date = parseEventDate(iso) else { return "" }
     let calendar = Calendar.current
-    if calendar.isDateInToday(date) { return Copy.today }
+    if calendar.isDateInToday(date) { return Copy.chat_today }
     if calendar.isDateInYesterday(date) { return Copy.chat_yesterday }
     return dayFormatter.string(from: date)
 }
@@ -607,3 +711,89 @@ private func sameThread(_ previous: ChatMessage, _ next: ChatMessage) -> Bool {
 
 /// `sheet(item:)` потребує identity: у Kotlin-класу вона є, лише не оголошена.
 extension ChatMessage: @retroactive Identifiable {}
+
+struct MessageMenu: Identifiable {
+    let message: ChatMessage
+    var deleting = false
+    var id: String { message.id }
+}
+
+/// Довге натискання: текст повідомлення й дії; видалення підтверджуємо тут же.
+private struct MessageMenuSheet: View {
+    let message: ChatMessage
+    let mine: Bool
+    let canDelete: Bool
+    @State var confirming: Bool
+    let copy: () -> Void
+    let report: () -> Void
+    let block: () -> Void
+    let delete: () -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var height: CGFloat = 320
+
+    var body: some View {
+        Group {
+            if confirming { confirm } else { actions }
+        }
+        .padding(.horizontal, 16).padding(.top, 22).padding(.bottom, Space.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        .presentationDetents([.height(height)])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(Palette.surfaceRaised)
+    }
+
+    private var actions: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(message.body)
+                .font(PoruchFont.subhead.weight(.medium)).foregroundStyle(Palette.inkSecondary).lineLimit(4)
+                .padding(.horizontal, 14).padding(.vertical, 12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .padding(.horizontal, 4)
+            VStack(spacing: 0) {
+                row(Copy.chat_copy, divider: false, action: copy)
+                if !mine {
+                    row(Copy.chat_report, action: report)
+                    row(Copy.chat_block, action: block)
+                }
+                if canDelete { row(Copy.chat_delete, danger: true) { withMotion { confirming = true } } }
+            }
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+    }
+
+    private func row(_ title: String, danger: Bool = false, divider: Bool = true, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(PoruchFont.ticket(19)).foregroundStyle(danger ? Palette.danger : Palette.ink)
+                .padding(.horizontal, 18)
+                .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle())
+        .overlay(alignment: .top) { if divider { Rectangle().fill(Palette.hairline).frame(height: 1) } }
+    }
+
+    private var confirm: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(Copy.chat_delete_title).font(PoruchFont.ticket(28)).foregroundStyle(Palette.ink)
+                .padding(.horizontal, 4).accessibilityAddTraits(.isHeader)
+            Text(Copy.chat_delete_body).font(PoruchFont.bodyText.weight(.medium)).foregroundStyle(Palette.inkSecondary)
+                .padding(.horizontal, 4).padding(.top, 10)
+            VStack(spacing: 10) {
+                Button(action: delete) {
+                    Text(Copy.chat_delete).font(PoruchFont.ticket(19)).foregroundStyle(Palette.paper)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .background(Palette.dangerFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
+                Button { dismiss() } label: {
+                    Text(Copy.chat_delete_keep).font(PoruchFont.ticket(18)).foregroundStyle(Palette.ink)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .contentShape(Rectangle())
+                }
+            }
+            .buttonStyle(PressableStyle())
+            .padding(.top, 20)
+        }
+    }
+}

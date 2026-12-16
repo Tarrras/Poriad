@@ -479,7 +479,7 @@ extension EventDetailView {
         VStack(alignment: .leading, spacing: Space.sm) {
             SectionHeader(title: Copy.contact_section)
             if view.hasChat {
-                NavigationLink(value: ChatRoute(id: view.event?.id ?? "")) {
+                NavigationLink(value: ChatRoute(id: view.event?.id ?? "", fromDetail: true)) {
                     HStack(spacing: Space.sm) {
                         PoruchIcon(glyph: PoruchIcons.chat, size: 18)
                         Text(Copy.contact_label).font(PoruchFont.button).lineLimit(1)
@@ -516,7 +516,7 @@ extension EventDetailView {
         else { note = Copy.ask_organizer_hint }
         return VStack(alignment: .leading, spacing: Space.sm) {
             if view.signedIn, let me = view.userId {
-                NavigationLink(value: ChatRoute(id: view.event?.id ?? "", thread: me)) { label }.buttonStyle(PressableStyle())
+                NavigationLink(value: ChatRoute(id: view.event?.id ?? "", thread: me, fromDetail: true)) { label }.buttonStyle(PressableStyle())
             } else {
                 Button { auth = .general } label: { label }.buttonStyle(PressableStyle())
             }
@@ -562,7 +562,7 @@ extension EventDetailView {
                     summary(view).frame(maxWidth: .infinity, alignment: .leading)
                     HStack(spacing: Space.md) {
                         if view.hasChat, view.action == .leave || view.action == .organizer {
-                            NavigationLink(value: ChatRoute(id: event.id)) {
+                            NavigationLink(value: ChatRoute(id: event.id, fromDetail: true)) {
                                 PoruchIcon(glyph: PoruchIcons.chat, size: 22).foregroundStyle(Palette.ink)
                                     .frame(width: 52, height: 52)
                                     .background(Palette.canvas, in: RoundedRectangle(cornerRadius: Corner.md, style: .continuous))

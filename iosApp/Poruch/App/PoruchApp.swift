@@ -244,7 +244,7 @@ struct RootView: View {
                     .toolbar(.hidden, for: .tabBar)
                     // Пуш ставить нову подію в той самий слот стосу: без `.id` SwiftUI лишав екран попередньої з її станом.
                     .navigationDestination(for: EventRoute.self) { EventScreen(route: $0) }
-                    .navigationDestination(for: ChatRoute.self) { ChatView(eventID: $0.id, thread: $0.thread).id($0) }
+                    .navigationDestination(for: ChatRoute.self) { ChatView(eventID: $0.id, thread: $0.thread, fromDetail: $0.fromDetail).id($0) }
                     .navigationDestination(for: FollowsRoute.self) { _ in FollowsView() }
                     .navigationDestination(for: ArtistRoute.self) { ArtistView(route: $0) }
                 }.tag(0)
@@ -255,7 +255,7 @@ struct RootView: View {
                     ).equatable().toolbar(.hidden, for: .tabBar)
                         .navigationDestination(for: ArtistRoute.self) { ArtistView(route: $0) }
                         .navigationDestination(for: EventRoute.self) { EventScreen(route: $0) }
-                        .navigationDestination(for: ChatRoute.self) { ChatView(eventID: $0.id, thread: $0.thread).id($0) }
+                        .navigationDestination(for: ChatRoute.self) { ChatView(eventID: $0.id, thread: $0.thread, fromDetail: $0.fromDetail).id($0) }
                 }.tag(1)
                 NavigationStack(path: $minePath) {
                     MyEventsView(
@@ -265,7 +265,7 @@ struct RootView: View {
                         .equatable()
                         .safeAreaPadding(.bottom, 92).toolbar(.hidden, for: .tabBar)
                         .navigationDestination(for: EventRoute.self) { EventScreen(route: $0) }
-                        .navigationDestination(for: ChatRoute.self) { ChatView(eventID: $0.id, thread: $0.thread) }
+                        .navigationDestination(for: ChatRoute.self) { ChatView(eventID: $0.id, thread: $0.thread, fromDetail: $0.fromDetail) }
                         .navigationDestination(for: ArtistRoute.self) { ArtistView(route: $0) }
                 }.tag(2)
                 NavigationStack(path: $profilePath) {

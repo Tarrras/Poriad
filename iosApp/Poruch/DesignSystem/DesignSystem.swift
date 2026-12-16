@@ -50,6 +50,8 @@ enum Palette {
     static let onSuccessContainer = Color(light: 0x1B4C2F, dark: 0xBFEBD0)
 
     static let danger = Color(light: 0xC0392B, dark: 0xFF6B5B)
+    /// Заливка руйнівної кнопки: однакова в обох темах, як `hotFill`.
+    static let dangerFill = Color(light: 0xE5484D, dark: 0xE5484D)
     static let dangerContainer = Color(light: 0xFBE3E0, dark: 0x3C1A16)
 
     static let ink = Color(light: 0x1B1712, dark: 0xF6F0E4)

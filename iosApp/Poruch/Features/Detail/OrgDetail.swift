@@ -162,7 +162,7 @@ extension EventDetailView {
                 ForEach(Array(view.questionsWithoutRequests.enumerated()), id: \.element.askerId) { index, question in
                     if index > 0 { Divider().overlay(Palette.hairline) }
                     let name = question.askerName.isEmpty ? Copy.chat_member : question.askerName
-                    NavigationLink(value: ChatRoute(id: event.id, thread: question.askerId)) {
+                    NavigationLink(value: ChatRoute(id: event.id, thread: question.askerId, fromDetail: true)) {
                         HStack(spacing: 12) {
                             InitialAvatar(name: name, id: question.askerId, url: question.askerAvatar, size: 42)
                             VStack(alignment: .leading, spacing: 4) {
@@ -193,7 +193,7 @@ extension EventDetailView {
     }
 
     func chatCard(_ event: Event, _ view: DetailScreenState) -> some View {
-        NavigationLink(value: ChatRoute(id: event.id)) {
+        NavigationLink(value: ChatRoute(id: event.id, fromDetail: true)) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 10) {
                     Text(Copy.chat_open).font(PoruchFont.ticket(26, .title2))

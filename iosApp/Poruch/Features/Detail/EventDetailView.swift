@@ -166,7 +166,7 @@ struct EventDetailView: View, Equatable {
             matched = EventRoute(id: id)
         }
         .navigationDestination(item: $matched) { EventDetailView(app: model.app, eventID: $0.id).equatable().id($0.id) }
-        .navigationDestination(item: $writingTo) { ChatView(eventID: $0.id, thread: $0.thread) }
+        .navigationDestination(item: $writingTo) { ChatView(eventID: $0.id, thread: $0.thread, fromDetail: true) }
         .modifier(PayTermsFlow(target: $payTermsFor, writingTo: $writingTo, joinTapped: $joinTapped, requested: view.opensPaymentChat))
         .sheet(isPresented: $seekingCompany) { if let event = view.event { CompanionSheet(event: event) } }
         .sheet(item: $movingMeet) { target in
