@@ -52,7 +52,7 @@ internal class DiscoveryEngine(
     }
 
     /** [home] — і головна: поки мапа без фільтрів, головна їде тим самим запитом ([sharedPending]). */
-    fun refresh(home: Boolean = true) {
+    fun refresh(home: Boolean = true, start: CoroutineStart = CoroutineStart.DEFAULT) {
         // Скасовуємо запит, що ніс і головну: тоді вона мусить поїхати сама.
         val needHome = home || (sharedPending && searchJob.active)
         searchJob.cancel()
@@ -71,7 +71,7 @@ internal class DiscoveryEngine(
                 home = if (shared) it.home.copy(loading = true) else it.home
             )
         }
-        searchJob.launch {
+        searchJob.launch(start) {
             PoruchLog.d("discovery") {
                 "search ${snapshot.south},${snapshot.west}..${snapshot.north},${snapshot.east} " +
                         "category=${snapshot.category?.key ?: "all"} from=${snapshot.from ?: "now"} " +
@@ -508,7 +508,9 @@ internal class LatestJob(private val scope: CoroutineScope) {
     val active get() = job?.isActive == true
     fun cancel() { job?.cancel() }
     suspend fun join() { job?.join() }
-    fun launch(block: suspend CoroutineScope.() -> Unit) { job?.cancel(); job = scope.launch(block = block) }
+    fun launch(start: CoroutineStart = CoroutineStart.DEFAULT, block: suspend CoroutineScope.() -> Unit) {
+        job?.cancel(); job = scope.launch(start = start, block = block)
+    }
     fun set(next: Job) { job?.cancel(); job = next }
 }
 
