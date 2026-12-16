@@ -675,15 +675,15 @@ private fun DraftTicket(state: EditorState) {
         runCatching { form.parse(form.starts)?.atZone(java.time.ZoneId.of(form.timeZone)) }.getOrNull()
     }
     val (big, small) = start?.let { draftStubParts(it, words) } ?: ("––:––" to "")
-    val day = PoruchType.overline.copy(color = Color.White, letterSpacing = 0.6.sp)
+    val day = PoruchType.overline.copy(color = genrePrint(form.category), letterSpacing = 0.6.sp)
     Ticket(
         categoryStub(form.category),
         stub = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(big, style = PoruchType.numeralSmall.copy(color = Color.White, fontFeatureSettings = "tnum"), maxLines = 1)
+                Text(big, style = PoruchType.numeralSmall.copy(color = genrePrint(form.category), fontFeatureSettings = "tnum"), maxLines = 1)
                 if (start != null) Text(small, style = day, maxLines = 1)
                 Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(PoruchIcons.social, null, Modifier.size(12.dp), tint = Color.White)
+                    Icon(PoruchIcons.social, null, Modifier.size(12.dp), tint = genrePrint(form.category))
                     Text("${state.taken}/${form.capacity.ifBlank { "0" }}", style = day.copy(fontFeatureSettings = "tnum"))
                 }
             }

@@ -144,7 +144,7 @@ private fun WelcomeTicket() {
             Row(Modifier.fillMaxSize().clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 welcomeGenres.forEach { genre ->
                     Box(Modifier.weight(1f).fillMaxHeight().background(categoryStub(genre)), contentAlignment = Alignment.Center) {
-                        Icon(categoryIcon(genre), null, Modifier.size(22.dp), tint = Color.White)
+                        Icon(categoryIcon(genre), null, Modifier.size(22.dp), tint = genrePrint(genre))
                     }
                 }
             }

@@ -83,7 +83,7 @@ fun SectionHeader(
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             title,
-            style = PoruchType.brandTitle2,
+            style = PoruchType.section,
             color = colors.ink,
             // Заголовок і для TalkBack: перехід заголовками, як `.isHeader` на iOS.
             modifier = Modifier.weight(1f).semantics { heading() }
@@ -276,7 +276,7 @@ fun TicketFan(
     fun ticket(category: EventCategory, turn: Float, x: Dp, y: Dp, glyph: ImageVector? = null) {
         Ticket(
             categoryStub(category),
-            stub = { if (glyph != null) Icon(glyph, null, Modifier.size(22.dp), tint = Color.White) },
+            stub = { if (glyph != null) Icon(glyph, null, Modifier.size(22.dp), tint = genrePrint(category)) },
             modifier = Modifier
                 .graphicsLayer {
                     rotationZ = turn * spread

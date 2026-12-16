@@ -28,6 +28,7 @@ import app.poruch.android.ui.PoruchType
 import app.poruch.android.ui.Spacing
 import app.poruch.android.ui.Ticket
 import app.poruch.android.ui.categoryStub
+import app.poruch.android.ui.genrePrint
 import app.poruch.domain.EventCategory
 
 /** [onChoice]: true — своя зустріч, false — компанія на подію з афіші, null — шторку закрили. */
@@ -52,7 +53,7 @@ private fun CreateChoice(onChoice: (Boolean) -> Unit) {
         )
         Ticket(
             categoryStub(EventCategory.MUSIC),
-            stub = { Icon(PoruchIcons.ticket, null, Modifier.size(22.dp), tint = Color.White) },
+            stub = { Icon(PoruchIcons.ticket, null, Modifier.size(22.dp), tint = genrePrint(EventCategory.MUSIC)) },
             modifier = Modifier.fillMaxWidth(), stubLength = 64.dp, surface = colors.surfaceMuted, onClick = { onChoice(false) }
         ) {
             Column(

@@ -80,13 +80,17 @@ import app.poruch.domain.Event
 import com.amplitude.android.sessionreplay.compose.ampBlock
 import coil3.compose.AsyncImage
 
-/** [stub] — довжина корінця від кінцевого краю: праворуч у горизонтального квитка, знизу у вертикального. */
+/**
+ * [stub] — довжина корінця від кінцевого краю: праворуч у горизонтального квитка, знизу у вертикального. [fromStart] —
+ * корінець ліворуч, як у живого «Корінця».
+ */
 data class TicketShape(
     val stub: Dp,
     val vertical: Boolean = false,
     val radius: Dp = Corner.md,
     val notch: Dp = 7.dp,
-    val punched: Boolean = false
+    val punched: Boolean = false,
+    val fromStart: Boolean = false
 ) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline = with(density) {
         val cuts = Path()
@@ -97,7 +101,7 @@ data class TicketShape(
             hole(0f, y, notch); hole(size.width, y, notch)
             if (punched) hole(size.width - 18.dp.toPx(), size.height - length / 2, 5.dp)
         } else {
-            val x = size.width - length
+            val x = if (fromStart) length else size.width - length
             hole(x, 0f, notch); hole(x, size.height, notch)
             if (punched) hole(size.width - length / 2, 16.dp.toPx(), 5.dp)
         }
@@ -310,19 +314,20 @@ fun StubTime(
         remember(event, words) { eventTime(event, words) },
         room?.let { stringResource(R.string.attendees, it.attendeeCount, it.capacity) }
     ).joinToString(", ")
-    val numeral = (if (compact) PoruchType.numeralSmall else PoruchType.numeral).copy(color = Color.White)
+    val print = ticketPrint(event)
+    val numeral = (if (compact) PoruchType.numeralSmall else PoruchType.numeral).copy(color = print)
     // Довгий день («СБ, 25 ЖОВТ.») і «ЗАРАЗ» стискаються, а не обрізаються: ширина корінця стала.
     val bigText = @Composable {
         BasicText(big, style = numeral, maxLines = 1, autoSize = TextAutoSize.StepBased(numeral.fontSize * 0.6f, numeral.fontSize))
     }
-    val day = PoruchType.overline.copy(color = Color.White, letterSpacing = 0.6.sp)
+    val day = PoruchType.overline.copy(color = print, letterSpacing = 0.6.sp)
     val smallText = @Composable {
         BasicText(small, style = day, maxLines = 1, autoSize = TextAutoSize.StepBased(day.fontSize * 0.7f, day.fontSize))
     }
     val seats = @Composable {
         room?.let {
             Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(PoruchIcons.social, null, Modifier.size(12.dp), tint = Color.White)
+                Icon(PoruchIcons.social, null, Modifier.size(12.dp), tint = print)
                 // Один рядок, що стискається, а не переноситься по символу: «0/» і «3» на двох рядках не читались.
                 val seatStyle = day.copy(fontFeatureSettings = "tnum")
                 BasicText("${it.attendeeCount}/${it.capacity}", style = seatStyle, maxLines = 1,
@@ -333,7 +338,7 @@ fun StubTime(
     val genreName = stringResource(categoryLabel(event.category)).takeIf { showsGenre && it.isNotBlank() }?.uppercase()
     val genre = @Composable {
         genreName?.let {
-            val style = (if (row) PoruchType.overline else PoruchType.stamp).copy(color = Color.White, letterSpacing = 0.6.sp)
+            val style = (if (row) PoruchType.overline else PoruchType.stamp).copy(color = print, letterSpacing = 0.6.sp)
             BasicText(it, style = style, maxLines = 1, autoSize = TextAutoSize.StepBased(style.fontSize * 0.6f, style.fontSize))
         }
     }

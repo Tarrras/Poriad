@@ -225,6 +225,14 @@ fun stubParts(
     return at.format(pattern(HOUR)) to day
 }
 
+/** День під годиною на великому корінці деталей: «сьогодні», «у пʼятницю», «19 грудня»; що вже йде чи минуло — як [stubParts]. */
+fun stubDayLong(event: Event, words: DateWords, now: Instant = Instant.now()): String {
+    val at = zoned(event) ?: return ""
+    val instant = now.toKotlin()
+    if (event.hasEnded(instant) || event.isUnderway(instant)) return stubParts(event, words, now = now).second
+    return dayLabel(at, now.atZone(at.zone), words, short = false)
+}
+
 fun sessionLabel(session: EventSession, words: DateWords, now: Instant = Instant.now()): Pair<String, String> {
     val at = zoned(session) ?: return session.startsAt to ""
     return dayLabel(at, now.atZone(at.zone), words, short = true) to at.format(pattern(HOUR))
