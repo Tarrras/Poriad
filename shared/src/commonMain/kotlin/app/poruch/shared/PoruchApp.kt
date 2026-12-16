@@ -112,7 +112,8 @@ class PoruchApp internal constructor(
         pushSync.retryPending()
         pushSync.start()
         followUseCases.startRadar()
-        refresh()
+        // Без диспетчера: інакше головний потік ставить запит видачі в чергу за першим кадром і сплеш чекає зайву секунду.
+        discovery.refresh(start = CoroutineStart.UNDISPATCHED)
         loadMyEvents()
         if (reminders != null) ReminderSync(state, reminders, scope, compute).start()
         if (requestNotifier != null && seenRequests != null) RequestAlertSync(state, seenRequests, requestNotifier, scope).start()

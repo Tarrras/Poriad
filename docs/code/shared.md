@@ -74,6 +74,9 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
 - `AppState.launchReady` says when the splash may leave: the home feed has had its first answer (`home.loaded`, set
   after the first publish, offline included) or onboarding comes next anyway (`needsOnboarding`). The splash plays its
   `intro` marker once, loops `idle` while this is false, and gives up after its own fallback (3.5 s from launch).
+- The first feed request leaves while `PoruchApp` is being constructed (`CoroutineStart.UNDISPATCHED` in `init`), not
+  after the platform's first frame: the store's scope uses `Dispatchers.Main`, whose queue on Android only runs after the
+  activity has started. The rest of the store stays dispatched, so `observe` callbacks never run inside a caller.
 - While the map has no filters, the map request also carries the home feed (`sharedPending`), and `home.index` is the
   *same list instance* as `map.index` (`===`), so ranking runs once. A filtered map makes home issue its own request.
 - Category and district are screen-side filters: they never go to the server, because one index serves every screen.

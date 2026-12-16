@@ -40,6 +40,12 @@ class PoruchAppTest {
     )
     private val malevych=Place("p1","Малевич","Київ","вул. Велика Васильківська, 1",50.45,30.52,3)
 
+    @Test fun theFirstFeedRequestLeavesDuringConstructionNotAfterTheFirstFrame()=runTest {
+        val events=Events()
+        app(events,backgroundScope)
+        assertEquals(1,events.queries.size,"запит видачі пішов у конструкторі, до першого проходу диспетчера")
+    }
+
     @Test fun othersAtTheVenueComeFromPlaceEvents()=runTest {
         val events=Events(); val app=app(events,backgroundScope)
         val opened=listed("b","2090-12-23T18:00:00Z")
