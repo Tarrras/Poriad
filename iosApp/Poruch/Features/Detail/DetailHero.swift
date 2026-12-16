@@ -12,9 +12,12 @@ struct DetailTicket: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .title) private var textScale: CGFloat = 1
     @State private var chipIn = false
+    @State private var stamped = false
 
     private var stub: CGFloat { 118 * min(max(textScale, 1), 1.4) }
     private var going: Bool { view.room?.joined == true && !view.ended && !view.cancelled }
+    /// «Ви організатор» і «За посиланням» — друк чорнилом, що ляскає на квиток.
+    private var inked: Bool { view.organizer && !view.cancelled && view.listing == nil }
 
     var body: some View {
         let shape = TicketShape(vertical: true, stub: stub, radius: Corner.hero, notch: 13)
@@ -30,16 +33,23 @@ struct DetailTicket: View {
                 if going || stampHit > 0 {
                     GoingStamp(shown: going, hit: stampHit)
                 } else if let state {
-                    TicketStamp(text: state.0, tone: state.1, glyph: state.2)
+                    if inked { InkStamp(text: state.0, shown: stamped) } else { TicketStamp(text: state.0, tone: state.1, glyph: state.2) }
                 }
             }
             .padding(.top, 20).padding(.trailing, 18)
         }
         .modifier(Thud(trigger: stampHit))
+        .modifier(Thud(trigger: stamped ? 1 : 0))
         .accessibilityElement(children: .combine)
         .onAppear {
             guard !chipIn else { return }
             if reduceMotion { chipIn = true } else { withAnimation(Motion.bounce(0.55).delay(0.38)) { chipIn = true } }
+        }
+        // Роль організатора може прийти вже після появи квитка.
+        .task(id: inked) {
+            guard inked, !stamped else { return }
+            if !reduceMotion { try? await Task.sleep(for: .milliseconds(620)) }
+            stamped = true
         }
     }
 

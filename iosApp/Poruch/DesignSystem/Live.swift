@@ -342,6 +342,29 @@ struct GoingStamp: View {
     }
 }
 
+/// «Ви організатор» / «За посиланням»: друк чорнилом з подвійною рамкою, 2,4× → 1× під −9°.
+struct InkStamp: View {
+    let text: String
+    let shown: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Text(text.uppercased())
+            .font(PoruchFont.ticket(15, .subheadline)).kerning(1.05)
+            .foregroundStyle(Palette.paperInk)
+            .padding(.horizontal, 8).padding(.top, 5).padding(.bottom, 4)
+            .background(Palette.paper.opacity(0.6), in: RoundedRectangle(cornerRadius: 5))
+            .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Palette.paperInk, lineWidth: 2.5))
+            .padding(3.5)
+            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(Palette.paperInk, lineWidth: 1.5))
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .rotationEffect(.degrees(-9))
+            .scaleEffect(shown || reduceMotion ? 1 : 2.4)
+            .opacity(shown || reduceMotion ? 1 : 0)
+            .animation(reduceMotion ? nil : .timingCurve(0.55, 0, 0.8, 0.3, duration: 0.28), value: shown)
+    }
+}
+
 /// Квиток здригається на 4 pt, коли падає штамп.
 struct Thud: ViewModifier {
     let trigger: Int
