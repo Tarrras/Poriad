@@ -51,6 +51,9 @@ Every `observe(onChange)` returns a Kotlin `Subscription`; whoever stores it mus
   `start()`, `.background` calls `stop()`. `deinit` closes the subscription, cancels `NWPathMonitor` and
   closes the graph. The network monitor is started once in `init` because a cancelled `NWPathMonitor`
   cannot be restarted.
+- **Splash** (`SplashView` in `PoruchApp.swift`): the graph is built in `AppModel.init`, and the core starts the home
+  request there, so data loads under the splash. It plays the `intro` marker once, then loops `idle` until
+  `RootScreenModel.launchReady`, and leaves after 3.5 s whatever the state.
 - **Home / Explore / MyEvents / Profile screen models** have no `deinit`: they live as long as `AppModel`, and a
   `@MainActor` class cannot close the subscription from its nonisolated `deinit`. Do not create them per view.
 - **`DetailScreenModel`**: one per event screen, created in `EventDetailView.init` via

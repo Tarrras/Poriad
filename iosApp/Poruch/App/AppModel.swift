@@ -44,6 +44,8 @@ extension EnvironmentValues {
 @MainActor @Observable final class RootScreenModel {
     private(set) var ready = false
     private(set) var needsOnboarding = false
+    /// Сплеш тримається, доки головна не отримала першу відповідь (або далі однаково онбординг).
+    private(set) var launchReady = false
     private(set) var digestEnabled = true
     private(set) var followsMade: Int32 = 0
     private(set) var savesMade: Int32 = 0
@@ -73,6 +75,7 @@ extension EnvironmentValues {
     func apply(_ state: AppState) {
         if !ready { ready = true }
         if needsOnboarding != state.needsOnboarding { needsOnboarding = state.needsOnboarding }
+        if launchReady != state.launchReady { launchReady = state.launchReady }
         if digestEnabled != state.digestEnabled { digestEnabled = state.digestEnabled }
         if followsMade != state.library.followsMade { followsMade = state.library.followsMade }
         if savesMade != state.library.savesMade { savesMade = state.library.savesMade }

@@ -66,6 +66,8 @@ extension PageHeader where Trailing == EmptyView {
 /// Lottie з Assets: `<name>Light` або `<name>Dark` за темою; малюнки генерує tools/generate_lottie.py.
 struct BrandAnimation: View {
     let name: String
+    /// Відрізок за маркером Lottie; nil — уся анімація.
+    var marker: String?
     var loop = true
     /// Стоп-кадр для «зменшити рух».
     var still = false
@@ -82,7 +84,9 @@ struct BrandAnimation: View {
         if still {
             return AnyView(lottie.paused(at: .progress(stillAt)))
         } else {
-            return AnyView(lottie.playing(loopMode: loop ? .loop : .playOnce).animationDidFinish { _ in onFinish?() })
+            let mode: LottieLoopMode = loop ? .loop : .playOnce
+            let playing = marker.map { lottie.playing(.marker($0, loopMode: mode)) } ?? lottie.playing(loopMode: mode)
+            return AnyView(playing.animationDidFinish { completed in if completed { onFinish?() } })
         }
     }
 }

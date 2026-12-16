@@ -37,7 +37,7 @@ import GoogleSignIn
     var body: some Scene {
         WindowGroup {
             RootView().environmentObject(model).environment(\.appModel, model).tint(Palette.brand)
-                .overlay { SplashView() }
+                .overlay { SplashView(root: model.root) }
                 .onOpenURL { url in
                     if url.isFileURL {
                         TicketFiles.intake(model) { await TicketFiles.load(url, app: model.app, origin: "share") }
@@ -62,15 +62,19 @@ import GoogleSignIn
     }
 }
 
+/// Вступ грає раз; якщо головна ще без відповіді — петля `idle`, доки `launchReady` (не довше 3,5 с від появи).
 private struct SplashView: View {
+    let root: RootScreenModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var done = false
     @State private var titled = false
+    @State private var idle = false
     var body: some View {
         if !done, !reduceMotion {
             ZStack {
                 Palette.canvas.ignoresSafeArea()
-                BrandAnimation(name: "Splash", loop: false, onFinish: finish).frame(width: 280, height: 280)
+                BrandAnimation(name: "Splash", marker: idle ? "idle" : "intro", loop: idle, onFinish: introEnded)
+                    .frame(width: 280, height: 280)
                     // Оверлеєм, не в стовпці: мапа лишається точно в центрі, як на екрані запуску.
                     .overlay(alignment: .bottom) {
                         VStack(spacing: Space.xs) {
@@ -82,17 +86,26 @@ private struct SplashView: View {
                     }
             }
             .transition(.asymmetric(insertion: .identity, removal: .scale(scale: 2.4).combined(with: .opacity)))
+            .onChange(of: root.launchReady) { _, ready in if ready && idle { finish() } }
             .task {
-                try? await Task.sleep(for: .milliseconds(450))
+                try? await Task.sleep(for: .milliseconds(750))
                 withAnimation(.easeOut(duration: 0.4)) { titled = true }
-                // Страховка, якщо анімація не відіграла.
-                try? await Task.sleep(for: .seconds(2.5))
+                // Страховка: мережа висить чи анімація не відіграла.
+                try? await Task.sleep(for: .milliseconds(2750))
                 finish()
             }
         }
     }
 
-    private func finish() { withAnimation(.easeIn(duration: 0.45)) { done = true } }
+    private func introEnded() {
+        guard !idle else { return }
+        if root.launchReady { finish() } else { idle = true }
+    }
+
+    private func finish() {
+        guard !done else { return }
+        withAnimation(.easeIn(duration: 0.45)) { done = true }
+    }
 }
 
 private func tabItems(waiting: Int, newFollows: Bool) -> [TabItem] {
