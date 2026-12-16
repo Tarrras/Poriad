@@ -266,7 +266,7 @@ struct MyEventsView: View, Equatable {
 
     @ViewBuilder private func panel(_ event: Event) -> some View {
         if tab == .organizing {
-            OrganizerPanel(event: event, mutating: view.mutating, unread: unread[event.id] ?? 0, queue: Int(view.queueOf(id: event.id)),
+            OrganizerPanel(event: event, screen: view, unread: unread[event.id] ?? 0,
                            requests: view.requestsFor(id: event.id).filter { !isDeclining($0) },
                            declined: declining.flatMap { $0.eventId == event.id ? $0 : nil },
                            preparing: preparing,
@@ -434,9 +434,8 @@ private struct OrganizerPanel: View {
     @Environment(\.appModel) private var appModel
     private var model: AppModel { appModel! }
     let event: Event
-    let mutating: Bool
+    let screen: MyEventsScreenState
     let unread: Int
-    let queue: Int
     let requests: [JoinRequest]
     let declined: JoinRequest?
     let preparing: Bool
@@ -446,6 +445,7 @@ private struct OrganizerPanel: View {
     let decline: (JoinRequest) -> Void
     let undo: () -> Void
     let threads: (Event) -> Void
+    private var queue: Int { Int(screen.queueOf(id: event.id)) }
     let repeatEvent: (Event) -> Void
 
     var body: some View {
@@ -475,7 +475,7 @@ private struct OrganizerPanel: View {
                         else { model.app.approveMember(eventId: event.id, userId: request.userId) }
                     }
                 )
-                .disabled(mutating)
+                .disabled(screen.mutating)
                 .transition(.offset(y: -12).combined(with: .opacity))
             }
             HStack(spacing: 10) {
@@ -504,8 +504,7 @@ private struct OrganizerPanel: View {
     }
 
     @ViewBuilder private var share: some View {
-        // Те саме правило, що `shareMode` деталей.
-        let promote = ShareRules.shared.mode(event: event, me: model.state?.session.userId, now: nowInstant()) == .promote
+        let promote = screen.shareMode(eventId: event.id) == .promote
         if promote {
             Button { threads(event) } label: { PanelButtonLabel(title: Copy.mine_link, filled: false) }
                 .buttonStyle(PressableStyle())
