@@ -248,13 +248,18 @@ private struct GridTicket: View {
 
 // MARK: - Від людей
 
+/// Віяло роздається раз за запуск застосунку: далі стоїть розкладеним.
+@MainActor private var fanDealt = false
+
 /// Помаранчева панель: віяло прикладів зустрічей, яке саме перебирає види, поки його видно й не торкались.
 struct PeoplePanel: View {
     let gather: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var front = 0
     @State private var fill = 1
-    @State private var fanned = false
+    /// Для якого переднього квитка місця вже заповнились: повернення на екран не повторює.
+    @State private var filled: Int?
+    @State private var fanned = fanDealt
     @State private var touched = false
     @State private var live = false
 
@@ -284,10 +289,12 @@ struct PeoplePanel: View {
         .background(tone.fill, in: RoundedRectangle(cornerRadius: Corner.panel, style: .continuous))
         .padding(.horizontal, 12)
         .liveWhileVisible($live)
-        .task(id: front) { await fillSeats() }
+        .task(id: live ? front : -1) { if live { await fillSeats() } }
         .task(id: touring) { await tour() }
-        .onAppear {
-            guard !fanned else { return }
+        // Роздаємо, лише коли віяло на екрані: нижче списку зустрічей воно зʼявляється не одразу.
+        .onChange(of: live, initial: true) { _, visible in
+            guard visible, !fanned else { return }
+            fanDealt = true
             if reduceMotion { fanned = true } else { withAnimation(fanSpring.delay(0.38)) { fanned = true } }
         }
     }
@@ -324,8 +331,11 @@ struct PeoplePanel: View {
                 let place = fanned ? fanSlots[slot] : FanSlot(x: 4, y: 124, r: 0, s: 0.96, z: fanSlots[slot].z)
                 let anchor = UnitPoint(x: 0.3, y: 0.5)
                 FanTicket(kind: meetKinds[index], front: slot == 0, fill: slot == 0 ? fill : 0) { pick(index) }
+                    // Перекладка рухає лише квитки: вміст міняється одразу, інакше шар перемальовується всі 0,85 с.
+                    .animation(nil, value: slot)
                     .frame(width: 300, height: 172)
-                    .shadow(color: Palette.paperInk.opacity(0.3), radius: 11, y: 16)
+                    // Квиток — один шар (Metal): поворот і масштаб рухають готовий растр, а не перемальовують текст щокадру.
+                    .padding(.bottom, 8).drawingGroup().padding(.bottom, -8)
                     .scaleEffect(place.s, anchor: anchor)
                     .rotationEffect(.degrees(place.r), anchor: anchor)
                     .offset(x: place.x, y: place.y)
@@ -358,12 +368,14 @@ struct PeoplePanel: View {
     private func fillSeats() async {
         let seats = meetKinds[front].seats
         if reduceMotion { fill = Int((Double(seats) * 0.6).rounded(.up)); return }
+        guard filled != front else { return }
         fill = 1
         try? await Task.sleep(for: .milliseconds(700))
         while !Task.isCancelled, fill < seats + 2 {
             withAnimation(.spring(duration: 0.45, bounce: 0.4)) { fill += 1 }
             try? await Task.sleep(for: .milliseconds(fill < seats ? 2400 / seats : 700))
         }
+        if !Task.isCancelled { filled = front }
     }
 }
 
@@ -417,7 +429,7 @@ private struct FanTicket: View {
     var body: some View {
         let queued = front && fill > kind.seats
         Button(action: pick) {
-            StubTicket(paint: paint(kind.category), stub: 96, radius: 18) {
+            StubTicket(paint: paint(kind.category), stub: 96, radius: 18, drop: true) {
                 VStack(spacing: 6) {
                     Text(kind.time).font(PoruchFont.figure(44, .title)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                     Text(ukrainianWeekdays[kind.weekday - 1].uppercased())
@@ -450,7 +462,8 @@ private struct FanTicket: View {
                 .padding(.horizontal, 14).padding(.vertical, 12)
             }
         }
-        .buttonStyle(PressableStyle())
+        // Без стискання: квиток — растр, стискання перемальовувало б його щокадру (як на Android).
+        .buttonStyle(PressableStyle(pressedScale: 1))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(front ? "\(Copy.home_fan_yours(categoryName(kind.category))), \(kind.title), \(label)" : kind.title)
         .accessibilityAddTraits(.isButton)

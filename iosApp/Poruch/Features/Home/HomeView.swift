@@ -158,24 +158,29 @@ struct HomeView: View, Equatable {
     }
 
     @ViewBuilder private func people(_ view: HomeScreenState) -> some View {
-        PeoplePanel { createEvent("home_people") }.padding(.top, 2)
-        if view.openRooms > 0 {
-            PeopleCount(count: Int(view.openRooms)).padding(.horizontal, Space.page).padding(.top, 30)
+        let listed = view.people.count + view.company.count
+        if listed > 0 || view.openRooms > 0 {
+            if view.openRooms > 0 {
+                PeopleCount(count: Int(view.openRooms)).padding(.horizontal, Space.page).padding(.top, 6)
+            }
+            VStack(spacing: 12) {
+                ForEach(view.people, id: \.event.id) { entry in
+                    PeopleTicket(event: entry.event) { self.open(entry.event.id, from: "home_people") }
+                }
+                ForEach(view.company, id: \.event.id) { entry in
+                    PeopleTicket(event: entry.event, reason: Copy.company_reason(Int(entry.count))) { self.open(entry.event.id, from: "home_company") }
+                }
+                if Int(view.openRooms) > listed {
+                    SecondaryButton(title: listed == 0 ? Copy.find_on_map : Copy.home_all_count("\(view.openRooms)"), action: showPeople)
+                }
+                if !view.signedIn { guestLogin }
+            }
+            .padding(.horizontal, Space.page).padding(.top, 14)
+            PeoplePanel { createEvent("home_people") }.padding(.top, 30)
+        } else {
+            PeoplePanel { createEvent("home_people") }.padding(.top, 2)
+            if !view.signedIn { guestLogin.padding(.horizontal, Space.page).padding(.top, 14) }
         }
-        VStack(spacing: 12) {
-            ForEach(view.people, id: \.event.id) { entry in
-                PeopleTicket(event: entry.event) { self.open(entry.event.id, from: "home_people") }
-            }
-            ForEach(view.company, id: \.event.id) { entry in
-                PeopleTicket(event: entry.event, reason: Copy.company_reason(Int(entry.count))) { self.open(entry.event.id, from: "home_company") }
-            }
-            let listed = view.people.count + view.company.count
-            if Int(view.openRooms) > listed {
-                SecondaryButton(title: listed == 0 ? Copy.find_on_map : Copy.home_all_count("\(view.openRooms)"), action: showPeople)
-            }
-            if !view.signedIn { guestLogin }
-        }
-        .padding(.horizontal, Space.page).padding(.top, 14)
     }
 
     private var guestLogin: some View {

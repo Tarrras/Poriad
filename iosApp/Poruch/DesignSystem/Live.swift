@@ -430,6 +430,8 @@ struct StubTicket<Stub: View, Face: View>: View {
     var face: Color = Palette.paper
     /// Поверхня на полотні — з тонким краєм, як `.tk` з `--edge` у превʼю.
     var edged = false
+    /// Тінь — зсунута підкладка без розмиття: розмита на квитку, що рухається, перераховується щокадру (як на Android).
+    var drop = false
     @ViewBuilder let stubContent: () -> Stub
     @ViewBuilder let content: () -> Face
     @ScaledMetric(relativeTo: .title) private var scale: CGFloat = 1
@@ -444,6 +446,7 @@ struct StubTicket<Stub: View, Face: View>: View {
         .background(face)
         .overlay(alignment: .leading) { PaperPerforation(vertical: true, color: face).padding(.vertical, 12).offset(x: width - 1.5) }
         .clipShape(shape)
+        .background { if drop { shape.fill(Palette.paperInk.opacity(0.2)).offset(y: 8) } }
         .overlay { if edged { shape.stroke(Palette.hairline, lineWidth: 1) } }
         .contentShape(shape)
     }
