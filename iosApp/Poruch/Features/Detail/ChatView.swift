@@ -217,29 +217,26 @@ struct ChatView: View {
         } else if chat == nil || (chat!.loading && chat!.messages.isEmpty) {
             PoruchLoader().frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            feed(chat!.messages)
+            feed(chat!.rows)
         }
     }
 
-    private func feed(_ messages: [ChatMessage]) -> some View {
+    /// Дні й серії одного автора рахує ядро (`ChatState.rows`) раз на знімок, а не кожна бульбашка.
+    private func feed(_ rows: [ChatRow]) -> some View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(spacing: 0) {
                     rules
-                    if messages.isEmpty {
+                    if rows.isEmpty {
                         let empty = emptyCopy
                         EmptyState(glyph: PoruchIcons.chat, title: empty.title, message: empty.hint, compact: true)
                             .padding(.top, Space.section)
                     }
-                    ForEach(Array(messages.enumerated()), id: \.element.id) { index, message in
-                        let previous = index > 0 ? messages[index - 1] : nil
-                        let next = index + 1 < messages.count ? messages[index + 1] : nil
-                        let newDay = previous.map { !sameDay($0.createdAt, message.createdAt) } ?? true
-                        if newDay { dayLabel(message.createdAt) }
-                        let first = newDay || !(previous.map { sameThread($0, message) } ?? false)
-                        let last = !(next.map { sameThread(message, $0) && sameDay(message.createdAt, $0.createdAt) } ?? false)
-                        bubble(message, first: first, last: last)
-                            .padding(.top, first ? 14 : 3)
+                    ForEach(rows, id: \.message.id) { row in
+                        let message = row.message
+                        if row.newDay { dayLabel(message.createdAt) }
+                        bubble(message, first: row.first, last: row.last)
+                            .padding(.top, row.first ? 14 : 3)
                             .id(message.id)
                             .transition(.asymmetric(
                                 insertion: .offset(y: 18).combined(with: .scale(scale: 0.94, anchor: .bottom)).combined(with: .opacity),
@@ -249,11 +246,11 @@ struct ChatView: View {
                     Color.clear.frame(height: 1).id("bottom")
                 }
                 .padding(.horizontal, 12).padding(.top, 14).padding(.bottom, 16)
-                .motion(Motion.bounce(0.5), value: messages.count)
+                .motion(Motion.bounce(0.5), value: rows.count)
             }
             .scrollDismissesKeyboard(.interactively)
             .defaultScrollAnchor(.bottom)
-            .onChange(of: messages.count) { _, _ in withMotion { proxy.scrollTo("bottom", anchor: .bottom) } }
+            .onChange(of: rows.count) { _, _ in withMotion { proxy.scrollTo("bottom", anchor: .bottom) } }
             .onChange(of: composing) { _, focused in
                 if focused { DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { withMotion { proxy.scrollTo("bottom", anchor: .bottom) } } }
             }
@@ -697,17 +694,6 @@ private func dayTitle(_ iso: String) -> String {
     if calendar.isDateInToday(date) { return Copy.chat_today }
     if calendar.isDateInYesterday(date) { return Copy.chat_yesterday }
     return dayFormatter.string(from: date)
-}
-
-private func sameDay(_ a: String, _ b: String) -> Bool {
-    guard let first = parseEventDate(a), let second = parseEventDate(b) else { return false }
-    return Calendar.current.isDate(first, inSameDayAs: second)
-}
-
-private func sameThread(_ previous: ChatMessage, _ next: ChatMessage) -> Bool {
-    guard previous.authorId == next.authorId,
-          let first = parseEventDate(previous.createdAt), let second = parseEventDate(next.createdAt) else { return false }
-    return second.timeIntervalSince(first) < 5 * 60
 }
 
 /// `sheet(item:)` потребує identity: у Kotlin-класу вона є, лише не оголошена.
