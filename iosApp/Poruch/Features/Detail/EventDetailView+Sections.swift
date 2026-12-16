@@ -199,7 +199,7 @@ extension EventDetailView {
         return VStack(alignment: .leading, spacing: Space.sm) {
             SectionHeader(title: Copy.detail_who_goes)
             if let layout = seatLayout(room) {
-                SeatDots(layout: layout, category: view.event?.category ?? .social, mine: room.joined ? max(Int(room.attendeeCount - room.outside) - 1, 0) : nil)
+                SeatDots(layout: layout, category: view.event?.category ?? .social, mine: room.joined ? (layout as? SeatLayoutDots).map { max(Int($0.viaPoriad) - 1, 0) } : nil)
                     .padding(.top, Space.xs)
                 Text(seatsLine(room)).font(PoruchFont.ticket(19, .headline)).foregroundStyle(Palette.ink)
                     .accessibilityHidden(true)

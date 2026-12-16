@@ -498,15 +498,13 @@ struct PeopleTicket: View {
         [hostLine(event) ?? reason, eventPlace(event, withCity: false)].compactMap { $0?.isEmpty == false ? $0 : nil }.joined(separator: " · ")
     }
 
-    private var leftCount: Int? {
-        event.gathering.map { Int($0.capacity) - Int($0.attendeeCount) }
-    }
+    private var leftCount: Int? { event.gathering.map { Int($0.seatsLeft) } }
 
     private func leftText(_ count: Int) -> String { count <= 0 ? Copy.stamp_waitlist : Copy.home_people_left(count) }
 
     @ViewBuilder private var left: some View {
         let count = leftCount
-        let hot = count == 1
+        let hot = event.gathering?.isScarce == true
         HStack(spacing: 0) {
             if let count {
                 Text(leftText(count))
