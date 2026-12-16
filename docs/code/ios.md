@@ -201,8 +201,8 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
   `pass.color`: level number (`ordinal + 1`, «0» before the first stub) and its name; a guest gets «№» and the sign-in
   button. The tape fills once per launch. The blue organizer panel appears only when `organizer != null` and sets
   `RootScreenModel.showOrganizing`, which switches «Мої події» to «Організовую». Stubs drop as a pile once per launch when
-  first visible (`liveWhileVisible`); only the top pile spots are drawn until a tap spreads all of them into a strip,
-  «Стосом» folds them back; each stub is one `drawingGroup` layer with an unblurred drop, like the fan on Home. A stub without `eventId` opens its wallet ticket.
+  first visible (`liveWhileVisible`); the pile is a `ZStack` of only its top spots, and a tap swaps it for a lazy
+  horizontal strip of the whole history (`matchedGeometryEffect` carries the top stubs over); «Стосом» folds them back; each stub is one `drawingGroup` layer with an unblurred drop, like the fan on Home. A stub without `eventId` opens its wallet ticket.
   Stamps cycle four inks among the earned ones; a tap slams an earned stamp again (none under Reduce Motion). The
   gear opens `SettingsView` (switches, password, blocked list, about, sign out with a confirmation sheet, delete).
   «Так вас бачать» (`EditProfileSheet`) shows a live person card above the fields.

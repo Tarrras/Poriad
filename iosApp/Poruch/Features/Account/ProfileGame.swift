@@ -36,6 +36,7 @@ struct PassStubs: View {
     @State private var spread = false
     @State private var dropped = stubsDropped
     @State private var live = false
+    @Namespace private var space
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let pile: [(x: CGFloat, y: CGFloat, angle: Double)] = [
@@ -84,39 +85,7 @@ struct PassStubs: View {
 
     private var deck: some View {
         GeometryReader { geo in
-            let count = stubs.count
-            // У стосі видно лише верхні: решту історії малюємо, тільки коли корінці розкладено.
-            let shown: [Stub] = spread ? stubs : Array(stubs.prefix(Self.pile.count))
-            ScrollView(.horizontal, showsIndicators: false) {
-                ZStack(alignment: .topLeading) {
-                    ForEach(Array(shown.enumerated()), id: \.element.id) { index, stub in
-                        let spot = Self.pile[min(index, Self.pile.count - 1)]
-                        Button { open(stub) } label: {
-                            StubCard(stub: stub)
-                                .rotationEffect(.degrees(dropped ? 0 : -10))
-                                .offset(y: dropped ? 0 : -90)
-                                .opacity(dropped ? 1 : 0)
-                                .motion(Motion.bounce(0.55).delay(Double(max(min(count, 9) - 1 - index, 0)) * 0.07), value: dropped)
-                        }
-                        .buttonStyle(PressableStyle(pressedScale: 1))
-                        .allowsHitTesting(spread)
-                        .accessibilityLabel("\(stub.title), \(stub.dayMonth)")
-                        .rotationEffect(.degrees(spread ? 0 : spot.angle))
-                        .offset(x: spread ? 16 + CGFloat(index) * 142 : (geo.size.width - 132) / 2 + spot.x,
-                                y: spread ? 26 : 14 + spot.y)
-                        .zIndex(Double(count - index))
-                        .motion(Motion.bounce(0.6).delay(spread ? Double(index) * 0.035 : Double(count - index) * 0.025), value: spread)
-                    }
-                }
-                .frame(width: spread ? 32 + CGFloat(count) * 142 : geo.size.width, height: 236, alignment: .topLeading)
-                .contentShape(Rectangle())
-                .onTapGesture { if !spread { withMotion(Motion.bounce(0.6)) { spread = true } } }
-            }
-            .scrollDisabled(!spread)
-            .accessibilityElement(children: spread ? .contain : .ignore)
-            .accessibilityLabel(spread ? Copy.pass_stubs : Copy.a11y_pass_stubs_spread(count))
-            .accessibilityAddTraits(spread ? [] : .isButton)
-            .accessibilityAction { withMotion(Motion.bounce(0.6)) { spread = true } }
+            if spread { strip } else { pile(width: geo.size.width) }
         }
         .frame(height: 236)
         .liveWhileVisible($live)
@@ -125,6 +94,49 @@ struct PassStubs: View {
             stubsDropped = true
             if reduceMotion { dropped = true } else { withAnimation { dropped = true } }
         }
+    }
+
+    /// Лише верхні корінці: решту історії малюємо, тільки коли стрічку розкладено, і лише видимі.
+    private func pile(width: CGFloat) -> some View {
+        let count = stubs.count
+        return ZStack(alignment: .topLeading) {
+            ForEach(Array(stubs.prefix(Self.pile.count).enumerated()), id: \.element.id) { index, stub in
+                let spot = Self.pile[index]
+                StubCard(stub: stub)
+                    .rotationEffect(.degrees(dropped ? 0 : -10))
+                    .offset(y: dropped ? 0 : -90)
+                    .opacity(dropped ? 1 : 0)
+                    .motion(Motion.bounce(0.55).delay(Double(max(min(count, 9) - 1 - index, 0)) * 0.07), value: dropped)
+                    .rotationEffect(.degrees(spot.angle))
+                    .matchedGeometryEffect(id: stub.id, in: space)
+                    // Відступи, а не `offset`: рамку для переходу в стрічку бере розкладка.
+                    .padding(.leading, (width - 132) / 2 + spot.x).padding(.top, 14 + spot.y)
+                    .zIndex(Double(count - index))
+            }
+        }
+        .frame(width: width, height: 236, alignment: .topLeading)
+        .contentShape(Rectangle())
+        .onTapGesture { withMotion(Motion.bounce(0.6)) { spread = true } }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Copy.a11y_pass_stubs_spread(count))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { withMotion(Motion.bounce(0.6)) { spread = true } }
+    }
+
+    private var strip: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(alignment: .top, spacing: 10) {
+                ForEach(stubs, id: \.id) { stub in
+                    Button { open(stub) } label: { StubCard(stub: stub) }
+                        .buttonStyle(PressableStyle(pressedScale: 1))
+                        .accessibilityLabel("\(stub.title), \(stub.dayMonth)")
+                        .matchedGeometryEffect(id: stub.id, in: space)
+                }
+            }
+            .padding(.horizontal, 16).padding(.top, 26)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Copy.pass_stubs)
     }
 }
 
