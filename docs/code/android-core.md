@@ -78,7 +78,13 @@ notice banner and the mutation progress bar. Overlays that must cover every tab 
 first-session deck dialog, the ticket intake sheet) sit above it in `PoruchRoot`.
 
 The splash is a Compose overlay over the already-loading app; the system splash uses the same canvas colour, so there
-is no seam. `LaunchSplash.gone` tells the home screen when it may play its stamp animation.
+is no seam. Data does not wait for it: `PoruchApp` is created in `PoruchApplication.onCreate`, and its `init` launches
+the first home request; only Amplitude waits for the first frame. The core scope runs on `Dispatchers.Main`, so that
+launch is queued behind the activity start and sometimes lands after the first frame. The splash plays the `intro` marker of
+`splash.json` once (1.5 s) and shows the name at 0.75 s. If `AppState.launchReady` is already true by then, it leaves at
+once (scale ×2.4 and fade, 450 ms); otherwise it loops the `idle` marker and leaves the moment `launchReady` turns true,
+even mid-loop, so the home screen opens with its first results instead of a loader. A fallback ends it 3.5 s after it
+appears whatever the state. With reduced motion there is no splash.
 
 ## MVI base contract
 

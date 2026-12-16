@@ -77,6 +77,8 @@ import app.poruch.shared.AppNotice
 import app.poruch.shared.AppState
 import app.poruch.shared.PoruchApp
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.first
@@ -121,15 +123,13 @@ class MainActivity : ComponentActivity(), AndroidScopeComponent {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) handle(intent)
-        // Процес живий, а активність нова («Назад» на API ≤ 30): сплеш показується знову.
-        if (savedInstanceState == null) LaunchSplash.gone = false
         val entryProvider = getEntryProvider<NavKey>()
         val navigator = scope.get<Navigator>()
         setContent {
             KoinAndroidContext {
                 PoruchTheme {
                     PoruchRoot(navigator, entryProvider)
-                    Splash()
+                    Splash(app.state)
                 }
             }
         }
@@ -628,34 +628,32 @@ private fun NoticeHost(notice: AppNotice?, dismiss: () -> Unit, modifier: Modifi
     }
 }
 
-/** Сплеш пішов: удар штампа плану на головній чекає на це, інакше він пройшов би під сплешем. */
-internal object LaunchSplash {
-    var gone by mutableStateOf(false)
-}
-
 /**
  * Сплеш поверх застосунку, що вже вантажиться під ним. Системний сплеш — те саме полотно без іконки (styles.xml), тож шва
- * нема. Анімація — tools/generate_lottie.py.
+ * нема. Анімація — tools/generate_lottie.py: `intro` грає раз, `idle` крутиться, поки головна чекає першу видачу.
  */
 @Composable
-private fun Splash() {
+private fun Splash(state: StateFlow<AppState>) {
     val colors = Poruch.colors
     val reducedMotion = Poruch.reducedMotion
     var done by rememberSaveable { mutableStateOf(reducedMotion) }
-    // Після виходу (450 мс нижче), а не на його початку: сплеш ще розчиняється над головною.
-    LaunchedEffect(done) { if (done) { delay(450); LaunchSplash.gone = true } }
     var titled by remember { mutableStateOf(false) }
     val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.splash))
-    val progress by animateLottieCompositionAsState(composition)
-    // Прогрес читаємо поза композицією: інакше сплеш перескладався б на кожен кадр холодного старту.
-    LaunchedEffect(Unit) { snapshotFlow { progress }.first { it == 1f }; done = true }
-    LaunchedEffect(Unit) {
-        delay(450)
-        titled = true
-        // Страховка: анімація не завантажилась чи не відіграла — не тримаємо людину на сплеші.
-        delay(2_500)
+    val animatable = rememberLottieAnimatable()
+    // Ключ `done`: після виходу петля idle не крутить кадри під головною.
+    LaunchedEffect(composition, done) {
+        val lottie = composition?.takeUnless { done } ?: return@LaunchedEffect
+        animatable.animate(lottie, iterations = 1, clipSpec = LottieClipSpec.Marker("intro"))
+        if (!state.value.launchReady) coroutineScope {
+            val idle = launch { animatable.animate(lottie, iterations = LottieConstants.IterateForever, clipSpec = LottieClipSpec.Marker("idle")) }
+            state.first { it.launchReady }
+            idle.cancel()
+        }
         done = true
     }
+    LaunchedEffect(Unit) { delay(750); titled = true }
+    // Страховка: мережа висить чи анімація не завантажилась — не тримаємо людину на сплеші.
+    LaunchedEffect(Unit) { delay(3_500); done = true }
     val title by animateFloatAsState(if (titled) 1f else 0f, tween(400), label = "title")
     val exit = tween<Float>(450, easing = FastOutLinearInEasing)
     AnimatedVisibility(
@@ -666,7 +664,8 @@ private fun Splash() {
         Box(Modifier
             .fillMaxSize()
             .background(colors.canvas), contentAlignment = Alignment.Center) {
-            LottieAnimation(composition, { progress }, Modifier.size(280.dp))
+            // Прогрес — у лямбді: інакше сплеш перескладався б на кожен кадр холодного старту.
+            LottieAnimation(composition, { animatable.progress }, Modifier.size(280.dp))
             // Назва висить під мапою, а не стоїть з нею в стовпці: так мапа точно в центрі екрана.
             Column(
                 Modifier
