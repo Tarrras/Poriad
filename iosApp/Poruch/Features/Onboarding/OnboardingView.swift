@@ -9,16 +9,16 @@ struct OnboardingView: View {
     /// Локально, а не зі стану: дорога має змінитись у той самий кадр, що й дотик.
     @State private var purpose: Purpose?
     @State private var askPush = false
-    @State private var templates: [MeetupTemplate] = []
-    @State private var seats = Int(OnboardingFlow.shared.FIRST_DEFAULT_SEATS)
-    @State private var addressHidden = true
-    @State private var approve = false
-    @State private var often = Frequency.weekly
-    @State private var organizer = OrganizerKind.club
+    @State private var templates = OnboardingAnswers.companion.Initial.templates
+    @State private var seats = Int(OnboardingAnswers.companion.Initial.seats)
+    @State private var addressHidden = OnboardingAnswers.companion.Initial.addressHidden
+    @State private var approve = OnboardingAnswers.companion.Initial.approve
+    @State private var often = OnboardingAnswers.companion.Initial.often
+    @State private var organizer = OnboardingAnswers.companion.Initial.organizer
     @State private var printed = false
-    @State private var interests: [EventCategory] = []
-    @State private var times: [TimeSlot] = []
-    @State private var crowd = Crowd.any
+    @State private var interests = OnboardingAnswers.companion.Initial.interests
+    @State private var times = OnboardingAnswers.companion.Initial.times
+    @State private var crowd = OnboardingAnswers.companion.Initial.crowd
     @State private var artists: [String: PopularArtist] = [:]
     @State private var places: Set<Int64> = []
     @State private var citySearch = false
@@ -313,7 +313,7 @@ struct OnboardingView: View {
     /// Відповіді як є; що з них іде в інтереси, стеження й редактор, вирішує ядро.
     private var answers: OnboardingAnswers {
         let shown = steps.contains(.follow) && hasArtists ? min(model.state?.popularArtists?.count ?? 0, artistLimit) : 0
-        return OnboardingAnswers(
+        return OnboardingAnswers.companion.Initial.doCopy(
             purpose: purpose, interests: interests, times: times, crowd: crowd, templates: templates, seats: Int32(seats),
             addressHidden: addressHidden, approve: approve, often: often, organizer: organizer,
             artists: Array(artists.values), artistsShown: Int32(shown), districts: districts.filter { places.contains($0.id) }
