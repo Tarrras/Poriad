@@ -110,6 +110,7 @@ struct RootView: View {
     private var model: AppModel { appModel! }
     private var root: RootScreenModel { model.root }
     @State private var tab = 0
+    @State private var newPassword = false
     @State private var creating = false
     @State private var choosingCreate = false
     @State private var createStart: CreateStart?
@@ -346,7 +347,9 @@ struct RootView: View {
             createStart = start
             creating = true
         }
-        .sheet(isPresented: Binding(get: { root.passwordRecovery }, set: { _ in })) { NewPasswordView() }
+        // Шторка лишається після збереження: на ній друкується «Готово», закриває «Далі».
+        .onChange(of: root.passwordRecovery, initial: true) { _, on in if on { newPassword = true } }
+        .sheet(isPresented: $newPassword) { NewPasswordView() }
         .sheet(
             item: Binding(get: { root.ticketIntake.flatMap { $0.local ? nil : $0 } }, set: { root.ticketIntake = $0 }),
             onDismiss: { if let next = root.ticketNext { root.ticketNext = nil; root.shownTicket = next } }

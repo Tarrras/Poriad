@@ -22,14 +22,14 @@ enum AuthReason: Identifiable {
     }
 }
 
-/// Один квиток через усі кроки входу: верх — що відбувається, корінець — код, гліф чи підсумок.
+/// Квиток друкується лише там, де в нього є що вписати: код, вік, ім'я, «Готово». Пошта й пароль — звичайний заголовок.
 struct AuthView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Висота кнопок Apple і Google росте з Dynamic Type, але не вище 72.
-    @ScaledMetric(relativeTo: .body) private var scaledProviderHeight: CGFloat = 52
+    @ScaledMetric(relativeTo: .body) private var scaledProviderHeight: CGFloat = 54
     private var providerHeight: CGFloat { min(scaledProviderHeight, 72) }
     var reason: AuthReason
     @StateObject private var form: AuthFormModel
@@ -60,7 +60,16 @@ struct AuthView: View {
     /// `auth_wall` — раз на показ екрана, а не на кожну появу.
     @State private var walled = false
 
-    private enum Step: Equatable { case email, code(String), password, reset, sent, age, name, done }
+    private enum Step: Equatable {
+        case email, code(String), password, reset, sent, age, name, done
+
+        var hasTicket: Bool {
+            switch self {
+            case .code, .age, .name, .done: true
+            default: false
+            }
+        }
+    }
 
     private var session: SessionState? { model.state?.session }
     private var mutating: Bool { model.state?.mutating == true }
@@ -91,7 +100,12 @@ struct AuthView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 backButton(step).padding(.horizontal, Space.page).padding(.top, Space.lg)
-                ticket(step).padding(.horizontal, 12).padding(.top, 14)
+                if step.hasTicket {
+                    ticket(step).padding(.horizontal, 12).padding(.top, 14)
+                } else {
+                    let head = heading(step)
+                    AuthHeader(title: head.title, subtitle: head.subtitle).padding(.horizontal, Space.page).padding(.top, 16)
+                }
                 controls(step).padding(.horizontal, Space.page).padding(.top, 22)
             }
             .padding(.bottom, Space.section)
@@ -116,6 +130,15 @@ struct AuthView: View {
         .onChange(of: signedIn) { _, signedIn in
             guard signedIn, case .code(let email) = step else { return }
             tear(email)
+        }
+        // Apple, Google і пароль: квиток друкується одразу на наступному кроці, штамп падає слідом.
+        .onChange(of: signedIn && step.hasTicket, initial: true) { _, on in
+            guard on, !stamped else { return }
+            guard !reduceMotion else { stamped = true; return }
+            Task {
+                try? await Task.sleep(for: .milliseconds(600))
+                stamped = true
+            }
         }
     }
 
@@ -157,27 +180,23 @@ struct AuthView: View {
 
     private func ticket(_ step: Step) -> some View {
         let head = heading(step)
-        let stampShown: Bool = switch step {
-        case .done: true
-        case .code, .name: stamped
-        default: false
-        }
         return AuthTicket(kicker: head.kicker, title: head.title, pale: head.pale, subtitle: head.subtitle,
-                          torn: torn && step != .done && tearing != nil, shakes: shakes) {
+                          torn: torn && tearing != nil, shakes: shakes) {
             stub(step)
         }
         .overlay(alignment: .topTrailing) {
-            if stampShown { InkStamp(text: Copy.account_title, shown: stamped || step == .done).padding(18) }
+            // InkStamp без руху видно завжди: до входу його тут не має бути.
+            if stamped || !reduceMotion { InkStamp(text: Copy.account_title, shown: stamped).padding(18) }
         }
     }
 
     private func heading(_ step: Step) -> (kicker: String, title: String, pale: Bool, subtitle: String) {
         switch step {
-        case .email: (Copy.auth_tab_login, Copy.auth_welcome, false, reasonNote)
+        case .email: ("", Copy.auth_welcome, false, reasonNote)
         case .code(let email): (Copy.auth_code_field, Copy.auth_check_mail, false, Copy.auth_code_sent(email))
-        case .password: (Copy.auth_tab_login, Copy.auth_password_link, false, Copy.auth_password_note)
-        case .reset: (Copy.password_label, Copy.auth_reset_title, false, Copy.auth_reset_body)
-        case .sent: (Copy.password_label, Copy.auth_sent_title, false, Copy.msg_recovery_sent)
+        case .password: ("", Copy.auth_password_link, false, Copy.auth_password_note)
+        case .reset: ("", Copy.auth_reset_title, false, Copy.auth_reset_body)
+        case .sent: ("", Copy.auth_sent_title, false, Copy.msg_recovery_sent)
         case .age: (Copy.auth_birth_date_title, Copy.auth_birth_date_title, false, Copy.auth_adult_subtitle)
         case .name:
             (Copy.auth_name_kicker, trimmedName.isEmpty ? Copy.auth_name_title : trimmedName, trimmedName.isEmpty, Copy.auth_name_body)
@@ -187,11 +206,8 @@ struct AuthView: View {
 
     @ViewBuilder private func stub(_ step: Step) -> some View {
         switch step {
-        case .email: CodeCells(code: "", active: false)
+        case .email, .password, .reset, .sent: EmptyView()
         case .code: codeStub
-        case .password: AuthStubLabel(glyph: PoruchIcons.lock, text: Copy.password_label)
-        case .reset: AuthStubLabel(glyph: PoruchIcons.mail, text: Copy.auth_kicker_mail)
-        case .sent: AuthStubLabel(glyph: PoruchIcons.mail, text: Copy.auth_sent_stub)
         case .age: AuthStubLabel(glyph: PoruchIcons.person, text: "18+")
         case .name: AuthStubLabel(glyph: PoruchIcons.person, text: Copy.auth_name_stub)
         case .done: AuthStubLabel(glyph: PoruchIcons.check, text: Copy.account_title)
@@ -200,7 +216,7 @@ struct AuthView: View {
 
     /// Поле коду невидиме на весь корінець: клітинки лише показують цифри; iOS підставляє код з листа (`.oneTimeCode`).
     private var codeStub: some View {
-        CodeCells(code: code, active: true)
+        CodeCells(code: code)
             .overlay {
                 TextField("", text: $code)
                     .keyboardType(.numberPad).textContentType(.oneTimeCode)
@@ -285,7 +301,7 @@ struct AuthView: View {
     }
 
     private var providers: some View {
-        VStack(spacing: Space.md) {
+        VStack(spacing: 10) {
             SignInWithAppleButton(.continue) { request in
                 providerError = nil
                 request.requestedScopes = [.fullName, .email]
@@ -323,15 +339,6 @@ struct AuthView: View {
                 Text(providerError).font(PoruchFont.caption).foregroundStyle(Palette.danger)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            // Згода видна до дотику до Apple й Google (він уже створює профіль), і на SE теж.
-            consent.frame(maxWidth: .infinity, alignment: .leading)
-            HStack(spacing: Space.md) {
-                PaperPerforation(color: Palette.hairline)
-                Text(Copy.auth_or_email.uppercased()).font(PoruchFont.ticket(14, .caption)).kerning(0.84)
-                    .foregroundStyle(Palette.inkTertiary).fixedSize()
-                PaperPerforation(color: Palette.hairline)
-            }
-            .padding(.vertical, 4)
         }
     }
 
@@ -394,18 +401,28 @@ struct AuthView: View {
         model.app.nameYourself(name: trimmedName)
     }
 
-    /// Код — ті самі `/auth/v1/otp` і `/verify`, що на сайті.
+    /// Код — ті самі `/auth/v1/otp` і `/verify`, що на сайті. Згода видна до дотику до Apple й Google (він уже створює
+    /// профіль), і весь крок вміщається без прокрутки.
     private var start: some View {
-        VStack(alignment: .leading, spacing: Space.lg) {
+        VStack(spacing: 0) {
             providers
+            HStack(spacing: 12) {
+                PaperPerforation(color: Palette.hairline)
+                Text(Copy.auth_or_email.uppercased()).font(PoruchFont.ticket(14, .caption)).kerning(0.84)
+                    .foregroundStyle(Palette.inkTertiary).fixedSize()
+                PaperPerforation(color: Palette.hairline)
+            }
+            .accessibilityHidden(true)
+            .padding(.top, 20).padding(.bottom, 16)
             LabelledField(label: Copy.email, text: $form.email, placeholder: "you@example.com")
                 .textContentType(.emailAddress).keyboardType(.emailAddress)
                 .textInputAutocapitalization(.never).autocorrectionDisabled()
                 .submitLabel(.send).onSubmit { if form.emailValid { send(form.email) } }
-            VStack(spacing: 4) {
-                AuthMainButton(title: Copy.auth_code_send, loading: mutating, enabled: form.emailValid) { send(form.email) }
-                AuthLinkButton(title: Copy.auth_password_link) { providerError = nil; passwordMode = true }.disabled(mutating)
-            }
+            AuthMainButton(title: Copy.auth_code_send, loading: mutating, enabled: form.emailValid) { send(form.email) }
+                .padding(.top, 12)
+            AuthLinkButton(title: Copy.auth_password_link) { providerError = nil; passwordMode = true }.disabled(mutating)
+                .padding(.top, 4)
+            consent.multilineTextAlignment(.center).padding(.horizontal, 4).padding(.top, 6)
         }
     }
 
@@ -450,6 +467,21 @@ struct AuthView: View {
 
 // MARK: - Квиток входу
 
+/// Заголовок кроків без квитка: пошта, пароль, відновлення, новий пароль.
+struct AuthHeader: View {
+    let title: String
+    let subtitle: String
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title).font(PoruchFont.ticket(40, .largeTitle)).kerning(-0.8).foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text(subtitle).font(.callout.weight(.medium)).foregroundStyle(Palette.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 /// Фіолетовий квиток (фарба музики): кремовий верх і корінець, що відривається.
 struct AuthTicket<Stub: View>: View {
     let kicker: String
@@ -459,6 +491,9 @@ struct AuthTicket<Stub: View>: View {
     var torn = false
     var shakes = 0
     @ViewBuilder let stub: () -> Stub
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Друкується зверху вниз, щойно з'являється; далі ті самі кроки йдуть на тому самому квитку.
+    @State private var printed = false
 
     private let genre = EventCategory.music
 
@@ -491,6 +526,17 @@ struct AuthTicket<Stub: View>: View {
                 .rotationEffect(.degrees(torn ? 9 : 0), anchor: .topTrailing)
                 .offset(x: torn ? 18 : 0, y: torn ? 90 : 0)
                 .opacity(torn ? 0 : 1)
+        }
+        // Маска ширша й довша за квиток: корінець, що відривається, падає за його межі.
+        .mask(alignment: .top) {
+            Rectangle().padding(.horizontal, -60).padding(.bottom, -160)
+                .scaleEffect(x: 1, y: printed || reduceMotion ? 1 : 0.001, anchor: .top)
+        }
+        .offset(y: printed || reduceMotion ? 0 : -14)
+        .opacity(printed || reduceMotion ? 1 : 0.5)
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.timingCurve(0.16, 1, 0.3, 1, duration: 0.55)) { printed = true }
         }
         .keyframeAnimator(initialValue: CGFloat(0), trigger: shakes) { view, x in
             view.offset(x: x)
@@ -527,7 +573,6 @@ private struct HalfTicket: Shape {
 /// «№» і шість клітинок; більше, якщо код довший.
 private struct CodeCells: View {
     let code: String
-    let active: Bool
     @ScaledMetric(relativeTo: .largeTitle) private var digit: CGFloat = 40
 
     var body: some View {
@@ -537,7 +582,7 @@ private struct CodeCells: View {
             Text("№").font(PoruchFont.figure(22, .title2)).opacity(0.8).padding(.trailing, 2)
             ForEach(0..<count, id: \.self) { index in
                 let filled = index < digits.count
-                let current = active && index == digits.count
+                let current = index == digits.count
                 Text(filled ? String(digits[index]) : " ")
                     .font(.custom("SofiaSansExtraCondensed-ExtraBold", size: min(digit, 48))).monospacedDigit()
                     .foregroundStyle(Palette.paperInk)

@@ -190,12 +190,17 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
   Stamps cycle four inks among the earned ones; a tap slams an earned stamp again (none under Reduce Motion). The
   gear opens `SettingsView` (switches, password, blocked list, about, sign out with a confirmation sheet, delete).
   «Так вас бачать» (`EditProfileSheet`) shows a live person card above the fields.
-- **Sign-in** ([AuthView.swift](../../iosApp/Poruch/Features/Account/AuthView.swift)): one violet `AuthTicket` for all
-  steps; the step is derived from the session (`askBirthDate`, `askName`, `finished`) and local flags. The code step
-  has cells in the stub over an invisible `.oneTimeCode` field and submits on the sixth digit. A right code tears the
-  stub off and drops the «Ви з нами» stamp before the next step; `InvalidCode` shakes the ticket and shows the error
-  under it instead of the banner. The sheet no longer closes by itself: the last step is «Вітаємо» with «Далі».
-  `NewPasswordView` uses the same ticket.
+- **Sign-in** ([AuthView.swift](../../iosApp/Poruch/Features/Account/AuthView.swift)): the violet `AuthTicket` appears
+  only where there is something to write on it: code, age, name and «Готово». Email, password, recovery, «Лист уже в
+  дорозі» and `NewPasswordView` have a plain `AuthHeader`, and the first step fits an 844 pt screen without scrolling.
+  The step is derived from the session (`askBirthDate`, `askName`, `finished`) and local flags. The ticket prints top
+  to bottom when it appears (mask, −14 pt offset, 0.5 opacity, 550 ms) and stays the same view for the following
+  steps. The code step has cells in the stub over an invisible `.oneTimeCode` field and submits on the sixth digit; a
+  right code tears the stub off and drops the «Ви з нами» stamp. After Apple, Google, a password or a new password the
+  ticket prints straight on the next step and the stamp drops about 600 ms later. `InvalidCode` shakes the ticket and
+  shows the error under it instead of the banner. With Reduce Motion the ticket and stamp appear at once. The sheet
+  does not close by itself: the last step is «Готово» with «Далі». The new-password sheet is held by local state, so
+  it stays open after saving and prints its own «Готово» ticket.
 
 ### Onboarding with roles
 
