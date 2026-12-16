@@ -71,7 +71,7 @@ struct OnboardingView: View {
         }
         .onAppear {
             guard let taste = model.state?.taste else { return }
-            // ponytail: «Кіно» сховане з вибору, поки вимкнений прапорець `cinema`, тож і зі збереженого смаку його знімаємо —
+            // «Кіно» сховане з вибору, поки вимкнений прапорець `cinema`, тож і зі збереженого смаку його знімаємо —
             // інакше його не прибрати. Повернути разом з плиткою.
             interests = taste.interests.filter { $0 != .cinema }
             times = taste.times
@@ -529,7 +529,7 @@ private let roles: [(purpose: Purpose, category: EventCategory, glyph: PoruchGly
 private let onboardingArtists = 8
 
 /// Порядок превʼю (по два в рядок), лише для онбордингу.
-// ponytail: «Кіно» сховане, поки прапорець `cinema` вимкнений (1.5) — вибір нічого б не дав. Повернути з прапорцем.
+// «Кіно» сховане, поки прапорець `cinema` вимкнений (1.5) — вибір нічого б не дав. Повернути з прапорцем.
 private let onboardingGenres: [(EventCategory, String)] = [
     EventCategory.music, .art, .comedy, .games, .food, .outdoors, .sport, .social, .kids, .tours, .conference
 ].map { ($0, categoryName($0)) }
