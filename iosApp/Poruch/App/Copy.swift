@@ -1372,7 +1372,7 @@ enum Copy {
     static func home_people_count(_ n: Int) -> String { ukrainianPlural(n, "зустріч у місті\nзбирають зараз", "зустрічі в місті\nзбирають зараз", "зустрічей у місті\nзбирають зараз") }
     static func home_people_left(_ n: Int) -> String { ukrainianPlural(n, "Ще \(n) місце", "Ще \(n) місця", "Ще \(n) місць") }
     static func home_day_free(_ n: Int) -> String { ukrainianPlural(n, "безкоштовна", "безкоштовні", "безкоштовних") }
-    static func detail_bar_free(_ n: Int) -> String { ukrainianPlural(n, "Ще \(n) вільне з \(n)", "Ще \(n) вільні з \(n)", "Ще \(n) вільних з \(n)") }
+    static func detail_bar_free(_ n: Int, _ a1: String) -> String { ukrainianPlural(n, "Ще \(n) вільне з \(a1)", "Ще \(n) вільні з \(a1)", "Ще \(n) вільних з \(a1)") }
     static func onboarding_minutes_ago(_ n: Int) -> String { ukrainianPlural(n, "\(n) хв тому", "\(n) хв тому", "\(n) хв тому") }
     static func create_ticket_seats(_ n: Int) -> String { ukrainianPlural(n, "\(n) місце", "\(n) місця", "\(n) місць") }
     static func pass_tape_next(_ n: Int, _ a0: String) -> String { ukrainianPlural(n, "До «\(a0)» — ще \(n) корінець", "До «\(a0)» — ще \(n) корінці", "До «\(a0)» — ще \(n) корінців") }
