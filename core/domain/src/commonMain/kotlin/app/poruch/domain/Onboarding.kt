@@ -19,9 +19,12 @@ enum class OnboardingStep(val key: String) {
     TOOLS("tools"), PUSH("push")
 }
 
-/** «Як часто збираєте?» Серія в кабінеті лише щотижнева, тож її пропонуємо тільки [WEEKLY]. */
-enum class Frequency(val key: String) {
-    ONCE("once"), MONTHLY("monthly"), WEEKLY("weekly");
+/**
+ * «Як часто збираєте?» Серія в кабінеті лише щотижнева, тож її пропонуємо тільки [WEEKLY]. Під вибором — [previewDates]
+ * дат кожні [previewEveryDays] днів.
+ */
+enum class Frequency(val key: String, val previewDates: Int, val previewEveryDays: Int) {
+    ONCE("once", 1, 7), MONTHLY("monthly", 3, 28), WEEKLY("weekly", 12, 7);
 
     val offersSeries get() = this == WEEKLY
 }
@@ -34,7 +37,18 @@ data class CreateStart(
     val seats: Int? = null,
     val addressHidden: Boolean = false,
     val approvalRequired: Boolean = false
-)
+) {
+    /**
+     * Нова чернетка з відповідей поверх відновленої. [DraftStart.template] редактор обирає одразу, як тапом (назва, жанр,
+     * тривалість), і лише потім ставить решту. Онбординг лише вмикає приховану адресу й схвалення: не відкриває того, що
+     * чернетка вже ховала.
+     */
+    fun applyTo(capacity: Int, addressHidden: Boolean, approvalRequired: Boolean): DraftStart = DraftStart(
+        template, seats ?: template?.seats ?: capacity, addressHidden || this.addressHidden, approvalRequired || this.approvalRequired
+    )
+}
+
+data class DraftStart(val template: MeetupTemplate?, val capacity: Int, val addressHidden: Boolean, val approvalRequired: Boolean)
 
 /**
  * Відповіді онбордингу як є, без висновків: застосунки лише збирають їх і віддають у `finishOnboarding`. Що з них іде в
@@ -80,6 +94,14 @@ data class OnboardingAnswers(
     companion object {
         /** Те, з чого починаються екрани. Swift не бачить аргументів за замовчуванням, тож бере звідси. */
         val Initial = OnboardingAnswers()
+
+        /**
+         * Повторне проходження починається зі збереженого смаку. Кіно знімаємо, поки його плитка схована (прапорець
+         * `cinema`): інакше його не прибрати. Повернути разом із плиткою.
+         */
+        fun from(taste: Taste) = OnboardingAnswers(
+            purpose = taste.purpose, interests = taste.interests - EventCategory.CINEMA, times = taste.times, crowd = taste.crowd
+        )
     }
 }
 
@@ -117,4 +139,11 @@ object OnboardingFlow {
 
     /** Те, що людина збирає, їй і цікаве: стрічка одразу покаже схоже. */
     fun interestsOf(templates: List<MeetupTemplate>): List<EventCategory> = templates.map { it.category }.distinct()
+
+    /** Хто вже відповідав, починає з ролі, а не з вітання. */
+    fun firstStep(taste: Taste): OnboardingStep =
+        if (taste.purpose != null || !taste.isBlank) OnboardingStep.PURPOSE else OnboardingStep.WELCOME
+
+    /** Райони на кроці «Стежити»: лише з межами, за абеткою. */
+    fun districts(all: List<District>): List<District> = all.filter { !it.isLocality }.sortedBy { it.name }
 }
