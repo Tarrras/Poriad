@@ -148,11 +148,9 @@ struct MyEventsView: View, Equatable {
 
     @ViewBuilder private func content(_ board: MyEventsBoard?) -> some View {
         if tab == .tickets {
-            let events = view.myEvents
+            let screen = view
             ScrollView {
-                TicketsSection(tickets: view.tickets, past: view.pastTickets) { ticket in
-                    events.first { $0.id == ticket.eventId }?.category ?? .unknown
-                }
+                TicketsSection(tickets: screen.tickets, past: screen.pastTickets) { screen.categoryOf(ticket: $0) }
             }
             .morphScrollable()
         } else if !signedIn, (board?.savedAhead ?? 0) == 0 {
