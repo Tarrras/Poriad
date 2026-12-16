@@ -142,13 +142,20 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
 - **Components** ([Live.swift](../../iosApp/Poruch/DesignSystem/Live.swift)): `liveWhileVisible` (on screen,
   ≥ 35 % on iOS 18 via `onScrollVisibilityChange`, and the scene active), `CountdownChip` (a `TimelineView` that
   ticks once a minute, every second in the last hour, and stops off screen), `RollingNumber`, `SeatDots` /
-  `SeatMeter` from the core `SeatLayout`, `GoingStamp`, `GenreTag`, `StubTicket` (paint stub with the time + cream
+  `SeatMeter` from the core `SeatLayout` (seats taken outside Poriad are a muted fill, never an outline, so they don't
+  read as free), `GoingStamp`, `InkStamp` («Ви організатор» / «За посиланням»: ink, slaps in 620 ms after the ticket
+  appears), `GenreTag`, `StubTicket` (paint stub with the time + cream
   face), `FlowRow`. VoiceOver reads the countdown and the seats as one sentence each
   (`countdownText`, `seatsSentence`); tickets combine into one element via `ticketAccessibility`.
 - **Detail** (`DetailHero.swift`): the big ticket with perforation, live countdown, seats and the going stamp.
 - **Home** (`HomeWorlds.swift`): two worlds. «Афіша» is the day panel (`dayChips`, `day`, `dayCount` from the core)
-  with a rail of tickets; «Від людей» is the orange panel with a fan of meetups that fills its seats, then the people
-  feed. Accessibility sizes switch rails to wrapped text and grids to one column.
+  with a rail of tickets; «Від людей» puts the city's open meetups first (count, tickets, «Усі N»), then the orange
+  panel with the fan of example meetups; with no meetups the fan stands alone on top. The fan deals once per app
+  launch and only when on screen; seat filling and the tour also run only on screen. Each fan ticket is one
+  `drawingGroup` layer with a paper drop (`StubTicket(drop:)`, an offset silhouette, no blur), its content does not
+  animate on a regroup and it does not shrink on press: a blurred shadow or animated content on a rotating ticket was
+  re-rasterized every frame and dropped frames (same approach as Android). Accessibility sizes switch rails
+  to wrapped text and grids to one column.
 - **Map** (`EventMap.swift`): stub pins, a glow per genre, 3D buildings in tilt only, light columns over events that
   are underway, the «Встигнути з» carousel.
 - **Create** (`CreateLive.swift`): the choice sheet, the draft ticket above the form, template mini-tickets, the
@@ -159,8 +166,9 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
   touch.
 - **Organizer detail** ([OrgDetail.swift](../../iosApp/Poruch/Features/Detail/OrgDetail.swift)): when
   `DetailScreenState.organizer` and the event is not a listing, `EventDetailView` shows `orgSections` instead of the
-  guest sections: the hall (`HallSeats` from `seats`, queue seats after a dash, faces), join requests as tickets
-  (approve, or decline after confirmation), questions, the chat card (`chatUnread`), ratings once it ended, facts,
+  guest sections: the hall (`HallSeats` from `seats`: via Poriad = paint + initial, or a person glyph when the name
+  is not known, i.e. attendees not loaded or past the list; outside Poriad = muted fill + glyph; queue seats after a
+  dash; faces), join requests as tickets (decline : approve = 1 : 1.35; decline after confirmation), questions, the chat card (`chatUnread`), ratings once it ended, facts,
   then edit / cancel (edit only before the start, from full details). The sticky bar shows seats left or the queue,
   and its button is promote / share with a friend, «Повторити» after the end (`canRepeat`, `repeatDraft`) or a disabled
   «Скасовано».
