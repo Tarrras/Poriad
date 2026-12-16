@@ -41,16 +41,16 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -66,7 +66,6 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -87,6 +86,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import app.poruch.android.R
+import app.poruch.android.ui.PoruchType
 import app.poruch.android.ui.Corner
 import app.poruch.android.ui.GenreTag
 import app.poruch.android.ui.Motion
@@ -118,7 +118,6 @@ private fun <T> live(spec: AnimationSpec<T>): AnimationSpec<T> = if (Poruch.redu
 
 private fun <T> bouncy(bounce: Float = 0.25f) = spring<T>(dampingRatio = 1f - bounce, stiffness = Spring.StiffnessLow)
 
-private val PAPER_LINE = Color(0xFFE6DDCB)
 
 /** Тихий фон фарби на поверхні: `color-mix(фарба N%, surface)`. */
 @Composable
@@ -200,7 +199,7 @@ private val FAN = listOf(-34f, -17f, 0f, 17f, 34f)
 
 @Composable
 private fun FanCard(category: EventCategory, label: String, modifier: Modifier) {
-    val shape = TicketShape(132.dp, vertical = true, radius = 16.dp, notch = 7.dp)
+    val shape = TicketShape(132.dp, vertical = true, radius = Corner.ticket, notch = 7.dp)
     Column(
         modifier.size(124.dp, 196.dp).paperDrop(shape).clip(shape).background(Paper.face)
     ) {
@@ -211,15 +210,15 @@ private fun FanCard(category: EventCategory, label: String, modifier: Modifier) 
         ) { Icon(categoryIcon(category), null, Modifier.size(30.dp), tint = genrePrint(category)) }
         Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Text(label, style = heavy(20f), color = Paper.print, maxLines = 1, softWrap = false)
-            Box(Modifier.size(70.dp, 5.dp).background(PAPER_LINE, CircleShape))
-            Box(Modifier.size(44.dp, 5.dp).background(PAPER_LINE, CircleShape))
+            Box(Modifier.size(70.dp, 5.dp).background(Paper.line, CircleShape))
+            Box(Modifier.size(44.dp, 5.dp).background(Paper.line, CircleShape))
         }
     }
 }
 
 @Composable
 private fun FrontTicket(slogan: String, modifier: Modifier) {
-    val shape = TicketShape(88.dp, radius = 20.dp, notch = 9.dp)
+    val shape = TicketShape(88.dp, radius = Corner.ticketLarge, notch = 9.dp)
     Row(modifier.size(300.dp, 168.dp).paperDrop(shape, 8.dp).clip(shape).background(Paper.face)) {
         Box(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 18.dp), contentAlignment = Alignment.CenterStart) {
             Text(slogan, style = heavy(40f, 37.6f, -0.8f), color = Paper.print, maxLines = 2)
@@ -238,7 +237,7 @@ internal fun RoleCard(category: EventCategory, icon: ImageVector, title: String,
     val paint = genrePaint(category)
     val fill by animateFloatAsState(if (on) 1f else 0f, live(tween(350, easing = Motion.ease)), label = "role-fill")
     val check by animateFloatAsState(if (on) 1f else 0f, live(bouncy(0.3f)), label = "role-check")
-    val shape = TicketShape(72.dp, radius = 20.dp, notch = 7.dp, fromStart = true)
+    val shape = TicketShape(72.dp, radius = Corner.ticketLarge, notch = 7.dp, fromStart = true)
     val face = tint(paint, 0.14f)
     Row(
         Modifier.fillMaxWidth().heightIn(min = 92.dp).height(IntrinsicSize.Min).clip(shape)
@@ -256,7 +255,7 @@ internal fun RoleCard(category: EventCategory, icon: ImageVector, title: String,
         Box(Modifier.weight(1f).fillMaxHeight().background(face), contentAlignment = Alignment.CenterStart) {
             Column(Modifier.padding(start = 14.dp, end = 40.dp, top = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(title, style = heavy(24f, 22.8f, -0.24f), color = colors.ink)
-                Text(hint, fontSize = 14.sp, lineHeight = 17.5.sp, fontWeight = FontWeight.Medium, color = colors.inkSecondary)
+                Text(hint, style = PoruchType.note, color = colors.inkSecondary)
             }
             Icon(
                 PoruchIcons.check, null,
@@ -277,7 +276,7 @@ internal fun GenreTile(category: EventCategory, label: String, on: Boolean, modi
     val check by animateFloatAsState(if (on) 1f else 0f, live(bouncy(0.3f)), label = "tile-check")
     val text by animateColorAsState(if (on) print else colors.ink, live(tween(300)), label = "tile-text")
     val face = tint(paint, 0.18f)
-    val shape = TicketShape(50.dp, radius = 16.dp, notch = 6.dp, fromStart = true)
+    val shape = TicketShape(50.dp, radius = Corner.ticket, notch = 6.dp, fromStart = true)
     Row(
         modifier.fillMaxWidth().height(64.dp).clip(shape)
             .semantics { selected = on }
@@ -396,7 +395,7 @@ internal fun CrowdSeats(seats: Int, hint: String) {
         }
     }
     Text(
-        hint, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium, color = Poruch.colors.inkSecondary,
+        hint, style = PoruchType.note, color = Poruch.colors.inkSecondary,
         modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite }
     )
 }
@@ -445,7 +444,7 @@ internal fun FirstMeetTicket(category: EventCategory, label: String, genre: Stri
     val print = genrePrint(category)
     val blur by animateDpAsState(if (hidden) 5.dp else 0.dp, live(tween(400)), label = "address-blur")
     val badge by animateFloatAsState(if (approve) 1f else 0f, live(tween(450, easing = Motion.springy)), label = "badge")
-    val shape = TicketShape(96.dp, radius = 20.dp, notch = 9.dp)
+    val shape = TicketShape(96.dp, radius = Corner.ticketLarge, notch = 9.dp)
     Row(Modifier.fillMaxWidth().heightIn(min = 150.dp).height(IntrinsicSize.Min).shadow(16.dp, shape).clip(shape).background(Paper.face).clearAndSetSemantics { }) {
         Column(Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -504,7 +503,7 @@ internal fun FirstMeetTicket(category: EventCategory, label: String, genre: Stri
 internal fun LineSwitch(title: String, on: Boolean, onToggle: () -> Unit) {
     val colors = Poruch.colors
     val knob by animateFloatAsState(if (on) 1f else 0f, live(tween(350, easing = Motion.springy)), label = "switch")
-    val track by animateColorAsState(if (on) Color(0xFF4FA85A) else colors.hairline, live(tween(250)), label = "switch-track")
+    val track by animateColorAsState(if (on) Paper.switchOn else colors.hairline, live(tween(250)), label = "switch-track")
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(top = 8.dp)
             .drawWithContent { drawContent(); drawLine(colors.hairline, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx()) }
@@ -576,7 +575,7 @@ internal fun ToolRow(icon: ImageVector, text: String, tint: Color, modifier: Mod
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Icon(icon, null, Modifier.size(22.dp), tint = tint)
-        Text(text, fontSize = 15.sp, lineHeight = 19.5.sp, fontWeight = FontWeight.Medium, color = colors.ink)
+        Text(text, style = PoruchType.label, color = colors.ink)
     }
 }
 
@@ -606,7 +605,7 @@ internal fun AnnouncePrint(
             PoruchIcons.arrowRight, null, Modifier.offset(x = 158.dp, y = 72.dp).size(24.dp).graphicsLayer { alpha = back },
             tint = colors.inkSecondary
         )
-        val shape = TicketShape(104.dp, vertical = true, radius = 16.dp, notch = 7.dp)
+        val shape = TicketShape(104.dp, vertical = true, radius = Corner.ticket, notch = 7.dp)
         Column(
             Modifier.align(Alignment.TopEnd).padding(top = 12.dp).size(160.dp, 150.dp).graphicsLayer {
                 translationX = -90.dp.toPx() * (1f - print); scaleX = 0.7f + 0.3f * print; scaleY = scaleX

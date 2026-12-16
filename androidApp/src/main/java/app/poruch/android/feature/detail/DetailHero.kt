@@ -194,7 +194,7 @@ private fun InviterLine(inviter: Inviter) {
 /** Штамп на обличчі (`screen.heroStamp`): «Ви йдете» зеленим, черга, запит і мало місць — рожевим, скасування — червоним. */
 @Composable
 private fun heroStamp(state: DetailState): Pair<String, Color>? = when (state.screen.heroStamp) {
-    HeroStamp.CANCELLED -> stringResource(R.string.cancelled_short) to PAPER_DANGER
+    HeroStamp.CANCELLED -> stringResource(R.string.cancelled_short) to Paper.danger
     HeroStamp.LISTING -> state.screen.listing?.let { listingStamp(it) }?.let { (text, tone) -> text to tone.onPaper() }
     HeroStamp.LINK_ONLY -> stringResource(R.string.link_only_stamp) to Paper.printSoft
     HeroStamp.ORGANIZING -> stringResource(R.string.you_organize) to Paper.printSoft
@@ -210,7 +210,7 @@ private fun heroStamp(state: DetailState): Pair<String, Color>? = when (state.sc
 private fun BadgeTone.onPaper(): Color = when (this) {
     BadgeTone.Success -> Paper.going
     BadgeTone.Accent -> Paper.hot
-    BadgeTone.Danger -> PAPER_DANGER
+    BadgeTone.Danger -> Paper.danger
     BadgeTone.Brand, BadgeTone.Neutral -> Paper.printSoft
 }
 
@@ -267,4 +267,3 @@ private val COMPACT_AFTER = 240.dp
 /** Висота шапки без смуги статусу: кнопка 44 і поля 10. */
 internal val TOP_BAR = 64.dp
 private val HOST_INK = Paper.note
-private val PAPER_DANGER = Color(0xFFC0392B)

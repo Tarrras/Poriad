@@ -127,7 +127,7 @@ design system and say so in a comment.
 
 **Tokens** ([`Tokens.kt`](../../androidApp/src/main/java/app/poruch/android/ui/Tokens.kt)):
 `PoruchColors` (light/dark), category colour helpers (`categoryColor` raw hue for pins, `categoryInk` for text,
-`categoryStub` for ticket stubs, gradients), `Spacing`, `Corner`/`Radius`, `Elevation`, `PoruchType` (Sofia Sans
+`categoryStub` for ticket stubs, gradients), `Spacing`, `Corner`/`Radius` (`Corner.ticket` 16 for small tickets, `Corner.ticketLarge` 20 for full-width ones), `Elevation`, `Paper` (the cream ticket face and its inks, the same in both themes; raw paper colours live only here), `PoruchType` (Sofia Sans
 Condensed for titles, stubs and stamps; system font elsewhere; plus role aliases matching iOS `PoruchFont`), `Motion`,
 and `PoruchTheme`. Read tokens through `Poruch.colors` and `Poruch.reducedMotion`. Reduced motion is detected from the
 system animator scale being 0.
@@ -139,8 +139,9 @@ system animator scale being 0.
 | `Buttons.kt` | `PrimaryButton`, `SecondaryButton`, `GhostButton` (the only way to make a text action: 48 dp target), `SaveButton`, `RoundAction`, `CreateButton` |
 | `Chips.kt` | `IconPill`, `PoruchChip`, `FollowPill`, `SegmentedPill`, `CategoryTile`, `StatusBadge`, `CountBadge`, `BadgeTone` |
 | `Components.kt` | `Modifier.cardSurface`, `Modifier.pressable` (use instead of bare `clickable`), `ScrimButton`, `PhotoScrim`, tab-bar clearance helpers, `StatusBarBand`, `HairLine`, `CategoryDot`, `Modifier.decorative` |
-| `Ticket.kt` | `TicketShape`, `Ticket` (body + stub behind a perforation), `StubTime`, `StubTile`, `TicketStamp`, `SlamStamp`, `MiniTickets`, `Avatar`, `MetaLine`, `ticketA11yLabel` + `Modifier.ticketSemantics` |
-| `EventCards.kt` / `HomeCards.kt` | `EventRow`, `EventResultRow`, `EventMapCard`, `EventHeroCard`, `CreateEventCard`, `EventImage`/`EventArt`, `eventState`, `EventDescriptor` |
+| `Ticket.kt` | `TicketShape`, `Ticket` (body + stub behind a perforation), `StubTime`, `StubTile`, `TicketStamp`, `MiniTickets`, `Avatar`, `MetaLine`, `ticketA11yLabel` + `Modifier.ticketSemantics` |
+| `EventCards.kt` / `HomeCards.kt` | `EventResultRow`, `EventHeroCard`, `CreateEventCard`, `EventImage`/`EventArt`, `eventState`, `EventDescriptor` |
+| `Live.kt` | live «Корінець»: `LiveTicket` (stub in the genre paint, dotted perforation; its own layout, no intrinsic measuring of the face), `StubClock`, `GenreTag`, `rememberCountdown`/`CountdownChip`, `RollingNumber`, `SeatDots`/`SeatMeter`, `PaperStamp`, `ChromeButton`, `TicketButton`, `DayTicket`, `Modifier.paperDrop` (flat offset shadow for moving tickets instead of a blurred one), `Modifier.panel`, `Modifier.bleed`, `heavy` |
 | `Fields.kt` | `PoruchSearchField`, `PoruchField`, `LabelledField`, `DateTimeField`, `PoruchSwitch`, `rememberBufferedText` |
 | `Rows.kt` | search rows (`ArtistRow`, `PlaceRow`, `DistrictRow`), `LinkRow`, `GroupLabel`, `GroupedRows`, `ZoneBell` |
 | `States.kt` | `PullToRefresh`, `SectionHeader`, `PageHeader`, `EmptyState`/`OfflineState`, `PoruchLoader`, `BannerCard`, `TicketFan`, `NoticeBanner` |

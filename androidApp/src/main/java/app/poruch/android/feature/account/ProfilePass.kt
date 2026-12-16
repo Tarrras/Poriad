@@ -549,7 +549,7 @@ internal fun PassGenres(pass: ProfilePass, next: Event?, onIntent: (ProfileInten
                 },
                 modifier = Modifier.padding(top = 20.dp).fillMaxWidth().pressable { onIntent(ProfileIntent.OpenEvent(event.id)) }
                     .semantics(mergeDescendants = true) { },
-                stubLength = 74.dp, radius = 20.dp, notch = 0.dp
+                stubLength = 74.dp, radius = Corner.ticketLarge, notch = 0.dp
             ) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
                     Text(kicker.uppercase(), style = stubWord(13f, Paper.printSoft))

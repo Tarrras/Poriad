@@ -43,17 +43,17 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,10 +84,8 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
@@ -427,7 +425,7 @@ internal fun CityTicket(
                 }
                 event.listing?.let { listing ->
                     Text(
-                        (if (listing.isWithdrawn) listingStamp(listing)?.first else null) ?: listing.badge(),
+                        listingSource(listing),
                         style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary, maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -632,7 +630,7 @@ private fun FanTicket(
     val paint = genrePaint(kind.category)
     val stub = 96.dp
     val length = stub * LocalDensity.current.fontScale.coerceIn(1f, 1.5f)
-    val shape = remember(length) { TicketShape(length, false, 18.dp, 10.dp, fromStart = true) }
+    val shape = remember(length) { TicketShape(length, false, Corner.ticketLarge, 10.dp, fromStart = true) }
     val queue = filled - kind.seats
     LiveTicket(
         paint, stub = { StubClock(time, day, genrePrint(kind.category), timeSize = 44f, daySize = 12f) },
@@ -646,7 +644,7 @@ private fun FanTicket(
                 onDrawBehind { translate(top = drop) { drawOutline(outline, FAN_DROP) } }
             }
             .pressable(pressedScale = 1f, role = null, shape = shape, onClick = onClick),
-        stubLength = stub, radius = 18.dp
+        stubLength = stub, radius = Corner.ticketLarge
     ) {
         Column(
             Modifier
@@ -748,8 +746,8 @@ internal fun PeopleTicket(event: Event, company: Int?, modifier: Modifier = Modi
             .fillMaxWidth()
             .heightIn(min = 150.dp)
             .ticketSemantics(ticketA11yLabel(event, listOfNotNull(layout?.let { seatsSentence(it) }, status).joinToString(", ")), onClick)
-            .pressable(role = null, shape = RoundedCornerShape(18.dp), onClick = onClick),
-        radius = 18.dp
+            .pressable(role = null, shape = RoundedCornerShape(Corner.ticketLarge), onClick = onClick),
+        radius = Corner.ticketLarge
     ) {
         Column(
             Modifier

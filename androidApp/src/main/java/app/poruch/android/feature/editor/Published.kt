@@ -105,7 +105,7 @@ class PublishedViewModel(private val app: PoruchApp) : MviViewModel<PublishedSta
                         if (published.shareMode == ShareMode.PROMOTE) PublishedEffect.Promote(media(published.id), published.post)
                         // Без мережі — звичайне посилання, а не падіння; скасування не ковтаємо.
                         else PublishedEffect.Friend(
-                            runCatching { app.inviteLink(published.id) }.getOrElse { if (it is CancellationException) throw it else published.link }
+                            try { app.inviteLink(published.id) } catch (e: CancellationException) { throw e } catch (e: Exception) { published.link }
                         )
                     } finally { reduce { copy(sharing = false) } }
                     send(effect)

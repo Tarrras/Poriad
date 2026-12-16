@@ -219,6 +219,16 @@ object Paper {
     val note = Color(0xFF4A4339)
     /** Пласка тінь під квитком замість розмиття. */
     val drop = Color(0x2E000000)
+    /** Скасування й відмова на папері: штамп «Скасовано». */
+    val danger = Color(0xFFC0392B)
+    /** Рядки-заглушки тексту на віялах онбордингу. */
+    val line = Color(0xFFE6DDCB)
+    /** Крапки відриву друком по паперу. */
+    val perforation = Color(0x47140F1F)
+    /** Блідий друк: заголовок квитка, поки поле під ним порожнє. */
+    val pale = Color(0xFFB5AA97)
+    /** Увімкнений перемикач на папері: зелений «Природи». */
+    val switchOn = Color(0xFF4FA85A)
 }
 
 /** Чорнила штампів пропуску, по черзі. */
@@ -286,10 +296,6 @@ fun categoryHeroGradient(category: EventCategory): Brush {
     return Brush.linearGradient(listOf(p.hue, p.partner))
 }
 
-@Composable
-fun heroGradient(): Brush =
-    Poruch.colors.let { Brush.verticalGradient(listOf(it.heroTop, it.heroBottom)) }
-
 /** [Brush], а не колір: місця виклику передають його в `background(brush)`. */
 @Composable
 fun brandGradient(): Brush = SolidColor(Poruch.colors.brand)
@@ -313,6 +319,8 @@ object Corner {
     val xl = 22.dp
     /** Квиток живого «Корінця» і корінець-панель. */
     val ticket = 16.dp
+    /** Великий квиток на всю ширину чи на пів екрана: віяла, гаманець, чернетка, пропуск. */
+    val ticketLarge = 20.dp
     /** Тонова панель (план: радіус 28). */
     val panel = 28.dp
 }
@@ -412,6 +420,8 @@ object PoruchType {
     val stamp = condensed(13.sp, 15.sp, 0.8.sp, heavy = true)
 
     val descriptor = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
+    /** Примітка під полем і на папері: 14/18. */
+    val note = TextStyle(fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
     val lead = TextStyle(fontSize = 17.sp, lineHeight = 25.sp, fontWeight = FontWeight.Normal)
 
     // Ролі з docs/design-system.md — ті самі стилі, що й шкала Material вище, як `PoruchFont` на iOS.

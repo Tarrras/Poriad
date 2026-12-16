@@ -19,8 +19,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.toggleable
@@ -608,7 +606,7 @@ private fun WalletStack(tickets: List<WalletTicket>, category: (WalletTicket) ->
     val title = stringResource(R.string.wallet_title)
     val collapsed = stringResource(R.string.collapsed)
     val gap = 14.dp
-    val shadow = RoundedCornerShape(18.dp)
+    val shadow = RoundedCornerShape(Corner.ticketLarge)
     Layout(
         content = {
             tickets.forEachIndexed { i, ticket ->
@@ -682,8 +680,8 @@ fun WalletTicketCard(
             // Використаний квиток — блідий, як погашений.
             .graphicsLayer { alpha = if (punched) 0.6f else 1f }
             .semantics(mergeDescendants = true) { contentDescription = label }
-            .pressable(shape = RoundedCornerShape(18.dp), onClick = open),
-        stubLength = 76.dp, radius = 18.dp
+            .pressable(shape = RoundedCornerShape(Corner.ticketLarge), onClick = open),
+        stubLength = 76.dp, radius = Corner.ticketLarge
     ) {
         Column(Modifier.align(Alignment.CenterStart).padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(ticket.title, style = heavy(22f, 22.5f), color = Paper.print, maxLines = lines, overflow = TextOverflow.Ellipsis)

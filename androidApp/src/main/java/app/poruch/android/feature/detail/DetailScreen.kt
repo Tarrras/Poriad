@@ -27,71 +27,39 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import app.poruch.domain.ShareMode
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import app.poruch.android.EventMap
 import app.poruch.android.R
 import app.poruch.android.ui.*
-import app.poruch.android.feature.mine.countdownOverline
-import app.poruch.domain.ArtistRole
 import app.poruch.domain.ContactRules
 import app.poruch.domain.Event
 import app.poruch.domain.EventRules
-import app.poruch.domain.EventIndexEntry
 import app.poruch.domain.TitleRules
-import app.poruch.domain.FollowRules
-import app.poruch.domain.CompanionRules
-import app.poruch.domain.Membership
-import app.poruch.domain.EventSession
-import app.poruch.domain.asIndexEntry
-import app.poruch.domain.Gathering
-import app.poruch.domain.EventRating
-import app.poruch.domain.RatingRules
-import app.poruch.domain.RatingTag
-import app.poruch.domain.ReportReason
-import app.poruch.domain.ShelterKind
 import app.poruch.domain.ListingState
 import app.poruch.shared.DetailAction
 import app.poruch.shared.opensPaymentChat
@@ -152,7 +120,6 @@ fun DetailScreen(state: DetailState, onIntent: (DetailIntent) -> Unit, focusRequ
             if (reduced) highlight.snapTo(0f) else highlight.animateTo(0f, tween(600))
         }
     }
-    val toCompany: () -> Unit = { focusAt(companyTop) }
     // «Запити · N» з головної: їдемо до запитів раз, коли вони прийшли й лягли (звідси й пауза).
     var requestsFocused by rememberSaveable { mutableStateOf(false) }
     val requestsReady = focusRequests && state.screen.organizer && state.screen.requests.isNotEmpty()
@@ -164,7 +131,7 @@ fun DetailScreen(state: DetailState, onIntent: (DetailIntent) -> Unit, focusRequ
     }
     var wasMine by remember { mutableStateOf(companyMine) }
     LaunchedEffect(companyMine) {
-        if (companyMine && !wasMine) toCompany()
+        if (companyMine && !wasMine) focusAt(companyTop)
         wasMine = companyMine
     }
     var saves by remember { mutableStateOf(0) }
@@ -256,7 +223,7 @@ fun DetailScreen(state: DetailState, onIntent: (DetailIntent) -> Unit, focusRequ
         StickyAction(
             state, event,
             Modifier.align(Alignment.BottomCenter).onSizeChanged { barHeight = with(density) { it.height.toDp() } },
-            onIntent, toCompany
+            onIntent
         )
         AnimatedVisibility(
             state.boughtPrompt, Modifier.align(Alignment.BottomCenter).padding(bottom = barHeight),
@@ -353,8 +320,7 @@ fun DetailScreen(state: DetailState, onIntent: (DetailIntent) -> Unit, focusRequ
  */
 @Composable
 internal fun StickyAction(
-    state: DetailState, event: Event, modifier: Modifier, onIntent: (DetailIntent) -> Unit,
-    @Suppress("UNUSED_PARAMETER") onShowCompany: () -> Unit = {}
+    state: DetailState, event: Event, modifier: Modifier, onIntent: (DetailIntent) -> Unit
 ) {
     val colors = Poruch.colors
     // Від 1,3 підпис і кнопки — одне під одним: поруч ціна ставала стовпчиком літер.

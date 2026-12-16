@@ -2,7 +2,6 @@ package app.poruch.android.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -10,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -19,7 +17,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -168,67 +165,6 @@ fun EventDescriptor(
     }
 }
 
-@Composable
-fun EventRow(
-    event: Event,
-    modifier: Modifier = Modifier,
-    unread: Int = 0,
-    waitlisted: Boolean = false,
-    /** Рядок замість статусу й категорії. */
-    note: String? = null,
-    trailing: (@Composable () -> Unit)? = null,
-    status: Pair<String, BadgeTone>? = null,
-    onLongClick: (() -> Unit)? = null,
-    onClick: () -> Unit
-) {
-    val colors = Poruch.colors
-    val badge = status ?: eventState(event, waitlisted)
-    val source = event.listing?.takeIf { !it.isWithdrawn }?.let { it.badge() }
-    val unreadLabel =
-        if (unread > 0) stringResource(R.string.unread_messages_a11y, unread) else null
-    Row(
-        modifier
-            .fillMaxWidth()
-            .ticketSemantics(
-                ticketA11yLabel(event, note ?: listOfNotNull(badge?.first, source).joinToString(", ")), onClick, status = unreadLabel,
-                longClick = onLongClick
-            )
-            .pressable(onLongClick = onLongClick, onClick = onClick)
-            .padding(horizontal = Spacing.lg, vertical = Spacing.md),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        StubTile(event)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            Text(
-                event.displayTitle, style = PoruchType.brandTitle3, color = colors.ink,
-                maxLines = 2, overflow = TextOverflow.Ellipsis
-            )
-            when {
-                note != null -> Text(
-                    note,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.inkSecondary,
-                    maxLines = 1
-                )
-
-                // Джерело афіші — тихим підписом, а не штампом: штамп витісняв жанр і місце з усіх рядків афіші.
-                else -> {
-                    badge?.let { TicketStamp(it.first, it.second, modifier = Modifier.padding(top = 2.dp)) }
-                    MovedLine(event)
-                    EventDescriptor(event)
-                    source?.let {
-                        Text(it, style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-            }
-        }
-        if (unread > 0) CountBadge(unread)
-        if (trailing != null) trailing()
-        else Icon(PoruchIcons.chevronRight, null, Modifier.size(18.dp), tint = colors.inkTertiary)
-    }
-}
-
 private fun placeWithCity(event: Event): String {
     val place = event.placeLabel
     return if (event.city.isBlank() || place == event.city || place.startsWith(event.city + ",")) place
@@ -346,55 +282,3 @@ fun artistKindLabel(kind: ArtistKind?): String? = when (kind) {
     ArtistKind.COMPANY -> stringResource(R.string.artist_kind_company)
     ArtistKind.PERSON, null -> null
 }
-
-@Composable
-fun EventMapCard(
-    event: Event, modifier: Modifier = Modifier, focused: Boolean = false,
-    saved: Boolean = false, onSave: (() -> Unit)? = null,
-    elevation: Dp = Elevation.raised,
-    onClick: () -> Unit
-) {
-    val colors = Poruch.colors
-    val state = eventState(event)
-    Ticket(
-        ticketStub(event),
-        stub = {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                if (onSave != null) SaveButton(saved, onSave)
-                StubTime(event, compact = onSave != null, showsGenre = false)
-            }
-        },
-        modifier = modifier
-            .ticketSemantics(ticketA11yLabel(event, state?.first), onClick, saved, onSave, selected = focused),
-        stubLength = 80.dp, radius = Corner.lg, surface = colors.surfaceRaised, elevation = elevation,
-        outline = if (focused) colors.ink else null, dashed = false, onClick = onClick
-    ) {
-        Row(
-            Modifier.height(mapCardHeight()).padding(start = Spacing.md, end = Spacing.sm),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            EventImage(event, Modifier.size(76.dp).clip(Radius.sm))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                // Назва поступається штампу: слот картки фіксований, і довга назва інакше виштовхує його за край.
-                Text(
-                    event.displayTitle,
-                    style = PoruchType.brandTitle3,
-                    color = colors.ink,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                val artists = artistsLine(event)
-                if (state != null) TicketStamp(state.first, state.second)
-                else if (artists != null) MetaLine(PoruchIcons.person, artists)
-                else EventDescriptor(event)
-                peoplePrice(event)?.let { MetaLine(PoruchIcons.ticket, it) }
-            }
-        }
-    }
-}
-
-/** З великим шрифтом — до 1.6 раза, щоб назва й місце не обрізались. */
-@Composable
-fun mapCardHeight(): Dp = 112.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)

@@ -347,7 +347,7 @@ private fun Feed(state: ChatState, onIntent: (ChatIntent) -> Unit) {
 private fun Note(text: String) {
     val colors = Poruch.colors
     Text(
-        text, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium, color = colors.inkTertiary, textAlign = TextAlign.Center,
+        text, style = PoruchType.descriptor, color = colors.inkTertiary, textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 6.dp)
             .background(colors.surface, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 10.dp)
     )
@@ -552,7 +552,7 @@ private fun bubbleShape(mine: Boolean, last: Boolean): RoundedCornerShape {
 private fun ClosedNote() {
     val colors = Poruch.colors
     Text(
-        stringResource(R.string.chat_read_only), fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium,
+        stringResource(R.string.chat_read_only), style = PoruchType.label,
         color = colors.inkSecondary, textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth().background(colors.surface).navigationBarsPadding().padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 16.dp)
     )
@@ -646,7 +646,7 @@ private fun MessageActions(state: ChatState, message: ChatMessage, onIntent: (Ch
         }
         Column(Modifier.padding(horizontal = Spacing.page).padding(bottom = Spacing.section)) {
             Text(
-                message.body, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, color = colors.inkSecondary,
+                message.body, style = PoruchType.label, color = colors.inkSecondary,
                 maxLines = 3, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 12.dp)
                     .background(colors.surfaceMuted, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 12.dp)

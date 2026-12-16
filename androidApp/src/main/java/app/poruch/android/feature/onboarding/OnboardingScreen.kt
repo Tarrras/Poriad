@@ -208,7 +208,7 @@ private fun Question(title: String, hint: String?, content: @Composable ColumnSc
     Column(Modifier.padding(top = 22.dp, bottom = Spacing.lg)) {
         Text(title, style = heavy(46f, 42.3f, -1.15f), color = colors.ink, modifier = Modifier.semantics { heading() })
         if (hint != null) Text(
-            hint, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium, color = colors.inkSecondary,
+            hint, style = PoruchType.label, color = colors.inkSecondary,
             modifier = Modifier.padding(top = 10.dp)
         )
         Column(Modifier.padding(top = 18.dp)) { content() }
@@ -443,7 +443,7 @@ private fun SmallStep(state: OnboardingState, onIntent: (OnboardingIntent) -> Un
         LineSwitch(stringResource(R.string.onboarding_small_hidden), state.addressHidden) { onIntent(OnboardingIntent.ToggleAddressHidden) }
         LineSwitch(stringResource(R.string.onboarding_small_approve), state.approve) { onIntent(OnboardingIntent.ToggleApprove) }
         Text(
-            stringResource(R.string.onboarding_small_cancel), fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium,
+            stringResource(R.string.onboarding_small_cancel), style = PoruchType.note,
             color = colors.inkSecondary,
             modifier = Modifier.padding(top = 10.dp).fillMaxWidth()
                 .drawWithContent { drawContent(); drawLine(colors.hairline, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx()) }
@@ -541,7 +541,7 @@ private fun ToolsStep(state: OnboardingState, onIntent: (OnboardingIntent) -> Un
             demo.tools.forEach { (icon, text) -> ToolRow(icon, stringResource(text), panelColors(PanelTone.Violet).fill) }
         }
         Text(
-            stringResource(R.string.onboarding_tools_cabinet), fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium,
+            stringResource(R.string.onboarding_tools_cabinet), style = PoruchType.note,
             color = colors.inkSecondary, modifier = Modifier.padding(top = 12.dp)
         )
     }

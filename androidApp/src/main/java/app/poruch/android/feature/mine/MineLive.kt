@@ -180,7 +180,7 @@ internal fun PanelRequest(request: JoinRequest, accept: String, enabled: Boolean
     Column(
         Modifier
             .fillMaxWidth()
-            .background(Paper.print.copy(alpha = 0.28f), RoundedCornerShape(18.dp))
+            .background(Paper.print.copy(alpha = 0.28f), Radius.lg)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -214,7 +214,7 @@ internal fun PanelDeclined(request: JoinRequest, onUndo: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .heightIn(min = 52.dp)
-            .background(Paper.print.copy(alpha = 0.28f), RoundedCornerShape(18.dp))
+            .background(Paper.print.copy(alpha = 0.28f), Radius.lg)
             .padding(horizontal = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         verticalAlignment = Alignment.CenterVertically
@@ -247,7 +247,7 @@ internal fun MineRow(
             .heightIn(min = 92.dp)
             .ticketSemantics(label, onClick, saved, onSave, longClick = onLongClick)
             .pressable(role = null, shape = RoundedCornerShape(16.dp), onLongClick = onLongClick, onClick = onClick),
-        stubLength = 76.dp, radius = 16.dp, face = Poruch.colors.surface
+        stubLength = 76.dp, radius = Corner.ticket, face = Poruch.colors.surface
     ) {
         Column(
             Modifier
@@ -277,7 +277,7 @@ internal fun TakenBar(room: Gathering, event: Event) {
 @Composable
 internal fun PastCard(event: Event, note: String, score: String?, action: Pair<String, () -> Unit>?, onClick: () -> Unit) {
     val colors = Poruch.colors
-    val card = RoundedCornerShape(18.dp)
+    val card = Radius.lg
     // Дату квиток уже називає: до речення — лише оцінка.
     val label = ticketA11yLabel(event, score)
     Row(

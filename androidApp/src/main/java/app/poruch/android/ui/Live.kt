@@ -81,6 +81,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import app.poruch.android.R
+import app.poruch.domain.Listing
 import app.poruch.domain.Countdown
 import app.poruch.domain.Event
 import app.poruch.domain.SeatLayout
@@ -544,12 +545,13 @@ fun heavy(size: Float, line: Float = size, tracking: Float = 0f): TextStyle =
 
 /** Рядок «місце · джерело» на папері: афіша завжди підписана джерелом (docs/event-ingestion.md §8). */
 @Composable
-fun placeAndSource(event: Event): String {
-    val source = event.listing?.let { listing ->
-        (if (listing.isWithdrawn) listingStamp(listing)?.first else null) ?: listing.badge()
-    }
-    return listOfNotNull(event.placeLabel.takeIf { it.isNotBlank() }, source).joinToString(" · ")
-}
+fun placeAndSource(event: Event): String =
+    listOfNotNull(event.placeLabel.takeIf { it.isNotBlank() }, event.listing?.let { listingSource(it) }).joinToString(" · ")
+
+/** Джерело афіші на картці (атрибуція обов'язкова): продавець чи «Знято з продажу». */
+@Composable
+fun listingSource(listing: Listing): String =
+    (if (listing.isWithdrawn) listingStamp(listing)?.first else null) ?: listing.badge()
 
 /** Квиток рейки дня й каруселі мапи, 282 × 128: корінець з часом, на папері — відлік, назва, місце. */
 @Composable

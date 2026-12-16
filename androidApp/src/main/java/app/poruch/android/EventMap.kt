@@ -38,7 +38,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.poruch.android.ui.Poruch
 import app.poruch.android.ui.PoruchColors
 import app.poruch.android.ui.categories
-import app.poruch.android.ui.categoryColor
 import app.poruch.android.ui.categoryIcon
 import app.poruch.android.ui.genrePaint
 import app.poruch.android.ui.genrePrint

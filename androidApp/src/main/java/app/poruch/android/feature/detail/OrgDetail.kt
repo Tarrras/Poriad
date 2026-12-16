@@ -153,7 +153,7 @@ internal fun OrgPeople(state: DetailState, room: Gathering, onIntent: (DetailInt
         Text(line, style = heavy(19f, 21f), color = colors.ink, modifier = Modifier.padding(top = 12.dp).clearAndSetSemantics { })
         if (room.outside > 0) Text(
             pluralStringResource(R.plurals.detail_seats_outside, room.outside, room.outside),
-            fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium, color = colors.inkSecondary,
+            style = PoruchType.note, color = colors.inkSecondary,
             modifier = Modifier.padding(top = 6.dp)
         )
         if (people.isNotEmpty()) {
@@ -168,7 +168,7 @@ internal fun OrgPeople(state: DetailState, room: Gathering, onIntent: (DetailInt
                 }
                 Text(
                     if (names.size > 4) stringResource(R.string.org_faces_more, names.take(4).joinToString(", "), names.size - 4) else names.joinToString(", "),
-                    fontSize = 15.sp, lineHeight = 19.5.sp, fontWeight = FontWeight.Medium, color = colors.inkSecondary,
+                    style = PoruchType.label, color = colors.inkSecondary,
                     modifier = Modifier.weight(1f).offset(x = (-8 * minOf(people.size, 3)).dp)
                 )
             }
@@ -215,7 +215,7 @@ private fun HallSeat(index: Int, kind: Hall, seen: Boolean, person: Attendee?) {
                     drawRoundRect(face, cornerRadius = r)
                     val dot = 2.dp.toPx()
                     drawLine(
-                        Color(0x47140F1F), Offset(4.dp.toPx(), 13.dp.toPx()), Offset(size.width - 4.dp.toPx(), 13.dp.toPx()), dot,
+                        Paper.perforation, Offset(4.dp.toPx(), 13.dp.toPx()), Offset(size.width - 4.dp.toPx(), 13.dp.toPx()), dot,
                         cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, dot * 2))
                     )
                 }
@@ -290,7 +290,7 @@ internal fun OrgRequests(state: DetailState, onIntent: (DetailIntent) -> Unit, h
                 contentAlignment = Alignment.Center
             ) { Text("${state.screen.requests.size}", style = heavy(16f), color = Paper.face) }
         }
-        val shape = TicketShape(74.dp, radius = 20.dp, notch = 9.dp, fromStart = true)
+        val shape = TicketShape(74.dp, radius = Corner.ticketLarge, notch = 9.dp, fromStart = true)
         state.screen.requests.forEach { person ->
             val open = stringResource(R.string.person_open, person.name)
             Row(Modifier.padding(top = 12.dp).fillMaxWidth().height(IntrinsicSize.Min).clip(shape).background(Paper.face)) {
@@ -312,10 +312,10 @@ internal fun OrgRequests(state: DetailState, onIntent: (DetailIntent) -> Unit, h
                     Text(
                         if (state.screen.payOnline && state.screen.proofInThread(person.userId)) stringResource(R.string.pay_proof_sent)
                         else stringResource(R.string.org_request_wants),
-                        fontSize = 14.sp, lineHeight = 17.5.sp, fontWeight = FontWeight.Medium, color = Paper.printSoft, modifier = Modifier.padding(top = 5.dp)
+                        style = PoruchType.note, color = Paper.printSoft, modifier = Modifier.padding(top = 5.dp)
                     )
                     Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PaperButton(stringResource(R.string.decline), Color(0xFFEFE6D6), Paper.print, Modifier.weight(1f)) { declining = person }
+                        PaperButton(stringResource(R.string.decline), Paper.pencil, Paper.print, Modifier.weight(1f)) { declining = person }
                         if (state.screen.payOnline) PaperButton(stringResource(R.string.request_chat), Paper.print, Paper.face, Modifier.weight(1.35f)) {
                             onIntent(DetailIntent.OpenQuestion(person.userId))
                         }
@@ -418,7 +418,7 @@ internal fun OrgChat(state: DetailState, onIntent: (DetailIntent) -> Unit) {
         if (unread != null) Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             LiveFace(unread.lastAuthorName, null, state.screen.attendees.firstOrNull { it.name == unread.lastAuthorName }?.userId ?: unread.lastAuthorName, 28.dp)
             Text(
-                unread.lastBody, fontSize = 15.sp, lineHeight = 19.5.sp, fontWeight = FontWeight.Medium, color = colors.ink, maxLines = 3,
+                unread.lastBody, style = PoruchType.label, color = colors.ink, maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
                 // Удень raised = surface, і бульбашка зникала на картці.
                 modifier = Modifier.background(if (colors.dark) colors.surfaceRaised else colors.canvas, RoundedCornerShape(16.dp, 16.dp, 16.dp, 6.dp)).padding(horizontal = 12.dp, vertical = 9.dp)
@@ -469,7 +469,7 @@ internal fun OrgRatings(state: DetailState) {
         if (comments.isNotEmpty()) Column(Modifier.padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             comments.forEachIndexed { index, comment ->
                 Text(
-                    comment, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium, color = Paper.print,
+                    comment, style = PoruchType.label, color = Paper.print,
                     modifier = Modifier.fillMaxWidth().rotate(if (index % 2 == 0) -0.6f else 0.5f)
                         .background(Paper.face, RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 14.dp)
                 )

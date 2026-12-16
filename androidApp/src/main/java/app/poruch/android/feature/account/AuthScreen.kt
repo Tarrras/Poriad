@@ -106,7 +106,6 @@ private fun AuthState.step() = when {
     else -> AuthStep.EMAIL
 }
 
-private val PALE = Color(0xFFB5AA97)
 private val TEAR = CubicBezierEasing(0.5f, 0f, 0.9f, 0.4f)
 private val SLAM = CubicBezierEasing(0.55f, 0f, 0.8f, 0.3f)
 private val PRINT = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
@@ -283,7 +282,7 @@ internal fun AuthTicket(
                     kicker.uppercase(), Modifier.background(paint, RoundedCornerShape(6.dp)).padding(start = 8.dp, end = 8.dp, top = 5.dp, bottom = 4.dp),
                     style = stubWord(13f, print).copy(letterSpacing = 0.8.sp)
                 )
-                Text(title, Modifier.padding(top = 12.dp), style = heavy(40f, 38f, -0.8f), color = if (titlePale) PALE else Paper.print)
+                Text(title, Modifier.padding(top = 12.dp), style = heavy(40f, 38f, -0.8f), color = if (titlePale) Paper.pale else Paper.print)
                 Text(body, Modifier.padding(top = 10.dp), fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium, color = Paper.note)
             }
             Box(

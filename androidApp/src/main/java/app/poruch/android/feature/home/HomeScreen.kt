@@ -1,20 +1,11 @@
 package app.poruch.android.feature.home
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.currentStateAsState
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import app.poruch.domain.Countdown
 import app.poruch.domain.EventCategory
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.semantics.heading
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -30,7 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -40,15 +30,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -68,7 +54,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import app.poruch.android.DECK_WEEK
 import app.poruch.android.SAVE_ASKED
 import app.poruch.android.PROMPTS
-import app.poruch.android.LaunchSplash
 import app.poruch.android.R
 import app.poruch.shared.PoruchApp
 import org.koin.compose.koinInject
@@ -80,9 +65,6 @@ import app.poruch.android.platform.openInMaps
 import app.poruch.android.ui.*
 import app.poruch.domain.CityResult
 import app.poruch.domain.Event
-import app.poruch.domain.FeedEntry
-import app.poruch.domain.FeedFilter
-import app.poruch.domain.FeedSource
 import app.poruch.domain.HomeRules
 import app.poruch.domain.RadarDate
 import java.time.LocalDate
