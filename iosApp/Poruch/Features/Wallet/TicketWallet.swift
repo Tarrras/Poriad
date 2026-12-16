@@ -779,18 +779,29 @@ struct TodayTickets: View {
 
 struct TicketsSection: View {
     @Environment(\.appModel) private var appModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var model: AppModel { appModel! }
     let tickets: [WalletTicket]
     var past: [WalletTicket] = []
+    var category: (WalletTicket) -> EventCategory = { _ in .unknown }
     @State private var choosing = false
     @State private var showsPast = false
+    /// Гаманець складений у стос; дотик розкладає квитки один під одним.
+    @State private var spread = false
+    @Namespace private var stack
 
     private func ticketButton(_ ticket: WalletTicket, punched: Bool = false) -> some View {
         let morph = "mine/\(ticket.id)"
         return Button { model.root.shownTicket = TicketRoute(id: ticket.id, morph: morph) } label: {
-            WalletTicketCard(ticket: ticket, punched: punched).morphSource(morph)
+            WalletTicketCard(ticket: ticket, punched: punched, category: category(ticket)).morphSource(morph)
         }
         .buttonStyle(PressableStyle())
+    }
+
+    private func card(_ ticket: WalletTicket) -> some View {
+        WalletTicketCard(ticket: ticket, category: category(ticket))
+            .shadow(color: .black.opacity(0.28), radius: 12, y: 10)
+            .matchedGeometryEffect(id: ticket.id, in: stack)
     }
 
     var body: some View {
@@ -801,11 +812,15 @@ struct TicketsSection: View {
                     actionLabel: Copy.wallet_add_title
                 ) { choosing = true }
             } else {
-                VStack(alignment: .leading, spacing: Space.md) {
-                    SectionHeader(title: Copy.wallet_title)
-                    ForEach(tickets, id: \.id) { ticketButton($0) }
-                    LinkRow(glyph: PoruchIcons.ticket, title: Copy.wallet_add_title, subtitle: Copy.wallet_add_hint) { choosing = true }
-                        .cardSurface()
+                VStack(alignment: .leading, spacing: 18) {
+                    wallet
+                    Button { choosing = true } label: {
+                        Text(Copy.wallet_add_title).font(PoruchFont.ticket(18)).foregroundStyle(Palette.ink)
+                            .frame(maxWidth: .infinity, minHeight: 52)
+                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Palette.ink, lineWidth: 2))
+                    }
+                    .buttonStyle(PressableStyle())
                     if !past.isEmpty {
                         Button { withMotion { showsPast.toggle() } } label: {
                             HStack(spacing: Space.sm) {
@@ -823,10 +838,40 @@ struct TicketsSection: View {
                         }
                     }
                 }
-                .padding(.horizontal, Space.page).padding(.vertical, Space.md)
+                .padding(.horizontal, Space.page).padding(.top, 20).padding(.bottom, Space.md)
             }
         }
         .ticketPicker($choosing)
+    }
+
+    /// Один квиток — одразу кнопка; кілька — стос із зсувом 14 pt, що розкладається пружиною 600 мс.
+    @ViewBuilder private var wallet: some View {
+        if tickets.count < 2 || spread {
+            VStack(spacing: 14) {
+                ForEach(tickets, id: \.id) { ticket in
+                    Button { model.root.shownTicket = TicketRoute(id: ticket.id, morph: "mine/\(ticket.id)") } label: {
+                        card(ticket).morphSource("mine/\(ticket.id)")
+                    }
+                    .buttonStyle(PressableStyle())
+                }
+            }
+        } else if !tickets.isEmpty {
+            Button {
+                withAnimation(reduceMotion ? nil : .spring(duration: 0.6, bounce: 0.25)) { spread = true }
+            } label: {
+                ZStack(alignment: .top) {
+                    ForEach(Array(tickets.prefix(3).enumerated().reversed()), id: \.element.id) { index, ticket in
+                        card(ticket)
+                            .scaleEffect(1 - CGFloat(index) * 0.05, anchor: .top)
+                            .offset(y: CGFloat(index) * 14)
+                    }
+                }
+                .padding(.bottom, CGFloat(min(tickets.count, 3) - 1) * 14)
+            }
+            .buttonStyle(PressableStyle())
+            .accessibilityLabel(Copy.wallet_title)
+            .accessibilityValue(Copy.collapsed)
+        }
     }
 }
 
@@ -880,35 +925,41 @@ private struct TicketPicker: ViewModifier {
 struct WalletTicketCard: View {
     let ticket: WalletTicket
     var punched = false
+    /// Фарба жанру події, до якої прив'язаний квиток; без події — «інше».
+    var category: EventCategory = .unknown
     @Environment(\.dynamicTypeSize) private var typeSize
     /// На великому шрифті корінець ширшає в півтора раза: два рядки обрізали б назву й місце.
     private var lines: Int? { typeSize.isAccessibilitySize ? nil : 2 }
 
     var body: some View {
         let date = parseEventDate(ticket.startsAt)
-        Ticket(stubColor: Palette.ink, stubLength: 84, punched: punched) {
-            VStack(alignment: .leading, spacing: Space.xs) {
-                Text(ticket.title).font(PoruchFont.brandTitle3).foregroundStyle(Palette.ink).lineLimit(lines)
-                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                if let place = ticket.place, !place.isEmpty {
-                    Text(place).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary).lineLimit(lines)
-                }
-                Text(ticketSeats(ticket) ?? Copy.wallet_count(Int(ticket.count)))
-                    .font(PoruchFont.caption).foregroundStyle(Palette.inkTertiary).lineLimit(lines)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(Space.lg)
-        } stub: {
-            VStack(spacing: 2) {
+        StubTicket(paint: paint(category), stub: 76, radius: 18) {
+            VStack(spacing: 5) {
                 if let date {
                     Text(formatter(zone: ticket.timeZone, "HH:mm").string(from: date))
-                        .font(PoruchFont.numeral).monospacedDigit().minimumScaleFactor(0.6).lineLimit(1)
+                        .font(PoruchFont.figure(30, .title)).monospacedDigit().minimumScaleFactor(0.6).lineLimit(1)
                     Text(formatter(zone: ticket.timeZone, "EE d.MM").string(from: date).uppercased())
-                        .font(PoruchFont.overline).kerning(0.6).lineLimit(1).minimumScaleFactor(0.7)
+                        .font(PoruchFont.ticket(10, .caption2)).kerning(0.5).lineLimit(1).minimumScaleFactor(0.7)
                 }
             }
-            .foregroundStyle(Palette.onBrand).padding(.horizontal, Space.sm)
+            .foregroundStyle(paintInk(category)).padding(.horizontal, Space.xs)
+        } content: {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(ticket.title).font(PoruchFont.ticket(22)).foregroundStyle(Palette.paperInk).lineLimit(lines)
+                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                if let place = ticket.place, !place.isEmpty {
+                    Text(place).font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.paperInkSoft).lineLimit(lines)
+                }
+                Text((ticketSeats(ticket) ?? Copy.wallet_count(Int(ticket.count))).uppercased())
+                    .font(PoruchFont.ticket(13, .caption)).kerning(0.6).foregroundStyle(Palette.paperInk).lineLimit(lines)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 14)
         }
+        .frame(minHeight: 132)
+        .overlay(alignment: .topTrailing) {
+            if punched { Circle().fill(Palette.canvas).frame(width: 12, height: 12).padding(14).accessibilityHidden(true) }
+        }
+        .opacity(punched ? 0.7 : 1)
         .accessibilityElement(children: .combine)
         // Минулий — словами для VoiceOver: пробиття видно лише оком.
         .accessibilityLabel(

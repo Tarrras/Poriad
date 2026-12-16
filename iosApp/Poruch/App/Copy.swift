@@ -1169,6 +1169,14 @@ enum Copy {
     static func onboarding_picked(_ a0: String) -> String { "Обрано \(a0)" }
     static let onboarding_picked_none = "Ще нічого не обрано"
     static func onboarding_following(_ a0: String) -> String { "Стежите: \(a0)" }
+    static let mine_you_gather = "ви збираєте"
+    static let mine_wallet_tag = "квиток у гаманці"
+    static let mine_write_all = "Написати всім"
+    static let mine_link = "Посилання"
+    static func mine_wants(_ a0: String) -> String { "\(a0) хоче піти" }
+    static func mine_taken(_ a0: String, _ a1: String) -> String { "\(a0) з \(a1)" }
+    static func mine_seats_full(_ a0: String, _ a1: String) -> String { "\(a0) з \(a1) · повно" }
+    static func mine_seats_queue(_ a0: String, _ a1: String, _ a2: String) -> String { "\(a0) з \(a1) · \(a2) у черзі" }
 
     // ---- Множини: `one` / `few` / `many` за українським правилом, число підставляється замість %d.
     static func media_failed(_ n: Int) -> String { ukrainianPlural(n, "Не вдалося додати \(n) файл. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файли. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файлів. Спробуйте ще раз у редагуванні.") }

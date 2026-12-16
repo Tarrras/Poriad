@@ -365,8 +365,10 @@ struct Thud: ViewModifier {
 struct GenreTag: View {
     let category: EventCategory
     var size: CGFloat = 13
+    /// «Стендап · квиток у гаманці».
+    var suffix: String? = nil
     var body: some View {
-        Text(categoryName(category).uppercased())
+        Text(([categoryName(category)] + [suffix].compactMap { $0 }).joined(separator: " · ").uppercased())
             .font(PoruchFont.ticket(size, .caption)).kerning(size * 0.06)
             .foregroundStyle(paintInk(category))
             .padding(.horizontal, size * 0.6).padding(.top, 5).padding(.bottom, 4)

@@ -1532,4 +1532,12 @@
   <string name="onboarding_picked">Обрано %1$d</string>
   <string name="onboarding_picked_none">Ще нічого не обрано</string>
   <string name="onboarding_following">Стежите: %1$d</string>
+  <string name="mine_you_gather">ви збираєте</string>
+  <string name="mine_wallet_tag">квиток у гаманці</string>
+  <string name="mine_write_all">Написати всім</string>
+  <string name="mine_link">Посилання</string>
+  <string name="mine_wants">%1$s хоче піти</string>
+  <string name="mine_taken">%1$d з %2$d</string>
+  <string name="mine_seats_full">%1$d з %2$d · повно</string>
+  <string name="mine_seats_queue">%1$d з %2$d · %3$d у черзі</string>
 </resources>
