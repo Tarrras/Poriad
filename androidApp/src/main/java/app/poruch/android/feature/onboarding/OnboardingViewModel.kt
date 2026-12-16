@@ -4,7 +4,6 @@ import androidx.lifecycle.viewModelScope
 import app.poruch.android.feature.home.toggle
 import app.poruch.android.mvi.MviViewModel
 import app.poruch.domain.Crowd
-import app.poruch.domain.EventCategory
 import app.poruch.domain.FollowKind
 import app.poruch.domain.OnboardingAnswers
 import app.poruch.domain.OnboardingFlow
@@ -25,13 +24,11 @@ class OnboardingViewModel(private val app: PoruchApp) :
 
     init {
         val taste = app.state.value.taste
-        val answered = taste.purpose != null || taste.interests.isNotEmpty() || taste.times.isNotEmpty() || taste.crowd != Crowd.ANY
+        val answers = OnboardingAnswers.from(taste)
         reduce {
             copy(
-                step = if (answered) OnboardingStep.PURPOSE else step, purpose = taste.purpose,
-                // ponytail: кіно прибираємо з вибраного, поки прапорець `cinema` вимкнений: плитки нема, і зняти його людина
-                // не могла б, а «Готово» зберегло б знову. Повернути разом із плиткою.
-                interests = taste.interests - EventCategory.CINEMA, times = taste.times, crowd = taste.crowd
+                step = OnboardingFlow.firstStep(taste), purpose = answers.purpose,
+                interests = answers.interests, times = answers.times, crowd = answers.crowd
             )
         }
         // Місто ще не відоме (геолокація — після питань), тож артисти з усієї країни.
@@ -45,7 +42,7 @@ class OnboardingViewModel(private val app: PoruchApp) :
         }
         viewModelScope.launch {
             app.state.map { shared ->
-                shared.city.districts.filter { !it.isLocality }.sortedBy { it.name } to
+                OnboardingFlow.districts(shared.city.districts) to
                     shared.zones.mapNotNullTo(HashSet()) { (it as? Zone.Area)?.districtId }
             }.distinctUntilChanged().collect { (districts, followed) ->
                 reduce { copy(districts = districts, followedDistricts = followed) }

@@ -464,12 +464,7 @@ private fun OftenStep(state: OnboardingState, onIntent: (OnboardingIntent) -> Un
             ),
             state.often
         ) { onIntent(OnboardingIntent.PickOften(it)) }
-        val (count, every) = when (state.often) {
-            Frequency.WEEKLY -> 12 to 7
-            Frequency.MONTHLY -> 3 to 28
-            Frequency.ONCE -> 1 to 7
-        }
-        SeriesDates(state.templates.firstOrNull()?.category ?: EventCategory.GAMES, count, every)
+        SeriesDates(state.templates.firstOrNull()?.category ?: EventCategory.GAMES, state.often.previewDates, state.often.previewEveryDays)
         Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             AnimatedVisibility(
                 state.often.offersSeries,

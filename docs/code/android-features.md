@@ -134,7 +134,9 @@ system answer goes to `digestPromptAnswered(granted, "onboarding")`, «Не за
 role and genre tiles that fill with paint, day/evening slot cards, the pill picker with seats, the first-meetup ticket
 that obeys seats/address/approval, series dates, the Instagram post printed as a ticket (tap replays), and the push stack
 (every 2.8 s, stops on touch for good, pauses outside RESUMED, static with reduced motion). Cinema is not offered while the
-`cinema` flag is off (`ponytail` marker). Artists are country-wide (`loadPopularArtists(true)`), at most 8 plus picked ones.
+`cinema` flag is off. A repeat run starts from the saved taste: `OnboardingAnswers.from(taste)` (drops cinema while the
+flag is off), `OnboardingFlow.firstStep(taste)` and `OnboardingFlow.districts(all)`; series dates under OFTEN are
+`Frequency.previewDates` every `previewEveryDays`. Artists are country-wide (`loadPopularArtists(true)`), at most 8 plus picked ones.
 
 ### `home`
 
