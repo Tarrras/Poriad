@@ -228,6 +228,18 @@ an empty composer. Online payment threads show a request bar, proofs (Photo Pick
 decoded off the main thread), "payment received" under the last proof, and a warning with copy-number and report under
 payment details sent to a payer. The feed is a reversed `LazyColumn`; times are in the device zone.
 
+The «Корінець» look: the header carries the event stub (weekday on paper, time in the genre paint; tap → `ChatEffect.OpenEvent`,
+which pops back when the screen below is that event's detail, otherwise opens it) above a dotted perforation. In a
+question thread the organizer sees «Питає …» as the title and the event as the subtitle. The note at the top is
+`chat_disclaimer` in the group chat, `questions_section_hint` / `question_subtitle` in a thread. Days are perforated pills.
+A run is one author within 5 minutes on the same day: the name (plus the genre-painted `organizer_short` badge for the
+organizer) on the first bubble, the face (colour by user id, as on the detail) and the time under the last. Own bubbles are
+ink on the right; the organizer's bubbles, as others see them, mix 30 % genre paint into the surface. Only messages that
+arrive after the first frame rise in (18 dp, scale .94, 500 ms); reduced motion shows them at once. The send button takes
+the genre paint while there is text or while sending (spinner inside). Long press opens the action sheet (copy; report and
+block for others; delete for own, or any for the organizer). A read-only chat shows `chat_read_only` instead of the field
+and drops the "write first" empty state.
+
 ### `editor`
 
 - **EditorViewModel** — one-screen "quick event" ([creation-platform-plan-2026-11.md](../creation-platform-plan-2026-11.md)):

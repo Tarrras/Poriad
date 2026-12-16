@@ -249,6 +249,9 @@ fun ChatRoute(route: Chat, navigator: Navigator) {
     model.effects.handle { effect ->
         when (effect) {
             ChatEffect.Back -> navigator.back()
+            // Прийшли з деталей цієї події — назад до них, а не друга копія в стосі.
+            is ChatEffect.OpenEvent -> if ((navigator.stack.getOrNull(navigator.stack.lastIndex - 1) as? Detail)?.eventId == effect.id) navigator.back()
+                else navigator.openDetail(effect.id)
             is ChatEffect.Copy -> { context.copyText(effect.text); context.toast(R.string.chat_copied) }
         }
     }

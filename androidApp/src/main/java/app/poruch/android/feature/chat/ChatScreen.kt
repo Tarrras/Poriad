@@ -1,12 +1,26 @@
 package app.poruch.android.feature.chat
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
+import app.poruch.android.feature.detail.LiveFace
+import app.poruch.domain.Event
+import java.time.Duration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -24,7 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -48,7 +61,6 @@ import app.poruch.android.feature.detail.rememberImagePicker
 import app.poruch.android.ui.*
 import app.poruch.android.platform.copyText
 import app.poruch.domain.ChatRules
-import app.poruch.domain.Attendee
 import app.poruch.domain.ChatMessage
 import app.poruch.domain.ReportReason
 import app.poruch.domain.TitleRules
@@ -136,42 +148,71 @@ fun ChatScreen(state: ChatState, onIntent: (ChatIntent) -> Unit) {
 @Composable
 private fun Header(state: ChatState, onIntent: (ChatIntent) -> Unit) {
     val colors = Poruch.colors
-    val subtitle = if (state.thread != null) {
-        if (state.organizer) stringResource(
-            if (state.paymentStatus == null && state.personHasWritten) R.string.question_from else R.string.thread_with, personName(state)
-        )
-        else state.organizerProfile?.let { p ->
+    val eventTitle = state.title.takeIf { it.isNotBlank() }?.let(TitleRules::display) ?: stringResource(R.string.chat_title)
+    // Організатор у розмові бачить, хто питає; гість — назву події й хто організатор.
+    val asking = state.thread != null && state.organizer
+    val title = if (asking) stringResource(
+        if (state.paymentStatus == null && state.personHasWritten) R.string.question_from else R.string.thread_with, personName(state)
+    ) else eventTitle
+    val subtitle = when {
+        asking -> eventTitle
+        state.thread != null -> state.organizerProfile?.let { p ->
             listOfNotNull(
                 p.name, memberSince(p.memberSince)?.let { stringResource(R.string.profile_member_since, it) },
                 p.organized.takeIf { it > 0 }?.let { "$it " + pluralStringResource(R.plurals.profile_organized, it) }
             ).joinToString(" · ")
         } ?: stringResource(R.string.question_subtitle)
-    } else if (state.members > 0) stringResource(
-        R.string.chat_subtitle, pluralStringResource(R.plurals.chat_members, state.members, state.members)
-    ) else stringResource(R.string.chat_subtitle_plain)
-    Column {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = Spacing.page, vertical = Spacing.sm),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)
-        ) {
-            Box(
-                Modifier.minimumInteractiveComponentSize().size(40.dp).cardSurface(CircleShape, Elevation.card)
-                    .pressable(onClick = { onIntent(ChatIntent.Back) }),
-                contentAlignment = Alignment.Center
-            ) { Icon(PoruchIcons.arrowLeft, stringResource(R.string.back), Modifier.size(18.dp), tint = colors.ink) }
-            Column(Modifier.weight(1f)) {
-                Text(
-                    state.title.takeIf { it.isNotBlank() }?.let(TitleRules::display) ?: stringResource(R.string.chat_title),
-                    style = PoruchType.brandTitle3,
-                    color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis
-                )
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-            Box(Modifier.size(40.dp).background(colors.surfaceMuted, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(PoruchIcons.chat, null, Modifier.size(18.dp), tint = colors.inkSecondary)
-            }
+        state.members > 0 -> stringResource(R.string.chat_subtitle, pluralStringResource(R.plurals.chat_members, state.members, state.members))
+        else -> stringResource(R.string.chat_subtitle_plain)
+    }
+    val line = colors.hairline
+    Row(
+        Modifier.fillMaxWidth().drawBehind {
+            val dot = 3.dp.toPx()
+            drawLine(
+                line, Offset(Spacing.page.toPx(), size.height - dot / 2), Offset(size.width - Spacing.page.toPx(), size.height - dot / 2), dot,
+                cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, dot * 2))
+            )
+        }.padding(start = Spacing.page, end = Spacing.page, top = Spacing.sm, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            Modifier.size(44.dp).clip(CircleShape).background(colors.surface).pressable(shape = CircleShape) { onIntent(ChatIntent.Back) },
+            contentAlignment = Alignment.Center
+        ) { Icon(PoruchIcons.arrowLeft, stringResource(R.string.back), Modifier.size(20.dp), tint = colors.ink) }
+        Column(Modifier.weight(1f)) {
+            Text(title, style = heavy(21f, 22f), color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                subtitle, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, color = colors.inkSecondary,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp)
+            )
         }
-        HorizontalDivider(color = colors.hairline)
+        state.event?.let { event -> EventStub(event, eventTitle) { onIntent(ChatIntent.OpenEvent) } }
+    }
+}
+
+/** Корінець події в шапці: день папером, година фарбою жанру; тап — до деталей. */
+@Composable
+private fun EventStub(event: Event, title: String, onClick: () -> Unit) {
+    val (day, hour) = remember(event.startsAt, event.timeZone) { chatStub(event) } ?: return
+    val label = "$title, ${fullWhen(event)}"
+    val shape = RoundedCornerShape(12.dp)
+    Column(
+        Modifier.size(58.dp, 54.dp).clip(shape).background(Paper.face).pressable(shape = shape, onClick = onClick)
+            .clearAndSetSemantics { contentDescription = label; role = Role.Button },
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(day.uppercase(), style = heavy(11f, 11f, 0.9f), color = Paper.print, modifier = Modifier.padding(top = 5.dp, bottom = 3.dp))
+        Box(
+            Modifier.fillMaxSize().background(genrePaint(event.category)).drawBehind {
+                val dot = 2.dp.toPx()
+                drawLine(
+                    Paper.face, Offset(0f, dot / 2), Offset(size.width, dot / 2), dot,
+                    cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, dot * 2))
+                )
+            },
+            contentAlignment = Alignment.Center
+        ) { Text(hour, style = heavy(19f, 19f).copy(fontFeatureSettings = "tnum"), color = genrePrint(event.category)) }
     }
 }
 
@@ -224,35 +265,61 @@ private fun PaymentRequestBar(
 private fun Feed(state: ChatState, onIntent: (ChatIntent) -> Unit) {
     val list = rememberLazyListState()
     val zone = remember { ZoneId.systemDefault() }
-    // Список перевернутий: індекс 0 — найновіше внизу. Мітки дня й серії рахуємо від старішого сусіда.
+    val reduced = Poruch.reducedMotion
+    // Перша порція (кеш чи завантаження) не виринає; нове — один раз, і після прокрутки вже ні.
+    // "" — позначка, що першу порцію вже взято (порожній чат теж рахується).
+    val settled = remember(state.eventId, state.thread) { HashSet<String>() }
+    if ("" !in settled && !state.loading) { settled += ""; state.messages.mapTo(settled) { it.id } }
+    // Список перевернутий: індекс 0 — найновіше внизу. Серія — той самий автор у межах 5 хв того ж дня.
     val rows = remember(state.messages) {
         val stamps = state.messages.map { parse(it.createdAt, zone) }
+        fun joined(a: Int, b: Int): Boolean {
+            val x = stamps[a]; val y = stamps[b]
+            return x != null && y != null && x.toLocalDate() == y.toLocalDate() &&
+                state.messages[a].authorId == state.messages[b].authorId && Duration.between(x, y).toMinutes() < GROUP_MINUTES
+        }
         state.messages.indices.reversed().map { i ->
             val previous = if (i > 0) stamps[i - 1] else null
             val current = stamps[i]
             FeedRow(
                 message = state.messages[i],
                 day = if (previous == null || current == null || previous.toLocalDate() != current.toLocalDate()) current?.toLocalDate() else null,
-                continued = previous != null && current != null && state.messages[i - 1].authorId == state.messages[i].authorId &&
-                    java.time.Duration.between(previous, current).toMinutes() < 5
+                first = i == 0 || !joined(i - 1, i),
+                last = i == state.messages.lastIndex || !joined(i, i + 1)
             )
         }
     }
     LaunchedEffect(state.messages.size) {
         if (list.firstVisibleItemIndex <= 1) list.animateScrollToItem(0)
     }
+    val organizerId = state.event?.organizerId
+    val paint = state.event?.let { genrePaint(it.category) } ?: Poruch.colors.surface
+    val print = state.event?.let { genrePrint(it.category) } ?: Poruch.colors.ink
     LazyColumn(
         state = list, reverseLayout = true, modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = Spacing.page, vertical = Spacing.md)
+        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 16.dp)
     ) {
         items(rows.size, key = { rows[it].message.id }) { index ->
             val row = rows[index]
+            val id = row.message.id
+            val rise = remember(id) { Animatable(if (reduced || id in settled) 1f else 0f) }
+            LaunchedEffect(id) {
+                if (rise.value < 1f) rise.animateTo(1f, tween(500, easing = Motion.springy))
+                settled += id
+            }
             Column {
                 row.day?.let { DayLabel(it) }
-                Spacer(Modifier.height(if (row.continued) 3.dp else Spacing.md))
+                Spacer(Modifier.height(if (row.first) 14.dp else 3.dp))
                 val mine = state.isMine(row.message)
                 Bubble(
-                    row.message, row.continued, mine, onIntent,
+                    row.message, row, mine, onIntent,
+                    head = row.first && !mine && state.thread == null,
+                    fromOrganizer = !mine && row.message.authorId == organizerId,
+                    paint = paint, print = print,
+                    modifier = Modifier.graphicsLayer {
+                        val k = rise.value
+                        alpha = k.coerceIn(0f, 1f); translationY = (1f - k) * 18.dp.toPx(); scaleX = 0.94f + 0.06f * k; scaleY = scaleX
+                    },
                     proof = row.message.image?.let { state.proofs[it] }, missing = row.message.image?.let { it in state.missingProofs } == true,
                     payWarning = row.message.paymentDetails && !mine && !state.organizer,
                     decision = if (row.message.id == state.lastProofId) {
@@ -263,8 +330,17 @@ private fun Feed(state: ChatState, onIntent: (ChatIntent) -> Unit) {
         }
         item(key = "rules") {
             Column {
-                Rules()
-                if (state.messages.isEmpty()) {
+                Note(
+                    stringResource(
+                        when {
+                            state.thread == null -> R.string.chat_disclaimer
+                            state.organizer -> R.string.questions_section_hint
+                            else -> R.string.question_subtitle
+                        }
+                    )
+                )
+                // Закритий порожній чат не кличе «напишіть першим»: смужка внизу вже все каже.
+                if (state.messages.isEmpty() && !state.readOnly) {
                     val (title, hint) = when {
                         state.thread == null -> R.string.chat_empty_title to R.string.chat_empty_hint
                         state.paymentStatus != null && state.organizer -> R.string.pay_empty_title_org to R.string.pay_empty_hint_org
@@ -279,17 +355,22 @@ private fun Feed(state: ChatState, onIntent: (ChatIntent) -> Unit) {
     }
 }
 
-private class FeedRow(val message: ChatMessage, val day: LocalDate?, val continued: Boolean)
+private const val GROUP_MINUTES = 5
 
+private class FeedRow(val message: ChatMessage, val day: LocalDate?, val first: Boolean, val last: Boolean)
+
+/** Пояснення вгорі розмови: хто пише й хто бачить. */
 @Composable
-private fun Rules() {
+private fun Note(text: String) {
     val colors = Poruch.colors
-    Row(Modifier.padding(vertical = Spacing.md), horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.Top) {
-        Icon(PoruchIcons.hand, null, Modifier.size(14.dp).padding(top = 1.dp), tint = colors.inkTertiary)
-        Text(stringResource(R.string.chat_disclaimer), style = MaterialTheme.typography.bodySmall, color = colors.inkTertiary)
-    }
+    Text(
+        text, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium, color = colors.inkTertiary, textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 6.dp)
+            .background(colors.surface, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 10.dp)
+    )
 }
 
+/** День перфорованою пігулкою: «Сьогодні», «Вчора» чи дата. */
 @Composable
 private fun DayLabel(day: LocalDate) {
     val colors = Poruch.colors
@@ -299,17 +380,28 @@ private fun DayLabel(day: LocalDate) {
         today.minusDays(1) -> stringResource(R.string.chat_yesterday)
         else -> remember(day) { day.format(dayFormat) }
     }
-    Box(Modifier.fillMaxWidth().padding(top = Spacing.lg), contentAlignment = Alignment.Center) {
+    val line = colors.hairline
+    val dotted = Modifier.height(3.dp).drawBehind {
+        val dot = size.height
+        drawLine(line, Offset(0f, dot / 2), Offset(size.width, dot / 2), dot, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, dot * 2)))
+    }
+    Row(
+        Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 18.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Box(Modifier.weight(1f).then(dotted))
         Text(
-            label.uppercase(), style = MaterialTheme.typography.labelSmall, color = colors.inkSecondary,
-            modifier = Modifier.background(colors.surfaceMuted, CircleShape).padding(horizontal = Spacing.md, vertical = 5.dp)
+            label.uppercase(), style = heavy(13f, 13f, 0.8f), color = colors.inkSecondary,
+            modifier = Modifier.background(colors.surface, CircleShape).padding(start = 10.dp, end = 10.dp, top = 5.dp, bottom = 4.dp)
         )
+        Box(Modifier.weight(1f).then(dotted))
     }
 }
 
 @Composable
 private fun Bubble(
-    message: ChatMessage, continued: Boolean, mine: Boolean, onIntent: (ChatIntent) -> Unit,
+    message: ChatMessage, row: FeedRow, mine: Boolean, onIntent: (ChatIntent) -> Unit,
+    head: Boolean, fromOrganizer: Boolean, paint: Color, print: Color, modifier: Modifier = Modifier,
     proof: ByteArray? = null, missing: Boolean = false,
     payWarning: Boolean = false,
     decision: (@Composable () -> Unit)? = null
@@ -317,44 +409,52 @@ private fun Bubble(
     val colors = Poruch.colors
     val name = message.authorName.ifBlank { stringResource(R.string.chat_member) }
     val time = remember(message.createdAt) { clock(message.createdAt) }
-    val shape = bubbleShape(mine, continued)
+    val shape = bubbleShape(mine, row.last)
     val who = if (mine) stringResource(R.string.chat_you) else name
+    val ink = if (mine) colors.canvas else colors.ink
     Row(
-        Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "$who, $time: ${message.body}" },
+        modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "$who, $time: ${message.body}" },
         horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start, verticalAlignment = Alignment.Bottom
     ) {
-        if (mine) Spacer(Modifier.width(56.dp))
-        else {
-            if (continued) Spacer(Modifier.size(28.dp))
-            else {
+        if (!mine) {
+            if (row.last) {
                 val description = stringResource(R.string.person_open, name)
-                Avatar(
-                    name, message.avatarUrl, 28.dp,
-                    Modifier.semantics { contentDescription = description }.clickable { onIntent(ChatIntent.OpenPerson(message.authorId)) }
+                LiveFace(
+                    name, message.avatarUrl, message.authorId, 32.dp,
+                    Modifier.clip(CircleShape).semantics { contentDescription = description }.clickable { onIntent(ChatIntent.OpenPerson(message.authorId)) }
+                )
+            } else Spacer(Modifier.size(32.dp))
+            Spacer(Modifier.width(8.dp))
+        }
+        Column(Modifier.weight(1f, fill = false).widthIn(max = 272.dp), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
+            if (head) Row(
+                Modifier.padding(start = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(name, style = heavy(15f), color = colors.inkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (fromOrganizer) Text(
+                    stringResource(R.string.organizer_short).uppercase(), style = heavy(11f, 11f, 0.66f), color = print,
+                    modifier = Modifier.background(paint, RoundedCornerShape(5.dp)).padding(start = 6.dp, end = 6.dp, top = 3.dp, bottom = 2.dp)
                 )
             }
-            Spacer(Modifier.width(Spacing.sm))
-        }
-        Column(
-            Modifier.weight(1f, fill = false).widthIn(max = 300.dp).clip(shape)
-                .background(if (mine) colors.brand else colors.surface)
-                .then(if (mine) Modifier else Modifier.border(1.dp, colors.hairline, shape))
-                .combinedClickable(onClick = {}, onLongClick = { onIntent(ChatIntent.Select(message)) })
-                .padding(horizontal = Spacing.md, vertical = Spacing.sm),
-            verticalArrangement = Arrangement.spacedBy(3.dp)
-        ) {
-            if (!mine && !continued) Text(name, style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary)
-            message.image?.let { path -> ProofThumb(path, proof, missing, mine, onIntent) }
-            decision?.invoke()
-            Text(message.body, style = MaterialTheme.typography.bodyLarge, color = if (mine) colors.onBrand else colors.ink)
-            if (payWarning) PaymentNote(remember(message.body) { ChatRules.paymentNumber(message.body) }) { onIntent(ChatIntent.ShowReport(message)) }
-            Text(
-                time, style = PoruchType.caption,
-                color = if (mine) colors.onBrand.copy(alpha = 0.65f) else colors.inkTertiary,
-                modifier = Modifier.align(Alignment.End)
+            Column(
+                Modifier.clip(shape)
+                    .background(if (mine) colors.ink else if (fromOrganizer) lerp(colors.surface, paint, 0.3f) else colors.surface)
+                    .then(if (!mine && !fromOrganizer && colors.dark) Modifier.border(1.dp, colors.hairline, shape) else Modifier)
+                    .pressable(pressedScale = 0.96f, role = null, shape = shape, onLongClick = { onIntent(ChatIntent.Select(message)) }) {}
+                    .padding(horizontal = 13.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                message.image?.let { path -> ProofThumb(path, proof, missing, mine, onIntent) }
+                decision?.invoke()
+                Text(message.body, fontSize = 16.sp, lineHeight = 21.5.sp, fontWeight = FontWeight.Medium, color = ink)
+                if (payWarning) PaymentNote(remember(message.body) { ChatRules.paymentNumber(message.body) }) { onIntent(ChatIntent.ShowReport(message)) }
+            }
+            if (row.last) Text(
+                time, fontSize = 12.sp, lineHeight = 12.sp, fontWeight = FontWeight.Medium, color = colors.inkTertiary,
+                modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 4.dp)
             )
         }
-        if (!mine) Spacer(Modifier.width(56.dp))
+        if (!mine) Spacer(Modifier.width(40.dp))
     }
 }
 
@@ -459,45 +559,41 @@ private fun decodeProof(bytes: ByteArray, side: Int): ImageBitmap? = runCatching
     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })?.asImageBitmap()
 }.getOrNull()
 
-private fun bubbleShape(mine: Boolean, continued: Boolean): RoundedCornerShape {
-    val big = 18.dp; val small = if (continued) 18.dp else 5.dp
+// Хвостик — лише в останнього в серії, з боку автора.
+private fun bubbleShape(mine: Boolean, last: Boolean): RoundedCornerShape {
+    val big = 18.dp; val small = if (last) 6.dp else 18.dp
     return RoundedCornerShape(topStart = big, topEnd = big, bottomStart = if (mine) big else small, bottomEnd = if (mine) small else big)
 }
 
 @Composable
 private fun ClosedNote() {
     val colors = Poruch.colors
-    Column {
-        HorizontalDivider(color = colors.hairline)
-        Row(
-            Modifier.fillMaxWidth().background(colors.surface).padding(Spacing.lg).navigationBarsPadding(),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(PoruchIcons.lock, null, Modifier.size(16.dp), tint = colors.inkSecondary)
-            Text(stringResource(R.string.chat_read_only), style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary)
-        }
-    }
+    Text(
+        stringResource(R.string.chat_read_only), fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium,
+        color = colors.inkSecondary, textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().background(colors.surface).navigationBarsPadding().padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 16.dp)
+    )
 }
 
 @Composable
 private fun Composer(state: ChatState, onIntent: (ChatIntent) -> Unit) {
     val colors = Poruch.colors
     val canSend = state.draft.isNotBlank() && !state.sending
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
     val motion = Motion.quick<Color>(Poruch.reducedMotion)
-    val border by animateColorAsState(if (focused) colors.ink.copy(alpha = 0.35f) else colors.hairline, motion, label = "border")
-    val sendTint by animateColorAsState(if (canSend) colors.brand else colors.inkTertiary, motion, label = "send")
+    val paint = state.event?.let { genrePaint(it.category) } ?: colors.ink
+    val print = state.event?.let { genrePrint(it.category) } ?: colors.canvas
+    val active = canSend || state.sending
+    val sendFill by animateColorAsState(if (active) paint else colors.surface, motion, label = "send")
+    val sendInk by animateColorAsState(if (active) print else colors.inkTertiary, motion, label = "sendInk")
     val picker = rememberImagePicker(ChatRules.PROOF_SIDE) { bytes, _ -> onIntent(ChatIntent.SendProof(bytes)) }
-    Column {
+    val edge = if (colors.dark) Modifier.border(1.dp, colors.hairline, RoundedCornerShape(23.dp)) else Modifier
+    Column(Modifier.fillMaxWidth().background(colors.canvas)) {
         HorizontalDivider(color = colors.hairline)
-        if (state.repeatableDetails != null && state.draft.isEmpty()) Row(
-            Modifier.fillMaxWidth().background(colors.surface).padding(horizontal = Spacing.page).padding(top = Spacing.sm)
-        ) {
+        if (state.repeatableDetails != null && state.draft.isEmpty()) Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(top = Spacing.sm)) {
             Text(
                 stringResource(R.string.pay_details_again),
-                style = PoruchType.caption.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = colors.ink,
-                modifier = Modifier.heightIn(min = 48.dp).clip(CircleShape).background(colors.surfaceMuted)
+                style = PoruchType.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.ink,
+                modifier = Modifier.heightIn(min = 48.dp).clip(CircleShape).background(colors.surface)
                     .clickable(role = Role.Button) { onIntent(ChatIntent.EditDraft(state.repeatableDetails)) }
                     .padding(horizontal = Spacing.md).wrapContentHeight(Alignment.CenterVertically)
             )
@@ -505,26 +601,26 @@ private fun Composer(state: ChatState, onIntent: (ChatIntent) -> Unit) {
         if (state.canSendPaymentProof) Text(
             stringResource(if (picker.failed) R.string.photo_read_failed else R.string.proof_hint),
             style = PoruchType.caption, color = if (picker.failed) colors.danger else colors.inkSecondary,
-            modifier = Modifier.fillMaxWidth().background(colors.surface).padding(horizontal = Spacing.page).padding(top = Spacing.sm)
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(top = Spacing.sm)
         )
         Row(
-            Modifier.fillMaxWidth().background(colors.surface).padding(horizontal = Spacing.page, vertical = Spacing.sm).navigationBarsPadding(),
-            verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             if (state.canSendPaymentProof) Box(
-                Modifier.size(44.dp).background(colors.surfaceMuted, CircleShape)
-                    .pressable(enabled = !state.sending && !picker.reading, onClick = picker.open),
+                Modifier.size(46.dp).clip(CircleShape).background(colors.surface)
+                    .pressable(enabled = !state.sending && !picker.reading, shape = CircleShape, onClick = picker.open),
                 contentAlignment = Alignment.Center
             ) {
-                if (picker.reading) CircularProgressIndicator(Modifier.size(18.dp), color = colors.ink, strokeWidth = 2.dp)
+                if (picker.reading) CircularProgressIndicator(Modifier.size(18.dp), color = colors.ink, strokeWidth = 2.5.dp)
                 else Icon(PoruchIcons.plus, stringResource(R.string.proof_attach), Modifier.size(20.dp), tint = colors.ink)
             }
             BasicTextField(
                 state.draft, { onIntent(ChatIntent.EditDraft(it)) },
-                Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(colors.canvas).border(1.dp, border, RoundedCornerShape(22.dp))
-                    .padding(horizontal = Spacing.lg, vertical = 11.dp),
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.ink), cursorBrush = SolidColor(colors.ink),
-                maxLines = 5, interactionSource = interaction,
+                Modifier.weight(1f).heightIn(min = 46.dp, max = 120.dp).clip(RoundedCornerShape(23.dp)).background(colors.surface).then(edge)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                textStyle = TextStyle(fontSize = 16.sp, lineHeight = 21.5.sp, fontWeight = FontWeight.Medium, color = colors.ink),
+                cursorBrush = SolidColor(colors.ink), maxLines = 5,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, keyboardType = KeyboardType.Text, imeAction = ImeAction.Default),
                 decorationBox = { field ->
                     Box(contentAlignment = Alignment.CenterStart) {
@@ -535,18 +631,19 @@ private fun Composer(state: ChatState, onIntent: (ChatIntent) -> Unit) {
                                     state.organizer -> R.string.question_reply_placeholder
                                     else -> R.string.question_placeholder
                                 }
-                            ), style = MaterialTheme.typography.bodyLarge, color = colors.inkTertiary
+                            ), fontSize = 16.sp, lineHeight = 21.5.sp, fontWeight = FontWeight.Medium, color = colors.inkTertiary
                         )
                         field()
                     }
                 }
             )
             Box(
-                Modifier.size(44.dp).background(sendTint, CircleShape).pressable(enabled = canSend, onClick = { onIntent(ChatIntent.Send) }),
+                Modifier.size(46.dp).clip(CircleShape).background(sendFill)
+                    .pressable(enabled = canSend, shape = CircleShape, onClick = { onIntent(ChatIntent.Send) }),
                 contentAlignment = Alignment.Center
             ) {
-                if (state.sending) CircularProgressIndicator(Modifier.size(18.dp), color = colors.onBrand, strokeWidth = 2.dp)
-                else Icon(PoruchIcons.arrowUp, stringResource(R.string.chat_send), Modifier.size(20.dp), tint = colors.onBrand)
+                if (state.sending) CircularProgressIndicator(Modifier.size(18.dp), color = sendInk, strokeWidth = 2.5.dp)
+                else Icon(PoruchIcons.arrowUp, stringResource(R.string.chat_send), Modifier.size(20.dp), tint = sendInk)
             }
         }
     }
@@ -556,34 +653,33 @@ private fun Composer(state: ChatState, onIntent: (ChatIntent) -> Unit) {
 private fun MessageActions(state: ChatState, message: ChatMessage, onIntent: (ChatIntent) -> Unit) {
     val colors = Poruch.colors
     PoruchSheet({ onIntent(ChatIntent.Select(null)) }) { sheet ->
-        Column(Modifier.padding(horizontal = Spacing.page).padding(bottom = Spacing.section), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        val actions = buildList {
+            add(Triple(R.string.chat_copy, false) { sheet.close { onIntent(ChatIntent.Copy(message)) } })
+            if (!state.isMine(message)) {
+                add(Triple(R.string.chat_report, false) { sheet.close { onIntent(ChatIntent.ShowReport(message)) } })
+                add(Triple(R.string.chat_block, false) { sheet.close { onIntent(ChatIntent.ConfirmBlock(message)) } })
+            }
+            if (state.canDelete(message)) add(Triple(R.string.chat_delete, true) { sheet.close { onIntent(ChatIntent.ConfirmDelete(message)) } })
+        }
+        Column(Modifier.padding(horizontal = Spacing.page).padding(bottom = Spacing.section)) {
             Text(
-                message.body, style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(bottom = Spacing.md)
+                message.body, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, color = colors.inkSecondary,
+                maxLines = 3, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 12.dp)
+                    .background(colors.surfaceMuted, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 12.dp)
             )
-            ActionRow(PoruchIcons.copy, stringResource(R.string.chat_copy)) { sheet.close { onIntent(ChatIntent.Copy(message)) } }
-            if (!state.isMine(message)) ActionRow(PoruchIcons.flag, stringResource(R.string.chat_report)) {
-                sheet.close { onIntent(ChatIntent.ShowReport(message)) }
-            }
-            if (!state.isMine(message)) ActionRow(PoruchIcons.block, stringResource(R.string.chat_block)) {
-                sheet.close { onIntent(ChatIntent.ConfirmBlock(message)) }
-            }
-            if (state.canDelete(message)) ActionRow(PoruchIcons.trash, stringResource(R.string.chat_delete), tone = colors.danger) {
-                sheet.close { onIntent(ChatIntent.ConfirmDelete(message)) }
+            // Аркуш сам кольору surface: підкладки на тон світліші, щоб читались.
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.surfaceMuted)) {
+                actions.forEachIndexed { index, (label, danger, go) ->
+                    if (index > 0) HorizontalDivider(color = colors.hairline)
+                    Text(
+                        stringResource(label), style = heavy(19f), color = if (danger) colors.danger else colors.ink,
+                        modifier = Modifier.fillMaxWidth().pressable(role = Role.Button, onClick = go).heightIn(min = 54.dp)
+                            .padding(horizontal = 18.dp).wrapContentHeight(Alignment.CenterVertically)
+                    )
+                }
             }
         }
-    }
-}
-
-@Composable
-private fun ActionRow(icon: ImageVector, label: String, tone: androidx.compose.ui.graphics.Color? = null, onClick: () -> Unit) {
-    val colors = Poruch.colors
-    Row(
-        Modifier.fillMaxWidth().clip(Radius.sm).pressable(onClick = onClick).padding(horizontal = Spacing.sm, vertical = Spacing.md),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)
-    ) {
-        Icon(icon, null, Modifier.size(20.dp), tint = tone ?: colors.ink)
-        Text(label, style = MaterialTheme.typography.bodyLarge, color = tone ?: colors.ink)
     }
 }
 

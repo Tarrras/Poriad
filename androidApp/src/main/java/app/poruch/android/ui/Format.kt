@@ -236,6 +236,9 @@ fun stubDayLong(event: Event, words: DateWords, now: Instant = Instant.now()): S
 /** «неділя, 20 грудня, 18:00» у «Деталях» організатора. */
 fun fullWhen(event: Event): String = zoned(event)?.format(pattern("EEEE, d MMMM, $HOUR")) ?: event.startsAt
 
+/** «пт» і «19:00» на корінці в шапці чату. */
+fun chatStub(event: Event): Pair<String, String>? = zoned(event)?.let { it.format(pattern("EEE")) to it.format(pattern(HOUR)) }
+
 /** «16 грудня» під словом дня на корінці панелі «Найближча». */
 fun stubDate(event: Event): String? = zoned(event)?.format(pattern("d MMMM"))
 
