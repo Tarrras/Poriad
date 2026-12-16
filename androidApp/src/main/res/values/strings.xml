@@ -1636,4 +1636,8 @@
   <string name="mine_seats_full">%1$d з %2$d · повно</string>
   <string name="mine_seats_queue">%1$d з %2$d · %3$d у черзі</string>
   <string name="onboarding_push_later">Не зараз</string>
+  <string name="orgdetail_wants">хоче піти</string>
+  <string name="orgdetail_details">Деталі</string>
+  <string name="orgdetail_ratings_of">з 5 · оцінок: %1$d</string>
+  <string name="orgdetail_faces_more">%1$s і ще %2$d</string>
 </resources>

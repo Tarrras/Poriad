@@ -79,6 +79,8 @@ enum Palette {
     static let paperInk = Color(light: 0x140F1F, dark: 0x140F1F)
     /// Другорядний друк на кремовому обличчі (місце, «Ваша зустріч»).
     static let paperInkSoft = Color(light: 0x5A5248, dark: 0x5A5248)
+    /// Тиха кнопка на кремовому обличчі («Відхилити»).
+    static let paperMuted = Color(light: 0xEFE6D6, dark: 0xEFE6D6)
     /// Терміновість для тексту й крапок на полотні; заливка чипа — `hotFill` у будь-якій темі.
     static let hot = Color(light: 0xD41E6B, dark: 0xFF5C9F)
     static let hotFill = Color(light: 0xD41E6B, dark: 0xD41E6B)

@@ -525,88 +525,6 @@ extension EventDetailView {
         .accessibilityElement(children: .combine)
     }
 
-    func questions(_ event: Event, _ view: DetailScreenState) -> some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
-            SectionHeader(title: Copy.questions_section)
-            GroupedRows {
-                ForEach(Array(view.questionsWithoutRequests.enumerated()), id: \.element.askerId) { index, question in
-                    if index > 0 { Divider().overlay(Palette.hairline).padding(.leading, Space.lg + 40 + Space.md) }
-                    NavigationLink(value: ChatRoute(id: event.id, thread: question.askerId)) {
-                        HStack(spacing: Space.md) {
-                            let name = question.askerName.isEmpty ? Copy.chat_member : question.askerName
-                            Avatar(name: name, url: question.askerAvatar, size: 40)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(name).font(PoruchFont.cardName).foregroundStyle(Palette.ink).lineLimit(1)
-                                Text(question.lastMine ? "\(Copy.chat_you): \(question.lastBody)" : question.lastBody)
-                                    .font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary).lineLimit(2)
-                            }
-                            Spacer(minLength: 0)
-                            if question.unread > 0 { CountBadge(count: Int(question.unread)) }
-                            PoruchIcon(glyph: PoruchIcons.chevronRight, size: 15).foregroundStyle(Palette.inkTertiary)
-                        }
-                        .padding(.horizontal, Space.lg).padding(.vertical, Space.md).contentShape(Rectangle())
-                    }
-                    .buttonStyle(PressableStyle())
-                    .accessibilityElement(children: .combine)
-                }
-            }
-            Text(Copy.questions_section_hint).font(PoruchFont.caption).foregroundStyle(Palette.inkTertiary)
-        }
-    }
-
-    func joinRequests(_ event: Event, _ view: DetailScreenState) -> some View {
-        VStack(alignment: .leading, spacing: Space.md) {
-            SectionHeader(title: Copy.request_notification_channel)
-            ForEach(view.requests, id: \.userId) { person in
-                VStack(alignment: .leading, spacing: Space.md) {
-                    Button { openPerson(person.userId) } label: {
-                        HStack(spacing: Space.md) {
-                            Avatar(name: person.name, url: person.avatarUrl, size: 36)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(person.name.isEmpty ? Copy.chat_member : person.name)
-                                    .font(PoruchFont.cardName).foregroundStyle(Palette.ink).lineLimit(2)
-                                if view.payOnline && view.proofInThread(userId: person.userId) {
-                                    Text(Copy.pay_proof_sent).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
-                                }
-                            }
-                            Spacer(minLength: 0)
-                        }.contentShape(Rectangle())
-                    }.buttonStyle(.plain).accessibilityLabel(Copy.person_open("\(person.name)"))
-                    .accessibilityValue(view.payOnline && view.proofInThread(userId: person.userId) ? Copy.pay_proof_sent : "")
-                    HStack(spacing: Space.md) {
-                        Spacer(minLength: 0)
-                        // Поля й тло — у мітці: поза міткою SwiftUI зараховує до дотику лише саме слово.
-                        Button { declining = person } label: {
-                            Text(Copy.decline).font(PoruchFont.button).foregroundStyle(Palette.inkSecondary).lineLimit(1).fixedSize()
-                                .tapTarget()
-                        }.buttonStyle(.plain)
-                        if view.payOnline {
-                            let unread = Int(view.unreadInThread(userId: person.userId))
-                            Button { writingTo = ChatRoute(id: event.id, thread: person.userId) } label: {
-                                HStack(spacing: Space.xs) {
-                                    Text(Copy.request_chat).font(PoruchFont.button).foregroundStyle(Palette.onBrand).lineLimit(1).fixedSize()
-                                    if unread > 0 { CountBadge(count: unread) }
-                                }
-                                .padding(.horizontal, Space.lg).frame(height: 40)
-                                .background(Palette.brand, in: buttonShape)
-                                .tapTarget()
-                            }.buttonStyle(PressableStyle())
-                            // Лічильник прихований від VoiceOver: кажемо його в назві кнопки разом з іменем.
-                            .accessibilityLabel(unread > 0 ? "\(Copy.thread_with(person.name)), \(Copy.unread_messages_a11y("\(unread)"))" : Copy.thread_with(person.name))
-                        } else {
-                            Button { model.app.approveMember(eventId: event.id, userId: person.userId) } label: {
-                                Text(Copy.approve).font(PoruchFont.button).foregroundStyle(Palette.onBrand).lineLimit(1).fixedSize()
-                                    .padding(.horizontal, Space.lg).frame(height: 40)
-                                    .background(Palette.brand, in: buttonShape)
-                                    .tapTarget()
-                            }.buttonStyle(PressableStyle())
-                        }
-                    }
-                }.padding(Space.lg).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
-            }
-        }
-    }
-
     func safetyActions(_ view: DetailScreenState) -> some View {
         VStack(alignment: .leading, spacing: Space.md) {
             Divider().overlay(Palette.hairline)
@@ -620,26 +538,12 @@ extension EventDetailView {
         }
     }
 
-    func organizerActions(_ view: DetailScreenState) -> some View {
-        VStack(alignment: .leading, spacing: Space.md) {
-            Divider().overlay(Palette.hairline)
-            // Супутник і почату подію сервер правити не дає: лишається скасувати.
-            let editable = view.companionOf == nil && !view.started
-            if view.canMoveMeet, let event = view.event {
-                SecondaryButton(title: Copy.meet_change, glyph: PoruchIcons.clock) { movingMeet = MeetTarget(at: event.startsAt) }
-            }
-            HStack(spacing: Space.md) {
-                // Лише з повними деталями: з картки (`media = []`) правка стерла б фото й відео.
-                if editable { SecondaryButton(title: Copy.edit, glyph: PoruchIcons.edit, enabled: screen.detailsLoaded) { editing = true } }
-                SecondaryButton(title: Copy.delete_account_cancel, glyph: PoruchIcons.close, tone: Palette.danger) { cancelling = true }
-            }
-        }
-    }
-
     /// Корінець-панель з превʼю: кремовий друк, пунктир відриву вгорі, без бічного корінця.
     func stickyBar(_ event: Event, _ view: DetailScreenState) -> some View {
         VStack(alignment: .leading, spacing: Space.md) {
-            if view.canWantCompany || view.canSeekCompany {
+            if orgView(view) {
+                orgBar(event, view)
+            } else if view.canWantCompany || view.canSeekCompany {
                 // На великому шрифті — одне під одним: кнопка з fixedSize розпирала панель ширше за екран.
                 if typeSize.isAccessibilitySize {
                     summary(view)

@@ -60,7 +60,10 @@ struct DetailTicket: View {
     }
 
     @ViewBuilder private var byline: some View {
-        if let room = view.room, !room.organizerName.isEmpty {
+        if view.organizer {
+            Text([event.placeName, event.address].compactMap { $0?.isEmpty == false ? $0 : nil }.joined(separator: " · "))
+                .font(.system(.subheadline, weight: .semibold)).foregroundStyle(Palette.paperInkSoft)
+        } else if let room = view.room, !room.organizerName.isEmpty {
             HStack(spacing: 10) {
                 Avatar(name: room.organizerName, url: view.organizerAvatar, size: 30)
                 Text(Copy.hosted_by(room.organizerName))
@@ -122,6 +125,8 @@ struct DetailTopBar: View {
     let saved: Bool?
     let back: () -> Void
     let save: () -> Void
+    /// Організатору замість закладки — «Редагувати».
+    var edit: (() -> Void)?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var bumps = 0
 
@@ -130,7 +135,9 @@ struct DetailTopBar: View {
         HStack(spacing: 10) {
             circle(PoruchIcons.chevronLeft, label: Copy.back, action: back)
             Spacer(minLength: 0)
-            if let saved {
+            if let edit {
+                circle(PoruchIcons.edit, label: Copy.edit, action: edit)
+            } else if let saved {
                 Button {
                     bumps += 1
                     save()

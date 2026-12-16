@@ -429,7 +429,7 @@ private struct GoingPanel: View {
 }
 
 /// Для `sheet(item:)`: Kotlin-клас identity не має.
-private struct RepeatDraft: Identifiable {
+struct RepeatDraft: Identifiable {
     let id = UUID()
     let draft: EventDraft
 }

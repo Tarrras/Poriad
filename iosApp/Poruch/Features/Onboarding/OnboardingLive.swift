@@ -297,8 +297,8 @@ func initials(_ name: String) -> String {
     return pair.uppercased()
 }
 
-/// Фарба аватарки без жанру: стабільна від id (сума скалярів, не `hashValue` — той міняється між запусками).
+/// Фарба аватарки з ініціалами (палітра превʼю): стабільна від id (сума скалярів, не `hashValue` — той міняється між запусками).
 func avatarPaint(_ id: String) -> EventCategory {
-    let paints: [EventCategory] = [.music, .outdoors, .art, .comedy, .games, .social, .kids]
+    let paints: [EventCategory] = [.music, .sport, .comedy, .art, .food, .cinema, .outdoors]
     return paints[id.unicodeScalars.reduce(0) { $0 + Int($1.value) } % paints.count]
 }

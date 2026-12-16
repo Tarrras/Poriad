@@ -76,6 +76,7 @@ struct EventDetailView: View, Equatable {
     @State var addingTicket = false
     @State var ticketSource = "bought"
     @State var movingMeet: MeetTarget?
+    @State var repeating: RepeatDraft?
     @Environment(\.scenePhase) var scenePhase
     @Environment(\.dynamicTypeSize) var typeSize
     @Environment(\.openMap) var openMap
@@ -208,8 +209,9 @@ struct EventDetailView: View, Equatable {
                 .refreshable { await screen.refresh() }
                 .overlay(alignment: .top) {
                     DetailTopBar(
-                        scroll: scroll, title: event.displayTitle, saved: view.canSave ? view.saved : nil,
-                        back: { dismiss() }, save: { actions.toggleSaved(event) }
+                        scroll: scroll, title: event.displayTitle, saved: view.canSave && !orgView(view) ? view.saved : nil,
+                        back: { dismiss() }, save: { actions.toggleSaved(event) },
+                        edit: orgView(view) && orgEditable(view) && screen.detailsLoaded ? { editing = true } : nil
                     )
                 }
                 VStack(spacing: Space.sm) {
@@ -252,12 +254,18 @@ struct EventDetailView: View, Equatable {
         // Тут, а не в корені: з мапи деталі відкриваються шторкою, і корінь лежав би під нею.
         .coachMarks([.companion, .invite], enabled: view.canSeekCompany || (view.canInvite && view.signedIn))
         .modifier(DetailSheets(event: event, view: view, editing: $editing, actions: actions))
+        .sheet(item: $repeating) { EventEditor(event: nil, app: model.app, home: model.state, repeated: $0.draft) }
         .modifier(DetailDialogs(event: event, view: view, openingContact: $openingContact, cancelling: $cancelling, declining: $declining, blocking: $blocking, reporting: $reporting, actions: actions))
     }
 
     /// Окремою функцією: в одному виразі компілятор не встигав вивести тип.
     @ViewBuilder
     func sections(_ event: Event, _ view: DetailScreenState) -> some View {
+        if orgView(view) { orgSections(event, view) } else { guestSections(event, view) }
+    }
+
+    @ViewBuilder
+    func guestSections(_ event: Event, _ view: DetailScreenState) -> some View {
         VStack(alignment: .leading, spacing: Space.lg) {
             if let pending = view.pendingMeet, let parent = view.companionOf { meetDecision(event, parent, pending, view) }
             if let goal = view.gather, let room = view.room { gatherBlock(event, goal, room, view) }
@@ -299,12 +307,7 @@ struct EventDetailView: View, Equatable {
             description(event)
             if !view.organizer && !view.othersHere.isEmpty { othersHereSection(view.othersHere, placeName: event.placeName) }
             if view.hasChat || view.contactURL != nil { contact(view) }
-            if view.organizer && !view.requests.isEmpty {
-                joinRequests(event, view).id(requestsSectionID).overlay { companyFlashRing(requestsSectionID).padding(-Space.sm) }
-            }
-            if view.organizer && !view.questionsWithoutRequests.isEmpty { questions(event, view) }
             if view.canRate { RateEventSection(event: event, mine: view.myRating) }
-            if view.organizer && view.ended && !view.cancelled { RatingsSummary(ratings: view.ratings) }
             if view.organizer && !view.cancelled && !view.ended { organizerActions(view) }
             if !view.organizer { safetyActions(view) }
         }
