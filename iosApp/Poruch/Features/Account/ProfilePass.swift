@@ -213,7 +213,7 @@ struct OrganizerPanelCard: View {
         }
         .foregroundStyle(tone.text)
         .padding(.horizontal, 20).padding(.top, 22).padding(.bottom, 20)
-        .background(tone.fill, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .background(tone.fill, in: RoundedRectangle(cornerRadius: Corner.panel, style: .continuous))
     }
 
     private func stat(_ value: Int, _ label: String) -> some View {

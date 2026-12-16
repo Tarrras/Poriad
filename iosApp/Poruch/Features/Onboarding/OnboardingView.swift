@@ -490,8 +490,8 @@ struct OnboardingView: View {
         .foregroundStyle(PanelTone.yellow.text)
         .padding(.horizontal, 20).padding(.top, 26)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(PanelTone.yellow.fill, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .background(PanelTone.yellow.fill, in: RoundedRectangle(cornerRadius: Corner.panel, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Corner.panel, style: .continuous))
         .padding(.horizontal, -4).padding(.top, 16).padding(.bottom, Space.sm)
     }
 

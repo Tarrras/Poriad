@@ -318,9 +318,9 @@ extension EventDetailView {
         return next.prefix(1).uppercased() + next.dropFirst() + " · \(view.queue)"
     }
 
-    /// Обведення карток лише вночі: удень край дає тінь полотна.
+    /// Обведення карток лише вночі (`Palette.edge`): удень край дає тінь полотна.
     private func edge(_ radius: CGFloat) -> some View {
-        RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Palette.hairline, lineWidth: scheme == .dark ? 1 : 0)
+        RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Palette.edge)
     }
 }
 

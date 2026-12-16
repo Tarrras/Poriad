@@ -19,7 +19,7 @@ struct MinePanel<Content: View>: View {
         }
         .foregroundStyle(tone.text)
         .padding(.horizontal, 16).padding(.top, 22).padding(.bottom, 18)
-        .background(tone.fill, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .background(tone.fill, in: RoundedRectangle(cornerRadius: Corner.panel, style: .continuous))
     }
 }
 

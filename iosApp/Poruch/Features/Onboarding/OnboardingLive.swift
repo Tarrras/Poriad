@@ -31,7 +31,7 @@ struct WelcomeFan: View {
         }
         .frame(height: 396).frame(maxWidth: .infinity)
         .background(PanelTone.orange.fill)
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Corner.panel, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Copy.onboarding_live_slogan.replacingOccurrences(of: "\n", with: " "))
         .task {
