@@ -36,7 +36,9 @@ extension EventDetailView {
         case .going: (Copy.going, .success, PoruchIcons.check)
         case .queue: (Copy.in_queue, .accent, PoruchIcons.queue)
         case .pay: (Copy.stamp_pay, .accent, PoruchIcons.queue)
-        default: (Copy.request_pending, .accent, PoruchIcons.queue)
+        case .requested: (Copy.request_pending, .accent, PoruchIcons.queue)
+        case .scarce: view.room.map { (Copy.seats_left("\($0.seatsLeft)"), .accent, nil) }
+        default: nil
         }
     }
 
