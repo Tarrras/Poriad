@@ -111,6 +111,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlin.math.ceil
 import kotlin.math.roundToInt
+import androidx.compose.ui.platform.LocalResources
 
 // Два світи головної з превʼю v3 (.impeccable/mocks/live-app/Main): «Афіша» з днем і «Від людей» з віялом.
 
@@ -730,13 +731,20 @@ internal fun PeopleTicket(event: Event, company: Int?, modifier: Modifier = Modi
     val gathering = event.gathering?.takeIf { company == null }
     val layout = gathering?.let { SeatLayout.of(it.attendeeCount, it.outside, it.capacity) }
     val left = gathering?.seatsLeft
-    val until = countdown?.let { countdownText(it) }
-    val status = when {
+    val fixed = when {
         company != null -> pluralStringResource(R.plurals.company_reason, company, company)
-        left == null -> until
+        left == null -> null
         left <= 0 -> stringResource(R.string.stamp_waitlist)
-        else -> listOfNotNull(pluralStringResource(R.plurals.home_people_left, left, left), until).joinToString(" · ")
+        else -> pluralStringResource(R.plurals.home_people_left, left, left)
     }
+    // Відлік — лише поруч із вільними місцями чи без них; читається в листку й у semantics.
+    val ticks = company == null && (left == null || left > 0)
+    val res = LocalResources.current
+    val status = { c: Countdown? ->
+        if (!ticks) fixed else listOfNotNull(fixed, c?.let { countdownText(res, it) }).joinToString(" · ").ifBlank { null }
+    }
+    val seats = layout?.let { seatsSentence(it) }
+    val base = ticketA11yLabel(event)
     val hot = left == 1
     val paint = ticketStub(event)
     val host = gathering?.organizerName?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.hosted_by, it) }
@@ -745,7 +753,7 @@ internal fun PeopleTicket(event: Event, company: Int?, modifier: Modifier = Modi
         modifier
             .fillMaxWidth()
             .heightIn(min = 150.dp)
-            .ticketSemantics(ticketA11yLabel(event, listOfNotNull(layout?.let { seatsSentence(it) }, status).joinToString(", ")), onClick)
+            .ticketSemantics({ a11yWith(base, seats, status(countdown.value)) }, onClick)
             .pressable(role = null, shape = RoundedCornerShape(Corner.ticketLarge), onClick = onClick),
         radius = Corner.ticketLarge
     ) {
@@ -764,7 +772,7 @@ internal fun PeopleTicket(event: Event, company: Int?, modifier: Modifier = Modi
                     track = Paper.print.copy(alpha = 0.12f)
                 )
             }
-            status?.let {
+            Ticking(countdown) { c -> status(c)?.let {
                 Text(
                     it,
                     Modifier
@@ -773,7 +781,7 @@ internal fun PeopleTicket(event: Event, company: Int?, modifier: Modifier = Modi
                         .padding(horizontal = 8.dp, vertical = 3.dp),
                     style = heavy(15f), color = if (hot) Paper.face else Paper.print, maxLines = 1
                 )
-            }
+            } }
         }
     }
 }

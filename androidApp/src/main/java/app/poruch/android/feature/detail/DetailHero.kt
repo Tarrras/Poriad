@@ -51,6 +51,7 @@ import app.poruch.shared.DetailAction
 import kotlinx.coroutines.delay
 import coil3.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalResources
 
 /**
  * Великий квиток деталей (превʼю v3): кремове обличчя з фото, жанром, назвою й тим, хто збирає; корінець фарбою жанру з
@@ -65,8 +66,9 @@ internal fun LiveHero(event: Event, state: DetailState, onIntent: (DetailIntent)
     val time = remember(event, words) { stubParts(event, words, medium = true).first }
     val day = remember(event, words) { stubDayLong(event, words) }
     var seen by remember { mutableStateOf(false) }
-    val countdown = rememberCountdown(event, withinDays = Countdown.TICKET_DAYS, visible = seen && !state.screen.cancelled)
-        ?.takeUnless { state.screen.cancelled }
+    val cancelled = state.screen.cancelled
+    val countdown = rememberCountdown(event, withinDays = Countdown.TICKET_DAYS, visible = seen && !cancelled)
+    val res = LocalResources.current
     val stamp = heroStamp(state)
     val play = state.stampPending && state.screen.action in STAMPED
     LaunchedEffect(state.screen.action) { if (state.stampPending && state.screen.action in STAMPED) onIntent(DetailIntent.StampShown) }
@@ -90,13 +92,15 @@ internal fun LiveHero(event: Event, state: DetailState, onIntent: (DetailIntent)
             paint,
             stub = {
                 // Час, день і відлік — одне речення для TalkBack: сам чип декоративний.
-                val spoken = listOfNotNull(time, day, countdown?.let { countdownText(it) }).filter { it.isNotBlank() }.joinToString(", ")
                 Row(
-                    Modifier.fillMaxSize().padding(horizontal = 20.dp).clearAndSetSemantics { contentDescription = spoken },
+                    Modifier.fillMaxSize().padding(horizontal = 20.dp).clearAndSetSemantics {
+                        val until = countdown.value?.takeUnless { cancelled }?.let { countdownText(res, it) }
+                        contentDescription = listOfNotNull(time, day, until).filter { it.isNotBlank() }.joinToString(", ")
+                    },
                     horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
                 ) {
                     StubClock(time, day, print, Modifier.weight(1f, fill = false), timeSize = 76f, daySize = 13f, align = Alignment.Start)
-                    countdown?.let { Box(Modifier.padding(start = 12.dp)) { PoppingChip(it) } }
+                    Ticking(countdown) { c -> c?.takeUnless { cancelled }?.let { Box(Modifier.padding(start = 12.dp)) { PoppingChip(it) } } }
                 }
             },
             modifier = Modifier.fillMaxWidth(),

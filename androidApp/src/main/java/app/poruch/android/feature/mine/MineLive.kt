@@ -35,12 +35,13 @@ import app.poruch.domain.Countdown
 import app.poruch.domain.Event
 import app.poruch.domain.Gathering
 import app.poruch.domain.JoinRequest
+import androidx.compose.runtime.State
 
 // Превʼю Mine: тонова панель «Найближча» з великим квитком, рядки-квитки «Далі», картки «Минулі».
 
 /** Тонова панель «Найближча»: заголовок і відлік, під ними великий квиток і дії. */
 @Composable
-internal fun MinePanel(tone: PanelTone, countdown: Countdown?, content: @Composable ColumnScope.() -> Unit) {
+internal fun MinePanel(tone: PanelTone, countdown: State<Countdown?>, content: @Composable ColumnScope.() -> Unit) {
     val colors = panelColors(tone)
     val reduced = Poruch.reducedMotion
     Column(
@@ -57,7 +58,7 @@ internal fun MinePanel(tone: PanelTone, countdown: Countdown?, content: @Composa
                 stringResource(R.string.section_nearest), Modifier.weight(1f).semantics { heading() },
                 style = heavy(28f), color = colors.text
             )
-            countdown?.let { CountdownChip(it, big = true) }
+            Ticking(countdown) { c -> c?.let { CountdownChip(it, big = true) } }
         }
         Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { content() }
     }
@@ -66,7 +67,7 @@ internal fun MinePanel(tone: PanelTone, countdown: Countdown?, content: @Composa
 /** Великий квиток панелі: кремове обличчя, внизу корінець фарби з часом і днем. TalkBack читає [label] одним реченням. */
 @Composable
 internal fun PanelTicket(
-    event: Event, suffix: String?, label: String, onClick: () -> Unit, titleSize: Float = 38f,
+    event: Event, suffix: String?, label: () -> String, onClick: () -> Unit, titleSize: Float = 38f,
     onLongClick: (() -> Unit)? = null, extra: @Composable ColumnScope.() -> Unit = {}
 ) {
     val words = dateWords()

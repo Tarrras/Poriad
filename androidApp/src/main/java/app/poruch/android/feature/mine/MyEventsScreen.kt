@@ -65,6 +65,9 @@ import app.poruch.domain.ShareRules
 import app.poruch.domain.WalletTicket
 import app.poruch.shared.MyEventsScreenState
 import kotlin.time.Clock
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.State
+import androidx.compose.ui.platform.LocalResources
 
 @Composable
 fun MyEventsScreen(state: MyEventsState, onIntent: (MyEventsIntent) -> Unit) {
@@ -174,36 +177,49 @@ private fun MineContent(state: MyEventsState, tab: MyEventsTab, onIntent: (MyEve
         } else LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = Spacing.page, end = Spacing.page, top = Spacing.sm, bottom = bottom),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xxl)
+            verticalArrangement = Arrangement.spacedBy(ROW_GAP)
         ) {
+            // Рядки секції — окремі items із проміжком ROW_GAP; між блоками — Spacing.xxl, добираємо відступом зверху.
+            var blocks = 0
+            fun block(key: String, content: @Composable () -> Unit) {
+                val top = if (blocks++ == 0) 0.dp else Spacing.xxl - ROW_GAP
+                item(key = key) { Box(Modifier.padding(top = top)) { content() } }
+            }
             val nothingAhead = board.nothingAhead(tab)
-            if (screen.offline) item(key = "offline") { OfflineNote() }
-            if (!screen.signedIn) item(key = "guest") { GuestNote { onIntent(MyEventsIntent.SignIn) } }
-            if (nothingAhead) item(key = "ahead") { AheadCard(tab, onIntent) }
+            if (screen.offline) block("offline") { OfflineNote() }
+            if (!screen.signedIn) block("guest") { GuestNote { onIntent(MyEventsIntent.SignIn) } }
+            if (nothingAhead) block("ahead") { AheadCard(tab, onIntent) }
             val hero = board.hero(tab)
             sections.forEach { section ->
                 val events = section.events
                 val lead = events.firstOrNull()?.takeIf { it.id == hero }
                 val rest = if (lead == null) events else events.drop(1)
-                if (lead != null) item(key = "panel:${lead.id}") { Panel(lead, state, tab, onIntent) }
-                if (section.group == MyEventsGroup.PAST) item(key = "past") {
-                    val shown = if (state.allPast) rest else rest.take(MyEventsRules.PAST_PREVIEW)
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        MineHeading(stringResource(R.string.section_past))
-                        shown.forEach { PastItem(it, state, tab, onIntent) }
-                        if (rest.size > shown.size) GhostButton(
-                            stringResource(R.string.show_all_past, rest.size),
-                            { onIntent(MyEventsIntent.ShowAllPast) }
+                if (lead != null) block("panel:${lead.id}") {
+                    val unread = screen.unread[lead.id] ?: 0
+                    if (tab == MyEventsTab.ORGANIZING) {
+                        val declining = state.declining
+                        OrganizerPanel(
+                            lead, unread, screen.queueOf(lead.id),
+                            screen.requestsFor(lead.id).filter { !(declining?.eventId == it.eventId && declining.userId == it.userId) },
+                            declining?.takeIf { it.eventId == lead.id },
+                            screen.mutating, onIntent
                         )
+                    } else GoingPanel(lead, screen.tickets.firstOrNull { it.eventId == lead.id }, unread, onIntent)
+                }
+                val group = section.group.name
+                if (section.group == MyEventsGroup.PAST) {
+                    val shown = if (state.allPast) rest else rest.take(MyEventsRules.PAST_PREVIEW)
+                    block("past") { MineHeading(stringResource(R.string.section_past)) }
+                    items(shown, key = { "$group:${it.id}" }) { PastItem(it, state, tab, onIntent) }
+                    if (rest.size > shown.size) item(key = "past:more") {
+                        GhostButton(stringResource(R.string.show_all_past, rest.size), { onIntent(MyEventsIntent.ShowAllPast) })
                     }
-                } else if (rest.isNotEmpty()) item(key = section.group.name) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        MineHeading(stringResource(if (lead != null) R.string.section_next else section.group.title))
-                        rest.forEach { RowItem(it, state, tab, onIntent) }
-                    }
+                } else if (rest.isNotEmpty()) {
+                    block(group) { MineHeading(stringResource(if (lead != null) R.string.section_next else section.group.title)) }
+                    items(rest, key = { "$group:${it.id}" }) { RowItem(it, state, tab, onIntent) }
                 }
             }
-            if (tab == MyEventsTab.ORGANIZING && !nothingAhead) item(key = "create") {
+            if (tab == MyEventsTab.ORGANIZING && !nothingAhead) block("create") {
                 CreateEventCard(
                     stringResource(R.string.home_create_title),
                     stringResource(R.string.create_banner_subtitle),
@@ -297,26 +313,13 @@ private fun Empty(tab: MyEventsTab, onIntent: (MyEventsIntent) -> Unit) {
     }
 }
 
+/** Відлік у реченні TalkBack читається вже в `semantics`, без перескладання панелі. */
 @Composable
-private fun Panel(event: Event, state: MyEventsState, tab: MyEventsTab, onIntent: (MyEventsIntent) -> Unit) {
-    val screen = state.screen
-    val unread = screen.unread[event.id] ?: 0
-    if (tab == MyEventsTab.ORGANIZING) {
-        val declining = state.declining
-        OrganizerPanel(
-            event, unread, screen.queueOf(event.id),
-            screen.requestsFor(event.id).filter { !(declining?.eventId == it.eventId && declining.userId == it.userId) },
-            declining?.takeIf { it.eventId == event.id },
-            screen.mutating, onIntent
-        )
-    } else GoingPanel(event, screen.tickets.firstOrNull { it.eventId == event.id }, unread, onIntent)
-}
-
-@Composable
-private fun panelLabel(event: Event, countdown: Countdown?, vararg extra: String?): String {
+private fun panelLabel(event: Event, countdown: State<Countdown?>, vararg extra: String?): () -> String {
     val cancelled = if (event.isCancelled) stringResource(R.string.cancelled_short) else null
-    val parts = listOfNotNull(cancelled, countdown?.let { countdownText(it) }, *extra)
-    return ticketA11yLabel(event, parts.joinToString(", ").ifBlank { null })
+    val base = ticketA11yLabel(event)
+    val res = LocalResources.current
+    return { a11yWith(base, cancelled, countdown.value?.let { countdownText(res, it) }, *extra) }
 }
 
 @Composable
@@ -546,3 +549,6 @@ private val PREVIEW_SCREEN = MyEventsScreenState(
     ),
     myEvents = PREVIEW_EVENTS, requests = PREVIEW_REQUESTS, queues = mapOf("org" to 2), signedIn = true
 )
+
+/** Проміжок між рядками секції. */
+private val ROW_GAP = 10.dp

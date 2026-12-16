@@ -15,7 +15,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -242,6 +241,10 @@ fun chatStub(event: Event): Pair<String, String>? = zoned(event)?.let { it.forma
 /** «16 грудня» під словом дня на корінці панелі «Найближча». */
 fun stubDate(event: Event): String? = zoned(event)?.format(pattern("d MMMM"))
 
+/** «19:00» у поясі події. */
+fun clockAt(at: kotlin.time.Instant, zone: String): String? =
+    runCatching { Instant.ofEpochMilli(at.toEpochMilliseconds()).atZone(ZoneId.of(zone)).format(pattern(HOUR)) }.getOrNull()
+
 fun sessionLabel(session: EventSession, words: DateWords, now: Instant = Instant.now()): Pair<String, String> {
     val at = zoned(session) ?: return session.startsAt to ""
     return dayLabel(at, now.atZone(at.zone), words, short = true) to at.format(pattern(HOUR))
@@ -307,6 +310,7 @@ fun previousDate(event: Event): String? {
     val zone = runCatching { ZoneId.of(event.timeZone) }.getOrNull() ?: return null
     return runCatching { Instant.parse(raw).atZone(zone).format(pattern("EE, d MMMM, HH:mm")) }.getOrNull()
 }
+
 
 private const val MOVED = "EE dd.MM, HH:mm"
 

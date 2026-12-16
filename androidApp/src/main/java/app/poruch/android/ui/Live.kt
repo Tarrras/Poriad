@@ -23,9 +23,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -55,7 +53,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -67,7 +64,6 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -92,6 +88,11 @@ import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlin.time.Clock
+import android.content.res.Resources
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.platform.LocalResources
 
 // Живі сцени «Корінця» (docs/design-live.md «Компоненти», «Правила руху»): усе рухоме бере справжні дані, стоїть поза
 // екраном і у фоні, а «зменшити рух» показує підсумковий кадр.
@@ -199,11 +200,13 @@ fun GenreTag(text: String, paint: Color, print: Color, modifier: Modifier = Modi
 
 /**
  * Відлік до початку, що тікає лише поки його видно і застосунок на екрані: щосекунди в останню годину, щохвилини
- * далі. [withinDays] — як у [countdown]: великий квиток показує й дні.
+ * далі. [withinDays] — як у [countdown]: великий квиток показує й дні. Значення читає лише [Ticking] чи `semantics`:
+ * інакше щосекундний тік перескладав би весь квиток.
  */
 @Composable
-fun rememberCountdown(event: Event, withinDays: Int = 1, visible: Boolean = true): Countdown? {
-    var now by remember { mutableStateOf(Clock.System.now()) }
+fun rememberCountdown(event: Event, withinDays: Int = 1, visible: Boolean = true): State<Countdown?> {
+    val clock = remember { mutableStateOf(Clock.System.now()) }
+    var now by clock
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(event, withinDays, visible) {
         if (!visible) return@LaunchedEffect
@@ -222,15 +225,22 @@ fun rememberCountdown(event: Event, withinDays: Int = 1, visible: Boolean = true
             }
         }
     }
-    return event.countdown(now, withinDays)
+    return remember(event, withinDays) { derivedStateOf { event.countdown(clock.value, withinDays) } }
 }
 
+/** Листок, що єдиний читає відлік: тік перескладає лише його. */
 @Composable
-fun countdownText(countdown: Countdown): String = when (countdown) {
-    is Countdown.Clock -> stringResource(R.string.until_clock, countdown.clock)
-    is Countdown.Hours -> stringResource(R.string.until_hours, countdown.hours, countdown.minutes)
-    is Countdown.Days -> pluralStringResource(R.plurals.until_days, countdown.days, countdown.days)
-    Countdown.Underway -> stringResource(R.string.until_started)
+fun Ticking(countdown: State<Countdown?>, content: @Composable (Countdown?) -> Unit) = content(countdown.value)
+
+@Composable
+fun countdownText(countdown: Countdown): String = countdownText(LocalResources.current, countdown)
+
+/** Для `semantics { }`, що збирається поза композицією. */
+fun countdownText(res: Resources, countdown: Countdown): String = when (countdown) {
+    is Countdown.Clock -> res.getString(R.string.until_clock, countdown.clock)
+    is Countdown.Hours -> res.getString(R.string.until_hours, countdown.hours, countdown.minutes)
+    is Countdown.Days -> res.getQuantityString(R.plurals.until_days, countdown.days, countdown.days)
+    Countdown.Underway -> res.getString(R.string.until_started)
 }
 
 /** Остання година й «почалось» — рожевим [Paper.hot] з крапкою, решта — чорнилом паперу. */
@@ -264,8 +274,11 @@ fun CountdownChip(countdown: Countdown, modifier: Modifier = Modifier, big: Bool
     }
 }
 
+// NumberFormat не потокобезпечний: кличеться лише з композиції, на головному потоці.
+private val grouping = NumberFormat.getIntegerInstance(Locale.forLanguageTag("uk-UA"))
+
 /** Цифри з українським групуванням: «1 240». */
-fun groupedNumber(value: Int): String = NumberFormat.getIntegerInstance(Locale.forLanguageTag("uk-UA")).format(value)
+fun groupedNumber(value: Int): String = grouping.format(value)
 
 /**
  * Число, що рахується від нуля (з першої появи) чи від попереднього значення за 900 мс ease-out-expo. Поки сцену не
@@ -281,13 +294,18 @@ fun RollingNumber(value: Int, style: TextStyle, modifier: Modifier = Modifier) {
         if (reduced) shown.snapTo(value.toFloat())
         else shown.animateTo(value.toFloat(), tween(Motion.ROLL_MS, easing = Motion.expoOut))
     }
-    BasicText(
-        groupedNumber(shown.value.roundToInt()), style = style, maxLines = 1,
-        modifier = modifier
+    RolledText(
+        shown, style,
+        modifier
             .onVisibilityChanged(minFractionVisible = Motion.SCENE_VISIBLE) { if (it) seen = true }
             .clearAndSetSemantics { contentDescription = groupedNumber(value) }
     )
 }
+
+/** Листок, що єдиний читає кадр анімації: число перескладається само, без [RollingNumber]. */
+@Composable
+private fun RolledText(shown: Animatable<Float, AnimationVector1D>, style: TextStyle, modifier: Modifier) =
+    BasicText(groupedNumber(shown.value.roundToInt()), modifier, style = style, maxLines = 1)
 
 /** Розмір крапки-місця: на квитках стрічки 12×16, у розділі 14×20, на великому квитку 17×25. */
 enum class SeatSize(val width: Dp, val height: Dp, val corner: Dp, val gap: Dp) {
@@ -559,13 +577,14 @@ fun DayTicket(event: Event, modifier: Modifier = Modifier, onClick: () -> Unit) 
     val words = dateWords()
     val (time, day) = remember(event, words) { stubParts(event, words) }
     val countdown = rememberCountdown(event, withinDays = Countdown.TICKET_DAYS)
-    val label = ticketA11yLabel(event, countdown?.let { countdownText(it) })
+    val base = ticketA11yLabel(event)
+    val res = LocalResources.current
     LiveTicket(
         ticketStub(event), stub = { StubClock(time, day, ticketPrint(event)) },
         modifier
             .width(282.dp)
             .heightIn(min = 128.dp)
-            .ticketSemantics(label, onClick)
+            .ticketSemantics({ a11yWith(base, countdown.value?.let { countdownText(res, it) }) }, onClick)
             .pressable(role = null, shape = RoundedCornerShape(Corner.ticket), onClick = onClick)
     ) {
         Column(
@@ -574,7 +593,7 @@ fun DayTicket(event: Event, modifier: Modifier = Modifier, onClick: () -> Unit) 
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            countdown?.let { CountdownChip(it) }
+            Ticking(countdown) { c -> c?.let { CountdownChip(it) } }
             Text(event.cardTitle, style = heavy(20f, 20.8f), color = Paper.print, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 placeAndSource(event), style = PoruchType.descriptor, color = Paper.printSoft, maxLines = 1,

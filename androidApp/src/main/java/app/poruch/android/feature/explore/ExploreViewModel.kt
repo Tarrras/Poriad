@@ -33,11 +33,12 @@ class ExploreViewModel(private val app: PoruchApp) :
                 reduce {
                     if (arrived) copy(
                         screen = screen, detent = SheetDetent.PEEK, sheet = ExploreSheet.NONE,
-                        pendingArea = null, recenterToken = recenterToken + 1
-                    ) else if (newDistrict) copy(screen = screen, detent = SheetDetent.PEEK, sheet = ExploreSheet.NONE, pendingArea = null)
-                    else copy(screen = screen, pendingArea = if (freshIndex) null else pendingArea)
+                        pendingArea = null, recenterToken = recenterToken + 1, catchWindow = window
+                    ) else if (newDistrict) copy(
+                        screen = screen, detent = SheetDetent.PEEK, sheet = ExploreSheet.NONE, pendingArea = null, catchWindow = window
+                    )
+                    else copy(screen = screen, pendingArea = if (freshIndex) null else pendingArea, catchWindow = window)
                 }
-                if (window != state.value.catchWindow) reduce { copy(catchWindow = window) }
             }
         }
         viewModelScope.launch {

@@ -76,11 +76,10 @@ import org.maplibre.geojson.MultiLineString
 import org.maplibre.geojson.Point
 import org.maplibre.geojson.Polygon
 import kotlinx.coroutines.delay
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.time.Clock
+import app.poruch.android.ui.clockAt
 
 data class MapBounds(val south: Double, val west: Double, val north: Double, val east: Double)
 
@@ -186,7 +185,6 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
     val reducedMotion = Poruch.reducedMotion
     val depth = rememberMapDepth()
     val latestReduced by rememberUpdatedState(reducedMotion)
-    val typeface = remember { runCatching { ResourcesCompat.getFont(context, R.font.sofia_sans_condensed_extrabold) }.getOrNull() }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val view = shared?.view ?: remember { MapLibre.getInstance(context); MapView(context).apply { onCreate(Bundle()) } }
     SideEffect {
@@ -240,7 +238,13 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
             m.cameraPosition.target?.let { latestScale?.invoke(m.projection.getMetersPerPixelAtLatitude(it.latitude)) }
         }
         val move = MapLibreMap.OnCameraMoveListener { ready?.let(scale) }
-        val pitch = MapLibreMap.OnCameraMoveListener { ready?.let { syncPitch(it, controller) } }
+        // Нахил міняє лише кнопка «3D»: кожен кадр руху без зміни нахилу виходить одразу.
+        var lastPitched: Boolean? = null
+        val pitch = MapLibreMap.OnCameraMoveListener {
+            val m = ready ?: return@OnCameraMoveListener
+            val pitched = m.cameraPosition.tilt > 1
+            if (pitched != lastPitched) { lastPitched = pitched; syncPitch(m, controller) }
+        }
         // Стоси кластерів малюємо, коли мапа вперше їх просить: жанрових поєднань забагато, щоб готувати всі.
         val missing = MapView.OnStyleImageMissingListener { id ->
             if (!id.startsWith(StackPrefix)) return@OnStyleImageMissingListener
@@ -260,7 +264,7 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
             m.cameraPosition = CameraPosition.Builder().target(LatLng(latitude, longitude)).zoom(centerZoom).build()
             m.addOnCameraMoveStartedListener(moveStarted)
             m.addOnCameraIdleListener(idle)
-            m.addOnCameraMoveListener(pitch)
+            if (controller != null) m.addOnCameraMoveListener(pitch)
             if (interactive) m.addOnMapClickListener(click)
             if (onScaleChanged != null) { m.addOnCameraMoveListener(move); scale(m) }
             controller?.apply = { delta ->
@@ -355,14 +359,20 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
         PoruchLog.d("map") { "${pins.size} pins for ${events.size} events, style rev $styleRevision" }
     }
 
-    // Крок каруселі міняє лише вираз шару й картинку вибраного: GeoJSON і кластери лишаються як були.
+    // Картинку вибраного (~1 МБ) малюємо лише коли змінився він сам, а не на кожен крок повзунка «Встигнути з».
+    val chosen = remember(selectedId, events) { selectedId?.let { id -> events.firstOrNull { it.id == id } } }
+    val chosenLabel = remember(chosen) { chosen?.let { pinLabel(it) } }
+    LaunchedEffect(map, styleRevision, chosen?.id, chosen?.category, chosenLabel) {
+        val style = map?.style ?: return@LaunchedEffect
+        if (chosen != null) style.addImage(SelectedPinIcon, stubPinBitmap(context, chosen.category, density, chosenLabel, labelTypeface(context)))
+    }
+
+    // Крок каруселі міняє лише вираз шару: GeoJSON і кластери лишаються як були.
     LaunchedEffect(map, styleRevision, selectedId, pins) {
         val style = map?.style ?: return@LaunchedEffect
         val layer = style.getLayerAs<SymbolLayer>(PinLayer) ?: return@LaunchedEffect
-        val chosen = selectedId?.let { id -> events.firstOrNull { it.id == id } }
-        if (chosen != null) style.addImage(SelectedPinIcon, stubPinBitmap(context, chosen.category, density, pinLabel(chosen), typeface))
-        val selected = if (chosen == null) Expression.literal(false)
-        else Expression.`in`(Expression.literal(",${chosen.id},"), Expression.get("ids"))
+        val selected = if (selectedId == null || chosen == null) Expression.literal(false)
+        else Expression.`in`(Expression.literal(",$selectedId,"), Expression.get("ids"))
         layer.setProperties(
             PropertyFactory.iconImage(
                 Expression.switchCase(
@@ -519,13 +529,15 @@ private fun VenuePin.toFeature(): Feature =
 
 private fun iconName(category: EventCategory) = "poruch-pin-${category.key}"
 
+/** Шрифт підпису вибраного піна: читається з ресурсів раз на процес. */
+private var labelFace: Typeface? = null
+
+private fun labelTypeface(context: Context): Typeface? = labelFace
+    ?: runCatching { ResourcesCompat.getFont(context, R.font.sofia_sans_condensed_extrabold) }.getOrNull()?.also { labelFace = it }
+
 /** «19:00 · Назва» вибраного піна; назва коротшає до 20 знаків. */
 private fun pinLabel(entry: EventIndexEntry): String {
-    val time = entry.startInstant?.let {
-        runCatching {
-            java.time.Instant.ofEpochMilli(it.toEpochMilliseconds()).atZone(ZoneId.of(entry.timeZone)).format(DateTimeFormatter.ofPattern("HH:mm"))
-        }.getOrNull()
-    }
+    val time = entry.startInstant?.let { clockAt(it, entry.timeZone) }
     val title = if (entry.title.length > 20) entry.title.take(19).trimEnd() + "…" else entry.title
     return listOfNotNull(time, title).joinToString(" · ")
 }

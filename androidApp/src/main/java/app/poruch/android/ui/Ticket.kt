@@ -264,14 +264,24 @@ fun ticketA11yLabel(event: Event, state: String? = null): String {
         .filter { it.isNotBlank() }.joinToString(", ")
 }
 
-/**
- * Квиток для TalkBack — одна кнопка з [ticketA11yLabel], а «Зберегти» — власна дія, а не окрема зупинка. [status] — стан, що
- * змінюється без зміни квитка (непрочитане).
- */
+/** [ticketA11yLabel] із частинами, що тікають (відлік): збирається вже в `semantics { }`, без перескладання. */
+fun a11yWith(base: String, vararg state: String?): String = listOfNotNull(base, *state).filter { it.isNotBlank() }.joinToString(", ")
+
 @SuppressLint("ComposableModifierFactory")
 @Composable
 fun Modifier.ticketSemantics(
     label: String, onClick: () -> Unit, saved: Boolean = false, onSave: (() -> Unit)? = null,
+    status: String? = null, selected: Boolean = false, longClick: (() -> Unit)? = null
+): Modifier = ticketSemantics({ label }, onClick, saved, onSave, status, selected, longClick)
+
+/**
+ * Квиток для TalkBack — одна кнопка з [ticketA11yLabel], а «Зберегти» — власна дія, а не окрема зупинка. [status] — стан, що
+ * змінюється без зміни квитка (непрочитане). [label] читається в `semantics`: відлік у ньому не перескладає квиток.
+ */
+@SuppressLint("ComposableModifierFactory")
+@Composable
+fun Modifier.ticketSemantics(
+    label: () -> String, onClick: () -> Unit, saved: Boolean = false, onSave: (() -> Unit)? = null,
     status: String? = null, selected: Boolean = false,
     /** Довгий натиск рядка — меню «Ще дії»; TalkBack пропонує його тією ж назвою. */
     longClick: (() -> Unit)? = null
@@ -279,7 +289,7 @@ fun Modifier.ticketSemantics(
     val saveLabel = stringResource(if (saved) R.string.unsave else R.string.save)
     val moreLabel = stringResource(R.string.more_actions)
     return clearAndSetSemantics {
-        contentDescription = label
+        contentDescription = label()
         role = Role.Button
         if (selected) this.selected = true
         status?.let { stateDescription = it }
@@ -413,9 +423,6 @@ fun TicketStamp(
         )
     }
 }
-
-private const val STAMP_MS = 520
-private const val STAMP_HIT_MS = 234
 
 @Composable
 fun Avatar(name: String, url: String?, size: Dp, modifier: Modifier = Modifier) {

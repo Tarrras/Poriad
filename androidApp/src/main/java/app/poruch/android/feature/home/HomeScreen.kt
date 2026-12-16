@@ -72,6 +72,7 @@ import java.time.ZoneId
 import app.poruch.shared.DateFilter
 import app.poruch.shared.PersonalRow
 import kotlinx.coroutines.delay
+import androidx.compose.ui.platform.LocalResources
 
 @Composable
 fun HomeScreen(state: HomeState, onIntent: (HomeIntent) -> Unit) {
@@ -694,7 +695,8 @@ private fun NextPlanCard(row: PersonalRow, onIntent: (HomeIntent) -> Unit) {
         row.organizing -> stringResource(R.string.home_role_organizer)
         else -> stringResource(R.string.going)
     }
-    val until = countdown?.let { countdownText(it) }
+    val base = ticketA11yLabel(event)
+    val res = LocalResources.current
     val upright = stackedHome()
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         LiveTicket(
@@ -702,7 +704,7 @@ private fun NextPlanCard(row: PersonalRow, onIntent: (HomeIntent) -> Unit) {
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 118.dp)
-                .ticketSemantics(ticketA11yLabel(event, listOfNotNull(role, until, preview).joinToString(", ")), open)
+                .ticketSemantics({ a11yWith(base, role, countdown.value?.let { countdownText(res, it) }, preview) }, open)
                 .pressable(role = null, shape = RoundedCornerShape(Corner.ticket), onClick = open),
             face = colors.surface
         ) {
@@ -723,11 +725,13 @@ private fun NextPlanCard(row: PersonalRow, onIntent: (HomeIntent) -> Unit) {
                     line, style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary,
                     maxLines = if (upright) 3 else 2, overflow = TextOverflow.Ellipsis
                 )
-                countdown?.let {
-                    Text(
-                        countdownText(it).uppercase(), style = stubWord(14f, if (it.isHot) colors.hot else colors.inkSecondary),
-                        maxLines = 1
-                    )
+                Ticking(countdown) { c ->
+                    c?.let {
+                        Text(
+                            countdownText(it).uppercase(), style = stubWord(14f, if (it.isHot) colors.hot else colors.inkSecondary),
+                            maxLines = 1
+                        )
+                    }
                 }
             }
         }
