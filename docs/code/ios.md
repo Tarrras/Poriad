@@ -20,7 +20,8 @@ level up in [docs/](..), e.g. [design-system.md](../design-system.md), [analytic
 
 Generated files — edit the generator, not the output:
 
-- `App/Copy.swift` ← `tools/generate_copy.py` from `androidApp/src/main/res/values/strings.xml` (same keys as `R.string.*`; plurals via `ukrainianPlural`).
+- `App/Copy.swift` ← `tools/generate_copy.py` from `androidApp/src/main/res/values/strings.xml` (same keys as `R.string.*`; plurals via `ukrainianPlural`: the lowest-numbered `%N$d` is the count `n`, every other
+  positional argument is a parameter `aN-1`; an unnumbered `%s` in a plural is an error).
 - `DesignSystem/PoruchIcons.swift` ← `tools/generate_icons.py` (one geometry source for Compose and SwiftUI).
 - After adding/removing Swift files run `python3 tools/sync_xcode_sources.py` (rewrites the target's source list).
 
@@ -115,8 +116,13 @@ Tokens mirror `androidApp/.../ui/Tokens.kt`; spec in [design-system.md](../desig
   iOS 18, and rasters never re-read dynamic colours. Text colours keep ≥ 4.5:1 contrast (`accentText` for small
   text). Category hues are lookup tables shared with Android.
 - **Type**: system font for UI text; Sofia Sans Condensed / Extra Condensed (`Fonts/`, SIL OFL) only for event
-  titles, headers, stub time and stamps. All custom fonts use `relativeTo:` to keep Dynamic Type.
-- **Spacing/shape**: `Space` (4-pt scale, `page` = 16), `Corner` (`pill` = 999), `Elevation` (single soft shadow).
+  titles, headers, stub time and stamps. All custom fonts use `relativeTo:` to keep Dynamic Type; a system font at
+  the preview's exact size goes through `.textFont(size, weight)` (a `@ScaledMetric` relative to the nearest style),
+  never `.font(.system(size:))`.
+- **Spacing/shape**: `Space` (4-pt scale, `page` = 16), `Corner` (`pill` = 999, `panel` = 28), `Elevation` (single
+  soft shadow). A panel floating over content (sticky bar, toast, ready bar, map card, wallet ticket) uses
+  `.floating()` (`Palette.shadowFloat`); colours outside the palette (stamp inks, paper rule, settings switch) live
+  in `Palette` too.
 - **Motion**: `Motion.quick` (≤ 220 ms easeInOut) and `Motion.spring`. Animate via `withMotion {}` and
   `.motion(value:)`, which respect Reduce Motion.
 - **Accessibility**: `tapTarget()` gives ≥ 44 pt and must sit inside the button label (SwiftUI ignores padding
@@ -140,7 +146,8 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
   print in both themes; `paint(category)` / `paintInk(category)` are the genre paint and the print that sits on it;
   `PanelTone` (`.deep`, orange, blue, yellow, violet) gives the big panels' fill and text.
 - **Components** ([Live.swift](../../iosApp/Poruch/DesignSystem/Live.swift)): `liveWhileVisible` (on screen,
-  ≥ 35 % on iOS 18 via `onScrollVisibilityChange`, and the scene active), `CountdownChip` (a `TimelineView` that
+  ≥ 35 % inside the scroll view — `onScrollVisibilityChange` on iOS 18, an `onGeometryChange` frame check on 17 —
+  and the scene active), `CountdownChip` (a `TimelineView` that
   ticks once a minute, every second in the last hour, and stops off screen), `RollingNumber`, `SeatDots` /
   `SeatMeter` from the core `SeatLayout` (seats taken outside Poriad are a muted fill, never an outline, so they don't
   read as free), `GoingStamp`, `InkStamp` («Ви організатор» / «За посиланням»: ink, slaps in 620 ms after the ticket
@@ -185,8 +192,8 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
   `pass.color`: level number (`ordinal + 1`, «0» before the first stub) and its name; a guest gets «№» and the sign-in
   button. The tape fills once per launch. The blue organizer panel appears only when `organizer != null` and sets
   `RootScreenModel.showOrganizing`, which switches «Мої події» to «Організовую». Stubs drop as a pile once per launch when
-  first visible (`liveWhileVisible`), a tap spreads them into a strip, «Стосом» folds them back; each stub is one
-  `drawingGroup` layer with an unblurred drop, like the fan on Home. A stub without `eventId` opens its wallet ticket.
+  first visible (`liveWhileVisible`); only the top pile spots are drawn until a tap spreads all of them into a strip,
+  «Стосом» folds them back; each stub is one `drawingGroup` layer with an unblurred drop, like the fan on Home. A stub without `eventId` opens its wallet ticket.
   Stamps cycle four inks among the earned ones; a tap slams an earned stamp again (none under Reduce Motion). The
   gear opens `SettingsView` (switches, password, blocked list, about, sign out with a confirmation sheet, delete).
   «Так вас бачать» (`EditProfileSheet`) shows a live person card above the fields.
