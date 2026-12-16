@@ -225,7 +225,8 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
 привело?» sets a `Purpose`; `find` goes through interests, times and follows, the others through `kind` /
 `startSmall` / `often` / `tools`. The push step appears only when `NotificationPermission.askable()`.
 Each step reports `onboardingStep(step, detail)`. For roles with `endsInCreate`, `finishOnboarding(... start:)` puts a
-`CreateStart` into `AppState.createStart`; `RootView` takes it (`createStartTaken()`) and opens `EventEditor` with
+`CreateStart` into `AppState.createStart`; `RootView` watches its mirror `RootScreenModel.createStart`, takes it
+(`createStartTaken()`) and opens `EventEditor` with
 the template, seats, address-for-members and approval already set (`EventEditorModel.begin`, skipped when a draft is
 being edited or repeated). Demo cards on the `tools` and push steps (`OnboardingRoles.swift`) are illustrations with
 fixed copy, hidden from VoiceOver where they repeat the text.

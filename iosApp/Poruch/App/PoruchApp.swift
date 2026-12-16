@@ -339,7 +339,7 @@ struct RootView: View {
             EventEditor(event: nil, app: model.app, home: model.state, start: createStart)
         }
         // Онбординг творця кінчається в редакторі; `initial`, бо стан приходить разом із появою застосунку.
-        .onChange(of: model.state?.createStart, initial: true) { _, start in
+        .onChange(of: root.createStart, initial: true) { _, start in
             guard let start else { return }
             model.app.createStartTaken()
             model.app.createStarted(from: "onboarding")
