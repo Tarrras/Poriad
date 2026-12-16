@@ -66,6 +66,12 @@ data class AppState(
 
     val needsOnboarding get() = !taste.answered
 
+    /**
+     * Сплеш може йти: головна вже з першою видачею (чи з офлайном), а новачок однаково йде в онбординг, якому
+     * видача не потрібна. Поки false, сплеш тримає петлю очікування, але не довше за свою страховку.
+     */
+    val launchReady: Boolean get() = needsOnboarding || home.loaded
+
     val needsAgeDeclaration get() = signedIn && !library.account.ageDeclared
 
     fun isFollowing(kind: FollowKind, targetId: String) = library.follows.any { it.kind == kind && it.targetId == targetId }

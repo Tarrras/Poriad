@@ -9,6 +9,13 @@ import kotlin.test.*
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppStoreTest {
+    @Test fun launchWaitsForTheFirstFeedUnlessOnboardingIsNext() {
+        assertTrue(AppState().launchReady, "новачок іде в онбординг, видачу не чекаємо")
+        val returning = AppState(taste = Taste(answered = true))
+        assertFalse(returning.launchReady)
+        assertTrue(returning.copy(home = returning.home.copy(loaded = true)).launchReady)
+    }
+
     @Test fun aSecondMutationWhileOneRunsIsIgnored() = runTest {
         val store = AppStore(AppState(), backgroundScope)
         val gate = CompletableDeferred<Unit>()
