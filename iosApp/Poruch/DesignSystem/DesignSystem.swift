@@ -281,6 +281,24 @@ enum PoruchFont {
     static let lead = Font.system(.body)
 }
 
+/// Системний шрифт з точним кеглем превʼю, що росте з Dynamic Type (`relativeTo` найближчого стилю).
+private struct TextFont: ViewModifier {
+    @ScaledMetric private var size: CGFloat
+    let weight: Font.Weight
+
+    init(size: CGFloat, weight: Font.Weight) {
+        let style: Font.TextStyle = size <= 12 ? .caption : size <= 13 ? .footnote : size <= 15 ? .subheadline : size <= 16 ? .callout : .body
+        _size = ScaledMetric(wrappedValue: size, relativeTo: style)
+        self.weight = weight
+    }
+
+    func body(content: Content) -> some View { content.font(.system(size: size, weight: weight)) }
+}
+
+extension View {
+    func textFont(_ size: CGFloat, _ weight: Font.Weight = .regular) -> some View { modifier(TextFont(size: size, weight: weight)) }
+}
+
 /// Sofia Sans Condensed (`Fonts/`, SIL OFL) — лише назви подій, заголовки, час на корінці й штамп; решта — системний шрифт.
 /// `relativeTo` тримає Dynamic Type.
 extension PoruchFont {

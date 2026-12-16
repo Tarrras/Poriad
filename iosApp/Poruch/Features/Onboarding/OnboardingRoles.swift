@@ -12,7 +12,7 @@ struct PillPicker<Value: Hashable>: View {
             ForEach(options, id: \.value) { option in
                 let on = option.value == selection
                 Button { selection = option.value } label: {
-                    Text(option.title).font(.system(size: 15, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(option.title).textFont(15, .semibold).lineLimit(1).minimumScaleFactor(0.8)
                         .foregroundStyle(on ? Palette.canvas : Palette.ink)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background {
@@ -53,7 +53,7 @@ struct RoleCard: View {
                     }
                 VStack(alignment: .leading, spacing: 6) {
                     Text(title).font(PoruchFont.ticket(24, .title3)).foregroundStyle(Palette.ink)
-                    Text(hint).font(.system(size: 14, weight: .medium)).foregroundStyle(Palette.inkSecondary)
+                    Text(hint).textFont(14, .medium).foregroundStyle(Palette.inkSecondary)
                 }
                 .multilineTextAlignment(.leading)
                 .padding(.leading, 14).padding(.trailing, 40).padding(.vertical, 12)
@@ -91,7 +91,7 @@ struct FirstMeetTicket: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
                     GenreTag(category: category, size: 11)
-                    Text(Copy.onboarding_small_when).font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.paperInkSoft)
+                    Text(Copy.onboarding_small_when).textFont(13, .semibold).foregroundStyle(Palette.paperInkSoft)
                 }
                 Text(label).font(PoruchFont.ticket(25)).foregroundStyle(Palette.paperInk).lineLimit(1)
                 HStack(spacing: 4) {
@@ -102,9 +102,9 @@ struct FirstMeetTicket: View {
                     }
                 }
                 HStack(spacing: 8) {
-                    Text(Copy.onboarding_small_address).font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.paperInkSoft)
+                    Text(Copy.onboarding_small_address).textFont(13, .medium).foregroundStyle(Palette.paperInkSoft)
                         .blur(radius: hidden ? 5 : 0).opacity(hidden ? 0.7 : 1)
-                    Text(Copy.onboarding_small_after).font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.paperInkSoft)
+                    Text(Copy.onboarding_small_after).textFont(12, .semibold).foregroundStyle(Palette.paperInkSoft)
                         .opacity(hidden ? 1 : 0)
                 }
                 .lineLimit(1)
@@ -142,7 +142,7 @@ struct LineToggle: View {
     let title: String
     @Binding var on: Bool
     var body: some View {
-        Toggle(isOn: $on) { Text(title).font(.system(size: 16, weight: .medium)).foregroundStyle(Palette.ink) }
+        Toggle(isOn: $on) { Text(title).textFont(16, .medium).foregroundStyle(Palette.ink) }
             .tint(Palette.success)
             .frame(minHeight: 56)
             .overlay(alignment: .top) { Rectangle().fill(Palette.hairline).frame(height: 1) }
@@ -211,7 +211,7 @@ struct ToolRow: View {
     var body: some View {
         HStack(spacing: 12) {
             PoruchIcon(glyph: glyph, size: 22).foregroundStyle(tint).accessibilityHidden(true)
-            Text(text).font(.system(size: 15, weight: .medium)).foregroundStyle(Palette.ink)
+            Text(text).textFont(15, .medium).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
@@ -235,7 +235,7 @@ struct AnnouncePrint: View {
             VStack(alignment: .leading, spacing: 0) {
                 LinearGradient(colors: [paint(.art), PanelTone.yellow.fill, PanelTone.violet.fill], startPoint: .topLeading, endPoint: .bottomTrailing)
                     .frame(height: 78)
-                Text(post).font(.system(size: 12, weight: .medium)).foregroundStyle(Palette.inkSecondary)
+                Text(post).textFont(12, .medium).foregroundStyle(Palette.inkSecondary)
                     .padding(.horizontal, 12).padding(.vertical, 10)
                 Spacer(minLength: 0)
             }
@@ -257,7 +257,7 @@ struct AnnouncePrint: View {
                     .overlay(alignment: .bottom) { PaperPerforation().padding(.horizontal, 10).offset(y: 1.5) }
                 VStack(alignment: .leading, spacing: 6) {
                     Text(title).font(PoruchFont.ticket(21)).foregroundStyle(Palette.paperInk).lineLimit(2)
-                    Text(place).font(.system(size: 12, weight: .medium)).foregroundStyle(Palette.paperInkSoft).lineLimit(1)
+                    Text(place).textFont(12, .medium).foregroundStyle(Palette.paperInkSoft).lineLimit(1)
                 }
                 .padding(.horizontal, 12).padding(.vertical, 10)
                 Spacer(minLength: 0)
@@ -335,10 +335,10 @@ struct PushStack: View {
                         .background(paint(note.category), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                     Spacer(minLength: 0)
                     Text(position == 0 ? Copy.onboarding_push_now : Copy.onboarding_minutes_ago(position == 1 ? 3 : 20))
-                        .font(.system(size: 12, weight: .medium)).foregroundStyle(Palette.paperInkSoft)
+                        .textFont(12, .medium).foregroundStyle(Palette.paperInkSoft)
                 }
-                Text(note.title).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.paperInk).padding(.top, 7)
-                Text(note.body).font(.system(size: 14)).foregroundStyle(Palette.paperInkSoft).padding(.top, 2)
+                Text(note.title).textFont(15, .semibold).foregroundStyle(Palette.paperInk).padding(.top, 7)
+                Text(note.body).textFont(14).foregroundStyle(Palette.paperInkSoft).padding(.top, 2)
             }
             .lineLimit(2)
         }

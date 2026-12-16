@@ -40,7 +40,7 @@ struct PanelTicket<Extra: View>: View {
                     .padding(.top, 10)
                 let place = eventPlace(event, withCity: false)
                 if !place.isEmpty {
-                    Text(place).font(.system(size: 14, weight: .medium)).foregroundStyle(Palette.paperInkSoft).padding(.top, 6)
+                    Text(place).textFont(14, .medium).foregroundStyle(Palette.paperInkSoft).padding(.top, 6)
                 }
                 extra()
             }
@@ -142,7 +142,7 @@ struct PastCard: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text(event.displayTitle).font(PoruchFont.ticket(19)).foregroundStyle(Palette.ink).lineLimit(2)
                             .multilineTextAlignment(.leading)
-                        Text(note).font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.inkSecondary)
+                        Text(note).textFont(13, .medium).foregroundStyle(Palette.inkSecondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -177,7 +177,7 @@ struct PanelRequest: View {
         VStack(spacing: 12) {
             HStack(spacing: 12) {
                 Avatar(name: name, url: request.avatarUrl, size: 42)
-                Text(Copy.mine_wants(name)).font(.system(size: 15, weight: .semibold))
+                Text(Copy.mine_wants(name)).textFont(15, .semibold)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .accessibilityElement(children: .combine)

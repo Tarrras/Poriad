@@ -144,7 +144,7 @@ struct SlotCard: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(title).font(PoruchFont.ticket(25, .title2)).multilineTextAlignment(.leading)
-                Text(hint).font(.system(size: 13, weight: .medium)).opacity(0.8).multilineTextAlignment(.leading)
+                Text(hint).textFont(13, .medium).opacity(0.8).multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(text)
@@ -221,7 +221,7 @@ struct CrowdPicker: View {
             .accessibilityHidden(true)
 
             if let hint = options.first(where: { $0.value == crowd })?.hint {
-                Text(hint).font(.system(size: 14, weight: .medium)).foregroundStyle(Palette.inkSecondary).padding(.top, 8)
+                Text(hint).textFont(14, .medium).foregroundStyle(Palette.inkSecondary).padding(.top, 8)
             }
         }
     }
@@ -274,7 +274,7 @@ struct FollowChip: View {
                         .frame(width: 34, height: 34).background(paint(avatar), in: Circle())
                         .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 }
-                Text(name).font(.system(size: 15, weight: .semibold)).multilineTextAlignment(.leading)
+                Text(name).textFont(15, .semibold).multilineTextAlignment(.leading)
                 if on { PoruchIcon(glyph: PoruchIcons.bell, size: 16).transition(.scale.combined(with: .opacity)) }
             }
             .foregroundStyle(on ? onInk : Palette.ink)

@@ -948,7 +948,7 @@ struct WalletTicketCard: View {
                 Text(ticket.title).font(PoruchFont.ticket(22)).foregroundStyle(Palette.paperInk).lineLimit(lines)
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 if let place = ticket.place, !place.isEmpty {
-                    Text(place).font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.paperInkSoft).lineLimit(lines)
+                    Text(place).textFont(13, .medium).foregroundStyle(Palette.paperInkSoft).lineLimit(lines)
                 }
                 Text((ticketSeats(ticket) ?? Copy.wallet_count(Int(ticket.count))).uppercased())
                     .font(PoruchFont.ticket(13, .caption)).kerning(0.6).foregroundStyle(Palette.paperInk).lineLimit(lines)

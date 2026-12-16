@@ -143,8 +143,8 @@ private struct StubCard: View {
                 .frame(maxWidth: .infinity).frame(height: 62).background(paint(stub.category))
                 .overlay(alignment: .bottom) { PaperPerforation().offset(y: 1.5) }
             VStack(alignment: .leading, spacing: 5) {
-                Text(stubDay(stub)).font(.custom("SofiaSansExtraCondensed-ExtraBold", size: 28)).monospacedDigit()
-                Text(stub.title).font(.system(size: 14, weight: .bold)).lineLimit(2)
+                Text(stubDay(stub)).font(PoruchFont.figure(28, .title)).monospacedDigit()
+                Text(stub.title).textFont(14, .bold).lineLimit(2)
             }
             .foregroundStyle(Palette.paperInk)
             .padding(.horizontal, 12).padding(.top, 10)
