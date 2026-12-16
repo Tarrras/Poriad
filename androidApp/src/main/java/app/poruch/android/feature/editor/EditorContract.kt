@@ -152,7 +152,9 @@ data class EditorState(
     val trimmed: Set<String> = emptySet(),
     val upload: app.poruch.shared.MediaUpload? = null,
     val publishing: Boolean = false,
-    val unedited: EditorForm? = null
+    val unedited: EditorForm? = null,
+    // Лічильник-сигнал: шаблон, анонс чи жанр за назвою підкидають квиток чернетки.
+    val bump: Int = 0
 ) {
     val changed get() = unedited != null && unedited != form
     val point get() = form.point

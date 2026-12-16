@@ -503,13 +503,6 @@ internal fun PeoplePanel(active: Boolean, onCreate: () -> Unit, modifier: Modifi
     }
 }
 
-/** Рядок на всю ширину панелі: прокрутка доходить до її країв, а не до внутрішнього відступу. */
-private fun Modifier.bleed(by: Dp): Modifier = layout { measurable, constraints ->
-    val extra = (by * 2).roundToPx()
-    val placeable = measurable.measure(constraints.copy(maxWidth = constraints.maxWidth + extra, minWidth = 0))
-    layout(constraints.maxWidth, placeable.height) { placeable.place(-by.roundToPx(), 0) }
-}
-
 @Composable
 private fun KindChip(kind: MeetupTemplate, selected: Boolean, onClick: () -> Unit) {
     val fill by animateColorAsState(if (selected) Paper.print else Paper.print.copy(alpha = 0.1f), tween(200), label = "kind")

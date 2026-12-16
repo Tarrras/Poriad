@@ -1509,4 +1509,20 @@
   <string name="detail_unsaved_toast">Прибрали зі збережених</string>
   <string name="detail_chat">Чат зустрічі</string>
   <string name="home_day_all_free">Усі безкоштовні</string>
+  <!-- живий Корінець · Android -->
+  <string name="create_editor_title">Нова зустріч</string>
+  <string name="create_ticket_title_blank">Назва зустрічі</string>
+  <string name="create_ticket_place_blank">Місце ще не обрано</string>
+  <plurals name="create_ticket_seats">
+    <item quantity="one">%1$d місце</item>
+    <item quantity="few">%1$d місця</item>
+    <item quantity="many">%1$d місць</item>
+    <item quantity="other">%1$d місця</item>
+  </plurals>
+  <string name="create_ticket_free">вхід вільний</string>
+  <string name="create_template_own">Своя</string>
+  <string name="create_template_own_meta">будь-яка назва</string>
+  <string name="create_template_meta">до %1$d · %2$s год</string>
+  <string name="create_published_title">Квиток на місці</string>
+  <string name="create_published_stamp">Опубліковано</string>
 </resources>

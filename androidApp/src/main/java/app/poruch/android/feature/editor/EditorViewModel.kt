@@ -141,10 +141,16 @@ class EditorViewModel(
     override fun onIntent(intent: EditorIntent) {
         when (intent) {
             is EditorIntent.Edit -> {
-                val before = state.value.form.address
-                reduce { copy(form = intent.change(form)) }
+                val before = state.value.form
+                reduce {
+                    val next = intent.change(form)
+                    // Жанр за назвою, поки назва своя, а не з шаблону: квиток перефарбовується сам.
+                    val guess = if (editing || next.template != null || next.title == before.title) null
+                    else QuickEvent.guessCategory(next.title)?.takeIf { it != next.category }
+                    if (guess == null) copy(form = next) else copy(form = next.copy(category = guess), bump = bump + 1)
+                }
                 persist()
-                if (state.value.form.address != before) suggestAddresses(state.value.form.address)
+                if (state.value.form.address != before.address) suggestAddresses(state.value.form.address)
             }
             is EditorIntent.PickAddress -> {
                 reduce {
@@ -188,7 +194,7 @@ class EditorViewModel(
                 if (known == null) describePoint(intent.latitude, intent.longitude)
             }
             is EditorIntent.PickTemplate -> {
-                reduce { copy(form = form.with(intent.template, intent.title.take(EventRules.titleLength.last))) }
+                reduce { copy(form = form.with(intent.template, intent.title.take(EventRules.titleLength.last)), bump = bump + 1) }
                 persist()
             }
             is EditorIntent.PickDay -> {
@@ -277,7 +283,7 @@ class EditorViewModel(
                 reduce { copy(announcing = false) }
                 return@launch
             }
-            reduce { copy(announcing = false, announced = fill, form = form.filledFrom(fill)) }
+            reduce { copy(announcing = false, announced = fill, form = form.filledFrom(fill), bump = bump + 1) }
             persist()
             // Крапку ставить людина з підказок адрес, як і для набраної.
             fill.address?.let(::suggestAddresses)

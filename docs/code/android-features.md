@@ -219,19 +219,27 @@ payment details sent to a payer. The feed is a reversed `LazyColumn`; times are 
   new form from a fully loaded event. Address suggestions, point descriptions, time zone and "N people nearby" use
   debounced callbacks with tokens so late answers never overwrite newer input. Media compresses one file at a time in a
   child job that "Start over" can cancel. While publishing, Close is ignored (a second "+" would publish the same draft
-  again); the result is shown above the button, not as a banner.
+  again); the result is shown above the button, not as a banner. While the title is the person's own (no template), it
+  repaints the ticket with `QuickEvent.guessCategory`; a template, an announcement fill or a guess bumps `EditorState.bump`,
+  which lifts the draft ticket.
 - **EditorForm** keeps raw strings (half-typed numbers are not numbers yet), validates with the same rules as
   `EventDraft.validate`, moves the end with the start (like `moveStart` on iOS) and fills an empty description with the
   template text before publishing.
-- **EditorScreen** — form, draft ticket preview (decorative for TalkBack), full-screen point picker, confirm sheets.
-  Publishing hides the bottom button while the IME is open; errors focus title/address only. Fields that will eventually
-  be web-only (extra media, age limits, pay-when) stay so that editing a web event loses nothing.
+- **EditorScreen / CreateLive.kt** — the live «Корінець» draft ticket sits above the scrolling form (hidden with the IME
+  on screens under 700 dp): a new genre washes the stub from its left edge, the face shows genre, title, place and
+  seats · entry. Templates are mini tickets (the chosen one lifts; «Своя» focuses the title), seats are genre dots up to
+  16, and the bottom «Готовність квитка» marks come from `DraftPart.ready(problems)` — the publish button takes the genre
+  paint only when nothing is missing but stays tappable to show what is. The ticket is decorative for TalkBack; the
+  readiness row reads as one sentence. Errors focus title/address only. Fields that will eventually be web-only (extra
+  media, age limits, pay-when) stay so that editing a web event loses nothing.
 - **DraftMediaFiles / DraftStore** — compressed media live in `filesDir/draft_media` until publish (Storage accepts files
   only for existing events). Video: first 30 s, H.264, short side 720 (retry at 540), 30 fps, CBR, HDR tone-mapped,
   metadata stripped. A global mutex serialises Transformers.
-- **Published** — "Event created" screen: share (promote or friend link), copy link, calendar, cabinet. It closes itself
-  when the store has no `published` event (process restored). **CreateChoice** — the "+" sheet: own meetup vs company for
-  a listing.
+- **Published** — «Квиток на місці» on the violet panel: the event's `DayTicket` prints out of a slot (1.1 s after
+  0.25 s) and the «Опубліковано» stamp hits at 1.45 s; share (promote or friend link), copy link, calendar, cabinet. It
+  closes itself when the store has no `published` event (process restored). **CreateChoice** — the "+" sheet on
+  `canvas`: the own-meetup stub flips through templates every 1.7 s while the sheet is resumed and tears off (380 ms)
+  before the editor opens; the second ticket leads to company for a listing.
 
 ### `mine` (My events)
 

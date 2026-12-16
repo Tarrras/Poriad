@@ -147,13 +147,15 @@ private fun EditorBody(state: EditorState, about: String, onIntent: (EditorInten
     LaunchedEffect(imeVisible, placeFocused, state.addressSuggestions.size) {
         if (imeVisible && placeFocused) focus.place.bringIntoView()
     }
+    // Низький екран з клавіатурою: квиток над формою лишив би полю кілька рядків.
+    val roomy = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp >= ROOMY_HEIGHT
     Column(Modifier.fillMaxSize().background(colors.canvas).statusBarsPadding().imePadding()) {
         EditorHeader(state, onIntent)
+        if (roomy || !imeVisible) LiveDraftTicket(state, Modifier.padding(horizontal = Spacing.page).padding(bottom = Spacing.md))
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(Spacing.page),
             verticalArrangement = Arrangement.spacedBy(Spacing.xxl)
         ) {
-            DraftTicket(state)
             if (!state.editing) AnnounceCard(state, onIntent)
             Box(Modifier.bringIntoViewRequester(focus.what)) { WhatSection(state, onIntent, focus.title) }
             Box(Modifier.bringIntoViewRequester(focus.time)) { WhenSection(state, onIntent) }
@@ -164,16 +166,17 @@ private fun EditorBody(state: EditorState, about: String, onIntent: (EditorInten
         }
         // Поки відкрита клавіатура, кнопки нема: удвох вони лишали формі чверть екрана й ховали підказки адрес.
         if (!imeVisible) Column(
-            Modifier.fillMaxWidth().background(colors.surface).navigationBarsPadding().padding(Spacing.page),
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = Spacing.sm),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
+            val note = Modifier.padding(horizontal = Spacing.page)
             if (state.importing > 0) Text(
-                stringResource(R.string.media_compressing), style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary
+                stringResource(R.string.media_compressing), note, style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary
             )
             state.upload?.let {
                 Text(
                     stringResource(R.string.media_uploading, it.current, it.total), style = MaterialTheme.typography.bodyMedium,
-                    color = colors.inkSecondary, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                    color = colors.inkSecondary, modifier = note.semantics { liveRegion = LiveRegionMode.Polite }
                 )
             }
             // Над кнопкою: поле з помилкою може бути за краєм або під клавіатурою.
@@ -181,14 +184,13 @@ private fun EditorBody(state: EditorState, about: String, onIntent: (EditorInten
                 // Живий регіон: червоний рядок TalkBack сам не помітить.
                 Text(
                     it, style = MaterialTheme.typography.bodyMedium, color = colors.danger,
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                    modifier = note.semantics { liveRegion = LiveRegionMode.Polite }
                 )
             }
-            // Активна й з помилками: тап показує, що виправити.
-            PrimaryButton(
-                stringResource(if (state.editing) R.string.apply else R.string.publish), { onIntent(EditorIntent.Submit(about)) },
-                Modifier.fillMaxWidth(), enabled = !state.mutating && state.importing == 0, loading = state.mutating
-            )
+            ReadyBar(
+                state.problems, state.form.category, stringResource(if (state.editing) R.string.apply else R.string.publish),
+                loading = state.mutating, enabled = !state.mutating && state.importing == 0
+            ) { onIntent(EditorIntent.Submit(about)) }
         }
     }
 }
@@ -210,8 +212,8 @@ private fun EditorHeader(state: EditorState, onIntent: (EditorIntent) -> Unit) {
         ) {
             IconPill(PoruchIcons.close, stringResource(R.string.close), size = 40.dp, onClick = { onIntent(EditorIntent.Close) })
             Text(
-                stringResource(if (state.editing) R.string.editor_mode_edit else R.string.create_choice_own),
-                Modifier.weight(1f).semantics { heading() }, style = PoruchType.brandTitle3, color = colors.ink, maxLines = 1
+                stringResource(if (state.editing) R.string.editor_mode_edit else R.string.create_editor_title),
+                Modifier.weight(1f).semantics { heading() }, style = heavy(19f), color = colors.ink, maxLines = 1
             )
             if (state.canStartOver) GhostButton(
                 stringResource(R.string.editor_start_over), { onIntent(EditorIntent.AskDiscard(Discard.DRAFT)) },
@@ -224,7 +226,7 @@ private fun EditorHeader(state: EditorState, onIntent: (EditorIntent) -> Unit) {
 @Composable
 private fun Section(question: Int, content: @Composable ColumnScope.() -> Unit) =
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-        Text(stringResource(question), style = PoruchType.brandTitle2, color = Poruch.colors.ink, modifier = Modifier.semantics { heading() })
+        Text(stringResource(question), style = heavy(26f), color = Poruch.colors.ink, modifier = Modifier.semantics { heading() })
         content()
     }
 
@@ -242,14 +244,10 @@ private fun WhatSection(state: EditorState, onIntent: (EditorIntent) -> Unit, fo
     // У правці шаблонів нема: тап переписав би місця, жанр і кінець уже опублікованої події.
     if (!state.editing) {
         val previous = form.template?.let { stringResource(it.label) }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            MeetupTemplate.entries.forEach { template ->
-                val label = stringResource(template.label)
-                PoruchChip(label, form.template == template, {
-                    onIntent(EditorIntent.PickTemplate(template, QuickEvent.title(form.title, previous, label)))
-                }, dot = template.category)
-            }
-        }
+        val labels = MeetupTemplate.entries.associateWith { stringResource(it.label) }
+        TemplateRail(form, { template ->
+            onIntent(EditorIntent.PickTemplate(template, QuickEvent.title(form.title, previous, labels.getValue(template))))
+        }) { focus?.requestFocus() }
     }
 }
 
@@ -374,6 +372,7 @@ private fun PeopleSection(state: EditorState, onIntent: (EditorIntent) -> Unit) 
     val colors = Poruch.colors
     val form = state.form
     val seats = stringResource(R.string.capacity)
+    SeatPills(form.capacity.toIntOrNull() ?: 0, form.category)
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically) {
         ZoomButton(PoruchIcons.minus, R.string.quick_seats_less) { onIntent(EditorIntent.Seats(-1)) }
         androidx.compose.foundation.text.BasicTextField(
@@ -663,56 +662,11 @@ private fun AgeFields(state: EditorState, onIntent: (EditorIntent) -> Unit) {
     }
 }
 
-// Для TalkBack квиток — повтор форми, тож прихований. Як `DraftTicket` на iOS.
-@Composable
-private fun DraftTicket(state: EditorState) {
-    val colors = Poruch.colors
-    val form = state.form
-    val title = form.title.trim()
-    val place = form.address.trim()
-    val words = dateWords()
-    val start = remember(form.starts, form.timeZone) {
-        runCatching { form.parse(form.starts)?.atZone(java.time.ZoneId.of(form.timeZone)) }.getOrNull()
-    }
-    val (big, small) = start?.let { draftStubParts(it, words) } ?: ("––:––" to "")
-    val day = PoruchType.overline.copy(color = genrePrint(form.category), letterSpacing = 0.6.sp)
-    Ticket(
-        categoryStub(form.category),
-        stub = {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(big, style = PoruchType.numeralSmall.copy(color = genrePrint(form.category), fontFeatureSettings = "tnum"), maxLines = 1)
-                if (start != null) Text(small, style = day, maxLines = 1)
-                Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(PoruchIcons.social, null, Modifier.size(12.dp), tint = genrePrint(form.category))
-                    Text("${state.taken}/${form.capacity.ifBlank { "0" }}", style = day.copy(fontFeatureSettings = "tnum"))
-                }
-            }
-        },
-        modifier = Modifier.fillMaxWidth().decorative()
-    ) {
-        Column(
-            Modifier.animateContentSize(Motion.quick<IntSize>(Poruch.reducedMotion)).padding(Spacing.md),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xs)
-        ) {
-            if (title.isEmpty()) Blank(140.dp, 10.dp)
-            else Text(TitleRules.display(title), style = PoruchType.brandTitle3, color = colors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            state.host?.let { host ->
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Avatar(host, null, 20.dp)
-                    Text(stringResource(R.string.hosted_by, host), style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary, maxLines = 1)
-                }
-            }
-            if (place.isEmpty()) Blank(100.dp, 6.dp) else MetaLine(PoruchIcons.pin, place)
-        }
-    }
-}
-
-@Composable
-private fun Blank(width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp) =
-    Box(Modifier.padding(vertical = 3.dp).size(width, height).background(Poruch.colors.hairline, Radius.pill))
-
 // 1.3 — найбільший системний шрифт без «екстра».
 private const val LARGE_FONT_SCALE = 1.3f
+
+// Від цієї висоти квиток чернетки лишається над формою й з клавіатурою.
+private const val ROOMY_HEIGHT = 700
 
 // 24 години, як `HOUR` у Format.kt; пікер часу лишається за налаштуванням телефона.
 private const val HOUR_FORMAT = "HH:mm"

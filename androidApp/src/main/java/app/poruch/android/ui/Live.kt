@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -489,6 +490,13 @@ fun TicketButton(
 
 /** Відступ під тонову панель: радіус 28, тло тону. */
 fun Modifier.panel(tone: PanelColors): Modifier = this.clip(RoundedCornerShape(Corner.panel)).background(tone.fill)
+
+/** Рядок на всю ширину батька: прокрутка доходить до його країв, а не до внутрішнього відступу. */
+fun Modifier.bleed(by: Dp): Modifier = layout { measurable, constraints ->
+    val extra = (by * 2).roundToPx()
+    val placeable = measurable.measure(constraints.copy(maxWidth = constraints.maxWidth + extra, minWidth = 0))
+    layout(constraints.maxWidth, placeable.height) { placeable.place(-by.roundToPx(), 0) }
+}
 
 /** Заголовок «Корінця»: Condensed 800 заданого кегля. */
 fun heavy(size: Float, line: Float = size, tracking: Float = 0f): TextStyle =
