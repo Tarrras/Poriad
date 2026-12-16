@@ -168,7 +168,7 @@ internal fun WorldTabs(pager: PagerState, rooms: Int, modifier: Modifier = Modif
         }
     }
     val people = stringResource(R.string.from_people)
-    val peopleLabel = if (rooms > 0) "$people, $rooms " + pluralStringResource(R.plurals.home_people_now, rooms, rooms).replace('\n', ' ')
+    val peopleLabel = if (rooms > 0) "$people, $rooms " + pluralStringResource(R.plurals.home_people_count, rooms, rooms).replace('\n', ' ')
     else people
     Box(modifier.fillMaxWidth().padding(horizontal = Spacing.page).padding(top = 6.dp).selectableGroup()) {
         Row(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(26.dp)) {
@@ -255,7 +255,7 @@ internal fun DayChips(chips: List<FeedFilter>, selected: FeedFilter, onSelect: (
 private fun dayChipLabel(chip: FeedFilter): String = when (chip.kind) {
     FeedFilterKind.TOMORROW -> stringResource(R.string.tomorrow)
     FeedFilterKind.WEEKEND -> stringResource(R.string.weekend)
-    FeedFilterKind.FREE -> stringResource(R.string.listing_free)
+    FeedFilterKind.FREE -> stringResource(R.string.home_day_chip_free)
     else -> stringResource(R.string.today)
 }
 
@@ -275,15 +275,16 @@ internal fun DayPanel(
     if (deals.day != day) { deals.day = day; deals.generation++ }
     val generation = deals.generation
     LaunchedEffect(day) { rail.scrollToItem(0) }
-    val word = pluralStringResource(R.plurals.home_day_events, count)
+    val word = pluralStringResource(if (day.kind == FeedFilterKind.FREE) R.plurals.home_day_free else R.plurals.home_day_events, count)
     val whenText = when (day.kind) {
-        FeedFilterKind.TOMORROW -> stringResource(R.string.tomorrow).lowercase()
-        FeedFilterKind.WEEKEND -> stringResource(R.string.home_day_weekend)
-        else -> stringResource(R.string.today).lowercase()
+        FeedFilterKind.TOMORROW -> stringResource(R.string.home_day_when_tomorrow)
+        FeedFilterKind.WEEKEND -> stringResource(R.string.home_day_when_weekend)
+        else -> stringResource(R.string.home_day_when_today)
     }
     val all = when (day.kind) {
         FeedFilterKind.TOMORROW -> stringResource(R.string.home_day_all_tomorrow)
         FeedFilterKind.WEEKEND -> stringResource(R.string.home_day_all_weekend)
+        FeedFilterKind.FREE -> stringResource(R.string.home_day_all_free)
         else -> stringResource(R.string.home_day_all_today)
     }
     Column(
@@ -540,7 +541,7 @@ internal fun PeoplePanel(active: Boolean, onCreate: () -> Unit, modifier: Modifi
                 .background(Paper.print)
                 .pressable(onClick = onCreate),
             contentAlignment = Alignment.Center
-        ) { Text(stringResource(R.string.home_gather_own), style = heavy(21f), color = Paper.face) }
+        ) { Text(stringResource(R.string.home_people_gather), style = heavy(21f), color = Paper.face) }
     }
 }
 
@@ -721,7 +722,7 @@ private fun FanDot(on: Boolean, paint: Color) {
 @Composable
 internal fun PeopleCount(rooms: Int, modifier: Modifier = Modifier) {
     val colors = Poruch.colors
-    val text = pluralStringResource(R.plurals.home_people_now, rooms, rooms)
+    val text = pluralStringResource(R.plurals.home_people_count, rooms, rooms)
     Row(
         modifier.clearAndSetSemantics { contentDescription = "$rooms " + text.replace('\n', ' '); heading() },
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -754,7 +755,7 @@ internal fun PeopleTicket(event: Event, company: Int?, modifier: Modifier = Modi
         company != null -> pluralStringResource(R.plurals.company_reason, company, company)
         left == null -> until
         left <= 0 -> stringResource(R.string.stamp_waitlist)
-        else -> listOfNotNull(pluralStringResource(R.plurals.home_seats_left, left, left), until).joinToString(" · ")
+        else -> listOfNotNull(pluralStringResource(R.plurals.home_people_left, left, left), until).joinToString(" · ")
     }
     val hot = left == 1
     val paint = ticketStub(event)

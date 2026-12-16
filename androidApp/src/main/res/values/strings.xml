@@ -1431,7 +1431,7 @@
   <string name="quick_open_cabinet">Відкрити кабінет</string>
   <string name="quick_full_settings">Повні налаштування — в кабінеті</string>
   <!-- живий Корінець · Android -->
-  <string name="until_started">почалось</string>
+  <string name="until_started">йде зараз</string>
   <string name="detail_go">Іду</string>
   <string name="detail_who_goes">Хто йде</string>
   <string name="detail_bar_yours">Місце ваше</string>
@@ -1453,11 +1453,11 @@
   <string name="detail_unsaved_toast">Прибрали зі збережених</string>
   <string name="detail_chat">Чат зустрічі</string>
   <string name="home_world_afisha">Афіша</string>
-  <plurals name="home_people_now">
-    <item quantity="one">зустріч\nзбирають зараз</item>
-    <item quantity="few">зустрічі\nзбирають зараз</item>
-    <item quantity="many">зустрічей\nзбирають зараз</item>
-    <item quantity="other">зустрічі\nзбирають зараз</item>
+  <plurals name="home_people_count">
+    <item quantity="one">зустріч у місті\nзбирають зараз</item>
+    <item quantity="few">зустрічі в місті\nзбирають зараз</item>
+    <item quantity="many">зустрічей у місті\nзбирають зараз</item>
+    <item quantity="other">зустрічі в місті\nзбирають зараз</item>
   </plurals>
   <plurals name="home_day_events">
     <item quantity="one">подія</item>
@@ -1465,12 +1465,14 @@
     <item quantity="many">подій</item>
     <item quantity="other">події</item>
   </plurals>
-  <string name="home_day_weekend">на вихідних</string>
+  <string name="home_day_when_today">сьогодні</string>
+  <string name="home_day_when_tomorrow">завтра</string>
+  <string name="home_day_when_weekend">на вихідних</string>
   <string name="home_day_all_today">Уся афіша дня</string>
   <string name="home_day_all_tomorrow">Уся афіша завтра</string>
   <string name="home_day_all_weekend">Уся афіша вихідних</string>
   <string name="home_people_title">Зустрічі збирають самі люди</string>
-  <string name="home_gather_own">Зібрати своїх</string>
+  <string name="home_people_gather">Зібрати своїх</string>
   <string name="home_fan_yours">Ваша зустріч · %1$s</string>
   <string name="home_fan_queue">%1$d з %2$d · %3$d в черзі</string>
   <plurals name="home_fan_free">
@@ -1479,10 +1481,22 @@
     <item quantity="many">Вільно %1$d місць</item>
     <item quantity="other">Вільно %1$d місця</item>
   </plurals>
-  <plurals name="home_seats_left">
+  <plurals name="home_people_left">
     <item quantity="one">Ще %1$d місце</item>
     <item quantity="few">Ще %1$d місця</item>
     <item quantity="many">Ще %1$d місць</item>
     <item quantity="other">Ще %1$d місця</item>
   </plurals>
+  <string name="map_3d">Обʼємна мапа</string>
+  <string name="map_catch">Встигнути з</string>
+  <string name="map_catch_now">зараз</string>
+  <string name="map_catch_from">з %1$s</string>
+  <string name="home_day_chip_free">Безкоштовні</string>
+  <plurals name="home_day_free">
+    <item quantity="one">безкоштовна</item>
+    <item quantity="few">безкоштовні</item>
+    <item quantity="many">безкоштовних</item>
+    <item quantity="other">безкоштовних</item>
+  </plurals>
+  <string name="home_day_all_free">Усі безкоштовні</string>
 </resources>

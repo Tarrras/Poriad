@@ -137,9 +137,9 @@ country-wide (`loadPopularArtists(true)`), because location is asked after the q
     `timeChips`, no "All"), the deep `DayPanel` (rolling count, rail of `DayTicket`s with countdown chips dealt in from
     the right 55 ms apart on a chip change, "All of the day" → `ShowDayOnMap` with the matching `DateFilter`), "Yours",
     then «У місті» as a grid of `CityTicket`s (poster on top for listings with a cover, printed with a genre tag for
-    people's meetups; listing source always shown), "Show more". The day is picked locally with `HomeRules.apply` over
-    the loaded feed (`ponytail`: the count is of loaded cards, not the whole city index, until the shared code gives the
-    day separately). Top item keys stay even when empty, otherwise the late day panel lands above the anchored "Yours".
+    people's meetups; listing source always shown), "Show more". The day comes from the presenter (`dayChips`,
+    `daySelected`, `day`, `dayCount` from the whole index; `SelectDay` → `selectDay`, which does not narrow «У місті»).
+    Top item keys stay even when empty, otherwise the late day panel lands above the anchored "Yours".
   - **Від людей**: the orange `PeoplePanel` (template chips, live `MeetupFan` of five «Ваша зустріч» tickets at the time
     `QuickEvent.defaultStart` would propose, the front one fills seat by seat then two in the queue, a new one comes
     forward every 5.6 s; any touch stops the tour for good), «Зібрати своїх» → `CreateEvent("home_people")`, the

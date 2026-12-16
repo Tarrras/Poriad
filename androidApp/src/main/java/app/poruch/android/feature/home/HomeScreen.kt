@@ -81,7 +81,6 @@ import app.poruch.domain.CityResult
 import app.poruch.domain.Event
 import app.poruch.domain.FeedEntry
 import app.poruch.domain.FeedFilter
-import app.poruch.domain.FeedFilterKind
 import app.poruch.domain.FeedSource
 import app.poruch.domain.HomeRules
 import app.poruch.domain.RadarDate
@@ -191,36 +190,12 @@ private fun CityRow(state: HomeState, onIntent: (HomeIntent) -> Unit) {
     }
 }
 
-/**
- * День «Афіші»: події обраного дня з уже завантаженої стрічки за правилом ядра ([HomeRules.apply]), за часом.
- * ponytail: число — з карток стрічки, а не з усього індексу міста; чесне число дня має дати спільний код.
- */
-private class AfishaDay(
-    val chips: List<FeedFilter>, val selected: FeedFilter, val events: List<Event>, val count: Int,
-    val select: (FeedFilter) -> Unit
-)
-
-private const val DAY_RAIL = 8
-
-@Composable
-private fun afishaDay(screen: app.poruch.shared.HomeScreenState): AfishaDay {
-    // «Усе» в макеті нема: день обрано завжди, з «Сьогодні».
-    val chips = screen.timeChips.filter { it.kind != FeedFilterKind.ALL }
-    var kind by rememberSaveable { mutableStateOf(FeedFilterKind.TODAY) }
-    val selected = chips.firstOrNull { it.kind == kind } ?: chips.firstOrNull() ?: FeedFilter()
-    val day = remember(screen.feed, selected) {
-        if (selected.kind == FeedFilterKind.ALL) emptyList()
-        else HomeRules.apply(screen.feed, selected, kotlin.time.Clock.System.now(), ZoneId.systemDefault().id)
-            .map { it.event }.sortedBy { it.startInstant }
-    }
-    return AfishaDay(chips, selected, day.take(DAY_RAIL), day.size) { kind = it.kind }
-}
-
 @Composable
 private fun AfishaWorld(state: HomeState, onIntent: (HomeIntent) -> Unit, list: LazyListState) {
     val screen = state.screen
     val columns = (if (LocalWideLayout.current) 3 else 2) - if (stackedHome()) 1 else 0
-    val day = afishaDay(screen)
+    val day = screen.daySelected
+    val dayEvents = remember(screen.day) { screen.day.map { it.event } }
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = tabBarClearancePadding(top = 0.dp)) {
         // Ключі верху сталі, навіть порожні: день приходить пізніше за «Ваше», і список, що тримається за перший
         // видимий ключ, лишив би його над екраном.
@@ -234,16 +209,18 @@ private fun AfishaWorld(state: HomeState, onIntent: (HomeIntent) -> Unit, list: 
             Box(Modifier.fillMaxWidth().padding(Spacing.section), contentAlignment = Alignment.Center) { PoruchLoader() }
         } else {
             item(key = "day-chips") {
-                if (day.chips.isNotEmpty()) DayChips(day.chips, day.selected, day.select, Modifier.padding(top = 2.dp))
+                if (day != null && screen.dayChips.isNotEmpty()) DayChips(
+                    screen.dayChips, day, { onIntent(HomeIntent.SelectDay(it)) }, Modifier.padding(top = 2.dp)
+                )
             }
             item(key = "day") {
-                if (day.events.isNotEmpty()) DayPanel(
-                    day.selected, day.count, day.events, { onIntent(HomeIntent.OpenEvent(it, "home_day")) },
-                    { onIntent(HomeIntent.ShowDayOnMap(day.selected)) }, Modifier.padding(top = 14.dp)
+                if (day != null && dayEvents.isNotEmpty()) DayPanel(
+                    day, screen.dayCount, dayEvents, { onIntent(HomeIntent.OpenEvent(it, "home_day")) },
+                    { onIntent(HomeIntent.ShowDayOnMap(day)) }, Modifier.padding(top = 14.dp)
                 )
             }
             item(key = "yours") { PersonalSection(state, onIntent) }
-            cityFeed(state, onIntent, columns, day.events.mapTo(HashSet()) { it.id })
+            cityFeed(state, onIntent, columns, dayEvents.mapTo(HashSet()) { it.id })
         }
     }
 }

@@ -77,11 +77,12 @@ class HomeViewModel(private val app: PoruchApp) : MviViewModel<HomeState, HomeIn
         HomeIntent.OpenMap -> send(HomeEffect.Navigate(HomeDestination.MAP))
         HomeIntent.ShowPeopleOnMap -> { app.showPeopleOnMap(); send(HomeEffect.Navigate(HomeDestination.MAP)) }
         HomeIntent.ShowEverythingOnMap -> { app.showEverythingOnMap(); send(HomeEffect.Navigate(HomeDestination.MAP)) }
+        is HomeIntent.SelectDay -> presenter.selectDay(intent.day)
         is HomeIntent.ShowDayOnMap -> {
             app.showEverythingOnMap()
             app.setDateFilter(
                 when (intent.day.kind) {
-                    FeedFilterKind.TODAY -> DateFilter.TODAY
+                    FeedFilterKind.TODAY, FeedFilterKind.FREE -> DateFilter.TODAY
                     FeedFilterKind.TOMORROW -> DateFilter.TOMORROW
                     FeedFilterKind.WEEKEND -> DateFilter.WEEKEND
                     else -> DateFilter.ANY
