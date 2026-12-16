@@ -11,6 +11,8 @@ struct CreateChoiceSheet: View {
     @State private var flipAngle: Double = 0
     @State private var torn = false
     @State private var dealt = false
+    /// Будь-який дотик (прокрутка, вибір афіші) зупиняє перегортання назавжди.
+    @State private var touched = false
 
     private var shown: (template: MeetupTemplate, label: String) { meetupTemplates[flip % meetupTemplates.count] }
 
@@ -33,8 +35,9 @@ struct CreateChoiceSheet: View {
         .presentationDragIndicator(.visible)
         .presentationBackground(Palette.canvas)
         .onAppear { withMotion(.spring(duration: 0.7, bounce: 0.3)) { dealt = true } }
-        .task(id: torn) {
-            guard !reduceMotion, !torn else { return }
+        .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in if !touched { touched = true } })
+        .task(id: torn || touched) {
+            guard !reduceMotion, !torn, !touched else { return }
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1.7))
                 guard !Task.isCancelled else { return }
