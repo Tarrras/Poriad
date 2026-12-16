@@ -108,7 +108,7 @@ extension EventDetailView {
         let proof = view.payOnline && view.proofInThread(userId: person.userId)
         return HStack(spacing: 0) {
             Button { openPerson(person.userId) } label: {
-                InitialAvatar(name: name, id: person.userId, url: person.avatarUrl, size: 46)
+                InitialAvatar(name: name, id: person.userId, url: person.avatarUrl, size: 40)
                     .padding(3).background(Palette.paper, in: Circle())
                     .frame(width: 75).frame(maxHeight: .infinity)
                     .background(paint(event.category))
@@ -116,10 +116,14 @@ extension EventDetailView {
             .buttonStyle(.plain)
             .accessibilityLabel(Copy.person_open(name))
             VStack(alignment: .leading, spacing: 0) {
-                Text(name).font(PoruchFont.ticket(22, .title3)).lineLimit(2)
-                Text(proof ? Copy.pay_proof_sent : Copy.orgdetail_wants).font(.subheadline.weight(.medium))
-                    .foregroundStyle(Palette.paperInkSoft).padding(.top, 5)
-                HStack(spacing: 8) {
+                let nameText = Text(name).font(PoruchFont.ticket(22, .title3))
+                let wants = Text(proof ? Copy.pay_proof_sent : Copy.orgdetail_wants).font(.subheadline.weight(.medium))
+                    .foregroundStyle(Palette.paperInkSoft)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) { nameText.lineLimit(1); wants.lineLimit(1) }
+                    VStack(alignment: .leading, spacing: 3) { nameText.lineLimit(2); wants }
+                }
+                RatioRow {
                     Button { declining = person } label: {
                         Text(Copy.decline).ticketButton(fill: Palette.paperMuted, ink: Palette.paperInk)
                     }
@@ -142,10 +146,10 @@ extension EventDetailView {
                         .buttonStyle(PressableStyle())
                     }
                 }
-                .padding(.top, 12)
+                .padding(.top, 10)
             }
             .foregroundStyle(Palette.paperInk)
-            .padding(.leading, 16).padding(.trailing, 14).padding(.vertical, 14)
+            .padding(.leading, 16).padding(.trailing, 14).padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(Palette.paper)
@@ -424,6 +428,31 @@ struct HallSeats: View {
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .scaleEffect(entered ? 1 : 0.3).offset(y: entered ? 0 : 14).opacity(entered ? 1 : 0)
         .animation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.4).delay(Double(index) * 0.045), value: entered)
+    }
+}
+
+/// Дві кнопки запиту 1 : 1.35, як у превʼю; висота — за вищою.
+private struct RatioRow: Layout {
+    var ratio: CGFloat = 1.35
+    var spacing: CGFloat = 8
+
+    private func widths(_ total: CGFloat) -> [CGFloat] {
+        let first = (total - spacing) / (1 + ratio)
+        return [first, first * ratio]
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let total = proposal.width ?? 320
+        let height = zip(subviews, widths(total)).map { $0.sizeThatFits(ProposedViewSize(width: $1, height: nil)).height }.max() ?? 0
+        return CGSize(width: total, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX
+        for (view, width) in zip(subviews, widths(bounds.width)) {
+            view.place(at: CGPoint(x: x, y: bounds.minY), proposal: ProposedViewSize(width: width, height: bounds.height))
+            x += width + spacing
+        }
     }
 }
 
