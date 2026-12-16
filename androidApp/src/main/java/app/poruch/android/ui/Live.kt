@@ -64,6 +64,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -488,3 +489,47 @@ fun TicketButton(
 
 /** Відступ під тонову панель: радіус 28, тло тону. */
 fun Modifier.panel(tone: PanelColors): Modifier = this.clip(RoundedCornerShape(Corner.panel)).background(tone.fill)
+
+/** Заголовок «Корінця»: Condensed 800 заданого кегля. */
+fun heavy(size: Float, line: Float = size, tracking: Float = 0f): TextStyle =
+    PoruchType.section.copy(fontSize = size.sp, lineHeight = line.sp, letterSpacing = tracking.sp)
+
+/** Рядок «місце · джерело» на папері: афіша завжди підписана джерелом (docs/event-ingestion.md §8). */
+@Composable
+fun placeAndSource(event: Event): String {
+    val source = event.listing?.let { listing ->
+        (if (listing.isWithdrawn) listingStamp(listing)?.first else null) ?: listing.badge()
+    }
+    return listOfNotNull(event.placeLabel.takeIf { it.isNotBlank() }, source).joinToString(" · ")
+}
+
+/** Квиток рейки дня й каруселі мапи, 282 × 128: корінець з часом, на папері — відлік, назва, місце. */
+@Composable
+fun DayTicket(event: Event, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val words = dateWords()
+    val (time, day) = remember(event, words) { stubParts(event, words) }
+    val countdown = rememberCountdown(event, withinDays = 7)
+    val label = ticketA11yLabel(event, countdown?.let { countdownText(it) })
+    LiveTicket(
+        ticketStub(event), stub = { StubClock(time, day, ticketPrint(event)) },
+        modifier
+            .width(282.dp)
+            .heightIn(min = 128.dp)
+            .ticketSemantics(label, onClick)
+            .pressable(role = null, shape = RoundedCornerShape(Corner.ticket), onClick = onClick)
+    ) {
+        Column(
+            Modifier
+                .align(Alignment.CenterStart)
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            countdown?.let { CountdownChip(it) }
+            Text(event.cardTitle, style = heavy(20f, 20.8f), color = Paper.print, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                placeAndSource(event), style = PoruchType.descriptor, color = Paper.printSoft, maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}

@@ -129,8 +129,6 @@ private fun capped(size: Float, cap: Float = WORLD_FONT_CAP): Float {
     return size * scale.coerceAtMost(cap) / scale
 }
 
-private fun heavy(size: Float, line: Float = size, tracking: Float = 0f): TextStyle =
-    PoruchType.section.copy(fontSize = size.sp, lineHeight = line.sp, letterSpacing = tracking.sp)
 
 /**
  * «Афіша» і «Від людей» словами 40, під обраним — смуга. Змах сторінок веде смугу за пальцем; тап везе її пружиною 500
@@ -356,46 +354,6 @@ private fun Modifier.dealIn(generation: Int, index: Int): Modifier {
     return graphicsLayer {
         translationX = (1f - progress.value) * shift
         alpha = (progress.value / 0.55f).coerceIn(0f, 1f)
-    }
-}
-
-/** Рядок «місце · джерело» на папері: афіша завжди підписана джерелом (docs/event-ingestion.md §8). */
-@Composable
-private fun placeAndSource(event: Event): String {
-    val source = event.listing?.let { listing ->
-        (if (listing.isWithdrawn) listingStamp(listing)?.first else null) ?: listing.badge()
-    }
-    return listOfNotNull(event.placeLabel.takeIf { it.isNotBlank() }, source).joinToString(" · ")
-}
-
-/** Квиток рейки дня 282 × 128: корінець з часом, на папері — відлік, назва, місце. */
-@Composable
-internal fun DayTicket(event: Event, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val words = dateWords()
-    val (time, day) = remember(event, words) { stubParts(event, words) }
-    val countdown = rememberCountdown(event, withinDays = 7)
-    val label = ticketA11yLabel(event, countdown?.let { countdownText(it) })
-    LiveTicket(
-        ticketStub(event), stub = { StubClock(time, day, ticketPrint(event)) },
-        modifier
-            .width(282.dp)
-            .heightIn(min = 128.dp)
-            .ticketSemantics(label, onClick)
-            .pressable(role = null, shape = RoundedCornerShape(Corner.ticket), onClick = onClick)
-    ) {
-        Column(
-            Modifier
-                .align(Alignment.CenterStart)
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            countdown?.let { CountdownChip(it) }
-            Text(event.cardTitle, style = heavy(20f, 20.8f), color = Paper.print, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(
-                placeAndSource(event), style = PoruchType.descriptor, color = Paper.printSoft, maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
     }
 }
 

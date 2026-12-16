@@ -1,11 +1,13 @@
 package app.poruch.android
 
+import android.app.ActivityManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.Typeface
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -28,6 +30,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.res.ResourcesCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -36,6 +39,10 @@ import app.poruch.android.ui.PoruchColors
 import app.poruch.android.ui.categories
 import app.poruch.android.ui.categoryColor
 import app.poruch.android.ui.categoryIcon
+import app.poruch.android.ui.genrePaint
+import app.poruch.android.ui.genrePrint
+import app.poruch.android.ui.MapPaint
+import app.poruch.android.ui.Paper
 import app.poruch.domain.District
 import app.poruch.domain.EventCategory
 import app.poruch.domain.EventIndexEntry
@@ -55,6 +62,8 @@ import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
+import org.maplibre.android.style.layers.CircleLayer
+import org.maplibre.android.style.layers.FillExtrusionLayer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
@@ -65,13 +74,19 @@ import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.MultiLineString
 import org.maplibre.geojson.Point
+import org.maplibre.geojson.Polygon
+import kotlinx.coroutines.delay
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.time.Clock
 
 data class MapBounds(val south: Double, val west: Double, val north: Double, val east: Double)
 
 private const val EventSource = "poruch-events"
 private const val PointSource = "poruch-point"
 private const val ClusterLayer = "poruch-cluster"
-private const val ClusterIcon = "poruch-cluster-ticket"
 private const val PinLayer = "poruch-pin"
 private const val PinCountLayer = "poruch-pin-count"
 private const val PointLayer = "poruch-point-pin"
@@ -80,13 +95,37 @@ private const val DistrictSource = "poruch-district"
 private const val DistrictCasingLayer = "poruch-district-casing"
 private const val DistrictLayer = "poruch-district-line"
 private const val DistrictDotIcon = "poruch-district-dot"
+private const val GlowLayer = "poruch-glow"
+private const val BuildingsLayer = "poruch-buildings-3d"
+private const val BeamSource = "poruch-beams"
+private const val BeamLayer = "poruch-beams"
+private const val SelectedPinIcon = "poruch-pin-selected"
+private const val StackPrefix = "poruch-stack-"
+/** Нахил «поруч» з превʼю: 58°, 900 мс; обʼєм видно лише між будинками, з zoom 14. */
+private const val NearPitch = 58.0
+private const val TiltMs = 900
+private const val BuildingsZoom = 14.0
+/** Порядок бітів у назві стосу кластера. */
+private val StackCategories = EventCategory.selectable
 /** Радіус кластера в dp, той самий, що на iOS: під ширину квитка-кластера (46 × до 1,3). */
 private const val ClusterRadius = 60
 
 class MapController {
     internal var apply: ((Double) -> Unit)? = null
+    internal var tilt: (() -> Unit)? = null
+    /** Камера нахилена: кнопка «3D» натиснута. */
+    var pitched by mutableStateOf(false)
+        internal set
     fun zoomIn() = apply?.invoke(1.0)
     fun zoomOut() = apply?.invoke(-1.0)
+    fun toggle3D() = tilt?.invoke()
+}
+
+/** Обʼєм лише там, де він не гальмує: на слабкому телефоні мапа пласка. */
+@Composable
+fun rememberMapDepth(): Boolean {
+    val context = LocalContext.current
+    return remember { context.getSystemService(ActivityManager::class.java)?.isLowRamDevice != true }
 }
 
 object MapZoom {
@@ -143,6 +182,9 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
     val density = LocalDensity.current.density
     val colors = Poruch.colors
     val reducedMotion = Poruch.reducedMotion
+    val depth = rememberMapDepth()
+    val latestReduced by rememberUpdatedState(reducedMotion)
+    val typeface = remember { runCatching { ResourcesCompat.getFont(context, R.font.sofia_sans_condensed_extrabold) }.getOrNull() }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val view = shared?.view ?: remember { MapLibre.getInstance(context); MapView(context).apply { onCreate(Bundle()) } }
     SideEffect {
@@ -196,6 +238,14 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
             m.cameraPosition.target?.let { latestScale?.invoke(m.projection.getMetersPerPixelAtLatitude(it.latitude)) }
         }
         val move = MapLibreMap.OnCameraMoveListener { ready?.let(scale) }
+        val pitch = MapLibreMap.OnCameraMoveListener { ready?.let { syncPitch(it, controller) } }
+        // Стоси кластерів малюємо, коли мапа вперше їх просить: жанрових поєднань забагато, щоб готувати всі.
+        val missing = MapView.OnStyleImageMissingListener { id ->
+            if (!id.startsWith(StackPrefix)) return@OnStyleImageMissingListener
+            val present = StackCategories.filterIndexed { i, _ -> id.getOrNull(StackPrefix.length + i) == '1' }
+            ready?.style?.addImage(id, stackBitmap(context, present, colors.canvas.toArgb(), colors.ink.toArgb(), density))
+        }
+        view.addOnStyleImageMissingListener(missing)
         // getMapAsync чекає на поверхню: на спільній мапі колбек може прийти вже після виходу й повісити слухачі, яких ніхто не зніме.
         var disposed = false
         view.getMapAsync { m ->
@@ -208,21 +258,25 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
             m.cameraPosition = CameraPosition.Builder().target(LatLng(latitude, longitude)).zoom(centerZoom).build()
             m.addOnCameraMoveStartedListener(moveStarted)
             m.addOnCameraIdleListener(idle)
+            m.addOnCameraMoveListener(pitch)
             if (interactive) m.addOnMapClickListener(click)
             if (onScaleChanged != null) { m.addOnCameraMoveListener(move); scale(m) }
             controller?.apply = { delta ->
                 val target = (m.cameraPosition.zoom + delta).coerceIn(m.minZoomLevel, m.maxZoomLevel)
                 m.animateCamera(CameraUpdateFactory.zoomTo(target), 200)
             }
+            controller?.tilt = { toggle3D(m, !latestReduced) }
         }
         onDispose {
             disposed = true
             controller?.apply = null
+            controller?.tilt = null
             lifecycle.removeObserver(observer)
             view.removeOnDidFailLoadingMapListener(failListener)
+            view.removeOnStyleImageMissingListener(missing)
             ready?.apply {
                 removeOnCameraMoveStartedListener(moveStarted); removeOnCameraIdleListener(idle); removeOnMapClickListener(click)
-                removeOnCameraMoveListener(move)
+                removeOnCameraMoveListener(move); removeOnCameraMoveListener(pitch)
             }
             view.onPause(); view.onStop()
             // Спільну мапу руйнує корінь.
@@ -248,14 +302,20 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
         ready.uiSettings.setAttributionTintColor(colors.inkTertiary.toArgb())
         ready.setStyle(Style.Builder().fromJson(poruchMapStyle(colors.mapTokens(), tilesUrl(), glyphsUrl()))) { style ->
             registerImages(context, style, colors, density)
-            style.addSource(
-                GeoJsonSource(
-                    EventSource, FeatureCollection.fromFeatures(emptyList()),
-                    // Пін — це місце, тож point_count рахував би місця; кількість подій збирає власна властивість.
-                    GeoJsonOptions().withCluster(true).withClusterRadius(ClusterRadius).withClusterMaxZoom(15)
-                        .withClusterProperty("events", Expression.sum(Expression.accumulated(), Expression.get("events")), Expression.get("count"))
+            // Пін — це місце, тож point_count рахував би місця; кількість подій збирає власна властивість. Прапорці жанрів
+            // `f_<жанр>` складають назву картинки стосу.
+            val clustering = GeoJsonOptions().withCluster(true).withClusterRadius(ClusterRadius).withClusterMaxZoom(15)
+                .withClusterProperty("events", Expression.sum(Expression.accumulated(), Expression.get("events")), Expression.get("count"))
+            StackCategories.forEach { category ->
+                clustering.withClusterProperty(
+                    "f_${category.key}", Expression.max(Expression.accumulated(), Expression.get("f_${category.key}")),
+                    Expression.switchCase(
+                        Expression.eq(Expression.get("category"), Expression.literal(category.key)), Expression.literal(1), Expression.literal(0)
+                    )
                 )
-            )
+            }
+            style.addSource(GeoJsonSource(EventSource, FeatureCollection.fromFeatures(emptyList()), clustering))
+            style.addSource(GeoJsonSource(BeamSource, FeatureCollection.fromFeatures(emptyList())))
             style.addSource(GeoJsonSource(PointSource, FeatureCollection.fromFeatures(emptyList())))
             style.addSource(GeoJsonSource(DistrictSource, FeatureCollection.fromFeatures(emptyList())))
             // Межа під пінами: піни району лишаються над нею.
@@ -265,6 +325,13 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
             style.addLayer(pinLayer())
             style.addLayer(pinCountLayer(colors))
             style.addLayer(chosenPointLayer())
+            // Будинки обʼємом лише в нахилі, під підписами вулиць; світло жанру лежить на землі під ними, стовпи — над.
+            val buildings = buildingsLayer(colors.dark)
+            if (style.getLayer("label-road-major") != null) style.addLayerBelow(buildings, "label-road-major")
+            else style.addLayerBelow(buildings, DistrictCasingLayer)
+            style.addLayerBelow(glowLayer(colors.dark), BuildingsLayer)
+            style.addLayerAbove(beamLayer(), BuildingsLayer)
+            syncPitch(ready, controller)
             latestFailure(false)
             shared?.styledDark = colors.dark
             styleRevision++
@@ -286,18 +353,39 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
         PoruchLog.d("map") { "${pins.size} pins for ${events.size} events, style rev $styleRevision" }
     }
 
-    // Крок каруселі міняє лише вираз шару: GeoJSON і кластери лишаються як були.
-    LaunchedEffect(map, styleRevision, selectedId) {
-        val layer = map?.style?.getLayerAs<SymbolLayer>(PinLayer) ?: return@LaunchedEffect
-        val selected = Expression.`in`(Expression.literal(",${selectedId.orEmpty()},"), Expression.get("ids"))
+    // Крок каруселі міняє лише вираз шару й картинку вибраного: GeoJSON і кластери лишаються як були.
+    LaunchedEffect(map, styleRevision, selectedId, pins) {
+        val style = map?.style ?: return@LaunchedEffect
+        val layer = style.getLayerAs<SymbolLayer>(PinLayer) ?: return@LaunchedEffect
+        val chosen = selectedId?.let { id -> events.firstOrNull { it.id == id } }
+        if (chosen != null) style.addImage(SelectedPinIcon, stubPinBitmap(context, chosen.category, density, pinLabel(chosen), typeface))
+        val selected = if (chosen == null) Expression.literal(false)
+        else Expression.`in`(Expression.literal(",${chosen.id},"), Expression.get("ids"))
         layer.setProperties(
             PropertyFactory.iconImage(
-                Expression.concat(Expression.literal("poruch-pin-"), Expression.get("category"),
-                    Expression.switchCase(selected, Expression.literal("-on"), Expression.literal("")))
+                Expression.switchCase(
+                    selected, Expression.literal(SelectedPinIcon),
+                    Expression.concat(Expression.literal("poruch-pin-"), Expression.get("category"))
+                )
             ),
             PropertyFactory.symbolSortKey(Expression.switchCase(selected, Expression.literal(1), Expression.literal(0)))
         )
+        style.getLayerAs<SymbolLayer>(PinCountLayer)?.setFilter(
+            Expression.all(Expression.not(Expression.has("point_count")), Expression.gt(Expression.get("count"), Expression.literal(1)), Expression.not(selected))
+        )
         PoruchLog.d("map") { "selected=${selectedId.shortId()}" }
+    }
+
+    // Стовпи світла над тим, що йде зараз (правило ядра `isUnderway`); щохвилини, бо події починаються й закінчуються.
+    LaunchedEffect(map, styleRevision, events) {
+        val source = map?.style?.getSourceAs<GeoJsonSource>(BeamSource) ?: return@LaunchedEffect
+        while (true) {
+            val now = Clock.System.now()
+            val beams = events.filter { it.isUnderway(now) }.mapNotNull { it.beamFeature() }
+            source.setGeoJson(FeatureCollection.fromFeatures(beams))
+            PoruchLog.d("map") { "${beams.size} beams over events underway" }
+            delay(60_000)
+        }
     }
 
     LaunchedEffect(map, styleRevision, chosenPoint) {
@@ -337,12 +425,17 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
         val update = district?.let {
             // newLatLngBounds з одним відступом підміняє відступи мапи, і низ району ховався під каруселлю: тож свої з кожного боку.
             val margin = (DistrictMargin * density).toInt()
-            CameraUpdateFactory.newLatLngBounds(
-                LatLngBounds.from(it.north, it.east, it.south, it.west),
-                margin, (topInset.value * density).toInt() + margin, margin, (bottomInset.value * density).toInt() + margin
-            )
-        } ?: CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), centerZoom)
-        if (reducedMotion) ready.moveCamera(update) else ready.animateCamera(update, 450)
+            val bounds = LatLngBounds.from(it.north, it.east, it.south, it.west)
+            val padding = intArrayOf(margin, (topInset.value * density).toInt() + margin, margin, (bottomInset.value * density).toInt() + margin)
+            // Район — «поруч»: нахиляємо, як у превʼю.
+            ready.getCameraForLatLngBounds(bounds, padding)?.takeIf { depth }?.let { fit ->
+                CameraUpdateFactory.newCameraPosition(CameraPosition.Builder(fit).tilt(NearPitch).build())
+            } ?: CameraUpdateFactory.newLatLngBounds(bounds, padding[0], padding[1], padding[2], padding[3])
+        } ?: CameraUpdateFactory.newCameraPosition(
+            // Усе місто — пласко.
+            CameraPosition.Builder().target(LatLng(latitude, longitude)).zoom(centerZoom).tilt(0.0).build()
+        )
+        if (reducedMotion) ready.moveCamera(update) else ready.animateCamera(update, if (district != null && depth) TiltMs else 450)
         gestured = false
     }
 
@@ -419,7 +512,80 @@ private fun VenuePin.toFeature(): Feature =
         addNumberProperty("count", count)
     }
 
-private fun iconName(category: EventCategory, selected: Boolean) = "poruch-pin-${category.key}" + if (selected) "-on" else ""
+private fun iconName(category: EventCategory) = "poruch-pin-${category.key}"
+
+/** «19:00 · Назва» вибраного піна; назва коротшає до 20 знаків. */
+private fun pinLabel(entry: EventIndexEntry): String {
+    val time = entry.startInstant?.let {
+        runCatching {
+            java.time.Instant.ofEpochMilli(it.toEpochMilliseconds()).atZone(ZoneId.of(entry.timeZone)).format(DateTimeFormatter.ofPattern("HH:mm"))
+        }.getOrNull()
+    }
+    val title = if (entry.title.length > 20) entry.title.take(19).trimEnd() + "…" else entry.title
+    return listOfNotNull(time, title).joinToString(" · ")
+}
+
+private fun syncPitch(map: MapLibreMap, controller: MapController?) {
+    val pitched = map.cameraPosition.tilt > 1
+    if (controller != null && controller.pitched != pitched) controller.pitched = pitched
+    val visibility = if (pitched) Property.VISIBLE else Property.NONE
+    listOf(BuildingsLayer, BeamLayer).forEach { id ->
+        map.style?.getLayer(id)?.let { if (it.visibility.value != visibility) it.setProperties(PropertyFactory.visibility(visibility)) }
+    }
+}
+
+/** Без жесту нахилу: лише кнопка «3D». З міста спершу ближче, бо обʼєм видно лише між будинками. */
+private fun toggle3D(map: MapLibreMap, animated: Boolean) {
+    val camera = map.cameraPosition
+    val pitched = camera.tilt > 1
+    val target = CameraPosition.Builder(camera).tilt(if (pitched) 0.0 else NearPitch)
+        .zoom(if (!pitched && camera.zoom < BuildingsZoom) BuildingsZoom + 0.5 else camera.zoom).build()
+    val update = CameraUpdateFactory.newCameraPosition(target)
+    if (animated) map.animateCamera(update, TiltMs) else map.moveCamera(update)
+}
+
+/** Восьмикутник ~9 м навколо мітки: основа стовпа. */
+private fun EventIndexEntry.beamFeature(): Feature? = located { lat, lng ->
+    val r = 9.0 / 111_320.0
+    val ring = (0..8).map { i ->
+        val a = i % 8 * Math.PI / 4
+        Point.fromLngLat(lng + r * cos(a) / cos(Math.toRadians(lat)), lat + r * sin(a))
+    }
+    Feature.fromGeometry(Polygon.fromLngLats(listOf(ring))).apply { addStringProperty("category", category.key) }
+}
+
+private fun paintByCategory(): Expression = Expression.match(
+    Expression.get("category"), Expression.color(genrePaint(EventCategory.UNKNOWN).toArgb()),
+    *StackCategories.map { Expression.stop(it.key, Expression.color(genrePaint(it).toArgb())) }.toTypedArray()
+)
+
+private fun glowLayer(dark: Boolean) = CircleLayer(GlowLayer, EventSource).withProperties(
+    PropertyFactory.circleColor(paintByCategory()),
+    PropertyFactory.circleRadius(
+        Expression.interpolate(Expression.linear(), Expression.zoom(), Expression.stop(11, 10f), Expression.stop(14, 34f), Expression.stop(17, 90f))
+    ),
+    PropertyFactory.circleBlur(1f),
+    PropertyFactory.circleOpacity(if (dark) MapPaint.glowNight else MapPaint.glowDay),
+    PropertyFactory.circlePitchAlignment(Property.CIRCLE_PITCH_ALIGNMENT_MAP),
+    PropertyFactory.circlePitchScale(Property.CIRCLE_PITCH_SCALE_MAP)
+).withFilter(Expression.not(Expression.has("point_count")))
+
+private fun buildingsLayer(dark: Boolean) = FillExtrusionLayer(BuildingsLayer, "openmaptiles").withSourceLayer("building").withProperties(
+    PropertyFactory.fillExtrusionHeight(Expression.get("render_height")),
+    PropertyFactory.fillExtrusionBase(Expression.get("render_min_height")),
+    PropertyFactory.fillExtrusionColor((if (dark) MapPaint.roofNight else MapPaint.roofDay).toArgb()),
+    PropertyFactory.fillExtrusionOpacity(0.92f),
+    PropertyFactory.visibility(Property.NONE)
+).apply { minZoom = BuildingsZoom.toFloat() }
+
+private fun beamLayer() = FillExtrusionLayer(BeamLayer, BeamSource).withProperties(
+    PropertyFactory.fillExtrusionColor(paintByCategory()),
+    PropertyFactory.fillExtrusionHeight(180f),
+    PropertyFactory.fillExtrusionBase(0f),
+    PropertyFactory.fillExtrusionOpacity(MapPaint.beam),
+    PropertyFactory.fillExtrusionVerticalGradient(true),
+    PropertyFactory.visibility(Property.NONE)
+)
 
 private fun tilesUrl() = BuildConfig.MAP_TILES_URL.ifBlank { MapEndpoints.TILES }
 private fun glyphsUrl() = BuildConfig.MAP_GLYPHS_URL.ifBlank { MapEndpoints.GLYPHS }
@@ -432,19 +598,20 @@ private fun PoruchColors.mapTokens() = MapTokens(
 
 private fun androidx.compose.ui.graphics.Color.hex() = "#%06X".format(toArgb() and 0xFFFFFF)
 
+/** Стос до трьох квитків жанрів кластера: назва картинки — `poruch-stack-` і біт на кожен жанр. */
 private fun clusterLayer(colors: PoruchColors) = SymbolLayer(ClusterLayer, EventSource).withProperties(
-    PropertyFactory.iconImage(ClusterIcon),
-    PropertyFactory.iconSize(
-        Expression.interpolate(Expression.linear(), Expression.get("events"), Expression.stop(2, 1f), Expression.stop(60, 1.3f))
+    PropertyFactory.iconImage(
+        Expression.concat(
+            Expression.literal(StackPrefix),
+            *StackCategories.map { Expression.toString(Expression.get("f_${it.key}")) }.toTypedArray()
+        )
     ),
     PropertyFactory.iconAllowOverlap(true),
     PropertyFactory.iconIgnorePlacement(true),
     PropertyFactory.textField(Expression.toString(Expression.get("events"))),
     PropertyFactory.textFont(arrayOf("Noto Sans Bold")),
-    PropertyFactory.textSize(
-        Expression.interpolate(Expression.linear(), Expression.get("events"), Expression.stop(2, 13f), Expression.stop(60, 16f))
-    ),
-    PropertyFactory.textColor(colors.onBrand.toArgb()),
+    PropertyFactory.textSize(15f),
+    PropertyFactory.textColor(colors.canvas.toArgb()),
     PropertyFactory.textAllowOverlap(true),
     PropertyFactory.textIgnorePlacement(true)
 ).withFilter(Expression.has("point_count"))
@@ -487,7 +654,9 @@ private fun pinCountLayer(colors: PoruchColors) = SymbolLayer(PinCountLayer, Eve
     PropertyFactory.textColor(colors.onBrand.toArgb()),
     PropertyFactory.textHaloColor(colors.brand.toArgb()),
     PropertyFactory.textHaloWidth(9f),
-    PropertyFactory.textOffset(arrayOf(1.05f, -2.05f)),
+    // Зсув у em (кегль 11) до правого верхнього кута корінця. Не translate: той у нахилі стискався з площиною мапи, і
+    // число сповзало на низ корінця.
+    PropertyFactory.textOffset(arrayOf(17f / 11f, -56f / 11f)),
     PropertyFactory.textAllowOverlap(true),
     PropertyFactory.textIgnorePlacement(true)
 ).withFilter(
@@ -506,14 +675,8 @@ private fun chosenPointLayer() = SymbolLayer(PointLayer, PointSource).withProper
 private fun registerImages(context: Context, style: Style, colors: PoruchColors, density: Float) {
     val surface = colors.surface.toArgb()
     // З невідомою: її ключ порожній, і пін такої події бере нейтральний значок, а не зникає.
-    EventCategory.entries.forEach { category ->
-        val hue = categoryColor(category).toArgb()
-        val glyph = categoryIcon(category)
-        style.addImage(iconName(category, false), pinBitmap(context, glyph, hue, surface, false, density))
-        style.addImage(iconName(category, true), pinBitmap(context, glyph, hue, surface, true, density))
-    }
+    EventCategory.entries.forEach { category -> style.addImage(iconName(category), stubPinBitmap(context, category, density)) }
     style.addImage(ChosenPointIcon, pinBitmap(context, categoryIcon(EventCategory.SOCIAL), colors.brand.toArgb(), surface, true, density))
-    style.addImage(ClusterIcon, clusterTicketBitmap(context, colors.brand.toArgb(), surface, density))
     style.addImage(DistrictDotIcon, dotBitmap(colors.ink.toArgb(), density))
 }
 
@@ -524,29 +687,92 @@ private fun dotBitmap(color: Int, density: Float): Bitmap {
     }
 }
 
-/** Квиток кластера; число друкує шар поверх. 46×28 dp вміщують «999». */
-private fun clusterTicketBitmap(context: Context, fill: Int, edge: Int, density: Float): Bitmap {
-    val pad = 5f * density
-    val w = 46f * density
-    val h = 28f * density
-    val bitmap = Bitmap.createBitmap((w + pad * 2).toInt(), (h + pad * 2).toInt(), Bitmap.Config.ARGB_8888)
+/**
+ * Пін-корінець з превʼю: квадрат 38 жанрової фарби зі значком, ніжка й слід. З [label] — вибраний: 42, ширший, з часом і
+ * назвою. Ніжка посередині картинки, бо мапа ставить центр низу на точку події.
+ */
+private fun stubPinBitmap(context: Context, category: EventCategory, density: Float, label: String? = null, typeface: Typeface? = null): Bitmap {
+    val fill = genrePaint(category).toArgb()
+    val ink = genrePrint(category).toArgb()
+    val side = (if (label == null) 38f else 42f) * density
+    val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; textSize = 15f * density; this.typeface = typeface ?: Typeface.DEFAULT_BOLD }
+    val textWidth = label?.let { minOf(text.measureText(it), 180f * density) + 12f * density } ?: 0f
+    val stubWidth = side + textWidth
+    val stem = 14f * density
+    val foot = 8f * density
+    val pad = 8f * density
+    val width = ((stubWidth - side / 2 + pad) * 2).toInt()
+    val height = (pad + side + stem + foot / 2 + 3 * density).toInt()
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
     bitmap.density = context.resources.displayMetrics.densityDpi
     val canvas = Canvas(bitmap)
-    val notch = 4.5f * density
-    val shape = Path().apply {
-        addRoundRect(RectF(pad, pad, pad + w, pad + h), 7f * density, 7f * density, Path.Direction.CW)
-        op(Path().apply {
-            addCircle(pad, pad + h / 2f, notch, Path.Direction.CW)
-            addCircle(pad + w, pad + h / 2f, notch, Path.Direction.CW)
-        }, Path.Op.DIFFERENCE)
-    }
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fill; setShadowLayer(5f * density, 0f, 2f * density, 0x40000000) }
-    canvas.drawPath(shape, paint)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    val axis = width / 2f
+    val rect = RectF(axis - side / 2, pad, axis - side / 2 + stubWidth, pad + side)
+    val footY = rect.bottom + stem - 3 * density + foot / 2
+    paint.color = fill
+    canvas.drawRect(axis - density, rect.bottom - density, axis + density, rect.bottom + stem, paint)
+    paint.color = 0x40000000
+    canvas.drawCircle(axis, footY, foot / 2 + 3 * density, paint)
+    paint.color = fill
+    canvas.drawCircle(axis, footY, foot / 2, paint)
+    paint.setShadowLayer(7f * density, 0f, 6f * density, 0x59000000)
+    canvas.drawRoundRect(rect, 11f * density, 11f * density, paint)
     paint.clearShadowLayer()
     paint.style = Paint.Style.STROKE
     paint.strokeWidth = 2f * density
-    paint.color = edge
-    canvas.drawPath(shape, paint)
+    paint.color = Paper.face.copy(alpha = if (label == null) 0.5f else 1f).toArgb()
+    val inner = RectF(rect).apply { inset(density, density) }
+    canvas.drawRoundRect(inner, 10f * density, 10f * density, paint)
+    val glyph = categoryIcon(category)
+    val box = 20f * density
+    canvas.save()
+    canvas.translate(rect.left + (side - box) / 2, rect.centerY() - box / 2)
+    canvas.scale(box / glyph.defaultWidth.value, box / glyph.defaultHeight.value)
+    paint.color = ink
+    glyph.root.drawInto(canvas, paint)
+    canvas.restore()
+    if (label != null) {
+        val shown = android.text.TextUtils.ellipsize(label, android.text.TextPaint(text), textWidth - 12f * density, android.text.TextUtils.TruncateAt.END)
+        val baseline = rect.centerY() - (text.ascent() + text.descent()) / 2
+        canvas.drawText(shown, 0, shown.length, rect.left + side, baseline, text)
+    }
+    return bitmap
+}
+
+/** Стос до трьох квитків жанрів кластера з гніздом під число (88 dp, як у превʼю). */
+private fun stackBitmap(context: Context, categories: List<EventCategory>, canvasColor: Int, inkColor: Int, density: Float): Bitmap {
+    val size = (88f * density).toInt()
+    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    bitmap.density = context.resources.displayMetrics.densityDpi
+    val canvas = Canvas(bitmap)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    val shown = categories.ifEmpty { listOf(EventCategory.UNKNOWN) }.take(3)
+    val tilts = floatArrayOf(-14f, 0f, 14f)
+    val shifts = floatArrayOf(-10f, 0f, 10f)
+    val center = size / 2f
+    shown.forEachIndexed { index, category ->
+        val slot = (index + (3 - shown.size) % 3).coerceAtMost(2)
+        canvas.save()
+        canvas.translate(center + shifts[index] * density, center)
+        canvas.rotate(tilts[slot])
+        val rect = RectF(-22f * density, -28f * density, 22f * density, 28f * density)
+        paint.style = Paint.Style.FILL
+        paint.color = genrePaint(category).toArgb()
+        paint.setShadowLayer(7f * density, 0f, 6f * density, 0x59000000)
+        canvas.drawRoundRect(rect, 10f * density, 10f * density, paint)
+        paint.clearShadowLayer()
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 2f * density
+        paint.color = Paper.face.copy(alpha = 0.5f).toArgb()
+        canvas.drawRoundRect(RectF(rect).apply { inset(density, density) }, 9f * density, 9f * density, paint)
+        canvas.restore()
+    }
+    paint.style = Paint.Style.FILL
+    paint.color = canvasColor
+    canvas.drawCircle(center, center, 20f * density, paint)
+    paint.color = inkColor
+    canvas.drawCircle(center, center, 17f * density, paint)
     return bitmap
 }
 

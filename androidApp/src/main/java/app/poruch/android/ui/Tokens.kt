@@ -210,6 +210,15 @@ object Paper {
     val going = Color(0xFF2C794C)
 }
 
+/** Обʼєм мапи в нахилі (превʼю Map): дахи будинків удень і вночі, прозорість світла жанру й стовпів. */
+object MapPaint {
+    val roofDay = Color(0xFFFFFDF8)
+    val roofNight = Color(0xFF3A332B)
+    const val glowDay = 0.45f
+    const val glowNight = 0.7f
+    const val beam = 0.5f
+}
+
 /** Тони панелей (docs/design-live.md): кольорові однакові вдень і вночі, глибокий уночі світліший за полотно. */
 enum class PanelTone { Deep, Orange, Blue, Yellow, Violet }
 

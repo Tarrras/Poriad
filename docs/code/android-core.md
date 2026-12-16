@@ -185,11 +185,19 @@ deliberately left out.
   `BuildConfig.MAP_TILES_URL`/`MAP_GLYPHS_URL` (blank → `MapEndpoints` defaults). The renderer logo is hidden; data
   attribution stays. Sources and layers are added in a fixed order (district casing and dots under pins).
 - **Clustering** happens inside MapLibre (`GeoJsonOptions.withCluster`), so panning never rebuilds markers. A pin is a
-  place, so the cluster sums a custom `events` property instead of using `point_count`.
-- **Selection** changes only the pin layer's expression; each feature stores its event ids as `,id1,id2,` so the
-  layer can match `,id,` without substring false positives. Pin, cluster and dot images are rasterised from
-  `PoruchIcons` vectors and registered per style.
-- `MapController` exposes zoom buttons; `MapZoom.city`/`street` are shared with the editor.
+  place, so the cluster sums a custom `events` property instead of using `point_count`. Each genre adds an `f_<key>`
+  max-flag; the cluster icon name is `poruch-stack-` plus those bits, and `OnStyleImageMissingListener` draws the stack
+  of up to three genre tickets the first time the map asks for it (too many combinations to pre-register).
+- **Pins** are stubs from preview v3 (genre paint square with the glyph, stem and foot). **Selection** changes only the
+  pin layer's expression and redraws one `poruch-pin-selected` image with "HH:mm · title" in Sofia Sans; each feature
+  stores its event ids as `,id1,id2,` so the layer can match `,id,` without substring false positives. The count badge
+  uses `text-offset` (em), not `text-translate`, which shrank with the map plane when pitched.
+- **Depth.** Genre light is a blurred `circle` layer on the ground; `fill-extrusion` buildings (openmaptiles
+  `render_height`, from zoom 14) and light pillars over events where `EventIndexEntry.isUnderway` (an octagon source,
+  refreshed every minute) are visible only while the camera is pitched. No tilt or rotate gestures: the «3D» button
+  (`MapController.toggle3D`, 58°, 900 ms, zooms to 14.5 first from the city view) and a chosen district tilt; the city
+  recenter flattens. `rememberMapDepth()` is false on low-RAM devices, which keep a flat map without the button.
+- `MapController` exposes zoom buttons, `toggle3D` and `pitched`; `MapZoom.city`/`street` are shared with the editor.
 - The manifest removes `ACCESS_FINE_LOCATION` that MapLibre adds: the app only asks for coarse location.
 
 ## Platform services (`platform/`)

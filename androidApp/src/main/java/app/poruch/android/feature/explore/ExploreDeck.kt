@@ -53,6 +53,14 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import app.poruch.android.R
 import app.poruch.android.ui.*
+import app.poruch.android.MapController
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -77,14 +85,14 @@ private const val COAST_SECONDS = 0.2f
 
 @Composable
 internal fun DiscoverySheet(
-    state: ExploreState, screenHeight: Dp, modifier: Modifier, onIntent: (ExploreIntent) -> Unit
+    state: ExploreState, screenHeight: Dp, modifier: Modifier, map: MapController?, onIntent: (ExploreIntent) -> Unit
 ) {
     val colors = Poruch.colors
     val reducedMotion = Poruch.reducedMotion
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val navBottom = WindowInsets.navigationBars.getBottom(density)
-    val cardHeight = mapCardHeight()
+    val cardHeight = deckCardHeight()
     val statusTop = WindowInsets.statusBars.getTop(density)
     val tabBarInset = if (LocalWideLayout.current) 0.dp else TabBarInset
     val peekPx =
@@ -213,7 +221,7 @@ internal fun DiscoverySheet(
             .padding(bottom = tabBarInset),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
-        SheetHeader(state, expanded, handleModifier, onIntent) { settleAt(it) }
+        SheetHeader(state, expanded, handleModifier, map, onIntent) { settleAt(it) }
         if (expanded) SheetList(state, onIntent) else PeekDeck(state, onIntent)
     }
 }
@@ -221,7 +229,7 @@ internal fun DiscoverySheet(
 // Один контейнер на всі положення: жест висить на ньому, міняється лише вміст.
 @Composable
 private fun SheetHeader(
-    state: ExploreState, expanded: Boolean, handle: Modifier,
+    state: ExploreState, expanded: Boolean, handle: Modifier, map: MapController?,
     onIntent: (ExploreIntent) -> Unit, open: (SheetDetent) -> Unit
 ) {
     val colors = Poruch.colors
@@ -287,6 +295,7 @@ private fun SheetHeader(
                     }
                 }
             } else {
+                if (map != null) DepthButton(map.pitched) { map.toggle3D() }
                 IconPill(PoruchIcons.recenter, stringResource(R.string.recenter), size = 40.dp) { onIntent(ExploreIntent.Recenter) }
                 IconPill(PoruchIcons.myLocation, stringResource(R.string.nearby), size = 40.dp) { onIntent(ExploreIntent.RequestLocation) }
                 // Лічильник бере лише вільне місце: інакше на 360 dp він витискав «×».
@@ -467,12 +476,14 @@ private fun EventCarousel(state: ExploreState, onIntent: (ExploreIntent) -> Unit
         ) {
             items(state.screen.deckEvents, key = { it.id }) { event ->
                 UnfoldSource(event.id, "map_card", { onIntent(ExploreIntent.OpenEvent(event.id)) }) { source, open ->
-                    EventMapCard(
+                    // Невибрані трохи менші (.94, 300 мс), як у превʼю.
+                    val focused = event.id == state.screen.selectedId
+                    val scale by animateFloatAsState(
+                        if (focused) 1f else 0.94f, if (reducedMotion) snap() else tween(300, easing = Motion.ease), label = "card"
+                    )
+                    DayTicket(
                         event,
-                        Modifier.width(cardWidth).then(source),
-                        focused = event.id == state.screen.selectedId,
-                        saved = event.id in state.screen.savedIds,
-                        onSave = { onIntent(ExploreIntent.ToggleSaved(event.id)) },
+                        Modifier.width(cardWidth).graphicsLayer { scaleX = scale; scaleY = scale }.then(source),
                         onClick = open
                     )
                 }
@@ -636,3 +647,26 @@ private const val NEAR_CARDS = 3
 
 internal const val PAGE = 24
 
+/** Висота квитка каруселі: з великим шрифтом — до 1.6 раза. */
+@Composable
+private fun deckCardHeight(): Dp = 128.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)
+
+/** «3D» — нахил і обʼєм будинків; натиснута, поки камера нахилена. */
+@Composable
+private fun DepthButton(on: Boolean, onToggle: () -> Unit) {
+    val colors = Poruch.colors
+    val name = stringResource(R.string.map_3d)
+    Box(
+        Modifier
+            .minimumInteractiveComponentSize()
+            .size(40.dp)
+            .background(if (on) colors.ink else colors.surface, CircleShape)
+            .border(1.dp, if (on || !colors.dark) Color.Transparent else colors.hairline, CircleShape)
+            .clip(CircleShape)
+            .toggleable(on, role = Role.Switch) { onToggle() }
+            .semantics { contentDescription = name },
+        contentAlignment = Alignment.Center
+    ) {
+        Text("3D", style = heavy(14f), color = if (on) colors.canvas else colors.ink)
+    }
+}

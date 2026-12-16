@@ -169,9 +169,13 @@ country-wide (`loadPopularArtists(true)`), because location is asked after the q
   synchronous consumption, so not `Animatable`) and is applied in the layout phase; `expanded` flips content between the
   carousel and the list. Header drag and list nested scroll both move it; fling settles on PEEK/HALF/FULL. Carousel and
   map share one selection; `userDriven` (finger drags only) breaks the feedback loop; far jumps snap instead of animating;
-  new results reset to the first card until the user drags or selects. `QuietCard` offers one action by priority.
+  new results reset to the first card until the user drags or selects. Cards are the same `DayTicket` as the Home day
+  rail (stub clock, countdown, title, place · source); unselected ones shrink to .94. The peek row has «3D» (only when
+  `rememberMapDepth()`), recenter and near-me. `QuietCard` offers one action by priority.
 - **ExploreScreen / ExploreSheets** — map, top controls (city, district, "With whom", category, date chips), filters,
-  city search (shared with Home), districts with follow bells, near-me denial sheet.
+  city search (shared with Home), districts with follow bells, near-me denial sheet. With «Сьогодні» a «Встигнути з»
+  slider (10-minute steps from the next 10 minutes to 23:30, hour labels thinned to five) sends `CatchFrom` →
+  `ExplorePresenter.catchFrom`; leaving it resets to "from now".
 
 ### `detail`
 

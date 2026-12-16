@@ -25,9 +25,13 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.poruch.android.EventMap
+import app.poruch.android.MapController
+import app.poruch.android.rememberMapDepth
 import app.poruch.android.LocalSharedMapView
 import app.poruch.android.R
 import app.poruch.android.ui.*
@@ -37,17 +41,22 @@ import kotlinx.coroutines.delay
 /** Висота градієнта під верхніми контролами і відступ мапи під ними. */
 internal val TopControlsInset = 152.dp
 /** Смуга шторки, з каруселлю чи порожньою карткою. */
-internal val CarouselInset = 268.dp
+internal val CarouselInset = 284.dp
+private val CatchBarInset = 62.dp
 
 @Composable
 fun ExploreScreen(state: ExploreState, onIntent: (ExploreIntent) -> Unit) {
     val colors = Poruch.colors
     // Повна шторка накриває мапу й контроли: TalkBack не має ходити по невидимому.
     val covered = state.detent == SheetDetent.FULL
+    val controller = remember { MapController() }
+    val depth = rememberMapDepth()
+    // Повзунок «Встигнути з» під чипами — лише з «Сьогодні»: мапа відступає й під нього.
+    val topInset = TopControlsInset + if (state.screen.dateFilter == DateFilter.TODAY) CatchBarInset else 0.dp
     BoxWithConstraints(Modifier.fillMaxSize().background(colors.canvas)) {
         EventMap(
             events = state.screen.mapEvents, latitude = state.screen.cityLatitude, longitude = state.screen.cityLongitude,
-            selectedId = state.screen.selectedId, topInset = TopControlsInset, bottomInset = CarouselInset,
+            selectedId = state.screen.selectedId, topInset = topInset, bottomInset = CarouselInset, controller = controller,
             centerToken = state.recenterToken, retryToken = state.retryToken, district = state.screen.district,
             onSelect = { onIntent(ExploreIntent.SelectEvent(it)) },
             onSelectStack = { onIntent(ExploreIntent.SelectStack(it)) },
@@ -58,11 +67,14 @@ fun ExploreScreen(state: ExploreState, onIntent: (ExploreIntent) -> Unit) {
             hiddenFromAccessibility = covered
         )
         Box(
-            Modifier.fillMaxWidth().height(TopControlsInset)
+            Modifier.fillMaxWidth().height(topInset)
                 .background(Brush.verticalGradient(listOf(colors.canvas.copy(alpha = 0.94f), colors.canvas.copy(alpha = 0f))))
         )
         Box(if (covered) Modifier.clearAndSetSemantics {} else Modifier) { TopControls(state, onIntent) }
-        DiscoverySheet(state, maxHeight, Modifier.align(Alignment.BottomCenter).widthIn(max = ContentMaxWidth), onIntent)
+        DiscoverySheet(
+            state, maxHeight, Modifier.align(Alignment.BottomCenter).widthIn(max = ContentMaxWidth),
+            controller.takeIf { depth }, onIntent
+        )
     }
 
     when (state.sheet) {
@@ -187,6 +199,9 @@ private fun TopControls(state: ExploreState, onIntent: (ExploreIntent) -> Unit) 
                 }
             }
         }
+        if (state.screen.dateFilter == DateFilter.TODAY) CatchFromBar(
+            { onIntent(ExploreIntent.CatchFrom(it)) }, Modifier.padding(horizontal = Spacing.page)
+        )
         if (state.locationDenied) Text(
             stringResource(R.string.location_fallback), style = MaterialTheme.typography.bodySmall, color = colors.ink,
             modifier = Modifier.padding(horizontal = Spacing.page).cardSurface(Radius.sm).padding(Spacing.md)
@@ -241,3 +256,63 @@ internal val dateFilters = listOf(
     DateFilter.TOMORROW to R.string.tomorrow,
     DateFilter.WEEKEND to R.string.weekend
 )
+
+/**
+ * «Встигнути з»: з «Сьогодні» гасить події, що скінчаться раніше (правило — `ExplorePresenter.catchFrom`). Крок 10 хв від
+ * найближчих 10 хв до 23:30; зникнення повзунка повертає «від зараз».
+ */
+@Composable
+private fun CatchFromBar(onCatch: (kotlin.time.Instant?) -> Unit, modifier: Modifier = Modifier) {
+    val colors = Poruch.colors
+    val zone = remember { java.time.ZoneId.systemDefault() }
+    val day = remember { java.time.LocalDate.now(zone).atStartOfDay(zone) }
+    val earliest = remember {
+        val now = java.time.Duration.between(day, java.time.ZonedDateTime.now(zone)).toMinutes()
+        ((now + 9) / 10 * 10).toFloat()
+    }
+    val latest = CATCH_LATEST
+    if (earliest >= latest) return
+    var minutes by rememberSaveable { mutableStateOf(earliest) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { onCatch(null) } }
+    val clock = "%02d:%02d".format(minutes.toInt() / 60, minutes.toInt() % 60)
+    val label = if (minutes <= earliest) stringResource(R.string.map_catch_now) else stringResource(R.string.map_catch_from, clock)
+    val name = stringResource(R.string.map_catch)
+    Row(
+        modifier.fillMaxWidth().heightIn(min = 50.dp).cardSurface(Radius.md, Elevation.raised).padding(start = 14.dp, end = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, Modifier.width(62.dp).clearAndSetSemantics {}, style = heavy(19f), color = colors.ink, maxLines = 1)
+        Column(Modifier.weight(1f)) {
+            Slider(
+                value = minutes,
+                onValueChange = { value ->
+                    minutes = value
+                    onCatch(if (value <= earliest) null else kotlin.time.Instant.fromEpochMilliseconds(day.plusMinutes(value.toLong()).toInstant().toEpochMilli()))
+                },
+                valueRange = earliest..latest,
+                steps = ((latest - earliest) / 10).toInt() - 1,
+                colors = SliderDefaults.colors(
+                    thumbColor = colors.ink, activeTrackColor = colors.ink, inactiveTrackColor = colors.hairline,
+                    activeTickColor = androidx.compose.ui.graphics.Color.Transparent,
+                    inactiveTickColor = androidx.compose.ui.graphics.Color.Transparent
+                ),
+                modifier = Modifier.height(30.dp).semantics { contentDescription = name; stateDescription = label }
+            )
+            // Години під доріжкою: лише ціла година, що вміщається в діапазон.
+            BoxWithConstraints(Modifier.fillMaxWidth().height(14.dp).clearAndSetSemantics {}) {
+                // До п'яти підписів: удень діапазон довгий, і щогодинні наповзали б один на одного.
+                val all = ((earliest.toInt() + 59) / 60..(latest.toInt() / 60)).toList()
+                val hours = all.filterIndexed { i, _ -> i % ((all.size + 4) / 5).coerceAtLeast(1) == 0 }
+                hours.forEach { hour ->
+                    val fraction = (hour * 60 - earliest) / (latest - earliest)
+                    Text(
+                        "$hour:00", style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary,
+                        modifier = Modifier.offset(x = (maxWidth - 24.dp) * fraction + 12.dp - 14.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+private const val CATCH_LATEST = 23 * 60 + 30f

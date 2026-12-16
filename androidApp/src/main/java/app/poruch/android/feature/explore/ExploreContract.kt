@@ -83,6 +83,8 @@ sealed interface ExploreIntent {
         ExploreIntent
 
     data object NearUnavailable : ExploreIntent
+    /** «Встигнути з»; null — від зараз. */
+    data class CatchFrom(val at: kotlin.time.Instant?) : ExploreIntent
     data object DismissNearDenied : ExploreIntent
     data object OpenLocationSettings : ExploreIntent
 }
