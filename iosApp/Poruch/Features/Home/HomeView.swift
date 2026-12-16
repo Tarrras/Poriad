@@ -54,12 +54,6 @@ struct HomeView: View, Equatable {
         .sheet(isPresented: $citySearch) { CitySearchView().presentationDetents([.medium, .large]) }
         .fullScreenCover(item: $deck) { DeckView(cards: $0.events) { deck = nil } }
         .onChange(of: view.searchKey) { _, _ in resultsLimit = homeResultsLimit }
-        .onChange(of: view.timeChips, initial: true) { _, chips in
-            // Час стрічки міста більше не має керування на головній: збережений із давніших версій звужував би її невидимо.
-            if view.feedTime.kind != .all, let all = chips.first(where: { $0.kind == .all }) {
-                model.homeScreen.selectFeedFilter(all)
-            }
-        }
     }
 
     /// Текст зі спільного стану теж тримає режим: інакше фільтри діяли б невидимо.
@@ -199,15 +193,7 @@ struct HomeView: View, Equatable {
     }
 
     private func showDay() {
-        // На мапі нема фільтра «Безкоштовні»: з нього — уся афіша дня.
-        let filter: DateFilter = switch view.daySelected?.kind {
-        case .today, .free: .today
-        case .tomorrow: .tomorrow
-        case .weekend: .weekend
-        default: .any
-        }
-        model.app.showEverythingOnMap()
-        model.app.setDateFilter(filter: filter)
+        model.app.showDayOnMap(day: view.daySelected)
         openMap()
     }
 
