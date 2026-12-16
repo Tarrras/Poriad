@@ -328,8 +328,8 @@ internal class UserLibrary(
     /** Окремо від списку й лише організатору: `organizer_stats` важчий за решту читань. Збій лишає відоме. */
     private suspend fun loadQueues(uid: String) {
         val organizes = store.value.library.myEvents.any { it.organizerId == uid && it.gathering != null }
-        val queues = if (organizes) optional { requests.queues() } ?: return else emptyMap()
-        store.update { it.copy(library = it.library.copy(queues = queues)) }
+        val stats = if (organizes) optional { requests.organizerStats() } ?: return else OrganizerStats()
+        store.update { it.copy(library = it.library.copy(queues = stats.queues, followers = stats.followers)) }
     }
 
     private class Loaded(

@@ -36,7 +36,7 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
 | [`Reloader`](../../shared/src/commonMain/kotlin/app/poruch/shared/Reloader.kt) | What to re-read after a change or on resume; `awaitAll` for pull-to-refresh. |
 | [`PlaceLookup`](../../shared/src/commonMain/kotlin/app/poruch/shared/PlaceLookup.kt) | Editor helpers (address search, reverse geocoding, time zone) that answer through callbacks, not state. |
 | [`ReminderSync`](../../shared/src/commonMain/kotlin/app/poruch/shared/ReminderSync.kt), [`RequestAlertSync`](../../shared/src/commonMain/kotlin/app/poruch/shared/RequestAlertSync.kt), [`ChatAlertSync`](../../shared/src/commonMain/kotlin/app/poruch/shared/ChatAlertSync.kt) | State collectors that keep OS reminders/digests in sync and raise local notifications when push is not registered. |
-| [`HomePresenter`](../../shared/src/commonMain/kotlin/app/poruch/shared/HomePresenter.kt), [`ExplorePresenter`](../../shared/src/commonMain/kotlin/app/poruch/shared/ExplorePresenter.kt), [`DetailPresenter`](../../shared/src/commonMain/kotlin/app/poruch/shared/DetailPresenter.kt), [`MyEventsPresenter`](../../shared/src/commonMain/kotlin/app/poruch/shared/MyEventsPresenter.kt) | Per-screen folds of `AppState` into `*ScreenState`, shared by both platforms. |
+| [`HomePresenter`](../../shared/src/commonMain/kotlin/app/poruch/shared/HomePresenter.kt), [`ExplorePresenter`](../../shared/src/commonMain/kotlin/app/poruch/shared/ExplorePresenter.kt), [`DetailPresenter`](../../shared/src/commonMain/kotlin/app/poruch/shared/DetailPresenter.kt), [`MyEventsPresenter`](../../shared/src/commonMain/kotlin/app/poruch/shared/MyEventsPresenter.kt), [`ProfilePresenter`](../../shared/src/commonMain/kotlin/app/poruch/shared/ProfilePresenter.kt) | Per-screen folds of `AppState` into `*ScreenState`, shared by both platforms. |
 | [`OnlinePayment`](../../shared/src/commonMain/kotlin/app/poruch/shared/OnlinePayment.kt), [`DistrictSearch`](../../shared/src/commonMain/kotlin/app/poruch/shared/DistrictSearch.kt), [`MapStyle`](../../shared/src/commonMain/kotlin/app/poruch/shared/MapStyle.kt), [`AppConfig`](../../shared/src/commonMain/kotlin/app/poruch/shared/AppConfig.kt) | Online-payment chat status helpers, district hit counting with a one-entry cache, the MapLibre style JSON, build config and `Subscription`. |
 
 ## State flow
@@ -77,8 +77,15 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
   chosen time (`EventIndexEntry.endInstant`); an entry without a duration (older server) stays.
 - The home day panel (`HomeScreenState.dayChips` / `daySelected` / `day` / `dayCount`, intent `selectDay`) is separate
   from the city feed: picking a day loads that day's first cards (`HomeDiscovery.setDay`) and never narrows `feed`.
-- The organizer's queue counts (`LibraryState.queues`, `MyEventsScreenState.queueOf`) come from `organizer_stats`
-  after the list loads, only when the person organizes something: that call is heavier than the rest.
+- The organizer's queue counts (`LibraryState.queues`, `MyEventsScreenState.queueOf`) and followers
+  (`LibraryState.followers`) come from `organizer_stats` after the list loads, only when the person organizes
+  something: that call is heavier than the rest.
+- `ProfilePresenter` folds the library, wallet, home feed and taste into `ProfileScreenState`: the pass
+  (`PassRules`, rules in [domain.md](domain.md#profile)), `nextGenre` and the organizer panel (`OrganizerPanel`, null
+  for someone who never organized).
+- After a code or Apple sign-in, `SessionState.askName` is true while the profile still has the default name
+  ("Учасник"). The sign-in screen asks "Як вас підписувати?" after the age step; `nameYourself` saves it without a
+  toast and clears the flag, `dismissConfirmationStep` clears it too.
 - The organizer's detail screen reads the same numbers: `DetailScreenState.queue` (0 for anyone else), `seats`
   (`SeatLayout` from attendees, outside sign-ups, capacity and queue), `chatUnread` (the event's entry in
   `AppState.chatUnread`: count, last author and text) and `canRepeat` (organizer and the event has ended; the action is

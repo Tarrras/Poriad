@@ -2,6 +2,7 @@ package app.poruch.data.events
 
 import app.poruch.data.SignedInAuth
 import app.poruch.data.api.ApiClient
+import app.poruch.domain.OrganizerStats
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.*
 import io.ktor.http.*
@@ -16,10 +17,10 @@ class OrganizerQueuesTest {
 
     @Test fun onlyEventsWithAQueue() = runTest {
         val stats = """{"followers":2,"events":[{"id":"a","waitlist":3,"capacity":10},{"id":"b","waitlist":0},{"id":"c"}]}"""
-        assertEquals(mapOf("a" to 3), requests(stats).queues())
+        assertEquals(OrganizerStats(mapOf("a" to 3), followers = 2), requests(stats).organizerStats())
     }
 
     @Test fun noStatsForAGuest() = runTest {
-        assertEquals(emptyMap(), requests("null").queues())
+        assertEquals(OrganizerStats(), requests("null").organizerStats())
     }
 }
