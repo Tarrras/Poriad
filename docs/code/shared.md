@@ -79,7 +79,7 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
   from `catchWindow()` and a slider value goes back through `catchAt(window, minutes)`.
 - The home day panel (`HomeScreenState.dayChips` / `daySelected` / `day` / `dayCount`, intent `selectDay`) is separate
   from the city feed: picking a day loads that day's first cards (`HomeDiscovery.setDay`) and never narrows `feed`.
-  `city` is `feed` without what the panel already shows; `showDayOnMap(day)` opens the map on the same day. Cards the
+  `city` is `feed` without what the panel already shows, up to `HomeRules.CITY_CARDS` (6); `showDayOnMap(day)` opens the map on the same day. Cards the
   server did not return (`AppState.cardsMissing`) are skipped, so a hidden first event does not blank the panel.
   `listedRooms` / `moreRooms` decide the «Усі N» button under «Від людей».
 - The organizer's queue counts (`LibraryState.queues`, `MyEventsScreenState.queueOf`) and followers

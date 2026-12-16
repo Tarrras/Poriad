@@ -56,6 +56,10 @@ object HomeRules {
     const val MAX_CATEGORY_CHIPS = 4
 
     const val HERO_COUNT = 3
+
+    /** Сітка «У місті» під панеллю дня: два ряди по три на широкому, три по два на телефоні. Решта — «Усі N». */
+
+    const val CITY_CARDS = 6
     const val DAY_LIMIT = 5
     val DAY_KINDS = listOf(FeedFilterKind.TODAY, FeedFilterKind.TOMORROW, FeedFilterKind.WEEKEND, FeedFilterKind.FREE)
 

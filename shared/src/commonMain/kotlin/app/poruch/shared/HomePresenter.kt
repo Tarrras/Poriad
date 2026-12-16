@@ -66,7 +66,7 @@ data class HomeScreenState(
     val deckWeek: String = "",
     val company: List<CompanyEntry> = emptyList(),
     val feed: List<FeedEntry> = emptyList(),
-    /** «У місті» під панеллю дня: [feed] без того, що вже на панелі. */
+    /** «У місті» під панеллю дня: [feed] без того, що вже на панелі, до [HomeRules.CITY_CARDS]. */
     val city: List<FeedEntry> = emptyList(),
     val timeChips: List<FeedFilter> = emptyList(),
     val feedTime: FeedFilter = FeedFilter(),
@@ -247,7 +247,7 @@ class HomePresenter(
             deck = DeckRules.pick(home.suggested.ifEmpty { home.events }, now),
             deckWeek = DeckRules.week(now, zone),
             feed = feed,
-            city = feed.filter { it.event.id !in onPanel },
+            city = feed.filter { it.event.id !in onPanel }.take(HomeRules.CITY_CARDS),
             timeChips = timeChips,
             feedTime = time,
             chips = chips,
