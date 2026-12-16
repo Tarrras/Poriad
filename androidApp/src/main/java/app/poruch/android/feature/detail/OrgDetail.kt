@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -95,7 +96,11 @@ private fun OrgHeader(text: String, modifier: Modifier = Modifier) =
 
 private enum class Hall { VIA, OUTSIDE, FREE, QUEUE }
 
-/** «Ідуть»: зала квитками — записані через «Поряд» з ініціалами, свої обведені, вільні пунктиром, черга жовта. */
+/**
+ * «Ідуть»: зала квитками. Через «Поряд» — колір людини й ініціал (імені ще нема чи людей понад список — гліф людини),
+ * не через «Поряд» — приглушена заливка з гліфом, вільні пунктиром, черга жовта після риски. Організатора в залі нема:
+ * він не в attendee_count.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun OrgPeople(state: DetailState, room: Gathering, onIntent: (DetailIntent) -> Unit) {
@@ -138,11 +143,11 @@ internal fun OrgPeople(state: DetailState, room: Gathering, onIntent: (DetailInt
                 ) {
                     val kinds = List(layout.viaPoriad) { Hall.VIA } + List(layout.outside) { Hall.OUTSIDE } + List(layout.free) { Hall.FREE }
                     kinds.forEachIndexed { index, kind ->
-                        HallSeat(index, kind, seen, paint, people.getOrNull(index)?.takeIf { kind == Hall.VIA })
+                        HallSeat(index, kind, seen, people.getOrNull(index)?.takeIf { kind == Hall.VIA })
                     }
                     if (layout.queue > 0) {
                         Box(Modifier.padding(horizontal = 3.dp).size(12.dp, 3.dp).background(colors.inkTertiary, RoundedCornerShape(2.dp)))
-                        repeat(layout.queue) { HallSeat(kinds.size + it, Hall.QUEUE, seen, paint, null) }
+                        repeat(layout.queue) { HallSeat(kinds.size + it, Hall.QUEUE, seen, null) }
                     }
                 }
             }
@@ -183,7 +188,7 @@ internal fun OrgPeople(state: DetailState, room: Gathering, onIntent: (DetailInt
 }
 
 @Composable
-private fun HallSeat(index: Int, kind: Hall, seen: Boolean, paint: Color, person: Attendee?) {
+private fun HallSeat(index: Int, kind: Hall, seen: Boolean, person: Attendee?) {
     val colors = Poruch.colors
     val reduced = Poruch.reducedMotion
     val scale = remember { Animatable(if (reduced) 1f else 0f) }
@@ -202,6 +207,7 @@ private fun HallSeat(index: Int, kind: Hall, seen: Boolean, paint: Color, person
     }
     val (face, print) = facePaint(person?.userId ?: "$index")
     val free = colors.inkTertiary
+    val muted = colors.inkTertiary.copy(alpha = 0.3f)
     Box(
         Modifier.size(34.dp, 46.dp).graphicsLayer {
             scaleX = scale.value; scaleY = scale.value; alpha = scale.value.coerceIn(0f, 1f)
@@ -218,10 +224,7 @@ private fun HallSeat(index: Int, kind: Hall, seen: Boolean, paint: Color, person
                     )
                 }
                 Hall.QUEUE -> drawRoundRect(Paper.queue, cornerRadius = r)
-                Hall.OUTSIDE -> {
-                    val w = 2.5.dp.toPx()
-                    drawRoundRect(paint, Offset(w / 2, w / 2), size.copy(size.width - w, size.height - w), r, style = Stroke(w))
-                }
+                Hall.OUTSIDE -> drawRoundRect(muted, cornerRadius = r)
                 Hall.FREE -> {
                     val w = 2.dp.toPx()
                     drawRoundRect(
@@ -233,7 +236,13 @@ private fun HallSeat(index: Int, kind: Hall, seen: Boolean, paint: Color, person
         },
         contentAlignment = Alignment.Center
     ) {
-        person?.name?.takeIf { it.isNotBlank() }?.let { Text(it.trim().take(1).uppercase(), style = heavy(15f), color = print) }
+        val initial = person?.name?.trim()?.take(1)?.uppercase()?.takeIf { it.isNotBlank() }
+        when {
+            kind == Hall.VIA && initial != null -> Text(initial, style = heavy(15f), color = print)
+            kind == Hall.VIA -> Icon(PoruchIcons.person, null, Modifier.size(16.dp), tint = print)
+            kind == Hall.OUTSIDE -> Icon(PoruchIcons.person, null, Modifier.size(16.dp), tint = colors.inkSecondary)
+            else -> Unit
+        }
     }
 }
 
