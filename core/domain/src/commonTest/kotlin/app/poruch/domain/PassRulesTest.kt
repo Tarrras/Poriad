@@ -97,8 +97,34 @@ class PassRulesTest {
             event("comedyLate", "2026-12-19T16:00:00Z", EventCategory.COMEDY, joined = false),
             event("comedy", "2026-12-18T16:00:00Z", EventCategory.COMEDY, joined = false)
         )
-        assertEquals("comedy", PassRules.nextGenre(pass, feed, emptyList(), now)?.id)
-        assertEquals("games", PassRules.nextGenre(ProfilePass(), feed, listOf(EventCategory.GAMES), now)?.id)
-        assertNull(PassRules.nextGenre(pass, feed.take(1), emptyList(), now))
+        assertEquals("comedy", PassRules.nextGenre(pass, feed, Taste(), now)?.id)
+        assertEquals("games", PassRules.nextGenre(ProfilePass(), feed, Taste(listOf(EventCategory.GAMES)), now)?.id)
+        assertNull(PassRules.nextGenre(pass, feed.take(1), Taste(), now))
+    }
+
+    @Test fun nextGenreSkipsWhatTheFeedDoesNotOfferAndTakesWhatIsOnNowFirst() {
+        val pass = PassRules.pass(stubs(listOf(event("went", category = EventCategory.MUSIC))), 0, emptyList(), EventCategory.SOCIAL)
+        val feed = listOf(
+            event("kids", "2026-12-17T10:00:00Z", EventCategory.KIDS, joined = false),
+            event("art", "2026-12-17T16:00:00Z", EventCategory.ART, joined = false),
+            // Виставка йде три тижні: зараз, але не «раніше за все».
+            event("show", "2026-11-25T08:00:00Z", EventCategory.COMEDY, joined = false).copy(endsAt = "2027-01-10T18:00:00Z")
+        )
+        val music = Taste(listOf(EventCategory.MUSIC))
+        assertEquals("show", PassRules.nextGenre(pass, feed, music, now)?.id)
+        assertEquals("art", PassRules.nextGenre(pass, feed.take(2), music, now)?.id)
+        assertEquals("kids", PassRules.nextGenre(pass, feed.take(2), Taste(listOf(EventCategory.KIDS)), now)?.id)
+    }
+
+    @Test fun oneEveningIsOneStub() {
+        val listing = event("listing", joined = false).copy(gathering = null)
+        val together = event("together").let { it.copy(gathering = it.gathering!!.copy(companionOf = CompanionParent("listing", "Концерт"))) }
+        val twoSeats = listOf(ticket("a", "2026-11-01T17:00:00Z", eventId = "gig"), ticket("b", "2026-11-01T17:00:00Z", eventId = "gig"))
+        val sameShow = listOf("c", "d").map { ticket(it, "2026-10-01T17:00:00Z").copy(title = "Стендап", place = "Клуб") }
+        val s = stubs(listOf(listing, together), listOf(ticket("t", "2026-11-10T16:00:00Z", eventId = "listing")) + twoSeats + sameShow)
+        assertEquals(listOf("together", "ticket:a", "ticket:c"), s.map { it.id })
+        assertFalse(PassRules.pass(s, 0, emptyList(), EventCategory.SOCIAL).stamps.single { it.stamp == PassStamp.CAME_BACK }.earned)
+        assertEquals("a", s[1].ticketId)
+        assertNull(s[0].ticketId)
     }
 }

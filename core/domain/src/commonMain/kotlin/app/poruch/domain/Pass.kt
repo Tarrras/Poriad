@@ -18,10 +18,22 @@ data class Stub(
     val timeZone: String,
     val place: String?
 ) {
-    val local: LocalDateTime get() = startsAt.toLocalDateTime(zoneOf(timeZone))
+    val local: LocalDateTime by lazy { startsAt.toLocalDateTime(zoneOf(timeZone)) }
+
+    /** Квиток з гаманця, з якого корінець: його й відкривати. Null — корінець від зустрічі. */
+    val ticketId: String? get() = if (id.startsWith(TICKET)) id.removePrefix(TICKET) else null
+
+    internal companion object {
+        const val TICKET = "ticket:"
+    }
 }
 
-enum class PassLevel(val from: Int) { FIRST(1), REGULAR(5), SOUL(12), LEGEND(25) }
+enum class PassLevel(val from: Int) {
+    FIRST(1), REGULAR(5), SOUL(12), LEGEND(25);
+
+    /** Номер рівня на пропуску: «Рівень 2». */
+    val number: Int get() = ordinal + 1
+}
 
 enum class PassStamp { FIRST_STUB, EARLY_BIRD, NIGHT_SHIFT, BOTH_DAYS, CAME_BACK, FIVE_GENRES, HONEST_WORD, GATHERED }
 
@@ -47,6 +59,7 @@ data class ProfilePass(
     val toNext: Int get() = next?.let { it.from - stubs.size } ?: 0
     val genresSeen: Int get() = genres.count { it.value > 0 }
     val stampsEarned: Int get() = stamps.count { it.earned }
+    fun genreCount(genre: EventCategory): Int = genres[genre] ?: 0
 }
 
 /** Гра профілю лише з того, що вже є на пристрої (docs/code/domain.md, «Профіль»). Бачить її лише сама людина. */
@@ -63,18 +76,23 @@ object PassRules {
 
     fun stubs(events: List<Event>, userId: String?, tickets: List<WalletTicket>, known: (String) -> Event?, now: Instant): List<Stub> {
         if (userId == null) return emptyList()
-        val joined = events.filter { event ->
+        val went = events.filter { event ->
             val room = event.gathering ?: return@filter false
             room.joined && room.organizerId != userId && event.hasEnded(now) && !event.isCancelled
-        }.mapNotNull { event ->
+        }
+        val joined = went.mapNotNull { event ->
             Stub(event.id, event.id, event.displayTitle, event.category, event.startInstant ?: return@mapNotNull null, event.timeZone, event.placeLabel)
         }
-        val ids = joined.mapTo(HashSet()) { it.id }
+        // Один похід — один корінець: «Йдемо разом» на афішу й квиток на ту саму афішу — це той самий вечір.
+        val ids = went.flatMapTo(HashSet()) { listOfNotNull(it.id, it.gathering?.companionOf?.id) }
         // Присутність не перевірити ніяк. Квиток, доданий уже після події, — спогад, а не похід: не корінець.
-        val fromWallet = tickets.filter { it.isPast(now) && it.addedInTime() && (it.eventId == null || it.eventId !in ids) }.mapNotNull { ticket ->
-            val category = ticket.eventId?.let(known)?.category ?: EventCategory.UNKNOWN
-            Stub("ticket:${ticket.id}", ticket.eventId, ticket.title, category, ticket.startInstant ?: return@mapNotNull null, ticket.timeZone, ticket.place)
-        }
+        // Два квитки на ту саму подію (на двох людей) — теж один похід.
+        val fromWallet = tickets.filter { it.isPast(now) && it.addedInTime() && (it.eventId == null || it.eventId !in ids) }
+            .distinctBy { it.eventId ?: "${it.title.trim().lowercase()}@${it.startsAt}" }
+            .mapNotNull { ticket ->
+                val category = ticket.eventId?.let(known)?.category ?: EventCategory.UNKNOWN
+                Stub(Stub.TICKET + ticket.id, ticket.eventId, ticket.title, category, ticket.startInstant ?: return@mapNotNull null, ticket.timeZone, ticket.place)
+            }
         return (joined + fromWallet).sortedByDescending { it.startsAt }
     }
 
@@ -95,21 +113,26 @@ object PassRules {
         )
     }
 
-    /** Найближча подія жанру, де людина ще не була; без корінців — з її інтересів. [events] — у порядку стрічки. */
-    fun nextGenre(pass: ProfilePass, events: List<Event>, interests: List<EventCategory>, now: Instant): Event? {
-        val open = events.filter { it.category in GENRES && !it.isCalledOff && it.isListed(now) }
+    /**
+     * Найближча подія жанру, де людина ще не була; без корінців — з її інтересів. Лише жанри, які стрічка їй показує
+     * ([Taste.curates]: дитяче — тим, хто його обрав). [events] — у порядку стрічки: те, що вже йде, — «зараз», і серед
+     * рівних першою лишається та, що вище в стрічці.
+     */
+    fun nextGenre(pass: ProfilePass, events: List<Event>, taste: Taste, now: Instant): Event? {
+        val open = events.filter { it.category in GENRES && taste.curates(it.category) && !it.isCalledOff && it.isListed(now) }
+        val interests = taste.interests
         val wanted = if (pass.stubs.isEmpty()) open.filter { it.category in interests }.ifEmpty { open }
-        else open.filter { pass.genres[it.category] == 0 }.let { fresh -> fresh.filter { it.category in interests }.ifEmpty { fresh } }
-        return wanted.minByOrNull { it.startInstant ?: Instant.DISTANT_FUTURE }
+        else open.filter { pass.genreCount(it.category) == 0 }.let { fresh -> fresh.filter { it.category in interests }.ifEmpty { fresh } }
+        return wanted.minByOrNull { event -> event.startInstant?.let { maxOf(it, now) } ?: Instant.DISTANT_FUTURE }
     }
 
     private fun stamps(stubs: List<Stub>, genres: Map<EventCategory, Int>, ratings: Int, hosted: List<Event>): List<StampProgress> {
         val oldest = stubs.asReversed()
         fun once(stamp: PassStamp, test: (Stub) -> Boolean) = oldest.firstOrNull(test).let { StampProgress(stamp, if (it != null) 1 else 0, 1, it) }
 
+        val sundays = oldest.filter { it.local.dayOfWeek == DayOfWeek.SUNDAY }.mapTo(HashSet()) { it.local.date }
         val weekend = oldest.firstOrNull { sat ->
-            sat.local.dayOfWeek == DayOfWeek.SATURDAY &&
-                oldest.any { it.local.dayOfWeek == DayOfWeek.SUNDAY && it.local.date == sat.local.date.plus(DatePeriod(days = 1)) }
+            sat.local.dayOfWeek == DayOfWeek.SATURDAY && sat.local.date.plus(DatePeriod(days = 1)) in sundays
         }
         val places = oldest.filter { !it.place.isNullOrBlank() }.groupBy { it.place!!.trim().lowercase() }.values
         val again = places.maxByOrNull { it.size }
@@ -137,4 +160,4 @@ private fun WalletTicket.addedInTime(): Boolean {
     return added < start + WalletTicket.PAST_AFTER
 }
 
-private fun zoneOf(id: String): TimeZone = runCatching { TimeZone.of(id) }.getOrDefault(TimeZone.currentSystemDefault())
+internal fun zoneOf(id: String): TimeZone = runCatching { TimeZone.of(id) }.getOrDefault(TimeZone.currentSystemDefault())

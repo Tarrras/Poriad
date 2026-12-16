@@ -148,7 +148,7 @@ internal class EventUseCases(
         if (awaitingSignIn == null || !store.value.signedIn) return
         store.mutate(queued = true) {
             val draft = awaitingSignIn ?: return@mutate
-            if (!store.value.signedIn || store.value.session.askBirthDate) return@mutate
+            if (!store.value.signedIn || store.value.session.finishing) return@mutate
             try {
                 publish(draft, afterSignIn = true)
             } catch (e: AppFailure) {

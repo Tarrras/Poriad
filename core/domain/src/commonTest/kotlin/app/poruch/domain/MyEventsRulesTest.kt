@@ -135,4 +135,25 @@ class MyEventsRulesTest {
         assertFalse(guest.nothingAhead(MyEventsTab.TICKETS))
         assertEquals(MyEventsTab.TICKETS, guest.openingTab)
     }
+
+    @Test fun theGoingPanelShowsTwoActionsThatExist() {
+        val joined = room("j", "2026-12-20T16:00:00Z", joined = true)
+        assertEquals(listOf(GoingAction.TICKET, GoingAction.ROUTE), MyEventsRules.goingActions(joined, hasTicket = true))
+        assertEquals(listOf(GoingAction.ROUTE, GoingAction.CHAT), MyEventsRules.goingActions(joined, hasTicket = false))
+        val hidden = joined.copy(address = "", gathering = joined.gathering!!.copy(addressHidden = true, joined = false))
+        assertEquals(emptyList(), MyEventsRules.goingActions(hidden, hasTicket = false), "no address, no chat before approval")
+    }
+
+    @Test fun theHeroIsTheFirstEventAhead() {
+        val board = MyEventsBoard(
+            going = listOf(MyEventsSection(MyEventsGroup.TODAY, listOf(room("today", "2026-12-16T16:00:00Z")))),
+            organizing = listOf(
+                MyEventsSection(MyEventsGroup.PAST, listOf(room("old", "2026-11-01T16:00:00Z"))),
+                MyEventsSection(MyEventsGroup.UPCOMING, listOf(room("next", "2026-12-20T16:00:00Z")))
+            )
+        )
+        assertEquals("today", board.hero(MyEventsTab.GOING))
+        assertEquals("next", board.hero(MyEventsTab.ORGANIZING))
+        assertNull(board.hero(MyEventsTab.SAVED))
+    }
 }

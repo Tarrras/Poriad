@@ -67,4 +67,40 @@ class LiveTest {
         assertEquals(listOf(DraftPart.ABOUT, DraftPart.SEATS), DraftPart.ready(listOf(DraftField.ENDS_AT, DraftField.LOCATION)))
         assertEquals(listOf(DraftPart.WHEN, DraftPart.PLACE), DraftPart.ready(listOf(DraftField.TITLE, DraftField.PRICE)))
     }
+
+    @Test fun anEventWithoutAnEndIsOnForTwoHoursLikeTheCountdown() {
+        assertTrue(at(-90.minutes, ends = null).isUnderway(now))
+        assertFalse(at(-3.hours, ends = null).isUnderway(now))
+        assertEquals(Countdown.Underway, at(-90.minutes, ends = null).countdown(now))
+    }
+
+    @Test fun theCatchBarStartsAtTheNextTenMinutesAndStopsAtHalfPastEleven() {
+        val kyiv = kotlinx.datetime.TimeZone.of("Europe/Kyiv")
+        val window = CatchWindow.of(Instant.parse("2026-12-16T15:03:00Z"), kyiv)!!
+        assertEquals(17 * 60 + 10, window.earliest, "17:03 in Kyiv → 17:10")
+        assertEquals(CatchWindow.LATEST, window.latest)
+        assertNull(window.at(window.earliest), "the first step means «now»")
+        assertEquals(Instant.parse("2026-12-16T18:00:00Z"), window.at(20 * 60))
+        assertNull(CatchWindow.of(Instant.parse("2026-12-16T21:25:00Z"), kyiv), "23:25 — too late today")
+    }
+
+    @Test fun facesAreTheSameOnBothPlatforms() {
+        assertEquals("ХС", Faces.initials("Христина Соловій"))
+        assertEquals("KA", Faces.initials("Kalush"))
+        assertEquals("ОП", Faces.initials("Олег — Петренко"))
+        assertEquals("", Faces.initials("+1"))
+        // Сума кодів: "ab" = 97 + 98 = 195, 195 % 7 = 6.
+        assertEquals(EventCategory.OUTDOORS, Faces.paint("ab"))
+    }
+
+    @Test fun chatRunsAreOneAuthorWithinFiveMinutesOfTheSameDay() {
+        fun m(id: String, author: String, at: String) = ChatMessage(id, "e", author, author, null, id, at)
+        val rows = ChatRules.rows(listOf(
+            m("1", "a", "2026-12-16T10:00:00Z"), m("2", "a", "2026-12-16T10:04:00Z"), m("3", "a", "2026-12-16T10:10:00Z"),
+            m("4", "b", "2026-12-16T10:11:00Z"), m("5", "b", "2026-12-16T22:30:00Z")
+        ), kotlinx.datetime.TimeZone.of("Europe/Kyiv"))
+        assertEquals(listOf(true, false, true, true, true), rows.map { it.first })
+        assertEquals(listOf(false, true, true, true, true), rows.map { it.last })
+        assertEquals(listOf(true, false, false, false, true), rows.map { it.newDay }, "22:30Z is past midnight in Kyiv")
+    }
 }

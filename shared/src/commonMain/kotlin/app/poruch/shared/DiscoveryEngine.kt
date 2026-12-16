@@ -287,9 +287,12 @@ internal class DiscoveryEngine(
         val job = scope.launch(start = CoroutineStart.LAZY) {
             try {
                 val loaded = events.cards(wanted)
+                val missing = wanted.toSet() - loaded.mapTo(HashSet()) { it.id }
                 store.update { current ->
-                    current.copy(cards = current.cards + loaded.associateBy { card -> card.id })
-                        .materialized()
+                    current.copy(
+                        cards = current.cards + loaded.associateBy { card -> card.id },
+                        cardsMissing = if (missing.isEmpty()) current.cardsMissing else current.cardsMissing + missing
+                    ).materialized()
                 }
             } catch (e: CancellationException) {
                 throw e

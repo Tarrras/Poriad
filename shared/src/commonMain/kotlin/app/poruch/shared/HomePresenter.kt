@@ -66,6 +66,8 @@ data class HomeScreenState(
     val deckWeek: String = "",
     val company: List<CompanyEntry> = emptyList(),
     val feed: List<FeedEntry> = emptyList(),
+    /** «У місті» під панеллю дня: [feed] без того, що вже на панелі, до [HomeRules.CITY_CARDS]. */
+    val city: List<FeedEntry> = emptyList(),
     val timeChips: List<FeedFilter> = emptyList(),
     val feedTime: FeedFilter = FeedFilter(),
     val chips: List<FeedFilter> = emptyList(),
@@ -102,6 +104,10 @@ data class HomeScreenState(
 
     /** За числом з індексу, а не за рейкою: та доростає з картками, і головна перестрибувала б між порядками. */
     val peopleFirst: Boolean get() = openRooms >= HomeRules.PEOPLE_FIRST_MIN
+    /** Скільки зустрічей у списку «Від людей». */
+    val listedRooms: Int get() = people.size + company.size
+    /** Мапа покаже більше, ніж список: кнопка «Усі N» (чи «Знайти на мапі», коли список порожній). */
+    val moreRooms: Boolean get() = openRooms > listedRooms
     fun isSaved(id: String): Boolean = id in savedIds
 
     fun yours(deckDue: Boolean): YoursSlots = HomeRules.yours(
@@ -158,7 +164,7 @@ class HomePresenter(
     fun close() = scope.cancel()
 
     private fun sameInputs(old: AppState, new: AppState): Boolean =
-        old.home === new.home && old.cards === new.cards && old.library === new.library && old.chatUnread === new.chatUnread &&
+        old.home === new.home && old.cards === new.cards && old.cardsMissing === new.cardsMissing && old.library === new.library && old.chatUnread === new.chatUnread &&
             old.city === new.city && old.session === new.session && old.tickets === new.tickets && old.radar === new.radar
 
     /** Радар із сервера може відставати від щойно знятої підписки. */
@@ -217,9 +223,11 @@ class HomePresenter(
         val chips = HomeRules.chips(rest, now, zoneId)
         val filter = feedFilter.takeIf { it in chips } ?: FeedFilter()
         val panel = HomeRules.dayPanel(home.index.filter { shared.taste.curates(it.category) }, day, now, zoneId)
-        // До першої відсутньої картки: панель не стрибає, коли довантажується середина.
-        val dayEvents = panel.entries.asSequence().map { shared.cards[it.id] }.takeWhile { it != null }.filterNotNull()
+        // До першої відсутньої картки: панель не стрибає, коли довантажується середина. Тих, яких сервер не віддав, не чекаємо.
+        val dayEvents = panel.entries.asSequence().filterNot { it.id in shared.cardsMissing }.map { shared.cards[it.id] }.takeWhile { it != null }.filterNotNull()
             .map { FeedEntry(it, FeedSource.CITY) }.toList()
+        val feed = timed.take(HomeRules.HERO_COUNT) + HomeRules.apply(rest, filter, now, zoneId)
+        val onPanel = dayEvents.mapTo(HashSet()) { it.event.id }
         return HomeScreenState(
             signedIn = shared.signedIn,
             cityName = shared.city.name,
@@ -238,7 +246,8 @@ class HomePresenter(
             radarDates = radarDates(shared),
             deck = DeckRules.pick(home.suggested.ifEmpty { home.events }, now),
             deckWeek = DeckRules.week(now, zone),
-            feed = timed.take(HomeRules.HERO_COUNT) + HomeRules.apply(rest, filter, now, zoneId),
+            feed = feed,
+            city = feed.filter { it.event.id !in onPanel }.take(HomeRules.CITY_CARDS),
             timeChips = timeChips,
             feedTime = time,
             chips = chips,

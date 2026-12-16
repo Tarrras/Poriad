@@ -73,6 +73,7 @@ internal class TasteUseCases(
     private fun apply(taste: Taste) {
         val owned = taste.copy(interestsOwner = store.value.session.userId)
         tasteStore?.write(owned)
-        store.update { it.copy(taste = owned).ranked() }
+        // Роль на порядок не впливає: перерахунок усього міста на дотик в онбордингу — зайвий.
+        store.update { val next = it.copy(taste = owned); if (owned.copy(purpose = it.taste.purpose) == it.taste) next else next.ranked() }
     }
 }

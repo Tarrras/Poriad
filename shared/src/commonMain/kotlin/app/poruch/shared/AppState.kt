@@ -9,6 +9,8 @@ data class AppState(
     val home: HomeFeed = HomeFeed(),
     val city: CityState = CityState(),
     val cards: Map<String, Event> = emptyMap(),
+    /** Картки, яких сервер не віддав (`event_cards` фільтрує доступ): панель дня їх пропускає, а не чекає вічно. */
+    val cardsMissing: Set<String> = emptySet(),
     val feedVersion: Int = 0,
     val detail: DetailState = DetailState(),
     val library: LibraryState = LibraryState(),
@@ -31,7 +33,7 @@ data class AppState(
     val matchedCompanion: String? = null,
     /** Переживає зміну акаунта ([forAccount] не чистить): намір ставиться сам після входу. */
     val pendingCompany: String? = null,
-    /** Платформа тримає вхід з причиною `create` відкритим, поки `publishAfterSignIn && (!signedIn || session.askBirthDate)`. */
+    /** Платформа тримає вхід з причиною `create` відкритим, поки `publishAfterSignIn && (!signedIn || session.finishing)`. */
     val publishAfterSignIn: Boolean = false,
     /** Окремо від [detail]: деталі тієї ж події перевідкриваються по-різному, а «… кличе тебе» має лишатись. */
     val invite: Pair<String, Inviter>? = null,
@@ -188,6 +190,9 @@ data class SessionState(
     val askBirthDate: Boolean = false,
     val askName: Boolean = false
 ) {
+    /** Вхід ще показує свій крок: вік, ім'я чи новий пароль. Вхід не закривають і публікацію гостя не роблять, поки так. */
+    val finishing: Boolean get() = askBirthDate || askName || passwordRecovery
+
     val passwordless get() = (providers.isNotEmpty() && "email" !in providers) || viaCode
 
     /** ponytail: назви методів — з `amr` GoTrue (`otp`, `magiclink`); з новою назвою акаунт знову проситиме пароль, якого нема. */
@@ -199,6 +204,7 @@ data class SessionState(
 internal fun AppState.forAccount(uid: String?, providers: Set<String> = emptySet(), methods: Set<String> = emptySet()): AppState = copy(
     session = SessionState(userId = uid, providers = providers, methods = methods),
     cards = emptyMap(),
+    cardsMissing = emptySet(),
     detail = DetailState(),
     library = LibraryState(),
     chatUnread = emptyList(),

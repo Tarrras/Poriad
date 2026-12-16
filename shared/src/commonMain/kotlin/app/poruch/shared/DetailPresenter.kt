@@ -64,6 +64,8 @@ enum class DetailAction {
 
 data class LineupFollow(val artist: Artist, val following: Boolean)
 
+enum class HeroStamp { CANCELLED, LISTING, LINK_ONLY, ORGANIZING, WENT, GOING, QUEUE, PAY, REQUESTED }
+
 data class DetailScreenState(
     val event: Event? = null,
     val sessions: List<EventSession> = emptyList(),
@@ -110,6 +112,25 @@ data class DetailScreenState(
 ) {
     val seats: SeatLayout? get() = room?.let { SeatLayout.of(it.attendeeCount, it.outside, it.capacity, queue) }
     val canRepeat: Boolean get() = organizer && ended
+    /** Організатор правит лише свою зустріч до початку: супутник і почату подію сервер правити не дає. */
+    val canEdit: Boolean get() = organizer && companionOf == null && !started && !ended && !cancelled
+    /** Загальний чат уже лише для читання: скасовано чи минув тиждень після кінця (як `send_message`). */
+    val chatClosed: Boolean get() = event?.chatReadOnly(false) != false
+    /** Штамп на обличчі деталей, від найважливішого. [HeroStamp.LISTING] — штамп стану афіші, якщо він є. */
+    val heroStamp: HeroStamp? get() {
+        val room = room
+        return when {
+            cancelled -> HeroStamp.CANCELLED
+            listing != null -> HeroStamp.LISTING
+            organizer && room?.linkOnly == true -> HeroStamp.LINK_ONLY
+            organizer -> HeroStamp.ORGANIZING
+            ended -> if (room?.joined == true) HeroStamp.WENT else null
+            room?.joined == true -> HeroStamp.GOING
+            waitlisted -> HeroStamp.QUEUE
+            room?.awaitingApproval == true -> if (room.payOnline) HeroStamp.PAY else HeroStamp.REQUESTED
+            else -> null
+        }
+    }
     val companionOf: CompanionParent? get() = room?.companionOf
     val pendingMeet: PendingMeet? get() = room?.pendingMeet?.takeIf { !cancelled }
     val canMoveMeet: Boolean get() = organizer && companionOf?.startsAt != null && !cancelled && !started
