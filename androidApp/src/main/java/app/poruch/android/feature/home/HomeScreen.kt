@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import app.poruch.domain.Countdown
 import app.poruch.domain.EventCategory
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
@@ -220,7 +221,7 @@ private fun AfishaWorld(state: HomeState, onIntent: (HomeIntent) -> Unit, list: 
                 )
             }
             item(key = "yours") { PersonalSection(state, onIntent) }
-            cityFeed(state, onIntent, columns, dayEvents.mapTo(HashSet()) { it.id })
+            cityFeed(state, onIntent, columns)
         }
     }
 }
@@ -232,8 +233,7 @@ private fun AfishaWorld(state: HomeState, onIntent: (HomeIntent) -> Unit, list: 
 @Composable
 private fun PeopleWorld(state: HomeState, onIntent: (HomeIntent) -> Unit, list: LazyListState, active: Boolean) {
     val screen = state.screen
-    val listed = screen.people.size + screen.company.size
-    val meetups = screen.withWhomPending || screen.openRooms > 0 || listed > 0
+    val meetups = screen.withWhomPending || screen.openRooms > 0 || screen.listedRooms > 0
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = tabBarClearancePadding(top = 0.dp)) {
         if (screen.openRooms > 0) item(key = "people-count") {
             PeopleCount(screen.openRooms, Modifier.padding(horizontal = Spacing.page).padding(top = 14.dp, bottom = 14.dp))
@@ -253,9 +253,9 @@ private fun PeopleWorld(state: HomeState, onIntent: (HomeIntent) -> Unit, list: 
                 onIntent(HomeIntent.OpenEvent(id, "home_company"))
             }
         }
-        if (screen.openRooms > listed) item(key = "people-all") {
+        if (screen.moreRooms) item(key = "people-all") {
             SecondaryButton(
-                if (listed == 0) stringResource(R.string.find_on_map) else stringResource(R.string.home_all_count, screen.openRooms),
+                if (screen.listedRooms == 0) stringResource(R.string.find_on_map) else stringResource(R.string.home_all_count, screen.openRooms),
                 { onIntent(HomeIntent.ShowPeopleOnMap) },
                 Modifier.padding(horizontal = Spacing.page).padding(top = Spacing.sm).fillMaxWidth()
             )
@@ -692,7 +692,7 @@ private fun NextPlanCard(row: PersonalRow, onIntent: (HomeIntent) -> Unit) {
     val open = { onIntent(HomeIntent.OpenEvent(event.id, "home_your")) }
     val words = dateWords()
     val (time, day) = remember(event, words) { stubParts(event, words, medium = true) }
-    val countdown = rememberCountdown(event, withinDays = 7)
+    val countdown = rememberCountdown(event, withinDays = Countdown.TICKET_DAYS)
     val today = runCatching {
         java.time.Instant.parse(event.startsAt).atZone(ZoneId.systemDefault())
             .toLocalDate() == LocalDate.now()
@@ -800,11 +800,9 @@ private fun FollowsRow(names: List<String>, events: List<Event>, new: Int, artis
     }
 }
 
-/** «У місті»: сітка квитків по два (три на широкому, один з великим шрифтом). [skip] — уже в рейці дня. */
-private fun LazyListScope.cityFeed(
-    state: HomeState, onIntent: (HomeIntent) -> Unit, columns: Int, skip: Set<String>
-) {
-    val feed = state.screen.feed.filter { it.event.id !in skip }
+/** «У місті»: до шести квитків без того, що вже на панелі дня (`screen.city`); решта — «Усі N» на мапі. */
+private fun LazyListScope.cityFeed(state: HomeState, onIntent: (HomeIntent) -> Unit, columns: Int) {
+    val feed = state.screen.city
     when {
         feed.isNotEmpty() -> {
             item(key = "city") {
@@ -822,7 +820,7 @@ private fun LazyListScope.cityFeed(
                     )
                 }
             }
-            val rows = feed.take(state.feedLimit).chunked(columns)
+            val rows = feed.chunked(columns)
             itemsIndexed(rows, key = { _, row -> row.first().event.id }, contentType = { _, _ -> "city-row" }) { _, row ->
                 // Однакова висота (IntrinsicSize.Min): корінці сусідів на одній лінії.
                 Row(
@@ -841,15 +839,6 @@ private fun LazyListScope.cityFeed(
                     }
                     repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
-            }
-            if (feed.size > state.feedLimit) item(key = "more-feed") {
-                SecondaryButton(
-                    stringResource(R.string.show_more), { onIntent(HomeIntent.ShowMoreFeed) },
-                    Modifier
-                        .padding(horizontal = Spacing.page)
-                        .padding(top = Spacing.xl)
-                        .fillMaxWidth()
-                )
             }
         }
 

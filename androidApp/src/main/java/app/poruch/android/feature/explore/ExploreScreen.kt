@@ -35,7 +35,9 @@ import app.poruch.android.rememberMapDepth
 import app.poruch.android.LocalSharedMapView
 import app.poruch.android.R
 import app.poruch.android.ui.*
+import app.poruch.domain.CatchWindow
 import app.poruch.shared.DateFilter
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
 /** Висота градієнта під верхніми контролами і відступ мапи під ними. */
@@ -199,9 +201,9 @@ private fun TopControls(state: ExploreState, onIntent: (ExploreIntent) -> Unit) 
                 }
             }
         }
-        if (state.screen.dateFilter == DateFilter.TODAY) CatchFromBar(
-            { onIntent(ExploreIntent.CatchFrom(it)) }, Modifier.padding(horizontal = Spacing.page)
-        )
+        state.catchWindow?.let { window ->
+            CatchFromBar(window, { onIntent(ExploreIntent.CatchFrom(it)) }, Modifier.padding(horizontal = Spacing.page))
+        }
         if (state.locationDenied) Text(
             stringResource(R.string.location_fallback), style = MaterialTheme.typography.bodySmall, color = colors.ink,
             modifier = Modifier.padding(horizontal = Spacing.page).cardSurface(Radius.sm).padding(Spacing.md)
@@ -258,20 +260,14 @@ internal val dateFilters = listOf(
 )
 
 /**
- * «Встигнути з»: з «Сьогодні» гасить події, що скінчаться раніше (правило — `ExplorePresenter.catchFrom`). Крок 10 хв від
- * найближчих 10 хв до 23:30; зникнення повзунка повертає «від зараз».
+ * «Встигнути з»: з «Сьогодні» гасить події, що скінчаться раніше. Межі й крок — `CatchWindow` ядра; зникнення
+ * повзунка повертає «від зараз».
  */
 @Composable
-private fun CatchFromBar(onCatch: (kotlin.time.Instant?) -> Unit, modifier: Modifier = Modifier) {
+private fun CatchFromBar(window: CatchWindow, onCatch: (Int?) -> Unit, modifier: Modifier = Modifier) {
     val colors = Poruch.colors
-    val zone = remember { java.time.ZoneId.systemDefault() }
-    val day = remember { java.time.LocalDate.now(zone).atStartOfDay(zone) }
-    val earliest = remember {
-        val now = java.time.Duration.between(day, java.time.ZonedDateTime.now(zone)).toMinutes()
-        ((now + 9) / 10 * 10).toFloat()
-    }
-    val latest = CATCH_LATEST
-    if (earliest >= latest) return
+    val earliest = window.earliest.toFloat()
+    val latest = window.latest.toFloat()
     var minutes by rememberSaveable { mutableStateOf(earliest) }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { onCatch(null) } }
     val clock = "%02d:%02d".format(minutes.toInt() / 60, minutes.toInt() % 60)
@@ -287,10 +283,10 @@ private fun CatchFromBar(onCatch: (kotlin.time.Instant?) -> Unit, modifier: Modi
                 value = minutes,
                 onValueChange = { value ->
                     minutes = value
-                    onCatch(if (value <= earliest) null else kotlin.time.Instant.fromEpochMilliseconds(day.plusMinutes(value.toLong()).toInstant().toEpochMilli()))
+                    onCatch(value.roundToInt())
                 },
                 valueRange = earliest..latest,
-                steps = ((latest - earliest) / 10).toInt() - 1,
+                steps = (window.latest - window.earliest) / CatchWindow.STEP - 1,
                 colors = SliderDefaults.colors(
                     thumbColor = colors.ink, activeTrackColor = colors.ink, inactiveTrackColor = colors.hairline,
                     activeTickColor = androidx.compose.ui.graphics.Color.Transparent,
@@ -314,5 +310,3 @@ private fun CatchFromBar(onCatch: (kotlin.time.Instant?) -> Unit, modifier: Modi
         }
     }
 }
-
-private const val CATCH_LATEST = 23 * 60 + 30f

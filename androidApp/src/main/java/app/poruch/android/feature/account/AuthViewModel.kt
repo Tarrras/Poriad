@@ -31,7 +31,7 @@ class AuthViewModel(private val app: PoruchApp, reason: AuthReason = AuthReason.
         observe(app) { shared ->
             // Після Google чи коду спільний шар ще питає вік та імʼя (і тримає `publishAfterSignIn`): до того «Готово» не показуємо.
             val session = shared.session
-            val done = shared.signedIn && !shared.mutating && !session.askBirthDate && !session.askName && !session.passwordRecovery
+            val done = shared.signedIn && !shared.mutating && !session.finishing
             val recoverySent = resetting && shared.notice == AppNotice.Told(AppMessage.RECOVERY_SENT)
             copy(
                 mutating = shared.mutating, finished = finished || done, askAdult = session.askBirthDate, askName = session.askName,

@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.poruch.android.R
 import app.poruch.android.ui.*
+import app.poruch.domain.Faces
 import app.poruch.domain.Attendee
 import app.poruch.domain.Event
 import app.poruch.domain.EventCategory
@@ -69,13 +70,8 @@ import kotlin.math.roundToInt
 
 // Деталі очима організатора (превʼю OrgDetail): зала з ініціалами, запити квитками, питання, чат, відгуки, керування.
 
-private val FACE_PAINTS = listOf(
-    EventCategory.MUSIC, EventCategory.SPORT, EventCategory.COMEDY, EventCategory.ART, EventCategory.FOOD, EventCategory.CINEMA,
-    EventCategory.OUTDOORS
-)
-
-/** Фарба людини від її id: та сама в залі, запиті, питанні й чаті. */
-internal fun facePaint(key: String): Pair<Color, Color> = FACE_PAINTS[key.hashCode().mod(FACE_PAINTS.size)].let { genrePaint(it) to genrePrint(it) }
+/** Фарба людини від її id (`Faces.paint`): та сама в залі, запиті, питанні й чаті — і на iOS. */
+internal fun facePaint(key: String): Pair<Color, Color> = Faces.paint(key).let { genrePaint(it) to genrePrint(it) }
 
 @Composable
 internal fun LiveFace(name: String, url: String?, key: String, size: Dp, modifier: Modifier = Modifier, ring: Color? = null) {
@@ -404,7 +400,7 @@ internal fun OrgQuestions(state: DetailState, onIntent: (DetailIntent) -> Unit) 
 internal fun OrgChat(state: DetailState, onIntent: (DetailIntent) -> Unit) {
     val colors = Poruch.colors
     val event = state.screen.event ?: return
-    val closed = state.screen.cancelled || state.screen.ended
+    val closed = state.screen.chatClosed
     val unread = state.screen.chatUnread?.takeUnless { closed }
     val shape = RoundedCornerShape(24.dp)
     Column(
@@ -518,7 +514,6 @@ internal fun OrgFacts(event: Event, room: Gathering) {
 internal fun OrgManage(state: DetailState, onIntent: (DetailIntent) -> Unit) {
     val colors = Poruch.colors
     val shape = RoundedCornerShape(14.dp)
-    val editable = state.screen.companionOf == null && !state.screen.started
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         state.screen.event?.takeIf { state.screen.canMoveMeet }?.let { event ->
             SecondaryButton(
@@ -526,7 +521,7 @@ internal fun OrgManage(state: DetailState, onIntent: (DetailIntent) -> Unit) {
                 Modifier.fillMaxWidth(), enabled = !state.screen.mutating, icon = PoruchIcons.clock
             )
         }
-        if (editable) Box(
+        if (state.screen.canEdit) Box(
             Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(shape).background(colors.surface).border(2.dp, colors.ink, shape)
                 .pressable(enabled = state.detailed, shape = shape) { onIntent(DetailIntent.Edit) },
             contentAlignment = Alignment.Center

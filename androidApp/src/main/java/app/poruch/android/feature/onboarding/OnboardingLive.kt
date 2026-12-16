@@ -716,12 +716,3 @@ internal fun FollowChip(
 /** Друк на фарбі аватарки: темний на світлих, кремовий на насичених. */
 private fun readableOn(paint: Color): Color = if (paint.luminance() > 0.35f) Paper.print else Paper.face
 
-/** Фарби аватарок артистів, по колу. */
-internal val AVATAR_PAINTS = listOf(
-    EventCategory.MUSIC, EventCategory.OUTDOORS, EventCategory.ART, EventCategory.COMEDY, EventCategory.GAMES, EventCategory.SOCIAL, EventCategory.KIDS
-).map { genrePaint(it) }
-
-internal fun initials(name: String): String {
-    val words = name.split(' ', '-').filter { it.isNotBlank() }
-    return (if (words.size >= 2) "${words[0].first()}${words[1].first()}" else name.take(2)).uppercase()
-}

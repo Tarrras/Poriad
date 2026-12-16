@@ -516,7 +516,7 @@ fun placeAndSource(event: Event): String {
 fun DayTicket(event: Event, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val words = dateWords()
     val (time, day) = remember(event, words) { stubParts(event, words) }
-    val countdown = rememberCountdown(event, withinDays = 7)
+    val countdown = rememberCountdown(event, withinDays = Countdown.TICKET_DAYS)
     val label = ticketA11yLabel(event, countdown?.let { countdownText(it) })
     LiveTicket(
         ticketStub(event), stub = { StubClock(time, day, ticketPrint(event)) },

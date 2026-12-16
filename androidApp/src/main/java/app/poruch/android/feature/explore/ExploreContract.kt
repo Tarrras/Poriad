@@ -1,6 +1,7 @@
 package app.poruch.android.feature.explore
 
 import app.poruch.domain.ArtistHit
+import app.poruch.domain.CatchWindow
 import app.poruch.domain.EventCategory
 import app.poruch.domain.CityResult
 import app.poruch.domain.DistrictHit
@@ -20,7 +21,9 @@ data class ExploreState(
     val retryToken: Int = 0,
     val recenterToken: Int = 0,
     val undoFilters: FilterSnapshot? = null,
-    val zoneDistricts: Set<Long> = emptySet()
+    val zoneDistricts: Set<Long> = emptySet(),
+    /** Межі доріжки «Встигнути з», узяті раз, коли «Сьогодні» увімкнули; null — доріжки нема. */
+    val catchWindow: CatchWindow? = null
 )
 
 data class FilterSnapshot(
@@ -84,7 +87,8 @@ sealed interface ExploreIntent {
 
     data object NearUnavailable : ExploreIntent
     /** «Встигнути з»; null — від зараз. */
-    data class CatchFrom(val at: kotlin.time.Instant?) : ExploreIntent
+    /** Хвилини від півночі з доріжки; null — доріжка зникла, знову «від зараз». */
+    data class CatchFrom(val minutes: Int?) : ExploreIntent
     data object DismissNearDenied : ExploreIntent
     data object OpenLocationSettings : ExploreIntent
 }

@@ -16,8 +16,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import app.poruch.android.feature.detail.LiveFace
+import app.poruch.domain.ChatRow
 import app.poruch.domain.Event
-import java.time.Duration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -270,25 +270,8 @@ private fun Feed(state: ChatState, onIntent: (ChatIntent) -> Unit) {
     // "" — позначка, що першу порцію вже взято (порожній чат теж рахується).
     val settled = remember(state.eventId, state.thread) { HashSet<String>() }
     if ("" !in settled && !state.loading) { settled += ""; state.messages.mapTo(settled) { it.id } }
-    // Список перевернутий: індекс 0 — найновіше внизу. Серія — той самий автор у межах 5 хв того ж дня.
-    val rows = remember(state.messages) {
-        val stamps = state.messages.map { parse(it.createdAt, zone) }
-        fun joined(a: Int, b: Int): Boolean {
-            val x = stamps[a]; val y = stamps[b]
-            return x != null && y != null && x.toLocalDate() == y.toLocalDate() &&
-                state.messages[a].authorId == state.messages[b].authorId && Duration.between(x, y).toMinutes() < GROUP_MINUTES
-        }
-        state.messages.indices.reversed().map { i ->
-            val previous = if (i > 0) stamps[i - 1] else null
-            val current = stamps[i]
-            FeedRow(
-                message = state.messages[i],
-                day = if (previous == null || current == null || previous.toLocalDate() != current.toLocalDate()) current?.toLocalDate() else null,
-                first = i == 0 || !joined(i - 1, i),
-                last = i == state.messages.lastIndex || !joined(i, i + 1)
-            )
-        }
-    }
+    // Список перевернутий: індекс 0 — найновіше внизу.
+    val rows = remember(state.rows) { state.rows.asReversed() }
     LaunchedEffect(state.messages.size) {
         if (list.firstVisibleItemIndex <= 1) list.animateScrollToItem(0)
     }
@@ -308,7 +291,7 @@ private fun Feed(state: ChatState, onIntent: (ChatIntent) -> Unit) {
                 settled += id
             }
             Column {
-                row.day?.let { DayLabel(it) }
+                if (row.newDay) parse(row.message.createdAt, zone)?.let { DayLabel(it.toLocalDate()) }
                 Spacer(Modifier.height(if (row.first) 14.dp else 3.dp))
                 val mine = state.isMine(row.message)
                 Bubble(
@@ -355,9 +338,6 @@ private fun Feed(state: ChatState, onIntent: (ChatIntent) -> Unit) {
     }
 }
 
-private const val GROUP_MINUTES = 5
-
-private class FeedRow(val message: ChatMessage, val day: LocalDate?, val first: Boolean, val last: Boolean)
 
 /** Пояснення вгорі розмови: хто пише й хто бачить. */
 @Composable
@@ -400,7 +380,7 @@ private fun DayLabel(day: LocalDate) {
 
 @Composable
 private fun Bubble(
-    message: ChatMessage, row: FeedRow, mine: Boolean, onIntent: (ChatIntent) -> Unit,
+    message: ChatMessage, row: ChatRow, mine: Boolean, onIntent: (ChatIntent) -> Unit,
     head: Boolean, fromOrganizer: Boolean, paint: Color, print: Color, modifier: Modifier = Modifier,
     proof: ByteArray? = null, missing: Boolean = false,
     payWarning: Boolean = false,

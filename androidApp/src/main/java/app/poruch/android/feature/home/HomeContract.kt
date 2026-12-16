@@ -5,7 +5,6 @@ import app.poruch.domain.EventCategory
 import app.poruch.domain.CityResult
 import app.poruch.domain.DistrictHit
 import app.poruch.domain.FeedFilter
-import app.poruch.domain.HomeRules
 import app.poruch.domain.Place
 import app.poruch.shared.DateFilter
 import app.poruch.shared.HomeScreenState
@@ -16,7 +15,6 @@ data class HomeState(
     val refreshing: Boolean = false,
     val searchMode: Boolean = false,
     val resultsLimit: Int = RESULTS_PAGE,
-    val feedLimit: Int = HomeRules.FEED_PAGE,
     val citySheet: Boolean = false
 )
 
@@ -41,7 +39,6 @@ sealed interface HomeIntent {
     data class OpenArtist(val artist: ArtistHit) : HomeIntent
     data class OpenChat(val id: String) : HomeIntent
     data class ToggleSaved(val id: String) : HomeIntent
-    data object ShowMoreFeed : HomeIntent
     data class SelectFeedFilter(val filter: FeedFilter) : HomeIntent
     data class CreateEvent(val from: String) : HomeIntent
     data object OpenMap : HomeIntent

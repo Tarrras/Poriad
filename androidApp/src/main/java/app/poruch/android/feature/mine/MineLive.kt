@@ -154,7 +154,7 @@ internal fun PanelSeats(room: Gathering, event: Event, queue: Int) {
     )
     val taken = room.attendeeCount
     val capacity = room.capacity
-    val full = taken >= capacity
+    val full = room.isFull
     Text(
         when {
             !full -> stringResource(R.string.detail_seats_line, taken, capacity)

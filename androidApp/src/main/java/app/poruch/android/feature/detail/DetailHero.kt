@@ -43,8 +43,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.poruch.android.R
 import app.poruch.android.ui.*
+import app.poruch.domain.Countdown
 import app.poruch.domain.Event
 import app.poruch.domain.Inviter
+import app.poruch.shared.HeroStamp
 import app.poruch.shared.DetailAction
 import kotlinx.coroutines.delay
 import coil3.compose.AsyncImage
@@ -63,7 +65,7 @@ internal fun LiveHero(event: Event, state: DetailState, onIntent: (DetailIntent)
     val time = remember(event, words) { stubParts(event, words, medium = true).first }
     val day = remember(event, words) { stubDayLong(event, words) }
     var seen by remember { mutableStateOf(false) }
-    val countdown = rememberCountdown(event, withinDays = 7, visible = seen && !state.screen.cancelled)
+    val countdown = rememberCountdown(event, withinDays = Countdown.TICKET_DAYS, visible = seen && !state.screen.cancelled)
         ?.takeUnless { state.screen.cancelled }
     val stamp = heroStamp(state)
     val play = state.stampPending && state.screen.action in STAMPED
@@ -189,22 +191,20 @@ private fun InviterLine(inviter: Inviter) {
     }
 }
 
-/** Штамп на обличчі: «Ви йдете» зеленим, черга й запит — рожевим, скасування — червоним, решта — друком паперу. */
+/** Штамп на обличчі (`screen.heroStamp`): «Ви йдете» зеленим, черга, запит і мало місць — рожевим, скасування — червоним. */
 @Composable
-private fun heroStamp(state: DetailState): Pair<String, Color>? {
-    val room = state.screen.room
-    val listing = state.screen.listing
-    return when {
-        state.screen.cancelled -> stringResource(R.string.cancelled_short) to PAPER_DANGER
-        listing != null -> listingStamp(listing)?.let { (text, tone) -> text to tone.onPaper() }
-        state.screen.organizer && room?.linkOnly == true -> stringResource(R.string.link_only_stamp) to Paper.printSoft
-        state.screen.organizer -> stringResource(R.string.you_organize) to Paper.printSoft
-        state.screen.ended -> if (room?.joined == true) stringResource(R.string.went) to Paper.printSoft else null
-        room?.joined == true -> stringResource(R.string.going) to Paper.going
-        state.screen.waitlisted -> stringResource(R.string.in_queue) to Paper.hot
-        room?.awaitingApproval == true -> stringResource(if (room.payOnline) R.string.stamp_pay else R.string.request_pending) to Paper.hot
-        else -> null
-    }
+private fun heroStamp(state: DetailState): Pair<String, Color>? = when (state.screen.heroStamp) {
+    HeroStamp.CANCELLED -> stringResource(R.string.cancelled_short) to PAPER_DANGER
+    HeroStamp.LISTING -> state.screen.listing?.let { listingStamp(it) }?.let { (text, tone) -> text to tone.onPaper() }
+    HeroStamp.LINK_ONLY -> stringResource(R.string.link_only_stamp) to Paper.printSoft
+    HeroStamp.ORGANIZING -> stringResource(R.string.you_organize) to Paper.printSoft
+    HeroStamp.WENT -> stringResource(R.string.went) to Paper.printSoft
+    HeroStamp.GOING -> stringResource(R.string.going) to Paper.going
+    HeroStamp.QUEUE -> stringResource(R.string.in_queue) to Paper.hot
+    HeroStamp.PAY -> stringResource(R.string.stamp_pay) to Paper.hot
+    HeroStamp.REQUESTED -> stringResource(R.string.request_pending) to Paper.hot
+    HeroStamp.SCARCE -> state.screen.room?.let { stringResource(R.string.seats_left, it.seatsLeft) to BadgeTone.Accent.onPaper() }
+    null -> null
 }
 
 private fun BadgeTone.onPaper(): Color = when (this) {
@@ -251,7 +251,7 @@ internal fun DetailTopBar(event: Event, state: DetailState, scroll: ScrollState,
             if (!state.screen.organizer) ChromeButton(PoruchIcons.share, stringResource(R.string.share), { onIntent(DetailIntent.Share) })
             // Організатор править звідси, поки подія не почалась (макет OrgDetail); зберігати свою нема чого.
             if (state.screen.organizer) {
-                if (state.screen.companionOf == null && !state.screen.started && !state.screen.cancelled && !state.screen.ended) ChromeButton(
+                if (state.screen.canEdit) ChromeButton(
                     PoruchIcons.edit, stringResource(R.string.edit), { if (state.detailed) onIntent(DetailIntent.Edit) }
                 )
             } else if (state.screen.canSave) ChromeButton(

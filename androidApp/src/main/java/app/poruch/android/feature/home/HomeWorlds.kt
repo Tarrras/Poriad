@@ -97,6 +97,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import app.poruch.android.R
 import app.poruch.android.feature.editor.label
 import app.poruch.android.ui.*
+import app.poruch.domain.Countdown
 import app.poruch.domain.Event
 import app.poruch.domain.FeedFilter
 import app.poruch.domain.FeedFilterKind
@@ -286,7 +287,7 @@ internal fun DayPanel(
     val all = when (day.kind) {
         FeedFilterKind.TOMORROW -> stringResource(R.string.home_day_all_tomorrow)
         FeedFilterKind.WEEKEND -> stringResource(R.string.home_day_all_weekend)
-        FeedFilterKind.FREE -> stringResource(R.string.home_day_all_free)
+        // «Безкоштовних» на мапі нема: кнопка відкриває всю афішу дня, тож і обіцяє її.
         else -> stringResource(R.string.home_day_all_today)
     }
     Column(
@@ -724,7 +725,7 @@ internal fun PeopleCount(rooms: Int, modifier: Modifier = Modifier) {
 internal fun PeopleTicket(event: Event, company: Int?, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val words = dateWords()
     val (time, day) = remember(event, words) { stubParts(event, words) }
-    val countdown = rememberCountdown(event, withinDays = 7)
+    val countdown = rememberCountdown(event, withinDays = Countdown.TICKET_DAYS)
     val gathering = event.gathering?.takeIf { company == null }
     val layout = gathering?.let { SeatLayout.of(it.attendeeCount, it.outside, it.capacity) }
     val left = gathering?.seatsLeft

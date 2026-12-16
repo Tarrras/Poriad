@@ -80,8 +80,6 @@ import app.poruch.domain.Stub
 import app.poruch.shared.OrganizerPanel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import kotlin.math.min
 
 // Профіль-пропуск (превʼю Profile): квиток з рівнем, стрічка до наступного, корінці, жанри й штампи. Рух — раз за запуск і
@@ -97,11 +95,13 @@ private val PILE = listOf(
 private val STUB_W = 132.dp
 private val STUB_H = 176.dp
 private val STUB_STEP = 142.dp
-private val DAY_MONTH: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM")
 private val HIT = CubicBezierEasing(0.55f, 0f, 0.8f, 0.3f)
 
+// ponytail: java.time, бо kotlinx-datetime у core — `implementation`, і `stub.local` застосунку не видно. Перейти на local, коли ядро віддасть дату.
+private val DAY_MONTH: java.time.format.DateTimeFormatter = java.time.format.DateTimeFormatter.ofPattern("dd.MM")
+
 private fun Stub.dayMonth(): String = java.time.Instant.ofEpochMilli(startsAt.toEpochMilliseconds())
-    .atZone(runCatching { ZoneId.of(timeZone) }.getOrDefault(ZoneId.systemDefault())).format(DAY_MONTH)
+    .atZone(runCatching { java.time.ZoneId.of(timeZone) }.getOrDefault(java.time.ZoneId.systemDefault())).format(DAY_MONTH)
 
 /** Вхід стосу й стрічки — раз за запуск, як віяло «Від людей». */
 private object PassSession {
@@ -177,7 +177,7 @@ internal fun PassCard(state: ProfileState, onIntent: (ProfileIntent) -> Unit, mo
         ) {
             if (signed) {
                 Text(stringResource(R.string.pass_level).uppercase(), style = stubWord(12f, print.copy(alpha = 0.85f)))
-                Text(((pass.level?.ordinal ?: -1) + 1).toString(), style = xheavy(78f, 64f), color = print, maxLines = 1)
+                Text((pass.level?.number ?: 0).toString(), style = xheavy(78f, 64f), color = print, maxLines = 1)
                 pass.level?.let { Text(stringResource(levelName(it)), style = heavy(14f, 15f), color = print, textAlign = TextAlign.Center) }
             } else {
                 Text("№", Modifier.clearAndSetSemantics { }, style = xheavy(44f), color = print)

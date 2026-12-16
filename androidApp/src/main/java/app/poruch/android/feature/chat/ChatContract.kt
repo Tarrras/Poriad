@@ -1,5 +1,6 @@
 package app.poruch.android.feature.chat
 
+import app.poruch.domain.ChatRow
 import app.poruch.domain.ChatMessage
 import app.poruch.domain.Event
 import app.poruch.domain.ReportReason
@@ -16,6 +17,8 @@ data class ChatState(
     val event: Event? = null,
     val members: Int = 0,
     val messages: List<ChatMessage> = emptyList(),
+    /** Дні й серії від ядра (`ChatRules.rows`), від старих до нових. */
+    val rows: List<ChatRow> = emptyList(),
     val loading: Boolean = true,
     val sending: Boolean = false,
     val available: Boolean = true,

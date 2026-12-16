@@ -74,9 +74,8 @@ class ProfileViewModel(private val app: PoruchApp, private val notifications: No
             ProfileIntent.SignOut -> { reduce { copy(signingOut = false) }; app.signOut() }
             ProfileIntent.OpenSettings -> send(ProfileEffect.OpenSettings)
             // Квиток без афіші відкривається в гаманці.
-            is ProfileIntent.OpenStub -> send(
-                intent.stub.eventId?.let { ProfileEffect.OpenDetail(it) } ?: ProfileEffect.OpenTicket(intent.stub.id.removePrefix(TICKET_STUB))
-            )
+            is ProfileIntent.OpenStub -> (intent.stub.eventId?.let { ProfileEffect.OpenDetail(it) } ?: intent.stub.ticketId?.let { ProfileEffect.OpenTicket(it) })
+                ?.let(::send)
             is ProfileIntent.OpenEvent -> send(ProfileEffect.OpenDetail(intent.id))
             ProfileIntent.OpenOrganizing -> send(ProfileEffect.OpenOrganizing)
             is ProfileIntent.ShowInterests -> reduce { copy(interestsOpen = intent.show) }
@@ -143,6 +142,3 @@ class ProfileViewModel(private val app: PoruchApp, private val notifications: No
         }
     }
 }
-
-/** Префікс id корінця з гаманця в `PassRules.stubs`. */
-private const val TICKET_STUB = "ticket:"

@@ -3,13 +3,12 @@ package app.poruch.android.feature.onboarding
 import androidx.lifecycle.viewModelScope
 import app.poruch.android.feature.home.toggle
 import app.poruch.android.mvi.MviViewModel
-import app.poruch.domain.CreateStart
 import app.poruch.domain.Crowd
 import app.poruch.domain.EventCategory
 import app.poruch.domain.FollowKind
+import app.poruch.domain.OnboardingAnswers
 import app.poruch.domain.OnboardingFlow
 import app.poruch.domain.OnboardingStep
-import app.poruch.domain.Purpose
 import app.poruch.domain.Zone
 import app.poruch.shared.PoruchApp
 import kotlinx.coroutines.Job
@@ -81,13 +80,7 @@ class OnboardingViewModel(private val app: PoruchApp) :
             is OnboardingIntent.ToggleDistrict -> reduce {
                 copy(pickedDistricts = if (intent.id in pickedDistricts) pickedDistricts - intent.id else pickedDistricts + intent.id)
             }
-            is OnboardingIntent.ToggleTemplate -> reduce {
-                // Перша зустріч — одна; хто вже збирає, обирає кілька.
-                copy(
-                    templates = if (purpose == Purpose.FIRST_MEETUP) if (templates == listOf(intent.template)) emptyList() else listOf(intent.template)
-                    else templates.toggle(intent.template)
-                )
-            }
+            is OnboardingIntent.ToggleTemplate -> reduce { copy(templates = OnboardingFlow.toggle(templates, intent.template, purpose)) }
             is OnboardingIntent.PickSeats -> reduce { copy(seats = intent.seats) }
             OnboardingIntent.ToggleAddressHidden -> reduce { copy(addressHidden = !addressHidden) }
             OnboardingIntent.ToggleApprove -> reduce { copy(approve = !approve) }
@@ -103,38 +96,20 @@ class OnboardingViewModel(private val app: PoruchApp) :
 
     private fun advance() {
         val current = state.value
-        app.onboardingStep(current.step, current.detail())
+        app.onboardingStep(current.step, current.answers().detail(current.step))
         val next = current.next
         if (next == null) finish(current) else reduce { copy(step = next) }
     }
 
-    /** Грубий вибір для аналітики, ніяких текстів. */
-    private fun OnboardingState.detail(): String? = when (step) {
-        OnboardingStep.KIND -> templates.takeIf { it.isNotEmpty() }?.joinToString(",") { it.key }
-        OnboardingStep.START_SMALL -> seats.toString()
-        OnboardingStep.OFTEN -> often.key
-        OnboardingStep.TOOLS -> organizer.key
-        else -> null
-    }
+    private fun finish(current: OnboardingState) = app.finishOnboarding(current.answers())
 
-    private fun finish(current: OnboardingState) {
-        val role = current.purpose ?: Purpose.FIND
-        if (role == Purpose.FIND && OnboardingStep.FOLLOW in current.steps) {
-            if (current.artists?.isNotEmpty() == true) {
-                app.followArtists(current.picked.values.toList(), "onboarding")
-                app.radarPickerClosed(current.artists.orEmpty().size.coerceAtMost(ONBOARDING_ARTISTS), current.picked.size, "onboarding")
-            }
-            // `toggleDistrictZone` — перемикач: уже відстежені сюди не пускаємо, інакше він їх зняв би.
-            current.districts.filter { it.id in current.pickedDistricts && it.id !in current.followedDistricts }
-                .forEach { app.toggleDistrictZone(it, "onboarding") }
-        }
-        val first = role == Purpose.FIRST_MEETUP
-        val made = OnboardingFlow.interestsOf(current.templates).filter { it !in current.interests }
-        val start = if (role.endsInCreate) CreateStart(
-            current.templates.firstOrNull(), current.seats.takeIf { first }, first && current.addressHidden, first && current.approve
-        ) else null
-        app.finishOnboarding(current.interests + made, current.times, current.crowd, start)
-    }
+    // Артистів «показали» лише тоді, коли крок «Стежити» був на дорозі.
+    private fun OnboardingState.answers() = OnboardingAnswers(
+        purpose, interests, times, crowd, templates, seats, addressHidden, approve, often, organizer,
+        artists = picked.values.toList(),
+        artistsShown = if (OnboardingStep.FOLLOW in steps) artists.orEmpty().size.coerceAtMost(ONBOARDING_ARTISTS) else 0,
+        districts = districts.filter { it.id in pickedDistricts }
+    )
 
     private fun <T> List<T>.toggle(value: T) = if (value in this) this - value else this + value
 }

@@ -5,6 +5,7 @@ import app.poruch.domain.District
 import app.poruch.domain.EventCategory
 import app.poruch.domain.Frequency
 import app.poruch.domain.MeetupTemplate
+import app.poruch.domain.OnboardingAnswers
 import app.poruch.domain.OnboardingFlow
 import app.poruch.domain.OnboardingStep
 import app.poruch.domain.OrganizerKind
@@ -18,7 +19,7 @@ data class OnboardingState(
     val askPush: Boolean = false,
     val interests: List<EventCategory> = emptyList(),
     val times: List<TimeSlot> = emptyList(),
-    val crowd: Crowd = Crowd.ANY,
+    val crowd: Crowd = OnboardingAnswers.Initial.crowd,
     val artists: List<PopularArtist>? = null,
     val followed: Set<String> = emptySet(),
     val query: String = "",
@@ -28,11 +29,11 @@ data class OnboardingState(
     val followedDistricts: Set<Long> = emptySet(),
     val pickedDistricts: Set<Long> = emptySet(),
     val templates: List<MeetupTemplate> = emptyList(),
-    val seats: Int = OnboardingFlow.FIRST_DEFAULT_SEATS,
-    val addressHidden: Boolean = true,
-    val approve: Boolean = false,
-    val often: Frequency = Frequency.WEEKLY,
-    val organizer: OrganizerKind = OrganizerKind.CLUB
+    val seats: Int = OnboardingAnswers.Initial.seats,
+    val addressHidden: Boolean = OnboardingAnswers.Initial.addressHidden,
+    val approve: Boolean = OnboardingAnswers.Initial.approve,
+    val often: Frequency = OnboardingAnswers.Initial.often,
+    val organizer: OrganizerKind = OnboardingAnswers.Initial.organizer
 ) {
     // null — артисти ще їдуть (індикатор); порожньо чи збій — секції нема.
     val hasArtists get() = artists?.isEmpty() != true

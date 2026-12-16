@@ -45,6 +45,7 @@ import app.poruch.android.feature.wallet.WalletUi
 import app.poruch.android.feature.detail.RatingSheet
 import app.poruch.android.platform.openInMaps
 import app.poruch.android.ui.*
+import app.poruch.domain.GoingAction
 import app.poruch.domain.Countdown
 import app.poruch.domain.Event
 import app.poruch.domain.EventCategory
@@ -179,7 +180,7 @@ private fun MineContent(state: MyEventsState, tab: MyEventsTab, onIntent: (MyEve
             if (screen.offline) item(key = "offline") { OfflineNote() }
             if (!screen.signedIn) item(key = "guest") { GuestNote { onIntent(MyEventsIntent.SignIn) } }
             if (nothingAhead) item(key = "ahead") { AheadCard(tab, onIntent) }
-            val hero = heroId(board, tab)
+            val hero = board.hero(tab)
             sections.forEach { section ->
                 val events = section.events
                 val lead = events.firstOrNull()?.takeIf { it.id == hero }
@@ -211,13 +212,6 @@ private fun MineContent(state: MyEventsState, tab: MyEventsTab, onIntent: (MyEve
             }
         }
     }
-}
-
-/** «Найближча» — перша подія попереду: в «Іду» з першого розділу, в «Організовую» — з «Найближчих». */
-private fun heroId(board: MyEventsBoard, tab: MyEventsTab): String? = when (tab) {
-    MyEventsTab.GOING -> board.sections(tab).firstOrNull { it.group != MyEventsGroup.PAST }?.events?.firstOrNull()?.id
-    MyEventsTab.ORGANIZING -> board.sections(tab).firstOrNull { it.group == MyEventsGroup.UPCOMING }?.events?.firstOrNull()?.id
-    else -> null
 }
 
 private val MyEventsGroup.title: Int
@@ -328,7 +322,7 @@ private fun panelLabel(event: Event, countdown: Countdown?, vararg extra: String
 @Composable
 private fun GoingPanel(event: Event, ticket: WalletTicket?, unread: Int, onIntent: (MyEventsIntent) -> Unit) {
     val context = LocalContext.current
-    val countdown = rememberCountdown(event, withinDays = 7)
+    val countdown = rememberCountdown(event, withinDays = Countdown.TICKET_DAYS)
     MinePanel(PanelTone.Violet, countdown) {
         PanelTicket(
             event, ticket?.let { stringResource(R.string.mine_wallet_tag) }, panelLabel(event, countdown),
@@ -339,17 +333,19 @@ private fun GoingPanel(event: Event, ticket: WalletTicket?, unread: Int, onInten
                 Box(Modifier.padding(top = 10.dp)) { StatusBadge(text, tone) }
             }
         }
-        // Дві дії: квиток з гаманця, маршрут, чат — що є, у такому порядку. Чат бачать лише підтверджені.
-        val show = stringResource(R.string.wallet_show)
-        val route = stringResource(R.string.rate_tag_route)
-        val chat = if (unread > 0) stringResource(R.string.chat_short_unread, unread) else stringResource(R.string.chat_short)
-        val actions = buildList<Pair<String, () -> Unit>> {
-            ticket?.let { add(show to { WalletUi.shown = it.id }) }
-            if (!event.addressLocked) add(route to { context.openInMaps(event) })
-            if (event.gathering?.joined == true) add(chat to { onIntent(MyEventsIntent.OpenChat(event.id)) })
-        }.take(2)
+        // Які дві дії — `MyEventsRules.goingActions`; тут лише підпис і дія.
+        val actions = MyEventsRules.goingActions(event, ticket != null)
         if (actions.isNotEmpty()) PanelActions { modifier ->
-            actions.forEachIndexed { i, (text, run) -> PanelButton(text, run, modifier, filled = i == 0) }
+            actions.forEachIndexed { i, action ->
+                when (action) {
+                    GoingAction.TICKET -> PanelButton(stringResource(R.string.wallet_show), { ticket?.let { WalletUi.shown = it.id } }, modifier, filled = i == 0)
+                    GoingAction.ROUTE -> PanelButton(stringResource(R.string.rate_tag_route), { context.openInMaps(event) }, modifier, filled = i == 0)
+                    GoingAction.CHAT -> PanelButton(
+                        if (unread > 0) stringResource(R.string.chat_short_unread, unread) else stringResource(R.string.chat_short),
+                        { onIntent(MyEventsIntent.OpenChat(event.id)) }, modifier, filled = i == 0
+                    )
+                }
+            }
         }
     }
 }
@@ -364,7 +360,7 @@ private fun OrganizerPanel(
     mutating: Boolean,
     onIntent: (MyEventsIntent) -> Unit
 ) {
-    val countdown = rememberCountdown(event, withinDays = 7)
+    val countdown = rememberCountdown(event, withinDays = Countdown.TICKET_DAYS)
     val room = event.gathering
     val queued = room?.let { SeatLayout.of(it.attendeeCount, it.outside, it.capacity, queue) }?.takeIf { queue > 0 }
     var menu by remember(event.id) { mutableStateOf(false) }
@@ -373,12 +369,12 @@ private fun OrganizerPanel(
             PanelTicket(
                 event, stringResource(R.string.mine_you_gather), panelLabel(event, countdown, queued?.let { seatsSentence(it) }),
                 { onIntent(MyEventsIntent.OpenEvent(event.id)) }, titleSize = 34f,
-                onLongClick = if (event.repeatable) ({ menu = true }) else null
+                onLongClick = if (event.isOwnMeetup) ({ menu = true }) else null
             ) {
                 if (event.isCancelled) TicketStamp(stringResource(R.string.cancelled_short), BadgeTone.Danger, modifier = Modifier.padding(top = 14.dp))
                 else if (room != null) PanelSeats(room, event, queue)
             }
-            if (event.repeatable) ActionsMenu(menu, { menu = false }, listOf(stringResource(R.string.repeat_event) to { onIntent(MyEventsIntent.Repeat(event)) }))
+            if (event.isOwnMeetup) ActionsMenu(menu, { menu = false }, listOf(stringResource(R.string.repeat_event) to { onIntent(MyEventsIntent.Repeat(event)) }))
         }
         if (declined != null) PanelDeclined(declined) { onIntent(MyEventsIntent.UndoDecline) }
         else requests.firstOrNull()?.let { request ->
@@ -416,7 +412,7 @@ private fun RowItem(event: Event, state: MyEventsState, tab: MyEventsTab, onInte
     val share = stringResource(if (event.promotes()) R.string.share_promote else R.string.share_friend)
     val items = when {
         organizing -> listOfNotNull(
-            (stringResource(R.string.repeat_event) to { onIntent(MyEventsIntent.Repeat(event)) }).takeIf { event.repeatable },
+            (stringResource(R.string.repeat_event) to { onIntent(MyEventsIntent.Repeat(event)) }).takeIf { event.isOwnMeetup },
             share to { onIntent(MyEventsIntent.Share(event)) }
         )
         else -> emptyList()
@@ -454,7 +450,7 @@ private fun RowItem(event: Event, state: MyEventsState, tab: MyEventsTab, onInte
 private fun PastItem(event: Event, state: MyEventsState, tab: MyEventsTab, onIntent: (MyEventsIntent) -> Unit) {
     val score = state.screen.myRatings[event.id]
     val rate = tab == MyEventsTab.GOING && score == null && RatingRules.canRate(event, Clock.System.now())
-    val again = tab == MyEventsTab.ORGANIZING && event.repeatable
+    val again = tab == MyEventsTab.ORGANIZING && event.isOwnMeetup
     val words = dateWords()
     val date = remember(event, words) { stubParts(event, words).second }
     val mine = score?.let { stringResource(R.string.my_score, it) }
@@ -499,7 +495,6 @@ private fun ActionsMenu(expanded: Boolean, onDismiss: () -> Unit, items: List<Pa
 private fun Event.promotes() = ShareRules.mode(this, gathering?.organizerId, Clock.System.now()) == ShareMode.PROMOTE
 
 // Спільнотна подія, а не пошук компанії на афішу.
-private val Event.repeatable get() = gathering != null && gathering?.companionOf == null
 
 @Preview(heightDp = 900)
 @Composable

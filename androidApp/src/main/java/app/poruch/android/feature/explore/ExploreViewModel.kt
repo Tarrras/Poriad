@@ -29,6 +29,7 @@ class ExploreViewModel(private val app: PoruchApp) :
                 // Новий район: шторку вниз, щоб видно було його межу. Камеру ставить мапа.
                 val district = screen.district
                 val newDistrict = district != null && district != state.value.screen.district
+                val window = if (screen.dateFilter == DateFilter.TODAY) state.value.catchWindow ?: presenter.catchWindow() else null
                 reduce {
                     if (arrived) copy(
                         screen = screen, detent = SheetDetent.PEEK, sheet = ExploreSheet.NONE,
@@ -36,6 +37,7 @@ class ExploreViewModel(private val app: PoruchApp) :
                     ) else if (newDistrict) copy(screen = screen, detent = SheetDetent.PEEK, sheet = ExploreSheet.NONE, pendingArea = null)
                     else copy(screen = screen, pendingArea = if (freshIndex) null else pendingArea)
                 }
+                if (window != state.value.catchWindow) reduce { copy(catchWindow = window) }
             }
         }
         viewModelScope.launch {
@@ -73,7 +75,10 @@ class ExploreViewModel(private val app: PoruchApp) :
             }
 
             is ExploreIntent.AreaMoved -> reduce { copy(pendingArea = intent.area) }
-            is ExploreIntent.CatchFrom -> presenter.catchFrom(intent.at)
+            is ExploreIntent.CatchFrom -> {
+                val window = state.value.catchWindow
+                if (intent.minutes == null || window == null) presenter.catchFrom(null) else presenter.catchAt(window, intent.minutes)
+            }
             is ExploreIntent.Viewport -> intent.area.let { presenter.viewport(it.south, it.west, it.north, it.east) }
             ExploreIntent.SearchHere -> {
                 state.value.pendingArea?.let { app.searchArea(it.south, it.west, it.north, it.east) }

@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.sp
 import app.poruch.android.R
 import app.poruch.android.feature.editor.label
 import app.poruch.android.ui.*
+import app.poruch.domain.Faces
 import app.poruch.domain.Crowd
 import app.poruch.domain.DiscoveryRules
 import app.poruch.domain.EventCategory
@@ -367,11 +368,11 @@ private fun FollowStep(state: OnboardingState, onIntent: (OnboardingIntent) -> U
                     Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
-                    shown.forEachIndexed { index, artist ->
+                    shown.forEach { artist ->
                         val already = artist.artistId in state.followed
                         FollowChip(
                             artist.name, already || artist.artistId in state.picked, !already, colors.ink, colors.canvas,
-                            initials(artist.name) to AVATAR_PAINTS[index % AVATAR_PAINTS.size]
+                            Faces.initials(artist.name) to genrePaint(Faces.paint(artist.artistId))
                         ) { onIntent(OnboardingIntent.ToggleArtist(artist)) }
                     }
                 }

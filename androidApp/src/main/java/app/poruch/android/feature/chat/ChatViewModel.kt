@@ -27,6 +27,7 @@ class ChatViewModel(private val app: PoruchApp, private val eventId: String, pri
                 event = event ?: this.event,
                 members = event?.gathering?.let { it.attendeeCount + 1 } ?: members,
                 messages = chat?.messages ?: messages,
+                rows = chat?.rows ?: rows,
                 // Організатор міг написати першим: ім'я людини не лише з її повідомлень.
                 askerName = thread?.let { shared.threadPersonName(eventId, it) } ?: askerName,
                 loading = chat?.loading ?: loading,
