@@ -49,6 +49,8 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.poruch.android.R
@@ -71,27 +73,42 @@ import kotlinx.coroutines.delay
 fun OnboardingScreen(state: OnboardingState, onIntent: (OnboardingIntent) -> Unit, onEnablePush: () -> Unit = {}) {
     val colors = Poruch.colors
     val reduced = Poruch.reducedMotion
+    val shift = with(LocalDensity.current) { STEP_SHIFT.roundToPx() }
     BackHandler(state.step != OnboardingStep.WELCOME) { onIntent(OnboardingIntent.Back) }
     Column(Modifier.fillMaxSize().background(colors.canvas).statusBarsPadding().navigationBarsPadding().imePadding()) {
-        if (state.step != OnboardingStep.WELCOME) TopRow(state, onIntent)
+        AnimatedVisibility(state.step != OnboardingStep.WELCOME, enter = stepIn(reduced), exit = stepOut(reduced)) { TopRow(state, onIntent) }
         AnimatedContent(
             targetState = state.step,
             transitionSpec = {
                 // Порядок кроків у дорозі збігається з порядком переліку, тож напрямок — за ним.
-                val forward = targetState.ordinal > initialState.ordinal
-                if (reduced) EnterTransition.None togetherWith ExitTransition.None
-                else {
-                    val spec = tween<androidx.compose.ui.unit.IntOffset>(450, easing = Motion.nav)
-                    (if (forward) slideInHorizontally(spec) { it } togetherWith slideOutHorizontally(spec) { -it * 3 / 10 }
-                    else slideInHorizontally(spec) { -it * 3 / 10 } togetherWith slideOutHorizontally(spec) { it })
-                        .apply { targetContentZIndex = if (forward) 1f else -1f }
-                }
+                val sign = if (targetState.ordinal > initialState.ordinal) 1 else -1
+                // Спільна вісь, а не наїзд сторінки: однакове тло без тіні різало сторінки по шву, а різка крива
+                // перетворювала пропущений перший кадр на стрибок.
+                (stepIn(reduced) + slideInHorizontally(stepSlide(reduced)) { sign * shift }) togetherWith
+                    (stepOut(reduced) + slideOutHorizontally(stepSlide(reduced)) { -sign * shift })
             },
             modifier = Modifier.weight(1f),
             label = "onboarding-step"
         ) { step -> Page(step, state, onIntent) }
-        BottomBar(state, onIntent, onEnablePush)
+        AnimatedContent(
+            targetState = state,
+            contentKey = { it.bar },
+            transitionSpec = { stepIn(reduced) togetherWith stepOut(reduced) },
+            label = "onboarding-bar"
+        ) { BottomBar(it, onIntent, onEnablePush) }
     }
+}
+
+private val STEP_SHIFT = 32.dp
+// Поява трохи накладається на зникнення: інакше між сторінками блимав порожній екран.
+private fun stepIn(reduced: Boolean) = if (reduced) EnterTransition.None else fadeIn(tween(240, delayMillis = 50))
+private fun stepOut(reduced: Boolean) = if (reduced) ExitTransition.None else fadeOut(tween(90))
+private fun stepSlide(reduced: Boolean) = tween<IntOffset>(if (reduced) 0 else 320, easing = Motion.ease)
+
+/** Яка нижня панель на кроці: міняється лише між цими, а не з кожним кроком. */
+private val OnboardingState.bar get() = when (step) {
+    OnboardingStep.WELCOME, OnboardingStep.PURPOSE, OnboardingStep.PUSH -> step
+    else -> null
 }
 
 @Composable
@@ -142,6 +159,7 @@ private fun Page(step: OnboardingStep, state: OnboardingState, onIntent: (Onboar
             when (step) {
                 OnboardingStep.WELCOME -> Welcome()
                 OnboardingStep.PURPOSE -> PurposeStep(state, onIntent)
+                OnboardingStep.CITY -> {}
                 OnboardingStep.INTERESTS -> Interests(state, onIntent)
                 OnboardingStep.TIMES -> Times(state, onIntent)
                 OnboardingStep.FOLLOW -> FollowStep(state, onIntent)
@@ -573,7 +591,7 @@ private fun pushNotes(state: OnboardingState, role: Purpose): List<PushNote> {
             PushNote(EventCategory.COMEDY, stringResource(R.string.onboarding_push_tag_soon), stringResource(R.string.comedy), stringResource(R.string.onboarding_push_soon)),
             PushNote(EventCategory.ART, stringResource(R.string.onboarding_push_tag_change), stringResource(R.string.onboarding_push_moved_title), stringResource(R.string.onboarding_push_moved)),
             artist?.let {
-                PushNote(EventCategory.MUSIC, stringResource(R.string.onboarding_push_tag_follow), stringResource(R.string.onboarding_push_artist, it), stringResource(R.string.onboarding_push_artist_when))
+                PushNote(EventCategory.MUSIC, stringResource(R.string.onboarding_push_tag_follow), stringResource(R.string.onboarding_push_artist_near, it), stringResource(R.string.onboarding_push_artist_when))
             },
             PushNote(EventCategory.SOCIAL, stringResource(R.string.onboarding_push_tag_near), stringResource(R.string.onboarding_push_near_title), stringResource(R.string.onboarding_push_near))
         )

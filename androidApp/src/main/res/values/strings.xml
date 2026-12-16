@@ -392,7 +392,7 @@
   <string name="my_events_subtitle">Плани, власні зустрічі й збережене в одному місці</string>
   <string name="calendar_short">Календар</string>
 
-  <string name="onboarding_welcome_title">Знайомимось</string>
+  <string name="onboarding_welcome_title">Місто багатше, ніж здається</string>
   <string name="onboarding_slogan">Є куди.\nБуде з ким.</string>
   <string name="onboarding_welcome_body">Кілька питань — і «Поряд» показуватиме спершу те, що вам підходить. Відповіді лишаються на цьому пристрої, змінити їх можна будь-коли у профілі.</string>
   <string name="onboarding_start">Почати</string>
@@ -1461,7 +1461,17 @@
   <string name="detail_chat">Чат зустрічі</string>
   <!-- онбординг з ролями · спільне для обох застосунків (docs/audience-2026-12.md) -->
   <string name="onboarding_live_slogan">Куди піти.\nЩо затіяти.</string>
-  <string name="onboarding_live_body">Тут уся афіша міста і зустрічі, які збирають самі люди. Кілька питань — і спершу ви бачитимете своє. Відповіді лишаються на цьому пристрої.</string>
+  <string name="onboarding_live_body">Тут концерти сусідять із настолками на шістьох, які хтось зібрав сам. Скажіть, що вам до душі, і це буде нагорі. Відповіді лишаються на телефоні.</string>
+  <string name="onboarding_city_title">Де шукаємо?</string>
+  <string name="onboarding_city_body">Афіша, райони й зустрічі — вашого міста. Вистачить приблизного місця.</string>
+  <string name="onboarding_city_denied">Геолокацію не дозволено. Місто — зі списку.</string>
+  <string name="onboarding_city_failed">Не вийшло визначити. Місто — зі списку.</string>
+  <string name="onboarding_city_locate">Визначити, де я</string>
+  <string name="onboarding_city_locating">Шукаємо…</string>
+  <string name="onboarding_city_pick">Обрати місто</string>
+  <string name="onboarding_city_other">Інше місто</string>
+  <string name="onboarding_city_yours">Ваше місто</string>
+  <string name="onboarding_city_search">Назва міста</string>
   <string name="onboarding_fan_concert">Концерт</string>
   <string name="onboarding_fan_exhibition">Виставка</string>
   <string name="onboarding_picked">Обрано %1$d</string>
@@ -1539,10 +1549,14 @@
   <string name="onboarding_push_soon">Початок за годину</string>
   <string name="onboarding_push_moved_title">Подію перенесли</string>
   <string name="onboarding_push_moved">«Скетчинг у кавʼярні» тепер у неділю о 13:00</string>
-  <string name="onboarding_push_artist">%1$s — нова дата в Києві</string>
-  <string name="onboarding_push_artist_when">14 лютого · Палац спорту</string>
-  <string name="onboarding_push_near_title">Нова зустріч на Подолі</string>
+  <!-- %2$s — HomeLocation.where: «в Одесі», «у Львові». Для міста без афіші — onboarding_push_artist_near. -->
+  <string name="onboarding_push_artist">%1$s — нова дата %2$s</string>
+  <string name="onboarding_push_artist_near">%1$s — нова дата поруч</string>
+  <string name="onboarding_push_artist_when">14 лютого · 19:00</string>
+  <string name="onboarding_push_near_title">Нова зустріч поруч</string>
   <string name="onboarding_push_near">«Настолки в пʼятницю» · 19:00</string>
+  <!-- %1$s — перший район обраного міста. -->
+  <string name="onboarding_push_near_in">«Настолки в пʼятницю» · %1$s · 19:00</string>
   <string name="onboarding_push_joined">%1$s приєднується до події</string>
   <string name="onboarding_push_asks">%1$s просить приєднатися</string>
   <string name="onboarding_push_chat">%1$s: «%2$s»</string>

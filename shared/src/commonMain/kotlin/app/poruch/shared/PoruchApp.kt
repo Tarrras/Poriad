@@ -34,7 +34,7 @@ class PoruchApp internal constructor(
     timeZones: TimeZoneLocator? = null,
     addresses: AddressSearch? = null,
     reminderStore: ReminderPreferenceStore? = null,
-    cityStore: CityStore? = null,
+    private val cityStore: CityStore? = null,
     reminders: ReminderScheduler? = null,
     seenRequests: SeenRequestStore? = null,
     requestNotifier: RequestNotifier? = null,
@@ -212,6 +212,18 @@ class PoruchApp internal constructor(
     fun selectCity(city: CityResult) = discovery.selectCity(city, manual = true)
     fun locatedCity(city: CityResult) = discovery.locatedCity(city)
     fun followLocation(city: CityResult) = discovery.selectCity(city, manual = false)
+
+    /**
+     * Крок «Де шукаємо?». Визначене ([located]) не закріплюємо: наступне визначення на головній його оновить. Обране — ручне,
+     * тож головна вже не питає про геолокацію ([cityChosen]). Артисти — з міста, якщо в ньому є афіша, інакше з усієї країни.
+     */
+    fun chooseCity(city: CityResult, located: Boolean) {
+        discovery.selectCity(city, manual = !located)
+        followUseCases.loadPopular(everywhere = radarCity(store.value) == null)
+    }
+
+    /** Місто обрано руками (в онбордингу чи на мапі): системне питання про геолокацію вже ні до чого. */
+    fun cityChosen(): Boolean = cityStore?.manual() == true
 
     fun searchAddress(query: String, latitude: Double, longitude: Double, city: String, onFound: (List<PlaceResult>) -> Unit) =
         places.searchAddress(query, latitude, longitude, city, onFound)

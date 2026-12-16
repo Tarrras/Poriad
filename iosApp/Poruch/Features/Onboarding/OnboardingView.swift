@@ -38,6 +38,7 @@ struct OnboardingView: View {
                         switch step {
                         case .welcome: welcome
                         case .purpose: purposeStep
+                        case .city: EmptyView()
                         case .interests: interestsStep
                         case .times: timesStep
                         case .follow: followStep
@@ -315,7 +316,8 @@ struct OnboardingView: View {
         return OnboardingAnswers.companion.Initial.doCopy(
             purpose: purpose, interests: interests, times: times, crowd: crowd, templates: templates, seats: Int32(seats),
             addressHidden: addressHidden, approve: approve, often: often, organizer: organizer,
-            artists: Array(artists.values), artistsShown: Int32(shown), districts: districts.filter { places.contains($0.id) }
+            artists: Array(artists.values), artistsShown: Int32(shown), districts: districts.filter { places.contains($0.id) },
+            city: nil
         )
     }
 
@@ -496,7 +498,7 @@ struct OnboardingView: View {
             return [
                 PushNote(category: .comedy, tag: Copy.onboarding_push_tag_soon, title: categoryName(.comedy), body: Copy.onboarding_push_soon),
                 PushNote(category: .art, tag: Copy.onboarding_push_tag_change, title: Copy.onboarding_push_moved_title, body: Copy.onboarding_push_moved)
-            ] + (artist.map { [PushNote(category: .music, tag: Copy.onboarding_push_tag_follow, title: Copy.onboarding_push_artist($0),
+            ] + (artist.map { [PushNote(category: .music, tag: Copy.onboarding_push_tag_follow, title: Copy.onboarding_push_artist_near($0),
                                         body: Copy.onboarding_push_artist_when)] } ?? []) + [
                 PushNote(category: .social, tag: Copy.onboarding_push_tag_near, title: Copy.onboarding_push_near_title, body: Copy.onboarding_push_near)
             ]

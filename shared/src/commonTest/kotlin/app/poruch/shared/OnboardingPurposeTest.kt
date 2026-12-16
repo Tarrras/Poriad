@@ -37,6 +37,22 @@ class OnboardingPurposeTest {
         } finally { PoruchAnalytics.sink=null }
     }
 
+    @Test fun aPickedCityStopsTheLocationQuestion()=runTest {
+        val cities=Cities()
+        val app=testApp(Events(),backgroundScope,cities=cities)
+        runCurrent()
+        assertFalse(app.cityChosen())
+        app.chooseCity(CityResult("Львів",49.8397,24.0297),located=true)
+        assertEquals("Львів",app.state.value.city.name)
+        assertFalse(app.cityChosen(),"a located city is updated by the next location on the home screen")
+        app.chooseCity(CityResult("Одеса",46.4825,30.7233),located=false)
+        assertEquals("Одеса",app.state.value.city.name)
+        assertTrue(app.cityChosen(),"the home screen no longer asks for location")
+        app.locatedCity(CityResult("Київ",50.4501,30.5234))
+        assertEquals("Одеса",app.state.value.city.name,"location does not override the chosen city")
+        app.close()
+    }
+
     @Test fun aFirstMeetupEndsInTheEditor()=runTest {
         val app=testApp(Events(),backgroundScope)
         runCurrent()

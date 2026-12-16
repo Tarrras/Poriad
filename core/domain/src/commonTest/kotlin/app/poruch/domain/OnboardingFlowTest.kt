@@ -11,13 +11,18 @@ class OnboardingFlowTest {
     @Test
     fun eachPurposeHasItsOwnRoad() {
         fun steps(purpose: Purpose?) = OnboardingFlow.steps(purpose, canFollow = true, askPush = true)
-        assertEquals(listOf(WELCOME, PURPOSE, INTERESTS, TIMES, FOLLOW, PUSH), steps(null), "before the answer: the seeker's road")
+        assertEquals(listOf(WELCOME, PURPOSE, CITY, INTERESTS, TIMES, FOLLOW, PUSH), steps(null), "before the answer: the seeker's road")
         assertEquals(steps(null), steps(Purpose.FIND))
-        assertEquals(listOf(WELCOME, PURPOSE, KIND, START_SMALL, PUSH), steps(Purpose.FIRST_MEETUP))
-        assertEquals(listOf(WELCOME, PURPOSE, KIND, OFTEN, PUSH), steps(Purpose.HOST))
-        assertEquals(listOf(WELCOME, PURPOSE, TOOLS, PUSH), steps(Purpose.ORGANIZE))
+        assertEquals(listOf(WELCOME, PURPOSE, CITY, KIND, START_SMALL, PUSH), steps(Purpose.FIRST_MEETUP))
+        assertEquals(listOf(WELCOME, PURPOSE, CITY, KIND, OFTEN, PUSH), steps(Purpose.HOST))
+        assertEquals(listOf(WELCOME, PURPOSE, CITY, TOOLS, PUSH), steps(Purpose.ORGANIZE))
+        // Напрямок переходу Android бере з порядку переліку: він мусить збігатися з дорогою.
+        Purpose.entries.forEach { purpose -> steps(purpose).zipWithNext().forEach { (a, b) -> assertTrue(a.ordinal < b.ordinal, "$a before $b") } }
 
-        assertEquals(listOf(WELCOME, PURPOSE, INTERESTS, TIMES), OnboardingFlow.steps(Purpose.FIND, canFollow = false, askPush = false))
+        assertEquals(listOf(WELCOME, PURPOSE, CITY, INTERESTS, TIMES), OnboardingFlow.steps(Purpose.FIND, canFollow = false, askPush = false))
+        assertEquals("located", OnboardingAnswers(city = CityChoice.LOCATED).detail(CITY))
+        assertTrue(HomeLocation.covered.all { HomeLocation.where(it.city) != null }, "every city with events has a phrase")
+        assertNull(HomeLocation.where("Ірпінь"))
         assertFalse(Purpose.FIND.endsInCreate)
         assertTrue(Purpose.entries.filter { it != Purpose.FIND }.all { it.endsInCreate })
     }

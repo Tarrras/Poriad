@@ -13,7 +13,7 @@ enum class Purpose(val key: String) {
 }
 
 enum class OnboardingStep(val key: String) {
-    WELCOME("welcome"), PURPOSE("purpose"),
+    WELCOME("welcome"), PURPOSE("purpose"), CITY("city"),
     INTERESTS("interests"), TIMES("times"), FOLLOW("follow"),
     KIND("kind"), START_SMALL("start_small"), OFTEN("often"),
     TOOLS("tools"), PUSH("push")
@@ -28,6 +28,9 @@ enum class Frequency(val key: String, val previewDates: Int, val previewEveryDay
 
     val offersSeries get() = this == WEEKLY
 }
+
+/** Як людина відповіла на «Де шукаємо?»: [KEPT] — «Далі» без вибору, лишилось місто за замовчуванням. */
+enum class CityChoice(val key: String) { LOCATED("located"), PICKED("picked"), SEARCHED("searched"), KEPT("kept") }
 
 enum class OrganizerKind(val key: String) { VENUE("venue"), CLUB("club"), ARTIST("artist") }
 
@@ -68,7 +71,8 @@ data class OnboardingAnswers(
     /** Обрані на кроці «Стежити». [artistsShown] — скільки артистів показали (для аналітики й чи був вибір узагалі). */
     val artists: List<PopularArtist> = emptyList(),
     val artistsShown: Int = 0,
-    val districts: List<District> = emptyList()
+    val districts: List<District> = emptyList(),
+    val city: CityChoice? = null
 ) {
     val role: Purpose get() = purpose ?: Purpose.FIND
 
@@ -88,6 +92,7 @@ data class OnboardingAnswers(
         OnboardingStep.START_SMALL -> seats.toString()
         OnboardingStep.OFTEN -> often.key
         OnboardingStep.TOOLS -> organizer.key
+        OnboardingStep.CITY -> city?.key
         else -> null
     }
 
@@ -119,11 +124,12 @@ object OnboardingFlow {
 
     /**
      * Кроки дороги. До вибору ролі — дорога шукача, бо вона найчастіша. [canFollow] — є артисти чи райони;
-     * [askPush] — сповіщення ще не дозволені.
+     * [askPush] — сповіщення ще не дозволені. Місто — одразу після ролі: від нього райони й артисти на «Стежити».
      */
     fun steps(purpose: Purpose?, canFollow: Boolean, askPush: Boolean): List<OnboardingStep> = buildList {
         add(OnboardingStep.WELCOME)
         add(OnboardingStep.PURPOSE)
+        add(OnboardingStep.CITY)
         when (purpose ?: Purpose.FIND) {
             Purpose.FIND -> {
                 add(OnboardingStep.INTERESTS)

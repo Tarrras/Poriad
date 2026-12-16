@@ -331,7 +331,7 @@ enum Copy {
     static let auth_birth_date_continue = "Продовжити"
     static let my_events_subtitle = "Плани, власні зустрічі й збережене в одному місці"
     static let calendar_short = "Календар"
-    static let onboarding_welcome_title = "Знайомимось"
+    static let onboarding_welcome_title = "Місто багатше, ніж здається"
     static let onboarding_slogan = "Є куди.\nБуде з ким."
     static let onboarding_welcome_body = "Кілька питань — і «Поряд» показуватиме спершу те, що вам підходить. Відповіді лишаються на цьому пристрої, змінити їх можна будь-коли у профілі."
     static let onboarding_start = "Почати"
@@ -1112,7 +1112,17 @@ enum Copy {
     static let detail_unsaved_toast = "Прибрали зі збережених"
     static let detail_chat = "Чат зустрічі"
     static let onboarding_live_slogan = "Куди піти.\nЩо затіяти."
-    static let onboarding_live_body = "Тут уся афіша міста і зустрічі, які збирають самі люди. Кілька питань — і спершу ви бачитимете своє. Відповіді лишаються на цьому пристрої."
+    static let onboarding_live_body = "Тут концерти сусідять із настолками на шістьох, які хтось зібрав сам. Скажіть, що вам до душі, і це буде нагорі. Відповіді лишаються на телефоні."
+    static let onboarding_city_title = "Де шукаємо?"
+    static let onboarding_city_body = "Афіша, райони й зустрічі — вашого міста. Вистачить приблизного місця."
+    static let onboarding_city_denied = "Геолокацію не дозволено. Місто — зі списку."
+    static let onboarding_city_failed = "Не вийшло визначити. Місто — зі списку."
+    static let onboarding_city_locate = "Визначити, де я"
+    static let onboarding_city_locating = "Шукаємо…"
+    static let onboarding_city_pick = "Обрати місто"
+    static let onboarding_city_other = "Інше місто"
+    static let onboarding_city_yours = "Ваше місто"
+    static let onboarding_city_search = "Назва міста"
     static let onboarding_fan_concert = "Концерт"
     static let onboarding_fan_exhibition = "Виставка"
     static func onboarding_picked(_ a0: String) -> String { "Обрано \(a0)" }
@@ -1190,10 +1200,12 @@ enum Copy {
     static let onboarding_push_soon = "Початок за годину"
     static let onboarding_push_moved_title = "Подію перенесли"
     static let onboarding_push_moved = "«Скетчинг у кавʼярні» тепер у неділю о 13:00"
-    static func onboarding_push_artist(_ a0: String) -> String { "\(a0) — нова дата в Києві" }
-    static let onboarding_push_artist_when = "14 лютого · Палац спорту"
-    static let onboarding_push_near_title = "Нова зустріч на Подолі"
+    static func onboarding_push_artist(_ a0: String, _ a1: String) -> String { "\(a0) — нова дата \(a1)" }
+    static func onboarding_push_artist_near(_ a0: String) -> String { "\(a0) — нова дата поруч" }
+    static let onboarding_push_artist_when = "14 лютого · 19:00"
+    static let onboarding_push_near_title = "Нова зустріч поруч"
     static let onboarding_push_near = "«Настолки в пʼятницю» · 19:00"
+    static func onboarding_push_near_in(_ a0: String) -> String { "«Настолки в пʼятницю» · \(a0) · 19:00" }
     static func onboarding_push_joined(_ a0: String) -> String { "\(a0) приєднується до події" }
     static func onboarding_push_asks(_ a0: String) -> String { "\(a0) просить приєднатися" }
     static func onboarding_push_chat(_ a0: String, _ a1: String) -> String { "\(a0): «\(a1)»" }
