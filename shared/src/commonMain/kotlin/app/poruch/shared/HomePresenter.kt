@@ -198,16 +198,16 @@ class HomePresenter(
             .map { PersonalRow(it, chats[it.id], asks[it.id] ?: 0, shared.organizes(it)) }
         val shown = personal.mapTo(HashSet()) { it.event.id }
         val mineIds = mineFirst.mapTo(HashSet()) { it.id }
-        // «Від людей» — ті самі зустрічі, що рахує лічильник: усі в місті, з ваших інтересів спершу, ваші теж.
+        val pinned = home.index.filter { it.pinned }.mapTo(HashSet()) { it.id }
+        // «Від людей» — ті самі зустрічі, що рахує лічильник: усі в місті, закріплена першою, далі з ваших інтересів, ваші теж.
         val people = HomeRules.people(suggested, ranked.sortedBy { !shared.taste.curates(it.category) }, followedHere)
+            .sortedBy { it.event.id !in pinned }
         val cards = home.events.associateBy { it.id }
         val company = HomeRules.company(home.index)
             .mapNotNull { entry -> cards[entry.id]?.takeIf { it.isListed(now) }?.let { CompanyEntry(it, entry.companyCount) } }
-        // Закріплену рейки не забирають зі стрічки: пін лишається вгорі «Афіші».
-        val pinned = home.index.filter { it.pinned }.mapTo(HashSet()) { it.id }
-        val inRails = (people.map { it.event.id } + company.map { it.event.id }).filterNot { it in pinned }
-        val all = HomeRules.feed(suggested, city, followedHere, mineIds + inRails,
-            roomsFirst = people.isEmpty(),
+        // Кімнат «Афіша» не бере сама (HomeRules.feed). Афішу, де шукають компанію, забирає рейка, а закріплену — ні.
+        val inCompany = company.map { it.event.id }.filterNot { it in pinned }
+        val all = HomeRules.feed(suggested, city, followedHere, mineIds + inCompany,
             tiers = home.index.filter { it.tier < EventIndexEntry.LISTING_TIER }.associate { it.id to it.tier })
             .map { if (it.source == FeedSource.FOLLOWING) it.copy(followName = via[it.event.id]) else it }
         val timeChips = HomeRules.timeChips(all, now, zoneId)
