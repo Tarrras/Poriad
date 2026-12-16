@@ -88,9 +88,11 @@ struct PassStubs: View {
     private var deck: some View {
         GeometryReader { geo in
             let count = stubs.count
+            // У стосі видно лише верхні: решту історії малюємо, тільки коли корінці розкладено.
+            let shown: [Stub] = spread ? stubs : Array(stubs.prefix(Self.pile.count))
             ScrollView(.horizontal, showsIndicators: false) {
                 ZStack(alignment: .topLeading) {
-                    ForEach(Array(stubs.enumerated()), id: \.element.id) { index, stub in
+                    ForEach(Array(shown.enumerated()), id: \.element.id) { index, stub in
                         let spot = Self.pile[min(index, Self.pile.count - 1)]
                         Button { open(stub) } label: {
                             StubCard(stub: stub)
