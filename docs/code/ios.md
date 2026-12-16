@@ -163,7 +163,8 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
   appears), `GenreTag`, `StubTicket` (paint stub with the time + cream
   face), `FlowRow`. VoiceOver reads the countdown and the seats as one sentence each
   (`countdownText`, `seatsSentence`); tickets combine into one element via `ticketAccessibility`.
-- **Detail** (`DetailHero.swift`): the big ticket with perforation, live countdown, seats and the going stamp.
+- **Detail** (`DetailHero.swift`; sections split by area: `DetailGuestSections`, `DetailStickyBar`, `DetailListing`,
+  `DetailSafety`, the rest in `EventDetailView+Sections`): the big ticket with perforation, live countdown, seats and the going stamp.
 - **Home** (`HomeWorlds.swift`): two worlds. «Афіша» is the day panel (`dayChips`, `day`, `dayCount` from the core)
   with a rail of tickets; «Від людей» puts the city's open meetups first (count, tickets, «Усі N»), then the orange
   panel with the fan of example meetups; with no meetups the fan stands alone on top. The fan deals once per app
@@ -172,7 +173,7 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
   animate on a regroup and it does not shrink on press: a blurred shadow or animated content on a rotating ticket was
   re-rasterized every frame and dropped frames (same approach as Android). Accessibility sizes switch rails
   to wrapped text and grids to one column.
-- **Map** (`EventMap.swift`): stub pins, a glow per genre, 3D buildings in tilt only, light columns over events that
+- **Map** (`EventMap.swift`, pin bitmaps in `MapImages.swift`): stub pins, a glow per genre, 3D buildings in tilt only, light columns over events that
   are underway, the «Встигнути з» carousel.
 - **Create** (`CreateLive.swift`): the choice sheet, the draft ticket above the form, template mini-tickets, the
   readiness bar.
@@ -196,7 +197,8 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
   (`afterMenu` in `onDismiss`), since SwiftUI drops a second presentation in the same transaction. VoiceOver gets the
   same actions through the rotor. New messages rise in with `Motion.bounce`; Reduce Motion skips it.
 - **Profile** ([ProfilePass.swift](../../iosApp/Poruch/Features/Account/ProfilePass.swift),
-  [ProfileGame.swift](../../iosApp/Poruch/Features/Account/ProfileGame.swift)): `ProfileScreenModel` wraps the shared
+  [ProfileGame.swift](../../iosApp/Poruch/Features/Account/ProfileGame.swift)): `ProfileScreenModel`
+  (`ProfilePresentation.swift`) wraps the shared
   `ProfilePresenter`; the screen computes nothing. The pass is a cream `TicketShape` with a stub in the paint of
   `pass.color`: level number (`ordinal + 1`, «0» before the first stub) and its name; a guest gets «№» and the sign-in
   button. The tape fills once per launch. The blue organizer panel appears only when `organizer != null` and sets
