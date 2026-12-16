@@ -75,7 +75,7 @@ struct PassCard: View {
                 .padding(.top, 14)
                 .accessibilityAddTraits(.isHeader)
             if let line = subline(profile) {
-                Text(line).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.paperInkSoft)
+                Text(line).textFont(15, .semibold).foregroundStyle(Palette.paperInkSoft)
                     .padding(.top, 8)
             }
         }
@@ -98,7 +98,7 @@ struct PassCard: View {
                 .font(PoruchFont.figure(38, .largeTitle)).foregroundStyle(Palette.paperInk)
                 .padding(.top, 14)
                 .accessibilityAddTraits(.isHeader)
-            Text(Copy.pass_guest_body).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.paperInkSoft)
+            Text(Copy.pass_guest_body).textFont(15, .semibold).foregroundStyle(Palette.paperInkSoft)
                 .padding(.top, 8)
             Button(action: signIn) {
                 Text(Copy.login).font(PoruchFont.ticket(20, .headline)).foregroundStyle(Palette.paper)
@@ -219,7 +219,7 @@ struct OrganizerPanelCard: View {
     private func stat(_ value: Int, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("\(value)").font(PoruchFont.figure(52, .largeTitle)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-            Text(label).font(.subheadline.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+            Text(label).textFont(15, .semibold).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)

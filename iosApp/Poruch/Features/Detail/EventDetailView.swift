@@ -46,7 +46,6 @@ struct EventDetailView: View, Equatable {
     @State var joinTapped = false
     @State var stampHit = 0
     @State var confirmingLeave = false
-    @Environment(\.colorScheme) var scheme
     @State var askingBirthDate = false
     /// Класом, а не `@State CGFloat`: зміщення читають лише обкладинка, смуга статусу й згасання назви, а не весь екран.
     @State var scroll = DetailScroll()

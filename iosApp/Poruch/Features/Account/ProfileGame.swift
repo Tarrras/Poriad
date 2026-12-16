@@ -65,7 +65,7 @@ struct PassStubs: View {
             }
             .padding(.horizontal, Space.page)
             Text(stubs.isEmpty ? Copy.pass_stubs_empty_body : Copy.pass_stubs_body)
-                .font(.subheadline.weight(.medium)).foregroundStyle(Palette.inkSecondary)
+                .textFont(15, .medium).foregroundStyle(Palette.inkSecondary)
                 .padding(.horizontal, Space.page).padding(.top, 6)
             if stubs.isEmpty { empty } else { deck.padding(.top, 6) }
         }
@@ -223,7 +223,7 @@ struct PassGenres: View {
                             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     }
                 }
-            Text(categoryName(genre)).font(.caption.weight(.bold))
+            Text(categoryName(genre)).textFont(12, .bold)
                 .foregroundStyle(count > 0 ? Palette.ink : Palette.inkTertiary)
                 .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
         }
@@ -242,7 +242,7 @@ struct PassGenres: View {
                     Text(kicker.uppercased()).font(PoruchFont.ticket(13, .caption)).kerning(0.78).foregroundStyle(Palette.paperInkSoft)
                     Text(event.displayTitle).font(PoruchFont.ticket(22, .title3)).foregroundStyle(Palette.paperInk)
                         .lineLimit(2).padding(.top, 6)
-                    Text(whenWhere(event)).font(.subheadline.weight(.medium)).foregroundStyle(Palette.paperInkSoft)
+                    Text(whenWhere(event)).textFont(15, .medium).foregroundStyle(Palette.paperInkSoft)
                         .lineLimit(2).padding(.top, 4)
                 }
                 .multilineTextAlignment(.leading)
@@ -310,7 +310,7 @@ private struct StampTile: View {
     private var tile: some View {
         VStack(spacing: 8) {
             label
-            Text(note).font(.caption.weight(.medium)).foregroundStyle(Palette.paperInkSoft)
+            Text(note).textFont(12, .medium).foregroundStyle(Palette.paperInkSoft)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 8).padding(.top, 14).padding(.bottom, 10)

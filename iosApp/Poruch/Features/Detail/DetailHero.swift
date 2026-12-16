@@ -212,12 +212,12 @@ struct GoButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: Space.sm) {
-                if loading { ProgressView().tint(going ? .white : Palette.onBrand) }
+                if loading { ProgressView().tint(going ? Palette.paper : Palette.onBrand) }
                 else if going { PoruchIcon(glyph: PoruchIcons.check, size: 20) }
                 Text(going ? Copy.going : Copy.tab_going).lineLimit(1).minimumScaleFactor(0.8)
             }
             .font(PoruchFont.ticket(20, .title3))
-            .foregroundStyle(going ? Color.white : Palette.onBrand)
+            .foregroundStyle(going ? Palette.paper : Palette.onBrand)
             .padding(.horizontal, 20).frame(minWidth: 132, minHeight: 52)
             .background(going ? Palette.stampGreen : Palette.ink, in: RoundedRectangle(cornerRadius: Corner.md, style: .continuous))
             .motion(.easeInOut(duration: 0.25), value: going)

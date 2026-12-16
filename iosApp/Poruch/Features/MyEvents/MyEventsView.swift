@@ -298,7 +298,7 @@ struct MyEventsView: View, Equatable {
                     let extra = state ?? event.listing.map(listingPrice) ?? event.gathering.flatMap(gatheringPrice)
                     let chat = unread > 0 ? Copy.chat_short_unread("\(unread)") : nil
                     Text([chat, eventPlace(event, withCity: false), extra].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(.system(size: 13, weight: .medium)).foregroundStyle(unread > 0 ? Palette.hot : Palette.inkSecondary)
+                        .textFont(13, .medium).foregroundStyle(unread > 0 ? Palette.hot : Palette.inkSecondary)
                         .lineLimit(2)
                 }
             }
@@ -525,7 +525,7 @@ private struct OrganizerPanel: View {
             Button(Copy.undo, action: undo)
                 .font(PoruchFont.ticket(17)).foregroundStyle(Palette.paper).tapTarget()
             Text(Copy.request_declined(request.name.isEmpty ? Copy.chat_member : request.name))
-                .font(.system(size: 15, weight: .medium)).opacity(0.85).lineLimit(1)
+                .textFont(15, .medium).opacity(0.85).lineLimit(1)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 14).frame(minHeight: 52)

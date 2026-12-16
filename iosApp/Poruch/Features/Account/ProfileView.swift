@@ -146,7 +146,7 @@ struct PassRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(PoruchFont.ticket(19, .headline)).foregroundStyle(Palette.ink)
                     if let hint {
-                        Text(hint).font(.subheadline.weight(.medium)).foregroundStyle(Palette.inkSecondary)
+                        Text(hint).textFont(15, .medium).foregroundStyle(Palette.inkSecondary)
                             .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                     }
                 }
@@ -282,7 +282,7 @@ struct DeleteAccountSheet: View {
         }
         return VStack(alignment: .leading, spacing: 6) {
             Text(Copy.settings_delete_box.uppercased()).font(PoruchFont.ticket(12, .caption)).kerning(0.96).foregroundStyle(Palette.inkTertiary)
-            Text(email).font(.callout.weight(.semibold)).foregroundStyle(Palette.ink)
+            Text(email).textFont(16, .semibold).foregroundStyle(Palette.ink)
             if methods.count > 1 {
                 Text(Copy.delete_account_methods(methods.joined(separator: " · ")))
                     .font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)

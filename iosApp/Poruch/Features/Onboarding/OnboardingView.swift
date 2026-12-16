@@ -290,7 +290,7 @@ struct OnboardingView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text(title).font(PoruchFont.ticket(46, .largeTitle)).kerning(-1.15).foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
-                Text(hint).font(.system(size: 15, weight: .medium)).foregroundStyle(Palette.inkSecondary)
+                Text(hint).textFont(15, .medium).foregroundStyle(Palette.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             content()
@@ -402,7 +402,7 @@ struct OnboardingView: View {
             VStack(spacing: 0) {
                 LineToggle(title: Copy.onboarding_small_hidden, on: $addressHidden)
                 LineToggle(title: Copy.onboarding_small_approve, on: $approve)
-                Text(Copy.onboarding_small_cancel).font(.system(size: 14, weight: .medium)).foregroundStyle(Palette.inkSecondary)
+                Text(Copy.onboarding_small_cancel).textFont(14, .medium).foregroundStyle(Palette.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 12)
@@ -451,7 +451,7 @@ struct OnboardingView: View {
                     ToolRow(glyph: tool.glyph, text: tool.text, tint: PanelTone.violet.fill)
                 }
             }
-            Text(Copy.onboarding_tools_cabinet).font(.system(size: 14, weight: .medium)).foregroundStyle(Palette.inkSecondary)
+            Text(Copy.onboarding_tools_cabinet).textFont(14, .medium).foregroundStyle(Palette.inkSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(Palette.ink)

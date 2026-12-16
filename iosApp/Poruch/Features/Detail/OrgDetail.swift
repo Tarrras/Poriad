@@ -46,7 +46,7 @@ extension EventDetailView {
             }
             Text(seatsLine(room)).font(PoruchFont.ticket(19, .headline)).padding(.top, 12).accessibilityHidden(true)
             if room.outside > 0 {
-                Text(Copy.detail_seats_outside(Int(room.outside))).font(.subheadline.weight(.medium))
+                Text(Copy.detail_seats_outside(Int(room.outside))).textFont(15, .medium)
                     .foregroundStyle(Palette.inkSecondary).padding(.top, 6)
             }
             HStack(spacing: 12) {
@@ -56,7 +56,7 @@ extension EventDetailView {
                 }
                 .accessibilityHidden(true)
                 Text(names.count > 4 ? Copy.orgdetail_faces_more(first, "\(names.count - 4)") : first)
-                    .font(.subheadline.weight(.medium)).foregroundStyle(Palette.inkSecondary)
+                    .textFont(15, .medium).foregroundStyle(Palette.inkSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.top, 16)
@@ -114,7 +114,7 @@ extension EventDetailView {
             .accessibilityLabel(Copy.person_open(name))
             VStack(alignment: .leading, spacing: 0) {
                 let nameText = Text(name).font(PoruchFont.ticket(22, .title3))
-                let wants = Text(proof ? Copy.pay_proof_sent : Copy.orgdetail_wants).font(.subheadline.weight(.medium))
+                let wants = Text(proof ? Copy.pay_proof_sent : Copy.orgdetail_wants).textFont(15, .medium)
                     .foregroundStyle(Palette.paperInkSoft)
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) { nameText.lineLimit(1); wants.lineLimit(1) }
@@ -170,10 +170,10 @@ extension EventDetailView {
                                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                                     Text(name).font(PoruchFont.ticket(18, .headline)).lineLimit(1)
                                     Spacer(minLength: 0)
-                                    Text(threadTime(question.lastAt)).font(.footnote.weight(.medium)).foregroundStyle(Palette.inkTertiary)
+                                    Text(threadTime(question.lastAt)).textFont(13, .medium).foregroundStyle(Palette.inkTertiary)
                                 }
                                 Text(question.lastMine ? "\(Copy.chat_you): \(question.lastBody)" : question.lastBody)
-                                    .font(.subheadline.weight(question.unread > 0 ? .semibold : .medium))
+                                    .textFont(15, question.unread > 0 ? .semibold : .medium)
                                     .foregroundStyle(question.unread > 0 ? Palette.ink : Palette.inkSecondary)
                                     .lineLimit(1)
                             }
@@ -209,14 +209,14 @@ extension EventDetailView {
                 if let unread = view.chatUnread {
                     HStack(alignment: .bottom, spacing: 8) {
                         InitialAvatar(name: unread.lastAuthorName, id: unread.lastAuthorName, url: nil, size: 28)
-                        Text(unread.lastBody).font(.subheadline.weight(.medium)).lineLimit(3)
+                        Text(unread.lastBody).textFont(15, .medium).lineLimit(3)
                             .padding(.horizontal, 12).padding(.vertical, 9)
                             .background(Palette.surfaceRaised, in: UnevenRoundedRectangle(
                                 topLeadingRadius: 16, bottomLeadingRadius: 6, bottomTrailingRadius: 16, topTrailingRadius: 16, style: .continuous))
                     }
                     .padding(.top, 14)
                 } else {
-                    Text(Copy.chat_open_hint).font(.footnote.weight(.medium)).foregroundStyle(Palette.inkTertiary).padding(.top, 12)
+                    Text(Copy.chat_open_hint).textFont(13, .medium).foregroundStyle(Palette.inkTertiary).padding(.top, 12)
                 }
             }
             .padding(.horizontal, 16).padding(.top, 18).padding(.bottom, 16)
@@ -256,8 +256,8 @@ extension EventDetailView {
             Text(label.uppercased()).font(PoruchFont.ticket(15, .subheadline)).kerning(0.75).foregroundStyle(Palette.inkTertiary)
                 .frame(minWidth: 72, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
-                Text(value).font(.callout.weight(.semibold))
-                if let detail, !detail.isEmpty { Text(detail).font(.callout.weight(.medium)).foregroundStyle(Palette.inkSecondary) }
+                Text(value).textFont(16, .semibold)
+                if let detail, !detail.isEmpty { Text(detail).textFont(16, .medium).foregroundStyle(Palette.inkSecondary) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

@@ -593,7 +593,7 @@ extension EventDetailView {
         .padding(.top, 20).padding(.bottom, 16).padding(.leading, 18).padding(.trailing, 14)
         .background(Palette.surfaceRaised, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Palette.hairline, lineWidth: scheme == .dark ? 1 : 0)
+            RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Palette.edge, lineWidth: 1)
         }
         .overlay(alignment: .top) { PaperPerforation(color: Palette.hairline).padding(.horizontal, 22).padding(.top, 6) }
         .floating(radius: 15)

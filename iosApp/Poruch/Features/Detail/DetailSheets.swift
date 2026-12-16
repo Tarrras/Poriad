@@ -443,7 +443,7 @@ struct RatingsSummary: View {
                         let layout = typeSize.isAccessibilitySize
                             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 10))
                         layout {
-                            Text(ratingTagTitle(tag.tag)).font(.subheadline.weight(.semibold)).frame(minWidth: 132, alignment: .leading)
+                            Text(ratingTagTitle(tag.tag)).textFont(15, .semibold).frame(minWidth: 132, alignment: .leading)
                             HStack(spacing: 4) {
                                 ForEach(0..<min(ratings.count, 10), id: \.self) { index in
                                     RoundedRectangle(cornerRadius: 4, style: .continuous)
@@ -460,7 +460,7 @@ struct RatingsSummary: View {
                 .padding(.top, 16)
                 VStack(spacing: 10) {
                     ForEach(Array(ratings.compactMap { $0.comment?.isEmpty == false ? $0.comment : nil }.enumerated()), id: \.offset) { index, comment in
-                        Text(comment).font(.subheadline.weight(.medium)).foregroundStyle(Palette.paperInk)
+                        Text(comment).textFont(15, .medium).foregroundStyle(Palette.paperInk)
                             .padding(.horizontal, 16).padding(.vertical, 14)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(Palette.paper, in: RoundedRectangle(cornerRadius: 16, style: .continuous))

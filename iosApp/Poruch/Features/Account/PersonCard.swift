@@ -210,11 +210,11 @@ struct EditProfileSheet: View {
                 Text(shownName.isEmpty ? Copy.pass_edit_name_placeholder : shownName)
                     .font(PoruchFont.ticket(24, .title3)).foregroundStyle(Palette.ink).lineLimit(2)
                 if !handle.isEmpty {
-                    Text("@" + handle).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.inkSecondary).lineLimit(1)
+                    Text("@" + handle).textFont(15, .semibold).foregroundStyle(Palette.inkSecondary).lineLimit(1)
                 }
                 let about = bio.trimmingCharacters(in: .whitespacesAndNewlines)
                 if !about.isEmpty {
-                    Text(about).font(.subheadline.weight(.medium)).foregroundStyle(Palette.inkSecondary).lineLimit(2)
+                    Text(about).textFont(15, .medium).foregroundStyle(Palette.inkSecondary).lineLimit(2)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

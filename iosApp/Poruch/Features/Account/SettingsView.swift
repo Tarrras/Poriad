@@ -13,7 +13,7 @@ struct SettingLabel: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title).font(PoruchFont.ticket(19, .headline)).foregroundStyle(tone)
             if let note {
-                Text(note).font(.subheadline.weight(.medium)).foregroundStyle(Palette.inkSecondary)
+                Text(note).textFont(15, .medium).foregroundStyle(Palette.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -190,7 +190,7 @@ private struct SignOutSheet: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(Copy.settings_signout_title).font(PoruchFont.ticket(28, .title)).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text(Copy.settings_signout_body).font(.callout.weight(.medium)).foregroundStyle(Palette.inkSecondary)
+            Text(Copy.settings_signout_body).textFont(16, .medium).foregroundStyle(Palette.inkSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 10)
             Button { dismiss(); model.app.signOut() } label: {

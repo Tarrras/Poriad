@@ -270,7 +270,7 @@ struct AuthView: View {
     private func codeControls(_ sent: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if codeError {
-                Text(Copy.err_invalid_code).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.danger)
+                Text(Copy.err_invalid_code).textFont(15, .semibold).foregroundStyle(Palette.danger)
                     .padding(.horizontal, 2).padding(.bottom, 8)
                     .accessibilityAddTraits(.updatesFrequently)
             }
@@ -476,7 +476,7 @@ struct AuthHeader: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title).font(PoruchFont.ticket(40, .largeTitle)).kerning(-0.8).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text(subtitle).font(.callout.weight(.medium)).foregroundStyle(Palette.inkSecondary)
+            Text(subtitle).textFont(16, .medium).foregroundStyle(Palette.inkSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -522,7 +522,7 @@ struct AuthTicket<Stub: View>: View {
                     .foregroundStyle(pale ? Palette.paperInkSoft.opacity(0.5) : Palette.paperInk)
                     .padding(.top, 12)
                     .accessibilityAddTraits(.isHeader)
-                Text(subtitle).font(.callout.weight(.medium)).foregroundStyle(Palette.paperInkSoft)
+                Text(subtitle).textFont(16, .medium).foregroundStyle(Palette.paperInkSoft)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 10)
             }
@@ -595,7 +595,7 @@ private struct CodeCells: View {
                 let filled = index < digits.count
                 let current = index == digits.count
                 Text(filled ? String(digits[index]) : " ")
-                    .font(.custom("SofiaSansExtraCondensed-ExtraBold", size: min(digit, 48))).monospacedDigit()
+                    .font(PoruchFont.figure(min(digit, 48))).monospacedDigit()
                     .foregroundStyle(Palette.paperInk)
                     .frame(maxWidth: 40).frame(height: 58)
                     .background(filled ? Palette.paper : Palette.paper.opacity(current ? 0.35 : 0.18),

@@ -329,7 +329,7 @@ struct ChatView: View {
                     messageBody(message, mine: mine)
                 }
                 if last {
-                    Text(clock(message.createdAt)).font(.caption.weight(.medium)).foregroundStyle(Palette.inkTertiary)
+                    Text(clock(message.createdAt)).textFont(12, .medium).foregroundStyle(Palette.inkTertiary)
                         .padding(.horizontal, 6).padding(.top, 4)
                 }
             }
