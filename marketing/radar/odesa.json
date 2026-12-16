@@ -2,7 +2,7 @@
  "threads_match": "одес|odes",
  "media_query": "site:suspilne.media/odesa куди піти",
  "city": "Одеса",
- "updated": "2026-12-03",
+ "updated": "2026-12-10",
  "accounts": {
   "mainstream.jazz.club": {
    "net": "ig",
@@ -230,18 +230,18 @@
    "kind": "club",
    "what": "Стендап-клуб «Вирій», Пасаж; стендап-вечірки, імпро й сольні концерти кілька разів на тиждень, від 350 грн",
    "followers": 4492,
-   "last_post": "2026-11-25",
+   "last_post": "2026-12-09",
    "priority": "A",
    "source": "odesa.for.you",
    "first_seen": "2026-11-27",
-   "checked": "2026-11-27",
+   "checked": "2026-12-10",
    "formats": [
     "standup"
    ],
    "cadence": "weekly",
    "signup": "site",
    "evidence": "https://www.instagram.com/p/DgKQRXMxhMq/ — 12.12 18:00 сольний стендап Івана Голованенка в клубі «Вирій», Пасаж, від 350 грн",
-   "last_event_post": "DgcWhW2xrTh",
+   "last_event_post": "DguIHPOsEZV",
    "consent": "2026-11-30: відповіли на лист — дозволили самим додавати їхні події з Instagram"
   },
   "048standup": {
@@ -403,57 +403,87 @@
   "delulu.bookclub": {
    "net": "ig",
    "kind": "club",
-   "what": "Книжковий клуб: fantasy, romance",
+   "what": "Delulu Readers Club, книжковий клуб fantasy/romance; зустрічі раз на місяць у @paper_life_od, обговорення + стразування",
    "followers": 70,
-   "last_post": "2026-10-29",
+   "last_post": "2026-12-03",
    "priority": "C",
    "source": "ig-пошук",
    "first_seen": "2026-11-27",
-   "checked": "2026-11-27"
+   "checked": "2026-12-10",
+   "formats": [
+    "book_club"
+   ],
+   "cadence": "monthly",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/DfcC-w2xHAI/ — «зустрічаємось вже через тиждень», обговорюємо «Вчоріч» і стразуємо книжки (листопад); https://www.instagram.com/p/DgeiKuCsgmZ/ — новий постер 03.12 з @paper_life_od"
   },
   "bookapism.club": {
    "net": "ig",
    "kind": "club",
-   "what": "Камерний книжковий клуб",
-   "followers": 49,
-   "last_post": "2026-11-14",
+   "what": "Камерний книжковий клуб; невеликі зустрічі з обговоренням книжок, раз на місяць",
+   "followers": 50,
+   "last_post": "2026-12-05",
    "priority": "C",
    "source": "ig-пошук",
    "first_seen": "2026-11-27",
-   "checked": "2026-11-27"
+   "checked": "2026-12-10",
+   "formats": [
+    "book_club"
+   ],
+   "cadence": "monthly",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/DgcbtGOtuQv/ — постер зустрічі 02.12 (текст лише на картинці); біо: «камерний книжковий клуб»"
   },
   "dvizh_run_club": {
    "net": "ig",
    "kind": "club",
-   "what": "Ранкові пробіжки, новий клуб",
-   "followers": 19,
-   "last_post": "2026-11-26",
-   "priority": "C",
+   "what": "DVIZH run club; ранкові пробіжки о 7:00 біля кафе «Крим» щотижня, безкоштовно, нові знайомства",
+   "followers": 177,
+   "last_post": "2026-12-09",
+   "priority": "B",
    "source": "ig-пошук",
    "first_seen": "2026-11-27",
-   "checked": "2026-11-27"
+   "checked": "2026-12-10",
+   "formats": [
+    "sport"
+   ],
+   "cadence": "weekly",
+   "signup": "walk-in",
+   "evidence": "https://www.instagram.com/p/DgrsfUkOy5G/ — «в цей четвер 10.12 о 7:00 біля кафе «Крим» збираємось»"
   },
   "poskotrunclub": {
    "net": "ig",
    "kind": "club",
-   "what": "Біговий клуб, Пересип",
-   "followers": 639,
-   "last_post": null,
+   "what": "Біговий клуб Poskot Run, Пересип; групові пробіжки й тренування, участь у забігах",
+   "followers": 642,
+   "last_post": "2026-12-06",
    "priority": "C",
    "source": "ig-пошук",
    "first_seen": "2026-11-27",
-   "checked": "2026-11-27"
+   "checked": "2026-12-10",
+   "formats": [
+    "sport"
+   ],
+   "cadence": "unknown",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/DgXcVM9i-b7/ — підсумок осені: пробіжки й тренування; дати відкритої пробіжки в сітці не видно"
   },
   "playback.numo": {
    "net": "ig",
    "kind": "club",
-   "what": "Плейбек-театр «НУМО»",
-   "followers": 294,
-   "last_post": "2026-10-20",
+   "what": "Плейбек-театр «НУМО»: вистави-імпровізації за історіями глядачів, раз на кілька тижнів",
+   "followers": 295,
+   "last_post": "2026-12-07",
    "priority": "C",
    "source": "odesa.for.you",
    "first_seen": "2026-11-27",
-   "checked": "2026-11-27"
+   "checked": "2026-12-10",
+   "formats": [
+    "talk_club"
+   ],
+   "cadence": "irregular",
+   "signup": "unknown",
+   "evidence": "https://www.instagram.com/p/DgpeSvzgj6a/ — постер вистави 07.12 (текст лише на картинці); https://www.instagram.com/p/DeJF0JggrR8/ — вистава «Дім» (жовтень)"
   },
   "light.event_": {
    "net": "ig",
@@ -477,59 +507,95 @@
   "designers.odesa": {
    "net": "ig",
    "kind": "community",
-   "what": "Дизайн-спільнота; настолки, зустрічі",
-   "followers": 370,
-   "last_post": "2026-11-18",
+   "what": "Дизайн-спільнота Одеси; воркшопи, зустрічі, візити до художників; кілька разів на місяць, для дизайнерів",
+   "followers": 374,
+   "last_post": "2026-12-09",
    "priority": "B",
    "source": "odesa.for.you",
    "first_seen": "2026-11-27",
-   "checked": "2026-11-27"
+   "checked": "2026-12-10",
+   "formats": [
+    "workshop",
+    "networking"
+   ],
+   "cadence": "monthly",
+   "signup": "unknown",
+   "evidence": "https://www.instagram.com/p/DgQEn3YtJgV/ — 24.11 воркшоп з Event Storming у Дія.Бізнес; https://www.instagram.com/p/DghL-ucjcwv/ — календар грудня 04.12"
   },
   "esnodesa": {
    "net": "ig",
    "kind": "community",
-   "what": "Erasmus Student Network, міжнародні зустрічі й дискусії",
-   "followers": 751,
-   "last_post": "2026-11-25",
+   "what": "ESN Odesa (Erasmus Student Network); міжнародні зустрічі, дискусії, Social Impact Days",
+   "followers": 762,
+   "last_post": "2026-12-09",
    "priority": "B",
    "source": "odesa.for.you",
    "first_seen": "2026-11-27",
-   "checked": "2026-11-27"
+   "checked": "2026-12-10",
+   "formats": [
+    "networking",
+    "talk_club"
+   ],
+   "cadence": "irregular",
+   "signup": "unknown",
+   "evidence": "https://www.instagram.com/p/DguRO7fMSMk/ — Social Impact Days (09.12); https://www.instagram.com/p/DgKC3wst5HJ/ — подія з @americahouse_odesa 25.11"
   },
   "eleven.club.ua": {
    "net": "ig",
    "kind": "community",
    "what": "Жіноче ком'юніті: події, подорожі",
-   "followers": 1300,
-   "last_post": "2026-11-24",
-   "priority": "B",
+   "followers": 1321,
+   "last_post": "2026-12-10",
+   "priority": "C",
    "source": "odesa.for.you",
    "first_seen": "2026-11-27",
-   "checked": "2026-11-27"
+   "checked": "2026-12-10",
+   "formats": [
+    "networking",
+    "wellbeing"
+   ],
+   "cadence": "irregular",
+   "signup": "unknown",
+   "evidence": "https://www.instagram.com/p/DgmoqvAtlW2/ — пости про ретрит і подорожі (06.12); міських подій з датою не видно",
+   "note": "сумнів: здебільшого жіночі подорожі-ретрити, а не події в місті"
   },
   "soul.sisters.space": {
    "net": "ig",
    "kind": "community",
-   "what": "Жіночий простір: МК, арт-заходи",
-   "followers": 1684,
-   "last_post": "2026-11-23",
+   "what": "Жіночий простір Soul Sisters, Ланжерон; артсніданки й творчі МК щомісяця, різдвяні МК у грудні",
+   "followers": 1700,
+   "last_post": "2026-12-09",
    "priority": "B",
    "source": "ig-пошук",
    "first_seen": "2026-11-27",
-   "checked": "2026-11-27"
+   "checked": "2026-12-10",
+   "formats": [
+    "workshop",
+    "wellbeing"
+   ],
+   "cadence": "monthly",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/Dgrf7INNRzN/ — «повторюємо наш затишний артсніданок» перед Новим роком (08.12); https://www.instagram.com/p/DgNc46OgdQd/ — різдвяні артсніданки в грудні"
   },
   "theeunoiaart": {
    "net": "ig",
    "kind": "community",
    "what": "Жіночі бранчі, творчі МК, книжковий клуб",
-   "followers": 409,
-   "last_post": "2026-11-24",
+   "followers": 410,
+   "last_post": "2026-12-07",
    "priority": "B",
    "source": "threads: відповіді",
    "first_seen": "2026-11-27",
-   "checked": "2026-11-27",
+   "checked": "2026-12-10",
    "consent": "2026-11-30: відповіли на лист — дозволили самим додавати їхні події з Instagram",
-   "last_event_post": "DgXNrCbI5UH"
+   "last_event_post": "DgpA8mvCI4T",
+   "formats": [
+    "workshop",
+    "book_club"
+   ],
+   "cadence": "monthly",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/DgpA8mvCI4T/ — результати різдвяного МК з живопису 06.12, запис у Direct"
   },
   "tilesne_odesa": {
    "net": "ig",
@@ -954,8 +1020,8 @@
    "net": "ig",
    "source": "google: \"Одеса\" квіз: QUIZ TIME / КВІЗИ ОДЕСА",
    "first_seen": "2026-11-27",
-   "checked": "2026-11-27",
-   "last_event_post": "DgazhwxMO82",
+   "checked": "2026-12-10",
+   "last_event_post": "DgsIMzSsLdP",
    "consent": "2026-11-30: відповіли на лист — дали зелене світло самим додавати їхні ігри з Instagram"
   },
   "odesamafia": {
@@ -1525,7 +1591,7 @@
   },
   "frigate2024": {
    "kind": "venue",
-   "what": "Музичний простір «Фрегат», Градоначальницька; рок-вечірки й квартирники з живою музикою, бронь за телефоном",
+   "what": "Музичний простір «Фрегат», вул. Тараса Кузьміна, 27 (пости 09.12; біо — Градоначальницька); рок-вечірки й квартирники з живою музикою, бронь за телефоном",
    "formats": [
     "music"
    ],
@@ -1625,15 +1691,337 @@
    "net": "ig",
    "first_seen": "2026-12-03",
    "checked": "2026-12-03"
+  },
+  "shibbar.odesa": {
+   "kind": "venue",
+   "what": "Ресторан-тераса SHIB у Gagarinn Plaza; вечірки чт–нд, жива музика по суботах, хіти 90-х по п’ятницях",
+   "formats": [
+    "dj_party",
+    "music"
+   ],
+   "cadence": "weekly",
+   "signup": "walk-in",
+   "evidence": "https://www.instagram.com/p/DgsmFUHo0HU/ — у суботу 13.12 жива музика THE NIKAS (вокал, гітара, саксофон); https://www.instagram.com/p/DgslCW_o9uH/ — п’ятниця, хіти 90-х",
+   "followers": 10800,
+   "last_post": "2026-12-09",
+   "priority": "A",
+   "source": "google: \"Одеса\" вечірка бар: PANORAMA | TERRACE | CLUB",
+   "net": "ig",
+   "first_seen": "2026-12-10",
+   "checked": "2026-12-10"
+  },
+  "p1_bar_restaurant": {
+   "kind": "venue",
+   "what": "P1 Bar&Restaurant (M1 Club Hotel), пров. Гетьмана Сагайдачного 1; Winter Music Evenings і Rooftop Cinema у грудні",
+   "formats": [
+    "music",
+    "screening"
+   ],
+   "cadence": "weekly",
+   "signup": "unknown",
+   "evidence": "https://www.instagram.com/p/Dgps65yNdj0/ — Rooftop Cinema 11.12 о 19:00; https://www.instagram.com/p/DfmNo0gxwYh/ — WINTER MUSIC EVENINGS, грудень",
+   "followers": 20100,
+   "last_post": "2026-12-07",
+   "priority": "A",
+   "source": "google: \"Одеса\" джем OR \"жива музика\" бар",
+   "net": "ig",
+   "first_seen": "2026-12-10",
+   "checked": "2026-12-10"
+  },
+  "reef.restaurant": {
+   "kind": "venue",
+   "what": "Ресторан REEF, Фонтанська дорога; щоп’ятниці вечір пісень, вечірки VECHIRKA × REEF зимовий сезон, шоу",
+   "formats": [
+    "music",
+    "dj_party"
+   ],
+   "cadence": "weekly",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/DgsIUWbtXEG/ — «Щопʼятниці у REEF — вечір, коли знайомі пісні звучать по-особливому»; https://www.instagram.com/p/DgZrurzNeFJ/ — VECHIRKA × REEF WINTER SEASON",
+   "followers": 30300,
+   "last_post": "2026-12-10",
+   "priority": "A",
+   "net": "ig",
+   "first_seen": "2026-12-10",
+   "checked": "2026-12-10",
+   "source": "vechirka_od 1.12: вечірки VECHIRKA × REEF; заклад, де щомісяця гуляє VECHIRKA"
+  },
+  "uzberezhzhia.svobody": {
+   "kind": "community",
+   "what": "ГО «Узбережжя Свободи»; щомісяця календар: майстерки, колядки, презентації книг, Спільна коляда; вхід вільний",
+   "formats": [
+    "workshop",
+    "music",
+    "festival"
+   ],
+   "cadence": "monthly",
+   "signup": "unknown",
+   "evidence": "https://www.instagram.com/p/Dgcd9uWiAhE/ — грудень: 12.12 16:00 презентація книги Артура Дроня, 12–13.12 майстерка колядок, 19.12 15:00 різдвяні зірки, 25.12 13:00 Спільна коляда",
+   "followers": 2450,
+   "last_post": "2026-12-09",
+   "priority": "A",
+   "source": "odesa.for.you 09.12: підготовка до Спільної коляди",
+   "net": "ig",
+   "first_seen": "2026-12-10",
+   "checked": "2026-12-10"
+  },
+  "bandol.odesa": {
+   "kind": "venue",
+   "what": "Винний магазин-бар Bandol, Катерининська площа 6; винні вечори й тематичні вихідні (Божоле), раз на кілька тижнів",
+   "formats": [
+    "food_wine"
+   ],
+   "cadence": "irregular",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/DgswSu1g8yC/ — «12.12 влаштовуємо…» винна вечірка з новою поставкою; https://www.instagram.com/p/Df9kcd4KbmT/ — Beaujolais Weekend 21–22.11",
+   "followers": 4440,
+   "last_post": "2026-12-08",
+   "priority": "B",
+   "source": "odesa.for.you 09.12: винна туса в @bandol.odesa",
+   "net": "ig",
+   "first_seen": "2026-12-10",
+   "checked": "2026-12-10"
+  },
+  "legit_ethnicunion": {
+   "kind": "community",
+   "what": "Етногурт «Легіт»; співи, майстер-класи й підготовка до Маланки, лекції про традиції; у різних просторах",
+   "formats": [
+    "music",
+    "workshop"
+   ],
+   "cadence": "irregular",
+   "signup": "unknown",
+   "evidence": "https://www.instagram.com/p/DgwsSeSDZOa/ — 20.12 16:00 лекція про Різдво й колядки (колаб із @khartiia_hub); odesa.for.you 09.12 — підготовка до Маланки в неділю",
+   "followers": 3961,
+   "last_post": "2026-12-10",
+   "priority": "B",
+   "source": "odesa.for.you 09.12: підготовка до Маланки",
+   "net": "ig",
+   "first_seen": "2026-12-10",
+   "checked": "2026-12-10"
+  },
+  "costa.reeca": {
+   "kind": "person",
+   "what": "Ірина Кириченко, фольклористка; спільноспіви колядок, гаївки, лекції про традиції — разом з @oplot_second_home",
+   "formats": [
+    "music",
+    "workshop"
+   ],
+   "cadence": "irregular",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/DghUgH0MoFr/ — «Коляда йде!» спільноспіви й навчання колядок (грудень, неділя за odesa.for.you)",
+   "followers": 598,
+   "last_post": "2026-12-10",
+   "priority": "B",
+   "source": "odesa.for.you 09.12: вивчаємо колядки",
+   "net": "ig",
+   "first_seen": "2026-12-10",
+   "checked": "2026-12-10"
+  },
+  "prostir_odesa": {
+   "kind": "space",
+   "what": "Простір «Одеса», Дерибасівська 17 (дворик); творчі вечори, лекції, МК українською, раз на кілька тижнів",
+   "formats": [
+    "lecture",
+    "workshop"
+   ],
+   "cadence": "irregular",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/DffZYcBRgNR/ — творчий вечір «Таємниці Таро» (листопад); https://www.instagram.com/p/DgIrm-QO4WN/ — пост 24.11",
+   "followers": 1776,
+   "last_post": "2026-11-24",
+   "priority": "B",
+   "net": "ig",
+   "first_seen": "2026-12-10",
+   "checked": "2026-12-10",
+   "source": "google: \"Одеса\" \"майстер-клас\" вечір: простір «Одеса», Дерибасівська 17, 1.8K; лекції (Кебуладзе), МК, табір. 2.12 Google: свої пости видно лише до 08.07, 28.10 Гелловін у просторі (автор не видно) — "
+  },
+  "odesafilmstudio": {
+   "kind": "culture",
+   "what": "Одеська кіностудія, Французький бульв. 33; Арт-центр: «Мовний парк атракціонів» до 18.12, перформанси, покази",
+   "formats": [
+    "screening",
+    "festival"
+   ],
+   "cadence": "irregular",
+   "signup": "walk-in",
+   "evidence": "https://www.instagram.com/p/DgsTUejKaaN/ — «Мовний парк атракціонів» до 18.12, вхід вільний; https://www.instagram.com/p/DgpbRzMu07h/ — перформанс «Секрети»",
+   "followers": 6423,
+   "last_post": "2026-12-08",
+   "priority": "B",
+   "source": "odesa.for.you 10.12: «Мовний парк атракціонів»",
+   "net": "ig",
+   "first_seen": "2026-12-10",
+   "checked": "2026-12-10"
+  },
+  "jennifer.club": {
+   "kind": "venue",
+   "what": "Караоке й нічний клуб Jennifer, Люстдорфська дорога 96А; караоке-вечірки щоп’ятниці й щосуботи з 17:00",
+   "formats": [
+    "dj_party",
+    "music"
+   ],
+   "cadence": "weekly",
+   "signup": "walk-in",
+   "evidence": "біо: «Що Пʼятниці та Суботи з 17:00 до 23:00»; https://www.instagram.com/p/De_W_iTtthz/ — офіційне відкриття караоке 27.10",
+   "followers": 18100,
+   "last_post": "2026-11-14",
+   "priority": "B",
+   "source": "google: \"Одеса\" вечірка бар",
+   "net": "ig",
+   "first_seen": "2026-12-10",
+   "checked": "2026-12-10"
+  },
+  "12_running_club": {
+   "kind": "club",
+   "what": "Біговий клуб 12 Running Club; групові тренування вт і чт зранку, підготовка до забігів, платно",
+   "formats": [
+    "sport"
+   ],
+   "cadence": "weekly",
+   "signup": "site",
+   "evidence": "https://www.instagram.com/p/DgZtha9ok5W/ — розклад тренувань: ранкова група вт, чт",
+   "followers": 1999,
+   "last_post": "2026-12-08",
+   "priority": "B",
+   "source": "google: \"Одеса\" \"біговий клуб\"",
+   "net": "ig",
+   "first_seen": "2026-12-10",
+   "checked": "2026-12-10"
+  },
+  "new_reality_by_oksana_penkova": {
+   "kind": "person",
+   "what": "Оксана Пенькова (NEW REALITY): жіночі події, автоквести, творчі МК; грудень — новорічні майстер-класи",
+   "formats": [
+    "workshop",
+    "networking"
+   ],
+   "cadence": "irregular",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/DgnjC61o0v1/ — запрошення на новорічний творчий МК (06.12); Threads @anelouk — жіночий автоквест 10.10",
+   "followers": 1334,
+   "last_post": "2026-12-07",
+   "priority": "C",
+   "source": "threads: відповіді (anelouk «шукаю подружок»)",
+   "note": "сумнів: місто лише з гілки Threads Одеси, у біо не видно; є ще @newreality.club — перевірити, який основний",
+   "net": "ig",
+   "first_seen": "2026-12-10",
+   "checked": "2026-12-10"
+  },
+  "dolinizh": {
+   "kind": "club",
+   "what": "«долініж» — квартирники для творчої молоді в America House: відкрита сцена, вірші, музика; раз на 1–2 місяці",
+   "formats": [
+    "music",
+    "talk_club"
+   ],
+   "cadence": "irregular",
+   "signup": "form",
+   "evidence": "https://www.instagram.com/p/DgdNZR7Eb4i/ — 12.12 квартирник «Греммі» в America House, реєстрація за посиланням у біо",
+   "followers": 118,
+   "last_post": "2026-12-02",
+   "priority": "C",
+   "source": "odesa.for.you 09.12: квартирник у стилі Греммі",
+   "net": "ig",
+   "first_seen": "2026-12-10",
+   "checked": "2026-12-10"
+  },
+  "villa_tinta_wines": {
+   "kind": "person",
+   "what": "Виноробня Villa Tinta (Бессарабія); лекції-дегустації в Одесі, зокрема в @onfam_ua",
+   "formats": [
+    "food_wine",
+    "lecture"
+   ],
+   "cadence": "irregular",
+   "signup": "unknown",
+   "evidence": "https://www.instagram.com/p/DgXp8grNx-_/ — «Твоє коріння», лекція-дегустація від Villa Tinta (30.11); odesa.for.you 09.12 — лекція-дегустація в ONFAM",
+   "followers": 2725,
+   "last_post": "2026-12-04",
+   "priority": "C",
+   "source": "odesa.for.you 09.12: лекція-дегустація в ONFAM",
+   "net": "ig",
+   "first_seen": "2026-12-10",
+   "checked": "2026-12-10"
+  },
+  "odesaurbanmarket": {
+   "kind": "community",
+   "what": "Різдвяний маркет Odesa Urban Market, ТЦ «Маяк А1»; 12–13.12 бренди, МК, кіно, Санта, вхід вільний",
+   "formats": [
+    "market",
+    "workshop"
+   ],
+   "cadence": "one-off",
+   "signup": "walk-in",
+   "evidence": "https://www.instagram.com/p/DgZy5kCIzil/ — 12–13.12 Odesa Urban Market, зустріч із Сантою; https://www.instagram.com/p/Dgw1AusoErL/ — МК зі свічок на маркеті",
+   "followers": 971,
+   "last_post": "2026-12-10",
+   "priority": "C",
+   "source": "odesa.for.you 09.12: «Різдвяна історія»",
+   "net": "ig",
+   "first_seen": "2026-12-10",
+   "checked": "2026-12-10"
+  },
+  "trendsevents_": {
+   "kind": "club",
+   "what": "Бізнес-конференції WOMAN TRENDS (організатор @andrew_topsalebiz); 06.12 в Одесі, платні квитки",
+   "formats": [
+    "networking"
+   ],
+   "cadence": "one-off",
+   "signup": "site",
+   "evidence": "https://www.instagram.com/p/DgqNEk7N0EP/ — WOMAN TRENDS 4.0 в Одесі 06.12, знайомства й виступи",
+   "followers": 4915,
+   "last_post": "2026-12-09",
+   "priority": "C",
+   "source": "google: \"Одеса\" нетворкінг OR знайомства",
+   "net": "ig",
+   "first_seen": "2026-12-10",
+   "checked": "2026-12-10"
+  },
+  "anima_odesa": {
+   "kind": "culture",
+   "what": "Жіночий фестиваль «АНІМА», Premier hotel; спікери, нетворкінг, Т-ігри; сезонний, останній 29.11",
+   "formats": [
+    "festival",
+    "networking"
+   ],
+   "cadence": "irregular",
+   "signup": "site",
+   "evidence": "https://www.instagram.com/p/DgfiZhuIsfG/ — «Ще один сезон АНІМА позаду» (29.11)",
+   "followers": 3913,
+   "last_post": "2026-12-08",
+   "priority": "C",
+   "net": "ig",
+   "first_seen": "2026-12-10",
+   "checked": "2026-12-10",
+   "source": "ladiescircle.odesa 24.11: міжнародний жіночий фестиваль ANIMA 29.11"
+  },
+  "seven__of__nine": {
+   "kind": "club",
+   "what": "Біговий клуб; групові тренування в манежі «Олімпієць» по вівторках, онлайн і офлайн, платно",
+   "formats": [
+    "sport"
+   ],
+   "cadence": "weekly",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/DfJzFFGs9xh/ — 31.10 повернулись у манеж «Олімпієць», групові тренування вівторок…",
+   "followers": 202,
+   "last_post": "2026-10-31",
+   "priority": "C",
+   "source": "google: \"Одеса\" \"біговий клуб\"",
+   "net": "ig",
+   "first_seen": "2026-12-10",
+   "checked": "2026-12-10"
   }
  },
  "curators": {
   "odesa.for.you": {
    "net": "ig",
    "note": "Щотижнева добірка «Де подія?», зазвичай у середу; частина назв без @",
-   "followers": 11300,
-   "last_post_id": "DgdHIV7CMck",
-   "checked": "2026-12-03"
+   "followers": 11400,
+   "last_post_id": "Dgw3mQdIONn",
+   "checked": "2026-12-10"
   },
   "standup_odesa": {
    "net": "ig",
@@ -1645,21 +2033,21 @@
  },
  "queue": {
   "fabrik.odesa": "google: \"Одеса\" стендап: «Fabrik, місце гучних вечірок», Польська 12. 2.12: 3252, літній майданчик, останній пост 23.09 (сезон закрито); 9.11 @stasiabemay анонсує новий сезон вечірок у Fabrik; стане dead після 22.12",
-  "prostir_odesa": "google: \"Одеса\" \"майстер-клас\" вечір: простір «Одеса», Дерибасівська 17, 1.8K; лекції (Кебуладзе), МК, табір. 2.12 Google: свої пости видно лише до 08.07, 28.10 Гелловін у просторі (автор не видно) — перевірити профіль",
   "reinkar.natsiya": "threads: відповіді (barvinok_anastasia): ком'юніті креативних дівчат, колажування 26.09 16:00 у Daily, Рішельєвська 33, 200 грн. 27.11: «Реінкарнація», культурно-мистецька спільнота, літературні вечори, 354; останній пост 29.09 — тихий. 2.12: 352, свій останній пост 29.09; odesa.for.you 21.11 згадує їхню подію; стане dead після 28.12",
   "seaside_runners_ods": "google: \"Одеса\" \"біговий клуб\": «найкращий біговий клуб з найкращими людьми». 3.12: живий, 4 611, SOLAR RUN 22.11; дати відкритої пробіжки в сітці не видно",
   "runukraine_org": "google: \"Одеса\" \"біговий клуб\": забіг Run Ukraine з @ironclub_odesa у кафе The Roots, Маразліївська 1/5 (червень); мережа міст",
   "mafia_odessa_vinci": "google: \"Одесса\" квиз OR мафия: «ігри щотижня», 869. 3.12: останній пост 18.10 — тихий; стане dead після 16.01",
-  "anima_odesa": "ladiescircle.odesa 24.11: міжнародний жіночий фестиваль ANIMA 29.11",
-  "reef.restaurant": "vechirka_od 1.12: вечірки VECHIRKA × REEF; заклад, де щомісяця гуляє VECHIRKA",
   "odesazoo": "google: \"Одеса\" \"щочетверга\": «ЗооПенХаб» щочетверга 10:00 у зоопарку (МК для «дорослих студентів»), 9.1K. Сумнів: схоже, програма для пенсіонерів — чи відкрита?",
   "osocor.residence": "google: \"Одеса\" \"щочетверга\": заміський ресторанно-готельний комплекс, 83.8K, караоке щоп'ятниці, концерти. Місто не з'ясовано (концерт Бобула в Києві)",
-  "ostriv.odesa": "odesa.for.you 2.12: ТРЦ «Острів», де 12–13.12 Гешефт; ймовірно space/no_open_events",
   "ukraine_culture_2026": "google: \"Одеса\" стендап: звіти про минулі стендапи у філармонії — схоже на паблік",
   "ymca_odesa": "americahouse_odesa 27.11: колаб, Y-STYLE 5.12 17:00 і кар'єрна зустріч із «Сільпо»; молодіжна християнська організація — сумнів щодо «релігії»",
   "board.business": "threads: відповіді (olgayermulenko «порадьте бізнес клуб»): бізнес-клуб",
   "synergate_ua": "threads: відповіді (olgayermulenko): бізнес-клуб SYNERGATE, «багато офлайн заходів», членство",
-  "mriya_club": "threads: відповіді (olgayermulenko): клуб малого бізнесу"
+  "mriya_club": "threads: відповіді (olgayermulenko): клуб малого бізнесу",
+  "shgrom": "odesa.for.you 07.12 (колаб): «Грудневий Музикограй» з @abricosikizdonbasa — щомісячне слухання українських релізів (в America House?). 10.12 профіль показує 0 постів і 4 327 підписників — можливо, обмежений",
+  "vinologist_ua": "google: \"Одеса\" дегустація: виноробня Vinologist, 2 195; дегустація до Миколая (03.12), передноворічна в @bar_my_winebar. Сумнів: дегустації на виноробні — чи в місті",
+  "restorane_fire_odessa": "google: \"Одеса\" жива музика: ресторан «Огонь», Фабрична 1, 21.7K; «вечірки, слідкуй за афішами», але дат у підписах нема — лише постери",
+  "ironclub_odesa": "google: \"Одеса\" \"біговий клуб\": Iron Club, 1 539, платні групові тренування; останній пост 16.11, відкритої пробіжки з датою не видно"
  },
  "rejected": {
   "iq_quiz_odesa": "dead: мертвий з 2022",
@@ -1772,7 +2160,14 @@
   "goman_and_games": "dead: останній пост 04.03.2023",
   "events.odessa": "dead: останній пост 12.06.2023",
   "div4at": "dead: останній пост 23.08.2026, остання зустріч 19.04",
-  "boutique_hotel_leon": "no_open_events: 3.12 у стрічці лише номери й відгуки гостей, власних вечорів нема"
+  "boutique_hotel_leon": "no_open_events: 3.12 у стрічці лише номери й відгуки гостей, власних вечорів нема",
+  "kastrulka.asian": "not_city: азійський ресторан у Дніпрі (вечір японського вина 18.12 — там)",
+  "veteran_dc_nuos": "not_city: ветеранський простір у Миколаєві",
+  "ploskyriv": "not_city: гуртки «Плоскирів», Хмельницький",
+  "ostriv.odesa": "no_open_events: ТРЦ «Острів», пости про магазини; Гешефт 12–13.12 там проводить @gesheftgaragesale",
+  "nv_zakharchenko": "shop_service: бізнес-тренерка, платні тренінги й нетворкінг під себе",
+  "artur_dron": "artist_only: письменник, 12.12 презентація книги (організатор — @uzberezhzhia.svobody)",
+  "spadok_digital_exhibition": "not_events: тимчасова імерсивна виставка в @odesafilmstudio до 18.12, основний — кіностудія"
  },
  "threads_seen": [
   "@kattyyaa.m/post/Deyp5FUiI_g",
@@ -1789,7 +2184,8 @@
   "@barvinok_anastasia/post/DdYM3xil_L_",
   "@lilijacosmetologis_odesa/post/DgCdUc5CFy3",
   "@ph_viktorialeo/post/DgKRrrOiPFj",
-  "@olgayermulenko/post/DW3UxbZDG19"
+  "@olgayermulenko/post/DW3UxbZDG19",
+  "@anelouk/post/DcoeP7vjStG"
  ],
  "google_queries": {
   "\"Одеса\" квіз": "2026-12-03",
@@ -1800,14 +2196,14 @@
   "\"Одеса\" \"відкритий мікрофон\"": "2026-12-03",
   "\"Одеса\" \"розмовний клуб\"": "2026-12-03",
   "\"Одеса\" \"книжковий клуб\"": "2026-12-03",
-  "\"Одеса\" джем OR \"жива музика\" бар": "2026-11-27",
-  "\"Одеса\" \"винна вечеря\" OR дегустація": "2026-11-27",
-  "\"Одеса\" вечірка бар": "2026-11-27",
-  "\"Одеса\" \"майстер-клас\" вечір": "2026-11-27",
-  "\"Одеса\" кінопоказ OR кіноклуб": "2026-12-02",
-  "\"Одеса\" бранч": "2026-12-02",
-  "\"Одеса\" \"біговий клуб\"": "2026-12-02",
-  "\"Одеса\" нетворкінг OR знайомства": "2026-12-02",
+  "\"Одеса\" джем OR \"жива музика\" бар": "2026-12-10",
+  "\"Одеса\" \"винна вечеря\" OR дегустація": "2026-12-10",
+  "\"Одеса\" вечірка бар": "2026-12-10",
+  "\"Одеса\" \"майстер-клас\" вечір": "2026-12-10",
+  "\"Одеса\" кінопоказ OR кіноклуб": "2026-12-10",
+  "\"Одеса\" бранч": "2026-12-10",
+  "\"Одеса\" \"біговий клуб\"": "2026-12-10",
+  "\"Одеса\" нетворкінг OR знайомства": "2026-12-10",
   "\"Одеса\" караоке вечірка": "2026-12-02",
   "\"Одесса\" квиз OR мафия": "2026-12-02",
   "\"Одесса\" \"настольные игры\"": "2026-12-02",
@@ -2511,6 +2907,176 @@
    "ends_at": null,
    "recurring": null,
    "contact_url": null
+  },
+  "vyriy_standup/DghrBkDMKV_": {
+   "account": "vyriy_standup",
+   "post": "https://www.instagram.com/p/DghrBkDMKV_/",
+   "ends_at": null,
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-10",
+   "review": null,
+   "title": "Стендап: Відкритий мікрофон",
+   "day": "2026-12-10",
+   "starts_at": "2026-12-10T19:00",
+   "place": "Стендап-клуб «Вирій», вул. Дерибасівська, 33 (Пасаж, винний бар «Порт», 2 поверх)",
+   "price": "донат",
+   "category": "comedy",
+   "description": "Відкритий мікрофон у «Вирії»: досвідчені коміки й новачки, виступи до 5 хвилин українською. Ведуча Настя Бородіна. Столик можна забронювати в Direct."
+  },
+  "vyriy_standup/DgmyEuwMchC": {
+   "account": "vyriy_standup",
+   "post": "https://www.instagram.com/p/DgmyEuwMchC/",
+   "ends_at": null,
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-10",
+   "review": null,
+   "title": "Фрідман + Поступальська: стендап та імпровізація",
+   "day": "2026-12-11",
+   "starts_at": "2026-12-11T18:30",
+   "place": "Стендап-клуб «Вирій», вул. Дерибасівська, 33 (Пасаж, винний бар «Порт», 2 поверх)",
+   "price": "250 грн",
+   "category": "comedy",
+   "description": "Вечір нових жартів та імпровізації Злати Фрідман і Саші Поступальської: спілкування із залом, жарти, що звучать лише раз. Вільна розсадка, квитки за посиланням у профілі."
+  },
+  "vyriy_standup/DgfVsKosuYp": {
+   "account": "vyriy_standup",
+   "post": "https://www.instagram.com/p/DgfVsKosuYp/",
+   "ends_at": null,
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-10",
+   "review": null,
+   "title": "Стендап Олексія Горбунова",
+   "day": "2026-12-13",
+   "starts_at": "2026-12-13T17:00",
+   "place": "Стендап-клуб «Вирій», вул. Дерибасівська, 33 (Пасаж, винний бар «Порт», 2 поверх)",
+   "price": "від 500 грн",
+   "category": "comedy",
+   "description": "Олексій Горбунов зі стендапом у ролі свого персонажа Казиміра в клубі «Вирій» у Пасажі. Квитки за посиланням у профілі клубу."
+  },
+  "quiztime.odesa/DgsIMzSsLdP": {
+   "account": "quiztime.odesa",
+   "post": "https://www.instagram.com/p/DgsIMzSsLdP/",
+   "ends_at": null,
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-10",
+   "review": null,
+   "title": "Детективний квіз",
+   "day": "2026-12-13",
+   "starts_at": "2026-12-13T16:00",
+   "place": "BEERTEKA, вул. Генуезька, 5/2",
+   "price": "300 грн з гравця",
+   "category": "games",
+   "description": "Квіз для команд від 2 до 10 людей: шість раундів про детективи, злочини й теорії змови, подарунки від партнерів. Реєстрація за посиланням у профілі, телефоном або в Direct."
+  },
+  "p1_bar_restaurant/Dgps65yNdj0": {
+   "account": "p1_bar_restaurant",
+   "post": "https://www.instagram.com/p/Dgps65yNdj0/",
+   "ends_at": null,
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-10",
+   "review": null,
+   "title": "Rooftop Cinema в P1",
+   "day": "2026-12-11",
+   "starts_at": "2026-12-11T19:00",
+   "place": "P1 Bar&Restaurant, пров. Гетьмана Сагайдачного, 1 (заклад акаунта)",
+   "price": null,
+   "category": "art",
+   "description": "Кінопоказ на даху P1 Bar&Restaurant."
+  },
+  "uzberezhzhia.svobody/Dgcd9uWiAhE": {
+   "account": "uzberezhzhia.svobody",
+   "post": "https://www.instagram.com/p/Dgcd9uWiAhE/",
+   "ends_at": null,
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-10",
+   "review": null,
+   "title": "Презентація книги Артура Дроня «Лікарня Святого Пантелеймона»",
+   "day": "2026-12-12",
+   "starts_at": "2026-12-12T16:00",
+   "place": "Одеський обласний театр ляльок",
+   "price": null,
+   "category": "social",
+   "description": "Презентація нової книги Артура Дроня разом з @portlitfest."
+  },
+  "uzberezhzhia.svobody/Dgcd9uWiAhE#2": {
+   "account": "uzberezhzhia.svobody",
+   "post": "https://www.instagram.com/p/Dgcd9uWiAhE/",
+   "ends_at": null,
+   "recurring": "12 і 13 грудня 16:00",
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-10",
+   "review": null,
+   "title": "Майстерка зі співу колядок із гуртом «Сиваш»",
+   "day": "2026-12-12",
+   "starts_at": "2026-12-12T16:00",
+   "place": "Одеський обласний центр української культури",
+   "price": null,
+   "category": "music",
+   "description": "Навчання колядок разом із гуртом «Сиваш», два дні поспіль."
+  },
+  "uzberezhzhia.svobody/Dgcd9uWiAhE#3": {
+   "account": "uzberezhzhia.svobody",
+   "post": "https://www.instagram.com/p/Dgcd9uWiAhE/",
+   "ends_at": null,
+   "recurring": "12 і 13 грудня 16:00",
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-10",
+   "review": null,
+   "title": "Майстерка зі співу колядок із гуртом «Сиваш»",
+   "day": "2026-12-13",
+   "starts_at": "2026-12-13T16:00",
+   "place": "Одеський обласний центр української культури",
+   "price": null,
+   "category": "music",
+   "description": "Навчання колядок разом із гуртом «Сиваш», другий день."
+  },
+  "uzberezhzhia.svobody/Dgcd9uWiAhE#4": {
+   "account": "uzberezhzhia.svobody",
+   "post": "https://www.instagram.com/p/Dgcd9uWiAhE/",
+   "ends_at": null,
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-10",
+   "review": null,
+   "title": "Майстерка зі створення й розпису різдвяних зірок",
+   "day": "2026-12-19",
+   "starts_at": "2026-12-19T15:00",
+   "place": null,
+   "price": null,
+   "category": "art",
+   "description": "Майстерка з різдвяних зірок; локацію повідомлять пізніше."
+  },
+  "uzberezhzhia.svobody/Dgcd9uWiAhE#5": {
+   "account": "uzberezhzhia.svobody",
+   "post": "https://www.instagram.com/p/Dgcd9uWiAhE/",
+   "ends_at": null,
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-10",
+   "review": null,
+   "title": "Спільна коляда",
+   "day": "2026-12-25",
+   "starts_at": "2026-12-25T13:00",
+   "place": "перетин вул. Ланжеронівської та Рішельєвської",
+   "price": null,
+   "category": "music",
+   "description": "Традиційна спільна коляда в центрі міста, збір о 12:30."
   }
  }
 }
