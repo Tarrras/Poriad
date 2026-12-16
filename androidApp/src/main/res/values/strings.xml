@@ -1430,18 +1430,10 @@
   <string name="quick_large_hint">Для великих подій зручніше кабінет</string>
   <string name="quick_open_cabinet">Відкрити кабінет</string>
   <string name="quick_full_settings">Повні налаштування — в кабінеті</string>
-  <!-- живий Корінець · Android -->
+  <!-- живий Корінець · спільне для обох застосунків -->
   <string name="until_started">йде зараз</string>
-  <string name="detail_go">Іду</string>
   <string name="detail_who_goes">Хто йде</string>
-  <string name="detail_bar_yours">Місце ваше</string>
-  <string name="detail_bar_reminder">Нагадаємо за годину до початку</string>
-  <plurals name="detail_bar_free">
-    <item quantity="one">Ще %1$d вільне з %2$d</item>
-    <item quantity="few">Ще %1$d вільні з %2$d</item>
-    <item quantity="many">Ще %1$d вільних з %2$d</item>
-    <item quantity="other">Ще %1$d вільного з %2$d</item>
-  </plurals>
+  <string name="detail_seats_line">%1$d з %2$d місць</string>
   <plurals name="detail_seats_free">
     <item quantity="one">ще %1$d вільне</item>
     <item quantity="few">ще %1$d вільні</item>
@@ -1449,16 +1441,8 @@
     <item quantity="other">ще %1$d вільного</item>
   </plurals>
   <string name="detail_seats_queue_next">далі черга</string>
-  <string name="detail_saved_toast">Збережено в «Мої події»</string>
-  <string name="detail_unsaved_toast">Прибрали зі збережених</string>
-  <string name="detail_chat">Чат зустрічі</string>
+  <string name="detail_bar_yours">Місце ваше</string>
   <string name="home_world_afisha">Афіша</string>
-  <plurals name="home_people_count">
-    <item quantity="one">зустріч у місті\nзбирають зараз</item>
-    <item quantity="few">зустрічі в місті\nзбирають зараз</item>
-    <item quantity="many">зустрічей у місті\nзбирають зараз</item>
-    <item quantity="other">зустрічі в місті\nзбирають зараз</item>
-  </plurals>
   <plurals name="home_day_events">
     <item quantity="one">подія</item>
     <item quantity="few">події</item>
@@ -1473,6 +1457,15 @@
   <string name="home_day_all_weekend">Уся афіша вихідних</string>
   <string name="home_people_title">Зустрічі збирають самі люди</string>
   <string name="home_people_gather">Зібрати своїх</string>
+  <string name="home_fan_kind_run">Пробіжка</string>
+  <string name="home_fan_kind_sketch">Скетчинг</string>
+  <string name="home_fan_kind_jam">Джем</string>
+  <string name="home_fan_kind_picnic">Пікнік</string>
+  <string name="home_fan_games">Настолки в пʼятницю</string>
+  <string name="home_fan_run">Пробіжка й кава після</string>
+  <string name="home_fan_sketch">Скетчинг у кавʼярні</string>
+  <string name="home_fan_jam">Джем-сейшн у підвалі</string>
+  <string name="home_fan_picnic">Пікнік на схилах</string>
   <string name="home_fan_yours">Ваша зустріч · %1$s</string>
   <string name="home_fan_queue">%1$d з %2$d · %3$d в черзі</string>
   <plurals name="home_fan_free">
@@ -1480,6 +1473,12 @@
     <item quantity="few">Вільно %1$d місця</item>
     <item quantity="many">Вільно %1$d місць</item>
     <item quantity="other">Вільно %1$d місця</item>
+  </plurals>
+  <plurals name="home_people_count">
+    <item quantity="one">зустріч у місті\nзбирають зараз</item>
+    <item quantity="few">зустрічі в місті\nзбирають зараз</item>
+    <item quantity="many">зустрічей у місті\nзбирають зараз</item>
+    <item quantity="other">зустрічі в місті\nзбирають зараз</item>
   </plurals>
   <plurals name="home_people_left">
     <item quantity="one">Ще %1$d місце</item>
@@ -1496,7 +1495,18 @@
     <item quantity="one">безкоштовна</item>
     <item quantity="few">безкоштовні</item>
     <item quantity="many">безкоштовних</item>
-    <item quantity="other">безкоштовних</item>
+    <item quantity="other">безкоштовної</item>
   </plurals>
+  <string name="detail_go">Іду</string>
+  <string name="detail_bar_reminder">Нагадаємо за годину до початку</string>
+  <plurals name="detail_bar_free">
+    <item quantity="one">Ще %1$d вільне з %2$d</item>
+    <item quantity="few">Ще %1$d вільні з %2$d</item>
+    <item quantity="many">Ще %1$d вільних з %2$d</item>
+    <item quantity="other">Ще %1$d вільного з %2$d</item>
+  </plurals>
+  <string name="detail_saved_toast">Збережено в «Мої події»</string>
+  <string name="detail_unsaved_toast">Прибрали зі збережених</string>
+  <string name="detail_chat">Чат зустрічі</string>
   <string name="home_day_all_free">Усі безкоштовні</string>
 </resources>
