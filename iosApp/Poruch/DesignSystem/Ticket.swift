@@ -1,13 +1,15 @@
 import SwiftUI
 import Shared
 
-/// `stub` — довжина корінця від кінцевого краю: праворуч у горизонтального квитка, знизу у вертикального.
+/// `stub` — довжина корінця від кінцевого краю: праворуч у горизонтального квитка, знизу у вертикального;
+/// `leading` — корінець ліворуч.
 struct TicketShape: Shape {
     var vertical = false
     var stub: CGFloat
     var radius: CGFloat = Corner.md
     var notch: CGFloat = 7
     var punched = false
+    var leading = false
     func path(in rect: CGRect) -> Path {
         var cuts = Path()
         func hole(_ x: CGFloat, _ y: CGFloat, _ r: CGFloat) { cuts.addEllipse(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r)) }
@@ -16,7 +18,7 @@ struct TicketShape: Shape {
             hole(rect.minX, y, notch); hole(rect.maxX, y, notch)
             if punched { hole(rect.maxX - 18, rect.maxY - stub / 2, 5) }
         } else {
-            let x = rect.maxX - stub
+            let x = leading ? rect.minX + stub : rect.maxX - stub
             hole(x, rect.minY, notch); hole(x, rect.maxY, notch)
             if punched { hole(rect.maxX - stub / 2, rect.minY + 16, 5) }
         }

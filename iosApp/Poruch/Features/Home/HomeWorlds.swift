@@ -1,0 +1,543 @@
+import SwiftUI
+import Shared
+
+enum HomeWorld: Hashable { case afisha, people }
+
+// MARK: - Вкладки світів
+
+struct WorldTabs: View {
+    @Binding var world: HomeWorld
+    let peopleCount: Int
+    @Namespace private var bar
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 26) {
+            tab(.afisha, Copy.home_world_afisha, badge: nil)
+            tab(.people, Copy.from_people, badge: peopleCount > 0 ? peopleCount : nil)
+        }
+        .padding(.bottom, 12)
+        .animation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.3), value: world)
+    }
+
+    private func tab(_ value: HomeWorld, _ title: String, badge: Int?) -> some View {
+        let selected = world == value
+        return Button { world = value } label: {
+            HStack(alignment: .top, spacing: 6) {
+                Text(title)
+                    .font(PoruchFont.ticket(40, .largeTitle)).kerning(-0.8)
+                    .foregroundStyle(selected ? Palette.ink : Palette.inkTertiary)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .overlay(alignment: .bottom) {
+                        if selected {
+                            Capsule().fill(value == .people ? PanelTone.orange.fill : Palette.ink)
+                                .frame(height: 5).offset(y: 8)
+                                .matchedGeometryEffect(id: "bar", in: bar)
+                        }
+                    }
+                if let badge {
+                    Text("\(badge)")
+                        .font(PoruchFont.ticket(15, .caption)).monospacedDigit()
+                        .foregroundStyle(Palette.paperInk)
+                        .padding(.horizontal, 6).frame(minWidth: 24, minHeight: 24)
+                        .background(PanelTone.orange.fill, in: Capsule())
+                        .padding(.top, 2)
+                }
+            }
+            .frame(minHeight: 52, alignment: .top)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle(pressedScale: 1))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(badge.map { "\(title), \($0)" } ?? title)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+// MARK: - Афіша дня
+
+/// Темна панель: число дня, рейка квитків з корінцем ліворуч, посилання на всю афішу дня.
+struct DayPanel: View {
+    let view: HomeScreenState
+    let open: (String, String) -> Void
+    let showAll: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var dealt = true
+
+    private var tone: PanelTone { .deep }
+
+    var body: some View {
+        let rail = Array(view.feed.prefix(dayRailCount))
+        VStack(alignment: .leading, spacing: 0) {
+            heading.padding(.horizontal, 20)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(Array(rail.enumerated()), id: \.element.event.id) { index, entry in
+                        RailTicket(event: entry.event) { open(entry.event.id, "home_day") }
+                            .offset(x: dealt ? 0 : 48).opacity(dealt ? 1 : 0)
+                            .animation(dealt ? Motion.ease(0.5).delay(Double(index) * 0.055) : nil, value: dealt)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .scrollTargetLayout()
+            }
+            .scrollTargetBehavior(.viewAligned)
+            .contentMargins(.horizontal, 20, for: .scrollContent)
+            .padding(.top, 20).padding(.bottom, 6)
+            Button(action: showAll) {
+                HStack(spacing: 8) {
+                    Text(allLabel)
+                    PoruchIcon(glyph: PoruchIcons.arrowRight, size: 18)
+                }
+                .font(PoruchFont.ticket(19, .headline))
+                .frame(minHeight: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(PressableStyle(pressedScale: 1))
+            .padding(.horizontal, 20).padding(.top, 4)
+        }
+        .foregroundStyle(tone.text)
+        .padding(.top, 24).padding(.bottom, 8)
+        .background(tone.fill, in: RoundedRectangle(cornerRadius: Corner.panel, style: .continuous))
+        .padding(.horizontal, 12)
+        .onChange(of: view.feedTime) { _, _ in redeal() }
+    }
+
+    /// Число — лише справжнє, з індексу; поки його нема, заголовок — сам день.
+    @ViewBuilder private var heading: some View {
+        Text(when.prefix(1).uppercased() + when.dropFirst())
+            .font(PoruchFont.ticket(44, .largeTitle)).kerning(-0.9)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var when: String {
+        switch view.feedTime.kind {
+        case .today: Copy.home_day_when_today
+        case .tomorrow: Copy.home_day_when_tomorrow
+        case .weekend: Copy.home_day_when_weekend
+        default: Copy.home_day_when_all
+        }
+    }
+
+    private var allLabel: String {
+        switch view.feedTime.kind {
+        case .today: Copy.home_day_all_today
+        case .tomorrow: Copy.home_day_all_tomorrow
+        case .weekend: Copy.home_day_all_weekend
+        default: Copy.home_day_all
+        }
+    }
+
+    /// Новий день — квитки заходять справа по одному, крок 55 мс.
+    private func redeal() {
+        guard !reduceMotion else { return }
+        var instant = Transaction()
+        instant.disablesAnimations = true
+        withTransaction(instant) { dealt = false }
+        DispatchQueue.main.async { dealt = true }
+    }
+}
+
+private let dayRailCount = 8
+
+struct RailTicket: View {
+    let event: Event
+    let open: () -> Void
+    var body: some View {
+        Button(action: open) {
+            StubTicket(event: event) {
+                VStack(alignment: .leading, spacing: 6) {
+                    CountdownChip(event: event, withinDays: 7)
+                    Text(event.cardTitle)
+                        .font(PoruchFont.ticket(20, .headline)).foregroundStyle(Palette.paperInk)
+                        .lineLimit(2).multilineTextAlignment(.leading)
+                    Text(eventPlace(event, withCity: false))
+                        .font(PoruchFont.caption.weight(.medium)).foregroundStyle(Palette.paperInkSoft).lineLimit(1)
+                }
+                .padding(.horizontal, 14).padding(.vertical, 12)
+            }
+            .frame(width: 282).frame(minHeight: 128)
+        }
+        .buttonStyle(PressableStyle())
+        .ticketAccessibility(event, state: countdownLine(event))
+    }
+}
+
+func countdownLine(_ event: Event, withinDays: Int32 = 7) -> String? {
+    event.countdown(now: nowInstant(), withinDays: withinDays).map(countdownText)
+}
+
+// MARK: - У місті
+
+struct CityGrid: View {
+    let view: HomeScreenState
+    let open: (String, String) -> Void
+    let showCity: () -> Void
+    @Environment(\.appModel) private var appModel
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let shown = Array(view.feed.dropFirst(dayRailCount).prefix(cityGridCount))
+        if !shown.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                SectionHeader(
+                    title: Copy.home_in_city, actionLabel: view.totalFound > 0 ? Copy.home_all_count("\(view.totalFound)") : nil,
+                    action: view.totalFound > 0 ? showCity : nil
+                )
+                let columns = Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: typeSize.isAccessibilitySize ? 1 : 2)
+                LazyVGrid(columns: columns, spacing: 12) {
+                    ForEach(shown, id: \.event.id) { entry in
+                        GridTicket(event: entry.event, saved: view.isSaved(entry.event)) {
+                            appModel?.app.toggleSaved(id: entry.event.id)
+                        } open: { open(entry.event.id, "home_poster") }
+                    }
+                }
+            }
+            .padding(.horizontal, Space.page)
+        }
+    }
+}
+
+private let cityGridCount = 6
+
+private struct GridTicket: View {
+    let event: Event
+    let saved: Bool
+    let onSave: () -> Void
+    let open: () -> Void
+    var body: some View {
+        let parts = stubParts(event, medium: true)
+        Button(action: open) {
+            Ticket(vertical: true, stubColor: ticketStub(event), stubLength: 62, radius: 16) {
+                VStack(alignment: .leading, spacing: 8) {
+                    GenreTag(category: event.category, size: 12)
+                    Text(event.cardTitle)
+                        .font(PoruchFont.ticket(21, .headline)).foregroundStyle(Palette.ink)
+                        .lineLimit(4).multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                    Text(eventPlace(event, withCity: false))
+                        .font(PoruchFont.caption.weight(.medium)).foregroundStyle(Palette.inkSecondary).lineLimit(1)
+                }
+                .padding(.horizontal, 14).padding(.top, 14).padding(.bottom, 12)
+            } stub: {
+                HStack(alignment: .center, spacing: 8) {
+                    Text(parts.big).font(PoruchFont.figure(34, .title)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+                    Spacer(minLength: 0)
+                    Text(parts.small).font(PoruchFont.ticket(12, .caption)).kerning(0.6)
+                        .multilineTextAlignment(.trailing).lineLimit(2).minimumScaleFactor(0.7)
+                }
+                .foregroundStyle(ticketStubInk(event))
+                .padding(.horizontal, 14)
+            }
+            .frame(minHeight: 220)
+        }
+        .buttonStyle(PressableStyle())
+        .ticketAccessibility(event, saved: saved, onSave: onSave)
+    }
+}
+
+// MARK: - Від людей
+
+/// Помаранчева панель: віяло прикладів зустрічей, яке саме перебирає види, поки його видно й не торкались.
+struct PeoplePanel: View {
+    let gather: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var front = 0
+    @State private var fill = 1
+    @State private var fanned = false
+    @State private var touched = false
+    @State private var live = false
+
+    private var tone: PanelTone { .orange }
+    private var touring: Bool { live && !touched && !reduceMotion }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(Copy.home_people_title)
+                .font(PoruchFont.ticket(40, .largeTitle)).kerning(-0.8)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            kinds.padding(.top, 16)
+            fan.padding(.top, 16)
+            Button(action: gather) {
+                Text(Copy.home_people_gather)
+                    .font(PoruchFont.ticket(21, .headline)).foregroundStyle(Palette.paper)
+                    .frame(maxWidth: .infinity).frame(minHeight: 56)
+                    .background(Palette.paperInk, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+            .buttonStyle(PressableStyle())
+            .padding(.top, 14)
+            .zIndex(6)
+        }
+        .foregroundStyle(tone.text)
+        .padding(.horizontal, 20).padding(.top, 26).padding(.bottom, 22)
+        .background(tone.fill, in: RoundedRectangle(cornerRadius: Corner.panel, style: .continuous))
+        .padding(.horizontal, 12)
+        .liveWhileVisible($live)
+        .task(id: front) { await fillSeats() }
+        .task(id: touring) { await tour() }
+        .onAppear {
+            guard !fanned else { return }
+            if reduceMotion { fanned = true } else { withAnimation(fanSpring.delay(0.38)) { fanned = true } }
+        }
+    }
+
+    private var kinds: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(meetKinds.indices, id: \.self) { index in
+                    let kind = meetKinds[index], on = index == front
+                    Button { pick(index) } label: {
+                        HStack(spacing: 8) {
+                            Circle().fill(paint(kind.category)).frame(width: 12, height: 12)
+                                .overlay { Circle().stroke(Palette.paper, lineWidth: 2) }
+                            Text(kind.chip)
+                        }
+                        .font(PoruchFont.ticket(17, .headline))
+                        .foregroundStyle(on ? Palette.paper : Palette.paperInk)
+                        .padding(.leading, 12).padding(.trailing, 15).frame(minHeight: 44)
+                        .background(on ? Palette.paperInk : Palette.paperInk.opacity(0.1), in: Capsule())
+                    }
+                    .buttonStyle(PressableStyle())
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+        }
+        .contentMargins(.horizontal, 20, for: .scrollContent)
+        .padding(.horizontal, -20)
+    }
+
+    private var fan: some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(meetKinds.indices, id: \.self) { index in
+                let slot = (index - front + meetKinds.count) % meetKinds.count
+                let place = fanned ? fanSlots[slot] : FanSlot(x: 4, y: 124, r: 0, s: 0.96, z: fanSlots[slot].z)
+                let anchor = UnitPoint(x: 0.3, y: 0.5)
+                FanTicket(kind: meetKinds[index], front: slot == 0, fill: slot == 0 ? fill : 0) { pick(index) }
+                    .frame(width: 300, height: 172)
+                    .shadow(color: Palette.paperInk.opacity(0.3), radius: 11, y: 16)
+                    .scaleEffect(place.s, anchor: anchor)
+                    .rotationEffect(.degrees(place.r), anchor: anchor)
+                    .offset(x: place.x, y: place.y)
+                    .zIndex(Double(place.z))
+                    .animation(reduceMotion ? nil : fanSpring.delay(Double(360 - place.z * 60) / 1000), value: slot)
+            }
+        }
+        .frame(height: 300, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.leading, -8)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    private func pick(_ index: Int) {
+        touched = true
+        guard index != front else { return }
+        if reduceMotion { front = index } else { withAnimation(fanSpring) { front = index } }
+    }
+
+    private func tour() async {
+        guard touring else { return }
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(5.6))
+            guard !Task.isCancelled, touring else { return }
+            withAnimation(fanSpring) { front = (front + 1) % meetKinds.count }
+        }
+    }
+
+    /// Місця переднього квитка заповнюються за ~2,4 с, потім двоє в черзі.
+    private func fillSeats() async {
+        let seats = meetKinds[front].seats
+        if reduceMotion { fill = Int((Double(seats) * 0.6).rounded(.up)); return }
+        fill = 1
+        try? await Task.sleep(for: .milliseconds(700))
+        while !Task.isCancelled, fill < seats + 2 {
+            withAnimation(.spring(duration: 0.45, bounce: 0.4)) { fill += 1 }
+            try? await Task.sleep(for: .milliseconds(fill < seats ? 2400 / seats : 700))
+        }
+    }
+}
+
+private let fanSpring = Animation.spring(duration: 0.85, bounce: 0.25)
+
+private struct FanSlot { let x: CGFloat, y: CGFloat, r: Double, s: CGFloat, z: Int }
+
+private let fanSlots = [
+    FanSlot(x: 4, y: 124, r: -4, s: 1, z: 5), FanSlot(x: 92, y: 50, r: 7, s: 0.9, z: 4),
+    FanSlot(x: -18, y: 0, r: -11, s: 0.86, z: 3), FanSlot(x: 118, y: 150, r: 12, s: 0.82, z: 2),
+    FanSlot(x: 124, y: -10, r: -4, s: 0.8, z: 1),
+]
+
+/// Приклади з превʼю: не справжні події, тому без чисел міста поруч.
+private struct MeetKind {
+    let chip: String
+    let category: EventCategory
+    let title: String
+    let time: String
+    /// `Calendar` — неділя 1.
+    let weekday: Int
+    let seats: Int
+}
+
+private let meetKinds = [
+    MeetKind(chip: Copy.template_board_games, category: .games, title: Copy.home_fan_games, time: "19:00", weekday: 6, seats: 6),
+    MeetKind(chip: Copy.home_fan_kind_run, category: .sport, title: Copy.home_fan_run, time: "09:00", weekday: 7, seats: 12),
+    MeetKind(chip: Copy.home_fan_kind_sketch, category: .art, title: Copy.home_fan_sketch, time: "12:00", weekday: 1, seats: 8),
+    MeetKind(chip: Copy.home_fan_kind_jam, category: .music, title: Copy.home_fan_jam, time: "21:00", weekday: 6, seats: 10),
+    MeetKind(chip: Copy.home_fan_kind_picnic, category: .outdoors, title: Copy.home_fan_picnic, time: "14:00", weekday: 7, seats: 15),
+]
+
+private let ukrainianWeekdays: [String] = {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.locale = Locale(identifier: "uk_UA")
+    return calendar.weekdaySymbols
+}()
+
+private struct FanTicket: View {
+    let kind: MeetKind
+    let front: Bool
+    let fill: Int
+    let pick: () -> Void
+
+    private var label: String {
+        let queue = fill - kind.seats
+        if !front { return Copy.home_fan_free(kind.seats) }
+        return queue > 0 ? Copy.home_fan_queue("\(kind.seats)", "\(kind.seats)", "\(queue)") : Copy.detail_seats_line("\(fill)", "\(kind.seats)")
+    }
+
+    var body: some View {
+        let queued = front && fill > kind.seats
+        Button(action: pick) {
+            StubTicket(paint: paint(kind.category), stub: 96, radius: 18) {
+                VStack(spacing: 6) {
+                    Text(kind.time).font(PoruchFont.figure(44, .title)).monospacedDigit()
+                    Text(ukrainianWeekdays[kind.weekday - 1].uppercased())
+                        .font(PoruchFont.ticket(12, .caption)).kerning(0.6).lineLimit(1).minimumScaleFactor(0.7)
+                }
+                .foregroundStyle(paintInk(kind.category))
+            } content: {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(kind.title).font(PoruchFont.ticket(23, .headline)).lineLimit(2)
+                    Text(Copy.home_fan_yours(categoryName(kind.category)))
+                        .font(PoruchFont.caption.weight(.medium)).foregroundStyle(Palette.paperInkSoft).lineLimit(1)
+                    FlowRow(spacing: 5) {
+                        ForEach(0..<kind.seats, id: \.self) { index in
+                            let on = index < fill
+                            Circle()
+                                .fill(on ? paint(kind.category) : .clear)
+                                .overlay { Circle().strokeBorder(on ? paint(kind.category) : Palette.paperInk.opacity(0.22), lineWidth: 2) }
+                                .frame(width: 13, height: 13)
+                                .scaleEffect(on ? 1 : 0.9)
+                        }
+                    }
+                    .padding(.top, 2)
+                    Text(label)
+                        .font(PoruchFont.ticket(15, .caption)).monospacedDigit()
+                        .foregroundStyle(queued ? Palette.paper : Palette.paperInk)
+                        .padding(.horizontal, queued ? 8 : 0).padding(.top, 4).padding(.bottom, 3)
+                        .background(queued ? Palette.paperInk : .clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                }
+                .foregroundStyle(Palette.paperInk)
+                .padding(.horizontal, 14).padding(.vertical, 12)
+            }
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(front ? "\(Copy.home_fan_yours(categoryName(kind.category))), \(kind.title), \(label)" : kind.title)
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// Зустріч від людей: хто збирає, де, місця й скільки лишилось.
+struct PeopleTicket: View {
+    let event: Event
+    var reason: String? = nil
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            StubTicket(event: event, radius: 18) {
+                VStack(alignment: .leading, spacing: 7) {
+                    Text(event.cardTitle)
+                        .font(PoruchFont.ticket(21, .headline)).lineLimit(2).multilineTextAlignment(.leading)
+                    Text(byline).font(PoruchFont.caption.weight(.medium)).foregroundStyle(Palette.paperInkSoft).lineLimit(1)
+                    if let room = event.gathering, let layout = seatLayout(room) {
+                        SeatDots(layout: layout, category: event.category, style: .small, onPaper: true)
+                    }
+                    left
+                }
+                .foregroundStyle(Palette.paperInk)
+                .padding(.horizontal, 16).padding(.vertical, 12)
+            }
+            .frame(minHeight: 150)
+        }
+        .buttonStyle(PressableStyle())
+        .ticketAccessibility(event, state: [leftCount.map(leftText), countdownLine(event)].compactMap { $0 }.joined(separator: ", "))
+    }
+
+    private var byline: String {
+        [hostLine(event) ?? reason, eventPlace(event, withCity: false)].compactMap { $0?.isEmpty == false ? $0 : nil }.joined(separator: " · ")
+    }
+
+    private var leftCount: Int? {
+        event.gathering.map { Int($0.capacity) - Int($0.attendeeCount) }
+    }
+
+    private func leftText(_ count: Int) -> String { count <= 0 ? Copy.stamp_waitlist : Copy.home_people_left(count) }
+
+    @ViewBuilder private var left: some View {
+        let count = leftCount
+        let hot = count == 1
+        HStack(spacing: 0) {
+            if let count {
+                Text(leftText(count))
+                if count > 0 { Text(" · ") }
+            }
+            if count.map({ $0 > 0 }) ?? true { CountdownChip(event: event, withinDays: 7, plain: true) }
+        }
+        .font(PoruchFont.ticket(15, .caption))
+        .foregroundStyle(hot ? Palette.paper : Palette.paperInk)
+        .padding(.horizontal, hot ? 8 : 0).padding(.top, 4).padding(.bottom, 3)
+        .background(hot ? Palette.hotFill : .clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .lineLimit(1).minimumScaleFactor(0.8)
+    }
+}
+
+/// «12 зустрічей у місті збирають зараз» — число з індексу, поруч справжній список.
+struct PeopleCount: View {
+    let count: Int
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 10) {
+            RollingNumber(value: count).font(PoruchFont.figure(66))
+            Text(Copy.home_people_count(count)).font(PoruchFont.ticket(23, .title2)).fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(Palette.ink)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(count) " + Copy.home_people_count(count).replacingOccurrences(of: "\n", with: " "))
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+struct FeedChipsRow: View {
+    let chips: [FeedFilter]
+    let selected: FeedFilter
+    let select: (FeedFilter) -> Void
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Space.sm) {
+                ForEach(chips, id: \.self) { chip in
+                    Chip(label: feedChipLabel(chip), dot: chip.category, selected: chip == selected) { select(chip) }
+                }
+            }
+        }.railContentPadding(spread: 0)
+    }
+}
+
+private func feedChipLabel(_ chip: FeedFilter) -> String {
+    switch chip.kind {
+    case .today: Copy.today
+    case .tomorrow: Copy.tomorrow
+    case .weekend: Copy.weekend
+    case .free: Copy.listing_free
+    case .category: chip.category.map(categoryName) ?? Copy.feed_all
+    default: Copy.feed_all
+    }
+}

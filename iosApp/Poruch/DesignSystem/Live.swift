@@ -392,3 +392,42 @@ struct StubClock: View {
         .padding(.horizontal, Space.xs)
     }
 }
+
+// MARK: - Квиток з корінцем ліворуч
+
+/// Рейки головної, «Від людей», «Ваше»: корінець жанрової фарби ліворуч, обличчя кремове або поверхня.
+struct StubTicket<Stub: View, Face: View>: View {
+    let paint: Color
+    var stub: CGFloat = 92
+    var radius: CGFloat = 16
+    var face: Color = Palette.paper
+    /// Поверхня на полотні — з тонким краєм, як `.tk` з `--edge` у превʼю.
+    var edged = false
+    @ViewBuilder let stubContent: () -> Stub
+    @ViewBuilder let content: () -> Face
+    @ScaledMetric(relativeTo: .title) private var scale: CGFloat = 1
+
+    var body: some View {
+        let width = stub * min(max(scale, 1), 1.3)
+        let shape = TicketShape(stub: width, radius: radius, notch: 10, leading: true)
+        HStack(spacing: 0) {
+            stubContent().frame(width: width).frame(maxHeight: .infinity).background(paint)
+            content().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        }
+        .background(face)
+        .overlay(alignment: .leading) { PaperPerforation(vertical: true, color: face).padding(.vertical, 12).offset(x: width - 1.5) }
+        .clipShape(shape)
+        .overlay { if edged { shape.stroke(Palette.hairline, lineWidth: 1) } }
+        .contentShape(shape)
+    }
+}
+
+extension StubTicket where Stub == StubClock {
+    init(
+        event: Event, stub: CGFloat = 92, timeSize: CGFloat = 40, radius: CGFloat = 16,
+        face: Color = Palette.paper, edged: Bool = false, @ViewBuilder content: @escaping () -> Face
+    ) {
+        self.init(paint: ticketStub(event), stub: stub, radius: radius, face: face, edged: edged,
+                  stubContent: { StubClock(event: event, timeSize: timeSize) }, content: content)
+    }
+}

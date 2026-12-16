@@ -32,5 +32,4 @@ extension PersonalRow: Identifiable {
     public var id: String { event.id }
 }
 
-let homeHeroCount = Int(HomeRules.shared.HERO_COUNT)
 let homeResultsLimit = 12

@@ -1117,11 +1117,33 @@ enum Copy {
     static let quick_large_hint = "Для великих подій зручніше кабінет"
     static let quick_open_cabinet = "Відкрити кабінет"
     static let quick_full_settings = "Повні налаштування — в кабінеті"
-    static let until_started = "почалось"
+    static let until_started = "йде зараз"
     static let detail_who_goes = "Хто йде"
     static func detail_seats_line(_ a0: String, _ a1: String) -> String { "\(a0) з \(a1) місць" }
     static let detail_seats_queue_next = "далі черга"
     static let detail_bar_yours = "Місце ваше"
+    static let home_world_afisha = "Афіша"
+    static let home_day_when_today = "сьогодні"
+    static let home_day_when_tomorrow = "завтра"
+    static let home_day_when_weekend = "на вихідних"
+    static let home_day_when_all = "у місті"
+    static let home_day_all_today = "Уся афіша дня"
+    static let home_day_all_tomorrow = "Уся афіша завтра"
+    static let home_day_all_weekend = "Уся афіша вихідних"
+    static let home_day_all = "Уся афіша"
+    static let home_people_title = "Зустрічі збирають самі люди"
+    static let home_people_gather = "Зібрати своїх"
+    static let home_fan_kind_run = "Пробіжка"
+    static let home_fan_kind_sketch = "Скетчинг"
+    static let home_fan_kind_jam = "Джем"
+    static let home_fan_kind_picnic = "Пікнік"
+    static let home_fan_games = "Настолки в пʼятницю"
+    static let home_fan_run = "Пробіжка й кава після"
+    static let home_fan_sketch = "Скетчинг у кавʼярні"
+    static let home_fan_jam = "Джем-сейшн у підвалі"
+    static let home_fan_picnic = "Пікнік на схилах"
+    static func home_fan_yours(_ a0: String) -> String { "Ваша зустріч · \(a0)" }
+    static func home_fan_queue(_ a0: String, _ a1: String, _ a2: String) -> String { "\(a0) з \(a1) · \(a2) в черзі" }
 
     // ---- Множини: `one` / `few` / `many` за українським правилом, число підставляється замість %d.
     static func media_failed(_ n: Int) -> String { ukrainianPlural(n, "Не вдалося додати \(n) файл. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файли. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файлів. Спробуйте ще раз у редагуванні.") }
@@ -1158,4 +1180,8 @@ enum Copy {
     static func onboarding_places_follow(_ n: Int) -> String { ukrainianPlural(n, "Стежити за \(n) районом", "Стежити за \(n) районами", "Стежити за \(n) районами") }
     static func editor_audience(_ n: Int) -> String { ukrainianPlural(n, "Анонс отримає \(n) людина поруч", "Анонс отримають \(n) людини поруч", "Анонс отримають \(n) людей поруч") }
     static func detail_seats_free(_ n: Int) -> String { ukrainianPlural(n, "ще \(n) вільне", "ще \(n) вільні", "ще \(n) вільних") }
+    static func home_day_events(_ n: Int) -> String { ukrainianPlural(n, "подія", "події", "подій") }
+    static func home_fan_free(_ n: Int) -> String { ukrainianPlural(n, "Вільно \(n) місце", "Вільно \(n) місця", "Вільно \(n) місць") }
+    static func home_people_count(_ n: Int) -> String { ukrainianPlural(n, "зустріч у місті\nзбирають зараз", "зустрічі в місті\nзбирають зараз", "зустрічей у місті\nзбирають зараз") }
+    static func home_people_left(_ n: Int) -> String { ukrainianPlural(n, "Ще \(n) місце", "Ще \(n) місця", "Ще \(n) місць") }
 }
