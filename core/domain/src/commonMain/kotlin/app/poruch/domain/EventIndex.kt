@@ -55,6 +55,12 @@ data class EventIndexEntry(
 
     val endInstant: Instant? get() = minutes?.let { startInstant?.plus(it.minutes) }
 
+    /** Як [Countdown.Underway]: стовп над міткою. Без тривалості (старий сервер) — дві години від початку. */
+    fun isUnderway(now: Instant): Boolean {
+        val start = startInstant ?: return false
+        return underway(start, minutes?.let { start + it.minutes }, now)
+    }
+
     /** [block] від точки мітки; null — мітки нема. */
     inline fun <T> located(block: (latitude: Double, longitude: Double) -> T): T? =
         block(latitude ?: return null, longitude ?: return null)

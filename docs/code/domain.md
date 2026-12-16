@@ -44,7 +44,7 @@ Rules
 | [Reminders.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Reminders.kt) | Local reminders (`ReminderRules`) and the weekday/weekend digest ladder (`DigestRules`). |
 | [Wallet.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Wallet.kt) | Phone tickets: `WalletTicket`, text parser `TicketReader`, `TicketMatch` to a listing session. |
 | [MyEvents.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/MyEvents.kt) | "My events" tabs and sections (`MyEventsRules.board`). |
-| [Live.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Live.kt) | Live scenes shared with the site: `Event.countdown`, seat dots `SeatLayout`, ticket readiness `DraftPart`. |
+| [Live.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Live.kt) | Live scenes shared with the site: `Event.countdown` and `EventIndexEntry.isUnderway` (one "on now" rule: start to end, two hours without an end), seat dots `SeatLayout`, ticket readiness `DraftPart`. |
 | [Deck.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Deck.kt) | "Your week" swipe deck selection. |
 | [DuplicateEvents.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/DuplicateEvents.kt) | Merges the same concert sold by several ticket sellers into one card. |
 | [EventSeries.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/EventSeries.kt) | Folds runs of the same show at one venue into one card with sessions. |

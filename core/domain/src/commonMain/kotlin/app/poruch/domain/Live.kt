@@ -29,16 +29,16 @@ sealed interface Countdown {
 fun Event.countdown(now: Instant, withinDays: Int = 1): Countdown? {
     val start = startInstant ?: return null
     val left = start - now
-    if (left <= kotlin.time.Duration.ZERO) {
-        val running = endInstant?.let { now < it } ?: (now - start < 2.hours)
-        return if (running) Countdown.Underway else null
-    }
+    if (left <= kotlin.time.Duration.ZERO) return if (underway(start, endInstant, now)) Countdown.Underway else null
     if (left >= withinDays.days) return null
     if (left >= 1.days) return Countdown.Days((left / 1.days).roundToInt())
     val minutes = left.inWholeMinutes.toInt()
     return if (left < 1.hours) Countdown.Clock(minutes, (left.inWholeSeconds % 60).toInt())
     else Countdown.Hours(minutes / 60, minutes % 60)
 }
+
+/** Йде зараз: від початку до кінця, без кінця — дві години. Одне правило для відліку й стовпів мапи. */
+internal fun underway(start: Instant, end: Instant?, now: Instant) = start <= now && (end?.let { now < it } ?: (now - start < 2.hours))
 
 /** Місця крапками, як `seatsHtml()` сайту: записані через «Поряд», записані поза ним, вільні, а за рискою черга. */
 sealed interface SeatLayout {
