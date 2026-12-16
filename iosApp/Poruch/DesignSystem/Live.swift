@@ -157,7 +157,6 @@ struct SeatDots: View {
     /// Індекс «вашого» місця: кільце й вискок.
     var mine: Int? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var entered = false
 
     private var size: CGSize { style == .big ? CGSize(width: 17, height: 25) : CGSize(width: 12, height: 16) }
     private var radius: CGFloat { style == .big ? 6 : 4 }
@@ -173,7 +172,6 @@ struct SeatDots: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(seatsSentence(layout))
-        .onAppear { if !entered { entered = true } }
     }
 
     @ViewBuilder private func seats(_ dots: SeatLayoutDots) -> some View {

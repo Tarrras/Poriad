@@ -8,12 +8,6 @@ struct EventRoute: Hashable, Identifiable {
     /// Id квитка-джерела zoom (`morphSource`); nil — звичайний перехід стосу.
     var morph: String? = nil
     var requests = false
-
-    /// Zoom-перехід є лише з iOS 18; на 17 — звичайний.
-    var zooms: Bool {
-        guard #available(iOS 18, *) else { return false }
-        return morph != nil
-    }
 }
 
 struct EventScreen: View {
@@ -21,7 +15,7 @@ struct EventScreen: View {
     @Environment(\.appModel) private var appModel
     @Environment(\.morphSpace) private var morphSpace
     var body: some View {
-        EventDetailView(app: appModel!.app, eventID: route.id, zoomed: route.zooms && morphSpace != nil, focusRequests: route.requests)
+        EventDetailView(app: appModel!.app, eventID: route.id, focusRequests: route.requests)
             .equatable().id(route.id)
             .morphDestination(route.morph, in: morphSpace)
     }
@@ -83,14 +77,11 @@ struct EventDetailView: View, Equatable {
 
     /// Id відкритої події від того, хто відкриває, а не зі стану.
     let eventID: String
-    /// З zoom потяг униз згортає деталі, тож оновлення потягом нема: жести билися.
-    let zoomed: Bool
     let focusRequests: Bool
     @State private var requestsFocused = false
 
-    init(app: PoruchApp, eventID: String, zoomed: Bool = false, focusRequests: Bool = false) {
+    init(app: PoruchApp, eventID: String, focusRequests: Bool = false) {
         self.eventID = eventID
-        self.zoomed = zoomed
         self.focusRequests = focusRequests
         _actions = StateObject(wrappedValue: EventActionsModel(app: app))
         _screen = StateObject(wrappedValue: DetailScreenModel(app: app, eventID: eventID))
@@ -398,12 +389,6 @@ struct DetailDialogs: ViewModifier {
                 }
             }.presentationDetents([.medium, .large])
         }
-    }
-}
-
-extension View {
-    @ViewBuilder func refreshable(if enabled: Bool, action: @escaping @Sendable () async -> Void) -> some View {
-        if enabled { refreshable(action: action) } else { self }
     }
 }
 

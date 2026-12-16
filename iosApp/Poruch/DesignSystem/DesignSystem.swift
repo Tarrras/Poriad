@@ -158,7 +158,6 @@ func paintInk(_ category: EventCategory) -> Color {
     let rgb = (paints[category.key] ?? otherPaint).ink
     return Color(light: rgb, dark: rgb)
 }
-func paintHex(_ category: EventCategory) -> String { String(format: "#%06X", paintRGB(category)) }
 
 private let categoryHues: [String: UInt32] = [
     "music": 0x6D4AC9, "sport": 0x0F7F73, "art": 0xC43B6B, "food": 0xC96A1E,
