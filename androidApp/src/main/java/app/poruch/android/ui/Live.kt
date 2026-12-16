@@ -434,7 +434,7 @@ fun ChromeButton(icon: ImageVector, description: String, onClick: () -> Unit, mo
     Box(
         modifier
             .size(44.dp)
-            .shadow(6.dp, CircleShape, clip = false, ambientColor = Color(0x2E000000), spotColor = Color(0x2E000000))
+            .shadow(6.dp, CircleShape, clip = false, ambientColor = Paper.drop, spotColor = Paper.drop)
             .background(colors.surface, CircleShape)
             .clip(CircleShape)
             .clickable(role = Role.Button, onClick = onClick),

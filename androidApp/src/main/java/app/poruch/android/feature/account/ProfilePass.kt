@@ -87,13 +87,7 @@ import kotlin.math.min
 // Профіль-пропуск (превʼю Profile): квиток з рівнем, стрічка до наступного, корінці, жанри й штампи. Рух — раз за запуск і
 // лише на екрані; дотик його закінчує, «зменшити рух» показує підсумок.
 
-// Кольори паперу з превʼю: кнопка-олівець, пунктир і підписи порожніх штампів, чорнила штампів.
-private val PENCIL = Color(0xFFEFE6D6)
-private val BLANK_LINE = Color(0xFFCFC4B1)
-private val BLANK_INK = Color(0xFFA89D8B)
-private val FAINT = Color(0xFF8A8070)
-private val NOTE = Color(0xFF4A4339)
-private val INKS = listOf(Color(0xFF140F1F), Color(0xFFB3261E), Color(0xFF2747B0), Color(0xFF1F6B45))
+// Нахил кожного зі штампів по черзі.
 private val TURNS = listOf(-6f, 4f, -3f, 7f, -8f, 5f, -4f, 6f)
 /** Стос корінців: зсув від центру, зсув униз і поворот кожного з дев'яти верхніх. */
 private val PILE = listOf(
@@ -103,7 +97,6 @@ private val PILE = listOf(
 private val STUB_W = 132.dp
 private val STUB_H = 176.dp
 private val STUB_STEP = 142.dp
-private val FLAT_DROP = Color(0x2E000000)
 private val DAY_MONTH: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM")
 private val HIT = CubicBezierEasing(0.55f, 0f, 0.8f, 0.3f)
 
@@ -214,7 +207,7 @@ private fun PassOwner(profile: Profile?, onIntent: (ProfileIntent) -> Unit) {
         }
         Spacer(Modifier.weight(1f))
         Box(
-            Modifier.size(40.dp).clip(CircleShape).background(PENCIL)
+            Modifier.size(40.dp).clip(CircleShape).background(Paper.pencil)
                 .pressable(shape = CircleShape) { onIntent(ProfileIntent.ShowEdit(true)) },
             contentAlignment = Alignment.Center
         ) { Icon(PoruchIcons.edit, stringResource(R.string.profile_edit), Modifier.size(18.dp), tint = Paper.print) }
@@ -229,8 +222,8 @@ private fun PassOwner(profile: Profile?, onIntent: (ProfileIntent) -> Unit) {
 
 @Composable
 private fun PassGuest(onIntent: (ProfileIntent) -> Unit) {
-    Box(Modifier.size(64.dp).dashed(BLANK_INK, 32.dp, 2.5.dp), contentAlignment = Alignment.Center) {
-        Icon(PoruchIcons.person, null, Modifier.size(28.dp), tint = FAINT)
+    Box(Modifier.size(64.dp).dashed(Paper.blankInk, 32.dp, 2.5.dp), contentAlignment = Alignment.Center) {
+        Icon(PoruchIcons.person, null, Modifier.size(28.dp), tint = Paper.faint)
     }
     Text(
         stringResource(R.string.pass_guest_title), Modifier.padding(top = 14.dp).semantics { heading() },
@@ -448,7 +441,7 @@ private fun StubCard(
             .size(STUB_W, STUB_H)
             .drawWithCache {
                 val outline = TornShape.createOutline(size, layoutDirection, this)
-                onDrawBehind { translate(top = 6.dp.toPx()) { drawOutline(outline, FLAT_DROP) } }
+                onDrawBehind { translate(top = 6.dp.toPx()) { drawOutline(outline, Paper.drop) } }
             }
             .clip(TornShape).background(Paper.face)
             .then(
@@ -539,7 +532,7 @@ internal fun PassGenres(pass: ProfilePass, next: Event?, onIntent: (ProfileInten
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
                     Text(kicker.uppercase(), style = stubWord(13f, Paper.printSoft))
                     Text(event.displayTitle, Modifier.padding(top = 6.dp), style = heavy(22f, 23f), color = Paper.print)
-                    if (where.isNotEmpty()) Text(where, Modifier.padding(top = 4.dp), fontSize = 14.sp, lineHeight = 18.sp, color = NOTE)
+                    if (where.isNotEmpty()) Text(where, Modifier.padding(top = 4.dp), fontSize = 14.sp, lineHeight = 18.sp, color = Paper.note)
                 }
             }
         }
@@ -553,10 +546,10 @@ internal fun PassStamps(pass: ProfilePass, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Paper.face).padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 18.dp)) {
         Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             SectionTitle(stringResource(R.string.pass_stamps), Paper.print, Modifier.weight(1f))
-            CountOf(pass.stampsEarned, pass.stamps.size, Paper.print, FAINT)
+            CountOf(pass.stampsEarned, pass.stamps.size, Paper.print, Paper.faint)
         }
         var ink = 0
-        val cells = pass.stamps.mapIndexed { i, progress -> Triple(progress, TURNS.getOrElse(i) { 0f }, if (progress.earned) INKS[ink++ % INKS.size] else null) }
+        val cells = pass.stamps.mapIndexed { i, progress -> Triple(progress, TURNS.getOrElse(i) { 0f }, if (progress.earned) Stamp.inks[ink++ % Stamp.inks.size] else null) }
         Column(Modifier.padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             cells.chunked(2).forEach { line ->
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -597,7 +590,7 @@ private fun StampCell(progress: StampProgress, turn: Float, color: Color?, modif
             .padding(start = 8.dp, end = 8.dp, top = 14.dp, bottom = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)
     ) {
-        val word = stubWord(16f, color ?: BLANK_INK).copy(letterSpacing = 0.96.sp)
+        val word = stubWord(16f, color ?: Paper.blankInk).copy(letterSpacing = 0.96.sp)
         val inner = RoundedCornerShape(5.dp)
         Text(
             name.uppercase(), style = word.copy(textAlign = TextAlign.Center), maxLines = 2,
@@ -605,9 +598,9 @@ private fun StampCell(progress: StampProgress, turn: Float, color: Color?, modif
                 .graphicsLayer { rotationZ = turn; scaleX = scale.value; scaleY = scale.value; alpha = shown.value }
                 .border(1.5.dp, color, RoundedCornerShape(8.dp)).padding(2.dp).border(2.5.dp, color, inner)
                 .padding(start = 9.dp, end = 9.dp, top = 7.dp, bottom = 6.dp)
-            else Modifier.dashed(BLANK_LINE, 5.dp).padding(start = 9.dp, end = 9.dp, top = 7.dp, bottom = 6.dp)
+            else Modifier.dashed(Paper.blankLine, 5.dp).padding(start = 9.dp, end = 9.dp, top = 7.dp, bottom = 6.dp)
         )
-        Text(note, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.Medium, color = if (got) NOTE else FAINT, textAlign = TextAlign.Center)
+        Text(note, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.Medium, color = if (got) Paper.note else Paper.faint, textAlign = TextAlign.Center)
     }
 }
 

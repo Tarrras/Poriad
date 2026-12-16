@@ -460,7 +460,7 @@ internal fun FirstMeetTicket(category: EventCategory, label: String, genre: Stri
             // На великому шрифті стискається розмита адреса, а «після запису» лишається цілим.
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    stringResource(R.string.onboarding_small_address), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = Color(0xFF4A4339),
+                    stringResource(R.string.onboarding_small_address), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = Paper.note,
                     maxLines = 1, softWrap = false,
                     modifier = Modifier.weight(1f, fill = false).blur(blur).graphicsLayer { alpha = if (hidden) 0.7f else 1f }
                 )
@@ -607,7 +607,7 @@ internal fun AnnouncePrint(
             ) { Text(time.uppercase(), style = heavy(13f, 13f, 0.78f), color = genrePrint(category), maxLines = 1) }
             Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(title, style = heavy(21f, 20f), color = Paper.print, maxLines = 2)
-                Text(place, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.Medium, color = Color(0xFF4A4339), maxLines = 1)
+                Text(place, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.Medium, color = Paper.note, maxLines = 1)
             }
         }
     }
@@ -681,7 +681,7 @@ private fun PushCard(note: PushNote, position: Int, modifier: Modifier) {
                 )
             }
             Text(note.title, fontSize = 15.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold, color = Paper.print, maxLines = 2, modifier = Modifier.padding(top = 7.dp))
-            Text(note.body, fontSize = 14.sp, lineHeight = 18.sp, color = Color(0xFF4A4339), maxLines = 2, modifier = Modifier.padding(top = 2.dp))
+            Text(note.body, fontSize = 14.sp, lineHeight = 18.sp, color = Paper.note, maxLines = 2, modifier = Modifier.padding(top = 2.dp))
         }
     }
 }

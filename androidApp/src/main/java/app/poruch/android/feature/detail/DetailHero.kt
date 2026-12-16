@@ -266,5 +266,5 @@ internal fun DetailTopBar(event: Event, state: DetailState, scroll: ScrollState,
 private val COMPACT_AFTER = 240.dp
 /** Висота шапки без смуги статусу: кнопка 44 і поля 10. */
 internal val TOP_BAR = 64.dp
-private val HOST_INK = Color(0xFF4A4339)
+private val HOST_INK = Paper.note
 private val PAPER_DANGER = Color(0xFFC0392B)

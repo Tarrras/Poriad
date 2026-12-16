@@ -208,6 +208,22 @@ object Paper {
     val queue = Color(0xFFF2C23A)
     /** Штамп «Ви йдете» і «Ви йдете» на кнопці. */
     val going = Color(0xFF2C794C)
+    /** Олівець на пропуску. */
+    val pencil = Color(0xFFEFE6D6)
+    /** Порожнє місце під штамп: пунктир і напис. */
+    val blankLine = Color(0xFFCFC4B1)
+    val blankInk = Color(0xFFA89D8B)
+    /** Тихий друк: «ще ні», хвіст лічильника. */
+    val faint = Color(0xFF8A8070)
+    /** Примітка на папері: місце, дата, підпис. */
+    val note = Color(0xFF4A4339)
+    /** Пласка тінь під квитком замість розмиття. */
+    val drop = Color(0x2E000000)
+}
+
+/** Чорнила штампів пропуску, по черзі. */
+object Stamp {
+    val inks = listOf(Paper.print, Color(0xFFB3261E), Color(0xFF2747B0), Color(0xFF1F6B45))
 }
 
 /** Обʼєм мапи в нахилі (превʼю Map): дахи будинків удень і вночі, прозорість світла жанру й стовпів. */
