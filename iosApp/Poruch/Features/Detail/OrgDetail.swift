@@ -402,9 +402,16 @@ struct HallSeats: View {
             switch kind {
             case .via:
                 shape.fill(paint(tone))
-                Text(person.map { String($0.name.prefix(1)).uppercased() } ?? "")
-                    .font(PoruchFont.ticket(15)).foregroundStyle(paintInk(tone)).frame(maxHeight: .infinity)
-            case .outside: shape.strokeBorder(paint(category), lineWidth: 2.5)
+                // Імені ще нема (учасники не прийшли або їх понад список) — гліф людини замість ініціала.
+                if let name = person?.name, !name.isEmpty {
+                    Text(String(name.prefix(1)).uppercased())
+                        .font(PoruchFont.ticket(15)).foregroundStyle(paintInk(tone)).frame(maxHeight: .infinity)
+                } else {
+                    PoruchIcon(glyph: PoruchIcons.person, size: 15).foregroundStyle(paintInk(tone)).frame(maxHeight: .infinity)
+                }
+            case .outside:
+                shape.fill(Palette.inkTertiary.opacity(0.3))
+                PoruchIcon(glyph: PoruchIcons.person, size: 15).foregroundStyle(Palette.inkSecondary).frame(maxHeight: .infinity)
             case .free: shape.strokeBorder(Palette.inkTertiary, style: StrokeStyle(lineWidth: 2, dash: [4, 3])).opacity(0.7)
             case .queue: shape.fill(Palette.queueSeat)
             }

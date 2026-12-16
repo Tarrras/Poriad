@@ -209,7 +209,8 @@ private struct SeatDot: View {
         ZStack {
             switch kind {
             case .via: shape.fill(paint)
-            case .outside: shape.strokeBorder(paint, lineWidth: 2.5)
+            // Записані не через «Поряд» — приглушена заливка, не обводка: так не плутаються з вільними.
+            case .outside: shape.fill(onPaper ? Palette.paperInk.opacity(0.2) : Palette.inkTertiary.opacity(0.3))
             case .queue: shape.fill(Palette.queueSeat)
             case .free:
                 if onPaper {
