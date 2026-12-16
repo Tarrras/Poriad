@@ -60,6 +60,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.geometry.CornerRadius
@@ -456,12 +457,16 @@ private object FanSession {
 
 /**
  * Помаранчева панель «Від людей»: чипи типів, віяло й «Зібрати своїх». Кожні 5,6 с наперед виходить наступний квиток,
- * поки панель на екрані ([live]); будь-який дотик зупиняє тур. «Зменшити рух» — розкрите віяло без туру.
+ * поки світ відкритий ([active]) і саме віяло на екрані; будь-який дотик зупиняє тур. «Зменшити рух» — розкрите віяло
+ * без туру.
  */
 @Composable
-internal fun PeoplePanel(live: Boolean, onCreate: () -> Unit, modifier: Modifier = Modifier) {
+internal fun PeoplePanel(active: Boolean, onCreate: () -> Unit, modifier: Modifier = Modifier) {
     val tone = panelColors(PanelTone.Orange)
     val reduced = Poruch.reducedMotion
+    // Віяло під списком зустрічей: вхід не має зіграти за краєм екрана, поки видно лише заголовок панелі.
+    var onScreen by remember { mutableStateOf(false) }
+    val live = active && onScreen
     var front by rememberSaveable { mutableIntStateOf(0) }
     val touched = FanSession.touched
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -498,7 +503,10 @@ internal fun PeoplePanel(live: Boolean, onCreate: () -> Unit, modifier: Modifier
         ) {
             FAN_KINDS.forEachIndexed { index, kind -> KindChip(kind, index == front) { pick(index) } }
         }
-        MeetupFan(front, pick, live, still = touched || reduced, Modifier.padding(top = 16.dp))
+        MeetupFan(
+            front, pick, live, still = touched || reduced,
+            Modifier.padding(top = 16.dp).onVisibilityChanged(minFractionVisible = Motion.SCENE_VISIBLE) { onScreen = it }
+        )
         Box(
             Modifier
                 .padding(top = 14.dp)

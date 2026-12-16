@@ -234,8 +234,6 @@ private fun PeopleWorld(state: HomeState, onIntent: (HomeIntent) -> Unit, list: 
     val screen = state.screen
     val listed = screen.people.size + screen.company.size
     val meetups = screen.withWhomPending || screen.openRooms > 0 || listed > 0
-    // Віяло грає, лише поки його видно: світ на екрані й панель у видимих рядках списку.
-    val panelShown by remember(list) { derivedStateOf { list.layoutInfo.visibleItemsInfo.any { it.key == PEOPLE_PANEL } } }
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = tabBarClearancePadding(top = 0.dp)) {
         if (screen.openRooms > 0) item(key = "people-count") {
             PeopleCount(screen.openRooms, Modifier.padding(horizontal = Spacing.page).padding(top = 14.dp, bottom = 14.dp))
@@ -262,17 +260,15 @@ private fun PeopleWorld(state: HomeState, onIntent: (HomeIntent) -> Unit, list: 
                 Modifier.padding(horizontal = Spacing.page).padding(top = Spacing.sm).fillMaxWidth()
             )
         }
-        item(key = PEOPLE_PANEL) {
+        item(key = "people-panel") {
             PeoplePanel(
-                active && panelShown, { onIntent(HomeIntent.CreateEvent("home_people")) },
+                active, { onIntent(HomeIntent.CreateEvent("home_people")) },
                 Modifier.padding(top = if (meetups) 30.dp else 2.dp)
             )
         }
         if (!screen.signedIn) item(key = "guest") { GuestLoginRow(onIntent) }
     }
 }
-
-private const val PEOPLE_PANEL = "people-panel"
 
 @Composable
 private fun SearchHeader(state: HomeState, onIntent: (HomeIntent) -> Unit) {

@@ -140,7 +140,8 @@ that obeys seats/address/approval, series dates, the Instagram post printed as a
   (tap = city sheet, search button) and `WorldTabs` («Афіша» / «Від людей» with the `openRooms` count), then a
   `HorizontalPager` with one `LazyColumn` per world. A tab tap moves the bar with `Motion.springy` and the pages with
   `Motion.nav` (500 ms); a swipe drags the bar with the finger; reduced motion switches at once. The fan runs only on the
-  settled «Від людей» page and only while its row is among the list's visible items.
+  settled «Від людей» page and only while the fan itself is at least 35 % on screen (`Motion.SCENE_VISIBLE`): it sits
+  under the meetups, so its entrance waits until it is scrolled into view.
   - **Афіша**: today's wallet tickets, a single loader until `screen.ready`, day chips (Today/Tomorrow/Weekend from
     `timeChips`, no "All"), the deep `DayPanel` (rolling count, rail of `DayTicket`s with countdown chips dealt in from
     the right 55 ms apart on a chip change, "All of the day" → `ShowDayOnMap` with the matching `DateFilter`), "Yours",
