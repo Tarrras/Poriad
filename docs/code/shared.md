@@ -9,7 +9,8 @@ Two tiny companion modules hold validation that runs before the network:
 - [`feature/events`](../../feature/events/src/commonMain/kotlin/app/poruch/events/EventActions.kt) — `EventActions`:
   draft validation and the session check for create / update / join / leave / cancel.
 - [`feature/account`](../../feature/account/src/commonMain/kotlin/app/poruch/account/AccountActions.kt) — `AccountActions`:
-  e-mail, password and sign-in code checks.
+  e-mail, password and sign-in code checks. `AccountRules.CODE_DIGITS` is how many code cells the apps draw and the digit
+  that submits by itself; it must equal the Supabase Auth "Email OTP Length" of each environment (dev is 8).
 
 `shared` depends on `core:domain` (exported to the iOS framework, so domain types are visible from Swift) and
 `core:data` (Supabase, SQLite cache, device stores). Comments in the code are Ukrainian; this file is the English map.
