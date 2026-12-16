@@ -4,6 +4,15 @@ import kotlin.test.*
 import kotlin.time.Instant
 
 class QuickEventTest {
+    @Test fun theTitlePaintsTheTicket() {
+        assertEquals(EventCategory.OUTDOORS, QuickEvent.guessCategory("Пікнік на схилах"))
+        assertEquals(EventCategory.GAMES, QuickEvent.guessCategory("Настолки в п'ятницю"))
+        assertEquals(EventCategory.SOCIAL, QuickEvent.guessCategory("Кіно вдома"))
+        assertEquals(EventCategory.FOOD, QuickEvent.guessCategory("КАВА зранку"))
+        assertNull(QuickEvent.guessCategory("Зустріч випускників"))
+        assertEquals(EventCategory.CONFERENCE, QuickEvent.guessCategory("Цікава лекція"), "не «кав» у «цікава»")
+    }
+
     private val kyiv = "Europe/Kyiv"
     private fun at(iso: String) = Instant.parse(iso).toEpochMilliseconds()
     private fun iso(millis: Long) = Instant.fromEpochMilliseconds(millis).toString()

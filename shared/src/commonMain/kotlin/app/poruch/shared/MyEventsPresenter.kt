@@ -27,6 +27,7 @@ data class MyEventsScreenState(
     val waitlistedIds: List<String> = emptyList(),
     val myRatings: Map<String, Int> = emptyMap(),
     val requests: List<JoinRequest> = emptyList(),
+    val queues: Map<String, Int> = emptyMap(),
     val signedIn: Boolean = false,
     val loading: Boolean = false,
     val offline: Boolean = false,
@@ -39,6 +40,7 @@ data class MyEventsScreenState(
     fun isWaitlisted(id: String): Boolean = id in waitlistedIds
     fun myScore(id: String): Int? = myRatings[id]
     fun requestsFor(id: String): List<JoinRequest> = requests.filter { it.eventId == id }
+    fun queueOf(id: String): Int = queues[id] ?: 0
 
     companion object {
         val Empty = MyEventsScreenState()
@@ -82,6 +84,7 @@ class MyEventsPresenter(
         waitlistedIds = shared.library.waitlistedIds,
         myRatings = shared.library.myRatings,
         requests = shared.library.pendingRequests,
+        queues = shared.library.queues,
         signedIn = shared.signedIn,
         loading = shared.library.loading,
         offline = shared.library.offline,

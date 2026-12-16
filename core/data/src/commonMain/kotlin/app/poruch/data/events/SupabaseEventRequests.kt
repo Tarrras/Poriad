@@ -4,7 +4,12 @@ import app.poruch.domain.AppFailure
 import app.poruch.domain.Attendee
 import app.poruch.domain.EventRequests
 import app.poruch.domain.JoinRequest
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
 internal class SupabaseEventRequests(private val rpc: EventRpc) : EventRequests {
@@ -19,6 +24,17 @@ internal class SupabaseEventRequests(private val rpc: EventRpc) : EventRequests 
         ).map { it.domain() }
     } catch (e: AppFailure) {
         if (e.isMissingFunction()) emptyList() else throw e
+    }
+
+    override suspend fun queues(): Map<String, Int> = try {
+        val events = (rpc.read("organizer_stats") as? JsonObject)?.get("events") as? JsonArray
+        events.orEmpty().mapNotNull { row ->
+            val event = row as? JsonObject ?: return@mapNotNull null
+            val queue = event["waitlist"]?.jsonPrimitive?.intOrNull ?: 0
+            event["id"]?.jsonPrimitive?.contentOrNull?.takeIf { queue > 0 }?.let { it to queue }
+        }.toMap()
+    } catch (e: AppFailure) {
+        if (e.isMissingFunction()) emptyMap() else throw e
     }
 
     override suspend fun approveMember(eventId: String, userId: String) {
