@@ -20,6 +20,9 @@ data class Stub(
 ) {
     val local: LocalDateTime by lazy { startsAt.toLocalDateTime(zoneOf(timeZone)) }
 
+    /** «31.12» у поясі події: дата на корінці й у штампі. Застосунки не бачать kotlinx-datetime, тож беруть готовий рядок. */
+    val dayMonth: String get() = "${local.dayOfMonth.toString().padStart(2, '0')}.${local.monthNumber.toString().padStart(2, '0')}"
+
     /** Квиток з гаманця, з якого корінець: його й відкривати. Null — корінець від зустрічі. */
     val ticketId: String? get() = if (id.startsWith(TICKET)) id.removePrefix(TICKET) else null
 

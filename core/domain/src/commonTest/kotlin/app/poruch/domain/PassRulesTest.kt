@@ -27,6 +27,12 @@ class PassRulesTest {
     private fun stubs(events: List<Event>, tickets: List<WalletTicket> = emptyList(), known: (String) -> Event? = { null }) =
         PassRules.stubs(events, me, tickets, known, now)
 
+    @Test fun theStubDateIsTheDayWhereTheEventHappened() {
+        // 22:30Z 31.12 — у Києві вже 00:30 першого січня.
+        val stub = Stub("s", "e", "Новий рік", EventCategory.MUSIC, Instant.parse("2026-12-31T22:30:00Z"), "Europe/Kyiv", null)
+        assertEquals("01.01", stub.dayMonth)
+    }
+
     @Test fun onlyConfirmedPastAttendanceAndPastTicketsLeaveStubs() {
         val events = listOf(
             event("went"), event("future", startsAt = "2026-12-20T16:00:00Z"), event("notJoined", joined = false),
