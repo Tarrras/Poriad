@@ -117,7 +117,7 @@ Everything a client may do is decided in Postgres:
   events run, people signed up, upcoming), plus the organizer's own requests. A trigger sends `night_request` /
   `night_decision` to `push`, which mails the venue (Reply-To the organizer) or the organizer (Reply-To the venue
   once accepted). Web only; no money goes through Poriad.
-- **Discovery** is `search_events_in_view` for the map and home, `event_details` for one event, and
+- **Discovery** is `discover_events` for the map and home, `event_details` for one event, and
   `search_places`, `place_events` and artist RPCs for search.
 - **Notifications** start in the database. Triggers (new chat message, join request, cancellation or
   rescheduling, a new event from someone you follow, …) call `private.notify_push`. It holds back pushes during
@@ -170,13 +170,15 @@ More: [shared.md](shared.md), [domain.md](domain.md), [data.md](data.md), [andro
 **Opening the map.**
 
 1. The screen reports its visible area.
-2. `DiscoveryEngine` cancels the previous query (`LatestJob`) and calls `search_events_in_view`.
+2. `DiscoveryEngine` cancels the previous query (`LatestJob`) and calls `discover_events`.
 3. Cards load by id.
 4. The answer is cached per area in SQLite, so the next cold start, or a start offline, shows the last result at
    once.
 
 While the map has no filters, the same request also feeds home. Category and district filters are applied on the
-device, so one index serves every screen.
+device, so one index serves every screen. The date filter goes to the server as a window (`p_from`, `p_to`), and an
+event matches when it overlaps it, the same rule as the home day chips: an exhibition that opened in October is on
+the map for "today".
 
 **Joining an event.**
 

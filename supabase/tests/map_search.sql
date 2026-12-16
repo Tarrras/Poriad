@@ -38,8 +38,13 @@ do $$ begin
  assert (select count(*)=0 from public.search_events_in_view(-41,-31,-40,-30,p_text=>'SearchFixture Стендап')),'a session already under way is not';
  assert (public.discover_events(-41,-31,-40,-30,p_text=>'SearchFixture Стендап')->>'total')::int=0,'nor in the index';
  assert (public.discover_events(-41,-31,-40,-30,p_text=>'SearchFixture Ярмарок')->>'total')::int=1,'a one-day fair stays until it closes';
- -- «На вихідних» — про те, що почнеться: `p_from`/`p_to` на `starts_at`.
+ -- Стара `search_events_in_view` питає вікно дат лише про початок.
  assert (select count(*)=0 from public.search_events_in_view(-41,-31,-40,-30,p_from=>now(),p_text=>'SearchFixture Прокат')),'date window still asks about the start';
+ -- А мапа — про перетин, як чипи дня на головній (20261216140000): прокат іде й «завтра».
+ assert (public.discover_events(-41,-31,-40,-30,p_from=>now()+interval '1 day',p_to=>now()+interval '2 days',p_text=>'SearchFixture Прокат')->>'total')::int=1,'map date window takes what is under way';
+ assert (public.discover_events(-41,-31,-40,-30,p_from=>now()+interval '4 days',p_to=>now()+interval '5 days',p_text=>'SearchFixture')->>'total')::int=0,'not what ends by the window start';
+ assert (public.discover_events(-41,-31,-40,-30,p_from=>now(),p_to=>now()+interval '3 days 1 second',p_text=>'SearchFixture Музика')->>'total')::int=1,'what starts inside the window';
+ assert (public.discover_events(-41,-31,-40,-30,p_from=>now(),p_to=>now()+interval '3 days',p_text=>'SearchFixture Музика')->>'total')::int=0,'not what starts at the window end';
  -- Прокат змагається як «зараз»: попереду того, що почнеться завтра. Ярмарок теж «зараз»,
  -- тож між ними вирішує id — перевіряємо двійку лідерів, а не першого.
  assert (select count(*)=2 from (select title from public.search_events_in_view(-41,-31,-40,-30,p_text=>'SearchFixture') limit 2) t where title in ('SearchFixture Прокат','SearchFixture Ярмарок')),'what is already under way competes as now';
@@ -51,5 +56,5 @@ do $$ begin
  begin perform 1 from public.event_members; raise exception 'guest roster access permitted'; exception when insufficient_privilege then null; end;
 end $$;
 reset role;
-select 'PASS: search, ongoing runs, started sessions hidden, day fairs kept, date window, order, literal symbols, pre-limit availability, RLS, validation' as result;
+select 'PASS: search, ongoing runs, started sessions hidden, day fairs kept, date window, map date overlap, order, literal symbols, pre-limit availability, RLS, validation' as result;
 rollback;
