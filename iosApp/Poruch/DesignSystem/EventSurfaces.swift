@@ -300,7 +300,7 @@ struct EventMapCard: View {
                 .padding(.horizontal, 14)
             }
             .frame(height: scaledMapCardHeight(cardHeight))
-            .shadow(color: .black.opacity(elevation == Elevation.flat ? 0 : 0.3), radius: 10, y: 8)
+            .shadow(color: elevation == Elevation.flat ? .clear : Palette.shadowFloat, radius: 10, y: 8)
         }
         .buttonStyle(PressableStyle())
         .ticketAccessibility(event, state: [eventState(event)?.0, countdownLine(event)].compactMap { $0 }.joined(separator: ", "), saved: saved, onSave: onSave)

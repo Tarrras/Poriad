@@ -70,6 +70,10 @@ enum Palette {
 
     static let shadowSpot = Color(light: 0x000000, dark: 0x000000, lightAlpha: 0.10, darkAlpha: 0.40)
     static let shadowAmbient = Color(light: 0x000000, dark: 0x000000, lightAlpha: 0.06, darkAlpha: 0.30)
+    /// Панель, що пливе над вмістом: липка панель, тост, готовність, картка мапи, квиток гаманця.
+    static let shadowFloat = Color.black.opacity(0.3)
+    /// Тонка панель над мапою («Встигнути з»).
+    static let shadowBar = Color.black.opacity(0.18)
 
     /// Білий друк на ньому тримає ≥ 5:1; прозорість замість сірого опускала текст нижче 3:1.
     static let voidStub = Color(light: 0x625B50, dark: 0x4F4A42)
@@ -85,6 +89,14 @@ enum Palette {
     static let paperInkSoft = Color(light: 0x5A5248, dark: 0x5A5248)
     /// Тиха кнопка на кремовому обличчі («Відхилити»).
     static let paperMuted = Color(light: 0xEFE6D6, dark: 0xEFE6D6)
+    /// Лінія-заглушка тексту на кремовому обличчі.
+    static let paperRule = Color(light: 0xE6DDCB, dark: 0xE6DDCB)
+    /// Чорнила зароблених штампів по черзі (`Stamp.inks` на Android).
+    static let stampInks: [Color] = [
+        paperInk, Color(light: 0xB3261E, dark: 0xB3261E), Color(light: 0x2747B0, dark: 0x2747B0), Color(light: 0x1F6B45, dark: 0x1F6B45)
+    ]
+    /// Увімкнений перемикач налаштувань (`.tg` превʼю).
+    static var settingsOn: Color { paint(.sport) }
     /// Терміновість для тексту й крапок на полотні; заливка чипа — `hotFill` у будь-якій темі.
     static let hot = Color(light: 0xD41E6B, dark: 0xFF5C9F)
     static let hotFill = Color(light: 0xD41E6B, dark: 0xD41E6B)
@@ -324,6 +336,9 @@ enum Elevation {
 }
 
 extension View {
+    /// Тінь панелі, що пливе над вмістом.
+    func floating(radius: CGFloat = 12, y: CGFloat = 10) -> some View { shadow(color: Palette.shadowFloat, radius: radius, y: y) }
+
     @ViewBuilder func lifted(_ elevation: CGFloat, tint: Color? = nil) -> some View {
         if elevation > 0 {
             shadow(color: tint ?? Palette.shadowSpot, radius: elevation, y: elevation / 3)

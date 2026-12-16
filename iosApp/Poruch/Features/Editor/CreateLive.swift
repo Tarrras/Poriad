@@ -344,7 +344,7 @@ struct ReadyBar: View {
         .padding(14)
         .background(Palette.surfaceRaised, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Palette.hairline))
-        .shadow(color: .black.opacity(0.3), radius: 15, y: 10)
+        .floating(radius: 15)
         .padding(.horizontal, 10).padding(.bottom, 4)
     }
 }

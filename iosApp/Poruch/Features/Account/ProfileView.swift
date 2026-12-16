@@ -362,7 +362,7 @@ struct ReminderPreference: View {
             Toggle(isOn: enabled) {
                 SettingLabel(title: Copy.reminders, note: denied ? nil : Copy.reminders_note)
             }
-            .tint(settingsOn)
+            .tint(Palette.settingsOn)
             if denied { NotificationsDenied() }
         }
         .settingRow()
@@ -396,7 +396,7 @@ struct DigestPreference: View {
             Toggle(isOn: enabled) {
                 SettingLabel(title: Copy.digest, note: denied ? nil : Copy.digest_note)
             }
-            .tint(settingsOn)
+            .tint(Palette.settingsOn)
             if denied { NotificationsDenied() }
         }
         .settingRow()
@@ -443,7 +443,7 @@ struct AnalyticsPreference: View {
         )) {
             SettingLabel(title: Copy.analytics, note: Copy.analytics_note)
         }
-        .tint(settingsOn)
+        .tint(Palette.settingsOn)
         .settingRow()
     }
 }

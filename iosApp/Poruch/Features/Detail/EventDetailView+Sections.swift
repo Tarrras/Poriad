@@ -603,7 +603,7 @@ extension EventDetailView {
             RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Palette.hairline, lineWidth: scheme == .dark ? 1 : 0)
         }
         .overlay(alignment: .top) { PaperPerforation(color: Palette.hairline).padding(.horizontal, 22).padding(.top, 6) }
-        .shadow(color: .black.opacity(0.3), radius: 15, y: 10)
+        .floating(radius: 15)
         .padding(.horizontal, 10)
         .confirmationDialog(Copy.leave, isPresented: $confirmingLeave, titleVisibility: .hidden) {
             Button(Copy.leave, role: .destructive) { _ = actions.perform(.leave, on: event, signedIn: view.signedIn) }

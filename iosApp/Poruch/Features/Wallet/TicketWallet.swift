@@ -800,7 +800,7 @@ struct TicketsSection: View {
 
     private func card(_ ticket: WalletTicket) -> some View {
         WalletTicketCard(ticket: ticket, category: category(ticket))
-            .shadow(color: .black.opacity(0.28), radius: 12, y: 10)
+            .floating()
             .matchedGeometryEffect(id: ticket.id, in: stack)
     }
 

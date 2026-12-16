@@ -4,9 +4,6 @@ import Shared
 struct SettingsRoute: Hashable {}
 struct BlockedRoute: Hashable {}
 
-/// Зелений перемикач налаштувань (`.tg` превʼю).
-let settingsOn = paint(.sport)
-
 /// Назва рядка вузьким шрифтом і пояснення під нею.
 struct SettingLabel: View {
     let title: String

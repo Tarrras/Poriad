@@ -513,7 +513,7 @@ struct ChatView: View {
             .padding(.horizontal, 16).padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Palette.ink, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .shadow(color: .black.opacity(0.3), radius: 12, y: 10)
+            .floating()
             .padding(.horizontal, 24).padding(.bottom, 104)
             .transition(.move(edge: .bottom).combined(with: .opacity))
             .accessibilityHidden(true)

@@ -48,8 +48,8 @@ struct WelcomeFan: View {
                 .overlay(alignment: .bottom) { PaperPerforation().padding(.horizontal, 10).offset(y: 1.5) }
             VStack(alignment: .leading, spacing: 7) {
                 Text(label).font(PoruchFont.ticket(20)).foregroundStyle(Palette.paperInk).lineLimit(1).minimumScaleFactor(0.7)
-                Capsule().fill(Color(light: 0xE6DDCB, dark: 0xE6DDCB)).frame(width: 70, height: 5)
-                Capsule().fill(Color(light: 0xE6DDCB, dark: 0xE6DDCB)).frame(width: 44, height: 5)
+                Capsule().fill(Palette.paperRule).frame(width: 70, height: 5)
+                Capsule().fill(Palette.paperRule).frame(width: 44, height: 5)
             }
             .padding(.horizontal, 12).padding(.top, 14)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

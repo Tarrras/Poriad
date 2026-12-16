@@ -253,10 +253,6 @@ struct PassGenres: View {
 
 // MARK: - Штампи
 
-/// Чорнила по черзі серед зароблених штампів.
-private let stampInks: [Color] = [
-    Palette.paperInk, Color(light: 0xB3261E, dark: 0xB3261E), Color(light: 0x2747B0, dark: 0x2747B0), Color(light: 0x1F6B45, dark: 0x1F6B45)
-]
 private let stampAngles: [Double] = [-6, 4, -3, 7, -8, 5, -4, 6]
 
 struct PassStamps: View {
@@ -272,7 +268,7 @@ struct PassStamps: View {
                 .padding(.horizontal, 4)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                 ForEach(Array(stamps.enumerated()), id: \.offset) { index, progress in
-                    StampTile(progress: progress, ink: inks[index] >= 0 ? stampInks[inks[index] % stampInks.count] : nil,
+                    StampTile(progress: progress, ink: inks[index] >= 0 ? Palette.stampInks[inks[index] % Palette.stampInks.count] : nil,
                               angle: stampAngles[index % stampAngles.count])
                 }
             }

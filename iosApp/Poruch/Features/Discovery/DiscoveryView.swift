@@ -416,7 +416,7 @@ private struct CatchFromBar: View {
             }
             .padding(.leading, 14).padding(.trailing, 16).frame(minHeight: 50)
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .shadow(color: .black.opacity(0.18), radius: 5, y: 2)
+            .shadow(color: Palette.shadowBar, radius: 5, y: 2)
             .onDisappear { appModel?.exploreScreen.catchFrom(nil) }
         }
     }
