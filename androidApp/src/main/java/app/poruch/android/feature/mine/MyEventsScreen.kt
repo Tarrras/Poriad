@@ -61,7 +61,6 @@ import app.poruch.domain.MyEventsTab
 import app.poruch.domain.RatingRules
 import app.poruch.domain.SeatLayout
 import app.poruch.domain.ShareMode
-import app.poruch.domain.ShareRules
 import app.poruch.domain.WalletTicket
 import app.poruch.shared.MyEventsScreenState
 import kotlin.time.Clock
@@ -200,7 +199,7 @@ private fun MineContent(state: MyEventsState, tab: MyEventsTab, onIntent: (MyEve
                             lead, unread, screen.queueOf(lead.id),
                             screen.requestsFor(lead.id).filter { !(declining?.eventId == it.eventId && declining.userId == it.userId) },
                             declining?.takeIf { it.eventId == lead.id },
-                            screen.mutating, onIntent
+                            screen.mutating, screen.shareMode(lead.id), onIntent
                         )
                     } else GoingPanel(lead, screen.tickets.firstOrNull { it.eventId == lead.id }, unread, onIntent)
                 }
@@ -359,6 +358,7 @@ private fun OrganizerPanel(
     requests: List<JoinRequest>,
     declined: JoinRequest?,
     mutating: Boolean,
+    share: ShareMode,
     onIntent: (MyEventsIntent) -> Unit
 ) {
     val countdown = rememberCountdown(event, withinDays = Countdown.TICKET_DAYS)
@@ -395,7 +395,7 @@ private fun OrganizerPanel(
             PanelButton(if (unread > 0) "$writeAll · $unread" else writeAll, { onIntent(MyEventsIntent.OpenChat(event.id)) }, modifier)
             PanelButton(
                 stringResource(R.string.mine_link), { onIntent(MyEventsIntent.Share(event)) }, modifier, filled = false,
-                description = stringResource(if (event.promotes()) R.string.share_promote else R.string.share_friend)
+                description = stringResource(share.label)
             )
         }
     }
@@ -410,7 +410,7 @@ private fun RowItem(event: Event, state: MyEventsState, tab: MyEventsTab, onInte
     val asks = if (organizing) screen.requestsFor(event.id).size else 0
     val room = event.gathering
     var menu by remember(event.id) { mutableStateOf(false) }
-    val share = stringResource(if (event.promotes()) R.string.share_promote else R.string.share_friend)
+    val share = stringResource(screen.shareMode(event.id).label)
     val items = when {
         organizing -> listOfNotNull(
             (stringResource(R.string.repeat_event) to { onIntent(MyEventsIntent.Repeat(event)) }).takeIf { event.isOwnMeetup },
@@ -493,7 +493,7 @@ private fun ActionsMenu(expanded: Boolean, onDismiss: () -> Unit, items: List<Pa
 }
 
 // Та сама умова, що на деталях: організатор тут — я.
-private fun Event.promotes() = ShareRules.mode(this, gathering?.organizerId, Clock.System.now()) == ShareMode.PROMOTE
+private val ShareMode.label get() = if (this == ShareMode.PROMOTE) R.string.share_promote else R.string.share_friend
 
 // Спільнотна подія, а не пошук компанії на афішу.
 
