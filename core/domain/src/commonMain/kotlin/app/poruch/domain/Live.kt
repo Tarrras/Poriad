@@ -101,7 +101,7 @@ enum class DraftPart {
 
     companion object {
         /** [problems] — те, що редактор уже рахує для публікації. */
-        fun ready(problems: Collection<DraftField>): List<DraftPart> =
+        fun ready(problems: List<DraftField>): List<DraftPart> =
             entries.filter { part -> problems.none { it.part == part } }
     }
 }
