@@ -70,11 +70,12 @@ class MyEventsPresenter(
         app.loadMyEventsIfStale()
     }
 
+    /** Початкове значення — згортка поточного стану, а не `Empty`: без кадру порожніх «Моїх подій». */
     val state: StateFlow<MyEventsScreenState> = combine(
         app.state.distinctUntilChanged { old, new -> sameInputs(old, new) }, minutes
     ) { shared, _ -> derive(shared) }
         .flowOn(compute)
-        .stateIn(scope, SharingStarted.Eagerly, MyEventsScreenState.Empty)
+        .stateIn(scope, SharingStarted.Eagerly, derive(app.state.value))
 
     fun observe(onChange: (MyEventsScreenState) -> Unit): Subscription {
         val job = scope.launch { state.collect { onChange(it) } }
