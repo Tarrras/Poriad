@@ -68,18 +68,17 @@ struct OnboardingView: View {
         }
         .sheet(isPresented: $citySearch) { CitySearchView().presentationDetents([.medium, .large]) }
         .onChange(of: model.root.districts, initial: true) { _, all in
-            districts = all.filter { !$0.isLocality }.sorted { $0.name < $1.name }
+            districts = OnboardingFlow.shared.districts(all: all)
             places = []
         }
         .onAppear {
             guard let taste = model.root.taste else { return }
-            // «Кіно» сховане з вибору, поки вимкнений прапорець `cinema`, тож і зі збереженого смаку його знімаємо —
-            // інакше його не прибрати. Повернути разом з плиткою.
-            interests = taste.interests.filter { $0 != .cinema }
-            times = taste.times
-            crowd = taste.crowd
-            purpose = taste.purpose
-            if purpose != nil || !interests.isEmpty || !times.isEmpty || crowd != .any { step = .purpose }
+            let answers = OnboardingAnswers.companion.from(taste: taste)
+            interests = answers.interests
+            times = answers.times
+            crowd = answers.crowd
+            purpose = answers.purpose
+            step = OnboardingFlow.shared.firstStep(taste: taste)
         }
     }
 
@@ -414,11 +413,7 @@ struct OnboardingView: View {
 
     private var oftenStep: some View {
         let category = templates.first?.category ?? .games
-        let dates = switch often {
-        case .weekly: SeriesDates.upcoming(12, every: 7)
-        case .monthly: SeriesDates.upcoming(3, every: 28)
-        default: SeriesDates.upcoming(1, every: 7)
-        }
+        let dates = SeriesDates.upcoming(Int(often.previewDates), every: Int(often.previewEveryDays))
         return question(Copy.onboarding_often_title, Copy.onboarding_often_hint) {
             PillPicker(options: [(Frequency.once, Copy.onboarding_often_once), (.monthly, Copy.onboarding_often_monthly),
                                  (.weekly, Copy.onboarding_often_weekly)], selection: $often)
