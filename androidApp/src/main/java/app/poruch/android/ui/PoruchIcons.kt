@@ -368,6 +368,350 @@ object PoruchIcons {
             .build()
     }
 
+    /** Головна: дім із дверима-аркою одним контуром. */
+    val tabHome: ImageVector by lazy {
+        builder("tabHome")
+            .stroke {
+                moveTo(4f, 10.4f)
+                lineTo(12f, 4f)
+                lineTo(20f, 10.4f)
+                lineTo(20f, 19f)
+                curveTo(20f, 19.884f, 19.284f, 20.6f, 18.4f, 20.6f)
+                lineTo(15f, 20.6f)
+                lineTo(15f, 16.5f)
+                curveTo(15f, 14.843f, 13.657f, 13.5f, 12f, 13.5f)
+                curveTo(10.343f, 13.5f, 9f, 14.843f, 9f, 16.5f)
+                lineTo(9f, 20.6f)
+                lineTo(5.6f, 20.6f)
+                curveTo(4.716f, 20.6f, 4f, 19.884f, 4f, 19f)
+                close()
+            }
+            .build()
+    }
+
+    /** Головна, вибрана: двері лишаються вирізом у контурі. */
+    val tabHomeOn: ImageVector by lazy {
+        builder("tabHomeOn")
+            .punch {
+                moveTo(4f, 10.4f)
+                lineTo(12f, 4f)
+                lineTo(20f, 10.4f)
+                lineTo(20f, 19f)
+                curveTo(20f, 19.884f, 19.284f, 20.6f, 18.4f, 20.6f)
+                lineTo(15f, 20.6f)
+                lineTo(15f, 16.5f)
+                curveTo(15f, 14.843f, 13.657f, 13.5f, 12f, 13.5f)
+                curveTo(10.343f, 13.5f, 9f, 14.843f, 9f, 16.5f)
+                lineTo(9f, 20.6f)
+                lineTo(5.6f, 20.6f)
+                curveTo(4.716f, 20.6f, 4f, 19.884f, 4f, 19f)
+                close()
+            }
+            .stroke {
+                moveTo(4f, 10.4f)
+                lineTo(12f, 4f)
+                lineTo(20f, 10.4f)
+                lineTo(20f, 19f)
+                curveTo(20f, 19.884f, 19.284f, 20.6f, 18.4f, 20.6f)
+                lineTo(15f, 20.6f)
+                lineTo(15f, 16.5f)
+                curveTo(15f, 14.843f, 13.657f, 13.5f, 12f, 13.5f)
+                curveTo(10.343f, 13.5f, 9f, 14.843f, 9f, 16.5f)
+                lineTo(9f, 20.6f)
+                lineTo(5.6f, 20.6f)
+                curveTo(4.716f, 20.6f, 4f, 19.884f, 4f, 19f)
+                close()
+            }
+            .build()
+    }
+
+    /** Мапа: мітка над лінією землі. */
+    val tabMap: ImageVector by lazy {
+        builder("tabMap")
+            .stroke {
+                moveTo(12f, 17.6f)
+                curveTo(12f, 17.6f, 6.4f, 12.9f, 6.4f, 8.4f)
+                curveTo(6.4f, 5.307f, 8.907f, 2.8f, 12f, 2.8f)
+                curveTo(15.093f, 2.8f, 17.6f, 5.307f, 17.6f, 8.4f)
+                curveTo(17.6f, 12.9f, 12f, 17.6f, 12f, 17.6f)
+                close()
+                moveTo(9.9f, 8.4f)
+                curveTo(9.9f, 7.24f, 10.84f, 6.3f, 12f, 6.3f)
+                curveTo(13.16f, 6.3f, 14.1f, 7.24f, 14.1f, 8.4f)
+                curveTo(14.1f, 9.56f, 13.16f, 10.5f, 12f, 10.5f)
+                curveTo(10.84f, 10.5f, 9.9f, 9.56f, 9.9f, 8.4f)
+                close()
+                moveTo(8.4f, 20.6f)
+                lineTo(15.6f, 20.6f)
+            }
+            .build()
+    }
+
+    /** Мапа, вибрана: залита мітка з діркою. */
+    val tabMapOn: ImageVector by lazy {
+        builder("tabMapOn")
+            .punch {
+                moveTo(12f, 17.6f)
+                curveTo(12f, 17.6f, 6.4f, 12.9f, 6.4f, 8.4f)
+                curveTo(6.4f, 5.307f, 8.907f, 2.8f, 12f, 2.8f)
+                curveTo(15.093f, 2.8f, 17.6f, 5.307f, 17.6f, 8.4f)
+                curveTo(17.6f, 12.9f, 12f, 17.6f, 12f, 17.6f)
+                close()
+                moveTo(10.1f, 8.4f)
+                curveTo(10.1f, 7.351f, 10.951f, 6.5f, 12f, 6.5f)
+                curveTo(13.049f, 6.5f, 13.9f, 7.351f, 13.9f, 8.4f)
+                curveTo(13.9f, 9.449f, 13.049f, 10.3f, 12f, 10.3f)
+                curveTo(10.951f, 10.3f, 10.1f, 9.449f, 10.1f, 8.4f)
+                close()
+            }
+            .stroke {
+                moveTo(12f, 17.6f)
+                curveTo(12f, 17.6f, 6.4f, 12.9f, 6.4f, 8.4f)
+                curveTo(6.4f, 5.307f, 8.907f, 2.8f, 12f, 2.8f)
+                curveTo(15.093f, 2.8f, 17.6f, 5.307f, 17.6f, 8.4f)
+                curveTo(17.6f, 12.9f, 12f, 17.6f, 12f, 17.6f)
+                close()
+                moveTo(8.4f, 20.6f)
+                lineTo(15.6f, 20.6f)
+            }
+            .build()
+    }
+
+    /** Мої події: квиток із корінцем праворуч, як «+» у таббарі. */
+    val tabMine: ImageVector by lazy {
+        builder("tabMine")
+            .fill {
+                moveTo(14.125f, 9.4f)
+                curveTo(14.125f, 8.917f, 14.517f, 8.525f, 15f, 8.525f)
+                curveTo(15.483f, 8.525f, 15.875f, 8.917f, 15.875f, 9.4f)
+                curveTo(15.875f, 9.883f, 15.483f, 10.275f, 15f, 10.275f)
+                curveTo(14.517f, 10.275f, 14.125f, 9.883f, 14.125f, 9.4f)
+                close()
+                moveTo(14.125f, 12f)
+                curveTo(14.125f, 11.517f, 14.517f, 11.125f, 15f, 11.125f)
+                curveTo(15.483f, 11.125f, 15.875f, 11.517f, 15.875f, 12f)
+                curveTo(15.875f, 12.483f, 15.483f, 12.875f, 15f, 12.875f)
+                curveTo(14.517f, 12.875f, 14.125f, 12.483f, 14.125f, 12f)
+                close()
+                moveTo(14.125f, 14.6f)
+                curveTo(14.125f, 14.117f, 14.517f, 13.725f, 15f, 13.725f)
+                curveTo(15.483f, 13.725f, 15.875f, 14.117f, 15.875f, 14.6f)
+                curveTo(15.875f, 15.083f, 15.483f, 15.475f, 15f, 15.475f)
+                curveTo(14.517f, 15.475f, 14.125f, 15.083f, 14.125f, 14.6f)
+                close()
+            }
+            .stroke {
+                moveTo(5f, 5.5f)
+                lineTo(13.1f, 5.5f)
+                curveTo(13.1f, 6.549f, 13.951f, 7.4f, 15f, 7.4f)
+                curveTo(16.049f, 7.4f, 16.9f, 6.549f, 16.9f, 5.5f)
+                lineTo(19f, 5.5f)
+                curveTo(20.105f, 5.5f, 21f, 6.395f, 21f, 7.5f)
+                lineTo(21f, 16.5f)
+                curveTo(21f, 17.605f, 20.105f, 18.5f, 19f, 18.5f)
+                lineTo(16.9f, 18.5f)
+                curveTo(16.9f, 17.451f, 16.049f, 16.6f, 15f, 16.6f)
+                curveTo(13.951f, 16.6f, 13.1f, 17.451f, 13.1f, 18.5f)
+                lineTo(5f, 18.5f)
+                curveTo(3.895f, 18.5f, 3f, 17.605f, 3f, 16.5f)
+                lineTo(3f, 7.5f)
+                curveTo(3f, 6.395f, 3.895f, 5.5f, 5f, 5.5f)
+                close()
+                moveTo(6.5f, 10f)
+                lineTo(11f, 10f)
+                moveTo(6.5f, 13.8f)
+                lineTo(9.3f, 13.8f)
+            }
+            .build()
+    }
+
+    /** Мої події, вибрана: перфорація й рядки вирізані. */
+    val tabMineOn: ImageVector by lazy {
+        builder("tabMineOn")
+            .punch {
+                moveTo(5f, 5.5f)
+                lineTo(13.1f, 5.5f)
+                curveTo(13.1f, 6.549f, 13.951f, 7.4f, 15f, 7.4f)
+                curveTo(16.049f, 7.4f, 16.9f, 6.549f, 16.9f, 5.5f)
+                lineTo(19f, 5.5f)
+                curveTo(20.105f, 5.5f, 21f, 6.395f, 21f, 7.5f)
+                lineTo(21f, 16.5f)
+                curveTo(21f, 17.605f, 20.105f, 18.5f, 19f, 18.5f)
+                lineTo(16.9f, 18.5f)
+                curveTo(16.9f, 17.451f, 16.049f, 16.6f, 15f, 16.6f)
+                curveTo(13.951f, 16.6f, 13.1f, 17.451f, 13.1f, 18.5f)
+                lineTo(5f, 18.5f)
+                curveTo(3.895f, 18.5f, 3f, 17.605f, 3f, 16.5f)
+                lineTo(3f, 7.5f)
+                curveTo(3f, 6.395f, 3.895f, 5.5f, 5f, 5.5f)
+                close()
+                moveTo(14.1f, 9.4f)
+                curveTo(14.1f, 8.903f, 14.503f, 8.5f, 15f, 8.5f)
+                curveTo(15.497f, 8.5f, 15.9f, 8.903f, 15.9f, 9.4f)
+                curveTo(15.9f, 9.897f, 15.497f, 10.3f, 15f, 10.3f)
+                curveTo(14.503f, 10.3f, 14.1f, 9.897f, 14.1f, 9.4f)
+                close()
+                moveTo(14.1f, 12f)
+                curveTo(14.1f, 11.503f, 14.503f, 11.1f, 15f, 11.1f)
+                curveTo(15.497f, 11.1f, 15.9f, 11.503f, 15.9f, 12f)
+                curveTo(15.9f, 12.497f, 15.497f, 12.9f, 15f, 12.9f)
+                curveTo(14.503f, 12.9f, 14.1f, 12.497f, 14.1f, 12f)
+                close()
+                moveTo(14.1f, 14.6f)
+                curveTo(14.1f, 14.103f, 14.503f, 13.7f, 15f, 13.7f)
+                curveTo(15.497f, 13.7f, 15.9f, 14.103f, 15.9f, 14.6f)
+                curveTo(15.9f, 15.097f, 15.497f, 15.5f, 15f, 15.5f)
+                curveTo(14.503f, 15.5f, 14.1f, 15.097f, 14.1f, 14.6f)
+                close()
+                moveTo(6.5f, 9.125f)
+                lineTo(11f, 9.125f)
+                curveTo(11.483f, 9.125f, 11.875f, 9.517f, 11.875f, 10f)
+                lineTo(11.875f, 10f)
+                curveTo(11.875f, 10.483f, 11.483f, 10.875f, 11f, 10.875f)
+                lineTo(6.5f, 10.875f)
+                curveTo(6.017f, 10.875f, 5.625f, 10.483f, 5.625f, 10f)
+                lineTo(5.625f, 10f)
+                curveTo(5.625f, 9.517f, 6.017f, 9.125f, 6.5f, 9.125f)
+                close()
+                moveTo(6.5f, 12.925f)
+                lineTo(9.3f, 12.925f)
+                curveTo(9.783f, 12.925f, 10.175f, 13.317f, 10.175f, 13.8f)
+                lineTo(10.175f, 13.8f)
+                curveTo(10.175f, 14.283f, 9.783f, 14.675f, 9.3f, 14.675f)
+                lineTo(6.5f, 14.675f)
+                curveTo(6.017f, 14.675f, 5.625f, 14.283f, 5.625f, 13.8f)
+                lineTo(5.625f, 13.8f)
+                curveTo(5.625f, 13.317f, 6.017f, 12.925f, 6.5f, 12.925f)
+                close()
+            }
+            .stroke {
+                moveTo(5f, 5.5f)
+                lineTo(13.1f, 5.5f)
+                curveTo(13.1f, 6.549f, 13.951f, 7.4f, 15f, 7.4f)
+                curveTo(16.049f, 7.4f, 16.9f, 6.549f, 16.9f, 5.5f)
+                lineTo(19f, 5.5f)
+                curveTo(20.105f, 5.5f, 21f, 6.395f, 21f, 7.5f)
+                lineTo(21f, 16.5f)
+                curveTo(21f, 17.605f, 20.105f, 18.5f, 19f, 18.5f)
+                lineTo(16.9f, 18.5f)
+                curveTo(16.9f, 17.451f, 16.049f, 16.6f, 15f, 16.6f)
+                curveTo(13.951f, 16.6f, 13.1f, 17.451f, 13.1f, 18.5f)
+                lineTo(5f, 18.5f)
+                curveTo(3.895f, 18.5f, 3f, 17.605f, 3f, 16.5f)
+                lineTo(3f, 7.5f)
+                curveTo(3f, 6.395f, 3.895f, 5.5f, 5f, 5.5f)
+                close()
+            }
+            .build()
+    }
+
+    /** Профіль: пропуск із прорізом і портретом. */
+    val tabProfile: ImageVector by lazy {
+        builder("tabProfile")
+            .stroke {
+                moveTo(8f, 3.5f)
+                lineTo(16f, 3.5f)
+                curveTo(17.381f, 3.5f, 18.5f, 4.619f, 18.5f, 6f)
+                lineTo(18.5f, 18f)
+                curveTo(18.5f, 19.381f, 17.381f, 20.5f, 16f, 20.5f)
+                lineTo(8f, 20.5f)
+                curveTo(6.619f, 20.5f, 5.5f, 19.381f, 5.5f, 18f)
+                lineTo(5.5f, 6f)
+                curveTo(5.5f, 4.619f, 6.619f, 3.5f, 8f, 3.5f)
+                close()
+                moveTo(10.6f, 6.8f)
+                lineTo(13.4f, 6.8f)
+                moveTo(9.8f, 11.4f)
+                curveTo(9.8f, 10.185f, 10.785f, 9.2f, 12f, 9.2f)
+                curveTo(13.215f, 9.2f, 14.2f, 10.185f, 14.2f, 11.4f)
+                curveTo(14.2f, 12.615f, 13.215f, 13.6f, 12f, 13.6f)
+                curveTo(10.785f, 13.6f, 9.8f, 12.615f, 9.8f, 11.4f)
+                close()
+                moveTo(8.6f, 17.4f)
+                curveTo(9.2f, 15.7f, 10.5f, 14.8f, 12f, 14.8f)
+                curveTo(13.5f, 14.8f, 14.8f, 15.7f, 15.4f, 17.4f)
+            }
+            .build()
+    }
+
+    /** Профіль, вибрана: проріз і силует вирізані з пропуску. */
+    val tabProfileOn: ImageVector by lazy {
+        builder("tabProfileOn")
+            .punch {
+                moveTo(8f, 3.5f)
+                lineTo(16f, 3.5f)
+                curveTo(17.381f, 3.5f, 18.5f, 4.619f, 18.5f, 6f)
+                lineTo(18.5f, 18f)
+                curveTo(18.5f, 19.381f, 17.381f, 20.5f, 16f, 20.5f)
+                lineTo(8f, 20.5f)
+                curveTo(6.619f, 20.5f, 5.5f, 19.381f, 5.5f, 18f)
+                lineTo(5.5f, 6f)
+                curveTo(5.5f, 4.619f, 6.619f, 3.5f, 8f, 3.5f)
+                close()
+                moveTo(10.6f, 5.925f)
+                lineTo(13.4f, 5.925f)
+                curveTo(13.883f, 5.925f, 14.275f, 6.317f, 14.275f, 6.8f)
+                lineTo(14.275f, 6.8f)
+                curveTo(14.275f, 7.283f, 13.883f, 7.675f, 13.4f, 7.675f)
+                lineTo(10.6f, 7.675f)
+                curveTo(10.117f, 7.675f, 9.725f, 7.283f, 9.725f, 6.8f)
+                lineTo(9.725f, 6.8f)
+                curveTo(9.725f, 6.317f, 10.117f, 5.925f, 10.6f, 5.925f)
+                close()
+                moveTo(9.6f, 11.4f)
+                curveTo(9.6f, 10.075f, 10.675f, 9f, 12f, 9f)
+                curveTo(13.325f, 9f, 14.4f, 10.075f, 14.4f, 11.4f)
+                curveTo(14.4f, 12.725f, 13.325f, 13.8f, 12f, 13.8f)
+                curveTo(10.675f, 13.8f, 9.6f, 12.725f, 9.6f, 11.4f)
+                close()
+                moveTo(8.6f, 17.4f)
+                curveTo(9.2f, 15.7f, 10.5f, 14.8f, 12f, 14.8f)
+                curveTo(13.5f, 14.8f, 14.8f, 15.7f, 15.4f, 17.4f)
+                close()
+            }
+            .stroke {
+                moveTo(8f, 3.5f)
+                lineTo(16f, 3.5f)
+                curveTo(17.381f, 3.5f, 18.5f, 4.619f, 18.5f, 6f)
+                lineTo(18.5f, 18f)
+                curveTo(18.5f, 19.381f, 17.381f, 20.5f, 16f, 20.5f)
+                lineTo(8f, 20.5f)
+                curveTo(6.619f, 20.5f, 5.5f, 19.381f, 5.5f, 18f)
+                lineTo(5.5f, 6f)
+                curveTo(5.5f, 4.619f, 6.619f, 3.5f, 8f, 3.5f)
+                close()
+            }
+            .build()
+    }
+
+    /** Жирний плюс на корінці таббара. */
+    val plusBold: ImageVector by lazy {
+        builder("plusBold")
+            .fill {
+                moveTo(12f, 4.4f)
+                lineTo(12f, 4.4f)
+                curveTo(12.718f, 4.4f, 13.3f, 4.982f, 13.3f, 5.7f)
+                lineTo(13.3f, 18.3f)
+                curveTo(13.3f, 19.018f, 12.718f, 19.6f, 12f, 19.6f)
+                lineTo(12f, 19.6f)
+                curveTo(11.282f, 19.6f, 10.7f, 19.018f, 10.7f, 18.3f)
+                lineTo(10.7f, 5.7f)
+                curveTo(10.7f, 4.982f, 11.282f, 4.4f, 12f, 4.4f)
+                close()
+                moveTo(5.7f, 10.7f)
+                lineTo(18.3f, 10.7f)
+                curveTo(19.018f, 10.7f, 19.6f, 11.282f, 19.6f, 12f)
+                lineTo(19.6f, 12f)
+                curveTo(19.6f, 12.718f, 19.018f, 13.3f, 18.3f, 13.3f)
+                lineTo(5.7f, 13.3f)
+                curveTo(4.982f, 13.3f, 4.4f, 12.718f, 4.4f, 12f)
+                lineTo(4.4f, 12f)
+                curveTo(4.4f, 11.282f, 4.982f, 10.7f, 5.7f, 10.7f)
+                close()
+            }
+            .build()
+    }
+
     val search: ImageVector by lazy {
         builder("search")
             .stroke {
@@ -617,30 +961,6 @@ object PoruchIcons {
                 close()
                 moveTo(12f, 7.5f)
                 lineTo(12f, 13f)
-            }
-            .build()
-    }
-
-    /** Ⓘ: коло «alert», перевернуте — крапка вгорі, риска під нею. */
-    val info: ImageVector by lazy {
-        builder("info")
-            .fill {
-                moveTo(10.75f, 7.6f)
-                curveTo(10.75f, 8.29f, 11.31f, 8.85f, 12f, 8.85f)
-                curveTo(12.69f, 8.85f, 13.25f, 8.29f, 13.25f, 7.6f)
-                curveTo(13.25f, 6.91f, 12.69f, 6.35f, 12f, 6.35f)
-                curveTo(11.31f, 6.35f, 10.75f, 6.91f, 10.75f, 7.6f)
-                close()
-            }
-            .stroke {
-                moveTo(3.5f, 12f)
-                curveTo(3.5f, 7.306f, 7.306f, 3.5f, 12f, 3.5f)
-                curveTo(16.694f, 3.5f, 20.5f, 7.306f, 20.5f, 12f)
-                curveTo(20.5f, 16.694f, 16.694f, 20.5f, 12f, 20.5f)
-                curveTo(7.306f, 20.5f, 3.5f, 16.694f, 3.5f, 12f)
-                close()
-                moveTo(12f, 11f)
-                lineTo(12f, 16.5f)
             }
             .build()
     }
@@ -1497,38 +1817,6 @@ object PoruchIcons {
             .build()
     }
 
-    /** Відео: ▶ на мініатюрі й у каруселі. */
-    val play: ImageVector by lazy {
-        builder("play")
-            .fill {
-                moveTo(8f, 5.5f)
-                lineTo(19f, 12f)
-                lineTo(8f, 18.5f)
-                close()
-            }
-            .build()
-    }
-
-    /** «Ще дії»: три крапки в ряд, як системне меню. */
-    val more: ImageVector by lazy {
-        builder("more")
-            .fill {
-                moveTo(7.1f, 12f)
-                arcToRelative(1.6f, 1.6f, 0f, true, true, -3.2f, 0f)
-                arcToRelative(1.6f, 1.6f, 0f, true, true, 3.2f, 0f)
-                close()
-                moveTo(13.6f, 12f)
-                arcToRelative(1.6f, 1.6f, 0f, true, true, -3.2f, 0f)
-                arcToRelative(1.6f, 1.6f, 0f, true, true, 3.2f, 0f)
-                close()
-                moveTo(20.1f, 12f)
-                arcToRelative(1.6f, 1.6f, 0f, true, true, -3.2f, 0f)
-                arcToRelative(1.6f, 1.6f, 0f, true, true, 3.2f, 0f)
-                close()
-            }
-            .build()
-    }
-
     /** «Назад» у шапці. */
     val arrowLeft: ImageVector by lazy {
         builder("arrowLeft")
@@ -1555,6 +1843,68 @@ object PoruchIcons {
                 moveTo(10.5f, 8.5f)
                 lineTo(14f, 12f)
                 lineTo(10.5f, 15.5f)
+            }
+            .build()
+    }
+
+    /** Ⓘ: коло «alert», перевернуте — крапка вгорі, риска під нею. */
+    val info: ImageVector by lazy {
+        builder("info")
+            .fill {
+                moveTo(10.75f, 7.6f)
+                curveTo(10.75f, 6.91f, 11.31f, 6.35f, 12f, 6.35f)
+                curveTo(12.69f, 6.35f, 13.25f, 6.91f, 13.25f, 7.6f)
+                curveTo(13.25f, 8.29f, 12.69f, 8.85f, 12f, 8.85f)
+                curveTo(11.31f, 8.85f, 10.75f, 8.29f, 10.75f, 7.6f)
+                close()
+            }
+            .stroke {
+                moveTo(3.5f, 12f)
+                curveTo(3.5f, 7.306f, 7.306f, 3.5f, 12f, 3.5f)
+                curveTo(16.694f, 3.5f, 20.5f, 7.306f, 20.5f, 12f)
+                curveTo(20.5f, 16.694f, 16.694f, 20.5f, 12f, 20.5f)
+                curveTo(7.306f, 20.5f, 3.5f, 16.694f, 3.5f, 12f)
+                close()
+                moveTo(12f, 11f)
+                lineTo(12f, 16.5f)
+            }
+            .build()
+    }
+
+    /** Відео: ▶ на мініатюрі й у каруселі. */
+    val play: ImageVector by lazy {
+        builder("play")
+            .fill {
+                moveTo(8f, 5.5f)
+                lineTo(19f, 12f)
+                lineTo(8f, 18.5f)
+                close()
+            }
+            .build()
+    }
+
+    /** «Ще дії»: три крапки в ряд, як системне меню. */
+    val more: ImageVector by lazy {
+        builder("more")
+            .fill {
+                moveTo(3.9f, 12f)
+                curveTo(3.9f, 11.116f, 4.616f, 10.4f, 5.5f, 10.4f)
+                curveTo(6.384f, 10.4f, 7.1f, 11.116f, 7.1f, 12f)
+                curveTo(7.1f, 12.884f, 6.384f, 13.6f, 5.5f, 13.6f)
+                curveTo(4.616f, 13.6f, 3.9f, 12.884f, 3.9f, 12f)
+                close()
+                moveTo(10.4f, 12f)
+                curveTo(10.4f, 11.116f, 11.116f, 10.4f, 12f, 10.4f)
+                curveTo(12.884f, 10.4f, 13.6f, 11.116f, 13.6f, 12f)
+                curveTo(13.6f, 12.884f, 12.884f, 13.6f, 12f, 13.6f)
+                curveTo(11.116f, 13.6f, 10.4f, 12.884f, 10.4f, 12f)
+                close()
+                moveTo(16.9f, 12f)
+                curveTo(16.9f, 11.116f, 17.616f, 10.4f, 18.5f, 10.4f)
+                curveTo(19.384f, 10.4f, 20.1f, 11.116f, 20.1f, 12f)
+                curveTo(20.1f, 12.884f, 19.384f, 13.6f, 18.5f, 13.6f)
+                curveTo(17.616f, 13.6f, 16.9f, 12.884f, 16.9f, 12f)
+                close()
             }
             .build()
     }

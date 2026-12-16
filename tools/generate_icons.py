@@ -72,6 +72,28 @@ def rounded_rect(x, y, w, h, r):
     ]
 
 
+def arc(cx, cy, r, a0, a1):
+    """Дуга кубічними сегментами до 90°. Кути в градусах екрана (0 — праворуч, 90 — донизу), продовжує поточний підшлях."""
+    from math import cos, radians, sin, tan
+
+    steps = max(1, int(-(-abs(a1 - a0) // 90)))
+    out = []
+    for i in range(steps):
+        t0 = radians(a0 + (a1 - a0) * i / steps)
+        t1 = radians(a0 + (a1 - a0) * (i + 1) / steps)
+        k = 4 / 3 * tan((t1 - t0) / 4) * r
+        x0, y0 = cx + r * cos(t0), cy + r * sin(t0)
+        x3, y3 = cx + r * cos(t1), cy + r * sin(t1)
+        out.append(curve(x0 - k * sin(t0), y0 + k * cos(t0), x3 + k * sin(t1), y3 - k * cos(t1), x3, y3))
+    return out
+
+
+def capsule(x0, y0, x1, y1, w=1.75):
+    """Горизонтальна чи вертикальна риска як фігура: виріз у залитій іконці замість штриха."""
+    h = w / 2
+    return rounded_rect(min(x0, x1) - h, min(y0, y1) - h, abs(x1 - x0) + w, abs(y1 - y0) + w, h)
+
+
 def flat(groups):
     """Зливає кілька підшляхів в один шлях для однієї even-odd заливки."""
     return [command for group in groups for command in group]
@@ -288,6 +310,52 @@ icon(
     ],
     doc="Голова й плечі, відкриті знизу, щоб стояти на базовій лінії.",
 )
+
+# ---- Таббар-квиток: контур для звичайної вкладки, «On» — залита для вибраної, деталі в ній вирізані.
+
+TAB_HOME = [
+    move(4.0, 10.4), line(12.0, 4.0), line(20.0, 10.4), line(20.0, 19.0),
+    *arc(18.4, 19.0, 1.6, 0, 90), line(15.0, 20.6), line(15.0, 16.5),
+    *arc(12.0, 16.5, 3.0, 0, -180), line(9.0, 20.6), line(5.6, 20.6),
+    *arc(5.6, 19.0, 1.6, 90, 180), close(),
+]
+TAB_PIN = [
+    move(12.0, 17.6), curve(12.0, 17.6, 6.4, 12.9, 6.4, 8.4),
+    *arc(12.0, 8.4, 5.6, 180, 360), curve(17.6, 12.9, 12.0, 17.6, 12.0, 17.6), close(),
+]
+TAB_TICKET = [
+    move(5.0, 5.5), line(13.1, 5.5), *arc(15.0, 5.5, 1.9, 180, 0), line(19.0, 5.5),
+    *arc(19.0, 7.5, 2.0, 270, 360), line(21.0, 16.5), *arc(19.0, 16.5, 2.0, 0, 90),
+    line(16.9, 18.5), *arc(15.0, 18.5, 1.9, 0, -180), line(5.0, 18.5),
+    *arc(5.0, 16.5, 2.0, 90, 180), line(3.0, 7.5), *arc(5.0, 7.5, 2.0, 180, 270), close(),
+]
+TAB_PASS = rounded_rect(5.5, 3.5, 13.0, 17.0, 2.5)
+TAB_SHOULDERS = [move(8.6, 17.4), curve(9.2, 15.7, 10.5, 14.8, 12.0, 14.8), curve(13.5, 14.8, 14.8, 15.7, 15.4, 17.4)]
+
+icon("tabHome", stroke=[TAB_HOME], doc="Головна: дім із дверима-аркою одним контуром.")
+icon("tabHomeOn", stroke=[TAB_HOME], punch=[TAB_HOME], doc="Головна, вибрана: двері лишаються вирізом у контурі.")
+icon("tabMap", stroke=[TAB_PIN, circle(12.0, 8.4, 2.1), [move(8.4, 20.6), line(15.6, 20.6)]], doc="Мапа: мітка над лінією землі.")
+icon("tabMapOn", stroke=[TAB_PIN, [move(8.4, 20.6), line(15.6, 20.6)]], punch=[flat([TAB_PIN, circle(12.0, 8.4, 1.9)])], doc="Мапа, вибрана: залита мітка з діркою.")
+icon(
+    "tabMine",
+    stroke=[TAB_TICKET, [move(6.5, 10.0), line(11.0, 10.0)], [move(6.5, 13.8), line(9.3, 13.8)]],
+    fill=[circle(15.0, 9.4, 0.875), circle(15.0, 12.0, 0.875), circle(15.0, 14.6, 0.875)],
+    doc="Мої події: квиток із корінцем праворуч, як «+» у таббарі.",
+)
+icon(
+    "tabMineOn",
+    stroke=[TAB_TICKET],
+    punch=[flat([TAB_TICKET, circle(15.0, 9.4, 0.9), circle(15.0, 12.0, 0.9), circle(15.0, 14.6, 0.9), capsule(6.5, 10.0, 11.0, 10.0), capsule(6.5, 13.8, 9.3, 13.8)])],
+    doc="Мої події, вибрана: перфорація й рядки вирізані.",
+)
+icon("tabProfile", stroke=[TAB_PASS, [move(10.6, 6.8), line(13.4, 6.8)], circle(12.0, 11.4, 2.2), TAB_SHOULDERS], doc="Профіль: пропуск із прорізом і портретом.")
+icon(
+    "tabProfileOn",
+    stroke=[TAB_PASS],
+    punch=[flat([TAB_PASS, capsule(10.6, 6.8, 13.4, 6.8), circle(12.0, 11.4, 2.4), TAB_SHOULDERS + [close()]])],
+    doc="Профіль, вибрана: проріз і силует вирізані з пропуску.",
+)
+icon("plusBold", fill=[rounded_rect(10.7, 4.4, 2.6, 15.2, 1.3), rounded_rect(4.4, 10.7, 15.2, 2.6, 1.3)], doc="Жирний плюс на корінці таббара.")
 
 # ---- Дії
 
@@ -569,6 +637,12 @@ icon("signIn", stroke=[polyline(11.0, 4.0, 19.0, 4.0, 19.0, 20.0, 11.0, 20.0), [
 
 
 # ---- Генератори коду
+
+
+
+icon("info", stroke=[circle(12.0, 12.0, 8.5), [move(12.0, 11.0), line(12.0, 16.5)]], fill=[circle(12.0, 7.6, 1.25)], doc="Ⓘ: коло «alert», перевернуте — крапка вгорі, риска під нею.")
+icon("play", fill=[[move(8.0, 5.5), line(19.0, 12.0), line(8.0, 18.5), close()]], doc="Відео: ▶ на мініатюрі й у каруселі.")
+icon("more", fill=[circle(5.5, 12.0, 1.6), circle(12.0, 12.0, 1.6), circle(18.5, 12.0, 1.6)], doc="«Ще дії»: три крапки в ряд, як системне меню.")
 
 
 def n(value):
