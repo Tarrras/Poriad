@@ -1440,6 +1440,12 @@
     <item quantity="other">ще %1$d вільного</item>
   </plurals>
   <string name="detail_seats_queue_next">далі черга</string>
+  <plurals name="detail_seats_outside">
+    <item quantity="one">%1$d місце — записані не через «Поряд»</item>
+    <item quantity="few">%1$d місця — записані не через «Поряд»</item>
+    <item quantity="many">%1$d місць — записані не через «Поряд»</item>
+    <item quantity="other">%1$d місця — записані не через «Поряд»</item>
+  </plurals>
   <string name="detail_bar_yours">Місце ваше</string>
   <string name="home_world_afisha">Афіша</string>
   <plurals name="home_day_events">
