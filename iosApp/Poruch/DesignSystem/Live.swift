@@ -444,16 +444,22 @@ struct StubTicket<Stub: View, Face: View>: View {
         let width = stub * min(max(scale, 1), 1.3)
         let shape = TicketShape(stub: width, radius: radius, notch: 10, leading: true)
         HStack(spacing: 0) {
-            stubContent().frame(width: width).frame(maxHeight: .infinity).background(paint)
+            stubContent().frame(width: width).frame(maxHeight: .infinity)
             content().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
-        .background(face)
+        // Корінець фарбуємо на всю площу квитка: окремий шар на ширину корінця під поворотом обрізався б власним круглим кутом.
+        .background { ZStack { face; StubArea(width: width).fill(paint) } }
         .overlay(alignment: .leading) { PaperPerforation(vertical: true, color: face).padding(.vertical, 12).offset(x: width - 1.5) }
         .clipShape(shape)
         .background { if drop { shape.fill(Palette.paperInk.opacity(0.2)).offset(y: 8) } }
         .overlay { if edged { shape.stroke(Palette.hairline, lineWidth: 1) } }
         .contentShape(shape)
     }
+}
+
+private struct StubArea: Shape {
+    let width: CGFloat
+    func path(in rect: CGRect) -> Path { Path(CGRect(x: rect.minX, y: rect.minY, width: width, height: rect.height)) }
 }
 
 extension StubTicket where Stub == StubClock {
