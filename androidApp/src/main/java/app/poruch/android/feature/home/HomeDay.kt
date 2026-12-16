@@ -37,6 +37,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
@@ -122,20 +123,21 @@ internal fun DayPanel(
             Modifier
                 .padding(horizontal = 20.dp)
                 .semantics(mergeDescendants = true) { heading() },
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.Bottom
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             val big = capped(104f, 1f)
+            // За базовою лінією, а не за низом рамки: у рамці числа є місце під виносні, і підпис звисав нижче цифр.
             RollingNumber(
                 count,
                 PoruchType.numeral.copy(
-                    color = tone.text, fontSize = big.sp, lineHeight = (big * 0.8f).sp, letterSpacing = (-0.03f * big).sp,
+                    color = tone.text, fontSize = big.sp, lineHeight = (big * 0.78f).sp, letterSpacing = (-0.03f * big).sp,
                     fontFeatureSettings = "tnum"
-                )
+                ),
+                Modifier.alignBy(LastBaseline)
             )
             val small = capped(27f)
             Text(
-                "$word\n$whenText", Modifier.padding(bottom = 3.dp), style = heavy(small, small * 0.98f, -0.01f * small),
+                "$word\n$whenText", Modifier.alignBy(LastBaseline), style = heavy(small, small * 0.98f, -0.01f * small),
                 color = tone.text
             )
         }

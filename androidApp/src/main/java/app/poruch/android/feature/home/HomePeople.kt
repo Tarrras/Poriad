@@ -36,6 +36,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -353,16 +354,15 @@ internal fun PeopleCount(rooms: Int, modifier: Modifier = Modifier) {
     val text = pluralStringResource(R.plurals.home_people_count, rooms, rooms)
     Row(
         modifier.clearAndSetSemantics { contentDescription = "$rooms " + text.replace('\n', ' '); heading() },
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.Bottom
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         val big = capped(66f, 1f)
         BasicText(
-            groupedNumber(rooms),
+            groupedNumber(rooms), Modifier.alignBy(LastBaseline),
             style = PoruchType.numeral.copy(color = colors.ink, fontSize = big.sp, lineHeight = (big * 0.8f).sp)
         )
         val small = capped(23f)
-        Text(text, style = heavy(small, small * 1.02f), color = colors.ink)
+        Text(text, Modifier.alignBy(LastBaseline), style = heavy(small, small * 1.02f), color = colors.ink)
     }
 }
 

@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import app.poruch.android.R
 import app.poruch.android.feature.editor.label
@@ -65,10 +66,11 @@ private const val TAB_MS = 500
 /** Кегель, вище якого великі слова й числа світу не ростуть: перемикач і число дня вже великі. */
 private const val WORLD_FONT_CAP = 1.3f
 
+// Через перетворювач шрифту щільності, а не ділення на fontScale: з Android 14 великі кеглі ростуть нелінійно, і ділення
+// робило число дня тим меншим, чим більший системний шрифт.
 @Composable
-internal fun capped(size: Float, cap: Float = WORLD_FONT_CAP): Float {
-    val scale = LocalDensity.current.fontScale
-    return size * scale.coerceAtMost(cap) / scale
+internal fun capped(size: Float, cap: Float = WORLD_FONT_CAP): Float = with(LocalDensity.current) {
+    minOf(size.sp.toDp(), (size * cap).dp).toSp().value
 }
 
 
