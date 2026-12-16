@@ -247,17 +247,6 @@ struct ScrimGlyph: View {
     }
 }
 
-struct ScrimButton: View {
-    let glyph: PoruchGlyph
-    let label: String
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) { ScrimGlyph(glyph: glyph).tapTarget() }
-            .buttonStyle(.plain)
-            .accessibilityLabel(label)
-    }
-}
-
 enum ReportTarget: String, Identifiable {
     case event, organizer, message, person
     var id: String { rawValue }
@@ -484,21 +473,6 @@ struct RatingsSummary: View {
             }
         }
         .foregroundStyle(Palette.ink)
-    }
-}
-
-struct Stars: View {
-    let score: Int
-    var size: CGFloat
-    var body: some View {
-        HStack(spacing: 2) {
-            ForEach(1...5, id: \.self) { value in
-                PoruchIcon(glyph: value <= score ? PoruchIcons.starFilled : PoruchIcons.star, size: 20)
-                    .font(.system(size: size)).foregroundStyle(value <= score ? Palette.brand : Palette.inkTertiary)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Copy.rate_star("\(score)"))
     }
 }
 

@@ -42,15 +42,6 @@ extension EventDetailView {
         }
     }
 
-    /// Афіша завжди підписана джерелом: атрибуція обов'язкова.
-    func coverMeta(_ event: Event, _ view: DetailScreenState) -> String {
-        var parts = [categoryName(event.category)]
-        if let listing = view.listing {
-            parts.append(listing.badge)
-        }
-        return parts.filter { !$0.isEmpty }.joined(separator: " · ")
-    }
-
     func restrictions(_ room: Gathering) -> some View {
         HStack(spacing: Space.sm) {
             if let limit = ageLimitLabel(room) { StatusBadge(text: limit, tone: .brand, glyph: PoruchIcons.person) }
@@ -1099,20 +1090,6 @@ extension EventDetailView {
                 }
             }
             .cardSurface()
-    }
-}
-
-private struct InviterLine: View {
-    let inviter: Inviter
-    @ScaledMetric(relativeTo: .body) private var avatar: CGFloat = 28
-    var body: some View {
-        HStack(spacing: Space.sm) {
-            Avatar(name: inviter.name, url: inviter.avatarUrl, size: min(avatar, 42))
-                .overlay(Circle().stroke(.white.opacity(0.85), lineWidth: 1.5))
-            Text(Copy.invite_from(inviter.name)).font(PoruchFont.button).foregroundStyle(.white)
-                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .combine)
     }
 }
 

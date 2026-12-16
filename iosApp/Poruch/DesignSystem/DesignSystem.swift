@@ -65,9 +65,6 @@ enum Palette {
     static let canvas = Color(light: 0xF3EEE4, dark: 0x14110D)
     static let canvasTint = Color(light: 0xE9E3D6, dark: 0x1B1712)
 
-    static let heroTop = canvas
-    static let heroBottom = canvas
-
     static let shadowSpot = Color(light: 0x000000, dark: 0x000000, lightAlpha: 0.10, darkAlpha: 0.40)
     static let shadowAmbient = Color(light: 0x000000, dark: 0x000000, lightAlpha: 0.06, darkAlpha: 0.30)
     /// Панель, що пливе над вмістом: липка панель, тост, готовність, картка мапи, квиток гаманця.
@@ -190,8 +187,6 @@ func categoryColor(_ category: EventCategory) -> Color {
     return Color(light: hue, dark: hue)
 }
 
-func categoryUIColor(_ category: EventCategory) -> UIColor { UIColor(rgb: categoryHues[category.key] ?? 0x6B675E) }
-
 /// Hex для стилю MapLibre через `Color.resolve(in:)`: `UIColor(Color).resolvedColor(with:)` з голою trait collection
 /// на iOS 18 віддає світлий варіант.
 func mapTokens(_ scheme: ColorScheme) -> MapTokens {
@@ -260,8 +255,6 @@ func categoryHeroGradient(_ category: EventCategory) -> LinearGradient {
         colors: [Color(UIColor(rgb: hue)), Color(UIColor(rgb: partner))], startPoint: .topLeading, endPoint: .bottomTrailing
     )
 }
-
-let heroGradient = LinearGradient(colors: [Palette.heroTop, Palette.heroBottom], startPoint: .top, endPoint: .bottom)
 
 let brandGradient = LinearGradient(colors: [Palette.brand, Palette.brand], startPoint: .top, endPoint: .bottom)
 
@@ -388,24 +381,6 @@ struct CardSurface: ViewModifier {
                     .strokeBorder(Palette.hairline, lineWidth: scheme == .dark ? 1 : 0)
             )
             .lifted(elevation)
-    }
-}
-
-struct GlassSurface: ViewModifier {
-    var radius: CGFloat = Corner.xl
-    /// Тінь під склом просвічує крізь нього (над мапою — сіра пляма); `false` лишає тінь лише назовні від форми.
-    var shadow = true
-    @Environment(\.colorScheme) private var scheme
-    func body(content: Content) -> some View {
-        content
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-            .background(Palette.surface.opacity(scheme == .dark ? 0.55 : 0.6), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .strokeBorder(scheme == .dark ? Palette.hairline : Color.white.opacity(0.6), lineWidth: 1)
-            )
-            .background { if !shadow { OuterShadow(radius: radius) } }
-            .lifted(shadow ? Elevation.overlay : 0)
     }
 }
 
@@ -555,7 +530,6 @@ extension View {
     func cardSurface(radius: CGFloat = Corner.lg, elevation: CGFloat = Elevation.card) -> some View {
         modifier(CardSurface(radius: radius, elevation: elevation))
     }
-    func glassSurface(radius: CGFloat = Corner.xl, shadow: Bool = true) -> some View { modifier(GlassSurface(radius: radius, shadow: shadow)) }
     func decorative() -> some View { accessibilityHidden(true) }
 }
 
