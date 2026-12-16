@@ -263,9 +263,10 @@ and drops the "write first" empty state.
   child job that "Start over" can cancel. While publishing, Close is ignored (a second "+" would publish the same draft
   again); the result is shown above the button, not as a banner. While the title is the person's own (no template), it
   repaints the ticket with `QuickEvent.guessCategory`; a template, an announcement fill or a guess bumps `EditorState.bump`,
-  which lifts the draft ticket. A `CreateStart` from onboarding is taken once in `init` for a new event: address and
-  approval go straight into the form; a template waits in `EditorState.start` until the screen sends `PickTemplate` with
-  its label (only the screen has strings), and the seats are applied after it.
+  which lifts the draft ticket. A `CreateStart` from onboarding is taken once in `init` for a new event and turned into
+  a `DraftStart` by the core `applyTo` over the restored draft (onboarding only turns hidden address and approval on, never
+  off): address and approval go straight into the form; a template waits in `EditorState.start` until the screen sends
+  `PickTemplate` with its label (only the screen has strings), and the seats are applied after it.
 - **EditorForm** keeps raw strings (half-typed numbers are not numbers yet), validates with the same rules as
   `EventDraft.validate`, moves the end with the start (like `moveStart` on iOS) and fills an empty description with the
   template text before publishing.

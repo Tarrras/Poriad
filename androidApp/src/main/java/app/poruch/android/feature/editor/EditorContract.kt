@@ -1,7 +1,7 @@
 package app.poruch.android.feature.editor
 
 import android.net.Uri
-import app.poruch.domain.CreateStart
+import app.poruch.domain.DraftStart
 import app.poruch.domain.AnnouncementFill
 import app.poruch.domain.DraftMedia
 import app.poruch.domain.EventCategory
@@ -125,7 +125,7 @@ data class EditorForm(
 data class EditorState(
     val editing: Boolean = false,
     /** Шаблон з онбордингу: підпис назви має лише екран, тож він сам шле [EditorIntent.PickTemplate]. */
-    val start: CreateStart? = null,
+    val start: DraftStart? = null,
     val payOnline: Boolean = false,
     val cabinet: String? = null,
     val more: Boolean = false,
