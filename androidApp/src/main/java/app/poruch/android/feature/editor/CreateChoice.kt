@@ -34,7 +34,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -164,7 +166,11 @@ private fun OwnTicket(modifier: Modifier, onTorn: () -> Unit) {
                     rotationZ = -18f * t
                     alpha = 1f - t
                 }
-                .background(paint, HalfTicket(start = true))
+                // Фарба гортається анімацією: читаємо її лише в малюванні, форма — одна на весь екран.
+                .drawWithCache {
+                    val outline = START_HALF.createOutline(size, layoutDirection, this)
+                    onDrawBehind { drawOutline(outline, paint) }
+                }
                 .perforation()
                 .decorative()
         ) {
@@ -187,7 +193,7 @@ private fun OwnTicket(modifier: Modifier, onTorn: () -> Unit) {
                     translationX = 8.dp.toPx() * t
                     rotationZ = 1.5f * t
                 }
-                .background(Paper.face, HalfTicket(start = false))
+                .background(Paper.face, END_HALF)
         ) {
             ChoiceFace(R.string.create_choice_own, R.string.create_choice_own_hint, Paper.print, Paper.printSoft)
         }
@@ -214,6 +220,9 @@ private fun Modifier.perforation(): Modifier = drawWithContent {
         pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, dot * 2))
     )
 }
+
+private val START_HALF = HalfTicket(start = true)
+private val END_HALF = HalfTicket(start = false)
 
 /** Половина квитка, що відривається: заокруглена з одного боку, з півкружком вирізу на краю відриву. */
 private class HalfTicket(private val start: Boolean) : Shape {

@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -267,9 +268,11 @@ private fun Feed(state: ChatState, onIntent: (ChatIntent) -> Unit) {
     val zone = remember { ZoneId.systemDefault() }
     val reduced = Poruch.reducedMotion
     // Перша порція (кеш чи завантаження) не виринає; нове — один раз, і після прокрутки вже ні.
-    // "" — позначка, що першу порцію вже взято (порожній чат теж рахується).
+    // Першу порцію беремо раз, коли завантаження скінчилось (порожній чат теж рахується); записуємо після композиції.
     val settled = remember(state.eventId, state.thread) { HashSet<String>() }
-    if ("" !in settled && !state.loading) { settled += ""; state.messages.mapTo(settled) { it.id } }
+    val first = remember(state.eventId, state.thread) { object { var ids: Set<String>? = null } }
+    val initial = first.ids ?: if (state.loading) null else state.messages.mapTo(HashSet()) { it.id }
+    SideEffect { if (first.ids == null) first.ids = initial }
     // Список перевернутий: індекс 0 — найновіше внизу.
     val rows = remember(state.rows) { state.rows.asReversed() }
     LaunchedEffect(state.messages.size) {
@@ -285,7 +288,7 @@ private fun Feed(state: ChatState, onIntent: (ChatIntent) -> Unit) {
         items(rows.size, key = { rows[it].message.id }) { index ->
             val row = rows[index]
             val id = row.message.id
-            val rise = remember(id) { Animatable(if (reduced || id in settled) 1f else 0f) }
+            val rise = remember(id) { Animatable(if (reduced || id in settled || initial?.contains(id) == true) 1f else 0f) }
             LaunchedEffect(id) {
                 if (rise.value < 1f) rise.animateTo(1f, tween(500, easing = Motion.springy))
                 settled += id
@@ -618,7 +621,7 @@ private fun Composer(state: ChatState, onIntent: (ChatIntent) -> Unit) {
                 }
             )
             Box(
-                Modifier.size(46.dp).clip(CircleShape).background(sendFill)
+                Modifier.size(46.dp).clip(CircleShape).drawBehind { drawRect(sendFill) }
                     .pressable(enabled = canSend, shape = CircleShape, onClick = { onIntent(ChatIntent.Send) }),
                 contentAlignment = Alignment.Center
             ) {

@@ -1,5 +1,6 @@
 package app.poruch.android.feature.editor
 
+import androidx.compose.ui.draw.clip
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -225,10 +226,12 @@ private fun MiniTicket(category: EventCategory?, label: String, meta: String, on
     val edge = if (on) category?.let { genrePaint(it) } ?: colors.ink else colors.hairline
     Column(
         modifier
-            .graphicsLayer { translationY = -10.dp.toPx() * k; rotationZ = -3f * k }
+            .graphicsLayer {
+                translationY = -10.dp.toPx() * k; rotationZ = -3f * k
+                shadowElevation = 10.dp.toPx() * k; this.shape = shape; clip = false
+            }
             .width(96.dp)
             .heightIn(min = 120.dp)
-            .shadow(10.dp * k, shape, clip = false)
             .background(face, shape)
             .border(if (on) 2.dp else 1.dp, edge, shape)
             .pressable(shape = shape, onClick = onClick)
@@ -341,7 +344,7 @@ internal fun ReadyBar(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
-                .background(fill, RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(14.dp)).drawBehind { drawRect(fill) }
                 .pressable(enabled = enabled && !loading, shape = RoundedCornerShape(14.dp), onClick = onPublish)
                 .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterHorizontally),

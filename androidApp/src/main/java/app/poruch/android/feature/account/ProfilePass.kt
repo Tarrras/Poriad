@@ -8,9 +8,11 @@ import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -367,34 +369,53 @@ internal fun PassStubs(stubs: List<Stub>, onIntent: (ProfileIntent) -> Unit, mod
             Text(stringResource(R.string.pass_stubs_empty), Modifier.padding(start = 16.dp), style = heavy(20f, 23f), color = colors.ink)
         } else BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 6.dp)) {
             val width = maxWidth
-            val scroll = rememberScrollState()
-            LaunchedEffect(spread) { if (!spread) scroll.animateScrollTo(0) }
+            val density = LocalDensity.current
+            val strip = rememberLazyListState()
+            // Звідки корінці їдуть у стос: з тих місць стрічки, де їх лишили (скільки dp прокручено).
+            var rolled by remember { mutableStateOf<Float?>(null) }
             // Вхід стосу вирішується, коли корінці вперше є: до завантаження список порожній.
             val drops = remember { !reduced && !PassSession.pile }
             var onScreen by remember { mutableStateOf(false) }
             val spreadLabel = pluralStringResource(R.plurals.a11y_pass_stubs_spread, n, n)
-            Box(
-                Modifier.horizontalScroll(scroll, enabled = spread)
-                    .width(if (spread) maxOf(width, 32.dp + STUB_STEP * n) else width).height(236.dp)
+            fun pileAt(i: Int) = PILE.getOrElse(i) { Triple(0, 0, 0f) }.let { (dx, dy, turn) -> Triple((width - STUB_W).value / 2 + dx, 14f + dy, turn) }
+            if (spread) {
+                LaunchedEffect(strip) {
+                    snapshotFlow { strip.firstVisibleItemIndex * STUB_STEP.value + with(density) { strip.firstVisibleItemScrollOffset.toDp().value } }
+                        .collect { rolled = it }
+                }
+                // Розкладено — стрічка: компонується лише видиме, а верхні корінці стосу їдуть зі своїх місць.
+                LazyRow(
+                    Modifier.fillMaxWidth().height(236.dp), state = strip,
+                    contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(STUB_STEP - STUB_W)
+                ) {
+                    itemsIndexed(stubs, key = { _, stub -> stub.id }) { i, stub ->
+                        Box(Modifier.size(STUB_W, 236.dp)) {
+                            val from = pileAt(i).takeIf { i < PILE.size }?.let { (x, y, turn) -> Triple(x - (16f + i * STUB_STEP.value), y, turn) }
+                            StubCard(
+                                stub, 0f, 26f, 0f, spread = true, delay = min(i * 35, 300), drop = false, dropDelay = 0, onScreen = true,
+                                modifier = Modifier, from = from
+                            ) { onIntent(ProfileIntent.OpenStub(stub)) }
+                        }
+                    }
+                }
+            } else Box(
+                Modifier.fillMaxWidth().height(236.dp)
                     .onVisibilityChanged(minFractionVisible = Motion.SCENE_VISIBLE) { onScreen = it }
-                    .then(
-                        if (spread) Modifier
-                        else Modifier.pressable(pressedScale = 1f) { row = true }
-                            .clearAndSetSemantics { role = Role.Button; contentDescription = spreadLabel }
-                    )
+                    .pressable(pressedScale = 1f) { row = true }
+                    .clearAndSetSemantics { role = Role.Button; contentDescription = spreadLabel }
             ) {
-                stubs.forEachIndexed { i, stub ->
+                // Згорнуто видно лише верхні корінці стосу: решта лежить під ними й не компонується.
+                val back = rolled
+                stubs.take(PILE.size).forEachIndexed { i, stub ->
                     key(stub.id) {
-                        val pile = PILE.getOrElse(i) { Triple(0, 0, 0f) }
-                        val x = if (spread) 16f + i * STUB_STEP.value else (width - STUB_W).value / 2 + pile.first
-                        val y = if (spread) 26f else 14f + pile.second
-                        val turn = if (spread) 0f else pile.third
+                        val (x, y, turn) = pileAt(i)
                         StubCard(
-                            stub, x, y, turn, spread,
-                            delay = min(if (spread) i * 35 else (n - i) * 25, 300),
-                            drop = drops && i < PILE.size, dropDelay = (min(n, PILE.size) - 1 - i) * 70, onScreen = onScreen,
-                            modifier = Modifier.zIndex((n - i).toFloat())
-                        ) { onIntent(ProfileIntent.OpenStub(stub)) }
+                            stub, x, y, turn, spread = false,
+                            delay = min((min(n, PILE.size) - i) * 25, 300),
+                            drop = drops && back == null, dropDelay = (min(n, PILE.size) - 1 - i) * 70, onScreen = onScreen,
+                            modifier = Modifier.zIndex((PILE.size - i).toFloat()),
+                            from = back?.let { Triple(16f + i * STUB_STEP.value - it, 26f, 0f) }
+                        ) { }
                     }
                 }
             }
@@ -405,12 +426,13 @@ internal fun PassStubs(stubs: List<Stub>, onIntent: (ProfileIntent) -> Unit, mod
 @Composable
 private fun StubCard(
     stub: Stub, x: Float, y: Float, turn: Float, spread: Boolean, delay: Int, drop: Boolean, dropDelay: Int, onScreen: Boolean,
-    modifier: Modifier, onOpen: () -> Unit
+    modifier: Modifier, from: Triple<Float, Float, Float>? = null, onOpen: () -> Unit
 ) {
     val reduced = Poruch.reducedMotion
-    val px = remember { Animatable(x) }
-    val py = remember { Animatable(y) }
-    val pr = remember { Animatable(turn) }
+    // [from] — звідки корінець їде, коли стос розкладають у стрічку чи збирають назад.
+    val px = remember { Animatable(if (reduced) x else from?.first ?: x) }
+    val py = remember { Animatable(if (reduced) y else from?.second ?: y) }
+    val pr = remember { Animatable(if (reduced) turn else from?.third ?: turn) }
     LaunchedEffect(x, y, turn) {
         if (reduced || (px.value == x && py.value == y && pr.value == turn)) { px.snapTo(x); py.snapTo(y); pr.snapTo(turn); return@LaunchedEffect }
         delay(delay.toLong())

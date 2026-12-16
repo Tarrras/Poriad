@@ -1,5 +1,11 @@
 package app.poruch.android.feature.onboarding
 
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.BlurEffect
+import kotlin.math.roundToInt
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.Spring
@@ -35,6 +41,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,7 +53,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
@@ -86,6 +92,7 @@ import app.poruch.android.ui.GenreTag
 import app.poruch.android.ui.Motion
 import app.poruch.android.ui.PanelTone
 import app.poruch.android.ui.Paper
+import app.poruch.android.ui.paperDrop
 import app.poruch.android.ui.Poruch
 import app.poruch.android.ui.PoruchIcons
 import app.poruch.android.ui.TicketShape
@@ -195,7 +202,7 @@ private val FAN = listOf(-34f, -17f, 0f, 17f, 34f)
 private fun FanCard(category: EventCategory, label: String, modifier: Modifier) {
     val shape = TicketShape(132.dp, vertical = true, radius = 16.dp, notch = 7.dp)
     Column(
-        modifier.size(124.dp, 196.dp).shadow(14.dp, shape).clip(shape).background(Paper.face)
+        modifier.size(124.dp, 196.dp).paperDrop(shape).clip(shape).background(Paper.face)
     ) {
         Box(
             Modifier.fillMaxWidth().height(64.dp).background(genrePaint(category))
@@ -213,7 +220,7 @@ private fun FanCard(category: EventCategory, label: String, modifier: Modifier) 
 @Composable
 private fun FrontTicket(slogan: String, modifier: Modifier) {
     val shape = TicketShape(88.dp, radius = 20.dp, notch = 9.dp)
-    Row(modifier.size(300.dp, 168.dp).shadow(20.dp, shape).clip(shape).background(Paper.face)) {
+    Row(modifier.size(300.dp, 168.dp).paperDrop(shape, 8.dp).clip(shape).background(Paper.face)) {
         Box(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 18.dp), contentAlignment = Alignment.CenterStart) {
             Text(slogan, style = heavy(40f, 37.6f, -0.8f), color = Paper.print, maxLines = 2)
         }
@@ -312,7 +319,7 @@ internal fun SlotCard(title: String, hint: String, evening: Boolean, on: Boolean
     val rise by animateFloatAsState(if (on) 1f else 0f, live(tween(600, easing = Motion.springy)), label = "slot-sky")
     val shape = RoundedCornerShape(22.dp)
     Box(
-        modifier.heightIn(min = 132.dp).clip(shape).background(fill)
+        modifier.heightIn(min = 132.dp).clip(shape).drawBehind { drawRect(fill) }
             .semantics { selected = on }
             .pressable(role = Role.Checkbox, shape = shape, pressedScale = 0.97f, onClick = onClick)
     ) {
@@ -346,7 +353,7 @@ internal fun <T> PillPicker(options: List<Pair<T, String>>, selected: T, modifie
     val shape = RoundedCornerShape(16.dp)
     BoxWithConstraints(modifier.fillMaxWidth().clip(shape).background(colors.surface).border(1.dp, colors.hairline, shape).padding(4.dp)) {
         val width = maxWidth / options.size
-        Box(Modifier.offset(x = width * at).width(width).height(44.dp).background(colors.ink, RoundedCornerShape(12.dp)))
+        Box(Modifier.offset { IntOffset((width.toPx() * at).roundToInt(), 0) }.width(width).height(44.dp).background(colors.ink, RoundedCornerShape(12.dp)))
         Row(Modifier.fillMaxWidth()) {
             options.forEach { (value, label) ->
                 val on = value == selected
@@ -366,8 +373,10 @@ internal fun <T> PillPicker(options: List<Pair<T, String>>, selected: T, modifie
 @Composable
 internal fun CrowdSeats(seats: Int, hint: String) {
     val reduced = Poruch.reducedMotion
-    var from by remember { mutableIntStateOf(seats) }
-    val start = remember(seats) { from.also { from = seats } }
+    // Попередні місця: нові крісла з'являються з того місця, де закінчились старі. Пишемо після композиції.
+    val previous = remember { object { var seats = seats } }
+    val start = remember(seats) { previous.seats }
+    SideEffect { previous.seats = seats }
     FlowRow(
         Modifier.fillMaxWidth().padding(top = 14.dp).height(54.dp).clearAndSetSemantics { },
         horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -462,7 +471,11 @@ internal fun FirstMeetTicket(category: EventCategory, label: String, genre: Stri
                 Text(
                     stringResource(R.string.onboarding_small_address), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = Paper.note,
                     maxLines = 1, softWrap = false,
-                    modifier = Modifier.weight(1f, fill = false).blur(blur).graphicsLayer { alpha = if (hidden) 0.7f else 1f }
+                    modifier = Modifier.weight(1f, fill = false).graphicsLayer {
+                        val r = blur.toPx()
+                        renderEffect = if (r > 0f) BlurEffect(r, r, TileMode.Decal) else null
+                        alpha = if (hidden) 0.7f else 1f
+                    }
                 )
                 Text(
                     stringResource(R.string.onboarding_small_after), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Paper.printSoft,
@@ -500,9 +513,9 @@ internal fun LineSwitch(title: String, on: Boolean, onToggle: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text(title, fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium, color = colors.ink, modifier = Modifier.weight(1f))
-        Box(Modifier.size(52.dp, 32.dp).background(track, RoundedCornerShape(16.dp)).padding(3.dp)) {
+        Box(Modifier.size(52.dp, 32.dp).drawBehind { drawRoundRect(track, cornerRadius = CornerRadius(16.dp.toPx())) }.padding(3.dp)) {
             Box(
-                Modifier.offset(x = 20.dp * knob).size(26.dp).shadow(2.dp, CircleShape).background(Paper.face, CircleShape)
+                Modifier.offset { IntOffset((20.dp.toPx() * knob).roundToInt(), 0) }.size(26.dp).shadow(2.dp, CircleShape).background(Paper.face, CircleShape)
             )
         }
     }
@@ -532,7 +545,7 @@ internal fun SeriesDates(category: EventCategory, count: Int, every: Int) {
                             scaleX = 0.6f + 0.4f * shown; scaleY = scaleX
                             translationY = (1f - shown) * 16.dp.toPx()
                             rotationZ = if (index % 2 == 0) -2f * shown else 2f * shown
-                        }.shadow(6.dp, shape).clip(shape).background(Paper.face)
+                        }.paperDrop(shape, 3.dp).clip(shape).background(Paper.face)
                     ) {
                         Box(
                             Modifier.fillMaxWidth().height(18.dp).background(paint).perforation(Paper.face, 0.dp, across = false, fromEnd = true, inset = 6.dp),
@@ -598,7 +611,7 @@ internal fun AnnouncePrint(
             Modifier.align(Alignment.TopEnd).padding(top = 12.dp).size(160.dp, 150.dp).graphicsLayer {
                 translationX = -90.dp.toPx() * (1f - print); scaleX = 0.7f + 0.3f * print; scaleY = scaleX
                 rotationZ = -8f * (1f - print); alpha = print.coerceIn(0f, 1f)
-            }.shadow(14.dp, shape).clip(shape).background(Paper.face)
+            }.paperDrop(shape).clip(shape).background(Paper.face)
         ) {
             Box(
                 Modifier.fillMaxWidth().height(46.dp).background(genrePaint(category))
@@ -696,7 +709,7 @@ internal fun FollowChip(
     val ink by animateColorAsState(if (on) onInk else colors.ink, live(tween(250)), label = "chip-ink")
     val shape = CircleShape
     Row(
-        Modifier.heightIn(min = 44.dp).clip(shape).background(fill)
+        Modifier.heightIn(min = 44.dp).clip(shape).drawBehind { drawRect(fill) }
             .then(if (on) Modifier else Modifier.border(1.dp, colors.hairline, shape))
             .semantics { selected = on }
             .pressable(enabled = enabled, role = Role.Checkbox, shape = shape, pressedScale = 0.95f, onClick = onClick)

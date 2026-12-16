@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.res.ResourcesCompat
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.poruch.android.ui.Poruch
@@ -164,6 +165,8 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
     retryToken: Int = 0,
     district: District? = null,
     interactive: Boolean = true,
+    /** Стовпи світла над тим, що йде зараз: лише велика «Мапа», не мініатюри деталей, редактора й «Моїх місць». */
+    beams: Boolean = false,
     onSelect: (String) -> Unit = {},
     onSelectStack: (List<String>) -> Unit = { ids -> ids.firstOrNull()?.let(onSelect) },
     onAreaChanged: (MapBounds) -> Unit = {},
@@ -376,15 +379,18 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
         PoruchLog.d("map") { "selected=${selectedId.shortId()}" }
     }
 
-    // Стовпи світла над тим, що йде зараз (правило ядра `isUnderway`); щохвилини, бо події починаються й закінчуються.
-    LaunchedEffect(map, styleRevision, events) {
+    // Стовпи світла над тим, що йде зараз (правило ядра `isUnderway`): щохвилини, бо події починаються й закінчуються,
+    // але лише коли шар видно (мапа нахилена) і екран на передньому плані.
+    val lit = beams && controller?.pitched == true
+    LaunchedEffect(map, styleRevision, events, lit) {
         val source = map?.style?.getSourceAs<GeoJsonSource>(BeamSource) ?: return@LaunchedEffect
-        while (true) {
-            val now = Clock.System.now()
-            val beams = events.filter { it.isUnderway(now) }.mapNotNull { it.beamFeature() }
-            source.setGeoJson(FeatureCollection.fromFeatures(beams))
-            PoruchLog.d("map") { "${beams.size} beams over events underway" }
-            delay(60_000)
+        if (!lit) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                val now = Clock.System.now()
+                source.setGeoJson(FeatureCollection.fromFeatures(events.filter { it.isUnderway(now) }.mapNotNull { it.beamFeature() }))
+                delay(60_000)
+            }
         }
     }
 

@@ -58,7 +58,7 @@ fun ExploreScreen(state: ExploreState, onIntent: (ExploreIntent) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().background(colors.canvas)) {
         EventMap(
             events = state.screen.mapEvents, latitude = state.screen.cityLatitude, longitude = state.screen.cityLongitude,
-            selectedId = state.screen.selectedId, topInset = topInset, bottomInset = CarouselInset, controller = controller,
+            selectedId = state.screen.selectedId, topInset = topInset, bottomInset = CarouselInset, controller = controller, beams = true,
             centerToken = state.recenterToken, retryToken = state.retryToken, district = state.screen.district,
             onSelect = { onIntent(ExploreIntent.SelectEvent(it)) },
             onSelectStack = { onIntent(ExploreIntent.SelectStack(it)) },

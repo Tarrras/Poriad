@@ -43,6 +43,7 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -273,10 +274,10 @@ internal fun DayPanel(
 ) {
     val tone = panelColors(PanelTone.Deep)
     val rail = rememberLazyListState()
-    // Звичайні поля, не стан: однаковий день дає те саме покоління, тож перескладання його не змінює.
+    // Звичайні поля, не стан: покоління лише рахуємо в композиції, а записуємо після неї (SideEffect).
     val deals = remember { object { var day = day; var generation = 0 } }
-    if (deals.day != day) { deals.day = day; deals.generation++ }
-    val generation = deals.generation
+    val generation = if (deals.day == day) deals.generation else deals.generation + 1
+    SideEffect { if (deals.day != day) { deals.day = day; deals.generation = generation } }
     LaunchedEffect(day) { rail.scrollToItem(0) }
     val word = pluralStringResource(if (day.kind == FeedFilterKind.FREE) R.plurals.home_day_free else R.plurals.home_day_events, count)
     val whenText = when (day.kind) {
@@ -563,7 +564,8 @@ private fun MeetupFan(front: Int, onPick: (Int) -> Unit, live: Boolean, still: B
     }
     val today = stringResource(R.string.today)
     val tomorrow = stringResource(R.string.tomorrow)
-    val (time, day) = remember(today, tomorrow) {
+    // Час рахуємо знову з кожним дотиком (новий передній квиток), а не раз: віяло може стояти годинами.
+    val (time, day) = remember(today, tomorrow, front) {
         val zone = ZoneId.systemDefault()
         val now = System.currentTimeMillis()
         val start = Instant.ofEpochMilli(QuickEvent.defaultStart(now, zone.id)).atZone(zone)
@@ -629,7 +631,8 @@ private fun FanTicket(
 ) {
     val paint = genrePaint(kind.category)
     val stub = 96.dp
-    val shape = TicketShape(stub * LocalDensity.current.fontScale.coerceIn(1f, 1.5f), false, 18.dp, 10.dp, fromStart = true)
+    val length = stub * LocalDensity.current.fontScale.coerceIn(1f, 1.5f)
+    val shape = remember(length) { TicketShape(length, false, 18.dp, 10.dp, fromStart = true) }
     val queue = filled - kind.seats
     LiveTicket(
         paint, stub = { StubClock(time, day, genrePrint(kind.category), timeSize = 44f, daySize = 12f) },

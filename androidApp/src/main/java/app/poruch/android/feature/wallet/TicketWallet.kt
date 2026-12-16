@@ -615,7 +615,7 @@ private fun WalletStack(tickets: List<WalletTicket>, category: (WalletTicket) ->
                 Box(
                     Modifier
                         .zIndex((tickets.size - i).toFloat())
-                        .shadow(12.dp, shadow, clip = false, ambientColor = Color(0x47000000), spotColor = Color(0x47000000))
+                        .paperDrop(shadow)
                 ) {
                     // Складений стос — один дотик розкладає, а не відкриває верхній квиток.
                     WalletTicketCard(ticket, morph = if (open) "wallet" else null, category = category(ticket)) {

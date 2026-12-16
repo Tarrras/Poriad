@@ -1,5 +1,13 @@
 package app.poruch.android.ui
 
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.draw.drawBehind
 import android.os.Build
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.Animatable
@@ -106,31 +114,53 @@ fun LiveTicket(
     val colors = Poruch.colors
     // Корінець росте з кеглем цифр до півтора раза, як у звичайного квитка.
     val length = stubLength * LocalDensity.current.fontScale.coerceIn(1f, 1.5f)
-    val shape = TicketShape(length, vertical, radius, notch, fromStart = !vertical)
+    val shape = remember(length, vertical, radius, notch) { TicketShape(length, vertical, radius, notch, fromStart = !vertical) }
     val ticket = modifier
         // Уночі край кремового обличчя видно й так, а темному потрібна волосина.
         .then(if (colors.dark && face != Paper.face) Modifier.border(1.dp, colors.hairline, shape) else Modifier)
         .clip(shape)
-        .drawWithContent {
-            drawContent()
+        .drawWithCache {
             val dot = 3.dp.toPx()
             val at = if (vertical) size.height - length.toPx() else length.toPx()
             val from = notch.toPx() + dot
-            drawLine(
-                face,
-                if (vertical) Offset(from, at) else Offset(at, from),
-                if (vertical) Offset(size.width - from, at) else Offset(at, size.height - from),
-                strokeWidth = dot, cap = StrokeCap.Round,
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, dot * 2))
-            )
+            val dots = PathEffect.dashPathEffect(floatArrayOf(0.01f, dot * 2))
+            onDrawWithContent {
+                drawContent()
+                drawLine(
+                    face,
+                    if (vertical) Offset(from, at) else Offset(at, from),
+                    if (vertical) Offset(size.width - from, at) else Offset(at, size.height - from),
+                    strokeWidth = dot, cap = StrokeCap.Round, pathEffect = dots
+                )
+            }
         }
     // Без weight і вимірів intrinsic: на обличчі буває карусель фото. Задана висота — корінець унизу, між ними папір.
     if (vertical) Column(ticket.background(face), verticalArrangement = Arrangement.SpaceBetween) {
         Box(Modifier.fillMaxWidth()) { main() }
         Box(Modifier.fillMaxWidth().height(length).background(paint), contentAlignment = Alignment.Center) { stub() }
-    } else Row(ticket.height(IntrinsicSize.Min)) {
-        Box(Modifier.width(length).fillMaxHeight().background(paint), contentAlignment = Alignment.Center) { stub() }
-        Box(Modifier.weight(1f).fillMaxHeight().background(face)) { main() }
+    } else Layout(
+        {
+            Box(Modifier.background(paint), contentAlignment = Alignment.Center) { stub() }
+            Box(Modifier.background(face)) { main() }
+        },
+        ticket
+    ) { (stubPart, mainPart), constraints ->
+        // Intrinsic питаємо лише в корінця: на обличчі буває карусель фото, а в неї їх нема. Обличчя не нижче за корінець,
+        // корінець тягнеться до висоти обличчя.
+        val stubWidth = length.roundToPx().coerceAtMost(constraints.maxWidth)
+        val stubMin = stubPart.minIntrinsicHeight(stubWidth)
+        val rest = (constraints.maxWidth - stubWidth).coerceAtLeast(0)
+        val facePlaced = mainPart.measure(
+            constraints.copy(
+                minWidth = (constraints.minWidth - stubWidth).coerceIn(0, rest), maxWidth = rest,
+                minHeight = maxOf(constraints.minHeight, stubMin).coerceAtMost(constraints.maxHeight)
+            )
+        )
+        val stubPlaced = stubPart.measure(Constraints.fixed(stubWidth, facePlaced.height))
+        layout(stubWidth + facePlaced.width, facePlaced.height) {
+            stubPlaced.place(0, 0)
+            facePlaced.place(stubWidth, 0)
+        }
     }
 }
 
@@ -471,7 +501,7 @@ fun TicketButton(
     Row(
         modifier
             .heightIn(min = 52.dp).widthIn(min = 132.dp)
-            .clip(shape).background(fill)
+            .clip(shape).drawBehind { drawRect(fill) }
             .then(if (outline) Modifier.border(2.dp, colors.ink, shape) else Modifier)
             .clickable(enabled = enabled && !loading, onClickLabel = onClickLabel, role = Role.Button, onClick = onClick)
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f }
@@ -486,6 +516,16 @@ fun TicketButton(
             style = PoruchType.brandTitle3.copy(fontSize = 20.sp, lineHeight = 21.sp, fontWeight = FontWeight.ExtraBold)
         )
     }
+}
+
+/**
+ * Тінь паперу — зсунута підкладка без розмиття: розмита тінь на квитку, що рухається чи обертається, перераховується
+ * щокадру. Ставити до `clip`.
+ */
+fun Modifier.paperDrop(shape: Shape, offset: Dp = 6.dp, color: Color = Paper.drop): Modifier = drawWithCache {
+    val outline = shape.createOutline(size, layoutDirection, this)
+    val down = offset.toPx()
+    onDrawBehind { translate(top = down) { drawOutline(outline, color) } }
 }
 
 /** Відступ під тонову панель: радіус 28, тло тону. */
