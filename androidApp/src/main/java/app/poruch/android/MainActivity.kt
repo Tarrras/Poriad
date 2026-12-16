@@ -650,7 +650,7 @@ private fun Splash() {
     // Прогрес читаємо поза композицією: інакше сплеш перескладався б на кожен кадр холодного старту.
     LaunchedEffect(Unit) { snapshotFlow { progress }.first { it == 1f }; done = true }
     LaunchedEffect(Unit) {
-        delay(950) // шпилька торкається землі
+        delay(450)
         titled = true
         // Страховка: анімація не завантажилась чи не відіграла — не тримаємо людину на сплеші.
         delay(2_500)

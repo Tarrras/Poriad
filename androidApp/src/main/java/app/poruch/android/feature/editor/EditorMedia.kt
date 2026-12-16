@@ -261,7 +261,7 @@ internal fun PublishingOverlay(state: EditorState) {
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            BrandAnimation(R.raw.publishing, Modifier.size(200.dp), still = Poruch.reducedMotion)
+            BrandAnimation(R.raw.publishing, Modifier.size(240.dp, 160.dp), still = Poruch.reducedMotion, stub = categoryStub(state.form.category))
             Text(
                 state.upload?.let { stringResource(R.string.media_uploading, it.current, it.total) } ?: stringResource(R.string.publishing_caption),
                 style = MaterialTheme.typography.bodyLarge, color = colors.inkSecondary,
