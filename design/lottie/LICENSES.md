@@ -21,19 +21,19 @@
 Самого файлу шрифту в анімації нема. OFL стосується поширення шрифту, а не графіки, зробленої ним; запис тут — для
 повноти.
 
-## Як клієнтам брати файли
+## Хто бере ці файли
 
-Кольори запечені, тому день і ніч — окремі файли, як у наявних анімаціях із `tools/generate_lottie.py`:
+З 16.12 ці файли бере лише сайт (кабінет). У застосунках «Друк квитка» новий: квиток виїжджає з щілини принтера. Його
+разом зі сплешем, лоадером і «нема зв'язку» робить `tools/generate_lottie.py` прямо в `res/raw{,-night}` і
+`Assets.xcassets`. Анімації «Опубліковано» в застосунках більше нема. Корінець там теж на шарі `Stub`.
 
-- **Android:** `publishing.json` → `res/raw/publishing.json`, `publishing_dark.json` → `res/raw-night/publishing.json`
-  (ім'я однакове, тему вибирає система); так само `published`.
-- **iOS:** Data Set `PublishingLight` (`publishing.json` під іменем `publishing_light.json`) і `PublishingDark`
-  (`publishing_dark.json`); `BrandAnimation(name: "Publishing")` бере варіант за `colorScheme`. Так само `Published`.
+## Як сайту брати файли
+
+Кольори запечені, тому день і ніч — окремі файли:
+
 - **Сайт:** обидва в `site/vendor/lottie/`; тема — як у `site/tokens.css`: `data-theme` на `<html>`, якщо стоїть, інакше
   `prefers-color-scheme`. Зміна теми — перезавантажити анімацію з іншим файлом.
 - **«Зменшити рух»:** `publishing` стоїть на кадрі 0 (надрукований квиток), `published` — на останньому кадрі (штамп
-  уже стоїть). Наявний `BrandAnimation` для стоп-кадру бере кадр 0, тож для `published` потрібен останній кадр
-  (iOS `.paused(at: .progress(1))`, Android `progress = 1f`) і програвання один раз.
-- **Корінець** — шар `Stub`, запечений кольором музики `#6041B1`. Перефарбувати в жанр події: iOS `ColorValueProvider`
-  на `**.Stub.**.Color`, Android `rememberLottieDynamicProperties` з `LottieProperty.COLOR` на `"Stub", "**"`, сайт —
-  замінити цей колір у даних перед `loadAnimation`.
+  уже стоїть).
+- **Корінець** — шар `Stub`, запечений кольором музики `#6041B1`. Перефарбувати в жанр події: замінити цей колір у даних
+  перед `loadAnimation`.

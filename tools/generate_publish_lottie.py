@@ -79,7 +79,7 @@ def blank_rows(t):
 
 
 def finish(name, end, layers):
-    return compose(name, W, end, layers) | {"fr": FPS, "h": H}
+    return compose(name, W, H, end, layers) | {"fr": FPS}
 
 
 # ---------- «публікується»: рядки друкуються ----------
