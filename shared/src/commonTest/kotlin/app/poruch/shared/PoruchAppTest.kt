@@ -1468,6 +1468,28 @@ class PoruchAppTest {
         app.close()
     }
 
+    @Test fun myEventsKnowTicketGenresAndWhatTheOrganizerShares()=runTest {
+        val events=Events()
+        val mine=event("mine1",EventCategory.SOCIAL,"2090-03-02T19:00:00Z").copy(gathering=Gathering("user","Я",6,2,false))
+        val linkOnly=event("link1",EventCategory.SOCIAL,"2090-03-03T19:00:00Z").copy(gathering=Gathering("user","Я",6,2,false,linkOnly=true))
+        val concert=listed("gig","2090-03-04T19:00:00Z")
+        events.mine=listOf(mine,linkOnly,concert)
+        val app=app(events,backgroundScope,tickets=Tickets()); runCurrent(); advanceTimeBy(1000); runCurrent()
+        val start=Instant.parse("2090-03-04T19:00:00Z").toEpochMilliseconds()
+        app.addTicket("t1","t1.pdf",TicketKind.PDF,"gig",null,start,1,emptyList(),"gig","picker","full",null)
+        app.addTicket("t2","t2.pdf",TicketKind.PDF,"other",null,start,1,emptyList(),null,"picker","partial",null)
+        runCurrent(); advanceTimeBy(1000); runCurrent()
+        val presenter=MyEventsPresenter(app,backgroundScope,StandardTestDispatcher(testScheduler))
+        runCurrent(); advanceTimeBy(200); runCurrent()
+        val screen=presenter.state.value
+        assertEquals(2,screen.tickets.size)
+        assertEquals(listOf(EventCategory.MUSIC,EventCategory.UNKNOWN),screen.tickets.sortedBy { it.title }.map(screen::categoryOf))
+        assertEquals(ShareMode.PROMOTE,screen.shareMode("mine1"))
+        assertEquals(ShareMode.FRIEND,screen.shareMode("link1"),"link-only is shared person to person")
+        assertEquals(ShareMode.FRIEND,screen.shareMode("unknown"))
+        app.close()
+    }
+
     @Test fun onlyOrganizersAskForQueues()=runTest {
         val events=Events()
         events.mine=listOf(event("theirs",EventCategory.SOCIAL,"2090-03-02T19:00:00Z").copy(gathering=Gathering("organizer","Інша",2,1,true)))
@@ -2542,6 +2564,17 @@ class PoruchAppTest {
         presenter.toggleCategory(EventCategory.SPORT); presenter.clearStack(); runCurrent()
         app.showEverythingOnMap(); runCurrent()
         assertNotNull(presenter.state.value.categoryCounts)
+        app.close()
+    }
+    @Test fun theCatchBarBoundsComeWithTheScreenOnlyForToday()=runTest {
+        val app=app(Events(),backgroundScope); runCurrent(); advanceTimeBy(101); runCurrent()
+        val presenter=ExplorePresenter(app,backgroundScope,StandardTestDispatcher(testScheduler))
+        runCurrent()
+        assertNull(presenter.state.value.catchWindow,"no bar without «Сьогодні»")
+        app.setDateFilter(DateFilter.TODAY); runCurrent(); advanceTimeBy(200); runCurrent()
+        val expected=CatchWindow.of(Clock.System.now(),TimeZone.currentSystemDefault())
+        assertEquals(expected?.dayStart,presenter.state.value.catchWindow?.dayStart)
+        assertEquals(expected?.latest,presenter.state.value.catchWindow?.latest)
         app.close()
     }
     @Test fun catchFromHidesWhatEndsBeforeOnlyToday()=runTest {

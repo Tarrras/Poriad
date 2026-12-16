@@ -54,4 +54,34 @@ class ProfilePassTest {
         assertTrue(state.pass.stamps.single { it.stamp==PassStamp.GATHERED }.earned)
         app.close()
     }
+
+    @Test fun theProfileScreenReadsOnlyItsPresenter()=runTest {
+        val app=testApp(Events(),backgroundScope); runCurrent(); advanceTimeBy(1000); runCurrent()
+        val presenter=ProfilePresenter(app,backgroundScope,StandardTestDispatcher(testScheduler))
+        app.saveTaste(listOf(EventCategory.MUSIC),emptyList(),Crowd.ANY)
+        runCurrent(); advanceTimeBy(200); runCurrent()
+        val screen=presenter.state.value
+        assertTrue(screen.signedIn)
+        assertEquals(app.state.value.library.profile,screen.profile)
+        assertEquals(app.state.value.needsAgeDeclaration,screen.needsAgeDeclaration)
+        assertEquals(listOf(EventCategory.MUSIC),screen.interests)
+        assertEquals(app.state.value.library.follows,screen.follows)
+        assertFalse(screen.passwordRecovery)
+        app.handleAuthCallback("poriad://auth/callback"); runCurrent(); advanceTimeBy(200); runCurrent()
+        assertTrue(presenter.state.value.passwordRecovery)
+        app.close()
+    }
+
+    @Test fun aGuestProfileStillShowsThePhonesAnswers()=runTest {
+        val auth=Auth(); auth.session.value=null
+        val app=testApp(Events(),backgroundScope,auth); runCurrent(); advanceTimeBy(1000); runCurrent()
+        val presenter=ProfilePresenter(app,backgroundScope,StandardTestDispatcher(testScheduler))
+        app.saveTaste(listOf(EventCategory.MUSIC),emptyList(),Crowd.ANY)
+        runCurrent(); advanceTimeBy(200); runCurrent()
+        val guest=presenter.state.value
+        assertFalse(guest.signedIn)
+        assertNull(guest.profile)
+        assertEquals(listOf(EventCategory.MUSIC),guest.interests)
+        app.close()
+    }
 }

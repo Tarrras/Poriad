@@ -1,7 +1,10 @@
 package app.poruch.shared
 
 import app.poruch.domain.Event
+import app.poruch.domain.EventCategory
 import app.poruch.domain.FollowKind
+import app.poruch.domain.ShareMode
+import app.poruch.domain.ShareRules
 import app.poruch.domain.WalletTicket
 import app.poruch.domain.JoinRequest
 import app.poruch.domain.MyEventsBoard
@@ -35,9 +38,15 @@ data class MyEventsScreenState(
     val unread: Map<String, Int> = emptyMap(),
     val followedOrganizers: Set<String> = emptySet(),
     val tickets: List<WalletTicket> = emptyList(),
-    val pastTickets: List<WalletTicket> = emptyList()
+    val pastTickets: List<WalletTicket> = emptyList(),
+    /** Жанр квитка гаманця за id квитка — з події в «Моїх подіях». */
+    val ticketCategories: Map<String, EventCategory> = emptyMap(),
+    /** Чим ділитися з панелі «Збираю» ([ShareRules.mode]) на хвилину [MyEventsPresenter]. */
+    val shareModes: Map<String, ShareMode> = emptyMap()
 ) {
     fun isWaitlisted(id: String): Boolean = id in waitlistedIds
+    fun categoryOf(ticket: WalletTicket): EventCategory = ticketCategories[ticket.id] ?: EventCategory.UNKNOWN
+    fun shareMode(eventId: String): ShareMode = shareModes[eventId] ?: ShareMode.FRIEND
     fun myScore(id: String): Int? = myRatings[id]
     fun requestsFor(id: String): List<JoinRequest> = requests.filter { it.eventId == id }
     fun queueOf(id: String): Int = queues[id] ?: 0
@@ -79,6 +88,10 @@ class MyEventsPresenter(
             old.mutating == new.mutating && old.tickets === new.tickets
 
     private fun derive(shared: AppState): MyEventsScreenState = MyEventsScreenState(
+        ticketCategories = shared.library.myEvents.associate { it.id to it.category }.let { categories ->
+            shared.tickets.mapNotNull { ticket -> ticket.eventId?.let(categories::get)?.let { ticket.id to it } }.toMap()
+        },
+        shareModes = shared.library.myEvents.associate { it.id to ShareRules.mode(it, shared.session.userId, clock.now()) },
         board = shared.myEventsBoard(clock.now()),
         myEvents = shared.library.myEvents,
         waitlistedIds = shared.library.waitlistedIds,

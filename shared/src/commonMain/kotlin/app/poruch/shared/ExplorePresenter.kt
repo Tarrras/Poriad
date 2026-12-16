@@ -97,7 +97,9 @@ data class ExploreScreenState(
     val nearWithinKm: Int = 1,
     val nearAccuracy: Double = 0.0,
     /** «Встигнути з»: лише з «Сьогодні» гасить те, що закінчиться раніше. Null — від зараз. */
-    val catchFrom: Instant? = null
+    val catchFrom: Instant? = null,
+    /** Межі доріжки «Встигнути з» на час останньої згортки. Null — не «Сьогодні» або сьогодні вже пізно: доріжки нема. */
+    val catchWindow: CatchWindow? = null
 ) {
     val activeFilters: Int get() = listOf(dateFilter != DateFilter.ANY, category != null, onlyAvailable).count { it }
     val hasMoreCards: Boolean get() = deckEvents.size < listEntries.size
@@ -220,6 +222,7 @@ class ExplorePresenter(
     fun catchFrom(at: Instant?) = local.update { it.copy(catchFrom = at) }
 
     /** Межі доріжки «Встигнути з» на цю хвилину. Null — сьогодні вже пізно: доріжки нема. */
+    @Deprecated("Межі вже в стані екрана", ReplaceWith("state.value.catchWindow"))
     fun catchWindow(): CatchWindow? = CatchWindow.of(Clock.System.now(), TimeZone.currentSystemDefault())
 
     /** Хвилини від півночі з доріжки: на найближчому кроці — «зараз», без фільтра. */
@@ -381,7 +384,8 @@ class ExplorePresenter(
             nearLongitude = near?.longitude ?: 0.0,
             nearWithinKm = near?.withinKm ?: 1,
             nearAccuracy = near?.accuracy ?: 0.0,
-            catchFrom = catchFrom
+            catchFrom = catchFrom,
+            catchWindow = if (shared.map.dateFilter == DateFilter.TODAY) CatchWindow.of(Clock.System.now(), TimeZone.currentSystemDefault()) else null
         )
     }
 }

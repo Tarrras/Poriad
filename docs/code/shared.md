@@ -75,8 +75,10 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
   *same list instance* as `map.index` (`===`), so ranking runs once. A filtered map makes home issue its own request.
 - Category and district are screen-side filters: they never go to the server, because one index serves every screen.
   So is "catch from" (`ExplorePresenter.catchFrom`): with the "today" date filter it hides events that end before the
-  chosen time (`EventIndexEntry.endInstant`); an entry without a duration (older server) stays. The bar's bounds come
-  from `catchWindow()` and a slider value goes back through `catchAt(window, minutes)`.
+  chosen time (`EventIndexEntry.endInstant`); an entry without a duration (older server) stays. The bar's bounds are
+  `ExploreScreenState.catchWindow` (null without "today" or when it is too late today), taken from the clock on each fold
+  (no ticker), and a slider value goes back through `catchAt(window, minutes)`. The old `catchWindow()` function is
+  deprecated until both apps read the state.
 - The home day panel (`HomeScreenState.dayChips` / `daySelected` / `day` / `dayCount`, intent `selectDay`) is separate
   from the city feed: picking a day loads that day's first cards (`HomeDiscovery.setDay`) and never narrows `feed`.
   `city` is `feed` without what the panel already shows, up to `HomeRules.CITY_CARDS` (6); `showDayOnMap(day)` opens the map on the same day. Cards the
@@ -84,10 +86,14 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
   `listedRooms` / `moreRooms` decide the «Усі N» button under «Від людей».
 - The organizer's queue counts (`LibraryState.queues`, `MyEventsScreenState.queueOf`) and followers
   (`LibraryState.followers`) come from `organizer_stats` after the list loads, only when the person organizes
-  something: that call is heavier than the rest.
+  something: that call is heavier than the rest. `MyEventsScreenState.categoryOf(ticket)` gives a wallet ticket the
+  genre of its event in My Events (`UNKNOWN` without one), and `shareMode(eventId)` is `ShareRules.mode` for the
+  organizer panel's share button at the presenter's minute.
 - `ProfilePresenter` folds the library, wallet, home feed and taste into `ProfileScreenState`: the pass
   (`PassRules`, rules in [domain.md](domain.md#profile)), `nextGenre` and the organizer panel (`OrganizerPanel`, null
-  for someone who never organized).
+  for someone who never organized). It also carries everything else the profile tab reads, so the screen needs no
+  `AppState`: `profile`, `needsAgeDeclaration`, `passwordRecovery`, `mutating`, `follows`, `newFollowEvents` and
+  `interests` (filled for a guest too: the answers belong to the phone).
 - After a code or Apple sign-in, `SessionState.askName` is true while the profile still has the default name
   ("Учасник"). The sign-in screen asks "Як вас підписувати?" after the age step; `nameYourself` saves it without a
   toast and clears the flag, `dismissConfirmationStep` clears it too. `SessionState.finishing` (age, name or new
