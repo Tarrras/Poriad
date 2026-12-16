@@ -1296,6 +1296,7 @@ enum Copy {
     static func onboarding_places_follow(_ n: Int) -> String { ukrainianPlural(n, "Стежити за \(n) районом", "Стежити за \(n) районами", "Стежити за \(n) районами") }
     static func editor_audience(_ n: Int) -> String { ukrainianPlural(n, "Анонс отримає \(n) людина поруч", "Анонс отримають \(n) людини поруч", "Анонс отримають \(n) людей поруч") }
     static func detail_seats_free(_ n: Int) -> String { ukrainianPlural(n, "ще \(n) вільне", "ще \(n) вільні", "ще \(n) вільних") }
+    static func detail_seats_outside(_ n: Int) -> String { ukrainianPlural(n, "\(n) місце — записані не через «Поряд»", "\(n) місця — записані не через «Поряд»", "\(n) місць — записані не через «Поряд»") }
     static func home_day_events(_ n: Int) -> String { ukrainianPlural(n, "подія", "події", "подій") }
     static func home_fan_free(_ n: Int) -> String { ukrainianPlural(n, "Вільно \(n) місце", "Вільно \(n) місця", "Вільно \(n) місць") }
     static func home_people_count(_ n: Int) -> String { ukrainianPlural(n, "зустріч у місті\nзбирають зараз", "зустрічі в місті\nзбирають зараз", "зустрічей у місті\nзбирають зараз") }
