@@ -183,6 +183,7 @@ class PoruchApp internal constructor(
     fun setHomeSearchEverywhere(everywhere: Boolean) = discovery.homeFeed.setSearchEverywhere(everywhere)
     fun cancelHomeSearch() = discovery.homeFeed.cancelSearch()
     internal fun setHomeTime(filter: FeedFilter) = discovery.homeFeed.setTime(filter)
+    internal fun setHomeDay(filter: FeedFilter) = discovery.homeFeed.setDay(filter)
     fun setHomeSearchCategory(category: EventCategory?) = discovery.homeFeed.setSearchCategory(category)
     fun setHomeSearchDate(filter: DateFilter) = discovery.homeFeed.setSearchDate(filter)
     fun setOnlyAvailable(available: Boolean) = discovery.setOnlyAvailable(available)

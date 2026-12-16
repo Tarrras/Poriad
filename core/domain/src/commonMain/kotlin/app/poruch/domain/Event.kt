@@ -51,6 +51,9 @@ data class Event(
 
     val isCommunity get() = gathering != null
 
+    /** Афіша з вільним входом або кімната без ціни, що не «Йдемо разом» на чужу подію. Так само рахує сервер. */
+    val isFreeToAttend get() = listing?.isFree == true || gathering.let { it != null && it.companionOf == null && it.price == null }
+
     val isOpenRoom get() = gathering?.isFull == false && !isCancelled
 
     val publisherName get() = gathering?.organizerName?.takeIf { it.isNotBlank() } ?: listing?.sourceName

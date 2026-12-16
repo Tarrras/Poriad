@@ -231,22 +231,31 @@ class HomeRulesTest {
     }
 
     @Test fun theDayPanelCountsWhatIsStillOn() {
-        fun entry(id: String, startsAt: String, minutes: Int? = 120, sessions: List<String> = emptyList()) = EventIndexEntry(
-            id, 0.0, 0.0, EventCategory.MUSIC, startsAt, zone, id, EventOrigin.IMPORT, minutes = minutes,
+        fun entry(id: String, startsAt: String, minutes: Int? = 120, free: Boolean = false, sessions: List<String> = emptyList(),
+                  origin: EventOrigin = EventOrigin.IMPORT) = EventIndexEntry(
+            id, 0.0, 0.0, EventCategory.MUSIC, startsAt, zone, id, origin, minutes = minutes, free = free,
             sessions = sessions.mapIndexed { i, at -> EventSession("$id$i", at, zone) }
         )
         val index = listOf(
-            entry("tonight", todayAt), entry("tomorrow", tomorrowAt),
+            entry("tonight", todayAt, free = true), entry("tomorrow", tomorrowAt),
             entry("ended", "2026-09-29T06:00:00Z", minutes = 60),
-            entry("running", "2026-09-20T07:00:00Z", minutes = 30 * 24 * 60),
+            entry("exhibition", "2026-09-20T07:00:00Z", minutes = 30 * 24 * 60),
+            entry("started", "2026-09-29T08:00:00Z", minutes = 180),
             entry("old-server", "2026-09-29T07:00:00Z", minutes = null),
-            entry("run", "2026-09-20T15:00:00Z", minutes = null, sessions = listOf("2026-09-20T15:00:00Z", tomorrowAt))
+            entry("run", "2026-09-20T15:00:00Z", minutes = null, sessions = listOf("2026-09-20T15:00:00Z", tomorrowAt)),
+            entry("room", todayAt, origin = EventOrigin.COMMUNITY, free = true)
         )
-        fun count(kind: FeedFilterKind) = HomeRules.dayCount(index, FeedFilter(kind), now, zone)
-        assertEquals(2, count(FeedFilterKind.TODAY), "увечері й виставка, що йде; закінчене й почате без тривалості — ні")
-        assertEquals(3, count(FeedFilterKind.TOMORROW), "завтра, виставка і сеанс прокату")
-        assertNull(count(FeedFilterKind.ALL))
-        assertNull(count(FeedFilterKind.FREE))
+        fun panel(kind: FeedFilterKind) = HomeRules.dayPanel(index, FeedFilter(kind), now, zone)
+        val today = panel(FeedFilterKind.TODAY)
+        assertEquals(listOf("started", "tonight", "exhibition"), today.entries.map { it.id },
+            "що почалось сьогодні — першим, виставка тижнями — після; закінчене, без тривалості й кімнати — ні")
+        assertEquals(3, today.count)
+        assertEquals(listOf("tomorrow", "run", "exhibition"), panel(FeedFilterKind.TOMORROW).entries.map { it.id })
+        assertEquals(listOf("tonight"), panel(FeedFilterKind.FREE).entries.map { it.id })
+        assertEquals(FeedFilter(FeedFilterKind.TODAY), panel(FeedFilterKind.ALL).selected, "«Усі» нема — перший чип")
+        val lateNight = HomeRules.dayPanel(listOf(entry("tomorrow", tomorrowAt)), FeedFilter(FeedFilterKind.TODAY), now, zone)
+        assertEquals(listOf(FeedFilter(FeedFilterKind.TOMORROW)), lateNight.chips, "чип без подій не показуємо")
+        assertEquals(FeedFilter(FeedFilterKind.TOMORROW), lateNight.selected, "сьогодні порожньо — завтра")
     }
 
     @Test fun categoriesAreOrderedByCountAndCapped() {

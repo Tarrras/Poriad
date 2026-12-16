@@ -253,11 +253,13 @@ class EventDtoTest {
 
     @Test fun theIndexKnowsWhenItEnds() {
         val stored = """{"total":2,"truncated":false,"index":[
-            ["a",50.45,30.52,"music","2030-09-06T19:00:00Z","Europe/Kyiv","Подія","import","karabas",null,0,0,null,null,null,2,150],
+            ["a",50.45,30.52,"music","2030-09-06T19:00:00Z","Europe/Kyiv","Подія","import","karabas",null,0,0,null,null,null,2,150,1],
             ["b",50.45,30.52,"music","2030-09-06T19:00:00Z","Europe/Kyiv","Подія","import","karabas",null,0,0,null,null,null,2]],"cards":[]}"""
         val (known, old) = json.decodeFromString<DiscoveryEnvelope>(stored).domain().index
         assertEquals(kotlin.time.Instant.parse("2030-09-06T21:30:00Z"), known.endInstant)
         assertNull(old.endInstant, "сервер до 20261216120000")
+        assertTrue(known.free)
+        assertFalse(old.free, "сервер до 20261216130000")
     }
 
     @Test fun aPromoArrivesWithTheDetails() {

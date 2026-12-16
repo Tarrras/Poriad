@@ -39,7 +39,7 @@ Rules
 | File | What it decides |
 |---|---|
 | [Rules.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Rules.kt) | Field limits (`EventRules`, `AccountRules`, `ImageRules`), age (`SafetyRules`), contact links, discovery/cache constants, `HomeLocation` and covered cities. |
-| [HomeRules.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/HomeRules.kt) | Home screen: "Yours" row budget, people rail, interleaved city feed, lead plan card, time and category chips, the day-panel count (`dayCount`: what is still on within the chosen day chip, counted from the index). |
+| [HomeRules.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/HomeRules.kt) | Home screen: "Yours" row budget, people rail, interleaved city feed, lead plan card, time and category chips, the «Афіша» day panel (`dayPanel`: listings still on within the day chip or free today, counted from the whole index; chips without events are dropped). |
 | [Taste.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Taste.kt) | Onboarding answers (`Taste`, `TimeSlot`, `Crowd`) and `TasteRanking`. |
 | [Reminders.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Reminders.kt) | Local reminders (`ReminderRules`) and the weekday/weekend digest ladder (`DigestRules`). |
 | [Wallet.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Wallet.kt) | Phone tickets: `WalletTicket`, text parser `TicketReader`, `TicketMatch` to a listing session. |

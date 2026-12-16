@@ -13,6 +13,7 @@ import app.poruch.domain.Event
 import app.poruch.domain.EventCategory
 import app.poruch.domain.FeedEntry
 import app.poruch.domain.FeedFilter
+import app.poruch.domain.FeedFilterKind
 import app.poruch.domain.FeedSource
 import app.poruch.domain.DeckRules
 import app.poruch.domain.FollowRules
@@ -70,8 +71,11 @@ data class HomeScreenState(
     val chips: List<FeedFilter> = emptyList(),
     val feedFilter: FeedFilter = FeedFilter(),
     val totalFound: Int = 0,
-    /** Число на панелі дня за [feedTime]; null — «Усі». «Безкоштовні» його не звужують: ціни індекс не знає. */
-    val dayCount: Int? = null,
+    /** Панель дня в «Афіші», окремо від [feed]: чип дня стрічку міста не звужує. [dayCount] — з усього індексу. */
+    val dayChips: List<FeedFilter> = emptyList(),
+    val daySelected: FeedFilter? = null,
+    val day: List<FeedEntry> = emptyList(),
+    val dayCount: Int = 0,
     val openRooms: Int = 0,
     val savedIds: List<String> = emptyList(),
     val waitlistedIds: List<String> = emptyList(),
@@ -125,12 +129,13 @@ class HomePresenter(
 
     private val time = MutableStateFlow(FeedFilter())
     private val filter = MutableStateFlow(FeedFilter())
+    private val day = MutableStateFlow(FeedFilter(FeedFilterKind.TODAY))
     private val districtSearch = DistrictSearch()
     private val minutes = flow { while (true) { emit(Unit); delay(MINUTE_MS) } }
 
     val state: StateFlow<HomeScreenState> = combine(
-        app.state.distinctUntilChanged { old, new -> sameInputs(old, new) }, time, filter, minutes
-    ) { shared, time, filter, _ -> derive(shared, filter, clock.now(), TimeZone.currentSystemDefault(), time) }
+        app.state.distinctUntilChanged { old, new -> sameInputs(old, new) }, time, filter, day, minutes
+    ) { shared, time, filter, day, _ -> derive(shared, filter, clock.now(), TimeZone.currentSystemDefault(), time, day) }
         .flowOn(compute)
         .stateIn(scope, SharingStarted.Eagerly, HomeScreenState())
 
@@ -138,6 +143,11 @@ class HomePresenter(
         val chosen = if (filter.isTime) time else this.filter
         chosen.value = if (chosen.value == filter) FeedFilter() else filter
         if (filter.isTime) app.setHomeTime(time.value)
+    }
+
+    fun selectDay(filter: FeedFilter) {
+        day.value = filter
+        app.setHomeDay(filter)
     }
 
     fun observe(onChange: (HomeScreenState) -> Unit): Subscription {
@@ -148,7 +158,7 @@ class HomePresenter(
     fun close() = scope.cancel()
 
     private fun sameInputs(old: AppState, new: AppState): Boolean =
-        old.home === new.home && old.library === new.library && old.chatUnread === new.chatUnread &&
+        old.home === new.home && old.cards === new.cards && old.library === new.library && old.chatUnread === new.chatUnread &&
             old.city === new.city && old.session === new.session && old.tickets === new.tickets && old.radar === new.radar
 
     /** Радар із сервера може відставати від щойно знятої підписки. */
@@ -157,7 +167,10 @@ class HomePresenter(
         return RadarRules.dates(shared.radar.filter { it.artistId in following })
     }
 
-    internal fun derive(shared: AppState, feedFilter: FeedFilter, now: Instant, zone: TimeZone, feedTime: FeedFilter = FeedFilter()): HomeScreenState {
+    internal fun derive(
+        shared: AppState, feedFilter: FeedFilter, now: Instant, zone: TimeZone, feedTime: FeedFilter = FeedFilter(),
+        day: FeedFilter = FeedFilter(FeedFilterKind.TODAY)
+    ): HomeScreenState {
         val zoneId = zone.id
         val today = now.toLocalDateTime(zone).date
         val home = shared.home
@@ -201,6 +214,10 @@ class HomePresenter(
         val rest = timed.drop(HomeRules.HERO_COUNT)
         val chips = HomeRules.chips(rest, now, zoneId)
         val filter = feedFilter.takeIf { it in chips } ?: FeedFilter()
+        val panel = HomeRules.dayPanel(home.index.filter { shared.taste.curates(it.category) }, day, now, zoneId)
+        // До першої відсутньої картки: панель не стрибає, коли довантажується середина.
+        val dayEvents = panel.entries.asSequence().map { shared.cards[it.id] }.takeWhile { it != null }.filterNotNull()
+            .map { FeedEntry(it, FeedSource.CITY) }.toList()
         return HomeScreenState(
             signedIn = shared.signedIn,
             cityName = shared.city.name,
@@ -225,7 +242,10 @@ class HomePresenter(
             chips = chips,
             feedFilter = filter,
             totalFound = home.totalFound,
-            dayCount = HomeRules.dayCount(home.index.filter { shared.taste.curates(it.category) }, time, now, zoneId),
+            dayChips = panel.chips,
+            daySelected = panel.selected,
+            day = dayEvents,
+            dayCount = panel.count,
             // Те саме, що покаже мапа з фільтром «З ким піти» (`discover_index`, p_available).
             openRooms = home.openRooms + home.index.count { it.companyCount > 0 },
             savedIds = shared.library.savedIds,

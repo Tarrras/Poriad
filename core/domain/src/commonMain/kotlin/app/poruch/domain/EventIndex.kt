@@ -27,7 +27,9 @@ data class EventIndexEntry(
     val pinned: Boolean = false,
     override val tier: Int = LISTING_TIER,
     /** Тривалість; null — сервер до `20261216120000` її не шле. */
-    val minutes: Int? = null
+    val minutes: Int? = null,
+    /** [Event.isFreeToAttend]; сервер до `20261216130000` не шле, тоді false. */
+    val free: Boolean = false
 ) : Rankable {
     val representedIds get() = listOf(id) + mergedWith
 
@@ -72,7 +74,8 @@ fun Event.asIndexEntry() = EventIndexEntry(
     origin = if (isCommunity) EventOrigin.COMMUNITY else EventOrigin.IMPORT,
     source = listing?.sourceName,
     capacity = gathering?.capacity, attendeeCount = gathering?.attendeeCount ?: 0,
-    minutes = endInstant?.let { end -> startInstant?.let { (end - it).inWholeMinutes.toInt() } }
+    minutes = endInstant?.let { end -> startInstant?.let { (end - it).inWholeMinutes.toInt() } },
+    free = isFreeToAttend
 )
 
 data class DiscoveryPage(
