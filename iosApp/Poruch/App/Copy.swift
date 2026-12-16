@@ -1147,6 +1147,12 @@ enum Copy {
     static let map_catch_now = "зараз"
     static func map_catch_from(_ a0: String) -> String { "з \(a0)" }
     static let home_day_chip_free = "Безкоштовні"
+    static let detail_go = "Іду"
+    static let detail_bar_reminder = "Нагадаємо за годину до початку"
+    static let detail_saved_toast = "Збережено в «Мої події»"
+    static let detail_unsaved_toast = "Прибрали зі збережених"
+    static let detail_chat = "Чат зустрічі"
+    static let home_day_all_free = "Усі безкоштовні"
     static let create_editor_title = "Нова зустріч"
     static let create_ticket_title_blank = "Назва зустрічі"
     static let create_ticket_place_blank = "Місце ще не обрано"
@@ -1197,5 +1203,6 @@ enum Copy {
     static func home_people_count(_ n: Int) -> String { ukrainianPlural(n, "зустріч у місті\nзбирають зараз", "зустрічі в місті\nзбирають зараз", "зустрічей у місті\nзбирають зараз") }
     static func home_people_left(_ n: Int) -> String { ukrainianPlural(n, "Ще \(n) місце", "Ще \(n) місця", "Ще \(n) місць") }
     static func home_day_free(_ n: Int) -> String { ukrainianPlural(n, "безкоштовна", "безкоштовні", "безкоштовних") }
+    static func detail_bar_free(_ n: Int) -> String { ukrainianPlural(n, "Ще \(n) вільне з \(n)", "Ще \(n) вільні з \(n)", "Ще \(n) вільних з \(n)") }
     static func create_ticket_seats(_ n: Int) -> String { ukrainianPlural(n, "\(n) місце", "\(n) місця", "\(n) місць") }
 }
