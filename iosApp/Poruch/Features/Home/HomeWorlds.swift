@@ -250,8 +250,11 @@ private struct GridTicket: View {
 
 /// Помаранчева панель: віяло прикладів зустрічей, яке саме перебирає види, поки його видно й не торкались.
 struct PeoplePanel: View {
+    /// Світ «Від людей» відкрито: сторінки `TabView` лишаються змонтованими й у межах свого скролу.
+    let active: Bool
     let gather: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.homeCovered) private var covered
     @State private var front = 0
     @State private var fill = 1
     /// Для якого переднього квитка місця вже заповнились: повернення на екран не повторює.
@@ -261,7 +264,9 @@ struct PeoplePanel: View {
     @State private var live = false
 
     private var tone: PanelTone { .orange }
-    private var touring: Bool { live && !touched && !reduceMotion }
+    /// Під шторкою чи на іншій сторінці нічого не крутиться.
+    private var running: Bool { live && active && !covered }
+    private var touring: Bool { running && !touched && !reduceMotion }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -286,10 +291,10 @@ struct PeoplePanel: View {
         .background(tone.fill, in: RoundedRectangle(cornerRadius: Corner.panel, style: .continuous))
         .padding(.horizontal, 12)
         .liveWhileVisible($live)
-        .task(id: live ? front : -1) { if live { await fillSeats() } }
+        .task(id: running ? front : -1) { if running { await fillSeats() } }
         .task(id: touring) { await tour() }
         // Роздаємо, лише коли віяло на екрані: нижче списку зустрічей воно зʼявляється не одразу.
-        .onChange(of: live, initial: true) { _, visible in
+        .onChange(of: running, initial: true) { _, visible in
             guard visible, !fanned else { return }
             fanDealt = true
             if reduceMotion { fanned = true } else { withAnimation(fanSpring.delay(0.38)) { fanned = true } }

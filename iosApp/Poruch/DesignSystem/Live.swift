@@ -10,22 +10,17 @@ private struct LiveVisibility: ViewModifier {
     @Binding var live: Bool
     @Environment(\.scenePhase) private var phase
     @State private var onScreen = false
-    /// iOS 17: частка рамки в межах прокрутки (на iOS 18 це робить `onScrollVisibilityChange`).
+    /// Частка рамки в межах прокрутки. Не `onScrollVisibilityChange` з iOS 18: разом з `onAppear` він позначав
+    /// «видимими» елементи під згином.
     @State private var inFrame = true
 
     func body(content: Content) -> some View {
-        Group {
-            if #available(iOS 18, *) {
-                // 35 % — поріг сайту «сцена на екрані».
-                content.onScrollVisibilityChange(threshold: 0.35) { onScreen = $0 }
-            } else {
-                content.onGeometryChange(for: Bool.self) { proxy in
-                    guard let scroll = proxy.bounds(of: .scrollView), proxy.size.height > 0 else { return true }
-                    let seen = CGRect(origin: .zero, size: proxy.size).intersection(scroll)
-                    return !seen.isNull && seen.height >= proxy.size.height * 0.35
-                } action: { inFrame = $0 }
-            }
-        }
+        content.onGeometryChange(for: Bool.self) { proxy in
+            guard let scroll = proxy.bounds(of: .scrollView), proxy.size.height > 0 else { return true }
+            let seen = CGRect(origin: .zero, size: proxy.size).intersection(scroll)
+            // 35 % — поріг сайту «сцена на екрані».
+            return !seen.isNull && seen.height >= proxy.size.height * 0.35
+        } action: { inFrame = $0 }
         .onAppear { onScreen = true }
         .onDisappear { onScreen = false }
         .onChange(of: onScreen && inFrame && phase == .active, initial: true) { _, value in live = value }

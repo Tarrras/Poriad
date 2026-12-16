@@ -239,7 +239,7 @@ struct RootView: View {
                         openFollows: { homePath.append(FollowsRoute()) }
                     )
                     .equatable()
-                    .environment(\.homeCovered, deck != nil || (newcomer && !deckDone) || digestAsk || creating
+                    .environment(\.homeCovered, deck != nil || (newcomer && !deckDone) || digestAsk || creating || choosingCreate
                         || !homePath.isEmpty || tab != 0 || root.shownTicket != nil)
                     .safeAreaPadding(.bottom, 92)
                     .toolbar(.hidden, for: .tabBar)

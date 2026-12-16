@@ -154,8 +154,9 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
   print in both themes; `paint(category)` / `paintInk(category)` are the genre paint and the print that sits on it;
   `PanelTone` (`.deep`, orange, blue, yellow, violet) gives the big panels' fill and text.
 - **Components** ([Live.swift](../../iosApp/Poruch/DesignSystem/Live.swift)): `liveWhileVisible` (on screen,
-  ≥ 35 % inside the scroll view — `onScrollVisibilityChange` on iOS 18, an `onGeometryChange` frame check on 17 —
-  and the scene active), `CountdownChip` (a `TimelineView` that
+  ≥ 35 % inside the scroll view by an `onGeometryChange` frame check on every version — iOS 18's
+  `onScrollVisibilityChange` together with `onAppear` marked items below the fold as visible — and the scene active;
+  `PeoplePanel` also stops under `homeCovered` sheets and on the other home world), `CountdownChip` (a `TimelineView` that
   ticks once a minute, every second in the last hour, and stops off screen), `RollingNumber`, `SeatDots` /
   `SeatMeter` from the core `SeatLayout` (seats taken outside Poriad are a muted fill, never an outline, so they don't
   read as free), `GoingStamp`, `InkStamp` («Ви організатор» / «За посиланням»: ink, slaps in 620 ms after the ticket
