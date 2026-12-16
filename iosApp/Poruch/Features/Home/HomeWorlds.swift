@@ -513,7 +513,7 @@ struct PeopleTicket: View {
         HStack(spacing: 0) {
             if let count {
                 Text(leftText(count))
-                if count > 0 { Text(" · ") }
+                if count > 0, countdownLine(event) != nil { Text(" · ") }
             }
             if count.map({ $0 > 0 }) ?? true { CountdownChip(event: event, withinDays: 7, plain: true) }
         }
