@@ -56,6 +56,7 @@ class ProfilePresenter(
         app.loadMyEventsIfStale()
     }
 
+    /** Початкове значення — згортка поточного стану, а не `Empty`: інакше перший кадр показує гостя, хоч людина ввійшла. */
     val state: StateFlow<ProfileScreenState> = app.state
         .distinctUntilChanged { old, new ->
             old.library === new.library && old.session.userId == new.session.userId && old.tickets === new.tickets &&
@@ -64,7 +65,7 @@ class ProfilePresenter(
         }
         .map(::derive)
         .flowOn(compute)
-        .stateIn(scope, SharingStarted.Eagerly, ProfileScreenState.Empty)
+        .stateIn(scope, SharingStarted.Eagerly, derive(app.state.value))
 
     fun observe(onChange: (ProfileScreenState) -> Unit): Subscription {
         val job = scope.launch { state.collect { onChange(it) } }
