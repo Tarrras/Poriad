@@ -5,6 +5,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
+    id("androidx.baselineprofile")
 }
 val local = Properties().apply { rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) } }
 fun config(name: String, default: String = "") = (local.getProperty(name) ?: System.getenv(name) ?: default).replace("\\", "\\\\").replace("\"", "\\\"")
@@ -84,8 +85,12 @@ android {
     packaging { resources { excludes += "org/bouncycastle/pqc/**" } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 }
+// Профіль генерує :baselineprofile на dev; код обох середовищ однаковий, тож профіль один — у src/main.
+baselineProfile { mergeIntoMain = true }
 composeCompiler { stabilityConfigurationFiles.add(layout.projectDirectory.file("compose-stability.conf")) }
 dependencies {
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
+    baselineProfile(project(":baselineprofile"))
     implementation("io.coil-kt.coil3:coil-compose:3.4.0")
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.4.0")
     implementation(project(":shared"))

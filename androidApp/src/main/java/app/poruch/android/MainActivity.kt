@@ -133,6 +133,8 @@ class MainActivity : ComponentActivity(), AndroidScopeComponent {
                 }
             }
         }
+        // Черга вікна виконується після першого кадру.
+        window.decorView.post { (application as PoruchApplication).startAnalytics() }
     }
 
     private fun handle(intent: Intent) {

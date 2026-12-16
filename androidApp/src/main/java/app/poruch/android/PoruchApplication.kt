@@ -26,8 +26,18 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
 import org.koin.core.logger.Level
+import android.os.Handler
 
 class PoruchApplication : Application() {
+    private var startAmplitude: (() -> Unit)? = null
+
+    /** Кличе MainActivity після першого кадру; повторний виклик нічого не робить. Лише головний потік. */
+    fun startAnalytics() {
+        val start = startAmplitude ?: return
+        startAmplitude = null
+        start()
+    }
+
     override fun onCreate() {
         super.onCreate()
         PoruchLog.enabled = BuildConfig.DEBUG
@@ -45,18 +55,33 @@ class PoruchApplication : Application() {
             modules(appModule, navigationModule)
         }
         val app: PoruchApp = get(); val drafts: DraftStore = get()
-        // Amplitude — після стора: збережена відмова від аналітики вже в PoruchAnalytics і діє з першої
-        // події. Replay ховає весь текст — те саме правило «жодних імен і текстів», що й для подій.
-        // Без DEEP_LINKS: SDK пише `intent.data` цілком, а це й колбек входу з кодом чи токенами.
-        val amplitude = BuildConfig.AMPLITUDE_API_KEY.ifBlank { null }?.let { key ->
-            Amplitude(Configuration(key, this, optOut = !PoruchAnalytics.enabled, autocapture = AutocaptureOption.ALL - AutocaptureOption.DEEP_LINKS)).apply {
-                add(SessionReplayPlugin(this@PoruchApplication, sampleRate = 1.0, privacyConfig = PrivacyConfig(MaskLevel.CONSERVATIVE)))
-            }
-        }
-        if (amplitude == null) PoruchLog.w("analytics") { "Amplitude API key missing — analytics disabled" }
+        // Amplitude і Replay — після першого кадру (startAnalytics): на старті вони читають диск і ставлять хуки. Події до
+        // того чекають у черзі. Вікна й передній план SDK підхоплює й пізніше (Curtains, ProcessLifecycleOwner).
+        var amplitude: Amplitude? = null
+        val key = BuildConfig.AMPLITUDE_API_KEY.ifBlank { null }
+        if (key == null) PoruchLog.w("analytics") { "Amplitude API key missing — analytics disabled" }
         else {
+            val early = ArrayList<Pair<String, Map<String, String>>>()
             val firebaseSink = PoruchAnalytics.sink
-            PoruchAnalytics.sink = { name, params -> firebaseSink?.invoke(name, params); amplitude.track(name, params) }
+            PoruchAnalytics.sink = { name, params ->
+                firebaseSink?.invoke(name, params)
+                synchronized(early) { amplitude.let { if (it != null) it.track(name, params) else early.add(name to params) } }
+            }
+            // Після стора: збережена відмова від аналітики вже в PoruchAnalytics. Replay ховає весь текст — те саме
+            // правило «жодних імен і текстів», що й для подій. Без DEEP_LINKS: SDK пише `intent.data` цілком, а це й
+            // колбек входу з кодом чи токенами.
+            startAmplitude = {
+                val created = Amplitude(Configuration(key, this, optOut = !PoruchAnalytics.enabled, autocapture = AutocaptureOption.ALL - AutocaptureOption.DEEP_LINKS)).apply {
+                    add(SessionReplayPlugin(this@PoruchApplication, sampleRate = 0.2, privacyConfig = PrivacyConfig(MaskLevel.CONSERVATIVE)))
+                }
+                synchronized(early) {
+                    amplitude = created
+                    early.forEach { (name, params) -> created.track(name, params) }
+                    early.clear()
+                }
+            }
+            // Процес без вікна (прийшов пуш) першого кадру не дочекається.
+            Handler(mainLooper).postDelayed(::startAnalytics, 5_000)
         }
         // Перемикач збору — після створення стора: хук одразу отримує збережений вибір людини, без
         // проміжного «увімкнено». Firebase сам пам'ятає його між запусками.
