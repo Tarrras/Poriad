@@ -61,6 +61,8 @@ struct PopularArtistChips: View {
     @Binding var picked: [String: PopularArtist]
     let dates: Bool
     var limit: Int? = nil
+    /// Онбординг: чипи з аватаркою й дзвіночком, як у превʼю.
+    var avatars = false
     @State private var query = ""
 
     private var searching: Bool { query.trimmingCharacters(in: .whitespaces).count >= Int(DiscoveryRules.shared.MIN_ARTIST_QUERY) }
@@ -92,13 +94,19 @@ struct PopularArtistChips: View {
         }
     }
 
-    private func chip(_ artist: PopularArtist) -> some View {
+    private func chip(_ artist: PopularArtist) -> AnyView {
         let followed = model.state?.isFollowing(kind: .artist, targetId: artist.artistId) == true
+        if avatars {
+            return AnyView(FollowChip(name: artist.name, avatar: avatarPaint(artist.artistId), on: followed || picked[artist.artistId] != nil) {
+                picked[artist.artistId] = picked[artist.artistId] == nil ? artist : nil
+            }
+            .disabled(followed))
+        }
         let date = dates ? artist.firstAt.flatMap(parseEventDate).map { formatter(zone: "Europe/Kyiv", "d.MM").string(from: $0) } : nil
-        return RadarChip(name: artist.name, date: date, on: followed || picked[artist.artistId] != nil) {
+        return AnyView(RadarChip(name: artist.name, date: date, on: followed || picked[artist.artistId] != nil) {
             picked[artist.artistId] = picked[artist.artistId] == nil ? artist : nil
         }
-        .disabled(followed)
+        .disabled(followed))
     }
 }
 

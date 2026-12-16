@@ -191,8 +191,7 @@ struct OnboardingView: View {
     private var interestsStep: some View {
         question(Copy.onboarding_interests_title, Copy.onboarding_interests_hint) {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                // ponytail: «Кіно» сховане, поки прапорець `cinema` вимкнений (1.5) — вибір нічого б не дав. Повернути з прапорцем.
-                ForEach(categories.filter { $0.0 != .cinema }, id: \.0) { entry in
+                ForEach(onboardingGenres, id: \.0) { entry in
                     GenreTile(category: entry.0, label: entry.1, on: interests.contains(entry.0)) {
                         interests = interests.toggling(entry.0)
                     }
@@ -235,7 +234,7 @@ struct OnboardingView: View {
                 if hasArtists {
                     VStack(alignment: .leading, spacing: Space.md) {
                         Text(Copy.onboarding_follow_artists).font(PoruchFont.ticket(24, .title3)).accessibilityAddTraits(.isHeader)
-                        PopularArtistChips(picked: $artists, dates: false, limit: artistLimit)
+                        PopularArtistChips(picked: $artists, dates: false, limit: artistLimit, avatars: true)
                     }
                 }
                 if !districts.isEmpty {
@@ -247,8 +246,8 @@ struct OnboardingView: View {
                         FlowLayout(spacing: Space.sm) {
                             ForEach(districts, id: \.id) { district in
                                 let on = followed.contains(district.id)
-                                RadarChip(name: district.shortName, on: on || places.contains(district.id),
-                                          onFill: PanelTone.orange.fill, onInk: Palette.paperInk) {
+                                FollowChip(name: district.shortName, on: on || places.contains(district.id),
+                                           onFill: PanelTone.orange.fill, onInk: Palette.paperInk) {
                                     places = places.symmetricDifference([district.id])
                                 }
                                 .disabled(on)
@@ -265,7 +264,7 @@ struct OnboardingView: View {
         Text(Copy.onboarding_follow_places).font(PoruchFont.ticket(24, .title3)).accessibilityAddTraits(.isHeader)
     }
 
-    private var artistLimit: Int { short == true ? 8 : onboardingArtists }
+    private var artistLimit: Int { short == true ? 6 : onboardingArtists }
 
     private var cityChip: some View {
         Chip(
@@ -544,7 +543,13 @@ private let roles: [(purpose: Purpose, category: EventCategory, glyph: PoruchGly
     (.organize, .conference, PoruchIcons.ticket, Copy.onboarding_purpose_organize, Copy.onboarding_purpose_organize_hint)
 ]
 
-private let onboardingArtists = 12
+private let onboardingArtists = 8
+
+/// Порядок превʼю (по два в рядок), лише для онбордингу.
+// ponytail: «Кіно» сховане, поки прапорець `cinema` вимкнений (1.5) — вибір нічого б не дав. Повернути з прапорцем.
+private let onboardingGenres: [(EventCategory, String)] = [
+    EventCategory.music, .art, .comedy, .games, .food, .outdoors, .sport, .social, .kids, .tours, .conference
+].map { ($0, categoryName($0)) }
 
 private let timeSlots: [(slot: TimeSlot, title: String, hint: String)] = [
     (.weekdayDay, Copy.slot_weekday_day, Copy.slot_weekday_day_hint),

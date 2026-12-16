@@ -255,3 +255,50 @@ struct PickedStack: View {
         .accessibilityLabel(colors.isEmpty ? Copy.onboarding_picked_none : text)
     }
 }
+
+/// Чип «Про що сказати?»: аватарка з ініціалами у фарбі (для артиста), обраний — заливка й дзвіночок після імені.
+struct FollowChip: View {
+    let name: String
+    var avatar: EventCategory?
+    let on: Bool
+    var onFill: Color = Palette.ink
+    var onInk: Color = Palette.onBrand
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                if let avatar {
+                    Text(initials(name)).font(PoruchFont.ticket(13)).foregroundStyle(paintInk(avatar))
+                        .frame(width: 34, height: 34).background(paint(avatar), in: Circle())
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                }
+                Text(name).font(.system(size: 15, weight: .semibold)).multilineTextAlignment(.leading)
+                if on { PoruchIcon(glyph: PoruchIcons.bell, size: 16).transition(.scale.combined(with: .opacity)) }
+            }
+            .foregroundStyle(on ? onInk : Palette.ink)
+            .padding(.leading, avatar == nil ? 16 : 5).padding(.trailing, avatar == nil ? 16 : 14)
+            .frame(minHeight: 44)
+            .background(on ? onFill : Palette.surface, in: Capsule())
+            .overlay { if !on { Capsule().strokeBorder(Palette.hairline) } }
+            .contentShape(Capsule())
+            .motion(.spring(duration: 0.3), value: on)
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// «Христина Соловій» → «ХС», «Kalush» → «KA».
+func initials(_ name: String) -> String {
+    let words = name.split(whereSeparator: { $0.isWhitespace || $0 == "-" }).filter { $0.first?.isLetter == true }
+    guard let first = words.first else { return "" }
+    let pair = words.count > 1 ? "\(first.prefix(1))\(words.last!.prefix(1))" : String(first.prefix(2))
+    return pair.uppercased()
+}
+
+/// Фарба аватарки без жанру: стабільна від id (сума скалярів, не `hashValue` — той міняється між запусками).
+func avatarPaint(_ id: String) -> EventCategory {
+    let paints: [EventCategory] = [.music, .outdoors, .art, .comedy, .games, .social, .kids]
+    return paints[id.unicodeScalars.reduce(0) { $0 + Int($1.value) } % paints.count]
+}
