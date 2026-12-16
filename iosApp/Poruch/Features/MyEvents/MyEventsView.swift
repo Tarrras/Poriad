@@ -69,6 +69,12 @@ struct MyEventsView: View, Equatable {
             // Скидаємо після цього оновлення: корінь у тому самому мусить ще побачити `true`.
             Task { model.root.ticketAdded = false }
         }
+        .onChange(of: model.root.showOrganizing, initial: true) { _, show in
+            guard show, signedIn else { return }
+            tabChosen = true
+            tab = .organizing
+            Task { model.root.showOrganizing = false }
+        }
         // Гостю «Іду» й «Організовую» нема; сесія доїжджає після першої дошки — тоді розріз вибираємо наново.
         .onChange(of: signedIn, initial: true) { _, signed in
             if !signed, !tabs.contains(tab) { tab = .saved }

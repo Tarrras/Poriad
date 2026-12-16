@@ -195,37 +195,64 @@ struct EditProfileSheet: View {
     private var savedPhoto: String? { model.state?.library.profile?.avatarUrl ?? nil }
     private var hasPhoto: Bool { preview != nil || (savedPhoto != nil && !removingPhoto) }
 
+    /// Як вас бачать інші: оновлюється з кожною літерою.
+    private var liveCard: some View {
+        let shownName = name.trimmingCharacters(in: .whitespaces)
+        let handle = CompanyRules.shared.normalizeInstagram(raw: instagram)
+        return HStack(spacing: 14) {
+            ZStack {
+                if let preview {
+                    // Повз `Avatar`, тож від Session Replay ховаємо тут.
+                    Image(uiImage: preview).resizable().scaledToFill().frame(width: 56, height: 56).clipShape(Circle())
+                        .amp_setBlocked(true)
+                } else {
+                    InitialAvatar(name: shownName.isEmpty ? "?" : shownName, id: profile.userId,
+                                  url: removingPhoto ? nil : savedPhoto, size: 56)
+                }
+                if reading || mutating { ProgressView() }
+            }
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(shownName.isEmpty ? Copy.pass_edit_name_placeholder : shownName)
+                    .font(PoruchFont.ticket(24, .title3)).foregroundStyle(Palette.ink).lineLimit(2)
+                if !handle.isEmpty {
+                    Text("@" + handle).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.inkSecondary).lineLimit(1)
+                }
+                let about = bio.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !about.isEmpty {
+                    Text(about).font(.subheadline.weight(.medium)).foregroundStyle(Palette.inkSecondary).lineLimit(2)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(14)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Palette.edge, lineWidth: 1))
+        .accessibilityElement(children: .combine)
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.lg) {
-                Text(Copy.profile_edit).font(PoruchFont.brandTitle1).kerning(-0.4).foregroundStyle(Palette.ink)
-                HStack(spacing: Space.lg) {
-                    ZStack {
-                        if let preview {
-                            // Повз `Avatar`, тож від Session Replay ховаємо тут.
-                            Image(uiImage: preview).resizable().scaledToFill().frame(width: 72, height: 72).clipShape(Circle())
-                                .amp_setBlocked(true)
-                        } else {
-                            Avatar(name: name, url: removingPhoto ? nil : savedPhoto, size: 72)
-                        }
-                        if reading || mutating { ProgressView() }
-                    }
-                    VStack(alignment: .leading, spacing: 0) {
-                        PhotosPicker(selection: $photo, matching: .images) {
-                            Text(hasPhoto ? Copy.profile_photo_change : Copy.profile_photo_add).font(PoruchFont.button).foregroundStyle(Palette.ink)
-                                .tapTarget()
-                        }.disabled(mutating || reading)
-                        if removingPhoto {
-                            Button { removingPhoto = false } label: {
-                                Text(Copy.undo).font(PoruchFont.button).foregroundStyle(Palette.ink).tapTarget()
-                            }.buttonStyle(.plain).disabled(mutating)
-                        } else if hasPhoto {
-                            Button {
-                                if preview != nil { newPhoto = nil; preview = nil; photo = nil } else { removingPhoto = true }
-                            } label: {
-                                Text(Copy.profile_photo_remove).font(PoruchFont.button).foregroundStyle(Palette.danger).tapTarget()
-                            }.buttonStyle(.plain).disabled(mutating)
-                        }
+                Text(Copy.pass_edit_title.uppercased()).font(PoruchFont.ticket(13, .caption)).kerning(1.04)
+                    .foregroundStyle(Palette.inkTertiary)
+                    .accessibilityAddTraits(.isHeader)
+                liveCard
+                HStack(spacing: Space.md) {
+                    PhotosPicker(selection: $photo, matching: .images) {
+                        Text(hasPhoto ? Copy.profile_photo_change : Copy.profile_photo_add).font(PoruchFont.button).foregroundStyle(Palette.ink)
+                            .tapTarget()
+                    }.disabled(mutating || reading)
+                    if removingPhoto {
+                        Button { removingPhoto = false } label: {
+                            Text(Copy.undo).font(PoruchFont.button).foregroundStyle(Palette.ink).tapTarget()
+                        }.buttonStyle(.plain).disabled(mutating)
+                    } else if hasPhoto {
+                        Button {
+                            if preview != nil { newPhoto = nil; preview = nil; photo = nil } else { removingPhoto = true }
+                        } label: {
+                            Text(Copy.profile_photo_remove).font(PoruchFont.button).foregroundStyle(Palette.danger).tapTarget()
+                        }.buttonStyle(.plain).disabled(mutating)
                     }
                 }
                 if let photoError { Text(photoError).font(PoruchFont.caption).foregroundStyle(Palette.danger) }
@@ -246,14 +273,17 @@ struct EditProfileSheet: View {
                     .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.asciiCapable)
                 Text(instagramValid ? Copy.instagram_note : Copy.instagram_invalid)
                     .font(PoruchFont.caption).foregroundStyle(instagramValid ? Palette.inkTertiary : Palette.danger)
-                PrimaryButton(title: Copy.profile_save, loading: mutating,
-                              enabled: AccountRules.shared.isName(value: name) && instagramValid && !mutating && !reading) {
-                    model.app.saveProfile(
-                        name: name, bio: bio, photo: newPhoto, photoType: newPhoto == nil ? nil : "image/jpeg",
-                        removePhoto: removingPhoto, instagram: instagram
-                    )
+                RatioRow(spacing: 10) {
+                    SecondaryButton(title: Copy.cancel, enabled: !mutating) { dismiss() }
+                    PrimaryButton(title: Copy.profile_save, loading: mutating,
+                                  enabled: AccountRules.shared.isName(value: name) && instagramValid && !mutating && !reading) {
+                        model.app.saveProfile(
+                            name: name, bio: bio, photo: newPhoto, photoType: newPhoto == nil ? nil : "image/jpeg",
+                            removePhoto: removingPhoto, instagram: instagram
+                        )
+                    }
                 }
-                SecondaryButton(title: Copy.delete_account_cancel, enabled: !mutating) { dismiss() }
+                .padding(.top, Space.xs)
             }
             .padding(Space.page).padding(.top, Space.sm)
         }

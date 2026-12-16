@@ -50,7 +50,7 @@ Every `observe(onChange)` returns a Kotlin `Subscription`; whoever stores it mus
   `start()`, `.background` calls `stop()`. `deinit` closes the subscription, cancels `NWPathMonitor` and
   closes the graph. The network monitor is started once in `init` because a cancelled `NWPathMonitor`
   cannot be restarted.
-- **Home / Explore / MyEvents screen models** have no `deinit`: they live as long as `AppModel`, and a
+- **Home / Explore / MyEvents / Profile screen models** have no `deinit`: they live as long as `AppModel`, and a
   `@MainActor` class cannot close the subscription from its nonisolated `deinit`. Do not create them per view.
 - **`DetailScreenModel`**: one per event screen, created in `EventDetailView.init` via
   `StateObject(wrappedValue:)` (evaluated once per view identity). Teardown is its `deinit` —
@@ -179,6 +179,17 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
   (copy, report, block, delete with the confirmation inside the sheet); report and block open after it closes
   (`afterMenu` in `onDismiss`), since SwiftUI drops a second presentation in the same transaction. VoiceOver gets the
   same actions through the rotor. New messages rise in with `Motion.bounce`; Reduce Motion skips it.
+- **Profile** ([ProfilePass.swift](../../iosApp/Poruch/Features/Account/ProfilePass.swift),
+  [ProfileGame.swift](../../iosApp/Poruch/Features/Account/ProfileGame.swift)): `ProfileScreenModel` wraps the shared
+  `ProfilePresenter`; the screen computes nothing. The pass is a cream `TicketShape` with a stub in the paint of
+  `pass.color`: level number (`ordinal + 1`, «0» before the first stub) and its name; a guest gets «№» and the sign-in
+  button. The tape fills once per launch. The blue organizer panel appears only when `organizer != null` and sets
+  `RootScreenModel.showOrganizing`, which switches «Мої події» to «Організовую». Stubs drop as a pile once per launch when
+  first visible (`liveWhileVisible`), a tap spreads them into a strip, «Стосом» folds them back; each stub is one
+  `drawingGroup` layer with an unblurred drop, like the fan on Home. A stub without `eventId` opens its wallet ticket.
+  Stamps cycle four inks among the earned ones; a tap slams an earned stamp again (none under Reduce Motion). The
+  gear opens `SettingsView` (switches, password, blocked list, about, sign out with a confirmation sheet, delete).
+  «Так вас бачать» (`EditProfileSheet`) shows a live person card above the fields.
 
 ### Onboarding with roles
 

@@ -271,11 +271,15 @@ struct RootView: View {
                 NavigationStack(path: $profilePath) {
                     ProfileView(
                         openFollows: { profilePath.append(FollowsRoute()) }, openPlaces: { profilePath.append(PlacesRoute()) },
-                        createEvent: { startCreating(from: "profile") }
+                        openInterests: { profilePath.append(InterestsRoute()) }, openSettings: { profilePath.append(SettingsRoute()) },
+                        openEvent: { profilePath.append(EventRoute(id: $0)) }
                     )
                         .safeAreaPadding(.bottom, 92).toolbar(.hidden, for: .tabBar)
                         .navigationDestination(for: FollowsRoute.self) { _ in FollowsView() }
                         .navigationDestination(for: PlacesRoute.self) { _ in MyPlacesView() }
+                        .navigationDestination(for: InterestsRoute.self) { _ in InterestsView() }
+                        .navigationDestination(for: SettingsRoute.self) { _ in SettingsView() }
+                        .navigationDestination(for: BlockedRoute.self) { _ in BlockedView() }
                         .navigationDestination(for: ArtistRoute.self) { ArtistView(route: $0) }
                         .navigationDestination(for: EventRoute.self) { EventScreen(route: $0) }
                 }.tag(3)
@@ -284,7 +288,7 @@ struct RootView: View {
             .onPreferenceChange(HidesTabBarKey.self) { hidden in tabBarHidden = hidden }
             if !tabBarHidden {
                 PoruchTabBar(items: tabItems(waiting: root.waitingEvents, newFollows: root.newFollows), selection: $tab, reselect: reselectTab) {
-                    CreateButton { startCreating(from: "fab") }.coachTarget(.create)
+                    CreateButton(label: tab == 3 ? Copy.pass_org_create : Copy.create) { startCreating(from: "fab") }.coachTarget(.create)
                 }
                 // Як системний таббар: підписи не ростуть з Dynamic Type, інакше чотири вкладки не вміщаються.
                 .dynamicTypeSize(...DynamicTypeSize.large)
@@ -347,8 +351,8 @@ struct RootView: View {
             item: Binding(get: { root.ticketIntake.flatMap { $0.local ? nil : $0 } }, set: { root.ticketIntake = $0 }),
             onDismiss: { if let next = root.ticketNext { root.ticketNext = nil; root.shownTicket = next } }
         ) { TicketIntakeSheet(intake: $0) }
-        .onChange(of: root.ticketAdded) { _, added in
-            guard added else { return }
+        .onChange(of: root.ticketAdded || root.showOrganizing) { _, show in
+            guard show else { return }
             tab = 2
             minePath = NavigationPath()
         }

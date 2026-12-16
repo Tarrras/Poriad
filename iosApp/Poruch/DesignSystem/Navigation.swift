@@ -83,6 +83,7 @@ struct PoruchTabBar<Trailing: View>: View {
 }
 
 struct CreateButton: View {
+    var label = Copy.create
     let action: () -> Void
     var body: some View {
         Button(action: action) {
@@ -91,6 +92,6 @@ struct CreateButton: View {
                 .lifted(Elevation.overlay)
         }
         .buttonStyle(PressableStyle(pressedScale: 0.94))
-        .accessibilityLabel(Copy.create)
+        .accessibilityLabel(label)
     }
 }

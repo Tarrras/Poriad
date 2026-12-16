@@ -432,7 +432,8 @@ struct HallSeats: View {
 }
 
 /// Дві кнопки запиту 1 : 1.35, як у превʼю; висота — за вищою.
-private struct RatioRow: Layout {
+/// Дві кнопки 1 : 1,35: друга — головна дія.
+struct RatioRow: Layout {
     var ratio: CGFloat = 1.35
     var spacing: CGFloat = 8
 

@@ -75,6 +75,8 @@ enum Palette {
     static let voidStub = Color(light: 0x625B50, dark: 0x4F4A42)
 
     static let hairline = Color(light: 0xE2DACB, dark: 0x363029)
+    /// Край поверхні на полотні: уночі лінія, удень нема (`--edge` превʼю).
+    static let edge = Color(light: 0xE2DACB, dark: 0x363029, lightAlpha: 0, darkAlpha: 1)
 
     // Живий «Корінець» (docs/design-live.md): кремове обличчя квитка однакове в обох темах.
     static let paper = Color(light: 0xFFF8EE, dark: 0xFFF8EE)

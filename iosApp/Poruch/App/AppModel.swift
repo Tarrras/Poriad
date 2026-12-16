@@ -58,6 +58,8 @@ extension EnvironmentValues {
     var ticketNext: TicketRoute?
     /// Скидають «Мої події» після перемикання своєї вкладки.
     var ticketAdded = false
+    /// Панель організатора в профілі веде на «Мої події», розріз «Організовую».
+    var showOrganizing = false
     var shownTicket: TicketRoute?
 
     func apply(_ state: AppState) {
@@ -104,6 +106,7 @@ extension EnvironmentValues {
     lazy var homeScreen = HomeScreenModel(app: app)
     lazy var exploreScreen = ExploreScreenModel(app: app)
     lazy var myEventsScreen = MyEventsScreenModel(app: app)
+    lazy var profileScreen = ProfileScreenModel(app: app)
 
     private var subscription: Subscription?
     private let network = NWPathMonitor()

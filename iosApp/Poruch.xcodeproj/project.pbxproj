@@ -30,7 +30,10 @@
 		D2543C955499BE1C7E490514 /* MyPlacesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19151C31D58C92DDF4BEFC28 /* MyPlacesView.swift */; };
 		048AADADF625C1015062B7FD /* NewPasswordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95C4EDDD2CA722B0F1057C93 /* NewPasswordView.swift */; };
 		344B9FAB703A8611AD96F4D4 /* PersonCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6E940D45ABD75825FAC96C4 /* PersonCard.swift */; };
+		CBE9D957B8EEEB8F554EB138 /* ProfileGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 137009EE92E54872AAD5B74B /* ProfileGame.swift */; };
+		205977F7DAC63D92DEA82221 /* ProfilePass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83B4F58F6531A8A93486A265 /* ProfilePass.swift */; };
 		B252AA32864504DE8FD7FA9B /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39B8DC0C3B365C8E3663478D /* ProfileView.swift */; };
+		3A041E0D49711F8CAFF76352 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ACDAA0E420D95DFAF9ED5EC /* SettingsView.swift */; };
 		09FD69866F17E9FBA6E7891F /* ArtistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8598B7A6AC9715403E146553 /* ArtistView.swift */; };
 		35C1B1E33A85AE545784A155 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 389BE804E97C692901E47112 /* ChatView.swift */; };
 		7231FCC1B5FACB2B0E51068C /* DetailHero.swift in Sources */ = {isa = PBXBuildFile; fileRef = 223CDD514BB3F2A6354ED6F2 /* DetailHero.swift */; };
@@ -111,7 +114,10 @@
 		19151C31D58C92DDF4BEFC28 /* MyPlacesView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MyPlacesView.swift; path = Features/Account/MyPlacesView.swift; sourceTree = "<group>"; };
 		95C4EDDD2CA722B0F1057C93 /* NewPasswordView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = NewPasswordView.swift; path = Features/Account/NewPasswordView.swift; sourceTree = "<group>"; };
 		E6E940D45ABD75825FAC96C4 /* PersonCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PersonCard.swift; path = Features/Account/PersonCard.swift; sourceTree = "<group>"; };
+		137009EE92E54872AAD5B74B /* ProfileGame.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ProfileGame.swift; path = Features/Account/ProfileGame.swift; sourceTree = "<group>"; };
+		83B4F58F6531A8A93486A265 /* ProfilePass.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ProfilePass.swift; path = Features/Account/ProfilePass.swift; sourceTree = "<group>"; };
 		39B8DC0C3B365C8E3663478D /* ProfileView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ProfileView.swift; path = Features/Account/ProfileView.swift; sourceTree = "<group>"; };
+		5ACDAA0E420D95DFAF9ED5EC /* SettingsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SettingsView.swift; path = Features/Account/SettingsView.swift; sourceTree = "<group>"; };
 		8598B7A6AC9715403E146553 /* ArtistView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArtistView.swift; path = Features/Artist/ArtistView.swift; sourceTree = "<group>"; };
 		389BE804E97C692901E47112 /* ChatView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ChatView.swift; path = Features/Detail/ChatView.swift; sourceTree = "<group>"; };
 		223CDD514BB3F2A6354ED6F2 /* DetailHero.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = DetailHero.swift; path = Features/Detail/DetailHero.swift; sourceTree = "<group>"; };
@@ -227,7 +233,10 @@
 				19151C31D58C92DDF4BEFC28 /* MyPlacesView.swift */,
 				95C4EDDD2CA722B0F1057C93 /* NewPasswordView.swift */,
 				E6E940D45ABD75825FAC96C4 /* PersonCard.swift */,
+				137009EE92E54872AAD5B74B /* ProfileGame.swift */,
+				83B4F58F6531A8A93486A265 /* ProfilePass.swift */,
 				39B8DC0C3B365C8E3663478D /* ProfileView.swift */,
+				5ACDAA0E420D95DFAF9ED5EC /* SettingsView.swift */,
 				8598B7A6AC9715403E146553 /* ArtistView.swift */,
 				389BE804E97C692901E47112 /* ChatView.swift */,
 				223CDD514BB3F2A6354ED6F2 /* DetailHero.swift */,
@@ -471,7 +480,10 @@
 				D2543C955499BE1C7E490514 /* MyPlacesView.swift in Sources */,
 				048AADADF625C1015062B7FD /* NewPasswordView.swift in Sources */,
 				344B9FAB703A8611AD96F4D4 /* PersonCard.swift in Sources */,
+				CBE9D957B8EEEB8F554EB138 /* ProfileGame.swift in Sources */,
+				205977F7DAC63D92DEA82221 /* ProfilePass.swift in Sources */,
 				B252AA32864504DE8FD7FA9B /* ProfileView.swift in Sources */,
+				3A041E0D49711F8CAFF76352 /* SettingsView.swift in Sources */,
 				09FD69866F17E9FBA6E7891F /* ArtistView.swift in Sources */,
 				35C1B1E33A85AE545784A155 /* ChatView.swift in Sources */,
 				7231FCC1B5FACB2B0E51068C /* DetailHero.swift in Sources */,
