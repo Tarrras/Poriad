@@ -684,11 +684,6 @@ private fun Splash() {
                     style = PoruchType.brandDisplay,
                     color = colors.ink
                 )
-                Text(
-                    stringResource(R.string.tagline),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.inkSecondary
-                )
             }
         }
     }

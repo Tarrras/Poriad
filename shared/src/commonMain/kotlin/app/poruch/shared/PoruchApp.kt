@@ -364,6 +364,12 @@ class PoruchApp internal constructor(
 
     fun skipOnboarding() = tasteUseCases.skipOnboarding()
 
+    /** Одразу на дотик: дорога далі залежить від відповіді ([OnboardingFlow.steps]). */
+    fun choosePurpose(purpose: Purpose) = tasteUseCases.choosePurpose(purpose)
+
+    /** [detail] — грубий вибір на кроці: `weekly`, `venue`, кількість місць. Ніяких текстів. */
+    fun onboardingStep(step: OnboardingStep, detail: String?) = tasteUseCases.onboardingStep(step, detail)
+
     fun restartOnboarding() = tasteUseCases.restartOnboarding()
     fun toggleInterest(category: EventCategory) = tasteUseCases.toggleInterest(category)
 
