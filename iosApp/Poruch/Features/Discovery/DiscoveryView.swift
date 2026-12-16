@@ -368,8 +368,6 @@ let cardPage = 24
 
     func showStack(_ ids: [String]) { presenter.showStack(ids: ids) }
     func catchFrom(_ date: Date?) { presenter.catchFrom(at: date.map(instant)) }
-    /// Nil — сьогодні вже пізно: доріжки нема.
-    func catchWindow() -> CatchWindow? { presenter.catchWindow() }
     func catchAt(_ window: CatchWindow, minutes: Int) { presenter.catchAt(window: window, minutes: Int32(minutes)) }
     func resetStack() { presenter.resetStack() }
     func viewport(_ area: MapRegion) { presenter.viewport(south: area.south, west: area.west, north: area.north, east: area.east) }
@@ -398,7 +396,7 @@ private struct CatchFromBar: View {
     @State private var minutes: Double?
 
     var body: some View {
-        if let window = appModel?.exploreScreen.catchWindow() {
+        if let window = appModel?.exploreScreen.state.catchWindow {
             let earliest = Double(window.earliest), latest = Double(window.latest)
             let value = max(minutes ?? earliest, earliest)
             let label = window.at(minutes: Int32(value)) == nil ? Copy.map_catch_now : Copy.map_catch_from(clock(value))
