@@ -1713,29 +1713,6 @@
   <string name="auth_done_title">Вітаємо, %1$s</string>
   <string name="auth_done_body">Профіль, корінці й штампи&#160;— у вкладці «Профіль».</string>
   <!-- живий Корінець · Android -->
-  <string name="create_editor_title">Нова зустріч</string>
-  <string name="create_ticket_title_blank">Назва зустрічі</string>
-  <string name="create_ticket_place_blank">Місце ще не обрано</string>
-  <plurals name="create_ticket_seats">
-    <item quantity="one">%1$d місце</item>
-    <item quantity="few">%1$d місця</item>
-    <item quantity="many">%1$d місць</item>
-    <item quantity="other">%1$d місця</item>
-  </plurals>
-  <string name="create_ticket_free">вхід вільний</string>
-  <string name="create_template_own">Своя</string>
-  <string name="create_template_own_meta">будь-яка назва</string>
-  <string name="create_template_meta">до %1$d · %2$s год</string>
-  <string name="create_published_title">Квиток на місці</string>
-  <string name="create_published_stamp">Опубліковано</string>
-  <string name="mine_you_gather">ви збираєте</string>
-  <string name="mine_wallet_tag">квиток у гаманці</string>
-  <string name="mine_write_all">Написати всім</string>
-  <string name="mine_link">Посилання</string>
-  <string name="mine_wants">%1$s хоче піти</string>
-  <string name="mine_taken">%1$d з %2$d</string>
-  <string name="mine_seats_full">%1$d з %2$d · повно</string>
-  <string name="mine_seats_queue">%1$d з %2$d · %3$d у черзі</string>
   <string name="org_request_wants">хоче піти</string>
   <string name="org_faces_more">%1$s і ще %2$d</string>
   <string name="org_ratings_of">з 5 · оцінок: %1$d</string>

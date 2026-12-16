@@ -21,12 +21,10 @@ enum Copy {
     static let conference = "Конференції"
     static let cinema = "Кіно"
     static let social = "Зустрічі"
-    static let all = "Усі"
     static let back = "Назад"
     static let cancelled = "Подію скасовано"
     static func seats(_ a0: String) -> String { "Вільних місць: \(a0)" }
     static let login = "Увійти"
-    static let details = "Про подію"
     static let leave = "Ви берете участь · вийти"
     static let full = "Місць немає"
     static let join = "Приєднатися"
@@ -34,7 +32,6 @@ enum Copy {
     static let save = "Зберегти подію"
     static let edit = "Редагувати"
     static let cancel_event = "Скасувати подію"
-    static let cancel_explain = "Подія залишиться в історії учасників. Нові приєднання буде закрито."
     static let keep = "Залишити подію"
     static let nearby = "Поруч зі мною"
     static let any_date = "Будь-коли"
@@ -72,7 +69,6 @@ enum Copy {
     static let capacity = "Кількість місць"
     static let next = "Далі"
     static let publish = "Опублікувати"
-    static let photo_after_publish = "Фото можна додати на сторінці події після публікації."
     static let new_password = "Новий пароль"
     static let new_password_subtitle = "Придумайте новий пароль для входу — він збережеться для вашого профілю."
     static let save_password = "Зберегти пароль"
@@ -85,12 +81,10 @@ enum Copy {
     static let auth_reset_send = "Надіслати лист"
     static let auth_reset_back = "Назад до входу"
     static let photo_error = "Оберіть JPEG, PNG або WebP розміром до 5 МБ."
-    static let add_photo = "Додати або замінити фото"
     static let reminders = "Сповіщення про мої події"
     static func reminder_body(_ a0: String) -> String { "Початок за годину · \(a0)" }
     static func reminder_saved_body(_ a0: String, _ a1: String) -> String { "Завтра о \(a0) · \(a1)" }
     static func reminder_ticket_start(_ a0: String) -> String { "Початок о \(a0)" }
-    static let reminder_note = "Нагадування приблизно за годину до ваших подій і тих, куди йдете, напередодні о 18:00 — про збережені, і нові запити на участь. Запити перевіряються, коли застосунок відкрито."
     static let analytics = "Аналітика"
     static let analytics_note = "Псевдонімна статистика використання й звіти про збої. Без реклами."
     static let digest = "Що поруч цього тижня"
@@ -217,7 +211,6 @@ enum Copy {
     static let `where` = "Де"
     static let capacity_label = "Місткість"
     static let description_title = "Опис"
-    static let create_banner_title = "Маєте ідею зустрічі?"
     static let create_banner_subtitle = "Посилання для компанії — за хвилину"
     static let profile_guest_cta = "Увійти"
     static let about_app = "Про застосунок"
@@ -308,9 +301,6 @@ enum Copy {
     static let home_waiting_more_hint = "Чати й запити — у «Моїх подіях»"
     static let guest_home_slim = "Увійти, щоб приєднуватись до зустрічей"
     static let feed_all = "Усе"
-    static let home_next = "Далі"
-    static let all_events_section = "Усі події поруч"
-    static let all_events_hint = "На мапі можна змінити область, дату й категорію"
     static let home_in_city = "У місті"
     static func home_all_count(_ a0: String) -> String { "Усі \(a0)" }
     static let home_role_organizer = "Ваша подія"
@@ -333,14 +323,11 @@ enum Copy {
     static let editor_about_title = "Що плануєте?"
     static let editor_place_title = "Де зустрічаємось?"
     static let editor_schedule_title = "Коли?"
-    static let auth_tab_login = "Вхід"
-    static let auth_tab_signup = "Реєстрація"
     static let continue_with_google = "Продовжити з Google"
     static let auth_or_email = "або поштою"
     static let google_no_account = "На пристрої немає акаунта Google. Додайте його в налаштуваннях або увійдіть поштою."
     static let google_sign_in_failed = "Не вдалося увійти через Google. Спробуйте ще раз або увійдіть поштою."
     static let auth_birth_date_title = "Ще один крок"
-    static let auth_birth_date_subtitle = "Вкажіть дату народження: «Поряд» — для повнолітніх. Її ніхто не побачить."
     static let auth_birth_date_continue = "Продовжити"
     static let my_events_subtitle = "Плани, власні зустрічі й збережене в одному місці"
     static let calendar_short = "Календар"
@@ -355,8 +342,6 @@ enum Copy {
     static let onboarding_times_title = "Коли вам зручно?"
     static let onboarding_times_hint = "Підіймемо вище те, на що ви встигаєте."
     static let onboarding_crowd_title = "Який формат?"
-    static let onboarding_crowd_hint = "Від кількох людей до повної зали."
-    static let onboarding_artists_hint = "Ті, хто зараз гастролює. Скажемо, коли в них будуть нові дати у вашому місті."
     static let onboarding_finish = "Готово"
     static let tip_done = "Зрозуміло"
     static func tip_step(_ a0: String, _ a1: String) -> String { "Підказка \(a0) з \(a1)" }
@@ -390,8 +375,6 @@ enum Copy {
     static let birth_date_hint = "«Поряд» — застосунок для повнолітніх. Дату видно лише вам."
     static let birth_date_placeholder = "Оберіть дату"
     static let confirm_age_title = "Підтвердьте вік"
-    static let confirm_age_body = "Ваш профіль створено до того, як ми почали питати вік. Вкажіть дату народження — без неї не вийде приєднатись до події."
-    static let confirm_age_action = "Вказати дату"
     static let age_from = "Вік від"
     static let age_to = "Вік до"
     static let age_to_placeholder = "Без обмеження"
@@ -469,7 +452,7 @@ enum Copy {
     static let chat_report_title = "Поскаржитись на повідомлення"
     static func chat_preview(_ a0: String, _ a1: String) -> String { "\(a0): \(a1)" }
     static let chat_notification_channel = "Повідомлення в чатах"
-    static func tab_badge_a11y(_ a0: String, _ a1: String) -> String { "\(a0), непрочитаних чатів: \(a1)" }
+    static func tab_badge_a11y(_ a0: String, _ a1: String) -> String { "\(a0), чекають відповіді: \(a1)" }
     static func unread_messages_a11y(_ a0: String) -> String { "нових повідомлень: \(a0)" }
     static let err_not_member = "Писати можуть лише організатор і підтверджені учасники"
     static let err_chat_closed = "Чат закрито: подія давно минула"
@@ -558,7 +541,6 @@ enum Copy {
     static let share = "Поділитися"
     static func share_event_text(_ a0: String, _ a1: String, _ a2: String, _ a3: String) -> String { "\(a0) · \(a1) · \(a2)\n\(a3)" }
     static let share_chooser = "Поділитися подією"
-    static let invite = "Покликати"
     static func invite_share_text(_ a0: String, _ a1: String, _ a2: String, _ a3: String) -> String { "Ходімо зі мною? \(a0) · \(a1) · \(a2)\n\(a3)" }
     static let invite_chooser = "Покликати з собою"
     static func invite_from(_ a0: String) -> String { "\(a0) кличе тебе" }
@@ -639,7 +621,6 @@ enum Copy {
     static let company_by_yourself_note = "Оберіть час і місце зустрічі"
     static let company_none = "Поки ніхто не шукає"
     static let company_none_note = "Будьте першими — скажемо, щойно хтось долучиться"
-    static let company_rail = "Шукають компанію"
     static let company_notification_channel = "Компанія на події"
     static let instagram = "Instagram"
     static let instagram_hint = "нікнейм"
@@ -657,9 +638,7 @@ enum Copy {
     static let shelter_basement = "Укриття"
     static let shelter_accessible = "Є пандус"
     static let shelters_source = "Укриття — за відкритими даними КМДА. Тап відкриває маршрут."
-    static let guest_home_hint = "Увійдіть, щоб зберігати події та отримувати нагадування."
     static let attendees_going = "Ідуть"
-    static func attendees_more(_ a0: String) -> String { "+\(a0)" }
     static let calendar_unavailable = "Не знайшли застосунок календаря"
     static let open_in_maps = "Маршрут"
     static let maps_unavailable = "Не знайшли застосунок мап"
@@ -670,16 +649,11 @@ enum Copy {
     static let in_queue = "У черзі"
     static let waitlist_hint = "Місць немає. Додамо вас, щойно звільниться місце."
     static let auth_welcome = "Увійти в «Поряд»"
-    static let auth_create = "Створити профіль"
-    static let auth_subtitle_signup = "Кілька секунд — і ви зможете приєднуватись до подій та створювати власні."
-    static let auth_subtitle_create_signup = "Щоб організувати подію, потрібен профіль. Кілька секунд — і одразу перейдемо до створення."
-    static let auth_subtitle_create_signin = "Увійдіть, щоб організувати подію — після входу одразу перейдемо до створення."
     static let password_label = "Пароль"
     static let password_hint = "Щонайменше 8 символів"
     static let current_password_label = "Поточний пароль"
     static let show_password = "Показати пароль"
     static let hide_password = "Приховати пароль"
-    static let name_placeholder = "Як до вас звертатися"
     static let email_placeholder = "you@example.com"
     static let err_network = "Немає звʼязку. Перевірте інтернет і спробуйте ще раз"
     static let err_not_configured = "Застосунок не налаштовано: бракує ключа Supabase"
@@ -727,7 +701,6 @@ enum Copy {
     static let you_organize = "Ви організатор"
     static func listing_badge(_ a0: String) -> String { "Афіша · \(a0)" }
     static func organizer_badge(_ a0: String) -> String { "Організатор · \(a0)" }
-    static let listing_source_label = "Джерело"
     static let listing_tickets = "Купити квиток"
     static let listing_read_more = "Читати повністю на джерелі"
     static let listing_price_label = "Квитки"
@@ -780,7 +753,6 @@ enum Copy {
     static let point_searching = "Шукаємо адресу…"
     static let zoom_in = "Наблизити"
     static let zoom_out = "Віддалити"
-    static let title_placeholder = "Наприклад: Вечір настільних ігор"
     static let description_placeholder = "Кілька речень про подію"
     static let err_objectionable = "Текст містить слова, які ми не публікуємо. Перепишіть, будь ласка."
     static let err_link_expired = "Посилання застаріло або вже використане. Запросіть новий лист на цьому пристрої"
@@ -880,7 +852,6 @@ enum Copy {
     static let artist_events_title = "Найближчі події"
     static let follow_notification_channel = "Нові події тих, за ким ви стежите"
     static let cancelled_short = "Скасовано"
-    static let register = "Зареєструватися"
     static let duration = "Тривалість"
     static let time = "Час"
     static let save_changes = "Зберегти зміни"
@@ -979,8 +950,6 @@ enum Copy {
     static let places_district = "Район"
     static let places_locality = "Місцевість"
     static func places_remove(_ a0: String) -> String { "Прибрати «\(a0)»" }
-    static let places_follow = "Стежити"
-    static let places_following = "Стежите"
     static func places_follow_a11y(_ a0: String) -> String { "Стежити за: \(a0)" }
     static func places_unfollow_a11y(_ a0: String) -> String { "Не стежити за: \(a0)" }
     static let places_circle_title = "Коло навколо точки"
@@ -988,8 +957,6 @@ enum Copy {
     static let places_circle_save = "Стежити за колом"
     static func places_radius(_ a0: String) -> String { "\(a0) км" }
     static func places_full(_ a0: String) -> String { "Уже \(a0) місць — нове замінить найстаріше" }
-    static let onboarding_places_title = "Де ви буваєте?"
-    static let onboarding_places_hint = "Скажемо, коли поруч з'явиться зустріч від людей. Можна кілька районів."
     static let onboarding_follow_title = "Про що сказати?"
     static let onboarding_follow_hint = "Коли ваші артисти приїдуть у місто і коли поруч з'явиться зустріч від людей."
     static let onboarding_follow_artists = "Артисти, що гастролюють"
@@ -1000,9 +967,6 @@ enum Copy {
     static let company_cancel_a11y = "Скасувати пошук компанії"
     static let company_open_a11y = "Відкрити компанію"
     static let company_bar_people = "Подивитися, хто ще шукає"
-    static let auth_code_button = "Увійти кодом з пошти"
-    static let auth_code_title = "Вхід кодом з пошти"
-    static let auth_code_subtitle = "Надішлемо код для входу. Пароль не потрібен."
     static let auth_code_send = "Надіслати код"
     static func auth_code_sent(_ a0: String) -> String { "Надіслали код на \(a0)." }
     static let auth_code_field = "Код з листа"
@@ -1012,7 +976,6 @@ enum Copy {
     static let auth_code_other_email = "Інша пошта"
     static let auth_password_link = "Увійти з паролем"
     static let more_actions = "Ще дії"
-    static let auth_code_same_email = "Увійдіть тією самою поштою."
     static let adult_confirm = "Мені вже є 18"
     static let adult_confirm_hint = "«Поряд» — для повнолітніх. Дату народження спитаємо лише для подій з віковими межами."
     static let auth_adult_subtitle = "Підтвердьте, що вам уже є 18."
@@ -1022,8 +985,6 @@ enum Copy {
     static let auth_subtitle_publish = "Увійдіть, щоб опублікувати. Чернетку збережено."
     static let announce_title = "Є готовий анонс?"
     static let announce_subtitle = "Вставте текст — заповнимо назву, опис, дату й місце"
-    static let announce_field = "Текст анонсу"
-    static let announce_fill = "Заповнити"
     static let announce_filling = "Заповнюємо…"
     static func announce_filled(_ a0: String) -> String { "Заповнили з анонсу: \(a0). Перевірте поля нижче." }
     static let announce_other = "Інший текст"
@@ -1064,7 +1025,6 @@ enum Copy {
     static let published_cabinet = "Ведете події регулярно? Є кабінет на сайті"
     static let confirm_age_adult_action = "Підтвердити"
     static let media_make_cover_a11y = "Зробити обкладинкою"
-    static let auth_or_password = "або поштою й паролем"
     static let entry_label = "Вхід"
     static let entry_free = "Безкоштовно"
     static let entry_paid = "Платно"
@@ -1151,7 +1111,6 @@ enum Copy {
     static let detail_saved_toast = "Збережено в «Мої події»"
     static let detail_unsaved_toast = "Прибрали зі збережених"
     static let detail_chat = "Чат зустрічі"
-    static let home_day_all_free = "Усі безкоштовні"
     static let onboarding_live_slogan = "Куди піти.\nЩо затіяти."
     static let onboarding_live_body = "Тут уся афіша міста і зустрічі, які збирають самі люди. Кілька питань — і спершу ви бачитимете своє. Відповіді лишаються на цьому пристрої."
     static let onboarding_fan_concert = "Концерт"
@@ -1319,9 +1278,6 @@ enum Copy {
     static let auth_password_note = "Для тих, хто колись задав пароль."
     static let auth_reset_body = "Вкажіть пошту профілю — надішлемо лист із посиланням для нового пароля."
     static let auth_sent_title = "Лист уже в дорозі"
-    static let auth_sent_stub = "Надіслано"
-    static let auth_kicker_mail = "Лист"
-    static let auth_kicker_new = "Новий"
     static let auth_name_kicker = "Квиток на імʼя"
     static let auth_name_title = "Ваше імʼя"
     static let auth_name_body = "Так вас побачать організатори й ті, хто йде разом з вами."
@@ -1330,28 +1286,12 @@ enum Copy {
     static let auth_name_stub = "Новий профіль"
     static func auth_done_title(_ a0: String) -> String { "Вітаємо, \(a0)" }
     static let auth_done_body = "Профіль, корінці й штампи — у вкладці «Профіль»."
-    static let create_editor_title = "Нова зустріч"
-    static let create_ticket_title_blank = "Назва зустрічі"
-    static let create_ticket_place_blank = "Місце ще не обрано"
-    static let create_ticket_free = "вхід вільний"
-    static let create_template_own = "Своя"
-    static let create_template_own_meta = "будь-яка назва"
-    static func create_template_meta(_ a0: String, _ a1: String) -> String { "до \(a0) · \(a1) год" }
-    static let create_published_title = "Квиток на місці"
-    static let create_published_stamp = "Опубліковано"
-    static let mine_you_gather = "ви збираєте"
-    static let mine_wallet_tag = "квиток у гаманці"
-    static let mine_write_all = "Написати всім"
-    static let mine_link = "Посилання"
-    static func mine_wants(_ a0: String) -> String { "\(a0) хоче піти" }
-    static func mine_taken(_ a0: String, _ a1: String) -> String { "\(a0) з \(a1)" }
-    static func mine_seats_full(_ a0: String, _ a1: String) -> String { "\(a0) з \(a1) · повно" }
-    static func mine_seats_queue(_ a0: String, _ a1: String, _ a2: String) -> String { "\(a0) з \(a1) · \(a2) у черзі" }
     static let org_request_wants = "хоче піти"
     static func org_faces_more(_ a0: String, _ a1: String) -> String { "\(a0) і ще \(a1)" }
     static func org_ratings_of(_ a0: String) -> String { "з 5 · оцінок: \(a0)" }
     static func org_in_queue(_ a0: String) -> String { "у черзі \(a0)" }
     static let org_details = "Деталі"
+    static let profile_edit_instagram_placeholder = "@нік"
 
     // ---- Множини: `one` / `few` / `many` за українським правилом, число підставляється замість %d.
     static func media_failed(_ n: Int) -> String { ukrainianPlural(n, "Не вдалося додати \(n) файл. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файли. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файлів. Спробуйте ще раз у редагуванні.") }
@@ -1370,7 +1310,6 @@ enum Copy {
     static func wallet_count(_ n: Int) -> String { ukrainianPlural(n, "\(n) квиток", "\(n) квитки", "\(n) квитків") }
     static func company_count(_ n: Int) -> String { ukrainianPlural(n, "\(n) людина хоче піти з компанією", "\(n) людини хочуть піти з компанією", "\(n) людей хочуть піти з компанією") }
     static func company_reason(_ n: Int) -> String { ukrainianPlural(n, "\(n) шукає компанію", "\(n) шукають компанію", "\(n) шукають компанію") }
-    static func company_attended(_ n: Int) -> String { ukrainianPlural(n, "\(n) подія відвідана", "\(n) події відвідано", "\(n) подій відвідано") }
     static func field_title(_ n: Int) -> String { ukrainianPlural(n, "Назва — щонайменше \(n) символ", "Назва — щонайменше \(n) символи", "Назва — щонайменше \(n) символів") }
     static func field_description(_ n: Int) -> String { ukrainianPlural(n, "Опис — щонайменше \(n) символ", "Опис — щонайменше \(n) символи", "Опис — щонайменше \(n) символів") }
     static func until_days(_ n: Int) -> String { ukrainianPlural(n, "за \(n) день", "за \(n) дні", "за \(n) днів") }
@@ -1385,7 +1324,6 @@ enum Copy {
     static func show_events(_ n: Int) -> String { ukrainianPlural(n, "Показати \(n) подію", "Показати \(n) події", "Показати \(n) подій") }
     static func category_events(_ n: Int) -> String { ukrainianPlural(n, "\(n) подія", "\(n) події", "\(n) подій") }
     static func chat_new_messages(_ n: Int) -> String { ukrainianPlural(n, "\(n) нове повідомлення", "\(n) нових повідомлення", "\(n) нових повідомлень") }
-    static func onboarding_places_follow(_ n: Int) -> String { ukrainianPlural(n, "Стежити за \(n) районом", "Стежити за \(n) районами", "Стежити за \(n) районами") }
     static func editor_audience(_ n: Int) -> String { ukrainianPlural(n, "Анонс отримає \(n) людина поруч", "Анонс отримають \(n) людини поруч", "Анонс отримають \(n) людей поруч") }
     static func detail_seats_free(_ n: Int) -> String { ukrainianPlural(n, "ще \(n) вільне", "ще \(n) вільні", "ще \(n) вільних") }
     static func detail_seats_outside(_ n: Int) -> String { ukrainianPlural(n, "\(n) місце — записані не через «Поряд»", "\(n) місця — записані не через «Поряд»", "\(n) місць — записані не через «Поряд»") }
@@ -1406,5 +1344,5 @@ enum Copy {
     static func pass_org_came(_ n: Int) -> String { ukrainianPlural(n, "людина прийшла", "людини прийшли", "людей прийшли") }
     static func pass_org_held(_ n: Int) -> String { ukrainianPlural(n, "зустріч", "зустрічі", "зустрічей") }
     static func pass_org_followers(_ n: Int) -> String { ukrainianPlural(n, "стежить за вами", "стежать за вами", "стежать за вами") }
-    static func create_ticket_seats(_ n: Int) -> String { ukrainianPlural(n, "\(n) місце", "\(n) місця", "\(n) місць") }
+    static func settings_blocked_count(_ n: Int) -> String { ukrainianPlural(n, "\(n) людина", "\(n) людини", "\(n) людей") }
 }
