@@ -23,10 +23,11 @@ sealed interface Countdown {
 }
 
 /**
- * Null — відліку не показуємо: до початку не менше `withinDays` діб, подія скінчилась або дата не читається. Без кінця
- * подія «йде» дві години, як на сайті.
+ * Null — відліку не показуємо: до початку не менше `withinDays` діб, подія скінчилась, скасована чи перенесена, або дата
+ * не читається. Без кінця подія «йде» дві години, як на сайті.
  */
 fun Event.countdown(now: Instant, withinDays: Int = 1): Countdown? {
+    if (isCalledOff) return null
     val start = startInstant ?: return null
     val left = start - now
     if (left <= kotlin.time.Duration.ZERO) return if (underway(start, endInstant, now)) Countdown.Underway else null

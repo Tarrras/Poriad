@@ -26,6 +26,7 @@ class LiveTest {
         assertEquals(Countdown.Days(2), at(2.days + 1.hours).countdown(now, withinDays = 7))
         assertEquals(Countdown.Days(1), at(1.days + 1.minutes).countdown(now, withinDays = 7))
         assertNull(at(7.days).countdown(now, withinDays = 7))
+        assertNull(at(1.hours).copy(status = EventStatus.CANCELLED).countdown(now), "скасованій не відлічуємо")
     }
 
     @Test fun countdownAfterStart() {
