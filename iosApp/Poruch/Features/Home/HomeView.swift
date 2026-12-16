@@ -152,8 +152,7 @@ struct HomeView: View, Equatable {
     }
 
     @ViewBuilder private func people(_ view: HomeScreenState) -> some View {
-        let listed = view.people.count + view.company.count
-        if listed > 0 || view.openRooms > 0 {
+        if view.listedRooms > 0 || view.openRooms > 0 {
             if view.openRooms > 0 {
                 PeopleCount(count: Int(view.openRooms)).padding(.horizontal, Space.page).padding(.top, 6)
             }
@@ -164,8 +163,8 @@ struct HomeView: View, Equatable {
                 ForEach(view.company, id: \.event.id) { entry in
                     PeopleTicket(event: entry.event, reason: Copy.company_reason(Int(entry.count))) { self.open(entry.event.id, from: "home_company") }
                 }
-                if Int(view.openRooms) > listed {
-                    SecondaryButton(title: listed == 0 ? Copy.find_on_map : Copy.home_all_count("\(view.openRooms)"), action: showPeople)
+                if view.moreRooms {
+                    SecondaryButton(title: view.listedRooms == 0 ? Copy.find_on_map : Copy.home_all_count("\(view.openRooms)"), action: showPeople)
                 }
                 if !view.signedIn { guestLogin }
             }
