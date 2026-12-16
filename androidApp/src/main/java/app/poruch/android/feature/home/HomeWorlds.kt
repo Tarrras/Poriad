@@ -59,7 +59,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
@@ -119,6 +121,7 @@ private const val DEAL_STEP_MS = 55L
 private const val DEAL_MS = 550
 private const val FAN_TOUR_MS = 5_600L
 private const val FAN_OPEN_DELAY_MS = 380L
+private val FAN_DROP = Paper.print.copy(alpha = 0.2f)
 
 /** Кегель, вище якого великі слова й числа світу не ростуть: перемикач і число дня вже великі. */
 private const val WORLD_FONT_CAP = 1.3f
@@ -445,19 +448,25 @@ private val SLOTS = listOf(
 )
 private val CLOSED = FanSlot(4f, 124f, 0f, 0.96f, 0)
 
+// На весь запуск застосунку: вхід віяла грає раз, а дотик зупиняє тур до наступного запуску.
+private object FanSession {
+    var opened = false
+    var touched by mutableStateOf(false)
+}
+
 /**
  * Помаранчева панель «Від людей»: чипи типів, віяло й «Зібрати своїх». Кожні 5,6 с наперед виходить наступний квиток,
- * поки світ видно; будь-який дотик зупиняє тур назавжди. «Зменшити рух» — розкрите віяло без туру.
+ * поки панель на екрані ([live]); будь-який дотик зупиняє тур. «Зменшити рух» — розкрите віяло без туру.
  */
 @Composable
-internal fun PeoplePanel(active: Boolean, onCreate: () -> Unit, modifier: Modifier = Modifier) {
+internal fun PeoplePanel(live: Boolean, onCreate: () -> Unit, modifier: Modifier = Modifier) {
     val tone = panelColors(PanelTone.Orange)
     val reduced = Poruch.reducedMotion
     var front by rememberSaveable { mutableIntStateOf(0) }
-    var touched by rememberSaveable { mutableStateOf(false) }
+    val touched = FanSession.touched
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(active, touched, reduced) {
-        if (!active || touched || reduced) return@LaunchedEffect
+    LaunchedEffect(live, touched, reduced) {
+        if (!live || touched || reduced) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
                 delay(FAN_TOUR_MS)
@@ -465,7 +474,7 @@ internal fun PeoplePanel(active: Boolean, onCreate: () -> Unit, modifier: Modifi
             }
         }
     }
-    val pick: (Int) -> Unit = { touched = true; front = it }
+    val pick: (Int) -> Unit = { FanSession.touched = true; front = it }
     Column(
         modifier
             .padding(horizontal = 12.dp)
@@ -489,7 +498,7 @@ internal fun PeoplePanel(active: Boolean, onCreate: () -> Unit, modifier: Modifi
         ) {
             FAN_KINDS.forEachIndexed { index, kind -> KindChip(kind, index == front) { pick(index) } }
         }
-        MeetupFan(front, pick, Modifier.padding(top = 16.dp))
+        MeetupFan(front, pick, live, still = touched || reduced, Modifier.padding(top = 16.dp))
         Box(
             Modifier
                 .padding(top = 14.dp)
@@ -534,13 +543,14 @@ private fun KindChip(kind: MeetupTemplate, selected: Boolean, onClick: () -> Uni
  * за місцем (усі за 2,4 с), потім дві людини в черзі. Віяло — ілюстрація: TalkBack читає чипи типів.
  */
 @Composable
-private fun MeetupFan(front: Int, onPick: (Int) -> Unit, modifier: Modifier = Modifier) {
+private fun MeetupFan(front: Int, onPick: (Int) -> Unit, live: Boolean, still: Boolean, modifier: Modifier = Modifier) {
     val reduced = Poruch.reducedMotion
-    var fanned by rememberSaveable { mutableStateOf(reduced) }
-    LaunchedEffect(Unit) {
-        if (fanned) return@LaunchedEffect
+    var fanned by remember { mutableStateOf(reduced || FanSession.opened) }
+    LaunchedEffect(live) {
+        if (fanned || !live) return@LaunchedEffect
         delay(FAN_OPEN_DELAY_MS)
         fanned = true
+        FanSession.opened = true
     }
     val today = stringResource(R.string.today)
     val tomorrow = stringResource(R.string.tomorrow)
@@ -551,16 +561,20 @@ private fun MeetupFan(front: Int, onPick: (Int) -> Unit, modifier: Modifier = Mo
         val sameDay = start.toLocalDate() == Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         start.format(DateTimeFormatter.ofPattern("HH:mm")) to if (sameDay) today else tomorrow
     }
-    var fill by remember { mutableIntStateOf(0) }
-    LaunchedEffect(front, reduced) {
+    // Уже бачене віяло (вхід зіграв раніше за цей запуск) стоїть заповненим; заповнення грає лише на екрані.
+    var played by remember { mutableIntStateOf(if (FanSession.opened) front else -1) }
+    var fill by remember { mutableIntStateOf(if (FanSession.opened) FAN_KINDS[front].seats + 2 else 0) }
+    LaunchedEffect(front, still, live) {
         val seats = FAN_KINDS[front].seats
-        if (reduced) { fill = ceil(seats * 0.6).toInt(); return@LaunchedEffect }
+        if (still) { fill = ceil(seats * 0.6).toInt(); return@LaunchedEffect }
+        if (!live || played == front) return@LaunchedEffect
         fill = 1
         delay(700)
         while (fill < seats + 2) {
             fill++
             delay(if (fill < seats) 2_400L / seats else 700L)
         }
+        played = front
     }
     Box(
         modifier
@@ -613,7 +627,12 @@ private fun FanTicket(
         modifier
             .wrapContentSize(Alignment.TopStart, unbounded = true)
             .size(300.dp, 172.dp)
-            .shadow(16.dp, shape, clip = false, ambientColor = Paper.print, spotColor = Paper.print)
+            // Тінь — зсунута підкладка без розмиття: розмита тінь на квитку, що обертається, перераховується щокадру.
+            .drawWithCache {
+                val outline = shape.createOutline(size, layoutDirection, this)
+                val drop = 8.dp.toPx()
+                onDrawBehind { translate(top = drop) { drawOutline(outline, FAN_DROP) } }
+            }
             .pressable(pressedScale = 1f, role = null, shape = shape, onClick = onClick),
         stubLength = stub, radius = 18.dp
     ) {

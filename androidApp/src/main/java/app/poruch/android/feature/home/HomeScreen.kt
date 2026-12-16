@@ -225,18 +225,23 @@ private fun AfishaWorld(state: HomeState, onIntent: (HomeIntent) -> Unit, list: 
     }
 }
 
+/**
+ * Спершу зустрічі, що збирають зараз, і «Усі N»; віяло «Зібрати своїх» — під ними (власник 16.12: анімацію нема сенсу
+ * щоразу показувати першою). Нема зустрічей — віяло саме й зверху.
+ */
 @Composable
 private fun PeopleWorld(state: HomeState, onIntent: (HomeIntent) -> Unit, list: LazyListState, active: Boolean) {
     val screen = state.screen
+    val listed = screen.people.size + screen.company.size
+    val meetups = screen.withWhomPending || screen.openRooms > 0 || listed > 0
+    // Віяло грає, лише поки його видно: світ на екрані й панель у видимих рядках списку.
+    val panelShown by remember(list) { derivedStateOf { list.layoutInfo.visibleItemsInfo.any { it.key == PEOPLE_PANEL } } }
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = tabBarClearancePadding(top = 0.dp)) {
-        item(key = "people-panel") {
-            PeoplePanel(active, { onIntent(HomeIntent.CreateEvent("home_people")) }, Modifier.padding(top = 2.dp))
+        if (screen.openRooms > 0) item(key = "people-count") {
+            PeopleCount(screen.openRooms, Modifier.padding(horizontal = Spacing.page).padding(top = 14.dp, bottom = 14.dp))
         }
         if (screen.withWhomPending) item(key = "people-loading") {
             Box(Modifier.fillMaxWidth().padding(Spacing.section), contentAlignment = Alignment.Center) { PoruchLoader() }
-        }
-        if (screen.openRooms > 0) item(key = "people-count") {
-            PeopleCount(screen.openRooms, Modifier.padding(horizontal = Spacing.page).padding(top = 30.dp, bottom = 14.dp))
         }
         items(screen.people, key = { "people:" + it.event.id }) { entry ->
             val id = entry.event.id
@@ -250,15 +255,24 @@ private fun PeopleWorld(state: HomeState, onIntent: (HomeIntent) -> Unit, list: 
                 onIntent(HomeIntent.OpenEvent(id, "home_company"))
             }
         }
-        if (screen.openRooms > screen.people.size + screen.company.size) item(key = "people-all") {
+        if (screen.openRooms > listed) item(key = "people-all") {
             SecondaryButton(
-                stringResource(R.string.show_map), { onIntent(HomeIntent.ShowPeopleOnMap) },
+                if (listed == 0) stringResource(R.string.find_on_map) else stringResource(R.string.home_all_count, screen.openRooms),
+                { onIntent(HomeIntent.ShowPeopleOnMap) },
                 Modifier.padding(horizontal = Spacing.page).padding(top = Spacing.sm).fillMaxWidth()
+            )
+        }
+        item(key = PEOPLE_PANEL) {
+            PeoplePanel(
+                active && panelShown, { onIntent(HomeIntent.CreateEvent("home_people")) },
+                Modifier.padding(top = if (meetups) 30.dp else 2.dp)
             )
         }
         if (!screen.signedIn) item(key = "guest") { GuestLoginRow(onIntent) }
     }
 }
+
+private const val PEOPLE_PANEL = "people-panel"
 
 @Composable
 private fun SearchHeader(state: HomeState, onIntent: (HomeIntent) -> Unit) {

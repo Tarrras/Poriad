@@ -140,7 +140,7 @@ that obeys seats/address/approval, series dates, the Instagram post printed as a
   (tap = city sheet, search button) and `WorldTabs` («Афіша» / «Від людей» with the `openRooms` count), then a
   `HorizontalPager` with one `LazyColumn` per world. A tab tap moves the bar with `Motion.springy` and the pages with
   `Motion.nav` (500 ms); a swipe drags the bar with the finger; reduced motion switches at once. The fan runs only on the
-  settled «Від людей» page.
+  settled «Від людей» page and only while its row is among the list's visible items.
   - **Афіша**: today's wallet tickets, a single loader until `screen.ready`, day chips (Today/Tomorrow/Weekend from
     `timeChips`, no "All"), the deep `DayPanel` (rolling count, rail of `DayTicket`s with countdown chips dealt in from
     the right 55 ms apart on a chip change, "All of the day" → `ShowDayOnMap` with the matching `DateFilter`), "Yours",
@@ -148,11 +148,15 @@ that obeys seats/address/approval, series dates, the Instagram post printed as a
     people's meetups; listing source always shown), "Show more". The day comes from the presenter (`dayChips`,
     `daySelected`, `day`, `dayCount` from the whole index; `SelectDay` → `selectDay`, which does not narrow «У місті»).
     Top item keys stay even when empty, otherwise the late day panel lands above the anchored "Yours".
-  - **Від людей**: the orange `PeoplePanel` (template chips, live `MeetupFan` of five «Ваша зустріч» tickets at the time
-    `QuickEvent.defaultStart` would propose, the front one fills seat by seat then two in the queue, a new one comes
-    forward every 5.6 s; any touch stops the tour for good), «Зібрати своїх» → `CreateEvent("home_people")`, the
-    `openRooms` count, `PeopleTicket`s (host · place, seat dots, "N more seats · countdown", pink when one is left;
-    company rows show how many look for company), "Show on map" when the index has more rooms than cards.
+  - **Від людей** (owner, 16.12: meetups first, the animation below): the `openRooms` count, `PeopleTicket`s (host ·
+    place, seat dots, "N more seats · countdown", pink when one is left; company rows show how many look for company),
+    «Усі N» (or «Знайти на мапі» when no card is listed) → `ShowPeopleOnMap` when the index has more rooms than cards, then
+    the orange `PeoplePanel`. With no meetups (and nothing loading) the panel is alone at the top. The panel: template
+    chips, `MeetupFan` of five «Ваша зустріч» tickets at the time `QuickEvent.defaultStart` would propose, the front one
+    fills seat by seat then two in the queue, a new one comes forward every 5.6 s, «Зібрати своїх» →
+    `CreateEvent("home_people")`. `FanSession` is per process: the entrance (fan opening, first fill) plays once per app
+    launch, and a touch stops the tour until the next launch. The ticket shadow is an offset underlay without blur, since
+    a blurred shadow on a rotating layer is recomputed every frame.
   - Search mode pins the field (local text, 250 ms debounce — the presenter's echo arrived a frame late and scrambled
     fast typing), filters, and results (districts, events with "On map" only for in-city search, places, artists). The
     search `BackHandler` sits at screen level.
@@ -207,8 +211,10 @@ that obeys seats/address/approval, series dates, the Instagram post printed as a
   required by Ministry of Culture rules; shelter data needs CC BY attribution. The roster is visible only to the organizer
   and participants (RLS); others see a count.
 - Organizer view (`OrgDetail.kt`, approved preview OrgDetail, 16.12): when `screen.organizer`, the body below the hero is
-  its own column: the hall (`OrgPeople`: seats as tickets with initials from `attendees`, via «Поряд» filled, outside
-  outlined, free dashed, queue yellow after a dash; the accepted seat pops in, no toast), `OrgRequests` (ticket cards,
+  its own column: the hall (`OrgPeople`: seats as tickets; via «Поряд» in the person's colour with the initial, or the
+  person glyph when the name is unknown (attendees not loaded yet, or past the list); outside «Поряд» a solid muted fill
+  with the glyph; free dashed; queue yellow after a dash; the organizer is not in `attendee_count`, so has no seat; the
+  accepted seat pops in, no toast), `OrgRequests` (ticket cards,
   decline asks first), `OrgQuestions`, `OrgChat` (one unread message from `chatUnread`, or the hint; read-only hint after
   the end or a cancel), `OrgRatings` (ended), `OrgFacts` (full date via `fullWhen`), `OrgManage` (edit only before start,
   cancel with `cancel_event_confirm`). A person's colour comes from their id (`facePaint`), so it matches across sections.
