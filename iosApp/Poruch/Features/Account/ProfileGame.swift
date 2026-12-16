@@ -3,9 +3,6 @@ import Shared
 
 // Гра пропуску: корінці, жанри, штампи. Що зароблено — рахує ядро (`PassRules`), тут лише малюємо.
 
-private func stubDate(_ stub: Stub) -> Date { Date(timeIntervalSince1970: Double(stub.startsAt.toEpochMilliseconds()) / 1000) }
-private func stubDay(_ stub: Stub) -> String { formatter(zone: stub.timeZone, "dd.MM").string(from: stubDate(stub)) }
-
 /// Заголовок розділу з лічильником «7 / 11»: знаменник приглушений.
 private struct CountHeader: View {
     let title: String
@@ -103,7 +100,7 @@ struct PassStubs: View {
                         }
                         .buttonStyle(PressableStyle(pressedScale: 1))
                         .allowsHitTesting(spread)
-                        .accessibilityLabel("\(stub.title), \(stubDay(stub))")
+                        .accessibilityLabel("\(stub.title), \(stub.dayMonth)")
                         .rotationEffect(.degrees(spread ? 0 : spot.angle))
                         .offset(x: spread ? 16 + CGFloat(index) * 142 : (geo.size.width - 132) / 2 + spot.x,
                                 y: spread ? 26 : 14 + spot.y)
@@ -143,7 +140,7 @@ private struct StubCard: View {
                 .frame(maxWidth: .infinity).frame(height: 62).background(paint(stub.category))
                 .overlay(alignment: .bottom) { PaperPerforation().offset(y: 1.5) }
             VStack(alignment: .leading, spacing: 5) {
-                Text(stubDay(stub)).font(PoruchFont.figure(28, .title)).monospacedDigit()
+                Text(stub.dayMonth).font(PoruchFont.figure(28, .title)).monospacedDigit()
                 Text(stub.title).textFont(14, .bold).lineLimit(2)
             }
             .foregroundStyle(Palette.paperInk)
@@ -355,7 +352,7 @@ private struct StampTile: View {
         case .fiveGenres: return Copy.stamp_got_genres(done)
         case .honestWord: return Copy.stamp_got_ratings(done)
         case .gathered: return Copy.stamp_got_people(done, stub?.title ?? "")
-        default: return stub.map { Copy.stamp_got_stub(stubDay($0), $0.title) } ?? ""
+        default: return stub.map { Copy.stamp_got_stub($0.dayMonth, $0.title) } ?? ""
         }
     }
 }
