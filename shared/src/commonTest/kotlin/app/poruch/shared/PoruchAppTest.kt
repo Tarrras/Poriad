@@ -2124,6 +2124,24 @@ class PoruchAppTest {
         assertNull(app.state.value.detail.event)
         app.close()
     }
+    @Test fun theOrganizersDetailShowsSeatsQueueAndChat()=runTest {
+        val events=Events()
+        val soon=(Clock.System.now()+1.hours).toString()
+        val mine=event("mine1",EventCategory.SOCIAL,soon).copy(gathering=Gathering("user","Я",8,8,false,outside=1))
+        events.mine=listOf(mine); events.results=listOf(mine); events.detailsById=mapOf("mine1" to mine)
+        events.queues=mapOf("mine1" to 2)
+        events.unreadChats=listOf(ChatUnread("mine1","mine1",3,"m1","Денис","Я біля входу","2026-09-16T10:00:00Z"))
+        val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(1000); runCurrent()
+        val presenter=DetailPresenter(app,"mine1",backgroundScope,StandardTestDispatcher(testScheduler))
+        runCurrent(); advanceTimeBy(200); runCurrent()
+        val shown=presenter.state.value
+        assertTrue(shown.organizer)
+        assertEquals(SeatLayout.Dots(7,1,0,2),shown.seats)
+        assertEquals("Я біля входу",shown.chatUnread?.lastBody)
+        assertFalse(shown.canRepeat)
+        presenter.release(keepSlot=false); runCurrent()
+        app.close()
+    }
     @Test fun aDroppedSessionReloadsAnEventNotShownYet()=runTest {
         val events=Events(); val auth=Auth()
         val linked=event("link1",EventCategory.SOCIAL,(Clock.System.now()+1.hours).toString())

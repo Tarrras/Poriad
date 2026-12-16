@@ -79,6 +79,10 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
   from the city feed: picking a day loads that day's first cards (`HomeDiscovery.setDay`) and never narrows `feed`.
 - The organizer's queue counts (`LibraryState.queues`, `MyEventsScreenState.queueOf`) come from `organizer_stats`
   after the list loads, only when the person organizes something: that call is heavier than the rest.
+- The organizer's detail screen reads the same numbers: `DetailScreenState.queue` (0 for anyone else), `seats`
+  (`SeatLayout` from attendees, outside sign-ups, capacity and queue), `chatUnread` (the event's entry in
+  `AppState.chatUnread`: count, last author and text) and `canRepeat` (organizer and the event has ended; the action is
+  `repeatDraft`, as in My Events).
 - `MapFeed.queries` / `answered`: every map query change goes through `queryChanged()` and must then be answered,
   either by a `refresh` or by `answer(query)` when the existing index already answers it. Category-count tiles stay
   `null` until `answered == queries`.

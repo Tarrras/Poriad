@@ -1,6 +1,8 @@
 package app.poruch.shared
 
 import app.poruch.domain.WalletTicket
+import app.poruch.domain.ChatUnread
+import app.poruch.domain.SeatLayout
 import app.poruch.domain.ShareMode
 import app.poruch.domain.ShareRules
 import app.poruch.domain.AppError
@@ -100,8 +102,14 @@ data class DetailScreenState(
     val inviter: Inviter? = null,
     val checked: CheckedLabel? = null,
     val radarLineup: List<LineupFollow> = emptyList(),
-    val myTickets: List<WalletTicket> = emptyList()
+    val myTickets: List<WalletTicket> = emptyList(),
+    /** Лише організатору: скільки людей у черзі, коли місць нема. */
+    val queue: Int = 0,
+    /** Непрочитане в загальному чаті події: лічильник і останнє повідомлення. */
+    val chatUnread: ChatUnread? = null
 ) {
+    val seats: SeatLayout? get() = room?.let { SeatLayout.of(it.attendeeCount, it.outside, it.capacity, queue) }
+    val canRepeat: Boolean get() = organizer && ended
     val companionOf: CompanionParent? get() = room?.companionOf
     val pendingMeet: PendingMeet? get() = room?.pendingMeet?.takeIf { !cancelled }
     val canMoveMeet: Boolean get() = organizer && companionOf?.startsAt != null && !cancelled && !started
@@ -241,7 +249,7 @@ class DetailPresenter(
         old.detail === new.detail && old.library === new.library && old.session === new.session &&
             old.person === new.person && old.map.index === new.map.index && old.cards === new.cards &&
             old.mutating == new.mutating && old.createdCompanion == new.createdCompanion && old.invite === new.invite &&
-            old.matchedCompanion == new.matchedCompanion && old.tickets === new.tickets
+            old.matchedCompanion == new.matchedCompanion && old.tickets === new.tickets && old.chatUnread === new.chatUnread
 
     private fun derive(shared: AppState): DetailScreenState {
         pendingId?.let { pending ->
@@ -307,6 +315,8 @@ class DetailPresenter(
             inviter = shared.invite?.takeIf { event != null && (it.first == eventId || it.first == shared.detail.mergedFrom) }?.second,
             checked = CheckedLabel.of(event?.listing?.checkedAt, now, TimeZone.currentSystemDefault()),
             myTickets = if (event != null) shared.tickets.filter { it.eventId == eventId } else emptyList(),
+            queue = if (event != null && shared.organizes(event)) shared.library.queues[eventId] ?: 0 else 0,
+            chatUnread = shared.chatUnread.firstOrNull { it.eventId == eventId }?.takeIf { event != null },
             radarLineup = event?.takeIf { e -> !e.hasEnded(now) && (shared.isSaved(eventId) || shared.tickets.any { it.eventId == eventId }) }
                 ?.artists?.distinctBy { it.id }
                 ?.sortedBy { it.role == ArtistRole.HOST }
