@@ -99,12 +99,6 @@ private val STUB_H = 176.dp
 private val STUB_STEP = 142.dp
 private val HIT = CubicBezierEasing(0.55f, 0f, 0.8f, 0.3f)
 
-// ponytail: java.time, бо kotlinx-datetime у core — `implementation`, і `stub.local` застосунку не видно. Перейти на local, коли ядро віддасть дату.
-private val DAY_MONTH: java.time.format.DateTimeFormatter = java.time.format.DateTimeFormatter.ofPattern("dd.MM")
-
-private fun Stub.dayMonth(): String = java.time.Instant.ofEpochMilli(startsAt.toEpochMilliseconds())
-    .atZone(runCatching { java.time.ZoneId.of(timeZone) }.getOrDefault(java.time.ZoneId.systemDefault())).format(DAY_MONTH)
-
 /** Вхід стосу й стрічки — раз за запуск, як віяло «Від людей». */
 private object PassSession {
     var tape = false
@@ -453,7 +447,7 @@ private fun StubCard(
     }
     val paint = genrePaint(stub.category)
     val print = genrePrint(stub.category)
-    val date = remember(stub) { stub.dayMonth() }
+    val date = stub.dayMonth
     Column(
         modifier
             .graphicsLayer {
@@ -657,7 +651,7 @@ private fun stampNote(progress: StampProgress): String {
     }
     return when (progress.stamp) {
         PassStamp.FIRST_STUB, PassStamp.EARLY_BIRD, PassStamp.NIGHT_SHIFT, PassStamp.BOTH_DAYS ->
-            stub?.let { stringResource(R.string.stamp_got_stub, it.dayMonth(), it.title) }
+            stub?.let { stringResource(R.string.stamp_got_stub, it.dayMonth, it.title) }
         PassStamp.CAME_BACK -> stub?.place?.let { pluralStringResource(R.plurals.stamp_got_place, progress.done, it, progress.done) }
         PassStamp.FIVE_GENRES -> pluralStringResource(R.plurals.stamp_got_genres, progress.done, progress.done)
         PassStamp.HONEST_WORD -> pluralStringResource(R.plurals.stamp_got_ratings, progress.done, progress.done)
