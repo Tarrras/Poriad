@@ -65,7 +65,11 @@ struct EventEditor: View {
             }
             if !keyboardUp { actions }
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardUp = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { note in
+            // Апаратна клавіатура дає лише смужку підказок: тоді «Опублікувати» лишається на місці.
+            let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect ?? .zero
+            keyboardUp = frame.height > 120
+        }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardUp = false }
         .overlay {
             if publishing {
