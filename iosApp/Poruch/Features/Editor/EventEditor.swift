@@ -20,10 +20,10 @@ struct EventEditor: View {
         _editor = StateObject(wrappedValue: EventEditorModel(app: app, event: event, home: home, repeated: repeated, start: start))
     }
 
-    /// Відкритий, поки людина не ввійшла чи сервер питає галочку віку (KDoc `publishAfterSignIn`).
+    /// Відкритий, поки людина не ввійшла чи вхід ще показує свій крок: вік, ім'я, пароль (KDoc `publishAfterSignIn`).
     private var waitsForSignIn: Bool {
         guard let state = model.state, state.publishAfterSignIn else { return false }
-        return !state.signedIn || state.session.askBirthDate
+        return !state.signedIn || state.session.finishing
     }
 
     private var content: some View {
