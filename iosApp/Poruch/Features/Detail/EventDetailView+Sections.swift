@@ -7,7 +7,7 @@ extension EventDetailView {
     /// Великий квиток; фото й відео — окремим блоком під ним.
     func hero(_ event: Event, _ view: DetailScreenState) -> some View {
         VStack(spacing: Space.lg) {
-            DetailTicket(event: event, view: view, state: coverState(event, view), stampHit: stampHit)
+            DetailTicket(event: event, view: view, state: coverState(view), stampHit: stampHit)
             if event.media.isEmpty, event.hasCover {
                 EventThumbnail(event: event, maxDimension: 420, fill: true)
                     .frame(height: 260).frame(maxWidth: .infinity)
@@ -24,17 +24,20 @@ extension EventDetailView {
         .padding(.horizontal, Space.md)
     }
 
-    func coverState(_ event: Event, _ view: DetailScreenState) -> (String, BadgeTone, PoruchGlyph?)? {
-        if view.cancelled { return (Copy.cancelled_short, .danger, nil) }
-        if let listing = view.listing { return listingStamp(listing) }
-        if view.organizer, view.room?.linkOnly == true { return (Copy.link_only_stamp, .neutral, PoruchIcons.link) }
-        if view.organizer { return (Copy.you_organize, .neutral, nil) }
-        if view.ended { return view.room?.joined == true ? (Copy.went, .neutral, PoruchIcons.check) : nil }
-        if view.room?.joined == true { return (Copy.going, .success, PoruchIcons.check) }
-        if view.waitlisted { return (Copy.in_queue, .accent, PoruchIcons.queue) }
-        if view.room?.awaitingApproval == true { return (view.payOnline ? Copy.stamp_pay : Copy.request_pending, .accent, PoruchIcons.queue) }
-        if eventScarce(event), let room = view.room { return (Copy.seats_left("\(room.seatsLeft)"), .accent, nil) }
-        return nil
+    /// Який штамп, вирішує ядро (`heroStamp`); тут лише текст, тон і гліф.
+    func coverState(_ view: DetailScreenState) -> (String, BadgeTone, PoruchGlyph?)? {
+        guard let stamp = view.heroStamp else { return nil }
+        return switch stamp {
+        case .cancelled: (Copy.cancelled_short, .danger, nil)
+        case .listing: view.listing.flatMap(listingStamp)
+        case .linkOnly: (Copy.link_only_stamp, .neutral, PoruchIcons.link)
+        case .organizing: (Copy.you_organize, .neutral, nil)
+        case .went: (Copy.went, .neutral, PoruchIcons.check)
+        case .going: (Copy.going, .success, PoruchIcons.check)
+        case .queue: (Copy.in_queue, .accent, PoruchIcons.queue)
+        case .pay: (Copy.stamp_pay, .accent, PoruchIcons.queue)
+        default: (Copy.request_pending, .accent, PoruchIcons.queue)
+        }
     }
 
     /// Афіша завжди підписана джерелом: атрибуція обов'язкова.

@@ -847,11 +847,6 @@ func sessionLabel(_ session: EventSession) -> (day: String, hour: String) {
             formatter(zone: session.timeZone, "HH:mm").string(from: date))
 }
 
-func eventScarce(_ event: Event) -> Bool {
-    guard let room = event.gathering, !event.isCancelled else { return false }
-    return room.isScarce
-}
-
 /// Ціни нема — «Ціну вкаже джерело», а не нуль.
 func listingPrice(_ listing: Listing) -> String { priceLabel(isFree: listing.isFree, price: listing.priceMin) }
 

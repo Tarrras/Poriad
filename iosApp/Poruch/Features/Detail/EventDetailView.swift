@@ -211,7 +211,7 @@ struct EventDetailView: View, Equatable {
                     DetailTopBar(
                         scroll: scroll, title: event.displayTitle, saved: view.canSave && !orgView(view) ? view.saved : nil,
                         back: { dismiss() }, save: { actions.toggleSaved(event) },
-                        edit: orgView(view) && orgEditable(view) && screen.detailsLoaded ? { editing = true } : nil
+                        edit: orgView(view) && view.canEdit && screen.detailsLoaded ? { editing = true } : nil
                     )
                 }
                 VStack(spacing: Space.sm) {

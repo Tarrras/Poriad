@@ -17,7 +17,7 @@ struct DetailTicket: View {
     private var stub: CGFloat { 118 * min(max(textScale, 1), 1.4) }
     private var going: Bool { view.room?.joined == true && !view.ended && !view.cancelled }
     /// «Ви організатор» і «За посиланням» — друк чорнилом, що ляскає на квиток.
-    private var inked: Bool { view.organizer && !view.cancelled && view.listing == nil }
+    private var inked: Bool { view.heroStamp == .organizing || view.heroStamp == .linkOnly }
 
     var body: some View {
         let shape = TicketShape(vertical: true, stub: stub, radius: Corner.hero, notch: 13)

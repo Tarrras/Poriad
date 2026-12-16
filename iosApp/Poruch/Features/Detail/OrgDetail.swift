@@ -6,9 +6,6 @@ extension EventDetailView {
     /// Екран організатора — для власних зустрічей; афіша лишається звичайною.
     func orgView(_ view: DetailScreenState) -> Bool { view.organizer && view.listing == nil }
 
-    /// Супутник і почату подію сервер правити не дає: лишається скасувати.
-    func orgEditable(_ view: DetailScreenState) -> Bool { view.companionOf == nil && !view.started && !view.ended && !view.cancelled }
-
     func orgSections(_ event: Event, _ view: DetailScreenState) -> some View {
         VStack(alignment: .leading, spacing: 34) {
             if let pending = view.pendingMeet, let parent = view.companionOf { meetDecision(event, parent, pending, view) }
@@ -274,7 +271,7 @@ extension EventDetailView {
                 OutlineButton(title: Copy.meet_change, glyph: PoruchIcons.clock) { movingMeet = MeetTarget(at: event.startsAt) }
             }
             // Лише з повними деталями: з картки (`media = []`) правка стерла б фото й відео.
-            if orgEditable(view) { OutlineButton(title: Copy.edit, enabled: screen.detailsLoaded) { editing = true } }
+            if view.canEdit { OutlineButton(title: Copy.edit, enabled: screen.detailsLoaded) { editing = true } }
             Button { cancelling = true } label: {
                 Text(Copy.cancel_event).font(PoruchFont.ticket(18, .headline)).foregroundStyle(Palette.danger)
                     .frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle())
