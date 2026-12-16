@@ -23,7 +23,7 @@ Models and interfaces
 | [Repositories.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Repositories.kt) | Auth (`AuthRepository`, `UserSession`, `SecureSessionStore`), safety, geo search, time zone lookup, preferences, creation idempotency store. |
 | [EventCategory.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/EventCategory.kt) | Category enum keyed by `events.category`; `UNKNOWN` for categories newer than the app. |
 | [AppError.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/AppError.kt) | `AppError` (named failures, no text), `AppFailure` (the only app exception), `asAppError()`, `fail()`. |
-| [Chat.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Chat.kt) | Chat models, `EventChat`, `ChatRules` (limits, payment number detection, merge), chat alerts. |
+| [Chat.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Chat.kt) | Chat models, `EventChat`, `ChatRules` (limits, payment number detection, merge, `rows`: day breaks and runs of one author within 5 minutes), chat alerts. |
 | [JoinRequests.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/JoinRequests.kt) | Join requests, "already shown" keys and `RequestRules.alerts`. |
 | [Push.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Push.kt) | `PushTokens` (register, release, device touch, radar, zones) and device-owned stores for pending unregisters. |
 | [Profile.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Profile.kt) | `Profile`, `ProfileRules`, `ProfileRepository`. |
@@ -42,11 +42,11 @@ Rules
 | [Rules.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Rules.kt) | Field limits (`EventRules`, `AccountRules`, `ImageRules`), age (`SafetyRules`), contact links, discovery/cache constants, `HomeLocation` and covered cities. |
 | [HomeRules.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/HomeRules.kt) | Home screen: "Yours" row budget, people rail, interleaved city feed, lead plan card, time and category chips, the «Афіша» day panel (`dayPanel`: listings still on within the day chip or free today, counted from the whole index; chips without events are dropped). |
 | [Taste.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Taste.kt) | Onboarding answers (`Taste`, `TimeSlot`, `Crowd`, `Taste.purpose`) and `TasteRanking`. |
-| [Onboarding.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Onboarding.kt) | «Що вас сюди привело?»: `Purpose` (find, first meetup, host, organize; only `FIND` ends on the home screen), `OnboardingStep`, `Frequency` (only weekly offers the cabinet series), `OrganizerKind`, `CreateStart` (template, seats, address hidden, approval for the editor after onboarding; no recurrence — the series lives only in the site cabinet), and `OnboardingFlow`: the steps of each road (the seeker's road until a purpose is picked; follow only with artists or districts; push only if not yet allowed), first-meetup seats 3/4/6/8 with 4 by default, and `interestsOf(templates)` — what a host gathers becomes their interests. Why the roads differ: [docs/audience-2026-12.md](../audience-2026-12.md). |
+| [Onboarding.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Onboarding.kt) | «Що вас сюди привело?»: `Purpose` (find, first meetup, host, organize; only `FIND` ends on the home screen), `OnboardingStep`, `Frequency` (only weekly offers the cabinet series), `OrganizerKind`, `CreateStart` (template, seats, address hidden, approval for the editor after onboarding; no recurrence — the series lives only in the site cabinet), and `OnboardingFlow`: the steps of each road (the seeker's road until a purpose is picked; follow only with artists or districts; push only if not yet allowed), first-meetup seats 3/4/6/8 with 4 by default, and `interestsOf(templates)` — what a host gathers becomes their interests; `toggle` (one template for a first meetup, several for a host). `OnboardingAnswers` holds the raw answers; its `allInterests`, `start` and `detail(step)` (analytics) are the only place these are decided. Why the roads differ: [docs/audience-2026-12.md](../audience-2026-12.md). |
 | [Reminders.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Reminders.kt) | Local reminders (`ReminderRules`) and the weekday/weekend digest ladder (`DigestRules`). |
 | [Wallet.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Wallet.kt) | Phone tickets: `WalletTicket`, text parser `TicketReader`, `TicketMatch` to a listing session. |
 | [MyEvents.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/MyEvents.kt) | "My events" tabs and sections (`MyEventsRules.board`). |
-| [Live.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Live.kt) | Live scenes shared with the site: `Event.countdown` and `EventIndexEntry.isUnderway` (one "on now" rule: start to end, two hours without an end), seat dots `SeatLayout`, ticket readiness `DraftPart`. |
+| [Live.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Live.kt) | Live scenes shared with the site: `Event.countdown` and `Event.isUnderway` / `EventIndexEntry.isUnderway` (one "on now" rule: start to end, two hours without an end), `Countdown.TICKET_DAYS` (the big ticket counts days a week ahead), `CatchWindow` (the map's «Встигнути з» bar: next 10 minutes to 23:30), seat dots `SeatLayout`, ticket readiness `DraftPart`. |
 | [Deck.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Deck.kt) | "Your week" swipe deck selection. |
 | [DuplicateEvents.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/DuplicateEvents.kt) | Merges the same concert sold by several ticket sellers into one card. |
 | [EventSeries.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/EventSeries.kt) | Folds runs of the same show at one venue into one card with sessions. |
@@ -139,8 +139,10 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
 - The game is private: stubs, levels and stamps are computed on the device and shown only to the person. Nothing is
   sent to the server, there is no ranking between people and no push about levels.
 - A stub is a past, not cancelled meetup where the person held a confirmed seat (`gathering.joined`, not the
-  organizer), or a past wallet ticket added before the event ended (`addedAt < start + PAST_AFTER`). A ticket for an
-  event that is already a stub is not counted twice. Attendance can't be proven either way: a ticket added after the
+  organizer), or a past wallet ticket added before the event ended (`addedAt < start + PAST_AFTER`). One evening is one
+  stub: a ticket for an event that is already a stub, or for the listing a joined «Йдемо разом» room points to
+  (`companionOf.id`), is not counted; two tickets for the same event (or, without an event, the same title and start)
+  give one stub. `Stub.ticketId` is the wallet ticket to open; `PassLevel.number` is the level shown on the pass. Attendance can't be proven either way: a ticket added after the
   event is a memory, not a visit, and "Іду" on a listing gives no stub because only meetups have seats. A ticket takes
   its event's category when the event is known, otherwise `UNKNOWN` (counts for the level, not for genres).
 - Levels by stub count: 1, 5, 12, 25 (`PassLevel.from`). Genres are `EventCategory.selectable` without cinema. The
@@ -149,7 +151,8 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
   starting 22:00–04:59; Saturday and the next Sunday; the same place twice (place name or address, case-insensitive);
   five genres; three ratings (`myRatings`); a past own meetup with three or more people (`attendeeCount`).
 - "Next genre" is the soonest listed event of a genre with no stubs yet (interests first); with no stubs at all, the
-  soonest one from the interests.
+  soonest one from the interests. Only genres the feed shows the person (`Taste.curates`: kids only if chosen). An
+  event already on counts as "now", so a three-week exhibition does not beat tonight's concert; ties keep feed order.
 - The organizer panel counts past, not cancelled own meetups and the people on them; followers come from
   `organizer_stats` together with the queues.
 

@@ -1,6 +1,7 @@
 package app.poruch.shared
 
 import app.poruch.domain.ArtistHit
+import app.poruch.domain.CatchWindow
 import app.poruch.domain.CityResult
 import app.poruch.domain.DiscoveryRules
 import app.poruch.domain.District
@@ -36,7 +37,9 @@ import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.roundToInt
+import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
 
 private data class ExploreLocal(
     val stackIds: List<String> = emptyList(),
@@ -215,6 +218,12 @@ class ExplorePresenter(
     fun nearMeUnavailable() = PoruchAnalytics.track("map_nearest", "on" to true, "located" to false)
 
     fun catchFrom(at: Instant?) = local.update { it.copy(catchFrom = at) }
+
+    /** Межі доріжки «Встигнути з» на цю хвилину. Null — сьогодні вже пізно: доріжки нема. */
+    fun catchWindow(): CatchWindow? = CatchWindow.of(Clock.System.now(), TimeZone.currentSystemDefault())
+
+    /** Хвилини від півночі з доріжки: на найближчому кроці — «зараз», без фільтра. */
+    fun catchAt(window: CatchWindow, minutes: Int) = catchFrom(window.at(minutes))
 
     fun clearNearMe() {
         if (local.value.near == null) return

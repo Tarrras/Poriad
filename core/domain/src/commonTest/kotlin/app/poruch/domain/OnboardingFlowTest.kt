@@ -4,6 +4,7 @@ import app.poruch.domain.OnboardingStep.*
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class OnboardingFlowTest {
@@ -30,5 +31,29 @@ class OnboardingFlowTest {
         assertTrue(OnboardingFlow.FIRST_DEFAULT_SEATS in OnboardingFlow.FIRST_SEATS)
         assertTrue(Frequency.WEEKLY.offersSeries)
         assertFalse(Frequency.MONTHLY.offersSeries, "the cabinet series is weekly only")
+    }
+
+    @Test
+    fun aFirstMeetupTakesOneTemplateTheHostSeveral() {
+        val one = OnboardingFlow.toggle(listOf(MeetupTemplate.BOARD_GAMES), MeetupTemplate.WALK, Purpose.FIRST_MEETUP)
+        assertEquals(listOf(MeetupTemplate.WALK), one)
+        assertEquals(emptyList(), OnboardingFlow.toggle(one, MeetupTemplate.WALK, Purpose.FIRST_MEETUP))
+        val two = OnboardingFlow.toggle(listOf(MeetupTemplate.BOARD_GAMES), MeetupTemplate.WALK, Purpose.HOST)
+        assertEquals(listOf(MeetupTemplate.BOARD_GAMES, MeetupTemplate.WALK), two)
+        assertEquals(listOf(MeetupTemplate.WALK), OnboardingFlow.toggle(two, MeetupTemplate.BOARD_GAMES, Purpose.HOST))
+    }
+
+    @Test
+    fun answersDecideTheEditorAndTheInterests() {
+        val first = OnboardingAnswers(Purpose.FIRST_MEETUP, interests = listOf(EventCategory.MUSIC), templates = listOf(MeetupTemplate.BOARD_GAMES), seats = 6, approve = true)
+        assertEquals(CreateStart(MeetupTemplate.BOARD_GAMES, 6, addressHidden = true, approvalRequired = true), first.start)
+        assertEquals(listOf(EventCategory.MUSIC, EventCategory.GAMES), first.allInterests)
+        assertEquals("6", first.detail(START_SMALL))
+        assertEquals("board_games", first.detail(KIND))
+
+        val host = first.copy(purpose = Purpose.HOST)
+        assertEquals(CreateStart(MeetupTemplate.BOARD_GAMES), host.start, "seats, address and approval are only for the first meetup")
+        assertNull(first.copy(purpose = null).start, "a seeker lands on the home screen")
+        assertEquals("weekly", host.detail(OFTEN))
     }
 }

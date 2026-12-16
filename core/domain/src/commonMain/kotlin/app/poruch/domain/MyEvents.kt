@@ -43,6 +43,13 @@ data class MyEventsBoard(
 
     fun isEmpty(tab: MyEventsTab) = sections(tab).isEmpty()
 
+    /** «Найближча» — велика картка: в «Іду» перша з першого розділу попереду, в «Організовую» — з «Найближчих». */
+    fun hero(tab: MyEventsTab): String? = when (tab) {
+        MyEventsTab.GOING -> going.firstOrNull { it.group != MyEventsGroup.PAST }?.events?.firstOrNull()?.id
+        MyEventsTab.ORGANIZING -> organizing.firstOrNull { it.group == MyEventsGroup.UPCOMING }?.events?.firstOrNull()?.id
+        else -> null
+    }
+
     fun nothingAhead(tab: MyEventsTab) = when (tab) {
         MyEventsTab.GOING -> goingAhead == 0
         MyEventsTab.ORGANIZING -> organizingAhead == 0
@@ -63,8 +70,18 @@ data class MyEventsBoard(
         }
 }
 
+/** Дії на панелі «Іду»: квиток з гаманця, маршрут, чат. */
+enum class GoingAction { TICKET, ROUTE, CHAT }
+
 object MyEventsRules {
     const val PAST_PREVIEW = 3
+
+    /** Дві дії, що є, у такому порядку. Адресу, яку сервер приховав, не прокласти; чат бачать лише підтверджені. */
+    fun goingActions(event: Event, hasTicket: Boolean): List<GoingAction> = buildList {
+        if (hasTicket) add(GoingAction.TICKET)
+        if (!event.addressLocked) add(GoingAction.ROUTE)
+        if (event.gathering?.joined == true) add(GoingAction.CHAT)
+    }.take(2)
 
     const val COUNTDOWN_MAX_MINUTES = 24 * 60
 

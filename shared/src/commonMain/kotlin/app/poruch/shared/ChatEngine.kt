@@ -2,6 +2,7 @@ package app.poruch.shared
 
 import app.poruch.domain.*
 import kotlinx.coroutines.*
+import kotlinx.datetime.TimeZone
 
 internal class ChatEngine(
     private val chat: EventChat,
@@ -185,7 +186,10 @@ data class ChatState(
     val missingProofs: Set<String> = emptySet(),
     val savedPaymentDetails: String? = null,
     val organizer: Profile? = null
-)
+) {
+    /** Рядки стрічки з днями й серіями — раз на знімок, не в кожному кадрі. */
+    val rows: List<ChatRow> by lazy { ChatRules.rows(messages, TimeZone.currentSystemDefault()) }
+}
 
 internal fun ChatState.isFor(eventId: String, thread: String?) = this.eventId == eventId && this.thread == thread
 

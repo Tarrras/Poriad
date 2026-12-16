@@ -48,7 +48,7 @@ class ProfilePresenter(
     val state: StateFlow<ProfileScreenState> = app.state
         .distinctUntilChanged { old, new ->
             old.library === new.library && old.session.userId == new.session.userId && old.tickets === new.tickets &&
-                old.home === new.home && old.taste === new.taste
+                old.home.events === new.home.events && old.cards === new.cards && old.taste === new.taste
         }
         .map(::derive)
         .flowOn(compute)
@@ -72,7 +72,7 @@ class ProfilePresenter(
         val pass = PassRules.pass(stubs, shared.library.myRatings.size, hosted, fallback)
         return ProfileScreenState(
             pass = pass,
-            nextGenre = PassRules.nextGenre(pass, shared.home.events, shared.taste.interests, now),
+            nextGenre = PassRules.nextGenre(pass, shared.home.events, shared.taste, now),
             organizer = if (mine.isEmpty()) null
             else OrganizerPanel(hosted.size, hosted.sumOf { it.gathering?.attendeeCount ?: 0 }, shared.library.followers),
             signedIn = true

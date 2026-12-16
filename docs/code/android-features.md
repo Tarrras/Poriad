@@ -242,9 +242,9 @@ already did with the name. Guests can follow (stored on the phone).
 ### `account`
 
 - **Auth** — default sign-in is an emailed code, then Google if the build has a Web client ID; password only for
-  existing accounts. After Google or code the store may ask for age (`askBirthDate`); the screen closes only when the
-  sign-in fully finished. A code step the person backed out of is hidden locally, not via `dismissConfirmationStep()`, which
-  would also cancel a guest's pending publish. Code length 6–10 digits (Supabase setting), resend after 60 s.
+  existing accounts. After Google or code the store may ask for age (`askBirthDate`) and a name (`askName`); the screen
+  closes only when the sign-in fully finished (`signedIn && !session.finishing`, the same flag the guest's pending publish waits for). A code step the person backed out of is hidden locally, not via `dismissConfirmationStep()`, which
+  would also cancel a guest's pending publish. Code cells and auto-submit come from `AccountRules.CODE_DIGITS` (the input still takes 6–10 digits), resend after 60 s.
 - **Profile** — activity-scoped; edit profile, change password and delete account sheets show their errors inside the
   sheet. One notification request serves two toggles (`askingDigest` routes the answer); toggles show store flag AND
   system permission and are re-read on `ON_RESUME`. See [profile.md](../profile.md).

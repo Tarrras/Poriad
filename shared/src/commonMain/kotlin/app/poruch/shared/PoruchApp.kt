@@ -106,6 +106,7 @@ class PoruchApp internal constructor(
         discovery.onQueryChanged = library::dismiss
         library.afterAccountLoad = eventUseCases::publishPending
         safetyUseCases.onAgeDeclared = eventUseCases::publishPending
+        profileUseCases.onNamed = eventUseCases::publishPending
         sessionUseCases.confirmAdult = { safetyUseCases.confirmed(tell = false) }
         identity.start()
         pushSync.retryPending()
@@ -193,6 +194,19 @@ class PoruchApp internal constructor(
     fun showEverythingOnMap() = discovery.showOnMap(available = false)
     fun setCategory(category: EventCategory?) = discovery.setCategory(category)
     fun setDateFilter(filter: DateFilter) = discovery.setDateFilter(filter)
+
+    /** «Усе на мапі» з панелі дня: мапа з тим самим днем. «Безкоштовних» на мапі нема — з них уся афіша дня. */
+    fun showDayOnMap(day: FeedFilter?) {
+        showEverythingOnMap()
+        setDateFilter(
+            when (day?.kind) {
+                FeedFilterKind.TODAY, FeedFilterKind.FREE -> DateFilter.TODAY
+                FeedFilterKind.TOMORROW -> DateFilter.TOMORROW
+                FeedFilterKind.WEEKEND -> DateFilter.WEEKEND
+                else -> DateFilter.ANY
+            }
+        )
+    }
     fun searchCity(query: String) = discovery.searchCity(query)
     fun selectCity(city: CityResult) = discovery.selectCity(city, manual = true)
     fun locatedCity(city: CityResult) = discovery.locatedCity(city)
@@ -364,7 +378,24 @@ class PoruchApp internal constructor(
 
     fun skipOnboarding() = tasteUseCases.skipOnboarding()
 
-    /** Кінець онбордингу. [start] — для [Purpose.endsInCreate]: після нього стан просить відкрити редактор. */
+    /**
+     * Кінець онбордингу: шукач стежить за обраними артистами й районами, інтереси доповнюють шаблони, а роль, що
+     * закінчується створенням, просить відкрити редактор ([OnboardingAnswers.start]).
+     */
+    fun finishOnboarding(answers: OnboardingAnswers) {
+        if (answers.role == Purpose.FIND) {
+            if (answers.artistsShown > 0) {
+                followArtists(answers.artists, "onboarding")
+                radarPickerClosed(answers.artistsShown, answers.artists.size, "onboarding")
+            }
+            // `toggleDistrictZone` — перемикач: уже відстежені не чіпаємо, інакше він їх зняв би.
+            val followed = state.value.zones.mapTo(HashSet()) { it.key }
+            answers.districts.filter { Zone.Area(it.id, it.city, it.name).key !in followed }.forEach { toggleDistrictZone(it, "onboarding") }
+        }
+        finishOnboarding(answers.allInterests, answers.times, answers.crowd, answers.start)
+    }
+
+    /** Старий шлях: лишається, поки гілки застосунків не перейдуть на [finishOnboarding] з відповідями. */
     fun finishOnboarding(interests: List<EventCategory>, times: List<TimeSlot>, crowd: Crowd, start: CreateStart?) {
         tasteUseCases.save(interests, times, crowd)
         if (start != null) store.update { it.copy(createStart = start) }

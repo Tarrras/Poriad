@@ -61,6 +61,23 @@ class GuestPublishTest {
         app.close()
     }
 
+    @Test fun aGuestEventWaitsForTheNameStep()=runTest {
+        val events=Events(); val auth=Auth(); auth.session.value=null
+        val profiles=Profiles().apply { mine=mine.copy(userId="code-user",name=ProfileRules.DEFAULT_NAME) }
+        val app=testApp(events,backgroundScope,auth,safety=Safety(AccountFacts()),profiles=profiles)
+        runCurrent(); app.createEvent(walk); runCurrent()
+        app.verifySignInCode("web@poriad.app","123456"); advanceTimeBy(1000); runCurrent()
+        assertTrue(app.state.value.session.finishing,"«Як вас підписувати?» is on screen")
+        assertTrue(events.createIds.isEmpty(),"the editor stays until the name")
+        assertTrue(app.state.value.publishAfterSignIn)
+
+        app.nameYourself("Олег"); advanceTimeBy(1000); runCurrent()
+        assertFalse(app.state.value.session.finishing)
+        assertEquals(1,events.createIds.size)
+        assertFalse(app.state.value.publishAfterSignIn)
+        app.close()
+    }
+
     @Test fun anUnknownAgeAsksForTheCheckbox()=runTest {
         val tracked=mutableListOf<String>()
         PoruchAnalytics.sink={ name,_ -> tracked+=name }
