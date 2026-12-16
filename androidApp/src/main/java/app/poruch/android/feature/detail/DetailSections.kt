@@ -67,6 +67,8 @@ import app.poruch.shared.questionsWithoutRequests
 import app.poruch.shared.unreadInThread
 import app.poruch.shared.proofInThread
 import app.poruch.android.ui.*
+import androidx.compose.ui.text.font.FontWeight
+import app.poruch.domain.SeatLayout
 import app.poruch.android.feature.mine.countdownOverline
 import app.poruch.android.feature.wallet.WalletTicketCard
 import app.poruch.android.feature.wallet.WalletUi
@@ -639,8 +641,8 @@ internal fun PromoRow(event: Event, code: String, onCopied: () -> Unit) {
                 Modifier.padding(horizontal = Spacing.sm),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.xs)
             ) {
-                Icon(if (copied) PoruchIcons.check else PoruchIcons.copy, null, Modifier.size(22.dp), tint = Color.White)
-                val style = PoruchType.stamp.copy(color = Color.White, letterSpacing = 0.6.sp)
+                Icon(if (copied) PoruchIcons.check else PoruchIcons.copy, null, Modifier.size(22.dp), tint = ticketPrint(event))
+                val style = PoruchType.stamp.copy(color = ticketPrint(event), letterSpacing = 0.6.sp)
                 BasicText(
                     stringResource(if (copied) R.string.chat_copied else R.string.chat_copy).uppercase(), style = style, maxLines = 1,
                     autoSize = TextAutoSize.StepBased(style.fontSize * 0.6f, style.fontSize)
@@ -769,7 +771,20 @@ internal fun People(state: DetailState, room: Gathering, onIntent: (DetailIntent
     var expanded by rememberSaveable { mutableStateOf(false) }
     val shown = if (expanded) state.screen.attendees else state.screen.attendees.take(ROSTER_COLLAPSED)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        SectionHeader(stringResource(R.string.attendees_going))
+        SectionHeader(stringResource(R.string.detail_who_goes))
+        SeatLayout.of(room.attendeeCount, room.outside, room.capacity)?.let { layout ->
+            SeatDots(
+                layout, state.screen.event?.let { ticketStub(it) } ?: colors.ink, Modifier.padding(top = Spacing.xs),
+                size = SeatSize.Large, mine = room.joined && !state.screen.organizer
+            )
+            val free = room.seatsLeft
+            Text(
+                "${room.attendeeCount.coerceAtMost(room.capacity)} " + stringResource(R.string.seats_of, room.capacity) + " · " +
+                    if (free > 0) pluralStringResource(R.plurals.detail_seats_free, free, free) else stringResource(R.string.detail_queue_next),
+                style = PoruchType.brandTitle3.copy(fontSize = 19.sp, lineHeight = 21.sp, fontWeight = FontWeight.ExtraBold), color = colors.ink,
+                modifier = Modifier.padding(bottom = Spacing.xs).decorative()
+            )
+        }
         GroupedRows {
             PersonRow(
                 room.organizerName.ifBlank { stringResource(R.string.organizer_short) },
@@ -791,11 +806,6 @@ internal fun People(state: DetailState, room: Gathering, onIntent: (DetailIntent
                 )
             }
         }
-        // Гість і сторонній бачать лише число: імена — межа RLS.
-        if (state.screen.attendees.isEmpty() && room.attendeeCount > 0) Text(
-            stringResource(R.string.attendees_short, room.attendeeCount, room.capacity),
-            style = MaterialTheme.typography.bodySmall, color = colors.inkTertiary
-        )
     }
 }
 
@@ -846,7 +856,13 @@ internal fun Venue(event: Event, following: Boolean, onIntent: (DetailIntent) ->
     val pins = remember(event) { listOf(event.asIndexEntry()) }
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         SectionHeader(stringResource(if (event.isCommunity) R.string.venue else R.string.venue_listing))
-        Box(Modifier.fillMaxWidth().height(180.dp).cardSurface(Radius.md).padding(Spacing.xs).clip(Radius.sm)) {
+        Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(event.placeLabel, style = MaterialTheme.typography.titleMedium, color = Poruch.colors.ink)
+            event.address.takeIf { it.isNotBlank() && it != event.placeLabel }?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = Poruch.colors.inkSecondary)
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(150.dp).cardSurface(Radius.md).padding(Spacing.xs).clip(Radius.sm)) {
             if (mapReady) EventMap(pins, event.latitude, event.longitude, selectedId = event.id, interactive = false)
             else Box(Modifier.fillMaxSize().background(Poruch.colors.surfaceMuted))
             Box(
@@ -1089,6 +1105,10 @@ internal fun CompanySection(
                 Text(stringResource(R.string.company_privacy), style = MaterialTheme.typography.bodySmall, color = colors.inkTertiary)
             }
         }
+        if (!mine && screen.canWantCompany) TicketButton(
+            stringResource(R.string.company_want), { onIntent(DetailIntent.WantCompany) },
+            Modifier.fillMaxWidth().coachTarget(CoachTip.COMPANION), outline = true, enabled = !screen.mutating
+        )
         if (screen.companyPeople.isNotEmpty()) {
             Column(Modifier.cardSurface(Radius.md)) {
                 screen.companyPeople.forEachIndexed { index, person ->
