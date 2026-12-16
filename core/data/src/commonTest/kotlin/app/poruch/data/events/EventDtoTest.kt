@@ -197,6 +197,15 @@ class EventDtoTest {
         assertTrue(single.sessions.isEmpty())
     }
 
+    @Test fun theOrganizerSeesSeatsBookedOutside() {
+        fun card(extra: String) = json.decodeFromString<EventDto>("""{"id":"r1","title":"Квіз","category":"games","city":"Київ",
+            "address":"","origin":"community","organizer_id":"o1","capacity":12,"attendee_count":7,
+            "starts_at":"2030-09-06T19:00:00Z","ends_at":"2030-09-06T21:00:00Z","time_zone":"Europe/Kyiv",
+            "status":"published","latitude":50.45,"longitude":30.55$extra}""").domain().gathering!!
+        assertEquals(3, card(""","offline_taken":3""").outside)
+        assertEquals(0, card("").outside, "не організатору сервер числа не шле")
+    }
+
     @Test fun aHiddenAddressStaysInTheFeedWithoutAPin() {
         val card = """{"id":"h1","title":"Квартирник","category":"music","city":"Київ","address":"","origin":"community",
             "organizer_id":"o1","capacity":10,"starts_at":"2030-09-06T19:00:00Z","ends_at":"2030-09-06T21:00:00Z",
@@ -240,6 +249,15 @@ class EventDtoTest {
             ["o1",50.45,30.52,"games","2030-09-06T19:00:00Z","Europe/Kyiv","Подія","partner",null,null,0,0,null,null,null,1],
             ["e1",50.45,30.52,"music","2030-09-06T19:00:00Z","Europe/Kyiv","Подія","import","karabas",null,0,0,null,null,null,2]],"cards":[]}"""
         assertEquals(listOf(0, 1, 2), json.decodeFromString<DiscoveryEnvelope>(stored).domain().index.map { it.tier })
+    }
+
+    @Test fun theIndexKnowsWhenItEnds() {
+        val stored = """{"total":2,"truncated":false,"index":[
+            ["a",50.45,30.52,"music","2030-09-06T19:00:00Z","Europe/Kyiv","Подія","import","karabas",null,0,0,null,null,null,2,150],
+            ["b",50.45,30.52,"music","2030-09-06T19:00:00Z","Europe/Kyiv","Подія","import","karabas",null,0,0,null,null,null,2]],"cards":[]}"""
+        val (known, old) = json.decodeFromString<DiscoveryEnvelope>(stored).domain().index
+        assertEquals(kotlin.time.Instant.parse("2030-09-06T21:30:00Z"), known.endInstant)
+        assertNull(old.endInstant, "сервер до 20261216120000")
     }
 
     @Test fun aPromoArrivesWithTheDetails() {

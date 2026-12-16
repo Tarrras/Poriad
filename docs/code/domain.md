@@ -44,6 +44,7 @@ Rules
 | [Reminders.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Reminders.kt) | Local reminders (`ReminderRules`) and the weekday/weekend digest ladder (`DigestRules`). |
 | [Wallet.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Wallet.kt) | Phone tickets: `WalletTicket`, text parser `TicketReader`, `TicketMatch` to a listing session. |
 | [MyEvents.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/MyEvents.kt) | "My events" tabs and sections (`MyEventsRules.board`). |
+| [Live.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Live.kt) | Live scenes shared with the site: `Event.countdown`, seat dots `SeatLayout`, ticket readiness `DraftPart`. |
 | [Deck.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Deck.kt) | "Your week" swipe deck selection. |
 | [DuplicateEvents.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/DuplicateEvents.kt) | Merges the same concert sold by several ticket sellers into one card. |
 | [EventSeries.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/EventSeries.kt) | Folds runs of the same show at one venue into one card with sessions. |
@@ -82,6 +83,14 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
   (longer than 4 h with a fair/festival/market word in the title) is offered until it ends. This is
   `Event.isListed` and it mirrors the server's `private.is_listed`, including the word list.
 - `WalletTicket` counts as past three hours after the start.
+- The countdown (`Event.countdown`) uses the site's formats (`until()` in `site/js/live.js`): `Clock` in the last
+  hour ("за 42:15", tick every second), `Hours` within a day ("за 5 год 12 хв"), `Days` only when the caller allows
+  more than a day (the big ticket passes `withinDays = 7`), `Underway` from start to end (two hours when the end is
+  unknown). It returns names and numbers; each app writes the text (`until_*` strings).
+- Seats (`SeatLayout.of`) mirror the site's `seatsHtml()`: up to 40 seats are dots (via Poriad, booked outside it,
+  free, then up to 12 queue dots after a dash); above 40 a meter. `taken` already includes the outside seats.
+- Ticket readiness (`DraftPart.ready`) groups the editor's own `DraftField` problems into title, when, place and
+  seats, so both apps light the same four marks.
 
 ### Feed and ranking
 

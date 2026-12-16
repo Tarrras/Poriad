@@ -823,6 +823,13 @@ enum Copy {
     static let participants = "Учасники"
     static func countdown_minutes(_ a0: String) -> String { "через \(a0) хв" }
     static func countdown_hours(_ a0: String) -> String { "через \(a0) год" }
+    static func until_clock(_ a0: String) -> String { "за \(a0)" }
+    static func until_hours(_ a0: String, _ a1: String) -> String { "за \(a0) год \(a1) хв" }
+    static func seats_sentence(_ a0: String, _ a1: String) -> String { "Зайнято \(a0) з \(a1)" }
+    static func seats_sentence_queue(_ a0: String, _ a1: String, _ a2: String) -> String { "Зайнято \(a0) з \(a1), у черзі \(a2)" }
+    static let ready_label = "Готовність квитка"
+    static let ready_title = "Назва"
+    static let ready_seats = "Місця"
     static func seats_of(_ a0: String) -> String { "з \(a0) місць" }
     static let wants_to_join = "Хоче приєднатись"
     static func wants_to_join_more(_ a0: String) -> String { "Хоче приєднатись · ще \(a0)" }
@@ -1131,6 +1138,7 @@ enum Copy {
     static func company_attended(_ n: Int) -> String { ukrainianPlural(n, "\(n) подія відвідана", "\(n) події відвідано", "\(n) подій відвідано") }
     static func field_title(_ n: Int) -> String { ukrainianPlural(n, "Назва — щонайменше \(n) символ", "Назва — щонайменше \(n) символи", "Назва — щонайменше \(n) символів") }
     static func field_description(_ n: Int) -> String { ukrainianPlural(n, "Опис — щонайменше \(n) символ", "Опис — щонайменше \(n) символи", "Опис — щонайменше \(n) символів") }
+    static func until_days(_ n: Int) -> String { ukrainianPlural(n, "за \(n) день", "за \(n) дні", "за \(n) днів") }
     static func going_ahead(_ n: Int) -> String { ukrainianPlural(n, "\(n) план попереду", "\(n) плани попереду", "\(n) планів попереду") }
     static func awaiting_reply(_ n: Int) -> String { ukrainianPlural(n, "\(n) чекає відповіді", "\(n) чекають відповіді", "\(n) чекають відповіді") }
     static func organizing_ahead(_ n: Int) -> String { ukrainianPlural(n, "\(n) подія попереду", "\(n) події попереду", "\(n) подій попереду") }

@@ -1,5 +1,6 @@
 package app.poruch.domain
 
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 /** Рядок мапи: лише щоб поставити пін, дати бал і склеїти дублікат. Кожне нове поле множиться на кількість подій у місті. */
@@ -24,7 +25,9 @@ data class EventIndexEntry(
     /** Назва кінотеатру лише в кіносеансу: за нею [TicketMatch] звіряє зал. */
     val place: String? = null,
     val pinned: Boolean = false,
-    override val tier: Int = LISTING_TIER
+    override val tier: Int = LISTING_TIER,
+    /** Тривалість; null — сервер до `20261216120000` її не шле. */
+    val minutes: Int? = null
 ) : Rankable {
     val representedIds get() = listOf(id) + mergedWith
 
@@ -48,6 +51,8 @@ data class EventIndexEntry(
 
     val startInstant: Instant? get() = runCatching { Instant.parse(startsAt) }.getOrNull()
 
+    val endInstant: Instant? get() = minutes?.let { startInstant?.plus(it.minutes) }
+
     /** [block] від точки мітки; null — мітки нема. */
     inline fun <T> located(block: (latitude: Double, longitude: Double) -> T): T? =
         block(latitude ?: return null, longitude ?: return null)
@@ -66,7 +71,8 @@ fun Event.asIndexEntry() = EventIndexEntry(
     startsAt = startsAt, timeZone = timeZone, title = title,
     origin = if (isCommunity) EventOrigin.COMMUNITY else EventOrigin.IMPORT,
     source = listing?.sourceName,
-    capacity = gathering?.capacity, attendeeCount = gathering?.attendeeCount ?: 0
+    capacity = gathering?.capacity, attendeeCount = gathering?.attendeeCount ?: 0,
+    minutes = endInstant?.let { end -> startInstant?.let { (end - it).inWholeMinutes.toInt() } }
 )
 
 data class DiscoveryPage(

@@ -51,7 +51,12 @@ sealed interface AppError {
     data object SamePassword : AppError
 }
 
-enum class DraftField { TITLE, DESCRIPTION, CATEGORY, ADDRESS, LOCATION, CAPACITY, STARTS_AT, ENDS_AT, TIME_ZONE, IMAGE_URL, AGE_LIMITS, CONTACT_URL, PRICE }
+enum class DraftField(val part: DraftPart) {
+    TITLE(DraftPart.ABOUT), DESCRIPTION(DraftPart.ABOUT), CATEGORY(DraftPart.ABOUT), IMAGE_URL(DraftPart.ABOUT),
+    ADDRESS(DraftPart.PLACE), LOCATION(DraftPart.PLACE),
+    STARTS_AT(DraftPart.WHEN), ENDS_AT(DraftPart.WHEN), TIME_ZONE(DraftPart.WHEN),
+    CAPACITY(DraftPart.SEATS), AGE_LIMITS(DraftPart.SEATS), CONTACT_URL(DraftPart.SEATS), PRICE(DraftPart.SEATS)
+}
 
 class AppFailure(
     val error: AppError,

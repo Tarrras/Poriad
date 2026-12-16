@@ -169,7 +169,9 @@ data class Gathering(
     /** Адресу бачать лише організатор і підтверджені; решті сервер шле порожню ([Event.addressLocked]). */
     val addressHidden: Boolean = false,
     /** Поріг «Зберемо — проведемо» (docs/gathering.md). Null — звичайна подія. */
-    val goal: GatherGoal? = null
+    val goal: GatherGoal? = null,
+    /** Записані не через «Поряд», уже в [attendeeCount]. Сервер шле лише організатору, решті — 0. */
+    val outside: Int = 0
 ) {
     val seatsLeft get() = (capacity - attendeeCount).coerceAtLeast(0)
 

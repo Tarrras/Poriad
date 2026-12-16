@@ -97,7 +97,9 @@ internal data class EventDto(
     @SerialName("promo_until") val promoUntil: String? = null,
     @SerialName("gather_min") val gatherMin: Int? = null,
     @SerialName("gather_by") val gatherBy: String? = null,
-    @SerialName("gather_state") val gatherState: String? = null
+    @SerialName("gather_state") val gatherState: String? = null,
+    /** Лише організатору (`20261211120000_offline_taken`). */
+    @SerialName("offline_taken") val offlineTaken: Int? = null
 ) {
     fun domain() = Event(
         id = id, title = title, description = description, category = EventCategory.fromKey(category),
@@ -118,6 +120,7 @@ internal data class EventDto(
             organizerName = organizerName,
             capacity = capacity ?: return null,
             attendeeCount = attendeeCount,
+            outside = offlineTaken ?: 0,
             joined = joined,
             membership = Membership.fromKey(membership),
             approvalRequired = approvalRequired,

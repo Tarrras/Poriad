@@ -1011,6 +1011,19 @@
   <string name="participants">Учасники</string>
   <string name="countdown_minutes">через %1$d хв</string>
   <string name="countdown_hours">через %1$d год</string>
+  <string name="until_clock">за %1$s</string>
+  <string name="until_hours">за %1$d год %2$d хв</string>
+  <plurals name="until_days">
+    <item quantity="one">за %1$d день</item>
+    <item quantity="few">за %1$d дні</item>
+    <item quantity="many">за %1$d днів</item>
+    <item quantity="other">за %1$d дня</item>
+  </plurals>
+  <string name="seats_sentence">Зайнято %1$d з %2$d</string>
+  <string name="seats_sentence_queue">Зайнято %1$d з %2$d, у черзі %3$d</string>
+  <string name="ready_label">Готовність квитка</string>
+  <string name="ready_title">Назва</string>
+  <string name="ready_seats">Місця</string>
   <string name="seats_of">з %1$d місць</string>
   <string name="wants_to_join">Хоче приєднатись</string>
   <string name="wants_to_join_more">Хоче приєднатись · ще %1$d</string>

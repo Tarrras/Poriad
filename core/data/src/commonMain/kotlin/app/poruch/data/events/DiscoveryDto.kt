@@ -50,6 +50,8 @@ private object Column {
     const val PINNED = 14
     /** Щабель видачі: 0 — закріплена, 1 — від організатора, 2 — афіша (`20261205120000_feed_tiers`). */
     const val TIER = 15
+    /** Тривалість у хвилинах (`20261216120000_index_minutes`): кінець для «Встигнути з» на мапі. */
+    const val MINUTES = 16
     /** Обов'язкові позиції; новіших (з 11) старий сервер не шле. */
     const val WIDTH = 11
 }
@@ -77,7 +79,8 @@ private fun JsonArray.indexEntry(): EventIndexEntry? {
         place = text(Column.PLACE),
         sessions = sessions(text(Column.TIME_ZONE).orEmpty()),
         pinned = pinned,
-        tier = int(Column.TIER) ?: if (pinned) 0 else EventIndexEntry.LISTING_TIER
+        tier = int(Column.TIER) ?: if (pinned) 0 else EventIndexEntry.LISTING_TIER,
+        minutes = int(Column.MINUTES)
     )
 }
 
