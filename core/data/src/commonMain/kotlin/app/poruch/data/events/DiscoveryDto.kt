@@ -52,6 +52,8 @@ private object Column {
     const val TIER = 15
     /** Тривалість у хвилинах (`20261216120000_index_minutes`): кінець для «Встигнути з» на мапі. */
     const val MINUTES = 16
+    /** 1 — вільний вхід (`20261216130000_index_free`); null — ні або старий сервер. */
+    const val FREE = 17
     /** Обов'язкові позиції; новіших (з 11) старий сервер не шле. */
     const val WIDTH = 11
 }
@@ -80,7 +82,8 @@ private fun JsonArray.indexEntry(): EventIndexEntry? {
         sessions = sessions(text(Column.TIME_ZONE).orEmpty()),
         pinned = pinned,
         tier = int(Column.TIER) ?: if (pinned) 0 else EventIndexEntry.LISTING_TIER,
-        minutes = int(Column.MINUTES)
+        minutes = int(Column.MINUTES),
+        free = int(Column.FREE) == 1
     )
 }
 

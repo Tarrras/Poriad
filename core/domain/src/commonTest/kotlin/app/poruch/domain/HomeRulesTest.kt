@@ -230,6 +230,34 @@ class HomeRulesTest {
         assertEquals(emptyList(), ids(FeedFilterKind.FREE))
     }
 
+    @Test fun theDayPanelCountsWhatIsStillOn() {
+        fun entry(id: String, startsAt: String, minutes: Int? = 120, free: Boolean = false, sessions: List<String> = emptyList(),
+                  origin: EventOrigin = EventOrigin.IMPORT) = EventIndexEntry(
+            id, 0.0, 0.0, EventCategory.MUSIC, startsAt, zone, id, origin, minutes = minutes, free = free,
+            sessions = sessions.mapIndexed { i, at -> EventSession("$id$i", at, zone) }
+        )
+        val index = listOf(
+            entry("tonight", todayAt, free = true), entry("tomorrow", tomorrowAt),
+            entry("ended", "2026-09-29T06:00:00Z", minutes = 60),
+            entry("exhibition", "2026-09-20T07:00:00Z", minutes = 30 * 24 * 60),
+            entry("started", "2026-09-29T08:00:00Z", minutes = 180),
+            entry("old-server", "2026-09-29T07:00:00Z", minutes = null),
+            entry("run", "2026-09-20T15:00:00Z", minutes = null, sessions = listOf("2026-09-20T15:00:00Z", tomorrowAt)),
+            entry("room", todayAt, origin = EventOrigin.COMMUNITY, free = true)
+        )
+        fun panel(kind: FeedFilterKind) = HomeRules.dayPanel(index, FeedFilter(kind), now, zone)
+        val today = panel(FeedFilterKind.TODAY)
+        assertEquals(listOf("started", "tonight", "exhibition"), today.entries.map { it.id },
+            "що почалось сьогодні — першим, виставка тижнями — після; закінчене, без тривалості й кімнати — ні")
+        assertEquals(3, today.count)
+        assertEquals(listOf("tomorrow", "run", "exhibition"), panel(FeedFilterKind.TOMORROW).entries.map { it.id })
+        assertEquals(listOf("tonight"), panel(FeedFilterKind.FREE).entries.map { it.id })
+        assertEquals(FeedFilter(FeedFilterKind.TODAY), panel(FeedFilterKind.ALL).selected, "«Усі» нема — перший чип")
+        val lateNight = HomeRules.dayPanel(listOf(entry("tomorrow", tomorrowAt)), FeedFilter(FeedFilterKind.TODAY), now, zone)
+        assertEquals(listOf(FeedFilter(FeedFilterKind.TOMORROW)), lateNight.chips, "чип без подій не показуємо")
+        assertEquals(FeedFilter(FeedFilterKind.TOMORROW), lateNight.selected, "сьогодні порожньо — завтра")
+    }
+
     @Test fun categoriesAreOrderedByCountAndCapped() {
         val counts = listOf(
             EventCategory.MUSIC to 9, EventCategory.ART to 8, EventCategory.COMEDY to 7, EventCategory.KIDS to 6,

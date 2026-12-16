@@ -38,6 +38,19 @@ class LiveTest {
         assertNull(at(1.hours).copy(startsAt = "not a date").countdown(now))
     }
 
+    @Test fun theMapKnowsWhatIsOnNow() {
+        fun entry(fromNow: Duration, minutes: Int?) = EventIndexEntry(
+            "e", 0.0, 0.0, EventCategory.MUSIC, (now + fromNow).toString(), "Europe/Kyiv", "e", EventOrigin.IMPORT, minutes = minutes
+        )
+        assertTrue(entry(-30.minutes, 120).isUnderway(now))
+        assertTrue(entry(Duration.ZERO, 120).isUnderway(now))
+        assertFalse(entry(-3.hours, 120).isUnderway(now), "закінчилось")
+        assertFalse(entry(5.minutes, 120).isUnderway(now), "ще не почалось")
+        assertTrue(entry(-5.days, 30 * 24 * 60).isUnderway(now), "виставка йде")
+        assertTrue(entry(-90.minutes, null).isUnderway(now), "без тривалості — дві години")
+        assertFalse(entry(-3.hours, null).isUnderway(now))
+    }
+
     @Test fun seatsLikeSite() {
         assertEquals(SeatLayout.Dots(viaPoriad = 3, outside = 2, free = 1, queue = 0), SeatLayout.of(5, 2, 6))
         assertEquals(SeatLayout.Dots(6, 0, 0, 0), SeatLayout.of(9, 0, 6), "більше записаних, ніж місць")

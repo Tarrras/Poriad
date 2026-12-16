@@ -95,6 +95,8 @@ Production can lag behind the app, so the client degrades instead of failing:
   Position 16 (`Column.TIER`) is the server's display tier; position 15 still flags a pin for builds before it.
   Position 17 (`Column.MINUTES`, migration `20261216120000_index_minutes`) is the duration in minutes, so the map
   knows when an event ends (`EventIndexEntry.endInstant`); minutes rather than an ISO time keep each row a few bytes.
+  Position 18 (`Column.FREE`, migration `20261216130000_index_free`) is 1 for free entry, null otherwise: the same rule
+  as `Event.isFreeToAttend`, so the home day panel counts free events from the whole index.
 
 ## Auth, session and refresh
 

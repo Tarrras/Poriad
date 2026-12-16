@@ -22,6 +22,7 @@ internal class HomeDiscovery(
     private val cardsJob = LatestJob(scope)
     /** Окремо від [cardsJob]: вибір часу не скасовує вікно, що ще їде, а нове вікно — картки часу. */
     private val timeJob = LatestJob(scope)
+    private val dayJob = LatestJob(scope)
     private val searchJob = LatestJob(scope)
     private val debounceJob = LatestJob(scope)
     private val placesJob = LatestJob(scope)
@@ -182,6 +183,17 @@ internal class HomeDiscovery(
         load(timed(curated(store.value.home.index)).map { it.id })?.let(timeJob::set)
     }
 
+    private var day = FeedFilter(FeedFilterKind.TODAY)
+
+    fun setDay(filter: FeedFilter) {
+        if (filter == day) return
+        day = filter
+        load(onDay(curated(store.value.home.index)).map { it.id })?.let(dayJob::set)
+    }
+
+    private fun onDay(city: List<EventIndexEntry>) =
+        HomeRules.dayPanel(city, day, Clock.System.now(), TimeZone.currentSystemDefault().id).entries
+
     private fun curated(index: List<EventIndexEntry>) = index.filter { store.value.taste.curates(it.category) }
 
     private fun timed(city: List<EventIndexEntry>) =
@@ -209,11 +221,11 @@ internal class HomeDiscovery(
     ): List<String> {
         val rooms = index.filter { it.isCommunity && it.roomHasSeats }.take(DiscoveryRules.HOME_ROOM_CARDS)
         val city = curated(index)
-        return (suggested.take(DiscoveryRules.FIRST_CARDS) + city.take(DiscoveryRules.FIRST_CARDS) + rooms + timed(city) +
+        return (suggested.take(DiscoveryRules.FIRST_CARDS) + city.take(DiscoveryRules.FIRST_CARDS) + rooms + timed(city) + onDay(city) +
                 HomeRules.company(index) + results.take(DiscoveryRules.FIRST_CARDS)).map { it.id }.distinct()
     }
 
-    fun reset() { cardsJob.cancel(); timeJob.cancel() }
+    fun reset() { cardsJob.cancel(); timeJob.cancel(); dayJob.cancel() }
 
     suspend fun await() {
         feedJob.join(); searchJob.join()
