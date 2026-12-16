@@ -57,42 +57,21 @@ class HomeRulesTest {
     private fun feedOf(forYou: List<Event> = emptyList(), city: List<Event> = emptyList(), following: List<Event> = emptyList()) =
         HomeRules.feed(forYou, city, following).map { it.event.id }
 
-    @Test fun openRoomsTakeTheBigCardsBeforeTheListings() {
-        val city = listOf(event("c1"), event("c2"), event("c3"), room("r1"), room("r2"))
-        // Афіша стоїть вище за кімнати в рангу міста, а на головній — навпаки.
-        assertEquals(listOf("r1", "r2"), feedOf(city = city).take(2))
+    @Test fun noRoomStandsInTheAfisha() {
+        val city = listOf(event("c1"), room("r1"), room("full", seatsLeft = 0), room("gone", status = EventStatus.CANCELLED), event("c2"))
+        assertEquals(listOf("c1", "c2"), feedOf(forYou = listOf(room("mine")), city = city, following = listOf(room("f"))))
     }
 
-    @Test fun onlyHeroCountRoomsAreFrontLoadedTheRestGoFirstInEachRound() {
-        val rooms = (1..5).map { room("r$it") }
-        val listings = (1..5).map { event("c$it") }
-        val ids = feedOf(city = listings + rooms)
-        assertEquals(listOf("r1", "r2", "r3"), ids.take(HomeRules.HERO_COUNT))
-        assertEquals(listOf("r4", "c1", "r5", "c2"), ids.drop(HomeRules.HERO_COUNT).take(4))
-        assertEquals(10, ids.size)
-    }
-
-    @Test fun fullOrCancelledRoomsAreNotPushedForward() {
-        val city = listOf(event("c1"), room("full", seatsLeft = 0), room("gone", status = EventStatus.CANCELLED), event("c2"))
-        assertEquals(listOf("c1", "full", "gone", "c2"), feedOf(city = city))
-    }
-
-    @Test fun aRoomStandsOnceAndKeepsItsStrongestLabel() {
-        val r = room("r1")
-        val result = HomeRules.feed(forYou = listOf(r), city = listOf(r, event("c1")), following = emptyList())
-        assertEquals(listOf("r1" to FeedSource.FOR_YOU, "c1" to FeedSource.CITY), result.map { it.event.id to it.source })
-    }
-
-    @Test fun roomsFromForYouComeBeforeRoomsFromTheCity() {
-        val ids = feedOf(forYou = listOf(room("mine")), city = listOf(room("other"), event("c1")))
-        assertEquals(listOf("mine", "other"), ids.take(2))
-    }
-
-    @Test fun pinnedGoFirstEvenBeforeRoomsAndTheRestKeepsItsOrder() {
-        val city = listOf(event("c1"), room("r1"), event("p"), event("c2"))
+    @Test fun pinnedGoFirstAndTheRestKeepsItsOrder() {
+        val city = listOf(event("c1"), event("p"), event("c2"))
         val ids = HomeRules.feed(emptyList(), city, emptyList(), tiers = mapOf("p" to 0)).map { it.event.id }
-        assertEquals(listOf("p", "r1", "c1", "c2"), ids)
-        assertEquals(listOf("r1", "c1", "p", "c2"), feedOf(city = city), "без піну — як було")
+        assertEquals(listOf("p", "c1", "c2"), ids)
+        assertEquals(listOf("c1", "p", "c2"), feedOf(city = city), "без піну — як було")
+    }
+
+    @Test fun aPinnedRoomStaysInItsOwnWorld() {
+        val ids = HomeRules.feed(emptyList(), listOf(event("c1"), room("p")), emptyList(), tiers = mapOf("p" to 0)).map { it.event.id }
+        assertEquals(listOf("c1"), ids)
     }
 
     @Test fun aPinOnlyAppliesToWhatIsListedAndNotShownAbove() {
@@ -137,18 +116,9 @@ class HomeRulesTest {
         )
     }
 
-    @Test fun roomsFirstFalseLeavesRoomsToTheirOwnSection() {
-        val city = listOf(event("c1"), event("c2"), event("c3")) + rooms(6)
-        val shown = people(city = city).map { it.event.id }.toSet()
-        val ids = HomeRules.feed(emptyList(), city, emptyList(), skip = shown, roomsFirst = false).map { it.event.id }
-        assertEquals(listOf("c1", "c2", "c3"), ids)
-    }
-
-    @Test fun leftoverRoomsBeyondTheCapFlowLikeAnyEventWhenTheSectionExists() {
+    @Test fun roomsBeyondThePeopleCapDoNotSpillIntoTheAfisha() {
         val city = listOf(event("c1")) + rooms(HomeRules.PEOPLE_SECTION_MAX + 2)
-        val shown = people(city = city).map { it.event.id }.toSet()
-        val ids = HomeRules.feed(emptyList(), city, emptyList(), skip = shown, roomsFirst = false).map { it.event.id }
-        assertEquals(listOf("c1", "r${HomeRules.PEOPLE_SECTION_MAX + 1}", "r${HomeRules.PEOPLE_SECTION_MAX + 2}"), ids)
+        assertEquals(listOf("c1"), HomeRules.feed(emptyList(), city, emptyList()).map { it.event.id })
     }
 
     @Test fun noRoomsMeansTheOldOrder() {
