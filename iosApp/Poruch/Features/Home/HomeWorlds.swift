@@ -369,7 +369,8 @@ struct PeoplePanel: View {
         fill = 1
         try? await Task.sleep(for: .milliseconds(700))
         while !Task.isCancelled, fill < seats + 2 {
-            withAnimation(.spring(duration: 0.45, bounce: 0.4)) { fill += 1 }
+            // Без анімації: квиток — шар `drawingGroup`, пружина перемальовувала б його щокадру. Місця заповнюються кроками.
+            fill += 1
             try? await Task.sleep(for: .milliseconds(fill < seats ? 2400 / seats : 700))
         }
         if !Task.isCancelled { filled = front }
