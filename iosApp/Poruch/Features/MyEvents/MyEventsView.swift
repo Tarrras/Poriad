@@ -167,7 +167,7 @@ struct MyEventsView: View, Equatable {
                     if view.offline { OfflineNote() }
                     if !signedIn { guestNote }
                     if board.nothingAhead(tab: tab) { aheadCard }
-                    let hero = heroID(board)
+                    let hero = board.hero(tab: tab)
                     ForEach(board.sections(tab: tab), id: \.group) { section in
                         sectionView(section, hero: hero)
                     }
@@ -231,15 +231,6 @@ struct MyEventsView: View, Equatable {
         }
     }
 
-    /// «Найближча» — перша подія попереду: у «Іду» з першого розділу, в «Організовую» — з «Найближчих».
-    private func heroID(_ board: MyEventsBoard) -> String? {
-        switch tab {
-        case .going: board.sections(tab: tab).first { $0.group != .past }?.events.first?.id
-        case .organizing: board.sections(tab: tab).first { $0.group == .upcoming }?.events.first?.id
-        default: nil
-        }
-    }
-
     @ViewBuilder private func sectionView(_ section: MyEventsSection, hero: String?) -> some View {
         let events = section.events
         let lead = events.first.flatMap { $0.id == hero ? $0 : nil }
@@ -293,7 +284,7 @@ struct MyEventsView: View, Equatable {
     }
 
     private func row(_ event: Event, unread: Int) -> some View {
-        let own = tab == .organizing && event.gathering != nil && event.gathering?.companionOf == nil
+        let own = tab == .organizing && event.isOwnMeetup
         let asks = tab == .organizing ? view.requestsFor(id: event.id).count : 0
         return Button { open(event.id, from: "my_row") } label: {
             MineRow(event: event) {
@@ -331,7 +322,7 @@ struct MyEventsView: View, Equatable {
     private func pastCard(_ event: Event) -> some View {
         let score = view.myScore(id: event.id)?.intValue
         let rate = tab == .going && score == nil && RatingRules.shared.canRate(event: event, now: nowInstant())
-        let again = tab == .organizing && event.gathering != nil && event.gathering?.companionOf == nil
+        let again = tab == .organizing && event.isOwnMeetup
         let note = [stubParts(event).small, score.map { Copy.my_score("\($0)") }].compactMap { $0 }.joined(separator: " · ")
         let action: (title: String, run: () -> Void)? = rate ? (Copy.rate_action, { rating = EventRoute(id: event.id) })
             : again ? (Copy.repeat_event, { startRepeat(event) }) : nil
@@ -379,13 +370,15 @@ struct MyEventsView: View, Equatable {
     }
 }
 
+/// Відлік лише в межах доби, як `COUNTDOWN_MAX_MINUTES`; що показувати, вирішує ядро (`Event.countdown`).
 func countdownOverline(_ event: Event) -> String {
     let base = cardOverline(event)
-    guard !event.hasStarted(now: nowInstant()), let start = parseEventDate(event.startsAt) else { return base }
-    let minutes = max(Int(start.timeIntervalSinceNow / 60), 1)
-    guard minutes < Int(MyEventsRules.shared.COUNTDOWN_MAX_MINUTES) else { return base }
-    let left = minutes < 60 ? Copy.countdown_minutes("\(minutes)") : Copy.countdown_hours("\(minutes / 60)")
-    return base + " · " + left.uppercased(with: Locale(identifier: "uk_UA"))
+    let left: String? = switch event.countdown(now: nowInstant(), withinDays: 1) {
+    case let clock as CountdownClock: Copy.countdown_minutes("\(max(clock.minutes, 1))")
+    case let hours as CountdownHours: Copy.countdown_hours("\(hours.hours)")
+    default: nil
+    }
+    return left.map { base + " · " + $0.uppercased(with: Locale(identifier: "uk_UA")) } ?? base
 }
 
 private struct GoingPanel: View {
@@ -421,16 +414,15 @@ private struct GoingPanel: View {
         }
     }
 
-    /// Дві дії: квиток з гаманця, маршрут, чат — що є, у такому порядку.
+    /// Які дві дії, вирішує ядро (`goingActions`); тут лише підпис і дія.
     private var actions: [(String, () -> Void)] {
-        var list: [(String, () -> Void)] = []
-        if let ticket { list.append((Copy.wallet_show, { appModel?.root.shownTicket = TicketRoute(id: ticket.id) })) }
-        if !event.addressLocked { list.append((Copy.rate_tag_route, { SystemActions.openInMaps(event) })) }
-        // Чат бачать лише підтверджені: із запитом чи в черзі туди не пускає сервер.
-        if event.gathering?.joined == true {
-            list.append((unread > 0 ? Copy.chat_short_unread("\(unread)") : Copy.chat_short, { chat(event.id) }))
+        MyEventsRules.shared.goingActions(event: event, hasTicket: ticket != nil).map { action in
+            switch action {
+            case .ticket: (Copy.wallet_show, { if let ticket { appModel?.root.shownTicket = TicketRoute(id: ticket.id) } })
+            case .route: (Copy.rate_tag_route, { SystemActions.openInMaps(event) })
+            default: (unread > 0 ? Copy.chat_short_unread("\(unread)") : Copy.chat_short, { chat(event.id) })
+            }
         }
-        return Array(list.prefix(2))
     }
 }
 
@@ -458,7 +450,7 @@ private struct OrganizerPanel: View {
 
     var body: some View {
         // Збір на афішу не повторюють і не анонсують.
-        let own = event.gathering?.companionOf == nil
+        let own = event.isOwnMeetup
         MinePanel(tone: .blue, event: event) {
             Button { open(event.id) } label: {
                 PanelTicket(event: event, suffix: Copy.mine_you_gather, titleSize: 34) { seats }
@@ -500,7 +492,7 @@ private struct OrganizerPanel: View {
         } else if let room = event.gathering, let layout = seatLayout(room, queue: queue) {
             SeatDots(layout: layout, category: event.category, onPaper: true).padding(.top, 16)
             let taken = Int(room.attendeeCount), capacity = Int(room.capacity)
-            let full = capacity > 0 && taken >= capacity
+            let full = room.isFull
             Text(full ? (queue > 0 ? Copy.mine_seats_queue("\(taken)", "\(capacity)", "\(queue)") : Copy.mine_seats_full("\(taken)", "\(capacity)"))
                  : Copy.detail_seats_line("\(taken)", "\(capacity)"))
                 .font(PoruchFont.ticket(19)).foregroundStyle(full ? Palette.paper : Palette.paperInk)
