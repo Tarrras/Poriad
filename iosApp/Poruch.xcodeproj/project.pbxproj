@@ -44,6 +44,7 @@
 		00DE124B302DBFA67177DF8F /* DiscoveryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 722D4830B32E9A87B9EC99D1 /* DiscoveryView.swift */; };
 		2691C808DB0B081FD159A6B5 /* EventDeck.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9105301F6177DD6D82AA446 /* EventDeck.swift */; };
 		E4FD9C4C17CE2D42E7EAFF24 /* MapSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0AB9C6D8832680FB6EAAC23 /* MapSheets.swift */; };
+		3EA7CEA4A0068749497F99CD /* CreateLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 458EF6387B586E1297970284 /* CreateLive.swift */; };
 		B0C4D11CADB885B700D37D1C /* EditorMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFAA9AAB48D4E337FCD365E9 /* EditorMedia.swift */; };
 		FD20BB2CAE3C2D21066BDD34 /* EventEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D06D7136B86EA238509F57DC /* EventEditor.swift */; };
 		A3D72CE0074B39E7B06C9014 /* EventEditorModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32CF28A222EE5EA55389A04D /* EventEditorModel.swift */; };
@@ -120,6 +121,7 @@
 		722D4830B32E9A87B9EC99D1 /* DiscoveryView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = DiscoveryView.swift; path = Features/Discovery/DiscoveryView.swift; sourceTree = "<group>"; };
 		C9105301F6177DD6D82AA446 /* EventDeck.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = EventDeck.swift; path = Features/Discovery/EventDeck.swift; sourceTree = "<group>"; };
 		A0AB9C6D8832680FB6EAAC23 /* MapSheets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MapSheets.swift; path = Features/Discovery/MapSheets.swift; sourceTree = "<group>"; };
+		458EF6387B586E1297970284 /* CreateLive.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CreateLive.swift; path = Features/Editor/CreateLive.swift; sourceTree = "<group>"; };
 		AFAA9AAB48D4E337FCD365E9 /* EditorMedia.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = EditorMedia.swift; path = Features/Editor/EditorMedia.swift; sourceTree = "<group>"; };
 		D06D7136B86EA238509F57DC /* EventEditor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = EventEditor.swift; path = Features/Editor/EventEditor.swift; sourceTree = "<group>"; };
 		32CF28A222EE5EA55389A04D /* EventEditorModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = EventEditorModel.swift; path = Features/Editor/EventEditorModel.swift; sourceTree = "<group>"; };
@@ -231,6 +233,7 @@
 				722D4830B32E9A87B9EC99D1 /* DiscoveryView.swift */,
 				C9105301F6177DD6D82AA446 /* EventDeck.swift */,
 				A0AB9C6D8832680FB6EAAC23 /* MapSheets.swift */,
+				458EF6387B586E1297970284 /* CreateLive.swift */,
 				AFAA9AAB48D4E337FCD365E9 /* EditorMedia.swift */,
 				D06D7136B86EA238509F57DC /* EventEditor.swift */,
 				32CF28A222EE5EA55389A04D /* EventEditorModel.swift */,
@@ -470,6 +473,7 @@
 				00DE124B302DBFA67177DF8F /* DiscoveryView.swift in Sources */,
 				2691C808DB0B081FD159A6B5 /* EventDeck.swift in Sources */,
 				E4FD9C4C17CE2D42E7EAFF24 /* MapSheets.swift in Sources */,
+				3EA7CEA4A0068749497F99CD /* CreateLive.swift in Sources */,
 				B0C4D11CADB885B700D37D1C /* EditorMedia.swift in Sources */,
 				FD20BB2CAE3C2D21066BDD34 /* EventEditor.swift in Sources */,
 				A3D72CE0074B39E7B06C9014 /* EventEditorModel.swift in Sources */,

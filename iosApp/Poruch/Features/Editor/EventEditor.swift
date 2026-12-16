@@ -29,10 +29,11 @@ struct EventEditor: View {
     private var content: some View {
         VStack(spacing: 0) {
             header
+            DraftTicket(form: editor.form, taken: editor.taken, bump: editor.bump)
+                .padding(.horizontal, Space.page).padding(.bottom, 12)
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.xxl) {
-                        DraftTicket(form: editor.form, host: editor.host, taken: editor.taken)
                         if !editor.editing && !editor.repeating { AnnounceCard(editor: editor) }
                         WhatSection(editor: editor, focus: $titleFocused)
                         WhenSection(editor: editor)
@@ -151,8 +152,8 @@ struct EventEditor: View {
         HStack(spacing: Space.md) {
             IconPill(glyph: PoruchIcons.close, label: Copy.close, size: 40) { close() }
                 .disabled(editor.submitted)
-            Text(editor.editing ? Copy.editor_mode_edit : Copy.create_choice_own)
-                .font(PoruchFont.brandTitle3).foregroundStyle(Palette.ink).lineLimit(1)
+            Text(editor.editing ? Copy.editor_mode_edit : Copy.create_editor_title)
+                .font(PoruchFont.ticket(19, .headline)).foregroundStyle(Palette.ink).lineLimit(1)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
             if editor.canStartOver {
@@ -177,62 +178,14 @@ struct EventEditor: View {
             } else if editor.preparing > 0 {
                 Text(Copy.media_compressing).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
             }
-            PrimaryButton(
+            ReadyBar(
+                issues: editor.issues, category: editor.form.category,
                 title: editor.editing ? Copy.save_changes : Copy.publish,
                 loading: model.state?.mutating == true,
-                // Не вимикати за незаповнену форму: натискання показує, що не так. Чекає лише на стиснення відео.
+                // Чекає лише на стиснення відео.
                 enabled: model.state?.mutating != true && editor.preparing == 0
             ) { editor.submit() }
         }
-        .padding(Space.page)
-        .background(Palette.surface.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(Palette.hairline).frame(height: 1) }
-    }
-}
-
-/// Для VoiceOver квиток — повтор форми, тож прихований.
-private struct DraftTicket: View {
-    let form: EditorForm
-    let host: String?
-    let taken: Int
-
-    private var title: String { form.title.trimmingCharacters(in: .whitespacesAndNewlines) }
-    private var place: String { form.address.trimmingCharacters(in: .whitespacesAndNewlines) }
-
-    var body: some View {
-        let parts = draftStubParts(at: form.starts, zone: form.timeZone)
-        Ticket(stubColor: categoryStub(form.category), stubLength: 84) {
-            VStack(alignment: .leading, spacing: Space.xs) {
-                if title.isEmpty { blank(140, height: 10) } else {
-                    Text(TitleRules.shared.display(title: title)).font(PoruchFont.brandTitle3).foregroundStyle(Palette.ink).lineLimit(2)
-                }
-                if let host {
-                    HStack(spacing: 6) {
-                        Avatar(name: host, url: nil, size: 20)
-                        Text(Copy.hosted_by(host)).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary).lineLimit(1)
-                    }
-                }
-                if place.isEmpty { blank(100, height: 6) } else { MetaLine(glyph: PoruchIcons.pin, text: place) }
-            }
-            .padding(Space.md)
-        } stub: {
-            VStack(spacing: 2) {
-                Text(parts.big).font(PoruchFont.numeralSmall).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-                Text(parts.small).font(PoruchFont.overline).kerning(0.6).lineLimit(1).minimumScaleFactor(0.7)
-                HStack(spacing: 3) {
-                    PoruchIcon(glyph: PoruchIcons.social, size: 12)
-                    Text("\(taken)/\(form.capacity)").font(PoruchFont.overline).monospacedDigit()
-                }
-            }
-            .foregroundStyle(paintInk(form.category))
-            .padding(.horizontal, Space.xs)
-        }
-        .motion(value: [title.isEmpty, place.isEmpty])
-        .decorative()
-    }
-
-    private func blank(_ width: CGFloat, height: CGFloat) -> some View {
-        Capsule().fill(Palette.hairline).frame(width: width, height: height).padding(.vertical, 3)
     }
 }
 
@@ -272,7 +225,7 @@ private struct QuickSection<Content: View>: View {
     @ViewBuilder let content: Content
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
-            Text(question).font(PoruchFont.brandTitle2).kerning(-0.2).foregroundStyle(Palette.ink)
+            Text(question).font(PoruchFont.ticket(26, .title2)).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
             content
         }
@@ -287,17 +240,17 @@ private struct WhatSection: View {
             VStack(alignment: .leading, spacing: Space.sm) {
                 LabelledField(label: Copy.title, text: $editor.form.title, placeholder: Copy.quick_title_placeholder, focus: focus)
                     .submitLabel(.done)
+                    .onChange(of: editor.form.title) { _, _ in editor.titleChanged() }
                 FieldIssue(text: editor.issue(.title))
             }.id(DraftField.title)
             // У правці шаблонів нема: тап переписав би місця, жанр і кінець уже опублікованої події.
             if !editor.editing {
-                FlowLayout(spacing: Space.sm) {
-                    ForEach(meetupTemplates, id: \.template) { item in
-                        Chip(label: item.label, dot: item.template.category, selected: editor.form.meetup == item.template) {
-                            editor.pick(item.template, label: item.label)
-                        }
-                    }
-                }
+                TemplateRail(
+                    selected: editor.form.meetup,
+                    ownSelected: editor.form.meetup == nil && editor.form.title.trimmingCharacters(in: .whitespaces).count >= 3,
+                    pick: { editor.pick($0, label: $1) },
+                    own: { focus.wrappedValue = true }
+                )
             }
         }
     }
@@ -832,39 +785,6 @@ struct ZoomButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
-    }
-}
-
-private struct CreateChoiceSheet: View {
-    /// true — своя зустріч, false — афіша.
-    let choose: (Bool) -> Void
-    @State private var height: CGFloat = 320
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.md) {
-            Text(Copy.create_choice_title).font(PoruchFont.brandTitle2).kerning(-0.2).foregroundStyle(Palette.ink)
-                .accessibilityAddTraits(.isHeader).padding(.bottom, Space.xs)
-            CreateEventCard(title: Copy.create_choice_own, subtitle: Copy.create_choice_own_hint) { choose(true) }
-            Button { choose(false) } label: {
-                Ticket(stubColor: categoryStub(.music), stubLength: 64, surface: Palette.surface) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(Copy.create_choice_afisha).font(PoruchFont.brandTitle3).foregroundStyle(Palette.ink)
-                        Text(Copy.create_choice_afisha_hint).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
-                            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(.horizontal, Space.lg).padding(.vertical, Space.md)
-                    .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
-                } stub: {
-                    PoruchIcon(glyph: PoruchIcons.ticket, size: 22).foregroundStyle(paintInk(.music))
-                }
-            }
-            .buttonStyle(PressableStyle())
-        }
-        .padding(.horizontal, Space.page).padding(.top, Space.xl).padding(.bottom, Space.lg)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
-        .presentationDetents([.height(height)])
-        .presentationDragIndicator(.visible)
-        .presentationBackground(Palette.canvas)
     }
 }
 

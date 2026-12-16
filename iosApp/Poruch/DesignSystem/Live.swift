@@ -317,11 +317,12 @@ struct FlowRow: Layout {
 struct GoingStamp: View {
     let shown: Bool
     let hit: Int
+    var text = Copy.going
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var impact = 0
 
     var body: some View {
-        Text(Copy.going.uppercased())
+        Text(text.uppercased())
             .font(PoruchFont.ticket(19, .headline)).kerning(1.3)
             .foregroundStyle(Palette.stampGreen)
             .padding(.horizontal, 10).padding(.top, 7).padding(.bottom, 5)
