@@ -342,6 +342,332 @@ enum PoruchIcons {
         }
     )
 
+    /// Головна: дім із дверима-аркою одним контуром.
+    static let tabHome = PoruchGlyph(
+        stroke: { path, s in
+            path.move(to: point(4, 10.4, s))
+            path.addLine(to: point(12, 4, s))
+            path.addLine(to: point(20, 10.4, s))
+            path.addLine(to: point(20, 19, s))
+            path.addCurve(to: point(18.4, 20.6, s), control1: point(20, 19.884, s), control2: point(19.284, 20.6, s))
+            path.addLine(to: point(15, 20.6, s))
+            path.addLine(to: point(15, 16.5, s))
+            path.addCurve(to: point(12, 13.5, s), control1: point(15, 14.843, s), control2: point(13.657, 13.5, s))
+            path.addCurve(to: point(9, 16.5, s), control1: point(10.343, 13.5, s), control2: point(9, 14.843, s))
+            path.addLine(to: point(9, 20.6, s))
+            path.addLine(to: point(5.6, 20.6, s))
+            path.addCurve(to: point(4, 19, s), control1: point(4.716, 20.6, s), control2: point(4, 19.884, s))
+            path.closeSubpath()
+        }
+    )
+
+    /// Головна, вибрана: двері лишаються вирізом у контурі.
+    static let tabHomeOn = PoruchGlyph(
+        stroke: { path, s in
+            path.move(to: point(4, 10.4, s))
+            path.addLine(to: point(12, 4, s))
+            path.addLine(to: point(20, 10.4, s))
+            path.addLine(to: point(20, 19, s))
+            path.addCurve(to: point(18.4, 20.6, s), control1: point(20, 19.884, s), control2: point(19.284, 20.6, s))
+            path.addLine(to: point(15, 20.6, s))
+            path.addLine(to: point(15, 16.5, s))
+            path.addCurve(to: point(12, 13.5, s), control1: point(15, 14.843, s), control2: point(13.657, 13.5, s))
+            path.addCurve(to: point(9, 16.5, s), control1: point(10.343, 13.5, s), control2: point(9, 14.843, s))
+            path.addLine(to: point(9, 20.6, s))
+            path.addLine(to: point(5.6, 20.6, s))
+            path.addCurve(to: point(4, 19, s), control1: point(4.716, 20.6, s), control2: point(4, 19.884, s))
+            path.closeSubpath()
+        },
+        punch: { path, s in
+            path.move(to: point(4, 10.4, s))
+            path.addLine(to: point(12, 4, s))
+            path.addLine(to: point(20, 10.4, s))
+            path.addLine(to: point(20, 19, s))
+            path.addCurve(to: point(18.4, 20.6, s), control1: point(20, 19.884, s), control2: point(19.284, 20.6, s))
+            path.addLine(to: point(15, 20.6, s))
+            path.addLine(to: point(15, 16.5, s))
+            path.addCurve(to: point(12, 13.5, s), control1: point(15, 14.843, s), control2: point(13.657, 13.5, s))
+            path.addCurve(to: point(9, 16.5, s), control1: point(10.343, 13.5, s), control2: point(9, 14.843, s))
+            path.addLine(to: point(9, 20.6, s))
+            path.addLine(to: point(5.6, 20.6, s))
+            path.addCurve(to: point(4, 19, s), control1: point(4.716, 20.6, s), control2: point(4, 19.884, s))
+            path.closeSubpath()
+        }
+    )
+
+    /// Мапа: мітка над лінією землі.
+    static let tabMap = PoruchGlyph(
+        stroke: { path, s in
+            path.move(to: point(12, 17.6, s))
+            path.addCurve(to: point(6.4, 8.4, s), control1: point(12, 17.6, s), control2: point(6.4, 12.9, s))
+            path.addCurve(to: point(12, 2.8, s), control1: point(6.4, 5.307, s), control2: point(8.907, 2.8, s))
+            path.addCurve(to: point(17.6, 8.4, s), control1: point(15.093, 2.8, s), control2: point(17.6, 5.307, s))
+            path.addCurve(to: point(12, 17.6, s), control1: point(17.6, 12.9, s), control2: point(12, 17.6, s))
+            path.closeSubpath()
+            path.move(to: point(9.9, 8.4, s))
+            path.addCurve(to: point(12, 6.3, s), control1: point(9.9, 7.24, s), control2: point(10.84, 6.3, s))
+            path.addCurve(to: point(14.1, 8.4, s), control1: point(13.16, 6.3, s), control2: point(14.1, 7.24, s))
+            path.addCurve(to: point(12, 10.5, s), control1: point(14.1, 9.56, s), control2: point(13.16, 10.5, s))
+            path.addCurve(to: point(9.9, 8.4, s), control1: point(10.84, 10.5, s), control2: point(9.9, 9.56, s))
+            path.closeSubpath()
+            path.move(to: point(8.4, 20.6, s))
+            path.addLine(to: point(15.6, 20.6, s))
+        }
+    )
+
+    /// Мапа, вибрана: залита мітка з діркою.
+    static let tabMapOn = PoruchGlyph(
+        stroke: { path, s in
+            path.move(to: point(12, 17.6, s))
+            path.addCurve(to: point(6.4, 8.4, s), control1: point(12, 17.6, s), control2: point(6.4, 12.9, s))
+            path.addCurve(to: point(12, 2.8, s), control1: point(6.4, 5.307, s), control2: point(8.907, 2.8, s))
+            path.addCurve(to: point(17.6, 8.4, s), control1: point(15.093, 2.8, s), control2: point(17.6, 5.307, s))
+            path.addCurve(to: point(12, 17.6, s), control1: point(17.6, 12.9, s), control2: point(12, 17.6, s))
+            path.closeSubpath()
+            path.move(to: point(8.4, 20.6, s))
+            path.addLine(to: point(15.6, 20.6, s))
+        },
+        punch: { path, s in
+            path.move(to: point(12, 17.6, s))
+            path.addCurve(to: point(6.4, 8.4, s), control1: point(12, 17.6, s), control2: point(6.4, 12.9, s))
+            path.addCurve(to: point(12, 2.8, s), control1: point(6.4, 5.307, s), control2: point(8.907, 2.8, s))
+            path.addCurve(to: point(17.6, 8.4, s), control1: point(15.093, 2.8, s), control2: point(17.6, 5.307, s))
+            path.addCurve(to: point(12, 17.6, s), control1: point(17.6, 12.9, s), control2: point(12, 17.6, s))
+            path.closeSubpath()
+            path.move(to: point(10.1, 8.4, s))
+            path.addCurve(to: point(12, 6.5, s), control1: point(10.1, 7.351, s), control2: point(10.951, 6.5, s))
+            path.addCurve(to: point(13.9, 8.4, s), control1: point(13.049, 6.5, s), control2: point(13.9, 7.351, s))
+            path.addCurve(to: point(12, 10.3, s), control1: point(13.9, 9.449, s), control2: point(13.049, 10.3, s))
+            path.addCurve(to: point(10.1, 8.4, s), control1: point(10.951, 10.3, s), control2: point(10.1, 9.449, s))
+            path.closeSubpath()
+        }
+    )
+
+    /// Мої події: квиток із корінцем праворуч, як «+» у таббарі.
+    static let tabMine = PoruchGlyph(
+        stroke: { path, s in
+            path.move(to: point(5, 5.5, s))
+            path.addLine(to: point(13.1, 5.5, s))
+            path.addCurve(to: point(15, 7.4, s), control1: point(13.1, 6.549, s), control2: point(13.951, 7.4, s))
+            path.addCurve(to: point(16.9, 5.5, s), control1: point(16.049, 7.4, s), control2: point(16.9, 6.549, s))
+            path.addLine(to: point(19, 5.5, s))
+            path.addCurve(to: point(21, 7.5, s), control1: point(20.105, 5.5, s), control2: point(21, 6.395, s))
+            path.addLine(to: point(21, 16.5, s))
+            path.addCurve(to: point(19, 18.5, s), control1: point(21, 17.605, s), control2: point(20.105, 18.5, s))
+            path.addLine(to: point(16.9, 18.5, s))
+            path.addCurve(to: point(15, 16.6, s), control1: point(16.9, 17.451, s), control2: point(16.049, 16.6, s))
+            path.addCurve(to: point(13.1, 18.5, s), control1: point(13.951, 16.6, s), control2: point(13.1, 17.451, s))
+            path.addLine(to: point(5, 18.5, s))
+            path.addCurve(to: point(3, 16.5, s), control1: point(3.895, 18.5, s), control2: point(3, 17.605, s))
+            path.addLine(to: point(3, 7.5, s))
+            path.addCurve(to: point(5, 5.5, s), control1: point(3, 6.395, s), control2: point(3.895, 5.5, s))
+            path.closeSubpath()
+            path.move(to: point(6.5, 10, s))
+            path.addLine(to: point(11, 10, s))
+            path.move(to: point(6.5, 13.8, s))
+            path.addLine(to: point(9.3, 13.8, s))
+        },
+        fill: { path, s in
+            path.move(to: point(14.125, 9.4, s))
+            path.addCurve(to: point(15, 8.525, s), control1: point(14.125, 8.917, s), control2: point(14.517, 8.525, s))
+            path.addCurve(to: point(15.875, 9.4, s), control1: point(15.483, 8.525, s), control2: point(15.875, 8.917, s))
+            path.addCurve(to: point(15, 10.275, s), control1: point(15.875, 9.883, s), control2: point(15.483, 10.275, s))
+            path.addCurve(to: point(14.125, 9.4, s), control1: point(14.517, 10.275, s), control2: point(14.125, 9.883, s))
+            path.closeSubpath()
+            path.move(to: point(14.125, 12, s))
+            path.addCurve(to: point(15, 11.125, s), control1: point(14.125, 11.517, s), control2: point(14.517, 11.125, s))
+            path.addCurve(to: point(15.875, 12, s), control1: point(15.483, 11.125, s), control2: point(15.875, 11.517, s))
+            path.addCurve(to: point(15, 12.875, s), control1: point(15.875, 12.483, s), control2: point(15.483, 12.875, s))
+            path.addCurve(to: point(14.125, 12, s), control1: point(14.517, 12.875, s), control2: point(14.125, 12.483, s))
+            path.closeSubpath()
+            path.move(to: point(14.125, 14.6, s))
+            path.addCurve(to: point(15, 13.725, s), control1: point(14.125, 14.117, s), control2: point(14.517, 13.725, s))
+            path.addCurve(to: point(15.875, 14.6, s), control1: point(15.483, 13.725, s), control2: point(15.875, 14.117, s))
+            path.addCurve(to: point(15, 15.475, s), control1: point(15.875, 15.083, s), control2: point(15.483, 15.475, s))
+            path.addCurve(to: point(14.125, 14.6, s), control1: point(14.517, 15.475, s), control2: point(14.125, 15.083, s))
+            path.closeSubpath()
+        }
+    )
+
+    /// Мої події, вибрана: перфорація й рядки вирізані.
+    static let tabMineOn = PoruchGlyph(
+        stroke: { path, s in
+            path.move(to: point(5, 5.5, s))
+            path.addLine(to: point(13.1, 5.5, s))
+            path.addCurve(to: point(15, 7.4, s), control1: point(13.1, 6.549, s), control2: point(13.951, 7.4, s))
+            path.addCurve(to: point(16.9, 5.5, s), control1: point(16.049, 7.4, s), control2: point(16.9, 6.549, s))
+            path.addLine(to: point(19, 5.5, s))
+            path.addCurve(to: point(21, 7.5, s), control1: point(20.105, 5.5, s), control2: point(21, 6.395, s))
+            path.addLine(to: point(21, 16.5, s))
+            path.addCurve(to: point(19, 18.5, s), control1: point(21, 17.605, s), control2: point(20.105, 18.5, s))
+            path.addLine(to: point(16.9, 18.5, s))
+            path.addCurve(to: point(15, 16.6, s), control1: point(16.9, 17.451, s), control2: point(16.049, 16.6, s))
+            path.addCurve(to: point(13.1, 18.5, s), control1: point(13.951, 16.6, s), control2: point(13.1, 17.451, s))
+            path.addLine(to: point(5, 18.5, s))
+            path.addCurve(to: point(3, 16.5, s), control1: point(3.895, 18.5, s), control2: point(3, 17.605, s))
+            path.addLine(to: point(3, 7.5, s))
+            path.addCurve(to: point(5, 5.5, s), control1: point(3, 6.395, s), control2: point(3.895, 5.5, s))
+            path.closeSubpath()
+        },
+        punch: { path, s in
+            path.move(to: point(5, 5.5, s))
+            path.addLine(to: point(13.1, 5.5, s))
+            path.addCurve(to: point(15, 7.4, s), control1: point(13.1, 6.549, s), control2: point(13.951, 7.4, s))
+            path.addCurve(to: point(16.9, 5.5, s), control1: point(16.049, 7.4, s), control2: point(16.9, 6.549, s))
+            path.addLine(to: point(19, 5.5, s))
+            path.addCurve(to: point(21, 7.5, s), control1: point(20.105, 5.5, s), control2: point(21, 6.395, s))
+            path.addLine(to: point(21, 16.5, s))
+            path.addCurve(to: point(19, 18.5, s), control1: point(21, 17.605, s), control2: point(20.105, 18.5, s))
+            path.addLine(to: point(16.9, 18.5, s))
+            path.addCurve(to: point(15, 16.6, s), control1: point(16.9, 17.451, s), control2: point(16.049, 16.6, s))
+            path.addCurve(to: point(13.1, 18.5, s), control1: point(13.951, 16.6, s), control2: point(13.1, 17.451, s))
+            path.addLine(to: point(5, 18.5, s))
+            path.addCurve(to: point(3, 16.5, s), control1: point(3.895, 18.5, s), control2: point(3, 17.605, s))
+            path.addLine(to: point(3, 7.5, s))
+            path.addCurve(to: point(5, 5.5, s), control1: point(3, 6.395, s), control2: point(3.895, 5.5, s))
+            path.closeSubpath()
+            path.move(to: point(14.1, 9.4, s))
+            path.addCurve(to: point(15, 8.5, s), control1: point(14.1, 8.903, s), control2: point(14.503, 8.5, s))
+            path.addCurve(to: point(15.9, 9.4, s), control1: point(15.497, 8.5, s), control2: point(15.9, 8.903, s))
+            path.addCurve(to: point(15, 10.3, s), control1: point(15.9, 9.897, s), control2: point(15.497, 10.3, s))
+            path.addCurve(to: point(14.1, 9.4, s), control1: point(14.503, 10.3, s), control2: point(14.1, 9.897, s))
+            path.closeSubpath()
+            path.move(to: point(14.1, 12, s))
+            path.addCurve(to: point(15, 11.1, s), control1: point(14.1, 11.503, s), control2: point(14.503, 11.1, s))
+            path.addCurve(to: point(15.9, 12, s), control1: point(15.497, 11.1, s), control2: point(15.9, 11.503, s))
+            path.addCurve(to: point(15, 12.9, s), control1: point(15.9, 12.497, s), control2: point(15.497, 12.9, s))
+            path.addCurve(to: point(14.1, 12, s), control1: point(14.503, 12.9, s), control2: point(14.1, 12.497, s))
+            path.closeSubpath()
+            path.move(to: point(14.1, 14.6, s))
+            path.addCurve(to: point(15, 13.7, s), control1: point(14.1, 14.103, s), control2: point(14.503, 13.7, s))
+            path.addCurve(to: point(15.9, 14.6, s), control1: point(15.497, 13.7, s), control2: point(15.9, 14.103, s))
+            path.addCurve(to: point(15, 15.5, s), control1: point(15.9, 15.097, s), control2: point(15.497, 15.5, s))
+            path.addCurve(to: point(14.1, 14.6, s), control1: point(14.503, 15.5, s), control2: point(14.1, 15.097, s))
+            path.closeSubpath()
+            path.move(to: point(6.5, 9.125, s))
+            path.addLine(to: point(11, 9.125, s))
+            path.addCurve(to: point(11.875, 10, s), control1: point(11.483, 9.125, s), control2: point(11.875, 9.517, s))
+            path.addLine(to: point(11.875, 10, s))
+            path.addCurve(to: point(11, 10.875, s), control1: point(11.875, 10.483, s), control2: point(11.483, 10.875, s))
+            path.addLine(to: point(6.5, 10.875, s))
+            path.addCurve(to: point(5.625, 10, s), control1: point(6.017, 10.875, s), control2: point(5.625, 10.483, s))
+            path.addLine(to: point(5.625, 10, s))
+            path.addCurve(to: point(6.5, 9.125, s), control1: point(5.625, 9.517, s), control2: point(6.017, 9.125, s))
+            path.closeSubpath()
+            path.move(to: point(6.5, 12.925, s))
+            path.addLine(to: point(9.3, 12.925, s))
+            path.addCurve(to: point(10.175, 13.8, s), control1: point(9.783, 12.925, s), control2: point(10.175, 13.317, s))
+            path.addLine(to: point(10.175, 13.8, s))
+            path.addCurve(to: point(9.3, 14.675, s), control1: point(10.175, 14.283, s), control2: point(9.783, 14.675, s))
+            path.addLine(to: point(6.5, 14.675, s))
+            path.addCurve(to: point(5.625, 13.8, s), control1: point(6.017, 14.675, s), control2: point(5.625, 14.283, s))
+            path.addLine(to: point(5.625, 13.8, s))
+            path.addCurve(to: point(6.5, 12.925, s), control1: point(5.625, 13.317, s), control2: point(6.017, 12.925, s))
+            path.closeSubpath()
+        }
+    )
+
+    /// Профіль: пропуск із прорізом і портретом.
+    static let tabProfile = PoruchGlyph(
+        stroke: { path, s in
+            path.move(to: point(8, 3.5, s))
+            path.addLine(to: point(16, 3.5, s))
+            path.addCurve(to: point(18.5, 6, s), control1: point(17.381, 3.5, s), control2: point(18.5, 4.619, s))
+            path.addLine(to: point(18.5, 18, s))
+            path.addCurve(to: point(16, 20.5, s), control1: point(18.5, 19.381, s), control2: point(17.381, 20.5, s))
+            path.addLine(to: point(8, 20.5, s))
+            path.addCurve(to: point(5.5, 18, s), control1: point(6.619, 20.5, s), control2: point(5.5, 19.381, s))
+            path.addLine(to: point(5.5, 6, s))
+            path.addCurve(to: point(8, 3.5, s), control1: point(5.5, 4.619, s), control2: point(6.619, 3.5, s))
+            path.closeSubpath()
+            path.move(to: point(10.6, 6.8, s))
+            path.addLine(to: point(13.4, 6.8, s))
+            path.move(to: point(9.8, 11.4, s))
+            path.addCurve(to: point(12, 9.2, s), control1: point(9.8, 10.185, s), control2: point(10.785, 9.2, s))
+            path.addCurve(to: point(14.2, 11.4, s), control1: point(13.215, 9.2, s), control2: point(14.2, 10.185, s))
+            path.addCurve(to: point(12, 13.6, s), control1: point(14.2, 12.615, s), control2: point(13.215, 13.6, s))
+            path.addCurve(to: point(9.8, 11.4, s), control1: point(10.785, 13.6, s), control2: point(9.8, 12.615, s))
+            path.closeSubpath()
+            path.move(to: point(8.6, 17.4, s))
+            path.addCurve(to: point(12, 14.8, s), control1: point(9.2, 15.7, s), control2: point(10.5, 14.8, s))
+            path.addCurve(to: point(15.4, 17.4, s), control1: point(13.5, 14.8, s), control2: point(14.8, 15.7, s))
+        }
+    )
+
+    /// Профіль, вибрана: проріз і силует вирізані з пропуску.
+    static let tabProfileOn = PoruchGlyph(
+        stroke: { path, s in
+            path.move(to: point(8, 3.5, s))
+            path.addLine(to: point(16, 3.5, s))
+            path.addCurve(to: point(18.5, 6, s), control1: point(17.381, 3.5, s), control2: point(18.5, 4.619, s))
+            path.addLine(to: point(18.5, 18, s))
+            path.addCurve(to: point(16, 20.5, s), control1: point(18.5, 19.381, s), control2: point(17.381, 20.5, s))
+            path.addLine(to: point(8, 20.5, s))
+            path.addCurve(to: point(5.5, 18, s), control1: point(6.619, 20.5, s), control2: point(5.5, 19.381, s))
+            path.addLine(to: point(5.5, 6, s))
+            path.addCurve(to: point(8, 3.5, s), control1: point(5.5, 4.619, s), control2: point(6.619, 3.5, s))
+            path.closeSubpath()
+        },
+        punch: { path, s in
+            path.move(to: point(8, 3.5, s))
+            path.addLine(to: point(16, 3.5, s))
+            path.addCurve(to: point(18.5, 6, s), control1: point(17.381, 3.5, s), control2: point(18.5, 4.619, s))
+            path.addLine(to: point(18.5, 18, s))
+            path.addCurve(to: point(16, 20.5, s), control1: point(18.5, 19.381, s), control2: point(17.381, 20.5, s))
+            path.addLine(to: point(8, 20.5, s))
+            path.addCurve(to: point(5.5, 18, s), control1: point(6.619, 20.5, s), control2: point(5.5, 19.381, s))
+            path.addLine(to: point(5.5, 6, s))
+            path.addCurve(to: point(8, 3.5, s), control1: point(5.5, 4.619, s), control2: point(6.619, 3.5, s))
+            path.closeSubpath()
+            path.move(to: point(10.6, 5.925, s))
+            path.addLine(to: point(13.4, 5.925, s))
+            path.addCurve(to: point(14.275, 6.8, s), control1: point(13.883, 5.925, s), control2: point(14.275, 6.317, s))
+            path.addLine(to: point(14.275, 6.8, s))
+            path.addCurve(to: point(13.4, 7.675, s), control1: point(14.275, 7.283, s), control2: point(13.883, 7.675, s))
+            path.addLine(to: point(10.6, 7.675, s))
+            path.addCurve(to: point(9.725, 6.8, s), control1: point(10.117, 7.675, s), control2: point(9.725, 7.283, s))
+            path.addLine(to: point(9.725, 6.8, s))
+            path.addCurve(to: point(10.6, 5.925, s), control1: point(9.725, 6.317, s), control2: point(10.117, 5.925, s))
+            path.closeSubpath()
+            path.move(to: point(9.6, 11.4, s))
+            path.addCurve(to: point(12, 9, s), control1: point(9.6, 10.075, s), control2: point(10.675, 9, s))
+            path.addCurve(to: point(14.4, 11.4, s), control1: point(13.325, 9, s), control2: point(14.4, 10.075, s))
+            path.addCurve(to: point(12, 13.8, s), control1: point(14.4, 12.725, s), control2: point(13.325, 13.8, s))
+            path.addCurve(to: point(9.6, 11.4, s), control1: point(10.675, 13.8, s), control2: point(9.6, 12.725, s))
+            path.closeSubpath()
+            path.move(to: point(8.6, 17.4, s))
+            path.addCurve(to: point(12, 14.8, s), control1: point(9.2, 15.7, s), control2: point(10.5, 14.8, s))
+            path.addCurve(to: point(15.4, 17.4, s), control1: point(13.5, 14.8, s), control2: point(14.8, 15.7, s))
+            path.closeSubpath()
+        }
+    )
+
+    /// Жирний плюс на корінці таббара.
+    static let plusBold = PoruchGlyph(
+        fill: { path, s in
+            path.move(to: point(12, 4.4, s))
+            path.addLine(to: point(12, 4.4, s))
+            path.addCurve(to: point(13.3, 5.7, s), control1: point(12.718, 4.4, s), control2: point(13.3, 4.982, s))
+            path.addLine(to: point(13.3, 18.3, s))
+            path.addCurve(to: point(12, 19.6, s), control1: point(13.3, 19.018, s), control2: point(12.718, 19.6, s))
+            path.addLine(to: point(12, 19.6, s))
+            path.addCurve(to: point(10.7, 18.3, s), control1: point(11.282, 19.6, s), control2: point(10.7, 19.018, s))
+            path.addLine(to: point(10.7, 5.7, s))
+            path.addCurve(to: point(12, 4.4, s), control1: point(10.7, 4.982, s), control2: point(11.282, 4.4, s))
+            path.closeSubpath()
+            path.move(to: point(5.7, 10.7, s))
+            path.addLine(to: point(18.3, 10.7, s))
+            path.addCurve(to: point(19.6, 12, s), control1: point(19.018, 10.7, s), control2: point(19.6, 11.282, s))
+            path.addLine(to: point(19.6, 12, s))
+            path.addCurve(to: point(18.3, 13.3, s), control1: point(19.6, 12.718, s), control2: point(19.018, 13.3, s))
+            path.addLine(to: point(5.7, 13.3, s))
+            path.addCurve(to: point(4.4, 12, s), control1: point(4.982, 13.3, s), control2: point(4.4, 12.718, s))
+            path.addLine(to: point(4.4, 12, s))
+            path.addCurve(to: point(5.7, 10.7, s), control1: point(4.4, 11.282, s), control2: point(4.982, 10.7, s))
+            path.closeSubpath()
+        }
+    )
+
     static let search = PoruchGlyph(
         stroke: { path, s in
             path.move(to: point(4, 10.5, s))
@@ -567,28 +893,6 @@ enum PoruchIcons {
             path.addCurve(to: point(13.25, 16.4, s), control1: point(12.69, 15.15, s), control2: point(13.25, 15.71, s))
             path.addCurve(to: point(12, 17.65, s), control1: point(13.25, 17.09, s), control2: point(12.69, 17.65, s))
             path.addCurve(to: point(10.75, 16.4, s), control1: point(11.31, 17.65, s), control2: point(10.75, 17.09, s))
-            path.closeSubpath()
-        }
-    )
-
-    /// Ⓘ: коло «alert», перевернуте — крапка вгорі, риска під нею.
-    static let info = PoruchGlyph(
-        stroke: { path, s in
-            path.move(to: point(3.5, 12, s))
-            path.addCurve(to: point(12, 3.5, s), control1: point(3.5, 7.306, s), control2: point(7.306, 3.5, s))
-            path.addCurve(to: point(20.5, 12, s), control1: point(16.694, 3.5, s), control2: point(20.5, 7.306, s))
-            path.addCurve(to: point(12, 20.5, s), control1: point(20.5, 16.694, s), control2: point(16.694, 20.5, s))
-            path.addCurve(to: point(3.5, 12, s), control1: point(7.306, 20.5, s), control2: point(3.5, 16.694, s))
-            path.closeSubpath()
-            path.move(to: point(12, 11, s))
-            path.addLine(to: point(12, 16.5, s))
-        },
-        fill: { path, s in
-            path.move(to: point(10.75, 7.6, s))
-            path.addCurve(to: point(12, 8.85, s), control1: point(10.75, 8.29, s), control2: point(11.31, 8.85, s))
-            path.addCurve(to: point(13.25, 7.6, s), control1: point(12.69, 8.85, s), control2: point(13.25, 8.29, s))
-            path.addCurve(to: point(12, 6.35, s), control1: point(13.25, 6.91, s), control2: point(12.69, 6.35, s))
-            path.addCurve(to: point(10.75, 7.6, s), control1: point(11.31, 6.35, s), control2: point(10.75, 6.91, s))
             path.closeSubpath()
         }
     )
@@ -1378,6 +1682,62 @@ enum PoruchIcons {
             path.move(to: point(10.5, 8.5, s))
             path.addLine(to: point(14, 12, s))
             path.addLine(to: point(10.5, 15.5, s))
+        }
+    )
+
+    /// Ⓘ: коло «alert», перевернуте — крапка вгорі, риска під нею.
+    static let info = PoruchGlyph(
+        stroke: { path, s in
+            path.move(to: point(3.5, 12, s))
+            path.addCurve(to: point(12, 3.5, s), control1: point(3.5, 7.306, s), control2: point(7.306, 3.5, s))
+            path.addCurve(to: point(20.5, 12, s), control1: point(16.694, 3.5, s), control2: point(20.5, 7.306, s))
+            path.addCurve(to: point(12, 20.5, s), control1: point(20.5, 16.694, s), control2: point(16.694, 20.5, s))
+            path.addCurve(to: point(3.5, 12, s), control1: point(7.306, 20.5, s), control2: point(3.5, 16.694, s))
+            path.closeSubpath()
+            path.move(to: point(12, 11, s))
+            path.addLine(to: point(12, 16.5, s))
+        },
+        fill: { path, s in
+            path.move(to: point(10.75, 7.6, s))
+            path.addCurve(to: point(12, 6.35, s), control1: point(10.75, 6.91, s), control2: point(11.31, 6.35, s))
+            path.addCurve(to: point(13.25, 7.6, s), control1: point(12.69, 6.35, s), control2: point(13.25, 6.91, s))
+            path.addCurve(to: point(12, 8.85, s), control1: point(13.25, 8.29, s), control2: point(12.69, 8.85, s))
+            path.addCurve(to: point(10.75, 7.6, s), control1: point(11.31, 8.85, s), control2: point(10.75, 8.29, s))
+            path.closeSubpath()
+        }
+    )
+
+    /// Відео: ▶ на мініатюрі й у каруселі.
+    static let play = PoruchGlyph(
+        fill: { path, s in
+            path.move(to: point(8, 5.5, s))
+            path.addLine(to: point(19, 12, s))
+            path.addLine(to: point(8, 18.5, s))
+            path.closeSubpath()
+        }
+    )
+
+    /// «Ще дії»: три крапки в ряд, як системне меню.
+    static let more = PoruchGlyph(
+        fill: { path, s in
+            path.move(to: point(3.9, 12, s))
+            path.addCurve(to: point(5.5, 10.4, s), control1: point(3.9, 11.116, s), control2: point(4.616, 10.4, s))
+            path.addCurve(to: point(7.1, 12, s), control1: point(6.384, 10.4, s), control2: point(7.1, 11.116, s))
+            path.addCurve(to: point(5.5, 13.6, s), control1: point(7.1, 12.884, s), control2: point(6.384, 13.6, s))
+            path.addCurve(to: point(3.9, 12, s), control1: point(4.616, 13.6, s), control2: point(3.9, 12.884, s))
+            path.closeSubpath()
+            path.move(to: point(10.4, 12, s))
+            path.addCurve(to: point(12, 10.4, s), control1: point(10.4, 11.116, s), control2: point(11.116, 10.4, s))
+            path.addCurve(to: point(13.6, 12, s), control1: point(12.884, 10.4, s), control2: point(13.6, 11.116, s))
+            path.addCurve(to: point(12, 13.6, s), control1: point(13.6, 12.884, s), control2: point(12.884, 13.6, s))
+            path.addCurve(to: point(10.4, 12, s), control1: point(11.116, 13.6, s), control2: point(10.4, 12.884, s))
+            path.closeSubpath()
+            path.move(to: point(16.9, 12, s))
+            path.addCurve(to: point(18.5, 10.4, s), control1: point(16.9, 11.116, s), control2: point(17.616, 10.4, s))
+            path.addCurve(to: point(20.1, 12, s), control1: point(19.384, 10.4, s), control2: point(20.1, 11.116, s))
+            path.addCurve(to: point(18.5, 13.6, s), control1: point(20.1, 12.884, s), control2: point(19.384, 13.6, s))
+            path.addCurve(to: point(16.9, 12, s), control1: point(17.616, 13.6, s), control2: point(16.9, 12.884, s))
+            path.closeSubpath()
         }
     )
 
