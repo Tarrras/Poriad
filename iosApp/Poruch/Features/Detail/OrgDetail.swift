@@ -325,9 +325,9 @@ extension EventDetailView {
 
 private func threadTime(_ iso: String) -> String {
     guard let date = parseEventDate(iso) else { return "" }
-    if Calendar.current.isDateInToday(date) { return formatter(zone: "Europe/Kyiv", "HH:mm").string(from: date) }
+    if Calendar.current.isDateInToday(date) { return formatter(zone: TimeZone.current.identifier, "HH:mm").string(from: date) }
     if Calendar.current.isDateInYesterday(date) { return Copy.chat_yesterday.lowercased() }
-    return formatter(zone: "Europe/Kyiv", "d.MM").string(from: date)
+    return formatter(zone: TimeZone.current.identifier, "d.MM").string(from: date)
 }
 
 private extension View {

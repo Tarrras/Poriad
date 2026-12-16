@@ -102,7 +102,7 @@ struct ChatView: View {
                 delete: { model.app.deleteMessage(messageId: item.message.id); menu = nil }
             )
         }
-        .sensoryFeedback(.impact(weight: .light), trigger: menu?.id)
+        .sensoryFeedback(.impact(weight: .light), trigger: menu?.id) { $1 != nil }
         .overlay(alignment: .bottom) { if copied { copiedToast } }
         .confirmationDialog(
             Copy.block_user_body_chat,
@@ -333,6 +333,7 @@ struct ChatView: View {
                     .overlay { if scheme == .dark && !mine && !fromOrganizer { shape.strokeBorder(Palette.hairline, lineWidth: 1) } }
                     .scaleEffect(held == message.id ? 0.96 : 1)
                     .motion(Motion.quick, value: held == message.id)
+                    // Порожній тап: без нього довге натискання забирає прокрутку стрічки.
                     .onTapGesture {}
                     .onLongPressGesture(minimumDuration: 0.45) {
                         held = nil
