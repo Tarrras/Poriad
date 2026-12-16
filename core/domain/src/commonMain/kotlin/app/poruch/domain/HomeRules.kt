@@ -6,7 +6,6 @@ import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 enum class FeedSource { FOR_YOU, FOLLOWING, CITY }
@@ -72,13 +71,8 @@ object HomeRules {
 
     const val COMPANY_MAX = 8
 
-    fun company(index: List<EventIndexEntry>, skip: Set<String> = emptySet()): List<EventIndexEntry> =
-        index.filter { it.companyCount > 0 && it.id !in skip }.sortedByDescending { it.companyCount }.take(COMPANY_MAX)
-
-    private fun openRooms(forYou: List<Event>, city: List<Event>, following: List<Event>, skip: Set<String>): List<Event> {
-        val seen = skip.toHashSet()
-        return (forYou + city + following).filter { it.isOpenRoom && seen.add(it.id) }
-    }
+    fun company(index: List<EventIndexEntry>): List<EventIndexEntry> =
+        index.filter { it.companyCount > 0 }.sortedByDescending { it.companyCount }.take(COMPANY_MAX)
 
     private fun sourceOf(event: Event, picked: Set<String>, followed: Set<String>) = when (event.id) {
         in followed -> FeedSource.FOLLOWING
@@ -86,12 +80,14 @@ object HomeRules {
         else -> FeedSource.CITY
     }
 
-    fun people(forYou: List<Event>, city: List<Event>, following: List<Event>, skip: Set<String> = emptySet()): List<FeedEntry> {
-        val rooms = openRooms(forYou, city, following, skip)
+    /** Закріплена ([pinned]) — першою ще до обрізання: інакше кімната не з ваших жанрів випадала б за межу. */
+    fun people(forYou: List<Event>, city: List<Event>, following: List<Event>, pinned: Set<String> = emptySet()): List<FeedEntry> {
+        val seen = HashSet<String>()
+        val rooms = (forYou + city + following).filter { it.isOpenRoom && seen.add(it.id) }
         if (rooms.size < PEOPLE_SECTION_MIN) return emptyList()
         val picked = forYou.mapTo(HashSet()) { it.id }
         val followed = following.mapTo(HashSet()) { it.id }
-        return rooms.take(PEOPLE_SECTION_MAX).map { FeedEntry(it, sourceOf(it, picked, followed)) }
+        return rooms.sortedBy { it.id !in pinned }.take(PEOPLE_SECTION_MAX).map { FeedEntry(it, sourceOf(it, picked, followed)) }
     }
 
     /**
@@ -129,7 +125,7 @@ object HomeRules {
         if (event.isCancelled || event.hasEnded(now)) return false
         if (waiting) return true
         val start = event.startInstant ?: return false
-        return start < range(FeedFilterKind.TOMORROW, now, TimeZone.of(zoneId)).second
+        return start < range(FeedFilterKind.TOMORROW, now, zoneOf(zoneId)).second
     }
 
     fun timeChips(entries: List<FeedEntry>, now: Instant, zoneId: String): List<FeedFilter> {
@@ -148,9 +144,9 @@ object HomeRules {
     /** Лише за початком (прокат — будь-яким сеансом): кінця індекс не знає. */
     fun startingWithin(index: List<EventIndexEntry>, filter: FeedFilter, now: Instant, zoneId: String): List<EventIndexEntry> {
         if (!filter.isTime || filter.kind == FeedFilterKind.ALL) return emptyList()
-        val (from, to) = range(filter.kind, now, TimeZone.of(zoneId))
-        fun within(startsAt: String) = runCatching { Instant.parse(startsAt) }.getOrNull()?.let { it >= from && it < to } == true
-        return index.filter { within(it.startsAt) || it.sessions.any { session -> within(session.startsAt) } }
+        val (from, to) = range(filter.kind, now, zoneOf(zoneId))
+        fun within(start: Instant?) = start != null && start >= from && start < to
+        return index.filter { within(it.startInstant) || it.sessions.any { session -> within(session.startInstant) } }
     }
 
     /**
@@ -158,52 +154,60 @@ object HomeRules {
      * безкоштовне сьогодні. Чип без подій не показуємо; обраний зник — береться перший. Число — з усього індексу.
      */
     fun dayPanel(index: List<EventIndexEntry>, requested: FeedFilter, now: Instant, zoneId: String): DayPanel {
-        val zone = TimeZone.of(zoneId)
+        val zone = zoneOf(zoneId)
         val listings = index.filter { !it.isCommunity }
-        val byKind = DAY_KINDS.associateWith { kind ->
-            val (from, to) = range(kind, now, zone)
-            val after = maxOf(from, now)
-            listings.mapNotNull { entry ->
-                if (kind == FeedFilterKind.FREE && !entry.free) return@mapNotNull null
-                val start = entry.startInstant ?: return@mapNotNull null
-                val end = entry.minutes?.let { start + it.minutes }
-                val on = if (end != null) start < to && end > after else start >= after && start < to
-                val session = entry.sessions.firstNotNullOfOrNull { session ->
-                    session.startInstant?.takeIf { it >= after && it < to }
-                }
-                // Почалось до цієї доби (виставка тижнями) — після тих, що почнуться: інакше вона щодня перша.
-                val key = session ?: if (on) (if (start >= from) start else to) else return@mapNotNull null
-                entry to key
-            }.sortedBy { it.second }.map { it.first }
-        }
-        val chips = DAY_KINDS.filter { byKind.getValue(it).isNotEmpty() }.map { FeedFilter(it) }
+        // Для чипів досить першого збігу; сортуємо лише обраний день.
+        val chips = DAY_KINDS.filter { kind -> dayKey(kind, now, zone).let { key -> listings.any { key(it) != null } } }.map { FeedFilter(it) }
         val selected = requested.takeIf { it in chips } ?: chips.firstOrNull()
-        val day = selected?.let { byKind.getValue(it.kind) }.orEmpty()
+        val day = selected?.let { chip ->
+            val key = dayKey(chip.kind, now, zone)
+            listings.mapNotNull { entry -> key(entry)?.let { entry to it } }.sortedBy { it.second }.map { it.first }
+        }.orEmpty()
         return DayPanel(chips, selected, day.take(DAY_LIMIT), day.size)
+    }
+
+    /** Ключ порядку в чипі; null — подія не в ньому. */
+    private fun dayKey(kind: FeedFilterKind, now: Instant, zone: TimeZone): (EventIndexEntry) -> Instant? {
+        val (from, to) = range(kind, now, zone)
+        val after = maxOf(from, now)
+        return key@{ entry ->
+            if (kind == FeedFilterKind.FREE && !entry.free) return@key null
+            val start = entry.startInstant ?: return@key null
+            val end = entry.endInstant
+            val on = if (end != null) start < to && end > after else start >= after && start < to
+            val session = entry.sessions.firstNotNullOfOrNull { session ->
+                session.startInstant?.takeIf { it >= after && it < to }
+            }
+            // Почалось до цієї доби (виставка тижнями) — після тих, що почнуться: інакше вона щодня перша.
+            session ?: if (on) (if (start >= from) start else to) else null
+        }
     }
 
     private fun narrowing(entries: List<FeedEntry>, kinds: List<FeedFilterKind>, now: Instant, zoneId: String): List<FeedFilter> {
         if (entries.size < MIN_FILTERABLE) return emptyList()
-        val zone = TimeZone.of(zoneId)
-        return kinds.map { FeedFilter(it) }.filter { filter -> entries.count { matches(filter, it.event, now, zone) } in 1 until entries.size }
+        val zone = zoneOf(zoneId)
+        return kinds.map { FeedFilter(it) }.filter { filter -> matcher(filter, now, zone).let { match -> entries.count { match(it.event) } } in 1 until entries.size }
     }
 
     fun apply(entries: List<FeedEntry>, filter: FeedFilter, now: Instant, zoneId: String): List<FeedEntry> {
         if (filter.kind == FeedFilterKind.ALL) return entries
-        val zone = TimeZone.of(zoneId)
-        return entries.filter { matches(filter, it.event, now, zone) }
+        val match = matcher(filter, now, zoneOf(zoneId))
+        return entries.filter { match(it.event) }
     }
 
-    private fun matches(filter: FeedFilter, event: Event, now: Instant, zone: TimeZone): Boolean = when (filter.kind) {
-        FeedFilterKind.ALL -> true
+    private fun matcher(filter: FeedFilter, now: Instant, zone: TimeZone): (Event) -> Boolean = when (filter.kind) {
+        FeedFilterKind.ALL -> { _ -> true }
         // Кімната без ціни й не «Йдемо разом» на чужу афішу.
-        FeedFilterKind.FREE -> event.isFreeToAttend
-        FeedFilterKind.CATEGORY -> event.category == filter.category
+        FeedFilterKind.FREE -> { event -> event.isFreeToAttend }
+        FeedFilterKind.CATEGORY -> { event -> event.category == filter.category }
         // Перетин з добою, а не початок: виставка, що йде, — і «сьогодні», і «завтра».
         else -> {
             val (from, to) = range(filter.kind, now, zone)
-            val start = event.startInstant
-            start != null && start < to && (event.endInstant ?: start) > from
+            val match: (Event) -> Boolean = { event ->
+                val start = event.startInstant
+                start != null && start < to && (event.endInstant ?: start) > from
+            }
+            match
         }
     }
 

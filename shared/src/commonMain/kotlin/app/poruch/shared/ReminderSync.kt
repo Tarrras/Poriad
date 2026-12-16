@@ -9,19 +9,27 @@ import app.poruch.domain.ZoneRules
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.time.Clock
 
 internal class ReminderSync(
     private val state: StateFlow<AppState>,
     private val scheduler: ReminderScheduler,
-    private val scope: CoroutineScope
+    private val scope: CoroutineScope,
+    private val compute: CoroutineContext = EmptyCoroutineContext
 ) {
     fun start() {
         scope.launch {
-            state.map {
+            // Лише на нові входи: стан міняється на кожен символ і кожну пачку карток.
+            state.distinctUntilChanged { a, b ->
+                a.library.myEvents === b.library.myEvents && a.library.savedIds === b.library.savedIds &&
+                    a.session.userId == b.session.userId && a.remindersEnabled == b.remindersEnabled && a.tickets === b.tickets
+            }.map {
                 val now = Clock.System.now()
                 (ReminderRules.plan(
                     it.library.myEvents,
@@ -33,6 +41,7 @@ internal class ReminderSync(
                 ) + ReminderRules.tickets(it.tickets, it.remindersEnabled, now, TimeZone.currentSystemDefault()))
                     .sortedBy { reminder -> reminder.fireAtEpochMillis }.take(ReminderRules.MAX_SCHEDULED)
             }
+                .flowOn(compute)
                 .distinctUntilChanged()
                 .collect { plan ->
                     PoruchLog.i("reminders") { "${plan.size} scheduled" }
@@ -62,6 +71,7 @@ internal class ReminderSync(
                         near
                     )
                 }
+                .flowOn(compute)
                 .distinctUntilChanged()
                 .collect { digests ->
                     PoruchLog.i("digest") { digests.joinToString { "week ${it.week}: ${it.count} events, fires ${it.fireAtEpochMillis}" }.ifEmpty { "none" } }

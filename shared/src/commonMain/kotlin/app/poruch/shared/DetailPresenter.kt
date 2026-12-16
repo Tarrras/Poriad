@@ -204,7 +204,7 @@ class DetailPresenter(
     private var carousel: List<EventSession> = emptyList()
     private var nearby: List<EventIndexEntry> = emptyList()
     @Volatile private var shown = false
-    private var carouselFrom: Pair<Event, List<EventIndexEntry>>? = null
+    private var carouselFrom: Triple<Event, List<EventIndexEntry>, List<EventIndexEntry>>? = null
     private var nearbyFrom: PlaceEvents? = null
 
     init {
@@ -270,7 +270,7 @@ class DetailPresenter(
 
     private fun sameInputs(old: AppState, new: AppState): Boolean =
         old.detail === new.detail && old.library === new.library && old.session === new.session &&
-            old.person === new.person && old.map.index === new.map.index && old.cards === new.cards &&
+            old.person === new.person && old.map.index === new.map.index && old.home.index === new.home.index &&
             old.mutating == new.mutating && old.createdCompanion == new.createdCompanion && old.invite === new.invite &&
             old.matchedCompanion == new.matchedCompanion && old.tickets === new.tickets && old.chatUnread === new.chatUnread
 
@@ -287,10 +287,10 @@ class DetailPresenter(
         // Перебудова лише при зміні картки або індексу: пошук прокату проходить увесь індекс.
         val source = anchor
         val from = carouselFrom
-        if (source != null && (from == null || from.first !== source || from.second !== shared.map.index)) {
+        if (source != null && (from == null || from.first !== source || from.second !== shared.map.index || from.third !== shared.home.index)) {
             carousel = shared.sessionsOf(source)
             nearby = shared.othersAt(source)
-            carouselFrom = source to shared.map.index
+            carouselFrom = Triple(source, shared.map.index, shared.home.index)
             nearbyFrom = shared.detail.placeEvents
         } else if (source != null && nearbyFrom !== shared.detail.placeEvents) {
             nearby = shared.othersAt(source)

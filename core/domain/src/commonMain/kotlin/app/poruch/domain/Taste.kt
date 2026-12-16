@@ -1,7 +1,6 @@
 package app.poruch.domain
 
 import kotlin.time.Instant
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.toLocalDateTime
 
@@ -17,6 +16,9 @@ data class Taste(
     val purpose: Purpose? = null
 ) {
     val isBlank get() = interests.isEmpty() && times.isEmpty() && crowd == Crowd.ANY
+
+    /** Порядок [TasteRanking] залежить лише від цього: роль, «відповів» і власник його не міняють. */
+    fun ranksLike(other: Taste) = interests == other.interests && times == other.times && crowd == other.crowd
 
     /** Кіно й дитяче — лише тим, хто їх обрав: інакше вони заливають добірки. Мапа, фільтр і пошук показують їх усім. */
     fun curates(category: EventCategory) =
@@ -56,6 +58,7 @@ interface Rankable {
     val category: EventCategory
     val startsAt: String
     val timeZone: String
+    val startInstant: Instant?
     val isCancelled: Boolean
     val roomCapacity: Int?
     val roomHasSeats: Boolean
@@ -77,13 +80,11 @@ object TasteRanking {
     const val SOON_HOURS = 72
     private const val CANCELLED = -1000
 
-    fun score(event: Rankable, taste: Taste, now: Instant): Int = score(event, taste, now, Zones())
-
-    private fun score(event: Rankable, taste: Taste, now: Instant, zones: Zones): Int {
+    fun score(event: Rankable, taste: Taste, now: Instant): Int {
         if (event.isCancelled) return CANCELLED
         var total = 0
         if (event.category in taste.interests) total += INTEREST
-        if (slotOf(event, zones) in taste.times) total += TIME
+        if (slotOf(event) in taste.times) total += TIME
         if (fitsCrowd(event, taste.crowd)) total += CROWD
         if (event.roomHasSeats) total += SEATS
         if (event.companyCount > 0) total += COMPANY
@@ -93,12 +94,11 @@ object TasteRanking {
 
     /** Подія, що вже йде, — «зараз», як `greatest(starts_at, now())` на сервері. Нерозбірна дата — null, у кінець. */
     private fun interestingAt(event: Rankable, now: Instant): Instant? =
-        runCatching { Instant.parse(event.startsAt) }.getOrNull()?.let { if (it < now) now else it }
+        event.startInstant?.let { if (it < now) now else it }
 
     fun <T : Rankable> rank(events: List<T>, taste: Taste, now: Instant): List<T> {
         // Бал і ключ раз на подію, а не в компараторі: розбір дати там коштував ~34 мс на головну.
-        val zones = Zones()
-        val keyed = events.map { Triple(it, if (taste.isBlank) 0 else score(it, taste, now, zones), interestingAt(it, now)) }
+        val keyed = events.map { Triple(it, if (taste.isBlank) 0 else score(it, taste, now), interestingAt(it, now)) }
         // Без відповідей бали однакові, тож скасоване опускає окремий ключ; з відповідями це робить CANCELLED.
         val first = if (taste.isBlank) compareBy<Triple<T, Int, Instant?>> { it.first.isCancelled }
                     else compareByDescending { it.second }
@@ -108,31 +108,15 @@ object TasteRanking {
             .then(compareBy { !it.first.firsthand }).then(compareBy(nullsLast()) { it.third })).map { it.first }
     }
 
-    /** Кеш поясів: TimeZone.of — найдорожча операція тут. */
-    private class Zones {
-        private val known = mutableMapOf<String, TimeZone>()
-        fun of(id: String): TimeZone = known.getOrPut(id) {
-            runCatching { TimeZone.of(id) }.getOrElse { TimeZone.currentSystemDefault() }
-        }
-    }
+    fun <T : Rankable> matching(events: List<T>, taste: Taste): List<T> = events.filter { matches(it, taste) }
 
-    fun <T : Rankable> matching(events: List<T>, taste: Taste): List<T> {
-        val zones = Zones()
-        return events.filter { matches(it, taste) { slotOf(it, zones) } }
-    }
+    fun matches(event: Rankable, taste: Taste): Boolean =
+        !event.isCancelled && taste.curates(event.category) && (event.category in taste.interests || slotOf(event) in taste.times)
 
-    fun matches(event: Rankable, taste: Taste): Boolean = matches(event, taste) { slotOf(event) }
+    fun slotAt(at: Instant, zoneId: String): TimeSlot = slotOf(at.toLocalDateTime(zoneOf(zoneId)))
 
-    private inline fun matches(event: Rankable, taste: Taste, slot: () -> TimeSlot?): Boolean =
-        !event.isCancelled && taste.curates(event.category) && (event.category in taste.interests || slot() in taste.times)
-
-    fun slotOf(event: Rankable): TimeSlot? = slotOf(event, Zones())
-
-    fun slotAt(at: Instant, zoneId: String): TimeSlot = slotOf(at.toLocalDateTime(Zones().of(zoneId)))
-
-    private fun slotOf(event: Rankable, zones: Zones): TimeSlot? {
-        val zone = zones.of(event.timeZone)
-        val local = runCatching { Instant.parse(event.startsAt).toLocalDateTime(zone) }.getOrNull() ?: return null
+    fun slotOf(event: Rankable): TimeSlot? {
+        val local = event.startInstant?.toLocalDateTime(zoneOf(event.timeZone)) ?: return null
         return slotOf(local)
     }
 
@@ -157,7 +141,7 @@ object TasteRanking {
     }
 
     private fun soonness(event: Rankable, now: Instant): Int {
-        val start = runCatching { Instant.parse(event.startsAt) }.getOrNull() ?: return 0
+        val start = event.startInstant ?: return 0
         val hours = (start - now).inWholeHours
         if (hours < 0 || hours > SOON_HOURS) return 0
         return (SOON * (SOON_HOURS - hours) / SOON_HOURS).toInt()

@@ -82,7 +82,7 @@ class PoruchApp internal constructor(
     private val discovery = DiscoveryEngine(events, geo, store, scope, startCity, compute, cityStore)
     private val library = UserLibrary(
         events, saved, participation, requests, chat, auth, preferences, safety, profiles, follows, tasteStore, store, scope,
-        guestSaves, guestArtists
+        guestSaves, guestArtists, compute
     )
     private val chatEngine = ChatEngine(chat, store, scope, profiles)
     private val reloader = Reloader(discovery, library)
@@ -114,7 +114,7 @@ class PoruchApp internal constructor(
         followUseCases.startRadar()
         refresh()
         loadMyEvents()
-        if (reminders != null) ReminderSync(state, reminders, scope).start()
+        if (reminders != null) ReminderSync(state, reminders, scope, compute).start()
         if (requestNotifier != null && seenRequests != null) RequestAlertSync(state, seenRequests, requestNotifier, scope).start()
         if (chatNotifier != null && seenMessages != null) ChatAlertSync(state, seenMessages, chatNotifier, scope).start()
     }
@@ -252,6 +252,9 @@ class PoruchApp internal constructor(
     internal var detailScreen: DetailPresenter? = null
     internal val detailScreens = ArrayList<DetailPresenter>()
     fun loadMyEvents() = library.load()
+
+    /** Для `init` презентерів: вкладка, відкрита одразу після запуску, не перечитує ще раз усю бібліотеку. */
+    internal fun loadMyEventsIfStale() = library.loadIfStale()
 
     fun resume() {
         reloader.resumed(); pushSync.retryPending()

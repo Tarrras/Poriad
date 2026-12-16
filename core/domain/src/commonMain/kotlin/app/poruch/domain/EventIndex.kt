@@ -51,14 +51,15 @@ data class EventIndexEntry(
     override val roomCapacity get() = capacity
     override val roomHasSeats get() = seatsLeft?.let { it > 0 } == true
 
-    val startInstant: Instant? get() = runCatching { Instant.parse(startsAt) }.getOrNull()
+    // Розбір один раз на рядок: правила головної, смаку й мапи читають його в циклах і компараторах.
+    override val startInstant: Instant? by lazy { runCatching { Instant.parse(startsAt) }.getOrNull() }
 
     val endInstant: Instant? get() = minutes?.let { startInstant?.plus(it.minutes) }
 
     /** Як [Countdown.Underway]: стовп над міткою. Без тривалості (старий сервер) — дві години від початку. */
     fun isUnderway(now: Instant): Boolean {
         val start = startInstant ?: return false
-        return underway(start, minutes?.let { start + it.minutes }, now)
+        return underway(start, endInstant, now)
     }
 
     /** [block] від точки мітки; null — мітки нема. */
@@ -102,5 +103,5 @@ data class EventSession(
     /** З індексу не приходить: лише для відкритої події, яку зняли ([EventSeries.sessionsOf]). */
     val cancelled: Boolean = false
 ) {
-    val startInstant: Instant? get() = runCatching { Instant.parse(startsAt) }.getOrNull()
+    val startInstant: Instant? by lazy { runCatching { Instant.parse(startsAt) }.getOrNull() }
 }
