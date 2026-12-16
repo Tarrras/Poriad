@@ -6,6 +6,7 @@ import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 enum class FeedSource { FOR_YOU, FOLLOWING, CITY }
@@ -138,6 +139,23 @@ object HomeRules {
         val (from, to) = range(filter.kind, now, TimeZone.of(zoneId))
         fun within(startsAt: String) = runCatching { Instant.parse(startsAt) }.getOrNull()?.let { it >= from && it < to } == true
         return index.filter { within(it.startsAt) || it.sessions.any { session -> within(session.startsAt) } }
+    }
+
+    /**
+     * Число на панелі дня: події індексу, що ще йдуть або почнуться у вікні чипа (прокат — будь-яким сеансом).
+     * Null — «Усі». Ціни індекс не знає, тож «Безкоштовні» число не звужують. Без тривалості — за початком.
+     */
+    fun dayCount(index: List<EventIndexEntry>, filter: FeedFilter, now: Instant, zoneId: String): Int? {
+        if (!filter.isTime || filter.kind == FeedFilterKind.ALL) return null
+        val (from, to) = range(filter.kind, now, TimeZone.of(zoneId))
+        val after = maxOf(from, now)
+        fun startsIn(startsAt: String) = runCatching { Instant.parse(startsAt) }.getOrNull()?.let { it >= after && it < to } == true
+        return index.count { entry ->
+            val start = entry.startInstant ?: return@count false
+            val end = entry.minutes?.let { start + it.minutes }
+            val on = if (end != null) start < to && end > after else start >= after && start < to
+            on || entry.sessions.any { startsIn(it.startsAt) }
+        }
     }
 
     private fun narrowing(entries: List<FeedEntry>, kinds: List<FeedFilterKind>, now: Instant, zoneId: String): List<FeedFilter> {

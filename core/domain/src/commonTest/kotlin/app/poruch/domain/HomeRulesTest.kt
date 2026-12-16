@@ -230,6 +230,25 @@ class HomeRulesTest {
         assertEquals(emptyList(), ids(FeedFilterKind.FREE))
     }
 
+    @Test fun theDayPanelCountsWhatIsStillOn() {
+        fun entry(id: String, startsAt: String, minutes: Int? = 120, sessions: List<String> = emptyList()) = EventIndexEntry(
+            id, 0.0, 0.0, EventCategory.MUSIC, startsAt, zone, id, EventOrigin.IMPORT, minutes = minutes,
+            sessions = sessions.mapIndexed { i, at -> EventSession("$id$i", at, zone) }
+        )
+        val index = listOf(
+            entry("tonight", todayAt), entry("tomorrow", tomorrowAt),
+            entry("ended", "2026-09-29T06:00:00Z", minutes = 60),
+            entry("running", "2026-09-20T07:00:00Z", minutes = 30 * 24 * 60),
+            entry("old-server", "2026-09-29T07:00:00Z", minutes = null),
+            entry("run", "2026-09-20T15:00:00Z", minutes = null, sessions = listOf("2026-09-20T15:00:00Z", tomorrowAt))
+        )
+        fun count(kind: FeedFilterKind) = HomeRules.dayCount(index, FeedFilter(kind), now, zone)
+        assertEquals(2, count(FeedFilterKind.TODAY), "увечері й виставка, що йде; закінчене й почате без тривалості — ні")
+        assertEquals(3, count(FeedFilterKind.TOMORROW), "завтра, виставка і сеанс прокату")
+        assertNull(count(FeedFilterKind.ALL))
+        assertNull(count(FeedFilterKind.FREE))
+    }
+
     @Test fun categoriesAreOrderedByCountAndCapped() {
         val counts = listOf(
             EventCategory.MUSIC to 9, EventCategory.ART to 8, EventCategory.COMEDY to 7, EventCategory.KIDS to 6,

@@ -70,6 +70,8 @@ data class HomeScreenState(
     val chips: List<FeedFilter> = emptyList(),
     val feedFilter: FeedFilter = FeedFilter(),
     val totalFound: Int = 0,
+    /** Число на панелі дня за [feedTime]; null — «Усі». «Безкоштовні» його не звужують: ціни індекс не знає. */
+    val dayCount: Int? = null,
     val openRooms: Int = 0,
     val savedIds: List<String> = emptyList(),
     val waitlistedIds: List<String> = emptyList(),
@@ -223,6 +225,7 @@ class HomePresenter(
             chips = chips,
             feedFilter = filter,
             totalFound = home.totalFound,
+            dayCount = HomeRules.dayCount(home.index.filter { shared.taste.curates(it.category) }, time, now, zoneId),
             // Те саме, що покаже мапа з фільтром «З ким піти» (`discover_index`, p_available).
             openRooms = home.openRooms + home.index.count { it.companyCount > 0 },
             savedIds = shared.library.savedIds,
