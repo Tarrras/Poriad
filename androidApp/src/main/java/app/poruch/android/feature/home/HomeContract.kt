@@ -47,6 +47,7 @@ sealed interface HomeIntent {
     data object OpenMap : HomeIntent
     data object ShowPeopleOnMap : HomeIntent
     data object ShowEverythingOnMap : HomeIntent
+    data class ShowDayOnMap(val day: FeedFilter) : HomeIntent
     data object OpenProfile : HomeIntent
     data object OpenMyEvents : HomeIntent
     data object OpenFollows : HomeIntent

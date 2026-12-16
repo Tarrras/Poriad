@@ -197,7 +197,7 @@ fun countdownText(countdown: Countdown): String = when (countdown) {
     is Countdown.Clock -> stringResource(R.string.until_clock, countdown.clock)
     is Countdown.Hours -> stringResource(R.string.until_hours, countdown.hours, countdown.minutes)
     is Countdown.Days -> pluralStringResource(R.plurals.until_days, countdown.days, countdown.days)
-    Countdown.Underway -> stringResource(R.string.live_until_started)
+    Countdown.Underway -> stringResource(R.string.until_started)
 }
 
 /** Остання година й «почалось» — рожевим [Paper.hot] з крапкою, решта — чорнилом паперу. */

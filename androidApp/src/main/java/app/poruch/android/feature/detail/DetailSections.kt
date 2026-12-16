@@ -780,7 +780,7 @@ internal fun People(state: DetailState, room: Gathering, onIntent: (DetailIntent
             val free = room.seatsLeft
             Text(
                 "${room.attendeeCount.coerceAtMost(room.capacity)} " + stringResource(R.string.seats_of, room.capacity) + " · " +
-                    if (free > 0) pluralStringResource(R.plurals.detail_seats_free, free, free) else stringResource(R.string.detail_queue_next),
+                    if (free > 0) pluralStringResource(R.plurals.detail_seats_free, free, free) else stringResource(R.string.detail_seats_queue_next),
                 style = PoruchType.brandTitle3.copy(fontSize = 19.sp, lineHeight = 21.sp, fontWeight = FontWeight.ExtraBold), color = colors.ink,
                 modifier = Modifier.padding(bottom = Spacing.xs).decorative()
             )

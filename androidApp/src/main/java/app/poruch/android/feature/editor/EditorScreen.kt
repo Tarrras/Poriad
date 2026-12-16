@@ -717,7 +717,7 @@ private const val LARGE_FONT_SCALE = 1.3f
 // 24 години, як `HOUR` у Format.kt; пікер часу лишається за налаштуванням телефона.
 private const val HOUR_FORMAT = "HH:mm"
 
-private val MeetupTemplate.label: Int
+internal val MeetupTemplate.label: Int
     get() = when (this) {
         MeetupTemplate.CINEMA -> R.string.template_cinema
         MeetupTemplate.BOARD_GAMES -> R.string.template_board_games

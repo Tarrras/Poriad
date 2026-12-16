@@ -64,11 +64,11 @@ radar picker selection) are intentionally left in `remember`.
 ### Compose performance rules used here
 
 - Domain types are unstable to the Compose compiler. Cards take the `Event` instance the store already holds (not a fresh
-  wrapper like `FeedEntry`) so strong skipping can compare by identity — see `PosterCard` in Home.
+  wrapper like `FeedEntry`) so strong skipping can compare by identity — see `CityTicket` in Home.
 - Scroll-, gesture- and animation-driven values are read in `graphicsLayer {}`, `offset {}`, `Modifier.layout {}` or draw
   lambdas, and boolean thresholds go through `derivedStateOf`. Examples: hero title fade in Detail, the map sheet height
-  and IME lift in `ExploreDeck.kt`, Home's sticky chips hairline (`chipsStuck` is passed as a lambda; reading it inside
-  the `LazyColumn` content made the list remeasure every frame and caused ANRs on small emulators).
+  and IME lift in `ExploreDeck.kt`, the world tab bar in Home (`Modifier.layout` reads the bar position; tab bounds are
+  written only when they change, a write per placement looped layout into an ANR).
 - Store reads outside ViewModels use narrow `map {}.distinctUntilChanged()` projections (`RadarPickerSheet`,
   `walletTicket()`), so chat polling does not recompose a full-screen ticket.
 - Lazy lists use stable keys; mixed lists add `contentType`.
@@ -105,7 +105,7 @@ publishes by itself.
 
 ### Analytics `from` values
 
-Intents that open events carry a source used by `event_view`: `home_hero`, `home_poster`, `home_your`, `home_people`,
+Intents that open events carry a source used by `event_view`: `home_day`, `home_poster`, `home_your`, `home_people`,
 `home_company`, `home_search`, `radar`, `artist`, `map_card`, `map_list`, `mine`, `others`. Creation funnels use
 `createStarted(from)` and `createStep`. See [analytics.md](../analytics.md).
 
@@ -128,17 +128,29 @@ country-wide (`loadPopularArtists(true)`), because location is asked after the q
 
 ### `home`
 
-- **HomeScreen** — one `LazyColumn` under pull-to-refresh. Normal mode: city header (tap = city sheet), time chips that
-  narrow the whole city, today's tickets, a single loader until `screen.ready`, the "With whom" rail (people meetups with
-  free seats + listings where someone looks for company + a blank "create" ticket; first only when `peopleFirst`,
-  i.e. at least one, otherwise as rows under the hero), "Yours", then the city feed (hero pager, sticky filter chips, poster grid, "Show
-  more"). Search mode pins the field (local text, 250 ms debounce — the presenter's echo arrived a frame late and
-  scrambled fast typing), filters, and results (districts, events with "On map" only for in-city search, places,
-  artists). The search `BackHandler` sits at screen level because the header is a lazy item.
+- **HomeScreen** — pull-to-refresh over two "worlds" (preview v3, `.impeccable/mocks/live-app/Main`): a fixed city row
+  (tap = city sheet, search button) and `WorldTabs` («Афіша» / «Від людей» with the `openRooms` count), then a
+  `HorizontalPager` with one `LazyColumn` per world. A tab tap moves the bar with `Motion.springy` and the pages with
+  `Motion.nav` (500 ms); a swipe drags the bar with the finger; reduced motion switches at once. The fan runs only on the
+  settled «Від людей» page.
+  - **Афіша**: today's wallet tickets, a single loader until `screen.ready`, day chips (Today/Tomorrow/Weekend from
+    `timeChips`, no "All"), the deep `DayPanel` (rolling count, rail of `DayTicket`s with countdown chips dealt in from
+    the right 55 ms apart on a chip change, "All of the day" → `ShowDayOnMap` with the matching `DateFilter`), "Yours",
+    then «У місті» as a grid of `CityTicket`s (poster on top for listings with a cover, printed with a genre tag for
+    people's meetups; listing source always shown), "Show more". The day is picked locally with `HomeRules.apply` over
+    the loaded feed (`ponytail`: the count is of loaded cards, not the whole city index, until the shared code gives the
+    day separately). Top item keys stay even when empty, otherwise the late day panel lands above the anchored "Yours".
+  - **Від людей**: the orange `PeoplePanel` (template chips, live `MeetupFan` of five «Ваша зустріч» tickets at the time
+    `QuickEvent.defaultStart` would propose, the front one fills seat by seat then two in the queue, a new one comes
+    forward every 5.6 s; any touch stops the tour for good), «Зібрати своїх» → `CreateEvent("home_people")`, the
+    `openRooms` count, `PeopleTicket`s (host · place, seat dots, "N more seats · countdown", pink when one is left;
+    company rows show how many look for company), "Show on map" when the index has more rooms than cards.
+  - Search mode pins the field (local text, 250 ms debounce — the presenter's echo arrived a frame late and scrambled
+    fast typing), filters, and results (districts, events with "On map" only for in-city search, places, artists). The
+    search `BackHandler` sits at screen level.
 - **Yours** (`PersonalSection`) packs plans, waiting requests, the weekly deck row, artist radar dates and follows into
-  `HomeRules.YOURS_ROWS` rows. The lead plan is `NextPlanCard`: its role stamp slams only once per new plan id
-  (`PLAN_STAMPED` in the `PROMPTS` prefs) and only once it is visible above the tab bar, the splash is gone and the window
-  is resumed and focused.
+  `HomeRules.YOURS_ROWS` rows. The lead plan is `NextPlanCard`: a horizontal live ticket (title, place · role, live
+  countdown) with map, chat and requests buttons under it.
 - **HomeViewModel** — local search mode, page limits and city sheet; loads cards for result pages beyond the first;
   `SwitchCity` clears the search text before switching (otherwise the old city name stays a filter).
 - **DeckScreen** — "Your week" ([return-hooks.md](../return-hooks.md)): yes/no over upcoming "For you" events, swipe is

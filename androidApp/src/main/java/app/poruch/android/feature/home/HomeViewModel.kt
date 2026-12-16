@@ -2,7 +2,9 @@ package app.poruch.android.feature.home
 
 import androidx.lifecycle.viewModelScope
 import app.poruch.android.mvi.MviViewModel
+import app.poruch.domain.FeedFilterKind
 import app.poruch.domain.HomeRules
+import app.poruch.shared.DateFilter
 import app.poruch.shared.HomePresenter
 import app.poruch.shared.PoruchApp
 import kotlinx.coroutines.launch
@@ -75,6 +77,18 @@ class HomeViewModel(private val app: PoruchApp) : MviViewModel<HomeState, HomeIn
         HomeIntent.OpenMap -> send(HomeEffect.Navigate(HomeDestination.MAP))
         HomeIntent.ShowPeopleOnMap -> { app.showPeopleOnMap(); send(HomeEffect.Navigate(HomeDestination.MAP)) }
         HomeIntent.ShowEverythingOnMap -> { app.showEverythingOnMap(); send(HomeEffect.Navigate(HomeDestination.MAP)) }
+        is HomeIntent.ShowDayOnMap -> {
+            app.showEverythingOnMap()
+            app.setDateFilter(
+                when (intent.day.kind) {
+                    FeedFilterKind.TODAY -> DateFilter.TODAY
+                    FeedFilterKind.TOMORROW -> DateFilter.TOMORROW
+                    FeedFilterKind.WEEKEND -> DateFilter.WEEKEND
+                    else -> DateFilter.ANY
+                }
+            )
+            send(HomeEffect.Navigate(HomeDestination.MAP))
+        }
         HomeIntent.ShowResultsOnMap -> {
             app.setSearchText(state.value.screen.searchText)
             send(HomeEffect.Navigate(HomeDestination.MAP))

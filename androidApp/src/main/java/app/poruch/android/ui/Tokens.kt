@@ -416,6 +416,8 @@ object Motion {
     val ease = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
     /** `cubic-bezier(.3,1.4,.5,1)`: пружина з перельотом. */
     val springy = CubicBezierEasing(0.3f, 1.4f, 0.5f, 1f)
+    /** `cubic-bezier(.32,.72,0,1)`: сторінки світів головної їдуть за смугою. */
+    val nav = CubicBezierEasing(0.32f, 0.72f, 0f, 1f)
     /** Число рахується: `1 − 2^(−10t)`. */
     val expoOut = Easing { if (it >= 1f) 1f else 1f - 2f.pow(-10f * it) }
     const val ROLL_MS = 900

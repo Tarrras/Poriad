@@ -429,7 +429,7 @@ private fun barSub(state: DetailState): String {
         screen.cancelled || screen.ended || screen.organizer -> stickyHint(state)
         room.joined -> stringResource(R.string.detail_bar_reminder)
         room.awaitingApproval || (room.approvalRequired && !room.joined) -> stickyHint(state)
-        room.isFull -> stringResource(R.string.detail_queue_next).replaceFirstChar { it.uppercase() }
+        room.isFull -> stringResource(R.string.detail_seats_queue_next).replaceFirstChar { it.uppercase() }
         else -> listOfNotNull(
             room.price?.let { payWhenText(room) },
             pluralStringResource(R.plurals.detail_bar_free, room.seatsLeft, room.seatsLeft, room.capacity)
