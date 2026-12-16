@@ -2051,6 +2051,19 @@ class PoruchAppTest {
         assertEquals(first.feed,presenter.state.value.feed)
         app.close()
     }
+    @Test fun thePeopleWorldListsEveryRoomItCounts()=runTest {
+        val events=Events()
+        events.results=listOf(event("games",EventCategory.GAMES,"2090-03-01T19:00:00Z"),event("sport",EventCategory.SPORT,"2090-03-02T19:00:00Z"))
+        val app=app(events,backgroundScope); runCurrent()
+        app.saveTaste(listOf(EventCategory.MUSIC),emptyList(),Crowd.ANY); runCurrent(); advanceTimeBy(1000); runCurrent()
+        val presenter=HomePresenter(app,backgroundScope,StandardTestDispatcher(testScheduler))
+        runCurrent()
+        val view=presenter.state.value
+        assertEquals(setOf("games","sport"),view.people.map { it.event.id }.toSet(),"rooms outside the interests are still the city's rooms")
+        assertTrue(view.openRooms>=view.people.size)
+        app.close()
+    }
+
     @Test fun theDayPanelLivesApartFromTheCityFeed()=runTest {
         val events=Events()
         val now=Clock.System.now()
@@ -2085,7 +2098,7 @@ class PoruchAppTest {
         runCurrent()
         val screen=presenter.state.value
         assertEquals("pin",screen.feed.first().event.id)
-        assertEquals(listOf("e2"),screen.company.map { it.event.id },"the rail keeps the rest")
+        assertEquals(listOf("pin","e2"),screen.company.map { it.event.id },"«Від людей» — окремий світ: пін і там, і вгорі «Афіші»")
         app.close()
     }
     @Test fun followedEventsFromOtherCitiesStayOutOfTheCityFeed()=runTest {

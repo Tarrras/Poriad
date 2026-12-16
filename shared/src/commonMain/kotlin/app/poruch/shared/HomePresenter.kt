@@ -198,13 +198,15 @@ class HomePresenter(
             .map { PersonalRow(it, chats[it.id], asks[it.id] ?: 0, shared.organizes(it)) }
         val shown = personal.mapTo(HashSet()) { it.event.id }
         val mineIds = mineFirst.mapTo(HashSet()) { it.id }
-        // Закріплену рейки людей і компанії не забирають: стрічка пропускає все, що в рейках, і пін зник би з верху.
-        val pinned = home.index.filter { it.pinned }.mapTo(HashSet()) { it.id }
-        val people = HomeRules.people(suggested, city, followedHere, mineIds + pinned)
+        // «Від людей» — ті самі зустрічі, що рахує лічильник: усі в місті, з ваших інтересів спершу, ваші теж.
+        val people = HomeRules.people(suggested, ranked.sortedBy { !shared.taste.curates(it.category) }, followedHere)
         val cards = home.events.associateBy { it.id }
-        val company = HomeRules.company(home.index, mineIds + pinned)
+        val company = HomeRules.company(home.index)
             .mapNotNull { entry -> cards[entry.id]?.takeIf { it.isListed(now) }?.let { CompanyEntry(it, entry.companyCount) } }
-        val all = HomeRules.feed(suggested, city, followedHere, mineIds + people.map { it.event.id } + company.map { it.event.id },
+        // Закріплену рейки не забирають зі стрічки: пін лишається вгорі «Афіші».
+        val pinned = home.index.filter { it.pinned }.mapTo(HashSet()) { it.id }
+        val inRails = (people.map { it.event.id } + company.map { it.event.id }).filterNot { it in pinned }
+        val all = HomeRules.feed(suggested, city, followedHere, mineIds + inRails,
             roomsFirst = people.isEmpty(),
             tiers = home.index.filter { it.tier < EventIndexEntry.LISTING_TIER }.associate { it.id to it.tier })
             .map { if (it.source == FeedSource.FOLLOWING) it.copy(followName = via[it.event.id]) else it }
@@ -246,8 +248,9 @@ class HomePresenter(
             daySelected = panel.selected,
             day = dayEvents,
             dayCount = panel.count,
-            // Те саме, що покаже мапа з фільтром «З ким піти» (`discover_index`, p_available).
-            openRooms = home.openRooms + home.index.count { it.companyCount > 0 },
+            // Те саме, що покаже мапа з фільтром «З ким піти» (`discover_index`, p_available), і не менше за список:
+            // кімнат без ліміту місць мапа не рахує.
+            openRooms = maxOf(home.openRooms + home.index.count { it.companyCount > 0 }, people.size + company.size),
             savedIds = shared.library.savedIds,
             waitlistedIds = shared.library.waitlistedIds,
             searchText = home.searchText,
