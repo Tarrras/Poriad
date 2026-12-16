@@ -368,6 +368,9 @@ let cardPage = 24
 
     func showStack(_ ids: [String]) { presenter.showStack(ids: ids) }
     func catchFrom(_ date: Date?) { presenter.catchFrom(at: date.map(instant)) }
+    /// Nil — сьогодні вже пізно: доріжки нема.
+    func catchWindow() -> CatchWindow? { presenter.catchWindow() }
+    func catchAt(_ window: CatchWindow, minutes: Int) { presenter.catchAt(window: window, minutes: Int32(minutes)) }
     func resetStack() { presenter.resetStack() }
     func viewport(_ area: MapRegion) { presenter.viewport(south: area.south, west: area.west, north: area.north, east: area.east) }
     func clearStack() { presenter.clearStack() }
@@ -389,28 +392,23 @@ let cardPage = 24
     // Без `deinit`: модель живе стільки, скільки `AppModel`.
 }
 
-/// «Встигнути з»: з «Сьогодні» гасить події, що скінчаться раніше (правило — `ExplorePresenter.catchFrom`).
+/// «Встигнути з»: з «Сьогодні» гасить події, що скінчаться раніше. Межі й крок — `CatchWindow` ядра.
 private struct CatchFromBar: View {
     @Environment(\.appModel) private var appModel
     @State private var minutes: Double?
-    private let day = Calendar.current.startOfDay(for: .now)
-    private var earliest: Double {
-        let now = Date.now.timeIntervalSince(day) / 60
-        return (now / 10).rounded(.up) * 10
-    }
-    private let latest: Double = 23 * 60 + 30
 
     var body: some View {
-        if earliest < latest {
-            let value = minutes ?? earliest
-            let label = value <= earliest ? Copy.map_catch_now : Copy.map_catch_from(clock(value))
+        if let window = appModel?.exploreScreen.catchWindow() {
+            let earliest = Double(window.earliest), latest = Double(window.latest)
+            let value = max(minutes ?? earliest, earliest)
+            let label = window.at(minutes: Int32(value)) == nil ? Copy.map_catch_now : Copy.map_catch_from(clock(value))
             HStack(spacing: Space.md) {
                 Text(label).font(PoruchFont.ticket(19, .headline)).foregroundStyle(Palette.ink)
                     .frame(width: 62, alignment: .leading).lineLimit(1).minimumScaleFactor(0.7)
                     .accessibilityHidden(true)
                 Slider(
-                    value: Binding(get: { value }, set: { set($0) }),
-                    in: earliest...latest, step: 10
+                    value: Binding(get: { value }, set: { set($0, window) }),
+                    in: earliest...latest, step: Double(CatchWindow.companion.STEP)
                 )
                 .tint(Palette.ink)
                 .accessibilityLabel(Copy.map_catch)
@@ -423,9 +421,9 @@ private struct CatchFromBar: View {
         }
     }
 
-    private func set(_ value: Double) {
+    private func set(_ value: Double, _ window: CatchWindow) {
         minutes = value
-        appModel?.exploreScreen.catchFrom(value <= earliest ? nil : day.addingTimeInterval(value * 60))
+        appModel?.exploreScreen.catchAt(window, minutes: Int(value))
     }
 
     private func clock(_ minutes: Double) -> String {
