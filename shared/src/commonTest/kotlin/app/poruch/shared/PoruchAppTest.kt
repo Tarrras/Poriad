@@ -1758,7 +1758,8 @@ class PoruchAppTest {
         assertTrue(session.passwordless); assertTrue(session.viaApple)
         assertFalse(session.askBirthDate,"the consent line under the buttons confirms the age")
         assertEquals(1,safety.adultConfirmations)
-        assertEquals(AppNotice.Told(AppMessage.SIGNED_IN),app.state.value.notice,"no «age confirmed» toast")
+        assertNotEquals(AppNotice.Told(AppMessage.AGE_CONFIRMED),app.state.value.notice,"no «age confirmed» toast")
+            assertNotEquals(AppNotice.Told(AppMessage.SIGNED_IN),app.state.value.notice,"the sign-in sheet shows «Готово» itself, no toast")
         assertEquals("Олена Коваль",profiles.mine.name)
         app.close()
     }

@@ -19,7 +19,6 @@ internal class SessionUseCases(
         PoruchAnalytics.track("login", "method" to "email")
         // Одразу, не чекаючи слухача сесії: тоді він побачить той самий акаунт і нічого не повторить.
         identity.synchronize(auth.session.value?.userId)
-        store.tell(AppMessage.SIGNED_IN)
     }
 
     fun idTokenNonce() = auth.idTokenNonce()
@@ -41,7 +40,6 @@ internal class SessionUseCases(
         }
         askAgeIfMissing()
         askNameIfMissing()
-        store.tell(AppMessage.SIGNED_IN)
     }
 
     var confirmAdult: (suspend () -> Unit)? = null
@@ -80,7 +78,6 @@ internal class SessionUseCases(
         identity.synchronize(auth.session.value?.userId)
         askAgeIfMissing()
         askNameIfMissing()
-        store.tell(AppMessage.SIGNED_IN)
     }
 
     fun dismissConfirmationStep() = store.update {

@@ -31,7 +31,8 @@ class SessionCodeTest {
             assertEquals(1,safety.adultConfirmations)
             assertTrue(app.state.value.library.account.ageDeclared)
             assertFalse(app.state.value.needsAgeDeclaration)
-            assertEquals(AppNotice.Told(AppMessage.SIGNED_IN),app.state.value.notice,"no «age confirmed» toast")
+            assertNotEquals(AppNotice.Told(AppMessage.AGE_CONFIRMED),app.state.value.notice,"no «age confirmed» toast")
+            assertNotEquals(AppNotice.Told(AppMessage.SIGNED_IN),app.state.value.notice,"the sign-in sheet shows «Готово» itself, no toast")
             assertEquals("code",tracked.single { it.first=="login" }.second["method"])
 
             app.confirmAdult(); runCurrent()
