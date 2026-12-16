@@ -7,6 +7,8 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.*
 import kotlin.test.*
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
@@ -2047,6 +2049,28 @@ class PoruchAppTest {
         presenter.selectFeedFilter(chip); runCurrent()
         assertEquals(FeedFilter(),presenter.state.value.feedFilter)
         assertEquals(first.feed,presenter.state.value.feed)
+        app.close()
+    }
+    @Test fun theDayPanelLivesApartFromTheCityFeed()=runTest {
+        val events=Events()
+        val now=Clock.System.now()
+        val zone=TimeZone.currentSystemDefault()
+        val noon=now.toLocalDateTime(zone).date.plus(1,DateTimeUnit.DAY).atTime(12,0).toInstant(zone)
+        val today=listed("today",(now-1.hours).toString()).copy(endsAt=(now+5.minutes).toString())
+        val tomorrow=listed("tomorrow",noon.toString()).copy(endsAt=(noon+2.hours).toString())
+        events.results=listOf(today,tomorrow)
+        events.inlineCards=0
+        val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(101); runCurrent()
+        val presenter=HomePresenter(app,backgroundScope,StandardTestDispatcher(testScheduler))
+        runCurrent()
+        val first=presenter.state.value
+        assertEquals(FeedFilter(FeedFilterKind.TODAY),first.daySelected)
+        assertEquals(listOf("today"),first.day.map { it.event.id })
+        assertEquals(1,first.dayCount)
+        presenter.selectDay(FeedFilter(FeedFilterKind.TOMORROW)); runCurrent()
+        val next=presenter.state.value
+        assertEquals(listOf("tomorrow"),next.day.map { it.event.id })
+        assertEquals(first.feed,next.feed,"чип дня стрічку міста не звужує")
         app.close()
     }
     @Test fun aPinnedEventStaysFirstInTheCityFeedWhenPeopleSeekCompany()=runTest {

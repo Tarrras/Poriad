@@ -75,6 +75,8 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
 - Category and district are screen-side filters: they never go to the server, because one index serves every screen.
   So is "catch from" (`ExplorePresenter.catchFrom`): with the "today" date filter it hides events that end before the
   chosen time (`EventIndexEntry.endInstant`); an entry without a duration (older server) stays.
+- The home day panel (`HomeScreenState.dayChips` / `daySelected` / `day` / `dayCount`, intent `selectDay`) is separate
+  from the city feed: picking a day loads that day's first cards (`HomeDiscovery.setDay`) and never narrows `feed`.
 - The organizer's queue counts (`LibraryState.queues`, `MyEventsScreenState.queueOf`) come from `organizer_stats`
   after the list loads, only when the person organizes something: that call is heavier than the rest.
 - `MapFeed.queries` / `answered`: every map query change goes through `queryChanged()` and must then be answered,
