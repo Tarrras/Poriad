@@ -61,6 +61,14 @@ extension EnvironmentValues {
     /// Панель організатора в профілі веде на «Мої події», розріз «Організовую».
     var showOrganizing = false
     var shownTicket: TicketRoute?
+    /// Зріз для онбордингу й радара артистів: їм не треба весь стор.
+    private(set) var popularArtists: [PopularArtist]?
+    private(set) var artistMatches: [PopularArtist]?
+    private(set) var cityName = ""
+    private(set) var districts: [District] = []
+    private(set) var taste: Taste?
+    private(set) var followedArtists: Set<String> = []
+    private(set) var createStart: CreateStart?
 
     func apply(_ state: AppState) {
         if !ready { ready = true }
@@ -77,6 +85,14 @@ extension EnvironmentValues {
         if passwordRecovery != state.session.passwordRecovery { passwordRecovery = state.session.passwordRecovery }
         let districts = Set(state.zones.compactMap { ($0 as? ZoneArea)?.districtId })
         if followedDistricts != districts { followedDistricts = districts }
+        if popularArtists != state.popularArtists { popularArtists = state.popularArtists }
+        if artistMatches != state.artistMatches { artistMatches = state.artistMatches }
+        if cityName != state.city.name { cityName = state.city.name }
+        if self.districts != state.city.districts { self.districts = state.city.districts }
+        if taste != state.taste { taste = state.taste }
+        let artists = Set(state.library.follows.filter { $0.kind == .artist }.map(\.targetId))
+        if followedArtists != artists { followedArtists = artists }
+        if createStart != state.createStart { createStart = state.createStart }
         // Kotlin-інтерфейс — протокол без `Equatable`: порівнюємо за посиланням.
         if (notice as AnyObject?) !== (state.notice as AnyObject?) { notice = state.notice }
     }

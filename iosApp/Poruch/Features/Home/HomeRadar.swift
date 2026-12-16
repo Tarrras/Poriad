@@ -15,11 +15,12 @@ func radarLine(_ row: ArtistRadar) -> String {
 }
 
 struct RadarPickerSheet: View {
-    @EnvironmentObject private var model: AppModel
+    @Environment(\.appModel) private var appModel
+    private var model: AppModel { appModel! }
     @Environment(\.dismiss) private var dismiss
     @State private var picked: [String: PopularArtist] = [:]
 
-    private var artists: [PopularArtist]? { model.state?.popularArtists }
+    private var artists: [PopularArtist]? { model.root.popularArtists }
 
     var body: some View {
         ScrollView {
@@ -57,7 +58,8 @@ struct RadarPickerSheet: View {
 
 /// [dates] — найближча дата в місті; в онбордингу список по країні, тож там false.
 struct PopularArtistChips: View {
-    @EnvironmentObject private var model: AppModel
+    @Environment(\.appModel) private var appModel
+    private var model: AppModel { appModel! }
     @Binding var picked: [String: PopularArtist]
     let dates: Bool
     var limit: Int? = nil
@@ -69,8 +71,8 @@ struct PopularArtistChips: View {
 
     /// Обрані пошуком — першими, інакше вони зникали б зі списку, лишаючись у «Стежити за N».
     private var shown: [PopularArtist]? {
-        if searching { return model.state?.artistMatches }
-        guard let popular = model.state?.popularArtists else { return nil }
+        if searching { return model.root.artistMatches }
+        guard let popular = model.root.popularArtists else { return nil }
         let head = limit.map { Array(popular.prefix($0)) } ?? popular
         let ids = Set(head.map(\.artistId))
         return picked.values.filter { !ids.contains($0.artistId) }.sorted { $0.name < $1.name } + head
@@ -95,7 +97,7 @@ struct PopularArtistChips: View {
     }
 
     private func chip(_ artist: PopularArtist) -> AnyView {
-        let followed = model.state?.isFollowing(kind: .artist, targetId: artist.artistId) == true
+        let followed = model.root.followedArtists.contains(artist.artistId)
         if avatars {
             return AnyView(FollowChip(name: artist.name, avatar: Faces.shared.paint(id: artist.artistId), on: followed || picked[artist.artistId] != nil) {
                 picked[artist.artistId] = picked[artist.artistId] == nil ? artist : nil

@@ -268,7 +268,7 @@ struct MyEventsView: View, Equatable {
 
     @ViewBuilder private func panel(_ event: Event) -> some View {
         if tab == .organizing {
-            OrganizerPanel(event: event, unread: unread[event.id] ?? 0, queue: Int(view.queueOf(id: event.id)),
+            OrganizerPanel(event: event, mutating: view.mutating, unread: unread[event.id] ?? 0, queue: Int(view.queueOf(id: event.id)),
                            requests: view.requestsFor(id: event.id).filter { !isDeclining($0) },
                            declined: declining.flatMap { $0.eventId == event.id ? $0 : nil },
                            preparing: preparing,
@@ -433,8 +433,10 @@ struct RepeatDraft: Identifiable {
 }
 
 private struct OrganizerPanel: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(\.appModel) private var appModel
+    private var model: AppModel { appModel! }
     let event: Event
+    let mutating: Bool
     let unread: Int
     let queue: Int
     let requests: [JoinRequest]
@@ -475,7 +477,7 @@ private struct OrganizerPanel: View {
                         else { model.app.approveMember(eventId: event.id, userId: request.userId) }
                     }
                 )
-                .disabled(model.state?.mutating == true)
+                .disabled(mutating)
                 .transition(.offset(y: -12).combined(with: .opacity))
             }
             HStack(spacing: 10) {

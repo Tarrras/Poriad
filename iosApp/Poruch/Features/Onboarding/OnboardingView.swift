@@ -4,7 +4,8 @@ import Shared
 /// Відповіді пишуться в стор усі разом наприкінці (артисти й райони — підписками там же); потік завершує стор.
 /// Дорога після «Що вас сюди привело?» — з ядра (`OnboardingFlow.steps`), роль пишеться одразу на дотик.
 struct OnboardingView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(\.appModel) private var appModel
+    private var model: AppModel { appModel! }
     @State private var step = OnboardingStep.welcome
     /// Локально, а не зі стану: дорога має змінитись у той самий кадр, що й дотик.
     @State private var purpose: Purpose?
@@ -29,7 +30,8 @@ struct OnboardingView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if step != .welcome { topRow.padding(.horizontal, Space.page) }
+            let steps = steps
+            if step != .welcome { topRow(steps).padding(.horizontal, Space.page) }
             GeometryReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
@@ -54,7 +56,7 @@ struct OnboardingView: View {
             }
             .id(step)
             .transition(.push(from: forward ? .trailing : .leading))
-            bottomBar.padding(.horizontal, Space.page).padding(.bottom, Space.sm)
+            bottomBar(steps).padding(.horizontal, Space.page).padding(.bottom, Space.sm)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onGeometryChange(for: Bool.self) { $0.size.height <= 700 } action: { if short == nil { short = $0 } }
@@ -65,12 +67,12 @@ struct OnboardingView: View {
             askPush = await NotificationPermission.askable()
         }
         .sheet(isPresented: $citySearch) { CitySearchView().presentationDetents([.medium, .large]) }
-        .onChange(of: model.state?.city.districts, initial: true) { _, all in
-            districts = (all ?? []).filter { !$0.isLocality }.sorted { $0.name < $1.name }
+        .onChange(of: model.root.districts, initial: true) { _, all in
+            districts = all.filter { !$0.isLocality }.sorted { $0.name < $1.name }
             places = []
         }
         .onAppear {
-            guard let taste = model.state?.taste else { return }
+            guard let taste = model.root.taste else { return }
             // «Кіно» сховане з вибору, поки вимкнений прапорець `cinema`, тож і зі збереженого смаку його знімаємо —
             // інакше його не прибрати. Повернути разом з плиткою.
             interests = taste.interests.filter { $0 != .cinema }
@@ -87,7 +89,7 @@ struct OnboardingView: View {
         withAnimation(reduceMotion ? nil : .timingCurve(0.32, 0.72, 0, 1, duration: 0.45)) { step = next }
     }
 
-    private var topRow: some View {
+    private func topRow(_ steps: [OnboardingStep]) -> some View {
         let position = steps.firstIndex(of: step) ?? 0
         let total = steps.count - 1
         return HStack(spacing: 12) {
@@ -119,7 +121,7 @@ struct OnboardingView: View {
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
-    @ViewBuilder private var bottomBar: some View {
+    @ViewBuilder private func bottomBar(_ steps: [OnboardingStep]) -> some View {
         if step == .purpose {
             EmptyView()
         } else if step == .push {
@@ -148,7 +150,7 @@ struct OnboardingView: View {
         } else {
             HStack(spacing: 14) {
                 PickedStack(colors: pickedColors, text: pickedText)
-                InkButton(title: actionLabel, wide: true) { advance() }
+                InkButton(title: step == steps.last ? Copy.onboarding_finish : Copy.next, wide: true) { advance() }
                     .containerRelativeFrame(.horizontal) { width, _ in width * 0.52 }
             }
             .padding(.top, Space.sm)
@@ -224,7 +226,7 @@ struct OnboardingView: View {
     }
 
     /// nil (ще вантажаться) теж рахується; порожньо чи збій — секції нема.
-    private var hasArtists: Bool { model.state?.popularArtists?.isEmpty != true }
+    private var hasArtists: Bool { model.root.popularArtists?.isEmpty != true }
 
     /// Раз на зміну міста, а не в кожному звертанні.
     @State private var districts: [District] = []
@@ -270,7 +272,7 @@ struct OnboardingView: View {
 
     private var cityChip: some View {
         Chip(
-            label: model.state?.city.name ?? "", glyph: PoruchIcons.pin, trailingGlyph: PoruchIcons.chevronDown, selected: false
+            label: model.root.cityName, glyph: PoruchIcons.pin, trailingGlyph: PoruchIcons.chevronDown, selected: false
         ) { citySearch = true }
         .fixedSize()
     }
@@ -278,8 +280,6 @@ struct OnboardingView: View {
     private var steps: [OnboardingStep] {
         OnboardingFlow.shared.steps(purpose: purpose, canFollow: hasArtists || !districts.isEmpty, askPush: askPush)
     }
-
-    private var actionLabel: String { step == steps.last ? Copy.onboarding_finish : Copy.next }
 
     private func slotEvening(_ slot: TimeSlot) -> Bool { slot == .weekdayEvening || slot == .weekendEvening }
 
@@ -312,7 +312,7 @@ struct OnboardingView: View {
 
     /// Відповіді як є; що з них іде в інтереси, стеження й редактор, вирішує ядро.
     private var answers: OnboardingAnswers {
-        let shown = steps.contains(.follow) && hasArtists ? min(model.state?.popularArtists?.count ?? 0, artistLimit) : 0
+        let shown = steps.contains(.follow) && hasArtists ? min(model.root.popularArtists?.count ?? 0, artistLimit) : 0
         return OnboardingAnswers.companion.Initial.doCopy(
             purpose: purpose, interests: interests, times: times, crowd: crowd, templates: templates, seats: Int32(seats),
             addressHidden: addressHidden, approve: approve, often: often, organizer: organizer,
@@ -497,7 +497,7 @@ struct OnboardingView: View {
 
     private func pushNotes(_ role: Purpose) -> [PushNote] {
         if role == .find {
-            let artist = artists.values.first?.name ?? model.state?.popularArtists?.first?.name
+            let artist = artists.values.first?.name ?? model.root.popularArtists?.first?.name
             return [
                 PushNote(category: .comedy, tag: Copy.onboarding_push_tag_soon, title: categoryName(.comedy), body: Copy.onboarding_push_soon),
                 PushNote(category: .art, tag: Copy.onboarding_push_tag_change, title: Copy.onboarding_push_moved_title, body: Copy.onboarding_push_moved)
