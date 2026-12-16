@@ -315,9 +315,18 @@ already did with the name. Guests can follow (stored on the phone).
   existing accounts. After Google or code the store may ask for age (`askBirthDate`); the screen closes only when the
   sign-in fully finished. A code step the person backed out of is hidden locally, not via `dismissConfirmationStep()`, which
   would also cancel a guest's pending publish. Code length 6–10 digits (Supabase setting), resend after 60 s.
-- **Profile** — activity-scoped; edit profile, change password and delete account sheets show their errors inside the
-  sheet. One notification request serves two toggles (`askingDigest` routes the answer); toggles show store flag AND
-  system permission and are re-read on `ON_RESUME`. See [profile.md](../profile.md).
+- **Profile** — activity-scoped; the screen is the pass (`ProfilePass.kt`): `ProfileViewModel` wraps
+  `ProfilePresenter(app, viewModelScope)` into `state.pass`, the UI only renders it (level, tape, stubs, genres, stamps,
+  organizer panel, next genre; rules in [domain.md](domain.md) "Profile"). The pile of stubs drops and the tape fills
+  once per process (`PassSession`), only after 35 % of the block is on screen; a touch on the pile spreads it into a
+  strip and ends the drop; reduced motion shows the end state. A stub opens its event, or its wallet ticket when it has
+  no event (`WalletUi.shown`). "Мої зустрічі" opens My events on Organizing through `MinePick`. Edit profile ("Так
+  вас бачать") shows a live person card from the fields. See [profile.md](../profile.md).
+- **Settings** — a separate `Settings` key behind the gear; `SettingsRoute` shares the activity-scoped
+  `ProfileViewModel` and its effects with `ProfileRoute` (`profileModel`). Change password, delete account, blocked
+  people and the sign-out question are sheets there and show their errors inside the sheet. One notification request
+  serves two toggles (`askingDigest` routes the answer); toggles show store flag AND system permission and are re-read on
+  `ON_RESUME`.
 - **Follows** — snapshot of "new" counters taken before `followsSeen()` clears them, kept while the screen is in the
   stack ([follows.md](../follows.md)).
 - **MyPlaces** — districts and circles for "near you" pushes ([my-places.md](../my-places.md)); district hit ranking is

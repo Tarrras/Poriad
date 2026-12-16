@@ -29,6 +29,7 @@ sealed interface Tab : NavKey
 ) { GENERAL(null), CREATE(null), JOIN("join"), FOLLOW("follow"), COMPANY("companion") }
 @Serializable data object Follows : NavKey
 @Serializable data object MyPlaces : NavKey
+@Serializable data object Settings : NavKey
 /** Що показати — у спільному стані, тож без аргументів. */
 @Serializable data object Published : NavKey
 @Serializable data object NewPassword : NavKey

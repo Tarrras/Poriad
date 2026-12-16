@@ -1,5 +1,6 @@
 package app.poruch.android.feature.account
 
+import androidx.lifecycle.viewModelScope
 import app.poruch.android.BuildConfig
 import app.poruch.android.mvi.MviViewModel
 import app.poruch.android.platform.NotificationPermission
@@ -8,17 +9,24 @@ import app.poruch.shared.AppMessage
 import app.poruch.shared.AppNotice
 import app.poruch.shared.AppState
 import app.poruch.shared.PoruchApp
+import app.poruch.shared.ProfilePresenter
+import kotlinx.coroutines.launch
 
 class ProfileViewModel(private val app: PoruchApp, private val notifications: NotificationPermission) :
-    MviViewModel<ProfileState, ProfileIntent, ProfileEffect>(ProfileState(version = BuildConfig.VERSION_NAME)) {
+    MviViewModel<ProfileState, ProfileIntent, ProfileEffect>(ProfileState(version = BuildConfig.VERSION_NAME, build = BuildConfig.VERSION_CODE.toString())) {
     // Один запит дозволу на два перемикачі: відповідь іде тому, хто питав.
     private var askingDigest = false
 
+    private val presenter = ProfilePresenter(app, viewModelScope)
+
     init {
+        viewModelScope.launch { presenter.state.collect { pass -> reduce { copy(pass = pass) } } }
         observe(app) { shared ->
             copy(
                 signedIn = shared.signedIn,
                 profile = shared.library.profile,
+                signingOut = signingOut && shared.signedIn,
+                blockedOpen = blockedOpen && shared.library.blocked.isNotEmpty(),
                 editing = editing && shared.signedIn && shared.notice != AppNotice.Told(AppMessage.CHANGES_SAVED),
                 editError = (shared.notice as? AppNotice.Failed)?.error?.takeIf { editing && shared.signedIn },
                 interests = shared.interests,
@@ -62,7 +70,17 @@ class ProfileViewModel(private val app: PoruchApp, private val notifications: No
                 reduce { copy(editing = intent.show, editError = null) }
             }
             is ProfileIntent.SaveProfile -> app.saveProfile(intent.name, intent.bio, intent.photo, intent.photoType, intent.removePhoto, intent.instagram)
-            ProfileIntent.SignOut -> app.signOut()
+            is ProfileIntent.ShowSignOut -> reduce { copy(signingOut = intent.show) }
+            ProfileIntent.SignOut -> { reduce { copy(signingOut = false) }; app.signOut() }
+            ProfileIntent.OpenSettings -> send(ProfileEffect.OpenSettings)
+            // Квиток без афіші відкривається в гаманці.
+            is ProfileIntent.OpenStub -> send(
+                intent.stub.eventId?.let { ProfileEffect.OpenDetail(it) } ?: ProfileEffect.OpenTicket(intent.stub.id.removePrefix(TICKET_STUB))
+            )
+            is ProfileIntent.OpenEvent -> send(ProfileEffect.OpenDetail(intent.id))
+            ProfileIntent.OpenOrganizing -> send(ProfileEffect.OpenOrganizing)
+            is ProfileIntent.ShowInterests -> reduce { copy(interestsOpen = intent.show) }
+            is ProfileIntent.ShowBlocked -> reduce { copy(blockedOpen = intent.show) }
             is ProfileIntent.ToggleInterest -> app.toggleInterest(intent.category)
             ProfileIntent.TuneRecommendations -> app.restartOnboarding()
             ProfileIntent.CreateEvent -> { app.createStarted("profile"); send(ProfileEffect.CreateEvent) }
@@ -125,3 +143,6 @@ class ProfileViewModel(private val app: PoruchApp, private val notifications: No
         }
     }
 }
+
+/** Префікс id корінця з гаманця в `PassRules.stubs`. */
+private const val TICKET_STUB = "ticket:"

@@ -170,6 +170,10 @@ fun MyEventsRoute(navigator: Navigator) {
             is MyEventsEffect.Invite -> context.inviteEvent(effect.event, effect.link)
         }
     }
+    LaunchedEffect(MinePick.tab) {
+        MinePick.tab?.let { model.dispatch(MyEventsIntent.PickTab(it)) }
+        MinePick.tab = null
+    }
     LaunchedEffect(WalletUi.added) {
         if (!WalletUi.added) return@LaunchedEffect
         WalletUi.added = false
@@ -304,10 +308,11 @@ fun AuthRoute(route: Auth, navigator: Navigator) {
     AuthScreen(model.state.collectAsStateWithLifecycle().value, model::dispatch)
 }
 
+// Профіль і налаштування — одна модель (скоуп Activity) і ті самі ефекти.
 // Запит дозволу шле модель лише коли NotificationPermission.required (API 33+).
 @SuppressLint("InlinedApi")
 @Composable
-fun ProfileRoute(navigator: Navigator) {
+private fun profileModel(navigator: Navigator): ProfileViewModel {
     val model = koinViewModel<ProfileViewModel>(viewModelStoreOwner = activityStoreOwner())
     val context = LocalContext.current
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -316,6 +321,10 @@ fun ProfileRoute(navigator: Navigator) {
     model.effects.handle { effect ->
         when (effect) {
             ProfileEffect.SignIn -> navigator.open(Auth())
+            ProfileEffect.OpenSettings -> navigator.open(Settings)
+            is ProfileEffect.OpenDetail -> navigator.openDetail(effect.id)
+            is ProfileEffect.OpenTicket -> WalletUi.shown = effect.id
+            ProfileEffect.OpenOrganizing -> { MinePick.tab = MyEventsTab.ORGANIZING; navigator.open(Mine) }
             ProfileEffect.AskNotificationPermission -> permission.launch(Manifest.permission.POST_NOTIFICATIONS)
             ProfileEffect.OpenNotificationSettings -> if (!context.openNotificationSettings()) context.toast(R.string.link_unavailable)
             ProfileEffect.OpenAlarmSettings -> if (!context.openAlarmSettings()) context.toast(R.string.link_unavailable)
@@ -329,7 +338,24 @@ fun ProfileRoute(navigator: Navigator) {
         }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.dispatch(ProfileIntent.Resumed) }
+    return model
+}
+
+@Composable
+fun ProfileRoute(navigator: Navigator) {
+    val model = profileModel(navigator)
     ProfileScreen(model.state.collectAsStateWithLifecycle().value, model::dispatch)
+}
+
+@Composable
+fun SettingsRoute(navigator: Navigator) {
+    val model = profileModel(navigator)
+    SettingsScreen(model.state.collectAsStateWithLifecycle().value, model::dispatch, navigator::back)
+}
+
+/** Сегмент «Моїх подій», який відкрити наступним переходом на вкладку. */
+private object MinePick {
+    var tab by mutableStateOf<MyEventsTab?>(null)
 }
 
 @Composable

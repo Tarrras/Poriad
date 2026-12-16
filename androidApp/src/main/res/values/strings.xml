@@ -1770,4 +1770,11 @@
   <string name="org_ratings_of">з 5 · оцінок: %1$d</string>
   <string name="org_in_queue">у черзі %1$d</string>
   <string name="org_details">Деталі</string>
+  <plurals name="settings_blocked_count">
+    <item quantity="one">%d людина</item>
+    <item quantity="few">%d людини</item>
+    <item quantity="many">%d людей</item>
+    <item quantity="other">%d людини</item>
+  </plurals>
+  <string name="profile_edit_instagram_placeholder">@нік</string>
 </resources>

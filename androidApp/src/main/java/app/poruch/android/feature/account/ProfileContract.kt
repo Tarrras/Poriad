@@ -6,6 +6,8 @@ import app.poruch.domain.AppError
 import app.poruch.domain.Attendee
 import app.poruch.domain.Follow
 import app.poruch.domain.Profile
+import app.poruch.domain.Stub
+import app.poruch.shared.ProfileScreenState
 
 data class ProfileState(
     val signedIn: Boolean = false,
@@ -39,6 +41,12 @@ data class ProfileState(
     val newPasswordConfirm: String = "",
     val newPasswordRevealed: Boolean = false,
     val version: String = "",
+    val build: String = "",
+    /** Гра пропуску з ядра (ProfilePresenter). */
+    val pass: ProfileScreenState = ProfileScreenState.Empty,
+    val interestsOpen: Boolean = false,
+    val signingOut: Boolean = false,
+    val blockedOpen: Boolean = false,
     val follows: List<Follow> = emptyList(),
     val newFollows: Int = 0,
     val zones: Int = 0
@@ -57,7 +65,14 @@ sealed interface ProfileIntent {
     data object SignIn : ProfileIntent
     data class ShowEdit(val show: Boolean) : ProfileIntent
     class SaveProfile(val name: String, val bio: String, val photo: ByteArray?, val photoType: String?, val removePhoto: Boolean, val instagram: String) : ProfileIntent
+    data class ShowSignOut(val show: Boolean) : ProfileIntent
     data object SignOut : ProfileIntent
+    data object OpenSettings : ProfileIntent
+    data class OpenStub(val stub: Stub) : ProfileIntent
+    data class OpenEvent(val id: String) : ProfileIntent
+    data object OpenOrganizing : ProfileIntent
+    data class ShowInterests(val show: Boolean) : ProfileIntent
+    data class ShowBlocked(val show: Boolean) : ProfileIntent
     data class ToggleInterest(val category: EventCategory) : ProfileIntent
     data object TuneRecommendations : ProfileIntent
     data object CreateEvent : ProfileIntent
@@ -94,6 +109,10 @@ sealed interface ProfileIntent {
 
 sealed interface ProfileEffect {
     data object SignIn : ProfileEffect
+    data object OpenSettings : ProfileEffect
+    data class OpenDetail(val id: String) : ProfileEffect
+    data class OpenTicket(val id: String) : ProfileEffect
+    data object OpenOrganizing : ProfileEffect
     data object AskNotificationPermission : ProfileEffect
     data object OpenNotificationSettings : ProfileEffect
     data object OpenAlarmSettings : ProfileEffect
