@@ -129,7 +129,8 @@ moves on 380 ms later, when the stub has filled (at once with reduced motion). L
 system answer goes to `digestPromptAnswered(granted, "onboarding")`, «Не зараз» finishes without it. The end is one
 `finishOnboarding(interests, times, crowd, start)`: FIND also follows the picked artists and districts; the other roles add
 `interestsOf(templates)` and pass a `CreateStart`. `MainActivity` sees `createStart`, opens the editor and counts
-`createStarted("onboarding")`; the editor takes it (`createStartTaken`). Scenes (`OnboardingLive.kt`): fan of genre tickets,
+`createStarted("onboarding")`; the editor takes it (`createStartTaken`). Scenes (`OnboardingWelcome.kt`,
+`OnboardingPickers.kt`, `OnboardingCreate.kt`, `OnboardingPush.kt`; shared buttons in `OnboardingLive.kt`): fan of genre tickets,
 role and genre tiles that fill with paint, day/evening slot cards, the pill picker with seats, the first-meetup ticket
 that obeys seats/address/approval, series dates, the Instagram post printed as a ticket (tap replays), and the push stack
 (every 2.8 s, stops on touch for good, pauses outside RESUMED, static with reduced motion). Cinema is not offered while the
@@ -137,6 +138,9 @@ that obeys seats/address/approval, series dates, the Instagram post printed as a
 
 ### `home`
 
+- Files: `HomeScreen.kt` (screen, city row, the two worlds), `HomeWorlds.kt` (`WorldTabs`), `HomeDay.kt` (day chips,
+  `DayPanel`, `CityTicket`), `HomeCity.kt` (the «У місті» grid), `HomePeople.kt` (`PeoplePanel`, `MeetupFan`,
+  `PeopleTicket`), `HomeYours.kt` («Ваше», `NextPlanCard`), `HomeSearch.kt` (search mode).
 - **HomeScreen** — pull-to-refresh over two "worlds" (preview v3, `.impeccable/mocks/live-app/Main`): a fixed city row
   (tap = city sheet, search button) and `WorldTabs` («Афіша» / «Від людей» with the `openRooms` count), then a
   `HorizontalPager` with one `LazyColumn` per world. A tab tap moves the bar with `Motion.springy` and the pages with
@@ -208,7 +212,8 @@ that obeys seats/address/approval, series dates, the Instagram post printed as a
   same `DetailIntent.Share` invite link. Cards stamp "Збираємо M/N" ahead of "you're going". Only the web cabinet
   sets or changes the threshold.
 - Screen: hero (media carousel or art, title fades in `graphicsLayer`, listing source attribution is mandatory), a sheet
-  overlapping the hero, sections in `DetailSections.kt`, a floating sticky action ticket whose measured height pads the
+  overlapping the hero, sections in `DetailSections.kt` (facts, lineup, sessions, description), `DetailTickets.kt`, `DetailCompany.kt`
+  (gathering, people, company) and `DetailVenue.kt` (venue, safety, others here), a floating sticky action ticket whose measured height pads the
   content, "Bought a ticket?" card after returning from a seller (auto-hides after 10 s). Safety (shelters, curfew) is
   required by Ministry of Culture rules; shelter data needs CC BY attribution. The roster is visible only to the organizer
   and participants (RLS); others see a count.

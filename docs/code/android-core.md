@@ -172,7 +172,7 @@ deliberately left out.
 ## Map
 
 [`EventMap.kt`](../../androidApp/src/main/java/app/poruch/android/EventMap.kt) wraps MapLibre Native in an
-`AndroidView`.
+`AndroidView`. Layer builders live in `MapLayers.kt`, pin and stack bitmaps in `MapBitmaps.kt`.
 
 - **Shared map.** Creating a `MapView` and parsing the style are the most expensive main-thread work in the app, so the
   Explore tab reuses one `SharedMapView` created lazily by `PoruchRoot` and provided through `LocalSharedMapView`. The

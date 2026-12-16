@@ -2,12 +2,7 @@ package app.poruch.android
 
 import android.app.ActivityManager
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.RectF
-import android.graphics.Typeface
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -15,34 +10,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.PathFillType
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.PathParser
-import androidx.compose.ui.graphics.vector.VectorGroup
-import androidx.compose.ui.graphics.vector.VectorNode
-import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.content.res.ResourcesCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.poruch.android.ui.Poruch
 import app.poruch.android.ui.PoruchColors
-import app.poruch.android.ui.categories
-import app.poruch.android.ui.categoryIcon
-import app.poruch.android.ui.genrePaint
-import app.poruch.android.ui.genrePrint
-import app.poruch.android.ui.MapPaint
-import app.poruch.android.ui.Paper
 import app.poruch.domain.District
 import app.poruch.domain.EventCategory
 import app.poruch.domain.EventIndexEntry
@@ -62,9 +41,6 @@ import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
-import org.maplibre.android.style.layers.CircleLayer
-import org.maplibre.android.style.layers.FillExtrusionLayer
-import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.SymbolLayer
@@ -83,29 +59,29 @@ import app.poruch.android.ui.clockAt
 
 data class MapBounds(val south: Double, val west: Double, val north: Double, val east: Double)
 
-private const val EventSource = "poruch-events"
-private const val PointSource = "poruch-point"
-private const val ClusterLayer = "poruch-cluster"
-private const val PinLayer = "poruch-pin"
-private const val PinCountLayer = "poruch-pin-count"
-private const val PointLayer = "poruch-point-pin"
-private const val ChosenPointIcon = "poruch-chosen"
-private const val DistrictSource = "poruch-district"
-private const val DistrictCasingLayer = "poruch-district-casing"
-private const val DistrictLayer = "poruch-district-line"
-private const val DistrictDotIcon = "poruch-district-dot"
-private const val GlowLayer = "poruch-glow"
-private const val BuildingsLayer = "poruch-buildings-3d"
-private const val BeamSource = "poruch-beams"
-private const val BeamLayer = "poruch-beams"
+internal const val EventSource = "poruch-events"
+internal const val PointSource = "poruch-point"
+internal const val ClusterLayer = "poruch-cluster"
+internal const val PinLayer = "poruch-pin"
+internal const val PinCountLayer = "poruch-pin-count"
+internal const val PointLayer = "poruch-point-pin"
+internal const val ChosenPointIcon = "poruch-chosen"
+internal const val DistrictSource = "poruch-district"
+internal const val DistrictCasingLayer = "poruch-district-casing"
+internal const val DistrictLayer = "poruch-district-line"
+internal const val DistrictDotIcon = "poruch-district-dot"
+internal const val GlowLayer = "poruch-glow"
+internal const val BuildingsLayer = "poruch-buildings-3d"
+internal const val BeamSource = "poruch-beams"
+internal const val BeamLayer = "poruch-beams"
 private const val SelectedPinIcon = "poruch-pin-selected"
-private const val StackPrefix = "poruch-stack-"
+internal const val StackPrefix = "poruch-stack-"
 /** Нахил «поруч» з превʼю: 58°, 900 мс; обʼєм видно лише між будинками, з zoom 14. */
 private const val NearPitch = 58.0
 private const val TiltMs = 900
-private const val BuildingsZoom = 14.0
+internal const val BuildingsZoom = 14.0
 /** Порядок бітів у назві стосу кластера. */
-private val StackCategories = EventCategory.selectable
+internal val StackCategories = EventCategory.selectable
 /** Радіус кластера в dp, той самий, що на iOS: під ширину квитка-кластера (46 × до 1,3). */
 private const val ClusterRadius = 60
 
@@ -527,14 +503,6 @@ private fun VenuePin.toFeature(): Feature =
         addNumberProperty("count", count)
     }
 
-private fun iconName(category: EventCategory) = "poruch-pin-${category.key}"
-
-/** Шрифт підпису вибраного піна: читається з ресурсів раз на процес. */
-private var labelFace: Typeface? = null
-
-private fun labelTypeface(context: Context): Typeface? = labelFace
-    ?: runCatching { ResourcesCompat.getFont(context, R.font.sofia_sans_condensed_extrabold) }.getOrNull()?.also { labelFace = it }
-
 /** «19:00 · Назва» вибраного піна; назва коротшає до 20 знаків. */
 private fun pinLabel(entry: EventIndexEntry): String {
     val time = entry.startInstant?.let { clockAt(it, entry.timeZone) }
@@ -571,39 +539,6 @@ private fun EventIndexEntry.beamFeature(): Feature? = located { lat, lng ->
     Feature.fromGeometry(Polygon.fromLngLats(listOf(ring))).apply { addStringProperty("category", category.key) }
 }
 
-private fun paintByCategory(): Expression = Expression.match(
-    Expression.get("category"), Expression.color(genrePaint(EventCategory.UNKNOWN).toArgb()),
-    *StackCategories.map { Expression.stop(it.key, Expression.color(genrePaint(it).toArgb())) }.toTypedArray()
-)
-
-private fun glowLayer(dark: Boolean) = CircleLayer(GlowLayer, EventSource).withProperties(
-    PropertyFactory.circleColor(paintByCategory()),
-    PropertyFactory.circleRadius(
-        Expression.interpolate(Expression.linear(), Expression.zoom(), Expression.stop(11, 10f), Expression.stop(14, 34f), Expression.stop(17, 90f))
-    ),
-    PropertyFactory.circleBlur(1f),
-    PropertyFactory.circleOpacity(if (dark) MapPaint.glowNight else MapPaint.glowDay),
-    PropertyFactory.circlePitchAlignment(Property.CIRCLE_PITCH_ALIGNMENT_MAP),
-    PropertyFactory.circlePitchScale(Property.CIRCLE_PITCH_SCALE_MAP)
-).withFilter(Expression.not(Expression.has("point_count")))
-
-private fun buildingsLayer(dark: Boolean) = FillExtrusionLayer(BuildingsLayer, "openmaptiles").withSourceLayer("building").withProperties(
-    PropertyFactory.fillExtrusionHeight(Expression.get("render_height")),
-    PropertyFactory.fillExtrusionBase(Expression.get("render_min_height")),
-    PropertyFactory.fillExtrusionColor((if (dark) MapPaint.roofNight else MapPaint.roofDay).toArgb()),
-    PropertyFactory.fillExtrusionOpacity(0.92f),
-    PropertyFactory.visibility(Property.NONE)
-).apply { minZoom = BuildingsZoom.toFloat() }
-
-private fun beamLayer() = FillExtrusionLayer(BeamLayer, BeamSource).withProperties(
-    PropertyFactory.fillExtrusionColor(paintByCategory()),
-    PropertyFactory.fillExtrusionHeight(180f),
-    PropertyFactory.fillExtrusionBase(0f),
-    PropertyFactory.fillExtrusionOpacity(MapPaint.beam),
-    PropertyFactory.fillExtrusionVerticalGradient(true),
-    PropertyFactory.visibility(Property.NONE)
-)
-
 private fun tilesUrl() = BuildConfig.MAP_TILES_URL.ifBlank { MapEndpoints.TILES }
 private fun glyphsUrl() = BuildConfig.MAP_GLYPHS_URL.ifBlank { MapEndpoints.GLYPHS }
 
@@ -613,255 +548,4 @@ private fun PoruchColors.mapTokens() = MapTokens(
     inkSecondary = inkSecondary.hex(), inkTertiary = inkTertiary.hex(), dark = dark
 )
 
-private fun androidx.compose.ui.graphics.Color.hex() = "#%06X".format(toArgb() and 0xFFFFFF)
-
-/** Стос до трьох квитків жанрів кластера: назва картинки — `poruch-stack-` і біт на кожен жанр. */
-private fun clusterLayer(colors: PoruchColors) = SymbolLayer(ClusterLayer, EventSource).withProperties(
-    PropertyFactory.iconImage(
-        Expression.concat(
-            Expression.literal(StackPrefix),
-            *StackCategories.map { Expression.toString(Expression.get("f_${it.key}")) }.toTypedArray()
-        )
-    ),
-    PropertyFactory.iconAllowOverlap(true),
-    PropertyFactory.iconIgnorePlacement(true),
-    PropertyFactory.textField(Expression.toString(Expression.get("events"))),
-    PropertyFactory.textFont(arrayOf("Noto Sans Bold")),
-    PropertyFactory.textSize(15f),
-    PropertyFactory.textColor(colors.canvas.toArgb()),
-    PropertyFactory.textAllowOverlap(true),
-    PropertyFactory.textIgnorePlacement(true)
-).withFilter(Expression.has("point_count"))
-
-/**
- * Крапки межі району — символами, а не `line-dasharray`: пунктирний шар на Android часом не малювався зовсім. Під ними —
- * підкладка [districtCasingLayer], бо на вулицях і воді тонка лінія губилась.
- */
-private fun districtLayer() = SymbolLayer(DistrictLayer, DistrictSource).withProperties(
-    PropertyFactory.symbolPlacement(Property.SYMBOL_PLACEMENT_LINE),
-    PropertyFactory.symbolSpacing(DistrictDotSpacing),
-    PropertyFactory.iconImage(DistrictDotIcon),
-    PropertyFactory.iconAllowOverlap(true),
-    PropertyFactory.iconIgnorePlacement(true)
-)
-
-private fun districtCasingLayer(colors: PoruchColors) = LineLayer(DistrictCasingLayer, DistrictSource).withProperties(
-    PropertyFactory.lineColor(colors.surface.toArgb()),
-    PropertyFactory.lineOpacity(0.7f),
-    PropertyFactory.lineWidth(7f),
-    PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND)
-)
-
-private const val DistrictDot = 3.5f
-private const val DistrictDotSpacing = 8f
-
 private const val DistrictMargin = 24
-
-/** Значок і порядок ставить ефект вибору в [EventMap]. */
-private fun pinLayer() = SymbolLayer(PinLayer, EventSource).withProperties(
-    PropertyFactory.iconAnchor(Property.ICON_ANCHOR_BOTTOM),
-    PropertyFactory.iconAllowOverlap(true),
-    PropertyFactory.iconIgnorePlacement(true)
-).withFilter(Expression.not(Expression.has("point_count")))
-
-private fun pinCountLayer(colors: PoruchColors) = SymbolLayer(PinCountLayer, EventSource).withProperties(
-    PropertyFactory.textField(Expression.toString(Expression.get("count"))),
-    PropertyFactory.textFont(arrayOf("Noto Sans Bold")),
-    PropertyFactory.textSize(11f),
-    PropertyFactory.textColor(colors.onBrand.toArgb()),
-    PropertyFactory.textHaloColor(colors.brand.toArgb()),
-    PropertyFactory.textHaloWidth(9f),
-    // Зсув у em (кегль 11) до правого верхнього кута корінця. Не translate: той у нахилі стискався з площиною мапи, і
-    // число сповзало на низ корінця.
-    PropertyFactory.textOffset(arrayOf(17f / 11f, -56f / 11f)),
-    PropertyFactory.textAllowOverlap(true),
-    PropertyFactory.textIgnorePlacement(true)
-).withFilter(
-    Expression.all(
-        Expression.not(Expression.has("point_count")),
-        Expression.gt(Expression.get("count"), Expression.literal(1))
-    )
-)
-
-private fun chosenPointLayer() = SymbolLayer(PointLayer, PointSource).withProperties(
-    PropertyFactory.iconImage(ChosenPointIcon),
-    PropertyFactory.iconAnchor(Property.ICON_ANCHOR_BOTTOM),
-    PropertyFactory.iconAllowOverlap(true)
-)
-
-private fun registerImages(context: Context, style: Style, colors: PoruchColors, density: Float) {
-    val surface = colors.surface.toArgb()
-    // З невідомою: її ключ порожній, і пін такої події бере нейтральний значок, а не зникає.
-    EventCategory.entries.forEach { category -> style.addImage(iconName(category), stubPinBitmap(context, category, density)) }
-    style.addImage(ChosenPointIcon, pinBitmap(context, categoryIcon(EventCategory.SOCIAL), colors.brand.toArgb(), surface, true, density))
-    style.addImage(DistrictDotIcon, dotBitmap(colors.ink.toArgb(), density))
-}
-
-private fun dotBitmap(color: Int, density: Float): Bitmap {
-    val size = (DistrictDot * density).toInt().coerceAtLeast(2)
-    return Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { bitmap ->
-        Canvas(bitmap).drawCircle(size / 2f, size / 2f, size / 2f, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
-    }
-}
-
-/**
- * Пін-корінець з превʼю: квадрат 38 жанрової фарби зі значком, ніжка й слід. З [label] — вибраний: 42, ширший, з часом і
- * назвою. Ніжка посередині картинки, бо мапа ставить центр низу на точку події.
- */
-private fun stubPinBitmap(context: Context, category: EventCategory, density: Float, label: String? = null, typeface: Typeface? = null): Bitmap {
-    val fill = genrePaint(category).toArgb()
-    val ink = genrePrint(category).toArgb()
-    val side = (if (label == null) 38f else 42f) * density
-    val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; textSize = 15f * density; this.typeface = typeface ?: Typeface.DEFAULT_BOLD }
-    val textWidth = label?.let { minOf(text.measureText(it), 180f * density) + 12f * density } ?: 0f
-    val stubWidth = side + textWidth
-    val stem = 14f * density
-    val foot = 8f * density
-    val pad = 8f * density
-    val width = ((stubWidth - side / 2 + pad) * 2).toInt()
-    val height = (pad + side + stem + foot / 2 + 3 * density).toInt()
-    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-    bitmap.density = context.resources.displayMetrics.densityDpi
-    val canvas = Canvas(bitmap)
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    val axis = width / 2f
-    val rect = RectF(axis - side / 2, pad, axis - side / 2 + stubWidth, pad + side)
-    val footY = rect.bottom + stem - 3 * density + foot / 2
-    paint.color = fill
-    canvas.drawRect(axis - density, rect.bottom - density, axis + density, rect.bottom + stem, paint)
-    paint.color = 0x40000000
-    canvas.drawCircle(axis, footY, foot / 2 + 3 * density, paint)
-    paint.color = fill
-    canvas.drawCircle(axis, footY, foot / 2, paint)
-    paint.setShadowLayer(7f * density, 0f, 6f * density, 0x59000000)
-    canvas.drawRoundRect(rect, 11f * density, 11f * density, paint)
-    paint.clearShadowLayer()
-    paint.style = Paint.Style.STROKE
-    paint.strokeWidth = 2f * density
-    paint.color = Paper.face.copy(alpha = if (label == null) 0.5f else 1f).toArgb()
-    val inner = RectF(rect).apply { inset(density, density) }
-    canvas.drawRoundRect(inner, 10f * density, 10f * density, paint)
-    val glyph = categoryIcon(category)
-    val box = 20f * density
-    canvas.save()
-    canvas.translate(rect.left + (side - box) / 2, rect.centerY() - box / 2)
-    canvas.scale(box / glyph.defaultWidth.value, box / glyph.defaultHeight.value)
-    paint.color = ink
-    glyph.root.drawInto(canvas, paint)
-    canvas.restore()
-    if (label != null) {
-        val shown = android.text.TextUtils.ellipsize(label, android.text.TextPaint(text), textWidth - 12f * density, android.text.TextUtils.TruncateAt.END)
-        val baseline = rect.centerY() - (text.ascent() + text.descent()) / 2
-        canvas.drawText(shown, 0, shown.length, rect.left + side, baseline, text)
-    }
-    return bitmap
-}
-
-/** Стос до трьох квитків жанрів кластера з гніздом під число (88 dp, як у превʼю). */
-private fun stackBitmap(context: Context, categories: List<EventCategory>, canvasColor: Int, inkColor: Int, density: Float): Bitmap {
-    val size = (88f * density).toInt()
-    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-    bitmap.density = context.resources.displayMetrics.densityDpi
-    val canvas = Canvas(bitmap)
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    val shown = categories.ifEmpty { listOf(EventCategory.UNKNOWN) }.take(3)
-    val tilts = floatArrayOf(-14f, 0f, 14f)
-    val shifts = floatArrayOf(-10f, 0f, 10f)
-    val center = size / 2f
-    shown.forEachIndexed { index, category ->
-        val slot = (index + (3 - shown.size) % 3).coerceAtMost(2)
-        canvas.save()
-        canvas.translate(center + shifts[index] * density, center)
-        canvas.rotate(tilts[slot])
-        val rect = RectF(-22f * density, -28f * density, 22f * density, 28f * density)
-        paint.style = Paint.Style.FILL
-        paint.color = genrePaint(category).toArgb()
-        paint.setShadowLayer(7f * density, 0f, 6f * density, 0x59000000)
-        canvas.drawRoundRect(rect, 10f * density, 10f * density, paint)
-        paint.clearShadowLayer()
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 2f * density
-        paint.color = Paper.face.copy(alpha = 0.5f).toArgb()
-        canvas.drawRoundRect(RectF(rect).apply { inset(density, density) }, 9f * density, 9f * density, paint)
-        canvas.restore()
-    }
-    paint.style = Paint.Style.FILL
-    paint.color = canvasColor
-    canvas.drawCircle(center, center, 20f * density, paint)
-    paint.color = inkColor
-    canvas.drawCircle(center, center, 17f * density, paint)
-    return bitmap
-}
-
-private fun pinBitmap(context: Context, glyph: ImageVector, hue: Int, surface: Int, selected: Boolean, density: Float): Bitmap {
-    val disc = (if (selected) 46f else 38f) * density
-    val pointer = 9f * density
-    val pad = 6f * density
-    val width = (disc + pad * 2).toInt()
-    val height = (disc + pointer + pad * 2).toInt()
-    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-    bitmap.density = context.resources.displayMetrics.densityDpi
-    val canvas = Canvas(bitmap)
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    val cx = width / 2f
-    val cy = pad + disc / 2f
-    val radius = disc / 2f
-    paint.color = if (selected) hue else surface
-    paint.setShadowLayer(5f * density, 0f, 2f * density, 0x40000000)
-    canvas.drawPath(Path().apply {
-        moveTo(cx - pointer * 0.6f, cy + radius - density)
-        lineTo(cx, cy + radius + pointer)
-        lineTo(cx + pointer * 0.6f, cy + radius - density)
-        close()
-    }, paint)
-    canvas.drawCircle(cx, cy, radius, paint)
-    paint.clearShadowLayer()
-    paint.style = Paint.Style.STROKE
-    paint.strokeWidth = 2.5f * density
-    paint.color = if (selected) surface else hue
-    canvas.drawCircle(cx, cy, radius - paint.strokeWidth / 2f, paint)
-    val size = (if (selected) 22f else 18f) * density
-    canvas.save()
-    canvas.translate(cx - size / 2f, cy - size / 2f)
-    canvas.scale(size / glyph.defaultWidth.value, size / glyph.defaultHeight.value)
-    paint.color = if (selected) surface else hue
-    glyph.root.drawInto(canvas, paint)
-    canvas.restore()
-    return bitmap
-}
-
-/** Растеризує вектор для піна. Кожен підшлях малюємо як задумано: контурні гліфи заливати не можна. */
-private fun VectorGroup.drawInto(canvas: Canvas, paint: Paint) {
-    forEach { node: VectorNode ->
-        when (node) {
-            is VectorPath -> {
-                if (node.stroke != null) {
-                    paint.style = Paint.Style.STROKE
-                    // Canvas уже масштабований під сітку гліфа, тож товщина лінії масштабується разом.
-                    paint.strokeWidth = node.strokeLineWidth
-                    paint.strokeCap = node.strokeLineCap.toAndroidCap()
-                    paint.strokeJoin = node.strokeLineJoin.toAndroidJoin()
-                } else {
-                    paint.style = Paint.Style.FILL
-                }
-                val path = PathParser().addPathNodes(node.pathData).toPath().asAndroidPath()
-                // Без even-odd внутрішні контури заливаються і гліф стає диском.
-                if (node.pathFillType == PathFillType.EvenOdd) path.fillType = Path.FillType.EVEN_ODD
-                canvas.drawPath(path, paint)
-            }
-            is VectorGroup -> node.drawInto(canvas, paint)
-        }
-    }
-}
-
-private fun StrokeCap.toAndroidCap() = when (this) {
-    StrokeCap.Round -> Paint.Cap.ROUND
-    StrokeCap.Square -> Paint.Cap.SQUARE
-    else -> Paint.Cap.BUTT
-}
-
-private fun StrokeJoin.toAndroidJoin() = when (this) {
-    StrokeJoin.Round -> Paint.Join.ROUND
-    StrokeJoin.Bevel -> Paint.Join.BEVEL
-    else -> Paint.Join.MITER
-}
