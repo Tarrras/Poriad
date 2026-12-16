@@ -150,16 +150,18 @@ struct DayPanel: View {
 struct RailTicket: View {
     let event: Event
     let open: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
+        let large = typeSize.isAccessibilitySize
         Button(action: open) {
             StubTicket(event: event) {
                 VStack(alignment: .leading, spacing: 6) {
                     CountdownChip(event: event, withinDays: 7)
                     Text(event.cardTitle)
                         .font(PoruchFont.ticket(20, .headline)).foregroundStyle(Palette.paperInk)
-                        .lineLimit(2).multilineTextAlignment(.leading)
+                        .lineLimit(large ? 5 : 2).multilineTextAlignment(.leading)
                     Text(eventPlace(event, withCity: false))
-                        .font(PoruchFont.caption.weight(.medium)).foregroundStyle(Palette.paperInkSoft).lineLimit(1)
+                        .font(PoruchFont.caption.weight(.medium)).foregroundStyle(Palette.paperInkSoft).lineLimit(large ? 3 : 1)
                 }
                 .padding(.horizontal, 14).padding(.vertical, 12)
             }
@@ -417,7 +419,7 @@ private struct FanTicket: View {
         Button(action: pick) {
             StubTicket(paint: paint(kind.category), stub: 96, radius: 18) {
                 VStack(spacing: 6) {
-                    Text(kind.time).font(PoruchFont.figure(44, .title)).monospacedDigit()
+                    Text(kind.time).font(PoruchFont.figure(44, .title)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                     Text(ukrainianWeekdays[kind.weekday - 1].uppercased())
                         .font(PoruchFont.ticket(12, .caption)).kerning(0.6).lineLimit(1).minimumScaleFactor(0.7)
                 }

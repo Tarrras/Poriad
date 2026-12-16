@@ -745,14 +745,10 @@ private struct PointPicker: View {
                 VStack(spacing: Space.md) {
                     HStack(spacing: Space.md) {
                         PoruchIcon(glyph: PoruchIcons.pin, size: 18).foregroundStyle(Palette.inkSecondary)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(editor.aimAddress.isEmpty ? Copy.point_searching : editor.aimAddress)
-                                .font(PoruchFont.bodyText)
-                                .foregroundStyle(editor.aimAddress.isEmpty ? Palette.inkTertiary : Palette.ink)
-                                .lineLimit(2)
-                            Text(Copy.choose_point_hint)
-                                .font(PoruchFont.caption).foregroundStyle(Palette.inkTertiary)
-                        }
+                        Text(editor.aimAddress.isEmpty ? Copy.point_searching : editor.aimAddress)
+                            .font(PoruchFont.bodyText)
+                            .foregroundStyle(editor.aimAddress.isEmpty ? Palette.inkTertiary : Palette.ink)
+                            .lineLimit(2)
                         Spacer(minLength: 0)
                     }
                     PrimaryButton(title: Copy.apply) {

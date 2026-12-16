@@ -95,11 +95,13 @@ struct PanelButtonLabel: View {
 struct MineRow<Note: View>: View {
     let event: Event
     @ViewBuilder let note: () -> Note
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         StubTicket(event: event, stub: 76, timeSize: 28, radius: 16, face: Palette.surface, edged: true) {
             VStack(alignment: .leading, spacing: 7) {
-                Text(event.displayTitle).font(PoruchFont.ticket(20)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(event.displayTitle).font(PoruchFont.ticket(20)).foregroundStyle(Palette.ink)
+                    .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                 note()
             }
             .padding(.horizontal, 16).padding(.vertical, 12)
