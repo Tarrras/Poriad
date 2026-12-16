@@ -152,20 +152,23 @@ extension EnvironmentValues {
         // Після графа: збережена відмова від аналітики діє з першої події. Без мережевого автозбору (URL несуть id);
         // replay ховає весь текст.
         if let key = info["AMPLITUDE_API_KEY"] as? String, !key.isEmpty {
-            let amplitude = Amplitude(configuration: Configuration(
-                apiKey: key, optOut: !PoruchAnalytics.shared.enabled,
-                autocapture: AutocaptureOptions.all.subtracting(.networkTracking)
-            ))
-            amplitude.add(plugin: AmplitudeSwiftSessionReplayPlugin(sampleRate: 1, maskLevel: .conservative))
-            let firebaseSink = PoruchAnalytics.shared.sink
-            PoruchAnalytics.shared.sink = { name, params in
-                firebaseSink?(name, params)
-                amplitude.track(eventType: name, eventProperties: params)
-            }
-            let firebase = PoruchAnalytics.shared.collection
-            PoruchAnalytics.shared.collection = { enabled in
-                firebase?(enabled)
-                amplitude.optOut = !enabled.boolValue
+            // Після першого кадру: Amplitude з replay налаштовується довго. Події до того йдуть лише у Firebase.
+            Task { @MainActor in
+                let amplitude = Amplitude(configuration: Configuration(
+                    apiKey: key, optOut: !PoruchAnalytics.shared.enabled,
+                    autocapture: AutocaptureOptions.all.subtracting(.networkTracking)
+                ))
+                amplitude.add(plugin: AmplitudeSwiftSessionReplayPlugin(sampleRate: 0.2, maskLevel: .conservative))
+                let firebaseSink = PoruchAnalytics.shared.sink
+                PoruchAnalytics.shared.sink = { name, params in
+                    firebaseSink?(name, params)
+                    amplitude.track(eventType: name, eventProperties: params)
+                }
+                let firebase = PoruchAnalytics.shared.collection
+                PoruchAnalytics.shared.collection = { enabled in
+                    firebase?(enabled)
+                    amplitude.optOut = !enabled.boolValue
+                }
             }
         } else {
             PoruchLog.shared.w(tag: "analytics") { "Amplitude API key missing — analytics disabled" }

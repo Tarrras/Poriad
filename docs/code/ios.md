@@ -267,9 +267,10 @@ ID token bound to a nonce from `idTokenNonce()`. `AppleReauthorization` gets a f
 account deletion so the server can revoke Apple tokens. Email uses one-time codes (resend ≥ 60 s).
 
 **Analytics & crashes**. Events come from Kotlin through `PoruchAnalytics.shared.sink` (Firebase, plus
-Amplitude in prod only); the profile opt-out flows through `PoruchAnalytics.shared.collection`, which is called
-immediately with the current value. Amplitude network autocapture is off (URLs carry ids); Session Replay masks
-all text, and avatars are blocked explicitly (`amp_setBlocked`). Crashlytics non-fatals group by `NSError.domain`
+Amplitude in prod only, set up in a main-actor `Task` after launch, so the first events reach only Firebase); the
+profile opt-out flows through `PoruchAnalytics.shared.collection`, which is called
+immediately with the current value. Amplitude network autocapture is off (URLs carry ids); Session Replay records
+20 % of sessions (`sampleRate: 0.2`) and masks all text, and avatars are blocked explicitly (`amp_setBlocked`). Crashlytics non-fatals group by `NSError.domain`
 and carry only a safe summary. No names or free text go to analytics or logs.
 
 **Media & files**. `CachedImage`/`ThumbnailCache` downsample with ImageIO into an `NSCache` (64 MB + 32 MB
