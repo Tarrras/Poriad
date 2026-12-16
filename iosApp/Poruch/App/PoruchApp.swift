@@ -153,8 +153,8 @@ struct RootView: View {
                 OnboardingView()
             } else {
                 app
-                    // Одразу після онбордингу: стос чекає на місто.
-                    .onAppear { location.request() }
+                    // Одразу після онбордингу: стос чекає на місто. Обране в онбордингу руками — без системного питання.
+                    .onAppear { if model.app.cityChosen() { location.skip() } else { location.request() } }
                     .task { digestAsk = await DigestPrompt.due(digestEnabled: root.digestEnabled) }
                     .task { await openFirstDeck() }
                     .fullScreenCover(item: $deck) { DeckView(cards: $0.events) { deck = nil } }

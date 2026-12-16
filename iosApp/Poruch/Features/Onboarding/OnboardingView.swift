@@ -23,6 +23,9 @@ struct OnboardingView: View {
     @State private var artists: [String: PopularArtist] = [:]
     @State private var places: Set<Int64> = []
     @State private var citySearch = false
+    @State private var city = CityAnswer()
+    /// Свій, а не кореня: той питає вже на головній, і лише коли місто не обрали руками.
+    @StateObject private var finder = LocationFinder()
     /// Лише перший замір: клавіатура поля «Знайти артиста» стискає корінь, і чипи інакше зникали б посеред вибору.
     @State private var short: Bool?
     @State private var forward = true
@@ -38,7 +41,7 @@ struct OnboardingView: View {
                         switch step {
                         case .welcome: welcome
                         case .purpose: purposeStep
-                        case .city: EmptyView()
+                        case .city: cityStep
                         case .interests: interestsStep
                         case .times: timesStep
                         case .follow: followStep
@@ -62,7 +65,7 @@ struct OnboardingView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onGeometryChange(for: Bool.self) { $0.size.height <= 700 } action: { if short == nil { short = $0 } }
         .background(Palette.canvas.ignoresSafeArea())
-        // Геолокацію питаємо після «Готово», тож артисти — по країні.
+        // Артисти по країні, доки крок «Де шукаємо?» не назве місто.
         .task {
             model.app.loadPopularArtists(everywhere: true)
             askPush = await NotificationPermission.askable()
@@ -124,6 +127,16 @@ struct OnboardingView: View {
     @ViewBuilder private func bottomBar(_ steps: [OnboardingStep]) -> some View {
         if step == .purpose {
             EmptyView()
+        } else if step == .city && (city.place == .ask || city.place == .finding) {
+            let finding = city.place == .finding
+            VStack(spacing: 6) {
+                InkButton(title: finding ? Copy.onboarding_city_locating : Copy.onboarding_city_locate, wide: true,
+                          glyph: PoruchIcons.myLocation) { locate() }
+                    .opacity(finding ? 0.6 : 1)
+                Button(Copy.onboarding_city_pick) { withMotion(Motion.ease(0.55)) { city.place = .pick } }
+                    .font(PoruchFont.ticket(18)).foregroundStyle(Palette.inkSecondary)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+            }
         } else if step == .push {
             VStack(spacing: 6) {
                 InkButton(title: Copy.onboarding_push_enable, wide: true) {
@@ -163,6 +176,7 @@ struct OnboardingView: View {
         case .times: times.map { slotEvening($0) ? PanelTone.violet.fill : PanelTone.yellow.fill }
         case .follow: Array(repeating: paint(.music), count: artists.count) + Array(repeating: paint(.social), count: places.count)
         case .kind: templates.map { paint($0.category) }
+        case .city: city.city.map { [paint(cityPaint($0.name))] } ?? []
         default: []
         }
     }
@@ -170,6 +184,7 @@ struct OnboardingView: View {
     private var pickedText: String {
         let count = pickedColors.count
         guard count > 0 else { return "" }
+        if step == .city { return city.city?.name ?? "" }
         if step == .kind, purpose == .firstMeetup, let template = templates.first { return label(template) }
         return step == .follow ? Copy.onboarding_following("\(count)") : Copy.onboarding_picked("\(count)")
     }
@@ -300,6 +315,13 @@ struct OnboardingView: View {
     }
 
     private func advance() {
+        // «Далі» без вибору: лишається поточне місто, але вже обране, тож головна не питає про геолокацію.
+        if step == .city, city.choice == nil, let current = model.state?.city {
+            let kept = CityResult(name: current.name, latitude: current.latitude, longitude: current.longitude)
+            city.city = kept
+            city.choice = .kept
+            model.app.chooseCity(city: kept, located: false)
+        }
         model.app.onboardingStep(step: step, detail: stepDetail)
         if let index = steps.firstIndex(of: step), index + 1 < steps.count {
             go(steps[index + 1])
@@ -317,11 +339,63 @@ struct OnboardingView: View {
             purpose: purpose, interests: interests, times: times, crowd: crowd, templates: templates, seats: Int32(seats),
             addressHidden: addressHidden, approve: approve, often: often, organizer: organizer,
             artists: Array(artists.values), artistsShown: Int32(shown), districts: districts.filter { places.contains($0.id) },
-            city: nil
+            city: city.choice
         )
     }
 
     private func finish() { model.app.finishOnboarding(answers: answers) }
+
+    // MARK: Місто
+
+    private var cityStep: some View {
+        VStack(spacing: 14) {
+            CityCard(answer: city) { withMotion(Motion.ease(0.55)) { city.place = .pick } }
+            if city.place == .pick {
+                CityTiles(answer: $city, suggestions: model.root.citySuggestions, search: { model.app.searchCity(query: $0) },
+                          choose: chooseCity)
+                    .padding(.horizontal, 4)
+                    .transition(.opacity.animation(reduceMotion ? nil : Motion.ease(0.35).delay(0.15)))
+            }
+        }
+        .padding(.horizontal, -4).padding(.top, 16).padding(.bottom, Space.sm)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private func locate() {
+        guard city.place != .finding else { return }
+        withMotion(Motion.ease(0.55)) {
+            city.place = .finding
+            city.notice = nil
+        }
+        finder.request()
+        Task {
+            let started = ContinuousClock.now
+            for await settled in finder.$settled.values where settled { break }
+            // Не менше ~800 мс: інакше «Шукаємо…» лише блимне.
+            try? await Task.sleep(until: started + .milliseconds(reduceMotion ? 0 : 800), clock: .continuous)
+            // Тим часом людина могла сама перейти до списку.
+            guard city.place == .finding else { return }
+            // «Поруч зі мною» — геокодер не назвав місто: на штампі це не місто.
+            if let found = finder.city, found.name != Copy.nearby {
+                chooseCity(found, .located)
+            } else {
+                withMotion(Motion.ease(0.55)) {
+                    city.place = .pick
+                    city.notice = finder.denied ? Copy.onboarding_city_denied : Copy.onboarding_city_failed
+                }
+            }
+        }
+    }
+
+    private func chooseCity(_ found: CityResult, _ choice: CityChoice) {
+        withMotion(Motion.ease(0.55)) {
+            if choice == .located { city.place = .found }
+            city.city = found
+            city.choice = choice
+            city.hop += 1
+        }
+        model.app.chooseCity(city: found, located: choice == .located)
+    }
 
     private func label(_ template: MeetupTemplate) -> String {
         meetupTemplates.first { $0.template == template }?.label ?? categoryName(template.category)
@@ -495,12 +569,17 @@ struct OnboardingView: View {
     private func pushNotes(_ role: Purpose) -> [PushNote] {
         if role == .find {
             let artist = artists.values.first?.name ?? model.root.popularArtists?.first?.name
+            let inCity = HomeLocation.companion.where(city: model.root.cityName)
             return [
                 PushNote(category: .comedy, tag: Copy.onboarding_push_tag_soon, title: categoryName(.comedy), body: Copy.onboarding_push_soon),
                 PushNote(category: .art, tag: Copy.onboarding_push_tag_change, title: Copy.onboarding_push_moved_title, body: Copy.onboarding_push_moved)
-            ] + (artist.map { [PushNote(category: .music, tag: Copy.onboarding_push_tag_follow, title: Copy.onboarding_push_artist_near($0),
-                                        body: Copy.onboarding_push_artist_when)] } ?? []) + [
-                PushNote(category: .social, tag: Copy.onboarding_push_tag_near, title: Copy.onboarding_push_near_title, body: Copy.onboarding_push_near)
+            ] + (artist.map { name in
+                [PushNote(category: .music, tag: Copy.onboarding_push_tag_follow,
+                          title: inCity.map { Copy.onboarding_push_artist(name, $0) } ?? Copy.onboarding_push_artist_near(name),
+                          body: Copy.onboarding_push_artist_when)]
+            } ?? []) + [
+                PushNote(category: .social, tag: Copy.onboarding_push_tag_near, title: Copy.onboarding_push_near_title,
+                         body: districts.first.map { Copy.onboarding_push_near_in($0.shortName) } ?? Copy.onboarding_push_near)
             ]
         }
         let (category, title): (EventCategory, String) = role == .organize
