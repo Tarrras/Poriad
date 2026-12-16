@@ -269,7 +269,7 @@ struct FollowChip: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 if let avatar {
-                    Text(initials(name)).font(PoruchFont.ticket(13)).foregroundStyle(paintInk(avatar))
+                    Text(Faces.shared.initials(name: name)).font(PoruchFont.ticket(13)).foregroundStyle(paintInk(avatar))
                         .frame(width: 34, height: 34).background(paint(avatar), in: Circle())
                         .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 }
@@ -287,18 +287,4 @@ struct FollowChip: View {
         .buttonStyle(PressableStyle())
         .accessibilityAddTraits(on ? .isSelected : [])
     }
-}
-
-/// «Христина Соловій» → «ХС», «Kalush» → «KA».
-func initials(_ name: String) -> String {
-    let words = name.split(whereSeparator: { $0.isWhitespace || $0 == "-" }).filter { $0.first?.isLetter == true }
-    guard let first = words.first else { return "" }
-    let pair = words.count > 1 ? "\(first.prefix(1))\(words.last!.prefix(1))" : String(first.prefix(2))
-    return pair.uppercased()
-}
-
-/// Фарба аватарки з ініціалами (палітра превʼю): стабільна від id (сума скалярів, не `hashValue` — той міняється між запусками).
-func avatarPaint(_ id: String) -> EventCategory {
-    let paints: [EventCategory] = [.music, .sport, .comedy, .art, .food, .cinema, .outdoors]
-    return paints[id.unicodeScalars.reduce(0) { $0 + Int($1.value) } % paints.count]
 }

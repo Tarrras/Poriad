@@ -97,7 +97,7 @@ struct PopularArtistChips: View {
     private func chip(_ artist: PopularArtist) -> AnyView {
         let followed = model.state?.isFollowing(kind: .artist, targetId: artist.artistId) == true
         if avatars {
-            return AnyView(FollowChip(name: artist.name, avatar: avatarPaint(artist.artistId), on: followed || picked[artist.artistId] != nil) {
+            return AnyView(FollowChip(name: artist.name, avatar: Faces.shared.paint(id: artist.artistId), on: followed || picked[artist.artistId] != nil) {
                 picked[artist.artistId] = picked[artist.artistId] == nil ? artist : nil
             }
             .disabled(followed))

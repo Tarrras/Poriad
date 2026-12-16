@@ -350,10 +350,10 @@ struct InitialAvatar: View {
     let size: CGFloat
 
     var body: some View {
-        let tone = avatarPaint(id)
+        let tone = Faces.shared.paint(id: id)
         ZStack {
             Circle().fill(paint(tone))
-            Text(name.trimmingCharacters(in: .whitespaces).prefix(1).uppercased())
+            Text(Faces.shared.initials(name: name))
                 .font(PoruchFont.ticket(size * 0.4, .headline)).foregroundStyle(paintInk(tone))
             if url != nil { Avatar(name: name, url: url, size: size) }
         }
@@ -401,14 +401,14 @@ struct HallSeats: View {
     private func seat(_ kind: SeatKind, index: Int) -> some View {
         let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
         let person = kind == .via && index < attendees.count ? attendees[index] : nil
-        let tone = avatarPaint(person?.userId ?? "\(index)")
+        let tone = Faces.shared.paint(id: person?.userId ?? "\(index)")
         return ZStack(alignment: .top) {
             switch kind {
             case .via:
                 shape.fill(paint(tone))
                 // Імені ще нема (учасники не прийшли або їх понад список) — гліф людини замість ініціала.
-                if let name = person?.name, !name.isEmpty {
-                    Text(String(name.prefix(1)).uppercased())
+                if let name = person?.name, !Faces.shared.initials(name: name).isEmpty {
+                    Text(Faces.shared.initials(name: name))
                         .font(PoruchFont.ticket(15)).foregroundStyle(paintInk(tone)).frame(maxHeight: .infinity)
                 } else {
                     PoruchIcon(glyph: PoruchIcons.person, size: 15).foregroundStyle(paintInk(tone)).frame(maxHeight: .infinity)
