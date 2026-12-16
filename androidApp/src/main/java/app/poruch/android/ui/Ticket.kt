@@ -21,9 +21,7 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.PathOperation
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawOutline
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.platform.LocalDensity
@@ -94,6 +92,38 @@ data class TicketShape(
             if (punched) hole(size.width - length / 2, 16.dp.toPx(), 5.dp)
         }
         val body = Path().apply { addRoundRect(RoundRect(size.toRect(), CornerRadius(radius.toPx()))) }
+        Outline.Generic(Path.combine(PathOperation.Difference, body, cuts))
+    }
+}
+
+/**
+ * Половина квитка, що відривається: заокруглена з боку від відриву, з півкружками вирізу на краю відриву. [vertical] —
+ * половини одна над одною; [first] — верхня (ліва), інакше нижня (права).
+ */
+data class HalfTicketShape(val first: Boolean, val vertical: Boolean, val radius: Dp, val notch: Dp) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline = with(density) {
+        val r = CornerRadius(radius.toPx())
+        val rect = size.toRect()
+        val body = Path().apply {
+            addRoundRect(
+                when {
+                    vertical && first -> RoundRect(rect, topLeft = r, topRight = r)
+                    vertical -> RoundRect(rect, bottomLeft = r, bottomRight = r)
+                    first -> RoundRect(rect, topLeft = r, bottomLeft = r)
+                    else -> RoundRect(rect, topRight = r, bottomRight = r)
+                }
+            )
+        }
+        val n = notch.toPx()
+        val cuts = Path().apply {
+            if (vertical) {
+                val y = if (first) size.height else 0f
+                addOval(Rect(Offset(0f, y), n)); addOval(Rect(Offset(size.width, y), n))
+            } else {
+                val x = if (first) size.width else 0f
+                addOval(Rect(Offset(x, 0f), n)); addOval(Rect(Offset(x, size.height), n))
+            }
+        }
         Outline.Generic(Path.combine(PathOperation.Difference, body, cuts))
     }
 }
@@ -187,7 +217,8 @@ fun Ticket(
             perforation(
                 colors.canvas,
                 if (vertical) Offset(inset, at) else Offset(at, inset),
-                if (vertical) Offset(size.width - inset, at) else Offset(at, size.height - inset)
+                if (vertical) Offset(size.width - inset, at) else Offset(at, size.height - inset),
+                2.5.dp.toPx(), 6.dp.toPx()
             )
             // Контур малюється під обрізкою, тож видно внутрішню половину: ширина подвоєна.
             if (outline != null) drawOutline(
@@ -208,11 +239,6 @@ fun Ticket(
     }
 }
 
-internal fun DrawScope.perforation(color: Color, start: Offset, end: Offset) = drawLine(
-    color, start, end, strokeWidth = 2.5.dp.toPx(), cap = StrokeCap.Round,
-    pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.1.dp.toPx(), 6.dp.toPx()))
-)
-
 /** Нульової ширини: стоїть між частинами ряду, тягнеться на його висоту. */
 @Composable
 fun TearLine() {
@@ -220,7 +246,7 @@ fun TearLine() {
     Spacer(
         Modifier.fillMaxHeight().width(0.dp).drawBehind {
             val inset = 11.dp.toPx()
-            perforation(canvas, Offset(0f, inset), Offset(0f, size.height - inset))
+            perforation(canvas, Offset(0f, inset), Offset(0f, size.height - inset), 2.5.dp.toPx(), 6.dp.toPx())
         }
     )
 }

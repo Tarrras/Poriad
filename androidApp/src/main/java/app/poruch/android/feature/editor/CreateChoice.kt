@@ -35,29 +35,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawOutline
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.PathOperation
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -83,6 +68,8 @@ import app.poruch.domain.EventCategory
 import app.poruch.domain.MeetupTemplate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import app.poruch.android.ui.HalfTicketShape
+import app.poruch.android.ui.perforation
 
 /** [onChoice]: true — своя зустріч, false — компанія на подію з афіші, null — шторку закрили. */
 @Composable
@@ -171,7 +158,7 @@ private fun OwnTicket(modifier: Modifier, onTorn: () -> Unit) {
                     val outline = START_HALF.createOutline(size, layoutDirection, this)
                     onDrawBehind { drawOutline(outline, paint) }
                 }
-                .perforation()
+                .perforation(Paper.face, 0.dp, across = true, fromEnd = true, inset = 13.dp)
                 .decorative()
         ) {
             Icon(categoryIcon(template.category), null, Modifier.align(Alignment.Center).size(34.dp), tint = print)
@@ -210,40 +197,6 @@ private fun ChoiceFace(title: Int, hint: Int, ink: Color, soft: Color) =
         Text(stringResource(hint), style = MaterialTheme.typography.bodyMedium, color = soft)
     }
 
-/** Крапки паперу по правому краю корінця, як у [LiveTicket]. */
-private fun Modifier.perforation(): Modifier = drawWithContent {
-    drawContent()
-    val dot = 3.dp.toPx()
-    val from = 10.dp.toPx() + dot
-    drawLine(
-        Paper.face, Offset(size.width, from), Offset(size.width, size.height - from), strokeWidth = dot, cap = StrokeCap.Round,
-        pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, dot * 2))
-    )
-}
-
-private val START_HALF = HalfTicket(start = true)
-private val END_HALF = HalfTicket(start = false)
-
-/** Половина квитка, що відривається: заокруглена з одного боку, з півкружком вирізу на краю відриву. */
-private class HalfTicket(private val start: Boolean) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline = with(density) {
-        val round = CornerRadius(CHOICE_RADIUS.toPx())
-        val notch = 10.dp.toPx()
-        val body = Path().apply {
-            addRoundRect(
-                if (start) RoundRect(size.toRect(), topLeft = round, bottomLeft = round)
-                else RoundRect(size.toRect(), topRight = round, bottomRight = round)
-            )
-        }
-        val x = if (start) size.width else 0f
-        val cuts = Path().apply {
-            addOval(Rect(Offset(x, 0f), notch))
-            addOval(Rect(Offset(x, size.height), notch))
-        }
-        Outline.Generic(Path.combine(PathOperation.Difference, body, cuts))
-    }
-}
-
 /** Квитки заходять знизу з нахилом, по черзі (`.dealA` превʼю): 110 вниз, пружина 0,7 с. */
 @Composable
 internal fun Modifier.dealtUp(delayMs: Int, tilt: Float): Modifier {
@@ -263,6 +216,8 @@ internal fun Modifier.dealtUp(delayMs: Int, tilt: Float): Modifier {
 
 private val CHOICE_HEIGHT = 170.dp
 private val CHOICE_RADIUS = 20.dp
+private val START_HALF = HalfTicketShape(first = true, vertical = false, radius = CHOICE_RADIUS, notch = 10.dp)
+private val END_HALF = HalfTicketShape(first = false, vertical = false, radius = CHOICE_RADIUS, notch = 10.dp)
 private const val FLIP_MS = 1700L
 private const val TEAR_MS = 380
 private const val DEAL_MS = 700

@@ -93,6 +93,8 @@ import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.DrawScope
 
 // Живі сцени «Корінця» (docs/design-live.md «Компоненти», «Правила руху»): усе рухоме бере справжні дані, стоїть поза
 // екраном і у фоні, а «зменшити рух» показує підсумковий кадр.
@@ -125,14 +127,13 @@ fun LiveTicket(
             val dot = 3.dp.toPx()
             val at = if (vertical) size.height - length.toPx() else length.toPx()
             val from = notch.toPx() + dot
-            val dots = PathEffect.dashPathEffect(floatArrayOf(0.01f, dot * 2))
             onDrawWithContent {
                 drawContent()
-                drawLine(
+                perforation(
                     face,
                     if (vertical) Offset(from, at) else Offset(at, from),
                     if (vertical) Offset(size.width - from, at) else Offset(at, size.height - from),
-                    strokeWidth = dot, cap = StrokeCap.Round, pathEffect = dots
+                    dot
                 )
             }
         }
@@ -183,6 +184,29 @@ fun StubClock(
             maxLines = 2
         )
     }
+}
+
+private val dotEffects = HashMap<Long, PathEffect>()
+
+/**
+ * Перфорація «Корінця»: круглі крапки діаметром [dot] з проміжком [gap]. Ефект штриха кешується на розмір: кадр його не
+ * створює. Малювання — на головному потоці, тож без синхронізації.
+ */
+fun DrawScope.perforation(color: Color, start: Offset, end: Offset, dot: Float = 3.dp.toPx(), gap: Float = dot * 2) {
+    val key = (dot.toRawBits().toLong() shl 32) or (gap.toRawBits().toLong() and 0xffffffffL)
+    val effect = dotEffects.getOrPut(key) { PathEffect.dashPathEffect(floatArrayOf(0.01f, gap)) }
+    drawLine(color, start, end, strokeWidth = dot, cap = StrokeCap.Round, pathEffect = effect)
+}
+
+/** Крапки паперу між корінцем і обличчям. [across] — лінія вертикальна на [at] від початку (чи кінця, [fromEnd]). */
+fun Modifier.perforation(color: Color, at: Dp, across: Boolean, fromEnd: Boolean = false, inset: Dp = 10.dp) = drawWithContent {
+    drawContent()
+    val dot = 3.dp.toPx()
+    val edge = if (across) size.width else size.height
+    val p = if (fromEnd) edge - at.toPx() else at.toPx()
+    val i = inset.toPx()
+    val (start, end) = if (across) Offset(p, i) to Offset(p, size.height - i) else Offset(i, p) to Offset(size.width - i, p)
+    perforation(color, start, end, dot)
 }
 
 /** Слово на корінці: Condensed 800 великими з розрядкою .06em. */

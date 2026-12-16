@@ -5,8 +5,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -75,6 +73,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import app.poruch.android.ui.perforation
 
 @Composable
 fun ChatScreen(state: ChatState, onIntent: (ChatIntent) -> Unit) {
@@ -170,10 +169,7 @@ private fun Header(state: ChatState, onIntent: (ChatIntent) -> Unit) {
     Row(
         Modifier.fillMaxWidth().drawBehind {
             val dot = 3.dp.toPx()
-            drawLine(
-                line, Offset(Spacing.page.toPx(), size.height - dot / 2), Offset(size.width - Spacing.page.toPx(), size.height - dot / 2), dot,
-                cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, dot * 2))
-            )
+            perforation(line, Offset(Spacing.page.toPx(), size.height - dot / 2), Offset(size.width - Spacing.page.toPx(), size.height - dot / 2), dot)
         }.padding(start = Spacing.page, end = Spacing.page, top = Spacing.sm, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -207,10 +203,7 @@ private fun EventStub(event: Event, title: String, onClick: () -> Unit) {
         Box(
             Modifier.fillMaxSize().background(genrePaint(event.category)).drawBehind {
                 val dot = 2.dp.toPx()
-                drawLine(
-                    Paper.face, Offset(0f, dot / 2), Offset(size.width, dot / 2), dot,
-                    cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, dot * 2))
-                )
+                perforation(Paper.face, Offset(0f, dot / 2), Offset(size.width, dot / 2), dot)
             },
             contentAlignment = Alignment.Center
         ) { Text(hour, style = heavy(19f, 19f).copy(fontFeatureSettings = "tnum"), color = genrePrint(event.category)) }
@@ -366,7 +359,7 @@ private fun DayLabel(day: LocalDate) {
     val line = colors.hairline
     val dotted = Modifier.height(3.dp).drawBehind {
         val dot = size.height
-        drawLine(line, Offset(0f, dot / 2), Offset(size.width, dot / 2), dot, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, dot * 2)))
+        perforation(line, Offset(0f, dot / 2), Offset(size.width, dot / 2), dot)
     }
     Row(
         Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 18.dp, bottom = 6.dp),

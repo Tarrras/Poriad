@@ -7,8 +7,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.pluralStringResource
@@ -70,6 +68,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import kotlinx.coroutines.delay
+import app.poruch.android.ui.perforation
 
 @Composable
 fun DetailScreen(state: DetailState, onIntent: (DetailIntent) -> Unit, focusRequests: Boolean = false) {
@@ -342,10 +341,7 @@ internal fun StickyAction(
             .then(if (colors.dark) Modifier.border(1.dp, colors.hairline, shape) else Modifier)
             .drawBehind {
                 val dot = 3.dp.toPx()
-                drawLine(
-                    line, Offset(22.dp.toPx(), 7.dp.toPx()), Offset(size.width - 22.dp.toPx(), 7.dp.toPx()), dot,
-                    cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, dot * 2))
-                )
+                perforation(line, Offset(22.dp.toPx(), 7.dp.toPx()), Offset(size.width - 22.dp.toPx(), 7.dp.toPx()), dot)
             }
             .padding(start = 18.dp, end = 14.dp, top = 20.dp, bottom = 16.dp)
     ) {

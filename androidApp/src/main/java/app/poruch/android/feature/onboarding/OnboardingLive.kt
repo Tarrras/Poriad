@@ -59,8 +59,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
@@ -110,6 +108,7 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 import kotlin.math.abs
+import app.poruch.android.ui.perforation
 
 // Живі сцени онбордингу з превʼю Onboarding: усе рухоме — разова пружина, «зменшити рух» показує підсумковий кадр.
 
@@ -122,17 +121,6 @@ private fun <T> bouncy(bounce: Float = 0.25f) = spring<T>(dampingRatio = 1f - bo
 /** Тихий фон фарби на поверхні: `color-mix(фарба N%, surface)`. */
 @Composable
 internal fun tint(paint: Color, amount: Float): Color = paint.copy(alpha = amount).compositeOver(Poruch.colors.surface)
-
-/** Крапки паперу між корінцем і обличчям. [across] — лінія вертикальна на [at] від початку (чи кінця, [fromEnd]). */
-internal fun Modifier.perforation(color: Color, at: Dp, across: Boolean, fromEnd: Boolean = false, inset: Dp = 10.dp) = drawWithContent {
-    drawContent()
-    val dot = 3.dp.toPx()
-    val edge = if (across) size.width else size.height
-    val p = if (fromEnd) edge - at.toPx() else at.toPx()
-    val i = inset.toPx()
-    val (start, end) = if (across) Offset(p, i) to Offset(p, size.height - i) else Offset(i, p) to Offset(size.width - i, p)
-    drawLine(color, start, end, strokeWidth = dot, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, dot * 2)))
-}
 
 @Composable
 internal fun BrandMark(size: Dp, modifier: Modifier = Modifier) = Image(
@@ -438,14 +426,17 @@ internal fun PickedStack(paints: List<Color>, text: String, modifier: Modifier =
 private val TILTS = listOf(-10f, 6f, -4f, 9f, -7f, 4f)
 
 /** «Почнімо з малого»: квиток першої зустрічі слухається місць, адреси й схвалення під ним. */
+private val FIRST_MEET_SHAPE = TicketShape(96.dp, radius = Corner.ticketLarge, notch = 9.dp)
+
 @Composable
 internal fun FirstMeetTicket(category: EventCategory, label: String, genre: String, seats: Int, hidden: Boolean, approve: Boolean) {
     val paint = genrePaint(category)
     val print = genrePrint(category)
     val blur by animateDpAsState(if (hidden) 5.dp else 0.dp, live(tween(400)), label = "address-blur")
     val badge by animateFloatAsState(if (approve) 1f else 0f, live(tween(450, easing = Motion.springy)), label = "badge")
-    val shape = TicketShape(96.dp, radius = Corner.ticketLarge, notch = 9.dp)
-    Row(Modifier.fillMaxWidth().heightIn(min = 150.dp).height(IntrinsicSize.Min).shadow(16.dp, shape).clip(shape).background(Paper.face).clearAndSetSemantics { }) {
+    val shape = FIRST_MEET_SHAPE
+    // Неопукла форма: `.shadow` до API 29 її не малює.
+    Row(Modifier.fillMaxWidth().heightIn(min = 150.dp).height(IntrinsicSize.Min).paperDrop(shape).clip(shape).background(Paper.face).clearAndSetSemantics { }) {
         Column(Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 GenreTag(genre, paint, print, size = 11f)

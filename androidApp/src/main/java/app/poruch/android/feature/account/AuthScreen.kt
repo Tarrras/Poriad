@@ -38,17 +38,8 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathOperation
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -78,8 +69,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.poruch.android.R
@@ -88,6 +77,8 @@ import app.poruch.android.ui.*
 import app.poruch.domain.AccountRules
 import app.poruch.domain.EventCategory
 import kotlinx.coroutines.delay
+import app.poruch.android.ui.HalfTicketShape
+import app.poruch.android.ui.perforation
 
 private enum class AuthStep { EMAIL, CODE, PASSWORD, RESET, SENT, AGE, NAME, DONE }
 
@@ -274,7 +265,7 @@ internal fun AuthTicket(
                 .drawWithContent { clipRect(bottom = size.height * printed.value) { this@drawWithContent.drawContent() } }
         ) {
             Column(
-                Modifier.fillMaxWidth().clip(HalfTicket(top = true)).background(Paper.face)
+                Modifier.fillMaxWidth().clip(TOP_HALF).background(Paper.face)
                     .semantics(mergeDescendants = true) { heading() }
                     .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 22.dp)
             ) {
@@ -292,8 +283,8 @@ internal fun AuthTicket(
                         translationX = 18.dp.toPx() * tear; translationY = 90.dp.toPx() * tear
                         rotationZ = 9f * tear; alpha = 1f - tear
                     }
-                    .clip(HalfTicket(top = false)).background(paint)
-                    .drawBehind { dots(Paper.face, Offset(13.dp.toPx(), 1.5.dp.toPx()), Offset(size.width - 13.dp.toPx(), 1.5.dp.toPx())) }
+                    .clip(BOTTOM_HALF).background(paint)
+                    .drawBehind { perforation(Paper.face, Offset(13.dp.toPx(), 1.5.dp.toPx()), Offset(size.width - 13.dp.toPx(), 1.5.dp.toPx())) }
                     .heightIn(min = 118.dp)
             ) {
                 Row(
@@ -322,20 +313,8 @@ internal fun AuthTicket(
     }
 }
 
-/** Половина квитка: заокруглені кути з одного боку, півкола вирізу — на лінії відриву. */
-private class HalfTicket(private val top: Boolean) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline = with(density) {
-        val r = CornerRadius(26.dp.toPx())
-        val rect = size.toRect()
-        val body = Path().apply {
-            addRoundRect(if (top) RoundRect(rect, topLeft = r, topRight = r) else RoundRect(rect, bottomLeft = r, bottomRight = r))
-        }
-        val y = if (top) size.height else 0f
-        val notch = 13.dp.toPx()
-        val cuts = Path().apply { addOval(Rect(Offset(0f, y), notch)); addOval(Rect(Offset(size.width, y), notch)) }
-        Outline.Generic(Path.combine(PathOperation.Difference, body, cuts))
-    }
-}
+private val TOP_HALF = HalfTicketShape(first = true, vertical = true, radius = 26.dp, notch = 13.dp)
+private val BOTTOM_HALF = HalfTicketShape(first = false, vertical = true, radius = 26.dp, notch = 13.dp)
 
 @Composable
 private fun RowScope.CodeCells(code: String, active: Boolean) {
@@ -532,7 +511,7 @@ private fun OrDivider(text: String) {
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         val line = Modifier.weight(1f).height(3.dp).drawBehind {
-            dots(colors.hairline, Offset(0f, size.height / 2), Offset(size.width, size.height / 2))
+            perforation(colors.hairline, Offset(0f, size.height / 2), Offset(size.width, size.height / 2))
         }
         Box(line)
         Text(text.uppercase(), style = stubWord(14f, colors.inkTertiary).copy(letterSpacing = 0.8.sp))

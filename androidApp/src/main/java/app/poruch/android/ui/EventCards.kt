@@ -18,11 +18,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.poruch.android.R
@@ -105,19 +101,6 @@ fun listingStamp(listing: Listing): Pair<String, BadgeTone>? = when {
     listing.state == ListingState.UNKNOWN -> stringResource(R.string.state_unknown) to BadgeTone.Neutral
     listing.isMoved -> stringResource(R.string.state_moved) to BadgeTone.Accent
     else -> null
-}
-
-@Composable
-fun MovedLine(event: Event) {
-    val (old, new) = movedDates(event) ?: return
-    Text(
-        buildAnnotatedString {
-            withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) { append(old) }
-            append(" → $new")
-        },
-        style = MaterialTheme.typography.bodySmall, color = Poruch.colors.inkSecondary, maxLines = 1,
-        overflow = TextOverflow.Ellipsis
-    )
 }
 
 /** [placeFirst] — місце першим, а категорія лише крапкою; жанр лишається для TalkBack. */

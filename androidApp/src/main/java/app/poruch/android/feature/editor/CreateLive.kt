@@ -43,20 +43,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.toRect
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathOperation
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
@@ -99,6 +87,8 @@ import app.poruch.domain.TitleRules
 import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlin.math.hypot
+import app.poruch.android.ui.TicketShape
+import app.poruch.android.ui.perforation
 
 /**
  * Квиток чернетки над формою (превʼю Create): нова фарба жанру заливає корінець колом від лівого краю, шаблон, анонс
@@ -220,7 +210,7 @@ private fun hours(minutes: Int) =
 private fun MiniTicket(category: EventCategory?, label: String, meta: String, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val colors = Poruch.colors
     val reduced = Poruch.reducedMotion
-    val shape = TopStub
+    val shape = TOP_STUB
     val k by animateFloatAsState(if (on) 1f else 0f, if (reduced) tween(0) else spring(0.55f, 400f), label = "mini")
     val face = if (on) Paper.face else colors.surface
     val ink = if (on) Paper.print else colors.ink
@@ -247,10 +237,7 @@ private fun MiniTicket(category: EventCategory?, label: String, meta: String, on
                     drawContent()
                     val dot = 3.dp.toPx()
                     val from = 7.dp.toPx() + dot
-                    drawLine(
-                        face, Offset(from, size.height), Offset(size.width - from, size.height), strokeWidth = dot,
-                        cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, dot * 2))
-                    )
+                    perforation(face, Offset(from, size.height), Offset(size.width - from, size.height), dot)
                 },
             contentAlignment = Alignment.Center
         ) {
@@ -267,18 +254,7 @@ private fun MiniTicket(category: EventCategory?, label: String, meta: String, on
 }
 
 /** Вирізи на межі корінця 50 згори: з великим шрифтом квиток росте вниз, а корінець лишається. */
-private object TopStub : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline = with(density) {
-        val body = Path().apply { addRoundRect(RoundRect(size.toRect(), CornerRadius(14.dp.toPx()))) }
-        val y = 50.dp.toPx()
-        val notch = 7.dp.toPx()
-        val cuts = Path().apply {
-            addOval(Rect(Offset(0f, y), notch))
-            addOval(Rect(Offset(size.width, y), notch))
-        }
-        Outline.Generic(Path.combine(PathOperation.Difference, body, cuts))
-    }
-}
+private val TOP_STUB = TicketShape(50.dp, vertical = true, radius = 14.dp, notch = 7.dp, fromStart = true)
 
 /** Місця крапками фарби жанру (до 16, далі «+N»): нова крапка вискакує. */
 @OptIn(ExperimentalLayoutApi::class)

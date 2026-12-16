@@ -28,7 +28,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -67,6 +66,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
+import app.poruch.android.ui.perforation
 
 // Деталі очима організатора (превʼю OrgDetail): зала з ініціалами, запити квитками, питання, чат, відгуки, керування.
 
@@ -214,10 +214,7 @@ private fun HallSeat(index: Int, kind: Hall, seen: Boolean, person: Attendee?) {
                 Hall.VIA -> {
                     drawRoundRect(face, cornerRadius = r)
                     val dot = 2.dp.toPx()
-                    drawLine(
-                        Paper.perforation, Offset(4.dp.toPx(), 13.dp.toPx()), Offset(size.width - 4.dp.toPx(), 13.dp.toPx()), dot,
-                        cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, dot * 2))
-                    )
+                    perforation(Paper.perforation, Offset(4.dp.toPx(), 13.dp.toPx()), Offset(size.width - 4.dp.toPx(), 13.dp.toPx()), dot)
                 }
                 Hall.QUEUE -> drawRoundRect(Paper.queue, cornerRadius = r)
                 Hall.OUTSIDE -> drawRoundRect(muted, cornerRadius = r)
@@ -298,10 +295,7 @@ internal fun OrgRequests(state: DetailState, onIntent: (DetailIntent) -> Unit, h
                     Modifier.width(74.dp).fillMaxHeight().background(genrePaint(event.category))
                         .drawBehind {
                             val dot = 3.dp.toPx()
-                            drawLine(
-                                Paper.face, Offset(size.width - dot / 2, 12.dp.toPx()), Offset(size.width - dot / 2, size.height - 12.dp.toPx()), dot,
-                                cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, dot * 2))
-                            )
+                            perforation(Paper.face, Offset(size.width - dot / 2, 12.dp.toPx()), Offset(size.width - dot / 2, size.height - 12.dp.toPx()), dot)
                         }
                         .pressable(shape = null) { onIntent(DetailIntent.OpenPerson(person.userId)) }
                         .semantics { contentDescription = open },

@@ -36,9 +36,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawOutline
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
@@ -83,6 +81,7 @@ import app.poruch.shared.OrganizerPanel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.min
+import app.poruch.android.ui.perforation
 
 // Профіль-пропуск (превʼю Profile): квиток з рівнем, стрічка до наступного, корінці, жанри й штампи. Рух — раз за запуск і
 // лише на екрані; дотик його закінчує, «зменшити рух» показує підсумок.
@@ -134,11 +133,6 @@ private fun CountOf(done: Int, total: Int, ink: Color, tail: Color) {
 private fun SectionTitle(text: String, ink: Color, modifier: Modifier = Modifier) =
     Text(text, modifier.semantics { heading() }, style = heavy(26f), color = ink)
 
-internal fun DrawScope.dots(color: Color, from: Offset, to: Offset) {
-    val dot = 3.dp.toPx()
-    drawLine(color, from, to, strokeWidth = dot, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, dot * 2)))
-}
-
 private fun Modifier.dashed(color: Color, radius: Dp, width: Dp = 2.dp) = drawBehind {
     val w = width.toPx()
     drawRoundRect(
@@ -165,7 +159,7 @@ internal fun PassCard(state: ProfileState, onIntent: (ProfileIntent) -> Unit, mo
         }
         Column(
             Modifier.width(stubW).fillMaxHeight().background(paint)
-                .drawBehind { dots(Paper.face, Offset(1.5.dp.toPx(), 15.dp.toPx()), Offset(1.5.dp.toPx(), size.height - 15.dp.toPx())) }
+                .drawBehind { perforation(Paper.face, Offset(1.5.dp.toPx(), 15.dp.toPx()), Offset(1.5.dp.toPx(), size.height - 15.dp.toPx())) }
                 .padding(horizontal = 8.dp, vertical = 16.dp)
                 .semantics(mergeDescendants = true) { },
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -179,7 +173,7 @@ internal fun PassCard(state: ProfileState, onIntent: (ProfileIntent) -> Unit, mo
                 Text("№", Modifier.clearAndSetSemantics { }, style = xheavy(44f), color = print)
                 Box(
                     Modifier.width(56.dp).height(3.dp).graphicsLayer { alpha = 0.7f }
-                        .drawBehind { dots(print, Offset(0f, size.height / 2), Offset(size.width, size.height / 2)) }
+                        .drawBehind { perforation(print, Offset(0f, size.height / 2), Offset(size.width, size.height / 2)) }
                         .clearAndSetSemantics { }
                 )
             }
@@ -467,7 +461,7 @@ private fun StubCard(
     ) {
         Box(
             Modifier.fillMaxWidth().height(62.dp).background(paint)
-                .drawBehind { dots(Paper.face, Offset(6.dp.toPx(), size.height - 1.5.dp.toPx()), Offset(size.width - 6.dp.toPx(), size.height - 1.5.dp.toPx())) },
+                .drawBehind { perforation(Paper.face, Offset(6.dp.toPx(), size.height - 1.5.dp.toPx()), Offset(size.width - 6.dp.toPx(), size.height - 1.5.dp.toPx())) },
             contentAlignment = Alignment.Center
         ) { Icon(categoryIcon(stub.category), null, Modifier.size(26.dp), tint = print) }
         Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {

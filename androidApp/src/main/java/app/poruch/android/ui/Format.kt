@@ -274,15 +274,6 @@ private fun priceLabel(isFree: Boolean?, priceMin: Double?): String = when {
     else -> stringResource(R.string.listing_price_unknown)
 }
 
-/** Стара й нова дата перенесеної афіші в поясі події. Null — не перенесена. */
-fun movedDates(event: Event): Pair<String, String>? {
-    val listing = event.listing?.takeIf { it.isMoved } ?: return null
-    val zone = runCatching { ZoneId.of(event.timeZone) }.getOrNull() ?: return null
-    val old = runCatching { Instant.parse(listing.previousStartsAt).atZone(zone) }.getOrNull() ?: return null
-    val new = zoned(event) ?: return null
-    return old.format(pattern(MOVED)) to new.format(pattern(MOVED))
-}
-
 /** Лише година, коли день той самий, що [ref]. Пояс — події. */
 fun meetWhen(raw: String, ref: String?, zone: String): String {
     val at = zonedAt(raw, zone) ?: return raw
@@ -311,8 +302,6 @@ fun previousDate(event: Event): String? {
     return runCatching { Instant.parse(raw).atZone(zone).format(pattern("EE, d MMMM, HH:mm")) }.getOrNull()
 }
 
-
-private const val MOVED = "EE dd.MM, HH:mm"
 
 private fun hryvnia(amount: Double): String =
     if (amount == amount.toLong().toDouble()) amount.toLong().toString()

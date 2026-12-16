@@ -86,7 +86,6 @@ sealed interface ExploreIntent {
         ExploreIntent
 
     data object NearUnavailable : ExploreIntent
-    /** «Встигнути з»; null — від зараз. */
     /** Хвилини від півночі з доріжки; null — доріжка зникла, знову «від зараз». */
     data class CatchFrom(val minutes: Int?) : ExploreIntent
     data object DismissNearDenied : ExploreIntent
