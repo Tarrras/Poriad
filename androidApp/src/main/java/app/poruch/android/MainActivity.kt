@@ -67,7 +67,6 @@ import app.poruch.android.feature.wallet.TicketIntakeSheet
 import app.poruch.android.feature.wallet.TicketOverlay
 import app.poruch.android.feature.wallet.WalletUi
 import app.poruch.android.platform.TicketFiles
-import app.poruch.android.platform.toast
 import app.poruch.domain.ReminderRules
 import app.poruch.domain.DeckRules
 import app.poruch.domain.DigestRules
@@ -556,16 +555,13 @@ private fun TabBar(
 ) {
     val reducedMotion = Poruch.reducedMotion
     val tabs = listOf(
-        TabItem(Home.tabKey(), stringResource(R.string.home), PoruchIcons.home),
-        TabItem(Explore().tabKey(), stringResource(R.string.map), PoruchIcons.map, tip = CoachTip.MAP),
-        TabItem(
-            Mine.tabKey(),
-            stringResource(R.string.my_events),
-            PoruchIcons.calendar,
-            badge = waiting
-        ),
-        TabItem(Profile.tabKey(), stringResource(R.string.profile), PoruchIcons.person, dot = newFollows)
+        TabItem(Home.tabKey(), stringResource(R.string.home), PoruchIcons.tabHome, PoruchIcons.tabHomeOn),
+        TabItem(Explore().tabKey(), stringResource(R.string.map), PoruchIcons.tabMap, PoruchIcons.tabMapOn, tip = CoachTip.MAP),
+        TabItem(Mine.tabKey(), stringResource(R.string.my_events), PoruchIcons.tabMine, PoruchIcons.tabMineOn, badge = waiting),
+        TabItem(Profile.tabKey(), stringResource(R.string.profile), PoruchIcons.tabProfile, PoruchIcons.tabProfileOn, dot = newFollows)
     )
+    // На «Профілі» «+» веде до події, деінде — до зустрічі (превʼю Tabs).
+    val createLabel = stringResource(if (current == Profile) R.string.create else R.string.pass_org_create)
     AnimatedVisibility(
         visible = current is Tab,
         enter = when {
@@ -582,16 +578,14 @@ private fun TabBar(
     ) {
         // Повторний тап «Головна» — вгору: свій таббар системного «вгору» не має.
         val select = { key: String -> if (key == current.tabKey() && current == Home) HomeScrollToTop.request() else navigator.open(tabFor(key)) }
-        if (wide) PoruchNavRail(tabs, current.tabKey(), Modifier.navigationBarsPadding(), onSelect = select) {
-            CreateButton(onCreate, Modifier.coachTarget(CoachTip.CREATE))
-        } else PoruchTabBar(
-            tabs, current.tabKey(), Modifier
+        if (wide) PoruchNavRail(tabs, current.tabKey(), createLabel, onCreate, Modifier.navigationBarsPadding(), onSelect = select)
+        else PoruchTabBar(
+            tabs, current.tabKey(), createLabel, onCreate,
+            Modifier
                 .navigationBarsPadding()
                 .padding(bottom = Spacing.md),
             onSelect = select
-        ) {
-            CreateButton(onCreate, Modifier.coachTarget(CoachTip.CREATE))
-        }
+        )
     }
 }
 

@@ -36,6 +36,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -76,6 +77,14 @@ data class PoruchColors(
     /** Терміновість живого «Корінця» на полотні (docs/design-live.md); на папері квитка — [Paper.hot]. */
     val hot: Color,
     val onBrand: Color,
+    /** Таббар-квиток: панель темна в обох темах (удень #1B1712, уночі #2A251F). */
+    val tabBar: Color,
+    /** Невибрані іконка й підпис таббара: папір з непрозорістю 64 % удень і 62 % уночі. */
+    val tabOff: Color,
+    /** Лічильник і крапка на таббарі: однакові в обох темах, бо панель завжди темна. */
+    val tabBadge: Color,
+    /** Одна тінь під таббаром: чорний 34 %. */
+    val tabShadow: Color,
     val dark: Boolean
 )
 
@@ -109,6 +118,10 @@ val LightPoruchColors = PoruchColors(
     voidStub = Color(0xFF625B50),
     hot = Color(0xFFD41E6B),
     onBrand = Color(0xFFFFFFFF),
+    tabBar = Color(0xFF1B1712),
+    tabOff = Color(0xA3FFF8EE),
+    tabBadge = Color(0xFFFF8A5B),
+    tabShadow = Color(0x57000000),
     dark = false
 )
 
@@ -142,6 +155,10 @@ val DarkPoruchColors = PoruchColors(
     voidStub = Color(0xFF4F4A42),
     hot = Color(0xFFFF5C9F),
     onBrand = Color(0xFF1B1712),
+    tabBar = Color(0xFF2A251F),
+    tabOff = Color(0x9EF6F0E4),
+    tabBadge = Color(0xFFFF8A5B),
+    tabShadow = Color(0x57000000),
     dark = true
 )
 
@@ -418,6 +435,8 @@ object PoruchType {
     val numeral = numeral(34.sp, 36.sp)
     val numeralSmall = numeral(24.sp, 26.sp)
     val stamp = condensed(13.sp, 15.sp, 0.8.sp, heavy = true)
+    /** Підпис вкладки таббара: 11, найжирніший, великими літерами (рядок робить uppercase сам), трекінг 0,06 em. */
+    val tab = condensed(11.sp, 11.sp, 0.06.em, heavy = true)
 
     val descriptor = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
     /** Примітка під полем і на папері: 14/18. */

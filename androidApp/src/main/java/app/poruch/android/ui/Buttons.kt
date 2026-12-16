@@ -205,33 +205,6 @@ fun RoundAction(
 
 private const val MIN_LABEL_SCALE = 0.75f
 
-@Composable
-fun CreateButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = Poruch.colors
-    Box(
-        modifier
-            .size(56.dp)
-            .shadow(
-                Elevation.overlay,
-                CircleShape,
-                clip = false,
-                ambientColor = colors.shadowAmbient,
-                spotColor = colors.shadowSpot
-            )
-            .background(brandGradient(), CircleShape)
-            .clip(CircleShape)
-            .pressable(pressedScale = 0.94f, onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            PoruchIcons.plus,
-            stringResource(R.string.create),
-            Modifier.size(24.dp),
-            tint = colors.onBrand
-        )
-    }
-}
-
 @Preview(widthDp = 360)
 @Composable
 private fun RoundActionsPreview() = PoruchTheme(dark = false) {

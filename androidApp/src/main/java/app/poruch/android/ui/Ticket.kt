@@ -70,7 +70,7 @@ import coil3.compose.AsyncImage
 
 /**
  * [stub] — довжина корінця від кінцевого краю: праворуч у горизонтального квитка, знизу у вертикального. [fromStart] —
- * корінець ліворуч, як у живого «Корінця».
+ * корінець ліворуч, як у живого «Корінця» (у вертикального — згори, як «+» на рейці вкладок).
  */
 data class TicketShape(
     val stub: Dp,
@@ -85,7 +85,7 @@ data class TicketShape(
         fun hole(x: Float, y: Float, r: Dp) = cuts.addOval(Rect(Offset(x, y), r.toPx()))
         val length = stub.toPx()
         if (vertical) {
-            val y = size.height - length
+            val y = if (fromStart) length else size.height - length
             hole(0f, y, notch); hole(size.width, y, notch)
             if (punched) hole(size.width - 18.dp.toPx(), size.height - length / 2, 5.dp)
         } else {

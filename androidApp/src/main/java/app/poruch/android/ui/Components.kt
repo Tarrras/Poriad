@@ -145,11 +145,11 @@ fun Modifier.pressable(
         )
 }
 
-/** Під плаваючим таббаром (кнопка 56 dp і його відступ) і системною смугою навігації. */
+/** Під таббаром-квитком (його висота й відступ) і системною смугою навігації. */
 fun Modifier.tabBarClearance(): Modifier = navigationBarsPadding().padding(bottom = TabBarClearance)
 
 /** Те саме число для `contentPadding` лінивих списків: смугу навігації вони додають самі. */
-val TabBarClearance = 56.dp + Spacing.md + Spacing.lg
+val TabBarClearance = TabBarHeight + Spacing.md + Spacing.lg
 
 @Composable
 fun tabBarClearancePadding(top: Dp = 0.dp): PaddingValues =
@@ -157,7 +157,7 @@ fun tabBarClearancePadding(top: Dp = 0.dp): PaddingValues =
         top = top,
         // Широке вікно: таббар — рейка зліва, знизу під нього місця не треба.
         bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
-            if (LocalWideLayout.current) Spacing.lg else 56.dp + Spacing.md + Spacing.lg
+            if (LocalWideLayout.current) Spacing.lg else TabBarClearance
     )
 
 /** Ставити останньою в `Box`: прокручений вміст не лягає під годинник. */

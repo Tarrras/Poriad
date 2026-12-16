@@ -136,7 +136,7 @@ system animator scale being 0.
 
 | File | Components |
 |---|---|
-| `Buttons.kt` | `PrimaryButton`, `SecondaryButton`, `GhostButton` (the only way to make a text action: 48 dp target), `SaveButton`, `RoundAction`, `CreateButton` |
+| `Buttons.kt` | `PrimaryButton`, `SecondaryButton`, `GhostButton` (the only way to make a text action: 48 dp target), `SaveButton`, `RoundAction` |
 | `Chips.kt` | `IconPill`, `PoruchChip`, `FollowPill`, `SegmentedPill`, `CategoryTile`, `StatusBadge`, `CountBadge`, `BadgeTone` |
 | `Components.kt` | `Modifier.cardSurface`, `Modifier.pressable` (use instead of bare `clickable`), `ScrimButton`, `PhotoScrim`, tab-bar clearance helpers, `StatusBarBand`, `HairLine`, `CategoryDot`, `Modifier.decorative` |
 | `Ticket.kt` | `TicketShape`, `Ticket` (body + stub behind a perforation), `StubTime`, `StubTile`, `TicketStamp`, `MiniTickets`, `Avatar`, `MetaLine`, `ticketA11yLabel` + `Modifier.ticketSemantics` |
@@ -146,7 +146,7 @@ system animator scale being 0.
 | `Rows.kt` | search rows (`ArtistRow`, `PlaceRow`, `DistrictRow`), `LinkRow`, `GroupLabel`, `GroupedRows`, `ZoneBell` |
 | `States.kt` | `PullToRefresh`, `SectionHeader`, `PageHeader`, `EmptyState`/`OfflineState`, `PoruchLoader`, `BannerCard`, `TicketFan`, `NoticeBanner` |
 | `Sheets.kt`, `PersonSheet.kt` | `PoruchSheet` (+ `PoruchSheetScope.close`), `PoruchConfirmSheet`, `PersonSheet`, `ProfileSummary` |
-| `Navigation.kt` | `PoruchTabBar`, `PoruchNavRail`, `TabItem`, `LocalWideLayout`, `ContentColumn` |
+| `Navigation.kt` | `PoruchTabBar` (tab-bar ticket: four tabs and the «+» stub in ART paint; the selected tab is a cream mini-ticket on a spring, a jump with reduced motion; labels shrink to 85 % under a large system font, then only glyphs remain), `PoruchNavRail` (the same ticket upright from 600 dp, «+» on top), `TabItem` (outline `icon`, filled `iconOn`), `TabBarHeight`, `LocalWideLayout`, `ContentColumn` |
 | `CoachMarks.kt` | first-run spotlight tips (`CoachMarks`, `Modifier.coachTarget`), see [`docs/coach-marks.md`](../coach-marks.md) |
 | `Morph.kt` | ticket-to-screen unfold (`Unfold`, `UnfoldSource`, `UnfoldLayer`) — currently disabled by `UNFOLDS = false` |
 | `Format.kt`, `Wording.kt`, `Refund.kt` | date/price formatting shared in wording with iOS, `AppNotice`/`AppError` → text |
