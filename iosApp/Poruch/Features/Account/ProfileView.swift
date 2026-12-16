@@ -2,7 +2,8 @@ import SwiftUI
 import Shared
 
 struct ProfileView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(\.appModel) private var appModel
+    private var model: AppModel { appModel! }
     var openFollows: () -> Void
     var openPlaces: () -> Void
     var openInterests: () -> Void
@@ -17,18 +18,18 @@ struct ProfileView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var screen: ProfileScreenState { model.profileScreen.state }
-    private var signedIn: Bool { model.state?.signedIn == true }
-    private var recovering: Bool { model.state?.session.passwordRecovery == true }
+    private var signedIn: Bool { screen.signedIn }
+    private var recovering: Bool { screen.passwordRecovery }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header
-                PassCard(pass: screen.pass, signedIn: signedIn, profile: model.state?.library.profile,
+                PassCard(pass: screen.pass, signedIn: signedIn, profile: screen.profile,
                          edit: { editingProfile = true }, signIn: { showAuth = true })
                     .padding(.horizontal, 12).padding(.top, 22)
                 if recovering { recovery.padding(.horizontal, Space.page).padding(.top, 24) }
-                if model.state?.needsAgeDeclaration == true { ageDeclaration.padding(.horizontal, Space.page).padding(.top, 24) }
+                if screen.needsAgeDeclaration { ageDeclaration.padding(.horizontal, Space.page).padding(.top, 24) }
                 if signedIn {
                     PassTape(pass: screen.pass, filled: filled).padding(.horizontal, 16).padding(.top, 24)
                 } else {
@@ -54,7 +55,7 @@ struct ProfileView: View {
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showAuth) { NavigationStack { AuthView() } }
         .sheet(isPresented: $editingProfile) {
-            if let profile = model.state?.library.profile { EditProfileSheet(profile: profile).presentationDetents([.large]) }
+            if let profile = screen.profile { EditProfileSheet(profile: profile).presentationDetents([.large]) }
         }
         .onChange(of: signedIn) { _, signedIn in if !signedIn { editingProfile = false } }
         .onAppear {
@@ -89,7 +90,7 @@ struct ProfileView: View {
             .textContentType(.newPassword)
             PrimaryButton(
                 title: Copy.save_password,
-                enabled: AccountRules.shared.isPassword(value: newPassword) && model.state?.mutating != true
+                enabled: AccountRules.shared.isPassword(value: newPassword) && !screen.mutating
             ) { model.app.updatePassword(password: newPassword) }
         }
     }
@@ -99,7 +100,7 @@ struct ProfileView: View {
         VStack(alignment: .leading, spacing: Space.md) {
             Text(Copy.confirm_age_title).font(PoruchFont.cardName).foregroundStyle(Palette.ink)
             AdultCheckbox(checked: $adult)
-            PrimaryButton(title: Copy.confirm_age_adult_action, loading: model.state?.mutating == true, enabled: adult) {
+            PrimaryButton(title: Copy.confirm_age_adult_action, loading: screen.mutating, enabled: adult) {
                 model.app.confirmAdult()
             }
         }
@@ -108,9 +109,9 @@ struct ProfileView: View {
 
     /// «Мої місця» й «Інтереси» — і гостю: зони й відповіді належать телефону.
     private var rows: some View {
-        let follows = signedIn ? model.state?.library.follows.count ?? 0 : 0
-        let fresh = Int(model.state?.library.newFollowEvents ?? 0)
-        let interests = (model.state?.interests ?? []).map { categoryName($0) }
+        let follows = signedIn ? screen.follows.count : 0
+        let fresh = Int(screen.newFollowEvents)
+        let interests = screen.interests.map { categoryName($0) }
         return VStack(spacing: 0) {
             if follows > 0 {
                 PassRow(glyph: PoruchIcons.bell, title: Copy.follows_title, hint: Copy.follows_hint,

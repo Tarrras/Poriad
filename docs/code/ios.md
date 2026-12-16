@@ -201,7 +201,8 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
 - **Profile** ([ProfilePass.swift](../../iosApp/Poruch/Features/Account/ProfilePass.swift),
   [ProfileGame.swift](../../iosApp/Poruch/Features/Account/ProfileGame.swift)): `ProfileScreenModel`
   (`ProfilePresentation.swift`) wraps the shared
-  `ProfilePresenter`; the screen computes nothing. The pass is a cream `TicketShape` with a stub in the paint of
+  `ProfilePresenter`; the screen computes nothing and reads no `AppModel.state`: account, recovery, age, follows and
+  interests come in `ProfileScreenState` (a guest gets them too). The pass is a cream `TicketShape` with a stub in the paint of
   `pass.color`: level number (`ordinal + 1`, «0» before the first stub) and its name; a guest gets «№» and the sign-in
   button. The tape fills once per launch. The blue organizer panel appears only when `organizer != null` and sets
   `RootScreenModel.showOrganizing`, which switches «Мої події» to «Організовую». Stubs drop as a pile once per launch when
