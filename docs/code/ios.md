@@ -157,6 +157,20 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
   panel (violet if you go, blue if you organize, with `MyEventsScreenState.queueOf` for queue seats and the first join
   request), the rest are stub rows, past ones are cards with one action, wallet tickets are a stack that spreads on
   touch.
+- **Organizer detail** ([OrgDetail.swift](../../iosApp/Poruch/Features/Detail/OrgDetail.swift)): when
+  `DetailScreenState.organizer` and the event is not a listing, `EventDetailView` shows `orgSections` instead of the
+  guest sections: the hall (`HallSeats` from `seats`, queue seats after a dash, faces), join requests as tickets
+  (approve, or decline after confirmation), questions, the chat card (`chatUnread`), ratings once it ended, facts,
+  then edit / cancel (edit only before the start, from full details). The sticky bar shows seats left or the queue,
+  and its button is promote / share with a friend, «Повторити» after the end (`canRepeat`, `repeatDraft`) or a disabled
+  «Скасовано».
+- **Chat** ([ChatView.swift](../../iosApp/Poruch/Features/Detail/ChatView.swift)): the header carries the event stub
+  (day and time); `ChatRoute.fromDetail` makes a tap go back instead of opening the details a second time. Messages of
+  one author within 5 minutes form a group: name on the first (not in a question thread), avatar and time on the last.
+  For a guest the organizer's messages get the genre tint and the «Організатор» badge. A long press opens a sheet
+  (copy, report, block, delete with the confirmation inside the sheet); report and block open after it closes
+  (`afterMenu` in `onDismiss`), since SwiftUI drops a second presentation in the same transaction. VoiceOver gets the
+  same actions through the rotor. New messages rise in with `Motion.bounce`; Reduce Motion skips it.
 
 ### Onboarding with roles
 
