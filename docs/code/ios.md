@@ -130,6 +130,45 @@ Tokens mirror `androidApp/.../ui/Tokens.kt`; spec in [design-system.md](../desig
 - Status-bar inset is measured from the window (`tracksStatusBarInset`), not with a `GeometryReader` wrapper
   (broke horizontal rails, caused AttributeGraph cycles).
 
+### Live «Корінець»
+
+The app follows the approved preview v3 ([design-live.md](../design-live.md), `.impeccable/mocks/live-app/`).
+Rules every live component keeps: it moves only on real data, only while visible, a touch stops a loop for good, and
+Reduce Motion shows the final frame. Screen transitions stay standard (`NavigationStack`, `.sheet`, swipe back).
+
+- **Tokens** (`DesignSystem.swift`): `Palette.paper` / `paperInk` / `paperInkSoft` are the cream ticket face and its
+  print in both themes; `paint(category)` / `paintInk(category)` are the genre paint and the print that sits on it;
+  `PanelTone` (`.deep`, orange, blue, yellow, violet) gives the big panels' fill and text.
+- **Components** ([Live.swift](../../iosApp/Poruch/DesignSystem/Live.swift)): `liveWhileVisible` (on screen,
+  ≥ 35 % on iOS 18 via `onScrollVisibilityChange`, and the scene active), `CountdownChip` (a `TimelineView` that
+  ticks once a minute, every second in the last hour, and stops off screen), `RollingNumber`, `SeatDots` /
+  `SeatMeter` from the core `SeatLayout`, `GoingStamp`, `GenreTag`, `StubTicket` (paint stub with the time + cream
+  face), `FlowRow`. VoiceOver reads the countdown and the seats as one sentence each
+  (`countdownText`, `seatsSentence`); tickets combine into one element via `ticketAccessibility`.
+- **Detail** (`DetailHero.swift`): the big ticket with perforation, live countdown, seats and the going stamp.
+- **Home** (`HomeWorlds.swift`): two worlds. «Афіша» is the day panel (`dayChips`, `day`, `dayCount` from the core)
+  with a rail of tickets; «Від людей» is the orange panel with a fan of meetups that fills its seats, then the people
+  feed. Accessibility sizes switch rails to wrapped text and grids to one column.
+- **Map** (`EventMap.swift`): stub pins, a glow per genre, 3D buildings in tilt only, light columns over events that
+  are underway, the «Встигнути з» carousel.
+- **Create** (`CreateLive.swift`): the choice sheet, the draft ticket above the form, template mini-tickets, the
+  readiness bar.
+- **My Events** ([MineLive.swift](../../iosApp/Poruch/Features/MyEvents/MineLive.swift)): the nearest event is a big
+  panel (violet if you go, blue if you organize, with `MyEventsScreenState.queueOf` for queue seats and the first join
+  request), the rest are stub rows, past ones are cards with one action, wallet tickets are a stack that spreads on
+  touch.
+
+### Onboarding with roles
+
+`OnboardingView` takes its path from the core: `OnboardingFlow.steps(purpose, canFollow, askPush)`. «Що вас сюди
+привело?» sets a `Purpose`; `find` goes through interests, times and follows, the others through `kind` /
+`startSmall` / `often` / `tools`. The push step appears only when `NotificationPermission.askable()`.
+Each step reports `onboardingStep(step, detail)`. For roles with `endsInCreate`, `finishOnboarding(... start:)` puts a
+`CreateStart` into `AppState.createStart`; `RootView` takes it (`createStartTaken()`) and opens `EventEditor` with
+the template, seats, address-for-members and approval already set (`EventEditorModel.begin`, skipped when a draft is
+being edited or repeated). Demo cards on the `tools` and push steps (`OnboardingRoles.swift`) are illustrations with
+fixed copy, hidden from VoiceOver where they repeat the text.
+
 ## Platform services
 
 **Notifications** ([Reminders.swift](../../iosApp/Poruch/Platform/Reminders.swift), [Push.swift](../../iosApp/Poruch/Platform/Push.swift)).
