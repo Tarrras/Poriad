@@ -142,7 +142,7 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
   organizer), or a past wallet ticket added before the event ended (`addedAt < start + PAST_AFTER`). One evening is one
   stub: a ticket for an event that is already a stub, or for the listing a joined «Йдемо разом» room points to
   (`companionOf.id`), is not counted; two tickets for the same event (or, without an event, the same title and start)
-  give one stub. `Stub.ticketId` is the wallet ticket to open; `PassLevel.number` is the level shown on the pass. Attendance can't be proven either way: a ticket added after the
+  give one stub. `Stub.ticketId` is the wallet ticket to open; `Stub.dayMonth` is the ready «dd.MM» in the event's zone (the apps can't see kotlinx-datetime); `PassLevel.number` is the level shown on the pass. Attendance can't be proven either way: a ticket added after the
   event is a memory, not a visit, and "Іду" on a listing gives no stub because only meetups have seats. A ticket takes
   its event's category when the event is known, otherwise `UNKNOWN` (counts for the level, not for genres).
 - Levels by stub count: 1, 5, 12, 25 (`PassLevel.from`). Genres are `EventCategory.selectable` without cinema. The
