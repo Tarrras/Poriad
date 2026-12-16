@@ -68,11 +68,19 @@ class EditorViewModel(
         // Повтор не пишемо в чернетку, поки людина нічого не змінила: незакінчена нова лишається, якщо просто закрити.
         val repeated = repeatOf?.let { id -> app.known(id) ?: shared.library.myEvents.firstOrNull { it.id == id } }
             ?.let(app::repeatDraft)?.toForm()
+        val start = shared.createStart?.takeIf { editingId == null && repeatOf == null }
+        if (start != null) app.createStartTaken()
         reduce {
-            val restored = originalForm ?: repeated ?: drafts.load(shared.city.name).scheduled()
+            val restored = (originalForm ?: repeated ?: drafts.load(shared.city.name).scheduled()).let { form ->
+                if (start == null) form
+                else form.copy(
+                    addressHidden = start.addressHidden, approvalRequired = start.approvalRequired,
+                    capacity = start.seats?.takeIf { start.template == null }?.toString() ?: form.capacity
+                )
+            }
             val (latitude, longitude) = restored.point ?: (shared.city.latitude to shared.city.longitude)
             copy(
-                form = restored, unedited = originalForm, mapLatitude = latitude, mapLongitude = longitude,
+                form = restored, unedited = originalForm, start = start?.takeIf { it.template != null }, mapLatitude = latitude, mapLongitude = longitude,
                 host = (event?.gathering?.organizerName ?: shared.library.profile?.name)?.takeIf { it.isNotBlank() },
                 taken = event?.gathering?.attendeeCount ?: 0,
                 payOnline = event?.gathering?.payOnline == true
@@ -194,7 +202,10 @@ class EditorViewModel(
                 if (known == null) describePoint(intent.latitude, intent.longitude)
             }
             is EditorIntent.PickTemplate -> {
-                reduce { copy(form = form.with(intent.template, intent.title.take(EventRules.titleLength.last)), bump = bump + 1) }
+                reduce {
+                    val picked = form.with(intent.template, intent.title.take(EventRules.titleLength.last))
+                    copy(form = start?.seats?.let { picked.copy(capacity = it.toString()) } ?: picked, start = null, bump = bump + 1)
+                }
                 persist()
             }
             is EditorIntent.PickDay -> {

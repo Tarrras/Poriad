@@ -119,12 +119,20 @@ action is dropped. Mirrors `withMedia` on iOS.
 
 ### `onboarding`
 
-Steps `WELCOME → INTERESTS → TIMES → FOLLOW`. TIMES also asks the crowd size; FOLLOW combines artists and city districts
-and is skipped when there is neither. Answers stay in the ViewModel and are written at once on finish (`saveTaste`,
-`followArtists`, `toggleDistrictZone` for new districts only — it is a toggle). There are no effects: the store marks
-onboarding done and the root switches. Reopened from Profile it starts at INTERESTS with previous answers. Artists are
-country-wide (`loadPopularArtists(true)`), because location is asked after the questions. Cinema is hidden while the
-`cinema` flag is off (`ponytail` marker). Layout is tuned to fit 360×640 dp without scrolling.
+Roles from the core ([Onboarding.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Onboarding.kt), preview v3
+`.impeccable/mocks/live-app/Onboarding`): WELCOME, then PURPOSE, then the road `OnboardingFlow.steps(purpose, canFollow,
+askPush)` gives — FIND: INTERESTS → TIMES → FOLLOW → PUSH; FIRST_MEETUP: KIND (one template) → START_SMALL → PUSH; HOST: KIND
+(several) → OFTEN → PUSH; ORGANIZE: TOOLS → PUSH. «Крок i з N» counts from PURPOSE. A role tap calls `choosePurpose` and
+moves on 380 ms later, when the stub has filled (at once with reduced motion). Leaving a step reports
+`onboardingStep(step, detail)`. PUSH exists only on API 33+ without the permission (`OnboardingRoute` sends `AskPush`); the
+system answer goes to `digestPromptAnswered(granted, "onboarding")`, «Не зараз» finishes without it. The end is one
+`finishOnboarding(interests, times, crowd, start)`: FIND also follows the picked artists and districts; the other roles add
+`interestsOf(templates)` and pass a `CreateStart`. `MainActivity` sees `createStart`, opens the editor and counts
+`createStarted("onboarding")`; the editor takes it (`createStartTaken`). Scenes (`OnboardingLive.kt`): fan of genre tickets,
+role and genre tiles that fill with paint, day/evening slot cards, the pill picker with seats, the first-meetup ticket
+that obeys seats/address/approval, series dates, the Instagram post printed as a ticket (tap replays), and the push stack
+(every 2.8 s, stops on touch for good, pauses outside RESUMED, static with reduced motion). Cinema is not offered while the
+`cinema` flag is off (`ponytail` marker). Artists are country-wide (`loadPopularArtists(true)`), at most 8 plus picked ones.
 
 ### `home`
 
@@ -157,7 +165,7 @@ country-wide (`loadPopularArtists(true)`), because location is asked after the q
   only an accelerator, index and kept ids are saveable, `flying` blocks double taps. At the end it may ask for
   notifications (sets `DIGEST_ASKED`; "Not now" also counts as an answer).
 - **HomeRadar.kt** — `radarLine` (artist caption: next date in the city, tour elsewhere, or quiet), `RadarPickerSheet`
-  and `PopularArtistChips`, shared with onboarding ([artist-radar.md](../artist-radar.md)).
+  and `PopularArtistChips` ([artist-radar.md](../artist-radar.md)).
 
 ### `explore` (map)
 
@@ -221,7 +229,9 @@ payment details sent to a payer. The feed is a reversed `LazyColumn`; times are 
   child job that "Start over" can cancel. While publishing, Close is ignored (a second "+" would publish the same draft
   again); the result is shown above the button, not as a banner. While the title is the person's own (no template), it
   repaints the ticket with `QuickEvent.guessCategory`; a template, an announcement fill or a guess bumps `EditorState.bump`,
-  which lifts the draft ticket.
+  which lifts the draft ticket. A `CreateStart` from onboarding is taken once in `init` for a new event: address and
+  approval go straight into the form; a template waits in `EditorState.start` until the screen sends `PickTemplate` with
+  its label (only the screen has strings), and the seats are applied after it.
 - **EditorForm** keeps raw strings (half-typed numbers are not numbers yet), validates with the same rules as
   `EventDraft.validate`, moves the end with the start (like `moveStart` on iOS) and fills an empty description with the
   template text before publishing.

@@ -74,7 +74,15 @@ private fun <E> Flow<E>.handle(onEffect: (E) -> Unit) {
 @Composable
 fun OnboardingRoute() {
     val model = koinViewModel<OnboardingViewModel>(viewModelStoreOwner = activityStoreOwner())
-    OnboardingScreen(model.state.collectAsStateWithLifecycle().value, model::dispatch)
+    val context = LocalContext.current
+    // До Android 13 дозвіл не питають, а вже даний не питаємо вдруге: тоді кроку «Сповіщення» нема.
+    LaunchedEffect(Unit) { model.dispatch(OnboardingIntent.AskPush(!NotificationPermission(context).granted())) }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        model.dispatch(OnboardingIntent.PushAnswered(granted))
+    }
+    @SuppressLint("InlinedApi")
+    val enable = { permission.launch(Manifest.permission.POST_NOTIFICATIONS) }
+    OnboardingScreen(model.state.collectAsStateWithLifecycle().value, model::dispatch, enable)
 }
 
 @Composable

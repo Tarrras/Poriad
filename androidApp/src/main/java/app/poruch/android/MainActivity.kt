@@ -502,6 +502,13 @@ private fun RootLayout(
             // Квиток на весь екран — над навігацією: «Назад» закриває його, а не вкладку під ним. Обробник самого квитка
             // зазвичай перший, але після перестворення активності порядок реєстрації не гарантований.
             val back = { if (WalletUi.shown != null) WalletUi.fold() else navigator.back() }
+            // Онбординг скінчився роллю, що веде до створення: редактор сам забирає шаблон і місця.
+            val starting = state.createStart != null
+            LaunchedEffect(starting) {
+                if (!starting) return@LaunchedEffect
+                app.createStarted("onboarding")
+                navigator.open(Editor())
+            }
             BackHandler(navigator.handlesRootBack || WalletUi.shown != null, back)
             CompositionLocalProvider(LocalWideLayout provides wide) {
                 NavDisplay(

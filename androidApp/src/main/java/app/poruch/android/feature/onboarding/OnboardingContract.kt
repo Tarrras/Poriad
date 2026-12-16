@@ -1,15 +1,21 @@
 package app.poruch.android.feature.onboarding
 
-import app.poruch.domain.EventCategory
 import app.poruch.domain.Crowd
 import app.poruch.domain.District
+import app.poruch.domain.EventCategory
+import app.poruch.domain.Frequency
+import app.poruch.domain.MeetupTemplate
+import app.poruch.domain.OnboardingFlow
+import app.poruch.domain.OnboardingStep
+import app.poruch.domain.OrganizerKind
 import app.poruch.domain.PopularArtist
+import app.poruch.domain.Purpose
 import app.poruch.domain.TimeSlot
-
-enum class OnboardingStep { WELCOME, INTERESTS, TIMES, FOLLOW }
 
 data class OnboardingState(
     val step: OnboardingStep = OnboardingStep.WELCOME,
+    val purpose: Purpose? = null,
+    val askPush: Boolean = false,
     val interests: List<EventCategory> = emptyList(),
     val times: List<TimeSlot> = emptyList(),
     val crowd: Crowd = Crowd.ANY,
@@ -19,31 +25,46 @@ data class OnboardingState(
     val matches: List<PopularArtist>? = null,
     val picked: Map<String, PopularArtist> = emptyMap(),
     val districts: List<District> = emptyList(),
-    val city: String = "",
     val followedDistricts: Set<Long> = emptySet(),
-    val pickedDistricts: Set<Long> = emptySet()
+    val pickedDistricts: Set<Long> = emptySet(),
+    val templates: List<MeetupTemplate> = emptyList(),
+    val seats: Int = OnboardingFlow.FIRST_DEFAULT_SEATS,
+    val addressHidden: Boolean = true,
+    val approve: Boolean = false,
+    val often: Frequency = Frequency.WEEKLY,
+    val organizer: OrganizerKind = OrganizerKind.CLUB
 ) {
     // null — артисти ще їдуть (індикатор); порожньо чи збій — секції нема.
     val hasArtists get() = artists?.isEmpty() != true
-    val steps: List<OnboardingStep>
-        get() = OnboardingStep.entries.filter { it != OnboardingStep.FOLLOW || hasArtists || districts.isNotEmpty() }
+    val steps: List<OnboardingStep> get() = OnboardingFlow.steps(purpose, hasArtists || districts.isNotEmpty(), askPush)
+    // Вітання — не крок: «Крок i з N» рахує від ролі.
+    val position get() = steps.indexOf(step).coerceAtLeast(0)
+    val total get() = steps.size - 1
+    val isLast get() = step == steps.last()
+    val next get() = steps.getOrNull(position + 1)
+    val previous get() = steps.getOrNull(position - 1) ?: OnboardingStep.WELCOME
     val followCount get() = picked.size + pickedDistricts.count { it !in followedDistricts }
-    // Вітання — не питання, тому не рахується.
-    val questionNumber get() = steps.count { it < step }
-    val questionCount get() = steps.size - 1
-    val isLast get() = steps.none { it > step }
-    val next get() = steps.firstOrNull { it > step } ?: step
-    val previous get() = steps.lastOrNull { it < step } ?: OnboardingStep.WELCOME
 }
 
 sealed interface OnboardingIntent {
     data object Next : OnboardingIntent
     data object Back : OnboardingIntent
     data object Skip : OnboardingIntent
+    data class AskPush(val ask: Boolean) : OnboardingIntent
+    /** [delayMs] — квиток ролі встигає залитись фарбою до наступного кроку. */
+    data class ChoosePurpose(val purpose: Purpose, val delayMs: Long) : OnboardingIntent
     data class ToggleInterest(val category: EventCategory) : OnboardingIntent
     data class ToggleTime(val slot: TimeSlot) : OnboardingIntent
     data class PickCrowd(val crowd: Crowd) : OnboardingIntent
     data class SearchArtists(val text: String) : OnboardingIntent
     data class ToggleArtist(val artist: PopularArtist) : OnboardingIntent
     data class ToggleDistrict(val id: Long) : OnboardingIntent
+    data class ToggleTemplate(val template: MeetupTemplate) : OnboardingIntent
+    data class PickSeats(val seats: Int) : OnboardingIntent
+    data object ToggleAddressHidden : OnboardingIntent
+    data object ToggleApprove : OnboardingIntent
+    data class PickOften(val often: Frequency) : OnboardingIntent
+    data class PickOrganizer(val kind: OrganizerKind) : OnboardingIntent
+    /** Відповідь на системний дозвіл; null — «Не зараз». */
+    data class PushAnswered(val granted: Boolean?) : OnboardingIntent
 }

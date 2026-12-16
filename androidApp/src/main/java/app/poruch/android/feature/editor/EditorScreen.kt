@@ -245,6 +245,9 @@ private fun WhatSection(state: EditorState, onIntent: (EditorIntent) -> Unit, fo
     if (!state.editing) {
         val previous = form.template?.let { stringResource(it.label) }
         val labels = MeetupTemplate.entries.associateWith { stringResource(it.label) }
+        state.start?.template?.let { template ->
+            LaunchedEffect(template) { onIntent(EditorIntent.PickTemplate(template, QuickEvent.title(form.title, previous, labels.getValue(template)))) }
+        }
         TemplateRail(form, { template ->
             onIntent(EditorIntent.PickTemplate(template, QuickEvent.title(form.title, previous, labels.getValue(template))))
         }) { focus?.requestFocus() }
