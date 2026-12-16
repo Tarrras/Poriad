@@ -114,9 +114,12 @@ internal fun RoleCard(category: EventCategory, icon: ImageVector, title: String,
     }
 }
 
-/** Плитка жанру чи шаблону: фарба заливає обличчя зліва за 450 мс, галочка вискакує. */
+/** Плитка жанру, шаблону чи міста: фарба заливає обличчя зліва за 450 мс, галочка вискакує. */
 @Composable
-internal fun GenreTile(category: EventCategory, label: String, on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun GenreTile(
+    category: EventCategory, label: String, on: Boolean, modifier: Modifier = Modifier,
+    icon: ImageVector = categoryIcon(category), role: Role = Role.Checkbox, onClick: () -> Unit
+) {
     val colors = Poruch.colors
     val paint = genrePaint(category)
     val print = genrePrint(category)
@@ -128,10 +131,10 @@ internal fun GenreTile(category: EventCategory, label: String, on: Boolean, modi
     Row(
         modifier.fillMaxWidth().height(64.dp).clip(shape)
             .semantics { selected = on }
-            .pressable(role = Role.Checkbox, shape = shape, pressedScale = 0.96f, onClick = onClick)
+            .pressable(role = role, shape = shape, pressedScale = 0.96f, onClick = onClick)
     ) {
         Box(Modifier.width(50.dp).fillMaxHeight().background(paint), contentAlignment = Alignment.Center) {
-            Icon(categoryIcon(category), null, Modifier.size(24.dp), tint = print)
+            Icon(icon, null, Modifier.size(24.dp), tint = print)
         }
         Box(
             Modifier.weight(1f).fillMaxHeight().background(face).drawWithContent {

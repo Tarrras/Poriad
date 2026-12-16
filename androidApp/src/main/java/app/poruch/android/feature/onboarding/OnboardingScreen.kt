@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -61,6 +62,7 @@ import app.poruch.domain.Crowd
 import app.poruch.domain.DiscoveryRules
 import app.poruch.domain.EventCategory
 import app.poruch.domain.Frequency
+import app.poruch.domain.HomeLocation
 import app.poruch.domain.MeetupTemplate
 import app.poruch.domain.OnboardingFlow
 import app.poruch.domain.OnboardingStep
@@ -70,7 +72,7 @@ import app.poruch.domain.TimeSlot
 import kotlinx.coroutines.delay
 
 @Composable
-fun OnboardingScreen(state: OnboardingState, onIntent: (OnboardingIntent) -> Unit, onEnablePush: () -> Unit = {}) {
+fun OnboardingScreen(state: OnboardingState, onIntent: (OnboardingIntent) -> Unit, onEnablePush: () -> Unit = {}, onLocate: () -> Unit = {}) {
     val colors = Poruch.colors
     val reduced = Poruch.reducedMotion
     val shift = with(LocalDensity.current) { STEP_SHIFT.roundToPx() }
@@ -95,7 +97,7 @@ fun OnboardingScreen(state: OnboardingState, onIntent: (OnboardingIntent) -> Uni
             contentKey = { it.bar },
             transitionSpec = { stepIn(reduced) togetherWith stepOut(reduced) },
             label = "onboarding-bar"
-        ) { BottomBar(it, onIntent, onEnablePush) }
+        ) { BottomBar(it, onIntent, onEnablePush, onLocate) }
     }
 }
 
@@ -108,6 +110,7 @@ private fun stepSlide(reduced: Boolean) = tween<IntOffset>(if (reduced) 0 else 3
 /** Яка нижня панель на кроці: міняється лише між цими, а не з кожним кроком. */
 private val OnboardingState.bar get() = when (step) {
     OnboardingStep.WELCOME, OnboardingStep.PURPOSE, OnboardingStep.PUSH -> step
+    OnboardingStep.CITY -> step.takeIf { city.asking }
     else -> null
 }
 
@@ -152,14 +155,15 @@ private fun TopRow(state: OnboardingState, onIntent: (OnboardingIntent) -> Unit)
 @Composable
 private fun Page(step: OnboardingStep, state: OnboardingState, onIntent: (OnboardingIntent) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().background(Poruch.colors.canvas)) {
+        val height = maxHeight
         Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight)
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = height)
                 .padding(horizontal = if (step == OnboardingStep.WELCOME) 0.dp else Spacing.page)
         ) {
             when (step) {
                 OnboardingStep.WELCOME -> Welcome()
                 OnboardingStep.PURPOSE -> PurposeStep(state, onIntent)
-                OnboardingStep.CITY -> {}
+                OnboardingStep.CITY -> CityPage(state, onIntent, height)
                 OnboardingStep.INTERESTS -> Interests(state, onIntent)
                 OnboardingStep.TIMES -> Times(state, onIntent)
                 OnboardingStep.FOLLOW -> FollowStep(state, onIntent)
@@ -174,17 +178,28 @@ private fun Page(step: OnboardingStep, state: OnboardingState, onIntent: (Onboar
 }
 
 @Composable
-private fun BottomBar(state: OnboardingState, onIntent: (OnboardingIntent) -> Unit, onEnablePush: () -> Unit) {
+private fun BottomBar(state: OnboardingState, onIntent: (OnboardingIntent) -> Unit, onEnablePush: () -> Unit, onLocate: () -> Unit) {
     val modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.page).padding(bottom = Spacing.sm)
-    when (state.step) {
-        OnboardingStep.PURPOSE -> Spacer(Modifier.height(Spacing.sm))
-        OnboardingStep.WELCOME -> Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    when {
+        state.step == OnboardingStep.PURPOSE -> Spacer(Modifier.height(Spacing.sm))
+        state.step == OnboardingStep.WELCOME -> Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             InkButton(stringResource(R.string.onboarding_start), { onIntent(OnboardingIntent.Next) }, Modifier.fillMaxWidth())
             QuietButton(stringResource(R.string.onboarding_skip), { onIntent(OnboardingIntent.Skip) })
         }
-        OnboardingStep.PUSH -> Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        state.step == OnboardingStep.PUSH -> Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             InkButton(stringResource(R.string.onboarding_push_enable), onEnablePush, Modifier.fillMaxWidth())
             QuietButton(stringResource(R.string.digest_prompt_no), { onIntent(OnboardingIntent.PushAnswered(null)) })
+        }
+        state.step == OnboardingStep.CITY && state.city.asking -> Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            val finding = state.city.phase == CityPhase.FINDING
+            val dim by animateFloatAsState(if (finding) 0.6f else 1f, live(tween(300)), label = "city-locating")
+            val hold = if (Poruch.reducedMotion) 0L else LOCATING_MS
+            InkButton(
+                stringResource(if (finding) R.string.onboarding_city_locating else R.string.onboarding_city_locate),
+                { if (!finding) { onIntent(OnboardingIntent.Locate(hold)); onLocate() } },
+                Modifier.fillMaxWidth().graphicsLayer { alpha = dim }, PoruchIcons.myLocation
+            )
+            QuietButton(stringResource(R.string.onboarding_city_pick), { onIntent(OnboardingIntent.PickCityMode) })
         }
         else -> Row(modifier.padding(top = Spacing.sm), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             val (paints, text) = picked(state)
@@ -207,10 +222,12 @@ private fun picked(state: OnboardingState): Pair<List<Color>, String> {
         OnboardingStep.FOLLOW -> List(state.picked.size) { genrePaint(EventCategory.MUSIC) } +
             List(state.pickedDistricts.count { it !in state.followedDistricts }) { genrePaint(EventCategory.SOCIAL) }
         OnboardingStep.KIND -> state.templates.map { genrePaint(it.category) }
+        OnboardingStep.CITY -> listOfNotNull(state.city.chosen?.let { genrePaint(cityGenre(it.name)) })
         else -> emptyList()
     }
     val text = when {
         paints.isEmpty() -> ""
+        state.step == OnboardingStep.CITY -> state.city.chosen?.name.orEmpty()
         state.step == OnboardingStep.FOLLOW -> stringResource(R.string.onboarding_following, paints.size)
         state.step == OnboardingStep.KIND && state.purpose == Purpose.FIRST_MEETUP -> stringResource(state.templates.first().label)
         else -> stringResource(R.string.onboarding_picked, paints.size)
@@ -287,7 +304,7 @@ private fun PurposeStep(state: OnboardingState, onIntent: (OnboardingIntent) -> 
 private const val ROLE_FILL_MS = 380L
 
 @Composable
-private fun <T> Grid(items: List<T>, cell: @Composable (T, Modifier) -> Unit) {
+internal fun <T> Grid(items: List<T>, cell: @Composable (T, Modifier) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         items.chunked(2).forEach { row ->
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -587,13 +604,22 @@ private fun ColumnScope.PushStep(state: OnboardingState) {
 private fun pushNotes(state: OnboardingState, role: Purpose): List<PushNote> {
     if (role == Purpose.FIND) {
         val artist = state.picked.values.firstOrNull()?.name ?: state.artists?.firstOrNull()?.name
+        val where = state.city.chosen?.name?.let(HomeLocation::where)
+        val district = state.districts.firstOrNull()?.shortName
         return listOfNotNull(
             PushNote(EventCategory.COMEDY, stringResource(R.string.onboarding_push_tag_soon), stringResource(R.string.comedy), stringResource(R.string.onboarding_push_soon)),
             PushNote(EventCategory.ART, stringResource(R.string.onboarding_push_tag_change), stringResource(R.string.onboarding_push_moved_title), stringResource(R.string.onboarding_push_moved)),
             artist?.let {
-                PushNote(EventCategory.MUSIC, stringResource(R.string.onboarding_push_tag_follow), stringResource(R.string.onboarding_push_artist_near, it), stringResource(R.string.onboarding_push_artist_when))
+                PushNote(
+                    EventCategory.MUSIC, stringResource(R.string.onboarding_push_tag_follow),
+                    if (where != null) stringResource(R.string.onboarding_push_artist, it, where) else stringResource(R.string.onboarding_push_artist_near, it),
+                    stringResource(R.string.onboarding_push_artist_when)
+                )
             },
-            PushNote(EventCategory.SOCIAL, stringResource(R.string.onboarding_push_tag_near), stringResource(R.string.onboarding_push_near_title), stringResource(R.string.onboarding_push_near))
+            PushNote(
+                EventCategory.SOCIAL, stringResource(R.string.onboarding_push_tag_near), stringResource(R.string.onboarding_push_near_title),
+                district?.let { stringResource(R.string.onboarding_push_near_in, it) } ?: stringResource(R.string.onboarding_push_near)
+            )
         )
     }
     val (category, title) = if (role == Purpose.ORGANIZE) demo(state.organizer).let { it.category to stringResource(it.title) }

@@ -6,12 +6,15 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -21,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -48,13 +52,16 @@ internal fun BrandMark(size: Dp, modifier: Modifier = Modifier) = Image(
 
 /** Кнопка чорнилом на всю ширину: «Почати», «Далі», «Увімкнути сповіщення». */
 @Composable
-internal fun InkButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun InkButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null) {
     val colors = Poruch.colors
     val shape = RoundedCornerShape(14.dp)
-    Box(
+    Row(
         modifier.heightIn(min = 58.dp).clip(shape).background(colors.ink, shape).pressable(shape = shape, onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) { Text(text, style = heavy(21f), color = colors.canvas, maxLines = 1, modifier = Modifier.padding(horizontal = 12.dp)) }
+        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically
+    ) {
+        icon?.let { Icon(it, null, Modifier.size(20.dp), tint = colors.canvas) }
+        Text(text, style = heavy(21f), color = colors.canvas, maxLines = 1, modifier = Modifier.padding(horizontal = if (icon == null) 12.dp else 0.dp))
+    }
 }
 
 /** Тиха кнопка під чорнильною: «Пропустити», «Не зараз». */
