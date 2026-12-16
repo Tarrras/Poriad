@@ -65,7 +65,10 @@ struct OnboardingView: View {
             askPush = await NotificationPermission.askable()
         }
         .sheet(isPresented: $citySearch) { CitySearchView().presentationDetents([.medium, .large]) }
-        .onChange(of: model.state?.city.name) { _, _ in places = [] }
+        .onChange(of: model.state?.city.districts, initial: true) { _, all in
+            districts = (all ?? []).filter { !$0.isLocality }.sorted { $0.name < $1.name }
+            places = []
+        }
         .onAppear {
             guard let taste = model.state?.taste else { return }
             // ponytail: «Кіно» сховане з вибору, поки вимкнений прапорець `cinema`, тож і зі збереженого смаку його знімаємо —
@@ -223,9 +226,8 @@ struct OnboardingView: View {
     /// nil (ще вантажаться) теж рахується; порожньо чи збій — секції нема.
     private var hasArtists: Bool { model.state?.popularArtists?.isEmpty != true }
 
-    private var districts: [District] {
-        (model.state?.city.districts ?? []).filter { !$0.isLocality }.sorted { $0.name < $1.name }
-    }
+    /// Раз на зміну міста, а не в кожному звертанні.
+    @State private var districts: [District] = []
 
     private var followStep: some View {
         let followed = model.root.followedDistricts
@@ -306,38 +308,19 @@ struct OnboardingView: View {
         finish()
     }
 
-    /// Грубий вибір для аналітики, ніяких текстів.
-    private var stepDetail: String? {
-        switch step {
-        case .kind: templates.isEmpty ? nil : templates.map(\.key).joined(separator: ",")
-        case .startSmall: "\(seats)"
-        case .often: often.key
-        case .tools: organizer.key
-        default: nil
-        }
+    private var stepDetail: String? { answers.detail(step: step) }
+
+    /// Відповіді як є; що з них іде в інтереси, стеження й редактор, вирішує ядро.
+    private var answers: OnboardingAnswers {
+        let shown = steps.contains(.follow) && hasArtists ? min(model.state?.popularArtists?.count ?? 0, artistLimit) : 0
+        return OnboardingAnswers(
+            purpose: purpose, interests: interests, times: times, crowd: crowd, templates: templates, seats: Int32(seats),
+            addressHidden: addressHidden, approve: approve, often: often, organizer: organizer,
+            artists: Array(artists.values), artistsShown: Int32(shown), districts: districts.filter { places.contains($0.id) }
+        )
     }
 
-    private func finish() {
-        let role = purpose ?? .find
-        if role == .find {
-            if steps.contains(.follow) && hasArtists {
-                model.app.followArtists(picked: Array(artists.values), from: "onboarding")
-                let shown = min(model.state?.popularArtists?.count ?? 0, artistLimit)
-                model.app.radarPickerClosed(shown: Int32(shown), picked: Int32(artists.count), from: "onboarding")
-            }
-            // `toggleDistrictZone` — перемикач: уже обрані з профілю в `places` не потрапляють, тож лишаються.
-            for district in districts where places.contains(district.id) {
-                model.app.toggleDistrictZone(district: district, from: "onboarding")
-            }
-        }
-        let first = role == .firstMeetup
-        let made = OnboardingFlow.shared.interestsOf(templates: templates).filter { !interests.contains($0) }
-        let start = role.endsInCreate ? CreateStart(
-            template: templates.first, seats: first ? KotlinInt(int: Int32(seats)) : nil,
-            addressHidden: first && addressHidden, approvalRequired: first && approve
-        ) : nil
-        model.app.finishOnboarding(interests: interests + made, times: times, crowd: crowd, start: start)
-    }
+    private func finish() { model.app.finishOnboarding(answers: answers) }
 
     private func label(_ template: MeetupTemplate) -> String {
         meetupTemplates.first { $0.template == template }?.label ?? categoryName(template.category)
@@ -386,7 +369,7 @@ struct OnboardingView: View {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                 ForEach(meetupTemplates, id: \.template) { entry in
                     GenreTile(category: entry.template.category, label: entry.label, on: templates.contains(entry.template)) {
-                        if first { templates = templates == [entry.template] ? [] : [entry.template] } else { templates = templates.toggling(entry.template) }
+                        templates = OnboardingFlow.shared.toggle(templates: templates, template: entry.template, purpose: purpose)
                     }
                 }
             }
