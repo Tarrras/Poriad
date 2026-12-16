@@ -13,15 +13,11 @@ struct NewPasswordView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Space.xxl) {
-                VStack(alignment: .leading, spacing: Space.md) {
-                    Text(Copy.new_password).font(PoruchFont.brandTitle1).kerning(-0.4).foregroundStyle(Palette.ink)
-                    Text(Copy.new_password_subtitle)
-                        .font(PoruchFont.bodyText).foregroundStyle(Palette.inkSecondary)
+            VStack(alignment: .leading, spacing: 0) {
+                AuthTicket(kicker: Copy.password_label, title: Copy.new_password, subtitle: Copy.new_password_subtitle) {
+                    AuthStubLabel(glyph: PoruchIcons.lock, text: Copy.auth_kicker_new)
                 }
-                .padding(.horizontal, Space.page).padding(.vertical, Space.xxl)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(heroGradient)
+                .padding(.horizontal, 12).padding(.top, 24)
                 VStack(alignment: .leading, spacing: Space.lg) {
                     LabelledField(label: Copy.password_label, text: $password, hint: Copy.password_hint, secure: !revealed) {
                         PasswordRevealToggle(revealed: $revealed)
@@ -32,10 +28,11 @@ struct NewPasswordView: View {
                     if mismatch {
                         Text(Copy.err_passwords_mismatch).font(PoruchFont.caption).foregroundStyle(Palette.danger)
                     }
-                    PrimaryButton(title: Copy.save_password, loading: model.state?.mutating == true, enabled: canSave) {
+                    AuthMainButton(title: Copy.save_password, loading: model.state?.mutating == true, enabled: canSave) {
                         model.app.updatePassword(password: password)
                     }
-                }.padding(.horizontal, Space.page)
+                }
+                .padding(.horizontal, Space.page).padding(.top, 22)
             }.padding(.bottom, Space.section)
         }
         .background(Palette.canvas)
