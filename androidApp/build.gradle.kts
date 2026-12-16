@@ -86,11 +86,13 @@ android {
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 }
 // Профіль генерує :baselineprofile на dev; код обох середовищ однаковий, тож профіль один — у src/main.
-baselineProfile { mergeIntoMain = true }
+baselineProfile {
+    mergeIntoMain = true
+    variants { create("dev") { from(project(":baselineprofile")) } }
+}
 composeCompiler { stabilityConfigurationFiles.add(layout.projectDirectory.file("compose-stability.conf")) }
 dependencies {
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
-    baselineProfile(project(":baselineprofile"))
     implementation("io.coil-kt.coil3:coil-compose:3.4.0")
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.4.0")
     implementation(project(":shared"))

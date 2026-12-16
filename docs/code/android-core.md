@@ -30,8 +30,11 @@ around it.
    Non-fatals are wrapped in `NonFatal`, which drops the foreign exception's `message` (it can carry URLs with ids or
    JSON) and keeps only the issue name and a safe summary.
 3. `startKoin(appModule, navigationModule)`.
-4. Amplitude, only when the build has a key (prod). It is created *after* the store so the saved analytics opt-out is
-   already in `PoruchAnalytics.enabled`. Autocapture excludes `DEEP_LINKS` because the SDK would log the full
+4. Amplitude, only when the build has a key (prod). The sink queues events from the start, but the SDK and Session
+   Replay are created only after the first frame (`MainActivity` posts `startAnalytics()` on the decor view; a process
+   without a window, e.g. one woken by a push, starts them after 5 s). Started late, the SDK still picks up open
+   windows (Curtains) and the foreground state (`ProcessLifecycleOwner`); only the autocaptured "Screen Viewed" of the
+   very first activity start is lost. At creation the saved analytics opt-out is already in `PoruchAnalytics.enabled`. Autocapture excludes `DEEP_LINKS` because the SDK would log the full
    `intent.data`, including the auth callback with codes or tokens. Session Replay uses `MaskLevel.CONSERVATIVE`.
 5. `PoruchAnalytics.collection` toggles Firebase, Crashlytics and Amplitude together.
 6. `Push.start` sends the FCM token to the store.
@@ -258,6 +261,13 @@ advertising-ID permissions and disables `google_analytics_adid_collection_enable
   `ignoreAssetsPatterns`, and Bouncy Castle's post-quantum tables via `packaging.resources.excludes`; pdfbox never calls
   them.
 - `ui-tooling` is `debugImplementation` only (Prevue previews).
+- **Baseline profile.** `:baselineprofile` (a `com.android.test` module) drives the dev build through cold start → home
+  → map → detail and writes the profile into `androidApp/src/main/generated/baselineProfiles/` (`mergeIntoMain`, one
+  profile for both flavors: the code is the same). Regenerate it after large UI changes, on an emulator or device:
+  `./gradlew :androidApp:generateBaselineProfile` (the producer is wired to the `dev` flavor only). `StartupBenchmark`
+  measures cold start without and with the profile (`:baselineprofile:connectedDevBenchmarkReleaseAndroidTest`). Only
+  dev is driven: a prod build at start talks to the prod backend and sends analytics. To include Amplitude's start
+  cost, pass a dummy key (`-Pporiad.dev.amplitudeKey=…`); events then go nowhere.
 - There is no unit-test source set in `androidApp`; business logic is tested in the shared modules.
 
 Typical commands:
