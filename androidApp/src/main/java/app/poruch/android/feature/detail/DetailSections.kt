@@ -772,7 +772,7 @@ internal fun People(state: DetailState, room: Gathering, onIntent: (DetailIntent
     val shown = if (expanded) state.screen.attendees else state.screen.attendees.take(ROSTER_COLLAPSED)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         SectionHeader(stringResource(R.string.detail_who_goes))
-        SeatLayout.of(room.attendeeCount, room.outside, room.capacity)?.let { layout ->
+        state.screen.seats?.let { layout ->
             SeatDots(
                 layout, state.screen.event?.let { ticketStub(it) } ?: colors.ink, Modifier.padding(top = Spacing.xs),
                 size = SeatSize.Large, mine = room.joined && !state.screen.organizer
@@ -782,7 +782,12 @@ internal fun People(state: DetailState, room: Gathering, onIntent: (DetailIntent
                 "${room.attendeeCount.coerceAtMost(room.capacity)} " + stringResource(R.string.seats_of, room.capacity) + " · " +
                     if (free > 0) pluralStringResource(R.plurals.detail_seats_free, free, free) else stringResource(R.string.detail_seats_queue_next),
                 style = PoruchType.brandTitle3.copy(fontSize = 19.sp, lineHeight = 21.sp, fontWeight = FontWeight.ExtraBold), color = colors.ink,
-                modifier = Modifier.padding(bottom = Spacing.xs).decorative()
+                modifier = Modifier.padding(bottom = if (room.outside > 0) 0.dp else Spacing.xs).decorative()
+            )
+            if (state.screen.organizer && room.outside > 0) Text(
+                pluralStringResource(R.plurals.detail_seats_outside, room.outside, room.outside),
+                style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary,
+                modifier = Modifier.padding(bottom = Spacing.xs)
             )
         }
         GroupedRows {
