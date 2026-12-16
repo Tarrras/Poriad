@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import app.poruch.android.ui.Unfold
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -412,8 +413,17 @@ fun PublishedRoute(navigator: Navigator) {
 fun NewPasswordRoute(navigator: Navigator) {
     val model = koinViewModel<ProfileViewModel>(viewModelStoreOwner = activityStoreOwner())
     val state = model.state.collectAsStateWithLifecycle().value
-    LaunchedEffect(state.passwordRecovery) { if (!state.passwordRecovery) navigator.back() }
-    NewPasswordScreen(state, model::dispatch)
+    // Відновлення скінчилось збереженням (сесія лишилась) — «Готово» з квитком; інакше просто закриваємо.
+    var recovering by remember { mutableStateOf(false) }
+    var saved by remember { mutableStateOf(false) }
+    LaunchedEffect(state.passwordRecovery) {
+        when {
+            state.passwordRecovery -> recovering = true
+            recovering && state.signedIn -> saved = true
+            else -> navigator.back()
+        }
+    }
+    NewPasswordScreen(state, model::dispatch, saved) { navigator.back() }
 }
 
 internal fun Context.cityAt(latitude: Double, longitude: Double, fallback: String, onCity: (CityResult) -> Unit) {

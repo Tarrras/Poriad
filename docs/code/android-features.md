@@ -31,7 +31,8 @@ numbers. The "why" of behaviour lives here and in the product docs linked below.
 
 - Tabs and onboarding (`Home`, `Explore`, `MyEvents`, `Profile`, `Onboarding`) take `activityStoreOwner()`: the model
   survives tab switches. `NewPasswordRoute` reuses the activity-scoped `ProfileViewModel`, because the recovery flag and
-  the password field live there; the route pops itself when `passwordRecovery` turns false.
+  the password field live there. When `passwordRecovery` turns false after a save (still signed in), the route shows the
+  "Готово" ticket and pops on "Далі"; any other way it pops at once.
 - Pushed screens (`Detail`, `Artist`, `Chat`, `Editor`, `Auth`, `Follows`, `MyPlaces`, `Published`) use their Navigation 3
   entry store and are cleared on pop. Route parameters arrive via `parametersOf(route)`.
 
@@ -313,8 +314,17 @@ already did with the name. Guests can follow (stored on the phone).
 
 - **Auth** — default sign-in is an emailed code, then Google if the build has a Web client ID; password only for
   existing accounts. After Google or code the store may ask for age (`askBirthDate`) and a name (`askName`); the screen
-  closes only when the sign-in fully finished (`signedIn && !session.finishing`, the same flag the guest's pending publish waits for). A code step the person backed out of is hidden locally, not via `dismissConfirmationStep()`, which
-  would also cancel a guest's pending publish. Code cells and auto-submit come from `AccountRules.CODE_DIGITS` (the input still takes 6–10 digits), resend after 60 s.
+  closes only on "Далі" of the "Готово" step. A code step the person backed out of is hidden locally, not via
+  `dismissConfirmationStep()`, which would also cancel a guest's pending publish. Resend after 60 s, shown only on the
+  code step. Steps with nothing to write on a ticket (email, password, reset, "Лист уже в дорозі", new password) are a
+  plain heading; the purple ticket appears for code, age, name and "Готово" and prints top-down (550 ms). Code: cells
+  in the stub over a hidden OTP-autofill field (`ContentType.SmsOtpCode`); the last cell (`AccountRules.CODE_DIGITS`; the input still takes 6–10 digits)
+  submits by itself. A wrong code is the notice turning into `Failed(InvalidCode)`: the ticket shakes, the error sits
+  under it, and the global banner is cleared. A good code tears the stub off, the "Ви з нами" stamp falls, then the next
+  step; Google or password print the ticket on the next step and stamp it after ~600 ms. Sign-in resets the session
+  (`forAccount`) before `mutating` ends, so the model keeps the code address while signed in and mutating, or the screen
+  would flash the email step. The name title types live from the field; "Готово" calls `nameYourself`. Reduced motion
+  shows the ticket and stamp at once.
 - **Profile** — activity-scoped; the screen is the pass (`ProfilePass.kt`): `ProfileViewModel` wraps
   `ProfilePresenter(app, viewModelScope)` into `state.pass`, the UI only renders it (level, tape, stubs, genres, stamps,
   organizer panel, next genre; rules in [domain.md](domain.md) "Profile"). The pile of stubs drops and the tape fills

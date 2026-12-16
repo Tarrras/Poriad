@@ -138,7 +138,7 @@ private fun CountOf(done: Int, total: Int, ink: Color, tail: Color) {
 private fun SectionTitle(text: String, ink: Color, modifier: Modifier = Modifier) =
     Text(text, modifier.semantics { heading() }, style = heavy(26f), color = ink)
 
-private fun DrawScope.dots(color: Color, from: Offset, to: Offset) {
+internal fun DrawScope.dots(color: Color, from: Offset, to: Offset) {
     val dot = 3.dp.toPx()
     drawLine(color, from, to, strokeWidth = dot, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, dot * 2)))
 }
