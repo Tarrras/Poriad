@@ -67,7 +67,6 @@ import app.poruch.android.feature.wallet.TicketIntakeSheet
 import app.poruch.android.feature.wallet.TicketOverlay
 import app.poruch.android.feature.wallet.WalletUi
 import app.poruch.android.platform.TicketFiles
-import app.poruch.android.platform.toast
 import app.poruch.domain.ReminderRules
 import app.poruch.domain.DeckRules
 import app.poruch.domain.DigestRules
@@ -78,6 +77,8 @@ import app.poruch.shared.AppNotice
 import app.poruch.shared.AppState
 import app.poruch.shared.PoruchApp
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.first
@@ -122,18 +123,18 @@ class MainActivity : ComponentActivity(), AndroidScopeComponent {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) handle(intent)
-        // Процес живий, а активність нова («Назад» на API ≤ 30): сплеш показується знову.
-        if (savedInstanceState == null) LaunchSplash.gone = false
         val entryProvider = getEntryProvider<NavKey>()
         val navigator = scope.get<Navigator>()
         setContent {
             KoinAndroidContext {
                 PoruchTheme {
                     PoruchRoot(navigator, entryProvider)
-                    Splash()
+                    Splash(app.state)
                 }
             }
         }
+        // Черга вікна виконується після першого кадру.
+        window.decorView.post { (application as PoruchApplication).startAnalytics() }
     }
 
     private fun handle(intent: Intent) {
@@ -502,6 +503,13 @@ private fun RootLayout(
             // Квиток на весь екран — над навігацією: «Назад» закриває його, а не вкладку під ним. Обробник самого квитка
             // зазвичай перший, але після перестворення активності порядок реєстрації не гарантований.
             val back = { if (WalletUi.shown != null) WalletUi.fold() else navigator.back() }
+            // Онбординг скінчився роллю, що веде до створення: редактор сам забирає шаблон і місця.
+            val starting = state.createStart != null
+            LaunchedEffect(starting) {
+                if (!starting) return@LaunchedEffect
+                app.createStarted("onboarding")
+                navigator.open(Editor())
+            }
             BackHandler(navigator.handlesRootBack || WalletUi.shown != null, back)
             CompositionLocalProvider(LocalWideLayout provides wide) {
                 NavDisplay(
@@ -549,16 +557,13 @@ private fun TabBar(
 ) {
     val reducedMotion = Poruch.reducedMotion
     val tabs = listOf(
-        TabItem(Home.tabKey(), stringResource(R.string.home), PoruchIcons.home),
-        TabItem(Explore().tabKey(), stringResource(R.string.map), PoruchIcons.map, tip = CoachTip.MAP),
-        TabItem(
-            Mine.tabKey(),
-            stringResource(R.string.my_events),
-            PoruchIcons.calendar,
-            badge = waiting
-        ),
-        TabItem(Profile.tabKey(), stringResource(R.string.profile), PoruchIcons.person, dot = newFollows)
+        TabItem(Home.tabKey(), stringResource(R.string.home), PoruchIcons.tabHome, PoruchIcons.tabHomeOn),
+        TabItem(Explore().tabKey(), stringResource(R.string.map), PoruchIcons.tabMap, PoruchIcons.tabMapOn, tip = CoachTip.MAP),
+        TabItem(Mine.tabKey(), stringResource(R.string.my_events), PoruchIcons.tabMine, PoruchIcons.tabMineOn, badge = waiting),
+        TabItem(Profile.tabKey(), stringResource(R.string.profile), PoruchIcons.tabProfile, PoruchIcons.tabProfileOn, dot = newFollows)
     )
+    // На «Профілі» «+» веде до події, деінде — до зустрічі (превʼю Tabs).
+    val createLabel = stringResource(if (current == Profile) R.string.create else R.string.pass_org_create)
     AnimatedVisibility(
         visible = current is Tab,
         enter = when {
@@ -575,16 +580,14 @@ private fun TabBar(
     ) {
         // Повторний тап «Головна» — вгору: свій таббар системного «вгору» не має.
         val select = { key: String -> if (key == current.tabKey() && current == Home) HomeScrollToTop.request() else navigator.open(tabFor(key)) }
-        if (wide) PoruchNavRail(tabs, current.tabKey(), Modifier.navigationBarsPadding(), onSelect = select) {
-            CreateButton(onCreate, Modifier.coachTarget(CoachTip.CREATE))
-        } else PoruchTabBar(
-            tabs, current.tabKey(), Modifier
+        if (wide) PoruchNavRail(tabs, current.tabKey(), createLabel, onCreate, Modifier.navigationBarsPadding(), onSelect = select)
+        else PoruchTabBar(
+            tabs, current.tabKey(), createLabel, onCreate,
+            Modifier
                 .navigationBarsPadding()
                 .padding(bottom = Spacing.md),
             onSelect = select
-        ) {
-            CreateButton(onCreate, Modifier.coachTarget(CoachTip.CREATE))
-        }
+        )
     }
 }
 
@@ -625,34 +628,32 @@ private fun NoticeHost(notice: AppNotice?, dismiss: () -> Unit, modifier: Modifi
     }
 }
 
-/** Сплеш пішов: удар штампа плану на головній чекає на це, інакше він пройшов би під сплешем. */
-internal object LaunchSplash {
-    var gone by mutableStateOf(false)
-}
-
 /**
  * Сплеш поверх застосунку, що вже вантажиться під ним. Системний сплеш — те саме полотно без іконки (styles.xml), тож шва
- * нема. Анімація — tools/generate_lottie.py.
+ * нема. Анімація — tools/generate_lottie.py: `intro` грає раз, `idle` крутиться, поки головна чекає першу видачу.
  */
 @Composable
-private fun Splash() {
+private fun Splash(state: StateFlow<AppState>) {
     val colors = Poruch.colors
     val reducedMotion = Poruch.reducedMotion
     var done by rememberSaveable { mutableStateOf(reducedMotion) }
-    // Після виходу (450 мс нижче), а не на його початку: сплеш ще розчиняється над головною.
-    LaunchedEffect(done) { if (done) { delay(450); LaunchSplash.gone = true } }
     var titled by remember { mutableStateOf(false) }
     val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.splash))
-    val progress by animateLottieCompositionAsState(composition)
-    // Прогрес читаємо поза композицією: інакше сплеш перескладався б на кожен кадр холодного старту.
-    LaunchedEffect(Unit) { snapshotFlow { progress }.first { it == 1f }; done = true }
-    LaunchedEffect(Unit) {
-        delay(950) // шпилька торкається землі
-        titled = true
-        // Страховка: анімація не завантажилась чи не відіграла — не тримаємо людину на сплеші.
-        delay(2_500)
+    val animatable = rememberLottieAnimatable()
+    // Ключ `done`: після виходу петля idle не крутить кадри під головною.
+    LaunchedEffect(composition, done) {
+        val lottie = composition?.takeUnless { done } ?: return@LaunchedEffect
+        animatable.animate(lottie, iterations = 1, clipSpec = LottieClipSpec.Marker("intro"))
+        if (!state.value.launchReady) coroutineScope {
+            val idle = launch { animatable.animate(lottie, iterations = LottieConstants.IterateForever, clipSpec = LottieClipSpec.Marker("idle")) }
+            state.first { it.launchReady }
+            idle.cancel()
+        }
         done = true
     }
+    LaunchedEffect(Unit) { delay(750); titled = true }
+    // Страховка: мережа висить чи анімація не завантажилась — не тримаємо людину на сплеші.
+    LaunchedEffect(Unit) { delay(3_500); done = true }
     val title by animateFloatAsState(if (titled) 1f else 0f, tween(400), label = "title")
     val exit = tween<Float>(450, easing = FastOutLinearInEasing)
     AnimatedVisibility(
@@ -663,7 +664,8 @@ private fun Splash() {
         Box(Modifier
             .fillMaxSize()
             .background(colors.canvas), contentAlignment = Alignment.Center) {
-            LottieAnimation(composition, { progress }, Modifier.size(280.dp))
+            // Прогрес — у лямбді: інакше сплеш перескладався б на кожен кадр холодного старту.
+            LottieAnimation(composition, { animatable.progress }, Modifier.size(280.dp))
             // Назва висить під мапою, а не стоїть з нею в стовпці: так мапа точно в центрі екрана.
             Column(
                 Modifier

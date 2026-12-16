@@ -1,6 +1,8 @@
 package app.poruch.android.feature.chat
 
+import app.poruch.domain.ChatRow
 import app.poruch.domain.ChatMessage
+import app.poruch.domain.Event
 import app.poruch.domain.ReportReason
 import app.poruch.shared.PersonState
 import app.poruch.domain.Profile
@@ -11,8 +13,12 @@ data class ChatState(
     val thread: String? = null,
     val askerName: String? = null,
     val title: String = "",
+    /** Для корінця в шапці (день, година, фарба) і бейджа «Організатор». */
+    val event: Event? = null,
     val members: Int = 0,
     val messages: List<ChatMessage> = emptyList(),
+    /** Дні й серії від ядра (`ChatRules.rows`), від старих до нових. */
+    val rows: List<ChatRow> = emptyList(),
     val loading: Boolean = true,
     val sending: Boolean = false,
     val available: Boolean = true,
@@ -46,6 +52,7 @@ data class ChatState(
 
 sealed interface ChatIntent {
     data object Back : ChatIntent
+    data object OpenEvent : ChatIntent
     data class EditDraft(val text: String) : ChatIntent
     data object Send : ChatIntent
     data class Select(val message: ChatMessage?) : ChatIntent
@@ -69,5 +76,6 @@ sealed interface ChatIntent {
 
 sealed interface ChatEffect {
     data object Back : ChatEffect
+    data class OpenEvent(val id: String) : ChatEffect
     data class Copy(val text: String) : ChatEffect
 }

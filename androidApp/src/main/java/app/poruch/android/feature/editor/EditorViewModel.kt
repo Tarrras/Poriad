@@ -68,11 +68,19 @@ class EditorViewModel(
         // Повтор не пишемо в чернетку, поки людина нічого не змінила: незакінчена нова лишається, якщо просто закрити.
         val repeated = repeatOf?.let { id -> app.known(id) ?: shared.library.myEvents.firstOrNull { it.id == id } }
             ?.let(app::repeatDraft)?.toForm()
+        val start = shared.createStart?.takeIf { editingId == null && repeatOf == null }
+        if (start != null) app.createStartTaken()
         reduce {
-            val restored = originalForm ?: repeated ?: drafts.load(shared.city.name).scheduled()
+            val form = originalForm ?: repeated ?: drafts.load(shared.city.name).scheduled()
+            val draft = start?.applyTo(form.capacity.toIntOrNull() ?: QuickEvent.DEFAULT_SEATS, form.addressHidden, form.approvalRequired)
+            // З шаблоном місця ставить PickTemplate: тап шаблону переписує їх.
+            val restored = if (draft == null) form else form.copy(
+                addressHidden = draft.addressHidden, approvalRequired = draft.approvalRequired,
+                capacity = if (draft.template == null) draft.capacity.toString() else form.capacity
+            )
             val (latitude, longitude) = restored.point ?: (shared.city.latitude to shared.city.longitude)
             copy(
-                form = restored, unedited = originalForm, mapLatitude = latitude, mapLongitude = longitude,
+                form = restored, unedited = originalForm, start = draft?.takeIf { it.template != null }, mapLatitude = latitude, mapLongitude = longitude,
                 host = (event?.gathering?.organizerName ?: shared.library.profile?.name)?.takeIf { it.isNotBlank() },
                 taken = event?.gathering?.attendeeCount ?: 0,
                 payOnline = event?.gathering?.payOnline == true
@@ -141,10 +149,16 @@ class EditorViewModel(
     override fun onIntent(intent: EditorIntent) {
         when (intent) {
             is EditorIntent.Edit -> {
-                val before = state.value.form.address
-                reduce { copy(form = intent.change(form)) }
+                val before = state.value.form
+                reduce {
+                    val next = intent.change(form)
+                    // Жанр за назвою, поки назва своя, а не з шаблону: квиток перефарбовується сам.
+                    val guess = if (editing || next.template != null || next.title == before.title) null
+                    else QuickEvent.guessCategory(next.title)?.takeIf { it != next.category }
+                    if (guess == null) copy(form = next) else copy(form = next.copy(category = guess), bump = bump + 1)
+                }
                 persist()
-                if (state.value.form.address != before) suggestAddresses(state.value.form.address)
+                if (state.value.form.address != before.address) suggestAddresses(state.value.form.address)
             }
             is EditorIntent.PickAddress -> {
                 reduce {
@@ -188,7 +202,10 @@ class EditorViewModel(
                 if (known == null) describePoint(intent.latitude, intent.longitude)
             }
             is EditorIntent.PickTemplate -> {
-                reduce { copy(form = form.with(intent.template, intent.title.take(EventRules.titleLength.last))) }
+                reduce {
+                    val picked = form.with(intent.template, intent.title.take(EventRules.titleLength.last))
+                    copy(form = start?.let { picked.copy(capacity = it.capacity.toString()) } ?: picked, start = null, bump = bump + 1)
+                }
                 persist()
             }
             is EditorIntent.PickDay -> {
@@ -277,7 +294,7 @@ class EditorViewModel(
                 reduce { copy(announcing = false) }
                 return@launch
             }
-            reduce { copy(announcing = false, announced = fill, form = form.filledFrom(fill)) }
+            reduce { copy(announcing = false, announced = fill, form = form.filledFrom(fill), bump = bump + 1) }
             persist()
             // Крапку ставить людина з підказок адрес, як і для набраної.
             fill.address?.let(::suggestAddresses)

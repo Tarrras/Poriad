@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import app.poruch.android.ui.Unfold
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -74,7 +75,15 @@ private fun <E> Flow<E>.handle(onEffect: (E) -> Unit) {
 @Composable
 fun OnboardingRoute() {
     val model = koinViewModel<OnboardingViewModel>(viewModelStoreOwner = activityStoreOwner())
-    OnboardingScreen(model.state.collectAsStateWithLifecycle().value, model::dispatch)
+    val context = LocalContext.current
+    // До Android 13 дозвіл не питають, а вже даний не питаємо вдруге: тоді кроку «Сповіщення» нема.
+    LaunchedEffect(Unit) { model.dispatch(OnboardingIntent.AskPush(!NotificationPermission(context).granted())) }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        model.dispatch(OnboardingIntent.PushAnswered(granted))
+    }
+    @SuppressLint("InlinedApi")
+    val enable = { permission.launch(Manifest.permission.POST_NOTIFICATIONS) }
+    OnboardingScreen(model.state.collectAsStateWithLifecycle().value, model::dispatch, enable)
 }
 
 @Composable
@@ -162,6 +171,10 @@ fun MyEventsRoute(navigator: Navigator) {
             is MyEventsEffect.Invite -> context.inviteEvent(effect.event, effect.link)
         }
     }
+    LaunchedEffect(MinePick.tab) {
+        MinePick.tab?.let { model.dispatch(MyEventsIntent.PickTab(it)) }
+        MinePick.tab = null
+    }
     LaunchedEffect(WalletUi.added) {
         if (!WalletUi.added) return@LaunchedEffect
         WalletUi.added = false
@@ -196,6 +209,7 @@ fun DetailRoute(route: Detail, navigator: Navigator) {
             DetailEffect.Back -> back()
             DetailEffect.AskNotificationPermission -> notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
             is DetailEffect.Edit -> navigator.open(Editor(effect.id))
+            is DetailEffect.Repeat -> navigator.open(Editor(repeatOf = effect.id))
             is DetailEffect.RequireSignIn -> navigator.open(Auth(effect.reason))
             is DetailEffect.ShareEvent -> context.shareEvent(effect.event)
             is DetailEffect.Invite -> context.inviteEvent(effect.event, effect.link)
@@ -240,6 +254,9 @@ fun ChatRoute(route: Chat, navigator: Navigator) {
     model.effects.handle { effect ->
         when (effect) {
             ChatEffect.Back -> navigator.back()
+            // Прийшли з деталей цієї події — назад до них, а не друга копія в стосі.
+            is ChatEffect.OpenEvent -> if ((navigator.stack.getOrNull(navigator.stack.lastIndex - 1) as? Detail)?.eventId == effect.id) navigator.back()
+                else navigator.openDetail(effect.id)
             is ChatEffect.Copy -> { context.copyText(effect.text); context.toast(R.string.chat_copied) }
         }
     }
@@ -292,10 +309,11 @@ fun AuthRoute(route: Auth, navigator: Navigator) {
     AuthScreen(model.state.collectAsStateWithLifecycle().value, model::dispatch)
 }
 
+// Профіль і налаштування — одна модель (скоуп Activity) і ті самі ефекти.
 // Запит дозволу шле модель лише коли NotificationPermission.required (API 33+).
 @SuppressLint("InlinedApi")
 @Composable
-fun ProfileRoute(navigator: Navigator) {
+private fun profileModel(navigator: Navigator): ProfileViewModel {
     val model = koinViewModel<ProfileViewModel>(viewModelStoreOwner = activityStoreOwner())
     val context = LocalContext.current
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -304,6 +322,10 @@ fun ProfileRoute(navigator: Navigator) {
     model.effects.handle { effect ->
         when (effect) {
             ProfileEffect.SignIn -> navigator.open(Auth())
+            ProfileEffect.OpenSettings -> navigator.open(Settings)
+            is ProfileEffect.OpenDetail -> navigator.openDetail(effect.id)
+            is ProfileEffect.OpenTicket -> WalletUi.shown = effect.id
+            ProfileEffect.OpenOrganizing -> { MinePick.tab = MyEventsTab.ORGANIZING; navigator.open(Mine) }
             ProfileEffect.AskNotificationPermission -> permission.launch(Manifest.permission.POST_NOTIFICATIONS)
             ProfileEffect.OpenNotificationSettings -> if (!context.openNotificationSettings()) context.toast(R.string.link_unavailable)
             ProfileEffect.OpenAlarmSettings -> if (!context.openAlarmSettings()) context.toast(R.string.link_unavailable)
@@ -317,7 +339,24 @@ fun ProfileRoute(navigator: Navigator) {
         }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.dispatch(ProfileIntent.Resumed) }
+    return model
+}
+
+@Composable
+fun ProfileRoute(navigator: Navigator) {
+    val model = profileModel(navigator)
     ProfileScreen(model.state.collectAsStateWithLifecycle().value, model::dispatch)
+}
+
+@Composable
+fun SettingsRoute(navigator: Navigator) {
+    val model = profileModel(navigator)
+    SettingsScreen(model.state.collectAsStateWithLifecycle().value, model::dispatch, navigator::back)
+}
+
+/** Сегмент «Моїх подій», який відкрити наступним переходом на вкладку. */
+private object MinePick {
+    var tab by mutableStateOf<MyEventsTab?>(null)
 }
 
 @Composable
@@ -374,8 +413,17 @@ fun PublishedRoute(navigator: Navigator) {
 fun NewPasswordRoute(navigator: Navigator) {
     val model = koinViewModel<ProfileViewModel>(viewModelStoreOwner = activityStoreOwner())
     val state = model.state.collectAsStateWithLifecycle().value
-    LaunchedEffect(state.passwordRecovery) { if (!state.passwordRecovery) navigator.back() }
-    NewPasswordScreen(state, model::dispatch)
+    // Відновлення скінчилось збереженням (сесія лишилась) — «Готово» з квитком; інакше просто закриваємо.
+    var recovering by remember { mutableStateOf(false) }
+    var saved by remember { mutableStateOf(false) }
+    LaunchedEffect(state.passwordRecovery) {
+        when {
+            state.passwordRecovery -> recovering = true
+            recovering && state.signedIn -> saved = true
+            else -> navigator.back()
+        }
+    }
+    NewPasswordScreen(state, model::dispatch, saved) { navigator.back() }
 }
 
 internal fun Context.cityAt(latitude: Double, longitude: Double, fallback: String, onCity: (CityResult) -> Unit) {

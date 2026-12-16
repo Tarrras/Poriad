@@ -3,6 +3,16 @@ package app.poruch.android.feature.detail
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.animation.core.snap
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import org.koin.compose.koinInject
 import app.poruch.shared.PoruchApp
 import app.poruch.android.feature.editor.BirthDateSheet
@@ -15,73 +25,42 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import app.poruch.domain.ShareMode
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import app.poruch.android.EventMap
 import app.poruch.android.R
 import app.poruch.android.ui.*
-import app.poruch.android.feature.mine.countdownOverline
-import app.poruch.domain.ArtistRole
 import app.poruch.domain.ContactRules
 import app.poruch.domain.Event
 import app.poruch.domain.EventRules
-import app.poruch.domain.EventIndexEntry
 import app.poruch.domain.TitleRules
-import app.poruch.domain.FollowRules
-import app.poruch.domain.CompanionRules
-import app.poruch.domain.Membership
-import app.poruch.domain.EventSession
-import app.poruch.domain.asIndexEntry
-import app.poruch.domain.Gathering
-import app.poruch.domain.EventRating
-import app.poruch.domain.RatingRules
-import app.poruch.domain.RatingTag
-import app.poruch.domain.ReportReason
-import app.poruch.domain.ShelterKind
 import app.poruch.domain.ListingState
 import app.poruch.shared.DetailAction
+import app.poruch.shared.DetailBar
 import app.poruch.shared.opensPaymentChat
 import app.poruch.shared.questionsWithoutRequests
 import androidx.compose.animation.AnimatedVisibility
@@ -90,6 +69,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import kotlinx.coroutines.delay
+import app.poruch.android.ui.perforation
 
 @Composable
 fun DetailScreen(state: DetailState, onIntent: (DetailIntent) -> Unit, focusRequests: Boolean = false) {
@@ -129,7 +109,7 @@ fun DetailScreen(state: DetailState, onIntent: (DetailIntent) -> Unit, focusRequ
     val highlight = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val reduced = Poruch.reducedMotion
-    val statusTop = WindowInsets.statusBars.getTop(density)
+    val statusTop = WindowInsets.statusBars.getTop(density) + with(density) { TOP_BAR.roundToPx() }
     // top — у координатах вікна.
     val focusAt: (Float) -> Unit = { top ->
         scope.launch {
@@ -140,7 +120,6 @@ fun DetailScreen(state: DetailState, onIntent: (DetailIntent) -> Unit, focusRequ
             if (reduced) highlight.snapTo(0f) else highlight.animateTo(0f, tween(600))
         }
     }
-    val toCompany: () -> Unit = { focusAt(companyTop) }
     // «Запити · N» з головної: їдемо до запитів раз, коли вони прийшли й лягли (звідси й пауза).
     var requestsFocused by rememberSaveable { mutableStateOf(false) }
     val requestsReady = focusRequests && state.screen.organizer && state.screen.requests.isNotEmpty()
@@ -152,85 +131,99 @@ fun DetailScreen(state: DetailState, onIntent: (DetailIntent) -> Unit, focusRequ
     }
     var wasMine by remember { mutableStateOf(companyMine) }
     LaunchedEffect(companyMine) {
-        if (companyMine && !wasMine) toCompany()
+        if (companyMine && !wasMine) focusAt(companyTop)
         wasMine = companyMine
     }
+    var saves by remember { mutableStateOf(0) }
+    var toast by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(saves) { if (saves > 0) { delay(TOAST_MS); toast = null } }
     Box(Modifier.fillMaxSize().background(colors.canvas)) {
         PullToRefresh(state.refreshing, { onIntent(DetailIntent.Refresh) }, Modifier.fillMaxSize(), underStatusBar = true) {
             // Виміряна, а не стала висота панелі: з великим шрифтом і другим рядом вона росте й ховала б останню секцію.
             Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(bottom = barHeight + Spacing.md)) {
-                Hero(event, state, scroll, onIntent)
-                Column(
-                    Modifier.offset(y = -HERO_OVERLAP).fillMaxWidth().background(colors.canvas, Radius.sheet)
+                Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
+                Spacer(Modifier.height(TOP_BAR))
+                LiveHero(event, state, onIntent)
+                // Очима організатора (превʼю OrgDetail): зала, запити, питання, чат, відгуки, деталі, керування.
+                if (state.screen.organizer) Column(
+                    Modifier.padding(horizontal = Spacing.page).padding(top = Spacing.section),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.section)
                 ) {
-                    Column(
-                        Modifier.padding(horizontal = Spacing.page).padding(top = Spacing.xl),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.lg)
-                    ) {
-                        state.screen.pendingMeet?.let { pending ->
-                            state.screen.companionOf?.let { parent -> MeetDecision(state, event, parent, pending, onIntent) }
+                    event.gathering?.let { OrgPeople(state, it, onIntent) }
+                    GatherBlock(state, event, onIntent)
+                    state.screen.companionOf?.let { parent ->
+                        GroupedRows {
+                            LinkRow(PoruchIcons.social, stringResource(R.string.companion_parent, TitleRules.display(parent.title)), onClick = { onIntent(DetailIntent.OpenEvent(parent.id)) })
                         }
-                        GatherBlock(state, event, onIntent)
-                        Restrictions(state)
-                        state.screen.companionOf?.let { parent ->
-                            GroupedRows {
-                                LinkRow(PoruchIcons.social, stringResource(R.string.companion_parent, TitleRules.display(parent.title)), onClick = { onIntent(DetailIntent.OpenEvent(parent.id)) })
-                            }
+                    }
+                    if (state.screen.requests.isNotEmpty()) OrgRequests(
+                        state, onIntent, { highlight.value }, Modifier.onGloballyPositioned { requestsTop = it.positionInRoot().y }
+                    )
+                    if (state.screen.questionsWithoutRequests.isNotEmpty()) OrgQuestions(state, onIntent)
+                    if (state.screen.hasChat) OrgChat(state, onIntent)
+                    if (event.gathering?.hasContact == true) ContactSection(state, event, onIntent)
+                    if (state.screen.ended && !state.screen.cancelled) OrgRatings(state)
+                    event.gathering?.let { OrgFacts(event, it) }
+                    event.activePromo(kotlin.time.Clock.System.now())?.let { PromoRow(event, it) { onIntent(DetailIntent.PromoCopied) } }
+                    if (!state.screen.cancelled && !state.screen.ended) OrgManage(state, onIntent)
+                } else Column(
+                    Modifier.padding(horizontal = Spacing.page).padding(top = Spacing.section),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.section)
+                ) {
+                    // «Хто йде» одразу під квитком: місця — головна жива сцена зустрічі.
+                    event.gathering?.takeIf { !state.screen.organizer || it.attendeeCount > 0 || state.screen.attendees.isNotEmpty() }
+                        ?.let { People(state, it, onIntent) }
+                    state.screen.pendingMeet?.let { pending ->
+                        state.screen.companionOf?.let { parent -> MeetDecision(state, event, parent, pending, onIntent) }
+                    }
+                    GatherBlock(state, event, onIntent)
+                    Restrictions(state)
+                    state.screen.companionOf?.let { parent ->
+                        GroupedRows {
+                            LinkRow(PoruchIcons.social, stringResource(R.string.companion_parent, TitleRules.display(parent.title)), onClick = { onIntent(DetailIntent.OpenEvent(parent.id)) })
                         }
-                        state.screen.listing?.takeIf { it.needsAttention }?.let { TicketsBlock(state, it, onIntent, addTicket) }
-                        ExternalActions(state, onIntent)
                     }
-                    if (state.screen.sessions.size > 1) Sessions(state, onIntent, Modifier.padding(top = Spacing.lg))
-                    Column(
-                        Modifier.padding(horizontal = Spacing.page).padding(top = Spacing.lg),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.lg)
-                    ) {
-                        if (event.artists.isNotEmpty()) Lineup(event, onIntent)
-                        RadarHint(state, onIntent)
-                        Facts(event)
-                        event.activePromo(kotlin.time.Clock.System.now())?.let { PromoRow(event, it) { onIntent(DetailIntent.PromoCopied) } }
-                        val listing = state.screen.listing
-                        if (listing == null) { if (state.screen.myTickets.isNotEmpty()) YourTickets(state.screen.myTickets) }
-                        else if (!listing.needsAttention) TicketsBlock(state, listing, onIntent, addTicket)
-                        if (state.screen.canWantCompany && !state.screen.cancelled) CompanySection(
-                            state, onIntent, { highlight.value },
-                            Modifier.onGloballyPositioned { companyTop = it.positionInRoot().y }
-                        )
-                        else if (state.screen.companions.isNotEmpty() && !state.screen.cancelled) Companions(state, onIntent)
-                        event.gathering?.takeIf { !state.screen.organizer || it.attendeeCount > 0 || state.screen.attendees.isNotEmpty() }
-                            ?.let { People(state, it, onIntent) }
-                        if (state.screen.canAsk) AskOrganizer(state, onIntent)
-                        if (!event.addressLocked) Venue(event, state.screen.followingPlace, onIntent)
-                        if (!state.screen.organizer && !state.screen.cancelled && !state.screen.ended) Safety(state, onIntent)
-                        Description(event, onIntent)
-                        if (!state.screen.organizer && state.screen.othersHere.isNotEmpty()) OthersHere(state.screen.othersHere, event.placeName, onIntent)
-                        if (state.screen.hasChat || event.gathering?.hasContact == true) ContactSection(state, event, onIntent)
-                        if (state.screen.organizer && state.screen.requests.isNotEmpty()) JoinRequests(
-                            state, onIntent, { highlight.value }, Modifier.onGloballyPositioned { requestsTop = it.positionInRoot().y }
-                        )
-                        if (state.screen.organizer && state.screen.questionsWithoutRequests.isNotEmpty()) Questions(state, onIntent)
-                        if (state.screen.canRate) RateEvent(state, onIntent)
-                        if (state.screen.organizer && state.screen.ended && !state.screen.cancelled) Ratings(state)
-                        if (state.screen.organizer && !state.screen.cancelled && !state.screen.ended) OrganizerActions(state, onIntent)
-                        if (!state.screen.organizer) SafetyActions(event, onIntent)
-                    }
+                    state.screen.listing?.takeIf { it.needsAttention }?.let { TicketsBlock(state, it, onIntent, addTicket) }
+                    if (state.screen.canWantCompany && !state.screen.cancelled) CompanySection(
+                        state, onIntent, { highlight.value },
+                        Modifier.onGloballyPositioned { companyTop = it.positionInRoot().y }
+                    )
+                    else if (state.screen.companions.isNotEmpty() && !state.screen.cancelled) Companions(state, onIntent)
+                    ExternalActions(state, onIntent)
+                }
+                if (!state.screen.organizer && state.screen.sessions.size > 1) Sessions(state, onIntent, Modifier.padding(top = Spacing.section))
+                if (!state.screen.organizer) Column(
+                    Modifier.padding(horizontal = Spacing.page).padding(top = Spacing.section),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.section)
+                ) {
+                    if (event.artists.isNotEmpty()) Lineup(event, onIntent)
+                    RadarHint(state, onIntent)
+                    if (!event.addressLocked) Venue(event, state.screen.followingPlace, onIntent)
+                    Description(event, onIntent)
+                    Facts(event)
+                    event.activePromo(kotlin.time.Clock.System.now())?.let { PromoRow(event, it) { onIntent(DetailIntent.PromoCopied) } }
+                    val listing = state.screen.listing
+                    if (listing == null) { if (state.screen.myTickets.isNotEmpty()) YourTickets(state.screen.myTickets) }
+                    else if (!listing.needsAttention) TicketsBlock(state, listing, onIntent, addTicket)
+                    if (state.screen.canAsk) AskOrganizer(state, onIntent)
+                    if (!state.screen.organizer && !state.screen.cancelled && !state.screen.ended) Safety(state, onIntent)
+                    if (!state.screen.organizer && state.screen.othersHere.isNotEmpty()) OthersHere(state.screen.othersHere, event.placeName, onIntent)
+                    if (state.screen.hasChat || event.gathering?.hasContact == true) ContactSection(state, event, onIntent)
+                    if (state.screen.canRate) RateEvent(state, onIntent)
+                    SafetyActions(event, onIntent)
                 }
             }
         }
-        // Смуга статусу набирає колір полотна, лише коли аркуш доїхав до годинника: раніше світла смуга відрізала б обкладинку.
-        val hero = heroHeight()
-        Box(
-            Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars)
-                .graphicsLayer {
-                    val from = (hero - HERO_OVERLAP - SCRIM_FADE).toPx() - statusTop
-                    alpha = ((scroll.value - from) / SCRIM_FADE.toPx()).coerceIn(0f, 1f)
-                }
-                .background(colors.canvas)
-        )
+        DetailTopBar(event, state, scroll, onIntent, saves) {
+            toast = if (state.screen.saved) R.string.detail_unsaved_toast else R.string.detail_saved_toast
+            saves++
+            onIntent(DetailIntent.ToggleSaved)
+        }
+        SaveToast(toast, Modifier.align(Alignment.BottomCenter).padding(bottom = barHeight + Spacing.sm))
         StickyAction(
             state, event,
             Modifier.align(Alignment.BottomCenter).onSizeChanged { barHeight = with(density) { it.height.toDp() } },
-            onIntent, toCompany
+            onIntent
         )
         AnimatedVisibility(
             state.boughtPrompt, Modifier.align(Alignment.BottomCenter).padding(bottom = barHeight),
@@ -321,129 +314,166 @@ fun DetailScreen(state: DetailState, onIntent: (DetailIntent) -> Unit, focusRequ
     }
 }
 
+/**
+ * Корінець-панель (превʼю v3): папір над сторінкою з перфорацією зверху. Ліворуч — ціна чи «Місце ваше» і пояснення,
+ * праворуч — чат і головна дія. Виїжджає знизу пружиною при вході.
+ */
 @Composable
 internal fun StickyAction(
-    state: DetailState, event: Event, modifier: Modifier, onIntent: (DetailIntent) -> Unit,
-    onShowCompany: () -> Unit = {}
+    state: DetailState, event: Event, modifier: Modifier, onIntent: (DetailIntent) -> Unit
 ) {
     val colors = Poruch.colors
-    // Від 1,3 ціна й кнопка — одне під одним, як на iOS: поруч ціна ставала стовпчиком літер.
+    // Від 1,3 підпис і кнопки — одне під одним: поруч ціна ставала стовпчиком літер.
     val stacked = LocalDensity.current.fontScale >= 1.3f
-    Ticket(
-        ticketStub(event), stub = { StubTime(event) },
-        modifier = modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = Spacing.md, vertical = Spacing.sm),
-        radius = Corner.xl, surface = colors.surfaceRaised, elevation = Elevation.overlay
+    val reduced = Poruch.reducedMotion
+    val away = remember { Animatable(if (reduced) 0f else 1f) }
+    LaunchedEffect(Unit) {
+        if (reduced) return@LaunchedEffect
+        delay(260)
+        away.animateTo(0f, tween(700, easing = Motion.springy))
+    }
+    val shape = RoundedCornerShape(24.dp)
+    val line = colors.hairline
+    Box(
+        modifier.fillMaxWidth().navigationBarsPadding().padding(start = 10.dp, end = 10.dp, bottom = 12.dp)
+            .graphicsLayer { translationY = size.height * 1.3f * away.value }
+            .shadow(24.dp, shape, clip = false, ambientColor = colors.shadowSpot, spotColor = colors.shadowSpot)
+            .background(colors.surfaceRaised, shape)
+            .then(if (colors.dark) Modifier.border(1.dp, colors.hairline, shape) else Modifier)
+            .drawBehind {
+                val dot = 3.dp.toPx()
+                perforation(line, Offset(22.dp.toPx(), 7.dp.toPx()), Offset(size.width - 22.dp.toPx(), 7.dp.toPx()), dot)
+            }
+            .padding(start = 18.dp, end = 14.dp, top = 20.dp, bottom = 16.dp)
     ) {
-        // Висоту панелі задає корінець: без кнопки пояснення стоїть посередині, а не над порожнечею.
-        Column(
-            Modifier.fillMaxHeight().padding(horizontal = Spacing.lg, vertical = Spacing.md),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md, Alignment.CenterVertically)
-        ) {
-            val hint = @Composable { modifier: Modifier ->
+        val labels = @Composable { modifier: Modifier ->
+            if (state.screen.organizer) Column(modifier, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                state.screen.seats?.let { SeatDots(it, genrePaint(event.category), size = SeatSize.Tiny, free = colors.inkTertiary) }
+                Text(state.screen.orgBar.text(), style = heavy(20f, 22f), color = colors.ink)
+            } else Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                state.screen.guestBar?.let { Text(it.text(), style = PoruchType.brandTitle3.copy(fontSize = 22.sp, lineHeight = 24.sp, fontWeight = FontWeight.ExtraBold), color = colors.ink) }
                 Text(
-                    stickyHint(state),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (event.isCalledOff) colors.danger else colors.inkSecondary,
-                    maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = modifier
+                    barSub(state), style = MaterialTheme.typography.bodySmall,
+                    color = if (event.isCalledOff) colors.danger else colors.inkSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis
                 )
             }
-            if (state.screen.canWantCompany || state.screen.canSeekCompany) {
-                val buy = @Composable { modifier: Modifier ->
-                    if (state.screen.action != DetailAction.NONE) SecondaryButton(
-                        stringResource(state.screen.action.label), { onIntent(DetailIntent.PrimaryAction) }, modifier,
-                        enabled = state.screen.action.isEnabled && !state.screen.mutating, compact = !stacked
-                    )
-                }
-                if (stacked) Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                    hint(Modifier.fillMaxWidth())
-                    buy(Modifier.fillMaxWidth())
-                } else Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                    hint(Modifier.weight(1f))
-                    buy(Modifier)
-                }
-            } else {
-                // Пояснення — окремим рядком, дія під ним: поруч із кнопкою воно обрізалось.
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                    JoinStamp(state.screen.action, state.screen.payOnline, state.stampPending) { onIntent(DetailIntent.StampShown) }
-                    hint(Modifier.weight(1f))
-                }
-                if (state.screen.action != DetailAction.NONE) PrimaryAction(state, onIntent, Modifier.fillMaxWidth())
+        }
+        val actions = @Composable { modifier: Modifier ->
+            if (state.screen.organizer) Row(modifier) {
+                OrgAction(state, onIntent, if (stacked) Modifier.weight(1f) else Modifier.widthIn(min = 150.dp))
+            } else Row(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (state.screen.hasChat && state.screen.room != null) ChatSquare { onIntent(DetailIntent.OpenChat) }
+                if (state.screen.action != DetailAction.NONE) PrimaryAction(state, onIntent, if (stacked) Modifier.weight(1f) else Modifier)
             }
-            if (state.screen.canWantCompany) {
-                if (state.screen.companyTeaser?.mine == true) CompanySearchingRow(onShowCompany)
-                else PrimaryButton(
-                    stringResource(R.string.company_want), { onIntent(DetailIntent.WantCompany) },
-                    Modifier.fillMaxWidth().coachTarget(CoachTip.COMPANION), enabled = !state.screen.mutating,
-                    icon = if (stacked) null else PoruchIcons.social
-                )
-            }
+        }
+        if (stacked) Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            labels(Modifier.fillMaxWidth())
+            actions(Modifier.fillMaxWidth())
+        } else Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            labels(Modifier.weight(1f))
+            actions(Modifier)
         }
     }
 }
 
 @Composable
-private fun CompanySearchingRow(onClick: () -> Unit) {
+private fun ChatSquare(onClick: () -> Unit) {
     val colors = Poruch.colors
-    val action = stringResource(R.string.company_bar_people)
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(Radius.md)
-            .clickable(onClickLabel = action, role = Role.Button, onClick = onClick)
-            .semantics(mergeDescendants = true) { }
-            .padding(vertical = Spacing.xs),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(Modifier.size(36.dp).background(colors.successContainer, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(PoruchIcons.check, null, Modifier.size(18.dp), tint = colors.onSuccessContainer)
-        }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(stringResource(R.string.company_searching), style = MaterialTheme.typography.titleSmall, color = colors.ink)
-            Text(action, style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary)
-        }
-        Icon(PoruchIcons.chevronDown, null, Modifier.size(18.dp), tint = colors.inkTertiary)
+    val shape = RoundedCornerShape(14.dp)
+    Box(
+        Modifier.size(52.dp).clip(shape).background(colors.canvas).border(1.dp, colors.hairline, shape)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) { Icon(PoruchIcons.chat, stringResource(R.string.detail_chat), Modifier.size(22.dp), tint = colors.ink) }
+}
+
+/** Велике слово панелі: «Місце ваше», ціна чи «Безкоштовно». Null — лише пояснення. */
+@Composable
+private fun DetailBar.text(): String = when (this) {
+    DetailBar.Cancelled -> stringResource(R.string.cancelled)
+    DetailBar.Yours -> stringResource(R.string.detail_bar_yours)
+    DetailBar.Free -> stringResource(R.string.entry_free)
+    is DetailBar.Price -> stringResource(R.string.price_value, EventRules.formatPrice(amount))
+    is DetailBar.PriceFrom -> stringResource(R.string.listing_price_from, hryvnia(amount))
+    DetailBar.PriceAtSource -> stringResource(R.string.listing_price_unknown)
+}
+
+@Composable
+private fun barSub(state: DetailState): String {
+    val screen = state.screen
+    val listing = screen.listing
+    if (listing != null) return if (screen.guestBar == null || screen.cancelled) stickyHint(state) else listing.badge()
+    val room = screen.room ?: return stickyHint(state)
+    return when {
+        screen.cancelled || screen.ended || screen.organizer -> stickyHint(state)
+        room.joined -> stringResource(R.string.detail_bar_reminder)
+        room.awaitingApproval || (room.approvalRequired && !room.joined) -> stickyHint(state)
+        room.isFull -> stringResource(R.string.detail_seats_queue_next).replaceFirstChar { it.uppercase() }
+        else -> listOfNotNull(
+            room.price?.let { payWhenText(room) },
+            pluralStringResource(R.plurals.detail_bar_free, room.seatsLeft, room.seatsLeft, room.capacity)
+        ).joinToString(" · ")
     }
 }
+
+/** «Збережено в «Мої події»» на 2,2 с над панеллю. */
+@Composable
+private fun SaveToast(text: Int?, modifier: Modifier) {
+    val colors = Poruch.colors
+    val reduced = Poruch.reducedMotion
+    AnimatedVisibility(
+        text != null, modifier.padding(horizontal = 24.dp),
+        enter = fadeIn(Motion.quick(reduced)) + slideInVertically(if (reduced) snap() else tween(400, easing = Motion.springy)) { it / 3 },
+        exit = fadeOut(Motion.quick(reduced))
+    ) {
+        var last by remember { mutableStateOf(text ?: R.string.detail_saved_toast) }
+        if (text != null) last = text
+        Row(
+            Modifier.fillMaxWidth().shadow(12.dp, RoundedCornerShape(16.dp)).background(colors.ink, RoundedCornerShape(16.dp))
+                .semantics { liveRegion = LiveRegionMode.Polite }.padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(PoruchIcons.check, null, Modifier.size(18.dp), tint = colors.canvas)
+            Text(stringResource(last), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = colors.canvas)
+        }
+    }
+}
+
+private const val TOAST_MS = 2_200L
 
 @Composable
 internal fun PrimaryAction(state: DetailState, onIntent: (DetailIntent) -> Unit, modifier: Modifier = Modifier) {
     val action = state.screen.action
+    val busy = state.screen.mutating
     when {
-        state.screen.opensPaymentChat -> SecondaryButton(
-            stringResource(R.string.pay_chat_open), { onIntent(DetailIntent.OpenQuestion()) }, modifier, icon = PoruchIcons.chat
+        state.screen.opensPaymentChat -> TicketButton(
+            stringResource(R.string.pay_chat_open), { onIntent(DetailIntent.OpenQuestion()) }, modifier, icon = PoruchIcons.chat, outline = true
         )
         action == DetailAction.ORGANIZER -> when {
-            state.screen.shareMode == ShareMode.PROMOTE -> PrimaryButton(
+            state.screen.shareMode == ShareMode.PROMOTE -> TicketButton(
                 stringResource(R.string.share_promote), { onIntent(DetailIntent.ThreadsPost) }, modifier,
                 enabled = state.detailed, icon = PoruchIcons.share
             )
-            state.screen.canInvite -> PrimaryButton(
+            state.screen.canInvite -> TicketButton(
                 stringResource(R.string.share_friend), { onIntent(DetailIntent.Share) }, modifier,
                 loading = state.inviting, icon = PoruchIcons.personAdd
             )
-            else -> PrimaryButton(stringResource(R.string.share), { onIntent(DetailIntent.Share) }, modifier, icon = PoruchIcons.share)
+            else -> TicketButton(stringResource(R.string.share), { onIntent(DetailIntent.Share) }, modifier, icon = PoruchIcons.share)
         }
-        action in STAMPED -> SecondaryButton(
-            stringResource(action.label), { onIntent(DetailIntent.PrimaryAction) }, modifier,
-            enabled = action.isEnabled && !state.screen.mutating
+        // Зелене «Ви йдете» — це й вихід: що станеться, каже підпис дії для TalkBack.
+        action == DetailAction.LEAVE -> TicketButton(
+            stringResource(R.string.going), { onIntent(DetailIntent.PrimaryAction) }, modifier, icon = PoruchIcons.check,
+            going = true, enabled = !busy, onClickLabel = stringResource(R.string.leave)
         )
-        else -> PrimaryButton(
-            stringResource(action.label), { onIntent(DetailIntent.PrimaryAction) }, modifier,
-            enabled = action.isEnabled && !state.screen.mutating, loading = state.screen.mutating
+        action in STAMPED -> TicketButton(
+            stringResource(action.label), { onIntent(DetailIntent.PrimaryAction) }, modifier, outline = true,
+            enabled = action.isEnabled && !busy
+        )
+        else -> TicketButton(
+            stringResource(if (action == DetailAction.JOIN) R.string.detail_go else action.label), { onIntent(DetailIntent.PrimaryAction) },
+            modifier, enabled = action.isEnabled && !busy, loading = busy
         )
     }
-}
-
-private val STAMPED = setOf(DetailAction.LEAVE, DetailAction.REQUESTED, DetailAction.LEAVE_WAITLIST)
-// Б'є лише у відповідь на тап ([pending]); [onShown] гасить його, щойно панель перемкнулась.
-@Composable
-private fun JoinStamp(action: DetailAction, payOnline: Boolean, pending: Boolean, onShown: () -> Unit) {
-    LaunchedEffect(action) { if (pending && action in STAMPED) onShown() }
-    val (word, tone) = when (action) {
-        DetailAction.LEAVE -> R.string.going to BadgeTone.Success
-        DetailAction.REQUESTED -> (if (payOnline) R.string.stamp_pay else R.string.stamp_request) to BadgeTone.Accent
-        DetailAction.LEAVE_WAITLIST -> R.string.stamp_waitlist to BadgeTone.Accent
-        else -> return
-    }
-    SlamStamp(stringResource(word), tone, key = action, play = pending)
 }
 
 @Composable

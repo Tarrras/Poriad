@@ -17,12 +17,10 @@
   <string name="conference">Конференції</string>
   <string name="cinema">Кіно</string>
   <string name="social">Зустрічі</string>
-  <string name="all">Усі</string>
   <string name="back">Назад</string>
   <string name="cancelled">Подію скасовано</string>
   <string name="seats">Вільних місць: %1$d</string>
   <string name="login">Увійти</string>
-  <string name="details">Про подію</string>
   <string name="leave">Ви берете участь · вийти</string>
   <string name="full">Місць немає</string>
   <string name="join">Приєднатися</string>
@@ -30,7 +28,6 @@
   <string name="save">Зберегти подію</string>
   <string name="edit">Редагувати</string>
   <string name="cancel_event">Скасувати подію</string>
-  <string name="cancel_explain">Подія залишиться в історії учасників. Нові приєднання буде закрито.</string>
   <string name="keep">Залишити подію</string>
   <string name="nearby">Поруч зі мною</string>
   <string name="any_date">Будь-коли</string>
@@ -106,7 +103,6 @@
   <string name="capacity">Кількість місць</string>
   <string name="next">Далі</string>
   <string name="publish">Опублікувати</string>
-  <string name="photo_after_publish">Фото можна додати на сторінці події після публікації.</string>
   <string name="new_password">Новий пароль</string>
   <string name="new_password_subtitle">Придумайте новий пароль для входу — він збережеться для вашого профілю.</string>
   <string name="save_password">Зберегти пароль</string>
@@ -119,12 +115,10 @@
   <string name="auth_reset_send">Надіслати лист</string>
   <string name="auth_reset_back">Назад до входу</string>
   <string name="photo_error">Оберіть JPEG, PNG або WebP розміром до 5 МБ.</string>
-  <string name="add_photo">Додати або замінити фото</string>
   <string name="reminders">Сповіщення про мої події</string>
   <string name="reminder_body">Початок за годину · %1$s</string>
   <string name="reminder_saved_body">Завтра о %1$s · %2$s</string>
   <string name="reminder_ticket_start">Початок о %1$s</string>
-  <string name="reminder_note">Нагадування приблизно за годину до ваших подій і тих, куди йдете, напередодні о 18:00&#160;— про збережені, і нові запити на участь. Запити перевіряються, коли застосунок відкрито.</string>
   <string name="analytics">Аналітика</string>
   <string name="analytics_note">Псевдонімна статистика використання й звіти про збої. Без реклами.</string>
   <string name="digest">Що поруч цього тижня</string>
@@ -258,7 +252,6 @@
   <string name="where">Де</string>
   <string name="capacity_label">Місткість</string>
   <string name="description_title">Опис</string>
-  <string name="create_banner_title">Маєте ідею зустрічі?</string>
   <string name="create_banner_subtitle">Посилання для компанії — за хвилину</string>
   <string name="profile_guest_cta">Увійти</string>
   <string name="about_app">Про застосунок</string>
@@ -361,9 +354,6 @@
   <string name="home_waiting_more_hint">Чати й запити — у «Моїх подіях»</string>
   <string name="guest_home_slim">Увійти, щоб приєднуватись до зустрічей</string>
   <string name="feed_all">Усе</string>
-  <string name="home_next">Далі</string>
-  <string name="all_events_section">Усі події поруч</string>
-  <string name="all_events_hint">На мапі можна змінити область, дату й категорію</string>
   <string name="home_in_city">У місті</string>
   <string name="home_all_count">Усі %1$d</string>
   <string name="home_role_organizer">Ваша подія</string>
@@ -393,14 +383,11 @@
   <string name="editor_about_title">Що плануєте?</string>
   <string name="editor_place_title">Де зустрічаємось?</string>
   <string name="editor_schedule_title">Коли?</string>
-  <string name="auth_tab_login">Вхід</string>
-  <string name="auth_tab_signup">Реєстрація</string>
   <string name="continue_with_google">Продовжити з Google</string>
   <string name="auth_or_email">або поштою</string>
   <string name="google_no_account">На пристрої немає акаунта Google. Додайте його в налаштуваннях або увійдіть поштою.</string>
   <string name="google_sign_in_failed">Не вдалося увійти через Google. Спробуйте ще раз або увійдіть поштою.</string>
   <string name="auth_birth_date_title">Ще один крок</string>
-  <string name="auth_birth_date_subtitle">Вкажіть дату народження: «Поряд» — для повнолітніх. Її ніхто не побачить.</string>
   <string name="auth_birth_date_continue">Продовжити</string>
   <string name="my_events_subtitle">Плани, власні зустрічі й збережене в одному місці</string>
   <string name="calendar_short">Календар</string>
@@ -416,8 +403,6 @@
   <string name="onboarding_times_title">Коли вам зручно?</string>
   <string name="onboarding_times_hint">Підіймемо вище те, на що ви встигаєте.</string>
   <string name="onboarding_crowd_title">Який формат?</string>
-  <string name="onboarding_crowd_hint">Від кількох людей до повної зали.</string>
-  <string name="onboarding_artists_hint">Ті, хто зараз гастролює. Скажемо, коли в них будуть нові дати у вашому місті.</string>
   <string name="onboarding_finish">Готово</string>
   <!-- Підказки першого знайомства (docs/coach-marks.md): що це і що буде після тапу, без закликів. -->
   <string name="tip_done">Зрозуміло</string>
@@ -453,8 +438,6 @@
   <string name="birth_date_hint">«Поряд» — застосунок для повнолітніх. Дату видно лише вам.</string>
   <string name="birth_date_placeholder">Оберіть дату</string>
   <string name="confirm_age_title">Підтвердьте вік</string>
-  <string name="confirm_age_body">Ваш профіль створено до того, як ми почали питати вік. Вкажіть дату народження&#160;— без неї не вийде приєднатись до події.</string>
-  <string name="confirm_age_action">Вказати дату</string>
 
   <string name="age_from">Вік від</string>
   <string name="age_to">Вік до</string>
@@ -550,7 +533,7 @@
     <item quantity="other">%1$d нових</item>
   </plurals>
   <string name="chat_notification_channel">Повідомлення в чатах</string>
-  <string name="tab_badge_a11y">%1$s, непрочитаних чатів: %2$d</string>
+  <string name="tab_badge_a11y">%1$s, чекають відповіді: %2$d</string>
   <string name="unread_messages_a11y">нових повідомлень: %1$d</string>
   <string name="err_not_member">Писати можуть лише організатор і підтверджені учасники</string>
   <string name="err_chat_closed">Чат закрито: подія давно минула</string>
@@ -677,7 +660,6 @@
   <string name="share_event_text">%1$s · %2$s · %3$s\n%4$s</string>
   <string name="share_chooser">Поділитися подією</string>
   <!-- «Покликати з собою» (docs/invites.md): кругла дія на деталях, текст для месенджера й рядок на обкладинці в друга. -->
-  <string name="invite">Покликати</string>
   <string name="invite_share_text">Ходімо зі мною? %1$s · %2$s · %3$s\n%4$s</string>
   <string name="invite_chooser">Покликати з собою</string>
   <string name="invite_from">%1$s кличе тебе</string>
@@ -778,12 +760,6 @@
     <item quantity="other">%d шукають компанію</item>
   </plurals>
   <string name="company_shared">спільне з вами: %1$s</string>
-  <plurals name="company_attended">
-    <item quantity="one">%d подія відвідана</item>
-    <item quantity="few">%d події відвідано</item>
-    <item quantity="many">%d подій відвідано</item>
-    <item quantity="other">%d події відвідано</item>
-  </plurals>
   <string name="company_go_together">Піти разом</string>
   <string name="company_waiting">Чекаємо відповіді</string>
   <string name="company_wants_you">Хоче піти з вами</string>
@@ -794,7 +770,6 @@
   <string name="company_by_yourself_note">Оберіть час і місце зустрічі</string>
   <string name="company_none">Поки ніхто не шукає</string>
   <string name="company_none_note">Будьте першими&#160;— скажемо, щойно хтось долучиться</string>
-  <string name="company_rail">Шукають компанію</string>
   <string name="company_notification_channel">Компанія на події</string>
   <string name="instagram">Instagram</string>
   <string name="instagram_hint">нікнейм</string>
@@ -812,9 +787,7 @@
   <string name="shelter_basement">Укриття</string>
   <string name="shelter_accessible">Є пандус</string>
   <string name="shelters_source">Укриття — за відкритими даними КМДА. Тап відкриває маршрут.</string>
-  <string name="guest_home_hint">Увійдіть, щоб зберігати події та отримувати нагадування.</string>
   <string name="attendees_going">Ідуть</string>
-  <string name="attendees_more">+%1$d</string>
   <string name="calendar_unavailable">Не знайшли застосунок календаря</string>
   <string name="open_in_maps">Маршрут</string>
   <string name="maps_unavailable">Не знайшли застосунок мап</string>
@@ -826,16 +799,11 @@
   <string name="in_queue">У черзі</string>
   <string name="waitlist_hint">Місць немає. Додамо вас, щойно звільниться місце.</string>
   <string name="auth_welcome">Увійти в «Поряд»</string>
-  <string name="auth_create">Створити профіль</string>
-  <string name="auth_subtitle_signup">Кілька секунд&#160;— і ви зможете приєднуватись до подій та створювати власні.</string>
-  <string name="auth_subtitle_create_signup">Щоб організувати подію, потрібен профіль. Кілька секунд&#160;— і одразу перейдемо до створення.</string>
-  <string name="auth_subtitle_create_signin">Увійдіть, щоб організувати подію&#160;— після входу одразу перейдемо до створення.</string>
   <string name="password_label">Пароль</string>
   <string name="password_hint">Щонайменше 8 символів</string>
   <string name="current_password_label">Поточний пароль</string>
   <string name="show_password">Показати пароль</string>
   <string name="hide_password">Приховати пароль</string>
-  <string name="name_placeholder">Як до вас звертатися</string>
   <string name="email_placeholder">you@example.com</string>
 
   <!-- Notices: one string per AppError / AppMessage case. -->
@@ -903,7 +871,6 @@
        (docs/event-ingestion.md §8), тому назва джерела стоїть у бейджі, у фактах і на кнопці. -->
   <string name="listing_badge">Афіша · %1$s</string>
   <string name="organizer_badge">Організатор · %1$s</string>
-  <string name="listing_source_label">Джерело</string>
   <string name="listing_tickets">Купити квиток</string>
   <string name="listing_read_more">Читати повністю на джерелі</string>
   <string name="listing_price_label">Квитки</string>
@@ -965,7 +932,6 @@
   <string name="point_searching">Шукаємо адресу…</string>
   <string name="zoom_in">Наблизити</string>
   <string name="zoom_out">Віддалити</string>
-  <string name="title_placeholder">Наприклад: Вечір настільних ігор</string>
   <string name="description_placeholder">Кілька речень про подію</string>
   <string name="err_objectionable">Текст містить слова, які ми не публікуємо. Перепишіть, будь ласка.</string>
   <string name="err_link_expired">Посилання застаріло або вже використане. Запросіть новий лист на цьому пристрої</string>
@@ -1129,7 +1095,6 @@
 
   <!-- Додано 13.10 при звірці копірайту з iOS: спільні формулювання, платформні тексти iOS і підписи доступності. -->
   <string name="cancelled_short">Скасовано</string>
-  <string name="register">Зареєструватися</string>
   <string name="duration">Тривалість</string>
   <string name="time">Час</string>
   <string name="save_changes">Зберегти зміни</string>
@@ -1248,8 +1213,6 @@
   <string name="places_district">Район</string>
   <string name="places_locality">Місцевість</string>
   <string name="places_remove">Прибрати «%1$s»</string>
-  <string name="places_follow">Стежити</string>
-  <string name="places_following">Стежите</string>
   <string name="places_follow_a11y">Стежити за: %1$s</string>
   <string name="places_unfollow_a11y">Не стежити за: %1$s</string>
   <string name="places_circle_title">Коло навколо точки</string>
@@ -1257,14 +1220,6 @@
   <string name="places_circle_save">Стежити за колом</string>
   <string name="places_radius">%1$d км</string>
   <string name="places_full">Уже %1$d місць — нове замінить найстаріше</string>
-  <string name="onboarding_places_title">Де ви буваєте?</string>
-  <string name="onboarding_places_hint">Скажемо, коли поруч з\'явиться зустріч від людей. Можна кілька районів.</string>
-  <plurals name="onboarding_places_follow">
-    <item quantity="one">Стежити за %d районом</item>
-    <item quantity="few">Стежити за %d районами</item>
-    <item quantity="many">Стежити за %d районами</item>
-    <item quantity="other">Стежити за %d районами</item>
-  </plurals>
   <plurals name="editor_audience">
     <item quantity="one">Анонс отримає %d людина поруч</item>
     <item quantity="few">Анонс отримають %d людини поруч</item>
@@ -1284,9 +1239,6 @@
   <string name="company_bar_people">Подивитися, хто ще шукає</string>
 
   <!-- 1.5, хвиля 2 (docs/organizers-1.5.md). Вхід кодом з пошти: ті самі слова, що на сайті. -->
-  <string name="auth_code_button">Увійти кодом з пошти</string>
-  <string name="auth_code_title">Вхід кодом з пошти</string>
-  <string name="auth_code_subtitle">Надішлемо код для входу. Пароль не потрібен.</string>
   <string name="auth_code_send">Надіслати код</string>
   <string name="auth_code_sent">Надіслали код на %1$s.</string>
   <string name="auth_code_field">Код з листа</string>
@@ -1299,8 +1251,6 @@
   <string name="auth_password_link">Увійти з паролем</string>
   <!-- Підпис круглої «⋯» у «Моїх подіях» для VoiceOver/TalkBack. -->
   <string name="more_actions">Ще дії</string>
-  <!-- Кнопка застосунку на «Ви в списку» тим, хто записався на сайті поштою. -->
-  <string name="auth_code_same_email">Увійдіть тією самою поштою.</string>
   <!-- Галочка замість дати: реєстрація, крок після Google, Apple чи коду, картка віку в профілі. -->
   <string name="adult_confirm">Мені вже є 18</string>
   <string name="adult_confirm_hint">«Поряд» — для повнолітніх. Дату народження спитаємо лише для подій з віковими межами.</string>
@@ -1314,8 +1264,6 @@
   <!-- Крок 1, картка «Вставити анонс». Список полів — з announce_part_*, через кому. -->
   <string name="announce_title">Є готовий анонс?</string>
   <string name="announce_subtitle">Вставте текст — заповнимо назву, опис, дату й місце</string>
-  <string name="announce_field">Текст анонсу</string>
-  <string name="announce_fill">Заповнити</string>
   <string name="announce_filling">Заповнюємо…</string>
   <string name="announce_filled">Заповнили з анонсу: %1$s. Перевірте поля нижче.</string>
   <string name="announce_other">Інший текст</string>
@@ -1369,8 +1317,6 @@
   <!-- 1.5 M2-android -->
   <!-- TalkBack: перетягування плиток пальцем не дістати, тож обкладинку роблять дією. -->
   <string name="media_make_cover_a11y">Зробити обкладинкою</string>
-  <!-- Над формою з паролем: «або поштою» поруч із «Увійти кодом з пошти» читалось як те саме. -->
-  <string name="auth_or_password">або поштою й паролем</string>
   <!-- Ціна події від людей і як платять: на місці чи онлайн організатору. -->
   <!-- Вхід (власник 05.11): спершу «Безкоштовно / Платно»; платно — ціна й коли платять. -->
   <string name="entry_label">Вхід</string>
@@ -1513,7 +1459,6 @@
   <string name="detail_saved_toast">Збережено в «Мої події»</string>
   <string name="detail_unsaved_toast">Прибрали зі збережених</string>
   <string name="detail_chat">Чат зустрічі</string>
-  <string name="home_day_all_free">Усі безкоштовні</string>
   <!-- онбординг з ролями · спільне для обох застосунків (docs/audience-2026-12.md) -->
   <string name="onboarding_live_slogan">Куди піти.\nЩо затіяти.</string>
   <string name="onboarding_live_body">Тут уся афіша міста і зустрічі, які збирають самі люди. Кілька питань — і спершу ви бачитимете своє. Відповіді лишаються на цьому пристрої.</string>
@@ -1729,9 +1674,6 @@
   <string name="auth_password_note">Для тих, хто колись задав пароль.</string>
   <string name="auth_reset_body">Вкажіть пошту профілю&#160;— надішлемо лист із посиланням для нового пароля.</string>
   <string name="auth_sent_title">Лист уже в дорозі</string>
-  <string name="auth_sent_stub">Надіслано</string>
-  <string name="auth_kicker_mail">Лист</string>
-  <string name="auth_kicker_new">Новий</string>
   <!-- Крок після першого коду, коли в профілі ще «Учасник» (session.askName). -->
   <string name="auth_name_kicker">Квиток на імʼя</string>
   <string name="auth_name_title">Ваше імʼя</string>
@@ -1741,4 +1683,40 @@
   <string name="auth_name_stub">Новий профіль</string>
   <string name="auth_done_title">Вітаємо, %1$s</string>
   <string name="auth_done_body">Профіль, корінці й штампи&#160;— у вкладці «Профіль».</string>
+  <!-- живий Корінець · Android -->
+  <string name="create_editor_title">Нова зустріч</string>
+  <string name="create_ticket_title_blank">Назва зустрічі</string>
+  <string name="create_ticket_place_blank">Місце ще не обрано</string>
+  <plurals name="create_ticket_seats">
+    <item quantity="one">%1$d місце</item>
+    <item quantity="few">%1$d місця</item>
+    <item quantity="many">%1$d місць</item>
+    <item quantity="other">%1$d місця</item>
+  </plurals>
+  <string name="create_ticket_free">вхід вільний</string>
+  <string name="create_template_own">Своя</string>
+  <string name="create_template_own_meta">будь-яка назва</string>
+  <string name="create_template_meta">до %1$d · %2$s год</string>
+  <string name="create_published_title">Квиток на місці</string>
+  <string name="create_published_stamp">Опубліковано</string>
+  <string name="mine_you_gather">ви збираєте</string>
+  <string name="mine_wallet_tag">квиток у гаманці</string>
+  <string name="mine_write_all">Написати всім</string>
+  <string name="mine_link">Посилання</string>
+  <string name="mine_wants">%1$s хоче піти</string>
+  <string name="mine_taken">%1$d з %2$d</string>
+  <string name="mine_seats_full">%1$d з %2$d · повно</string>
+  <string name="mine_seats_queue">%1$d з %2$d · %3$d у черзі</string>
+  <string name="org_request_wants">хоче піти</string>
+  <string name="org_faces_more">%1$s і ще %2$d</string>
+  <string name="org_ratings_of">з 5 · оцінок: %1$d</string>
+  <string name="org_in_queue">у черзі %1$d</string>
+  <string name="org_details">Деталі</string>
+  <plurals name="settings_blocked_count">
+    <item quantity="one">%d людина</item>
+    <item quantity="few">%d людини</item>
+    <item quantity="many">%d людей</item>
+    <item quantity="other">%d людини</item>
+  </plurals>
+  <string name="profile_edit_instagram_placeholder">@нік</string>
 </resources>

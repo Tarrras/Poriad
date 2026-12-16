@@ -1,12 +1,24 @@
 package app.poruch.android.feature.editor
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.zIndex
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -38,10 +50,6 @@ import app.poruch.android.feature.known
 import app.poruch.shared.PoruchApp
 import app.poruch.shared.PublishAction
 import app.poruch.shared.PublishedEvent
-import com.airbnb.lottie.compose.LottieAnimation
-import com.airbnb.lottie.compose.LottieCompositionSpec
-import com.airbnb.lottie.compose.animateLottieCompositionAsState
-import com.airbnb.lottie.compose.rememberLottieComposition
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -97,7 +105,7 @@ class PublishedViewModel(private val app: PoruchApp) : MviViewModel<PublishedSta
                         if (published.shareMode == ShareMode.PROMOTE) PublishedEffect.Promote(media(published.id), published.post)
                         // Без мережі — звичайне посилання, а не падіння; скасування не ковтаємо.
                         else PublishedEffect.Friend(
-                            runCatching { app.inviteLink(published.id) }.getOrElse { if (it is CancellationException) throw it else published.link }
+                            try { app.inviteLink(published.id) } catch (e: CancellationException) { throw e } catch (e: Exception) { published.link }
                         )
                     } finally { reduce { copy(sharing = false) } }
                     send(effect)
@@ -123,68 +131,119 @@ class PublishedViewModel(private val app: PoruchApp) : MviViewModel<PublishedSta
 
 @Composable
 fun PublishedScreen(state: PublishedState, onIntent: (PublishedIntent) -> Unit) {
-    val colors = Poruch.colors
     BackHandler { onIntent(PublishedIntent.Done) }
     val published = state.published ?: return
-    Column(Modifier.fillMaxSize().background(colors.canvas).statusBarsPadding().navigationBarsPadding()) {
+    val tone = panelColors(PanelTone.Violet)
+    Column(Modifier.fillMaxSize().background(tone.fill).statusBarsPadding().navigationBarsPadding()) {
+        Text(
+            stringResource(R.string.published_done), style = heavy(19f), color = tone.text,
+            modifier = Modifier
+                .align(Alignment.End)
+                .padding(horizontal = Spacing.sm, vertical = Spacing.xs)
+                .heightIn(min = 48.dp)
+                .clip(Radius.sm)
+                .clickable(role = Role.Button) { onIntent(PublishedIntent.Done) }
+                .padding(horizontal = Spacing.sm, vertical = Spacing.md)
+        )
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Spacing.page).padding(top = Spacing.xl),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.md)
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Spacing.page).padding(bottom = Spacing.page)
         ) {
-            val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.published))
-            val reduced = Poruch.reducedMotion
-            val progress by animateLottieCompositionAsState(composition, isPlaying = !reduced)
-            LottieAnimation(composition, { if (reduced) 1f else progress }, Modifier.size(200.dp, 133.dp))
             Text(
-                stringResource(R.string.published_title), style = PoruchType.brandDisplay, color = colors.ink, textAlign = TextAlign.Center,
+                stringResource(R.string.create_published_title), style = heavy(50f, 46f, -1.2f), color = tone.text,
                 modifier = Modifier.semantics { heading() }
             )
-            state.event?.let { PrintedTicket(it) { onIntent(PublishedIntent.Done) } } ?: Text(
-                TitleRules.display(published.title), style = MaterialTheme.typography.bodyLarge, color = colors.inkSecondary,
-                textAlign = TextAlign.Center
-            )
-            Text(
-                stringResource(R.string.published_next), style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary,
-                textAlign = TextAlign.Center
-            )
-            Spacer(Modifier.height(Spacing.sm))
-            val share = stringResource(if (published.shareMode == ShareMode.PROMOTE) R.string.share_promote else R.string.share_friend)
-            if (published.small) {
-                PrimaryButton(stringResource(R.string.published_copy_link), { onIntent(PublishedIntent.Copy) }, Modifier.fillMaxWidth(), icon = PoruchIcons.link)
-                SecondaryButton(share, { onIntent(PublishedIntent.Share) }, Modifier.fillMaxWidth(), enabled = !state.sharing, icon = PoruchIcons.share)
-            } else {
-                PrimaryButton(share, { onIntent(PublishedIntent.Share) }, Modifier.fillMaxWidth(), icon = PoruchIcons.share, loading = state.sharing)
-                SecondaryButton(stringResource(R.string.published_copy_link), { onIntent(PublishedIntent.Copy) }, Modifier.fillMaxWidth(), icon = PoruchIcons.link)
+            Text(stringResource(R.string.published_next), Modifier.padding(top = 12.dp), style = heavy(19f, 24f), color = tone.text)
+            Spacer(Modifier.height(30.dp))
+            state.event?.let { PrintSlot(it) { onIntent(PublishedIntent.Done) } }
+                ?: Text(TitleRules.display(published.title), style = heavy(25f), color = tone.text)
+            Spacer(Modifier.height(34.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                val share = stringResource(if (published.shareMode == ShareMode.PROMOTE) R.string.share_promote else R.string.share_friend)
+                PaperButton(share, PoruchIcons.share, filled = !published.small, tone, loading = state.sharing) { onIntent(PublishedIntent.Share) }
+                PaperButton(stringResource(R.string.published_copy_link), PoruchIcons.link, filled = published.small, tone) {
+                    onIntent(PublishedIntent.Copy)
+                }
+                TextLink(stringResource(R.string.published_calendar), PoruchIcons.calendar, tone) { onIntent(PublishedIntent.Calendar) }
+                if (published.cabinet) TextLink(stringResource(R.string.published_cabinet), PoruchIcons.globe, tone) {
+                    onIntent(PublishedIntent.Cabinet)
+                }
             }
-            GhostButton(
-                stringResource(R.string.published_calendar), { onIntent(PublishedIntent.Calendar) },
-                tone = colors.inkSecondary, icon = PoruchIcons.calendar
-            )
-            if (published.cabinet) GhostButton(
-                stringResource(R.string.published_cabinet), { onIntent(PublishedIntent.Cabinet) },
-                tone = colors.inkSecondary, icon = PoruchIcons.globe
-            )
         }
-        GhostButton(
-            stringResource(R.string.published_done), { onIntent(PublishedIntent.Done) },
-            Modifier.align(Alignment.CenterHorizontally).padding(vertical = Spacing.sm), tone = colors.ink
-        )
+    }
+}
+
+/** Як на сайті (`.kab-done-ticket`): квиток виїжджає з прорізу за 1,1 с після 0,25 с, штамп — на 1,45 с. */
+@Composable
+private fun PrintSlot(event: Event, onOpen: () -> Unit) {
+    val reduced = Poruch.reducedMotion
+    val out = remember { Animatable(if (reduced) 1f else 0f) }
+    var stamped by remember { mutableStateOf(reduced) }
+    LaunchedEffect(Unit) {
+        if (reduced) return@LaunchedEffect
+        launch { delay(STAMP_AT_MS); stamped = true }
+        delay(PRINT_DELAY_MS)
+        out.animateTo(1f, tween(PRINT_MS, easing = CubicBezierEasing(0.45f, 0.05f, 0.3f, 1f)))
+    }
+    Column(Modifier.bleed(6.dp)) {
+        Box(Modifier.fillMaxWidth().height(14.dp).zIndex(1f).background(Paper.print, CircleShape).decorative())
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp)
+                .offset(y = (-7).dp)
+                .clipToBounds()
+                .padding(bottom = 22.dp)
+        ) {
+            Box(Modifier.graphicsLayer { translationY = -(1f - out.value) * (size.height + 6.dp.toPx()) }) {
+                DayTicket(event, Modifier.fillMaxWidth(), onClick = onOpen)
+                if (stamped) PaperStamp(
+                    stringResource(R.string.create_published_stamp), key = Unit, play = !reduced,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(14.dp)
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun PrintedTicket(event: Event, onOpen: () -> Unit) {
-    val reduced = Poruch.reducedMotion
-    val printed = remember { MutableTransitionState(reduced) }.apply { targetState = true }
-    Box(Modifier.fillMaxWidth().clipToBounds()) {
-        AnimatedVisibility(
-            printed,
-            enter = slideInVertically(tween(1000, delayMillis = 350, easing = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1f))) { -it }
-        ) {
-            EventMapCard(event, Modifier.fillMaxWidth(), elevation = 0.dp, onClick = onOpen)
-        }
+private fun PaperButton(
+    text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, filled: Boolean, tone: PanelColors, loading: Boolean = false,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(14.dp)
+    val ink = if (filled) Paper.print else tone.text
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .then(if (filled) Modifier.background(Paper.face, shape) else Modifier.border(2.dp, tone.text.copy(alpha = 0.55f), shape))
+            .pressable(enabled = !loading, shape = shape, onClick = onClick)
+            .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (loading) CircularProgressIndicator(Modifier.size(18.dp), color = ink, strokeWidth = 2.dp)
+        else Icon(icon, null, Modifier.size(18.dp), tint = ink)
+        Text(text, style = heavy(21f), color = ink, textAlign = TextAlign.Center)
     }
 }
+
+@Composable
+private fun TextLink(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, tone: PanelColors, onClick: () -> Unit) {
+    val ink = tone.text.copy(alpha = 0.85f)
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(Radius.sm).clickable(role = Role.Button, onClick = onClick),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, null, Modifier.size(18.dp), tint = ink)
+        Text(text, style = MaterialTheme.typography.labelLarge, color = ink, textAlign = TextAlign.Center)
+    }
+}
+
+private const val PRINT_DELAY_MS = 250L
+private const val PRINT_MS = 1100
+private const val STAMP_AT_MS = 1450L
 
 @Preview(heightDp = 760)
 @Composable

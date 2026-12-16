@@ -41,7 +41,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.poruch.android.R
 import androidx.annotation.RawRes
+import androidx.compose.ui.graphics.toArgb
+import com.airbnb.lottie.LottieProperty
 import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieDynamicProperties
+import com.airbnb.lottie.compose.rememberLottieDynamicProperty
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
@@ -83,7 +88,7 @@ fun SectionHeader(
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             title,
-            style = PoruchType.brandTitle2,
+            style = PoruchType.section,
             color = colors.ink,
             // Заголовок і для TalkBack: перехід заголовками, як `.isHeader` на iOS.
             modifier = Modifier.weight(1f).semantics { heading() }
@@ -141,11 +146,21 @@ fun PageHeader(
     }
 }
 
-/** Темний варіант лежить у raw-night. Малюнки — tools/generate_lottie.py. */
+/**
+ * Темний варіант лежить у raw-night. Малюнки — tools/generate_lottie.py. `loop = false` — раз і стоїть на останньому кадрі;
+ * `still` — стоп-кадр `stillAt` для «меншого руху»; `stub` перефарбовує шар `Stub`.
+ */
 @Composable
-fun BrandAnimation(@RawRes res: Int, modifier: Modifier = Modifier, still: Boolean = false) {
+fun BrandAnimation(
+    @RawRes res: Int, modifier: Modifier = Modifier, still: Boolean = false,
+    loop: Boolean = true, stillAt: Float = 0f, stub: Color? = null
+) {
     val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(res))
-    LottieAnimation(composition, modifier, isPlaying = !still, iterations = LottieConstants.IterateForever)
+    val progress by animateLottieCompositionAsState(
+        composition, isPlaying = !still, iterations = if (loop) LottieConstants.IterateForever else 1
+    )
+    val tint = stub?.let { rememberLottieDynamicProperties(rememberLottieDynamicProperty(LottieProperty.COLOR, it.toArgb(), "Stub", "**")) }
+    LottieAnimation(composition, { if (still) stillAt else progress }, modifier, dynamicProperties = tint)
 }
 
 @Composable
@@ -169,7 +184,10 @@ fun EmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.md)
     ) {
-        if (animation != null) BrandAnimation(animation, Modifier.size(240.dp, 140.dp).clearAndSetSemantics {}, still = Poruch.reducedMotion)
+        if (animation != null) BrandAnimation(
+            animation, Modifier.size(240.dp, 140.dp).clearAndSetSemantics {},
+            still = Poruch.reducedMotion, loop = false, stillAt = 1f
+        )
         else TicketFan(icon, Modifier.padding(bottom = Spacing.sm))
         Text(
             title,
@@ -276,7 +294,7 @@ fun TicketFan(
     fun ticket(category: EventCategory, turn: Float, x: Dp, y: Dp, glyph: ImageVector? = null) {
         Ticket(
             categoryStub(category),
-            stub = { if (glyph != null) Icon(glyph, null, Modifier.size(22.dp), tint = Color.White) },
+            stub = { if (glyph != null) Icon(glyph, null, Modifier.size(22.dp), tint = genrePrint(category)) },
             modifier = Modifier
                 .graphicsLayer {
                     rotationZ = turn * spread

@@ -24,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -69,13 +68,6 @@ fun Modifier.cardSurface(shape: Shape = Radius.lg, elevation: Dp = Elevation.car
         .border(1.dp, colors.hairline, shape) else lifted.background(fill, shape)
     return edged.clip(shape)
 }
-
-/** Одне на всі обкладинки, щоб афіша не мінялась тоном між екранами. Від теми не залежить. */
-val PhotoScrim: Brush = Brush.verticalGradient(
-    0.3f to Color.Transparent,
-    0.7f to Color.Black.copy(alpha = 0.55f),
-    1f to Color.Black.copy(alpha = 0.85f)
-)
 
 private val ScrimInk = Color(0xFF1D1D1F)
 private val ScrimSurface = Color.White.copy(alpha = 0.92f)
@@ -145,11 +137,11 @@ fun Modifier.pressable(
         )
 }
 
-/** Під плаваючим таббаром (кнопка 56 dp і його відступ) і системною смугою навігації. */
+/** Під таббаром-квитком (його висота й відступ) і системною смугою навігації. */
 fun Modifier.tabBarClearance(): Modifier = navigationBarsPadding().padding(bottom = TabBarClearance)
 
 /** Те саме число для `contentPadding` лінивих списків: смугу навігації вони додають самі. */
-val TabBarClearance = 56.dp + Spacing.md + Spacing.lg
+val TabBarClearance = TabBarHeight + Spacing.md + Spacing.lg
 
 @Composable
 fun tabBarClearancePadding(top: Dp = 0.dp): PaddingValues =
@@ -157,7 +149,7 @@ fun tabBarClearancePadding(top: Dp = 0.dp): PaddingValues =
         top = top,
         // Широке вікно: таббар — рейка зліва, знизу під нього місця не треба.
         bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
-            if (LocalWideLayout.current) Spacing.lg else 56.dp + Spacing.md + Spacing.lg
+            if (LocalWideLayout.current) Spacing.lg else TabBarClearance
     )
 
 /** Ставити останньою в `Box`: прокручений вміст не лягає під годинник. */

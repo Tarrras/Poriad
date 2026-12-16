@@ -24,8 +24,10 @@ class ChatViewModel(private val app: PoruchApp, private val eventId: String, pri
             val chat = shared.chat?.takeIf { it.eventId == eventId && it.thread == thread }
             copy(
                 title = event?.title ?: title,
+                event = event ?: this.event,
                 members = event?.gathering?.let { it.attendeeCount + 1 } ?: members,
                 messages = chat?.messages ?: messages,
+                rows = chat?.rows ?: rows,
                 // Організатор міг написати першим: ім'я людини не лише з її повідомлень.
                 askerName = thread?.let { shared.threadPersonName(eventId, it) } ?: askerName,
                 loading = chat?.loading ?: loading,
@@ -60,6 +62,7 @@ class ChatViewModel(private val app: PoruchApp, private val eventId: String, pri
     override fun onIntent(intent: ChatIntent) {
         when (intent) {
             ChatIntent.Back -> send(ChatEffect.Back)
+            ChatIntent.OpenEvent -> send(ChatEffect.OpenEvent(eventId))
             is ChatIntent.EditDraft -> reduce { copy(draft = intent.text.take(ChatRules.MAX_BODY)) }
             ChatIntent.Send -> {
                 val text = state.value.draft

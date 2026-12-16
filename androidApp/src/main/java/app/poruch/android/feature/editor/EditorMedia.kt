@@ -16,6 +16,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -65,11 +71,22 @@ internal fun AnnounceCard(state: EditorState, onIntent: (EditorIntent) -> Unit) 
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 64.dp).background(colors.brandContainer, Radius.lg).padding(Spacing.lg),
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 64.dp)
+                .drawBehind {
+                    val w = 2.dp.toPx()
+                    drawRoundRect(
+                        colors.hairline, topLeft = Offset(w / 2, w / 2), size = Size(size.width - w, size.height - w),
+                        cornerRadius = CornerRadius(Corner.lg.toPx()),
+                        style = Stroke(w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
+                    )
+                }
+                .padding(Spacing.lg),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(R.string.announce_title), style = PoruchType.cardName, color = colors.ink)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.announce_title), style = heavy(20f, 21f), color = colors.ink)
                 // Без обрізання: на великому шрифті рядок росте.
                 Text(stringResource(R.string.announce_subtitle), style = PoruchType.caption, color = colors.inkSecondary)
             }
@@ -77,7 +94,7 @@ internal fun AnnounceCard(state: EditorState, onIntent: (EditorIntent) -> Unit) 
             SecondaryButton(
                 stringResource(if (state.announcing) R.string.announce_filling else R.string.announce_paste),
                 { onIntent(EditorIntent.PasteAnnounce(context.clipboardText())) },
-                enabled = !state.announcing, compact = true, container = colors.surface
+                enabled = !state.announcing, compact = true, container = colors.ink, tone = colors.canvas
             )
         }
         if (state.clipboardEmpty) Text(
@@ -244,7 +261,7 @@ internal fun PublishingOverlay(state: EditorState) {
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            BrandAnimation(R.raw.publishing, Modifier.size(200.dp), still = Poruch.reducedMotion)
+            BrandAnimation(R.raw.publishing, Modifier.size(240.dp, 160.dp), still = Poruch.reducedMotion, stub = categoryStub(state.form.category))
             Text(
                 state.upload?.let { stringResource(R.string.media_uploading, it.current, it.total) } ?: stringResource(R.string.publishing_caption),
                 style = MaterialTheme.typography.bodyLarge, color = colors.inkSecondary,

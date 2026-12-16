@@ -235,6 +235,7 @@ class DetailViewModel(
             }
 
             DetailIntent.Edit -> if (state.value.detailed) send(DetailEffect.Edit(eventId))
+            DetailIntent.Repeat -> if (state.value.detailed && state.value.screen.canRepeat) send(DetailEffect.Repeat(eventId))
             is DetailIntent.ConfirmCancel -> reduce { copy(confirmingCancel = intent.open) }
             is DetailIntent.PayTermsAnswered -> {
                 reduce { copy(confirmingPayTerms = false, stampPending = intent.agreed) }

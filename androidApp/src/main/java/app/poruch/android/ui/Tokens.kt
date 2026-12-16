@@ -4,6 +4,8 @@ import app.poruch.android.R
 import app.poruch.domain.Event
 import app.poruch.domain.EventCategory
 import android.provider.Settings
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.SpringSpec
@@ -34,9 +36,11 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.pow
 
 /** Токени дизайну. Джерело правди — docs/design-system.md; екрани беруть кольори, відступи й радіуси звідси. */
 @Immutable
@@ -70,7 +74,17 @@ data class PoruchColors(
     val hairline: Color,
     /** Корінець скасованої події — погашений сірий: білий друк на ньому тримає ≥ 5:1, а подія не блідне прозорістю. */
     val voidStub: Color,
+    /** Терміновість живого «Корінця» на полотні (docs/design-live.md); на папері квитка — [Paper.hot]. */
+    val hot: Color,
     val onBrand: Color,
+    /** Таббар-квиток: панель темна в обох темах (удень #1B1712, уночі #2A251F). */
+    val tabBar: Color,
+    /** Невибрані іконка й підпис таббара: папір з непрозорістю 64 % удень і 62 % уночі. */
+    val tabOff: Color,
+    /** Лічильник і крапка на таббарі: однакові в обох темах, бо панель завжди темна. */
+    val tabBadge: Color,
+    /** Одна тінь під таббаром: чорний 34 %. */
+    val tabShadow: Color,
     val dark: Boolean
 )
 
@@ -102,7 +116,12 @@ val LightPoruchColors = PoruchColors(
     shadowSpot = Color(0x1A000000),
     hairline = Color(0xFFE2DACB),
     voidStub = Color(0xFF625B50),
+    hot = Color(0xFFD41E6B),
     onBrand = Color(0xFFFFFFFF),
+    tabBar = Color(0xFF1B1712),
+    tabOff = Color(0xA3FFF8EE),
+    tabBadge = Color(0xFFFF8A5B),
+    tabShadow = Color(0x57000000),
     dark = false
 )
 
@@ -134,7 +153,12 @@ val DarkPoruchColors = PoruchColors(
     shadowSpot = Color(0x66000000),
     hairline = Color(0xFF363029),
     voidStub = Color(0xFF4F4A42),
+    hot = Color(0xFFFF5C9F),
     onBrand = Color(0xFF1B1712),
+    tabBar = Color(0xFF2A251F),
+    tabOff = Color(0x9EF6F0E4),
+    tabBadge = Color(0xFFFF8A5B),
+    tabShadow = Color(0x57000000),
     dark = true
 )
 
@@ -159,9 +183,107 @@ private fun palette(category: EventCategory) = when (category) {
 
 fun categoryColor(category: EventCategory): Color = palette(category).hue
 
-/** На 12 % темніший за відтінок: сирий дає білому дрібному тексту (11 sp) лише 3,7–4,2:1 у їжі, стендапу й дитячого. */
-fun categoryStub(category: EventCategory): Color =
-    palette(category).hue.let { Color(it.red * 0.88f, it.green * 0.88f, it.blue * 0.88f) }
+/**
+ * Фарба жанру живого «Корінця» (docs/design-live.md) і друк на ній: білий на жовтій чи зеленій фарбі не тримає 4,5:1, тож у
+ * кожної своя пара. Однакові вдень і вночі. Кіно й «інше» — рішення 5 плану.
+ */
+private fun paint(category: EventCategory): Pair<Long, Long> = when (category) {
+    EventCategory.ART -> 0xFFE5487E to PRINT_DARK
+    EventCategory.MUSIC -> 0xFF7656E0 to PRINT_LIGHT
+    EventCategory.COMEDY -> 0xFFF2C23A to PRINT_DARK
+    EventCategory.KIDS -> 0xFF2BAFA3 to PRINT_DARK
+    EventCategory.SOCIAL -> 0xFFEE7440 to PRINT_DARK
+    EventCategory.GAMES -> 0xFF3A60D6 to PRINT_LIGHT
+    EventCategory.FOOD -> 0xFFF0953A to PRINT_DARK
+    EventCategory.OUTDOORS -> 0xFF4FA85A to PRINT_DARK
+    EventCategory.SPORT -> 0xFF2BAA8E to PRINT_DARK
+    EventCategory.TOURS -> 0xFF9DBB3A to PRINT_DARK
+    EventCategory.CONFERENCE -> 0xFFA55AD6 to PRINT_DARK
+    EventCategory.CINEMA -> 0xFF36A9E1 to PRINT_DARK
+    EventCategory.UNKNOWN -> 0xFFB8AE9C to PRINT_DARK
+}
+
+private const val PRINT_DARK = 0xFF140F1F
+private const val PRINT_LIGHT = 0xFFFFF8EE
+
+fun genrePaint(category: EventCategory): Color = Color(paint(category).first)
+
+/** Друк на [genrePaint]. */
+fun genrePrint(category: EventCategory): Color = Color(paint(category).second)
+
+/** Корінці квитків — фарба жанру (рішення 2 плану); друк на них — [genrePrint]. */
+fun categoryStub(category: EventCategory): Color = genrePaint(category)
+
+/** Папір квитка живого «Корінця»: кремове обличчя й чорнильний друк, однакові в обох темах. */
+object Paper {
+    val face = Color(0xFFFFF8EE)
+    val print = Color(PRINT_DARK)
+    val printSoft = Color(0xFF5A5248)
+    /** Остання година відліку й «почалось» на папері (рішення 4 плану). */
+    val hot = Color(0xFFD41E6B)
+    /** Черга за рискою. */
+    val queue = Color(0xFFF2C23A)
+    /** Штамп «Ви йдете» і «Ви йдете» на кнопці. */
+    val going = Color(0xFF2C794C)
+    /** Олівець на пропуску. */
+    val pencil = Color(0xFFEFE6D6)
+    /** Порожнє місце під штамп: пунктир і напис. */
+    val blankLine = Color(0xFFCFC4B1)
+    val blankInk = Color(0xFFA89D8B)
+    /** Тихий друк: «ще ні», хвіст лічильника. */
+    val faint = Color(0xFF8A8070)
+    /** Примітка на папері: місце, дата, підпис. */
+    val note = Color(0xFF4A4339)
+    /** Пласка тінь під квитком замість розмиття. */
+    val drop = Color(0x2E000000)
+    /** Скасування й відмова на папері: штамп «Скасовано». */
+    val danger = Color(0xFFC0392B)
+    /** Рядки-заглушки тексту на віялах онбордингу. */
+    val line = Color(0xFFE6DDCB)
+    /** Крапки відриву друком по паперу. */
+    val perforation = Color(0x47140F1F)
+    /** Блідий друк: заголовок квитка, поки поле під ним порожнє. */
+    val pale = Color(0xFFB5AA97)
+    /** Увімкнений перемикач на папері: зелений «Природи». */
+    val switchOn = Color(0xFF4FA85A)
+}
+
+/** Чорнила штампів пропуску, по черзі. */
+object Stamp {
+    val inks = listOf(Paper.print, Color(0xFFB3261E), Color(0xFF2747B0), Color(0xFF1F6B45))
+}
+
+/** Обʼєм мапи в нахилі (превʼю Map): дахи будинків удень і вночі, прозорість світла жанру й стовпів. */
+object MapPaint {
+    val roofDay = Color(0xFFFFFDF8)
+    val roofNight = Color(0xFF3A332B)
+    const val glowDay = 0.45f
+    const val glowNight = 0.7f
+    const val beam = 0.5f
+}
+
+/** Тони панелей (docs/design-live.md): кольорові однакові вдень і вночі, глибокий уночі світліший за полотно. */
+enum class PanelTone { Deep, Orange, Blue, Yellow, Violet }
+
+@Immutable
+data class PanelColors(val fill: Color, val text: Color, val accent: Color, val line: Color)
+
+@Composable
+@ReadOnlyComposable
+fun panelColors(tone: PanelTone): PanelColors {
+    val ink = Paper.print
+    val cream = Paper.face
+    return when (tone) {
+        PanelTone.Deep -> PanelColors(
+            if (Poruch.colors.dark) Color(0xFF221E19) else Color(0xFF14110D), Color(0xFFF6F0E4), Color(0xFFF2C23A),
+            Color(0xFFF6F0E4).copy(alpha = 0.22f)
+        )
+        PanelTone.Orange -> PanelColors(Color(0xFFEE7440), ink, cream, ink.copy(alpha = 0.28f))
+        PanelTone.Blue -> PanelColors(Color(0xFF3A60D6), cream, Color(0xFFC9E25A), cream.copy(alpha = 0.36f))
+        PanelTone.Yellow -> PanelColors(Color(0xFFF2C23A), ink, cream, ink.copy(alpha = 0.28f))
+        PanelTone.Violet -> PanelColors(Color(0xFF6A4FD8), cream, Color(0xFFE5487E), cream.copy(alpha = 0.36f))
+    }
+}
 
 /** Для тексту й гліфів; `categoryColor` — сирий відтінок для пінів і заливок. Уночі освітлюється до контрасту 4,5:1. */
 @Composable
@@ -172,6 +294,9 @@ fun categoryInk(category: EventCategory): Color =
 
 @Composable
 fun ticketStub(event: Event): Color = if (event.isCalledOff) Poruch.colors.voidStub else categoryStub(event.category)
+
+/** Друк на [ticketStub]. */
+fun ticketPrint(event: Event): Color = if (event.isCalledOff) Color.White else genrePrint(event.category)
 
 @Composable
 fun categoryGradient(category: EventCategory): Brush {
@@ -187,10 +312,6 @@ fun categoryHeroGradient(category: EventCategory): Brush {
     val p = palette(category)
     return Brush.linearGradient(listOf(p.hue, p.partner))
 }
-
-@Composable
-fun heroGradient(): Brush =
-    Poruch.colors.let { Brush.verticalGradient(listOf(it.heroTop, it.heroBottom)) }
 
 /** [Brush], а не колір: місця виклику передають його в `background(brush)`. */
 @Composable
@@ -213,6 +334,12 @@ object Corner {
     val md = 14.dp
     val lg = 18.dp
     val xl = 22.dp
+    /** Квиток живого «Корінця» і корінець-панель. */
+    val ticket = 16.dp
+    /** Великий квиток на всю ширину чи на пів екрана: віяла, гаманець, чернетка, пропуск. */
+    val ticketLarge = 20.dp
+    /** Тонова панель (план: радіус 28). */
+    val panel = 28.dp
 }
 
 object Radius {
@@ -303,11 +430,17 @@ object PoruchType {
     val brandTitle1 = condensed(30.sp, 33.sp, (-0.2).sp)
     val brandTitle2 = condensed(24.sp, 28.sp, (-0.1).sp)
     val brandTitle3 = condensed(20.sp, 23.sp)
+    /** Заголовок розділу живого «Корінця»: Condensed 800, 26. */
+    val section = condensed(26.sp, 28.sp, heavy = true)
     val numeral = numeral(34.sp, 36.sp)
     val numeralSmall = numeral(24.sp, 26.sp)
     val stamp = condensed(13.sp, 15.sp, 0.8.sp, heavy = true)
+    /** Підпис вкладки таббара: 11, найжирніший, великими літерами (рядок робить uppercase сам), трекінг 0,06 em. */
+    val tab = condensed(11.sp, 11.sp, 0.06.em, heavy = true)
 
     val descriptor = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
+    /** Примітка під полем і на папері: 14/18. */
+    val note = TextStyle(fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
     val lead = TextStyle(fontSize = 17.sp, lineHeight = 25.sp, fontWeight = FontWeight.Normal)
 
     // Ролі з docs/design-system.md — ті самі стилі, що й шкала Material вище, як `PoruchFont` на iOS.
@@ -331,6 +464,19 @@ object Motion {
     const val QUICK_MS = 200
     fun <T> quick(reducedMotion: Boolean): FiniteAnimationSpec<T> = if (reducedMotion) snap() else tween(QUICK_MS)
     fun <T> spring(): SpringSpec<T> = spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow)
+
+    // Криві живого «Корінця» з сайту (docs/design-live.md «Рух»).
+    /** `cubic-bezier(.2,.8,.2,1)`. */
+    val ease = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
+    /** `cubic-bezier(.3,1.4,.5,1)`: пружина з перельотом. */
+    val springy = CubicBezierEasing(0.3f, 1.4f, 0.5f, 1f)
+    /** `cubic-bezier(.32,.72,0,1)`: сторінки світів головної їдуть за смугою. */
+    val nav = CubicBezierEasing(0.32f, 0.72f, 0f, 1f)
+    /** Число рахується: `1 − 2^(−10t)`. */
+    val expoOut = Easing { if (it >= 1f) 1f else 1f - 2f.pow(-10f * it) }
+    const val ROLL_MS = 900
+    /** Поява сцени: стільки її має бути видно. */
+    const val SCENE_VISIBLE = 0.35f
 }
 
 object Poruch {

@@ -34,6 +34,7 @@ val navigationModule = module {
         navigation<Explore> { route -> ExploreRoute(route.focusId, get()) }
         navigation<Mine> { ContentColumn { MyEventsRoute(get()) } }
         navigation<Profile> { ContentColumn { ProfileRoute(get()) } }
+        navigation<Settings> { ContentColumn { SettingsRoute(get()) } }
         navigation<Detail>(metadata = DetailMorphTransitions) { route -> ContentColumn { DetailRoute(route, get()) } }
         navigation<Editor> { route -> ContentColumn { EditorRoute(route, get()) } }
         navigation<Chat> { route -> ContentColumn { ChatRoute(route, get()) } }

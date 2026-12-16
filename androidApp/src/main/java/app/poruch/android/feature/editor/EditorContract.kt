@@ -1,6 +1,7 @@
 package app.poruch.android.feature.editor
 
 import android.net.Uri
+import app.poruch.domain.DraftStart
 import app.poruch.domain.AnnouncementFill
 import app.poruch.domain.DraftMedia
 import app.poruch.domain.EventCategory
@@ -123,6 +124,8 @@ data class EditorForm(
 
 data class EditorState(
     val editing: Boolean = false,
+    /** Шаблон з онбордингу: підпис назви має лише екран, тож він сам шле [EditorIntent.PickTemplate]. */
+    val start: DraftStart? = null,
     val payOnline: Boolean = false,
     val cabinet: String? = null,
     val more: Boolean = false,
@@ -152,7 +155,9 @@ data class EditorState(
     val trimmed: Set<String> = emptySet(),
     val upload: app.poruch.shared.MediaUpload? = null,
     val publishing: Boolean = false,
-    val unedited: EditorForm? = null
+    val unedited: EditorForm? = null,
+    // Лічильник-сигнал: шаблон, анонс чи жанр за назвою підкидають квиток чернетки.
+    val bump: Int = 0
 ) {
     val changed get() = unedited != null && unedited != form
     val point get() = form.point

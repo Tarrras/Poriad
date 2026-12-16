@@ -15,7 +15,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -225,6 +224,27 @@ fun stubParts(
     return at.format(pattern(HOUR)) to day
 }
 
+/** День під годиною на великому корінці деталей: «сьогодні», «у пʼятницю», «19 грудня»; що вже йде чи минуло — як [stubParts]. */
+fun stubDayLong(event: Event, words: DateWords, now: Instant = Instant.now()): String {
+    val at = zoned(event) ?: return ""
+    val instant = now.toKotlin()
+    if (event.hasEnded(instant) || event.isUnderway(instant)) return stubParts(event, words, now = now).second
+    return dayLabel(at, now.atZone(at.zone), words, short = false)
+}
+
+/** «неділя, 20 грудня, 18:00» у «Деталях» організатора. */
+fun fullWhen(event: Event): String = zoned(event)?.format(pattern("EEEE, d MMMM, $HOUR")) ?: event.startsAt
+
+/** «пт» і «19:00» на корінці в шапці чату. */
+fun chatStub(event: Event): Pair<String, String>? = zoned(event)?.let { it.format(pattern("EEE")) to it.format(pattern(HOUR)) }
+
+/** «16 грудня» під словом дня на корінці панелі «Найближча». */
+fun stubDate(event: Event): String? = zoned(event)?.format(pattern("d MMMM"))
+
+/** «19:00» у поясі події. */
+fun clockAt(at: kotlin.time.Instant, zone: String): String? =
+    runCatching { Instant.ofEpochMilli(at.toEpochMilliseconds()).atZone(ZoneId.of(zone)).format(pattern(HOUR)) }.getOrNull()
+
 fun sessionLabel(session: EventSession, words: DateWords, now: Instant = Instant.now()): Pair<String, String> {
     val at = zoned(session) ?: return session.startsAt to ""
     return dayLabel(at, now.atZone(at.zone), words, short = true) to at.format(pattern(HOUR))
@@ -252,15 +272,6 @@ private fun priceLabel(isFree: Boolean?, priceMin: Double?): String = when {
     isFree == true -> stringResource(R.string.listing_free)
     priceMin != null -> stringResource(R.string.listing_price_from, hryvnia(priceMin))
     else -> stringResource(R.string.listing_price_unknown)
-}
-
-/** Стара й нова дата перенесеної афіші в поясі події. Null — не перенесена. */
-fun movedDates(event: Event): Pair<String, String>? {
-    val listing = event.listing?.takeIf { it.isMoved } ?: return null
-    val zone = runCatching { ZoneId.of(event.timeZone) }.getOrNull() ?: return null
-    val old = runCatching { Instant.parse(listing.previousStartsAt).atZone(zone) }.getOrNull() ?: return null
-    val new = zoned(event) ?: return null
-    return old.format(pattern(MOVED)) to new.format(pattern(MOVED))
 }
 
 /** Лише година, коли день той самий, що [ref]. Пояс — події. */
@@ -291,8 +302,7 @@ fun previousDate(event: Event): String? {
     return runCatching { Instant.parse(raw).atZone(zone).format(pattern("EE, d MMMM, HH:mm")) }.getOrNull()
 }
 
-private const val MOVED = "EE dd.MM, HH:mm"
 
-private fun hryvnia(amount: Double): String =
+internal fun hryvnia(amount: Double): String =
     if (amount == amount.toLong().toDouble()) amount.toLong().toString()
     else "%.2f".format(ukrainian, amount)

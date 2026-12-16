@@ -32,6 +32,8 @@ import kotlinx.coroutines.launch
 fun PoruchSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    /** null — `surface`; квитки з обличчям `surface` просять `canvas`, щоб їх було видно. */
+    container: Color? = null,
     content: @Composable ColumnScope.(PoruchSheetScope) -> Unit
 ) {
     val colors = Poruch.colors
@@ -44,7 +46,7 @@ fun PoruchSheet(
         modifier = modifier,
         sheetState = state,
         shape = Radius.sheet,
-        containerColor = colors.surface,
+        containerColor = container ?: colors.surface,
         contentColor = colors.ink,
         scrimColor = (if (colors.dark) colors.canvas else colors.ink).copy(alpha = if (colors.dark) 0.62f else 0.32f),
         dragHandle = { SheetHandle() }

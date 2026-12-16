@@ -31,7 +31,8 @@ numbers. The "why" of behaviour lives here and in the product docs linked below.
 
 - Tabs and onboarding (`Home`, `Explore`, `MyEvents`, `Profile`, `Onboarding`) take `activityStoreOwner()`: the model
   survives tab switches. `NewPasswordRoute` reuses the activity-scoped `ProfileViewModel`, because the recovery flag and
-  the password field live there; the route pops itself when `passwordRecovery` turns false.
+  the password field live there. When `passwordRecovery` turns false after a save (still signed in), the route shows the
+  "Готово" ticket and pops on "Далі"; any other way it pops at once.
 - Pushed screens (`Detail`, `Artist`, `Chat`, `Editor`, `Auth`, `Follows`, `MyPlaces`, `Published`) use their Navigation 3
   entry store and are cleared on pop. Route parameters arrive via `parametersOf(route)`.
 
@@ -64,11 +65,11 @@ radar picker selection) are intentionally left in `remember`.
 ### Compose performance rules used here
 
 - Domain types are unstable to the Compose compiler. Cards take the `Event` instance the store already holds (not a fresh
-  wrapper like `FeedEntry`) so strong skipping can compare by identity — see `PosterCard` in Home.
+  wrapper like `FeedEntry`) so strong skipping can compare by identity — see `CityTicket` in Home.
 - Scroll-, gesture- and animation-driven values are read in `graphicsLayer {}`, `offset {}`, `Modifier.layout {}` or draw
   lambdas, and boolean thresholds go through `derivedStateOf`. Examples: hero title fade in Detail, the map sheet height
-  and IME lift in `ExploreDeck.kt`, Home's sticky chips hairline (`chipsStuck` is passed as a lambda; reading it inside
-  the `LazyColumn` content made the list remeasure every frame and caused ANRs on small emulators).
+  and IME lift in `ExploreDeck.kt`, the world tab bar in Home (`Modifier.layout` reads the bar position; tab bounds are
+  written only when they change, a write per placement looped layout into an ANR).
 - Store reads outside ViewModels use narrow `map {}.distinctUntilChanged()` projections (`RadarPickerSheet`,
   `walletTicket()`), so chat polling does not recompose a full-screen ticket.
 - Lazy lists use stable keys; mixed lists add `contentType`.
@@ -105,7 +106,7 @@ publishes by itself.
 
 ### Analytics `from` values
 
-Intents that open events carry a source used by `event_view`: `home_hero`, `home_poster`, `home_your`, `home_people`,
+Intents that open events carry a source used by `event_view`: `home_day`, `home_poster`, `home_your`, `home_people`,
 `home_company`, `home_search`, `radar`, `artist`, `map_card`, `map_list`, `mine`, `others`. Creation funnels use
 `createStarted(from)` and `createStep`. See [analytics.md](../analytics.md).
 
@@ -119,33 +120,64 @@ action is dropped. Mirrors `withMedia` on iOS.
 
 ### `onboarding`
 
-Steps `WELCOME → INTERESTS → TIMES → FOLLOW`. TIMES also asks the crowd size; FOLLOW combines artists and city districts
-and is skipped when there is neither. Answers stay in the ViewModel and are written at once on finish (`saveTaste`,
-`followArtists`, `toggleDistrictZone` for new districts only — it is a toggle). There are no effects: the store marks
-onboarding done and the root switches. Reopened from Profile it starts at INTERESTS with previous answers. Artists are
-country-wide (`loadPopularArtists(true)`), because location is asked after the questions. Cinema is hidden while the
-`cinema` flag is off (`ponytail` marker). Layout is tuned to fit 360×640 dp without scrolling.
+Roles from the core ([Onboarding.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Onboarding.kt), preview v3
+`.impeccable/mocks/live-app/Onboarding`): WELCOME, then PURPOSE, then the road `OnboardingFlow.steps(purpose, canFollow,
+askPush)` gives — FIND: INTERESTS → TIMES → FOLLOW → PUSH; FIRST_MEETUP: KIND (one template) → START_SMALL → PUSH; HOST: KIND
+(several) → OFTEN → PUSH; ORGANIZE: TOOLS → PUSH. «Крок i з N» counts from PURPOSE. A role tap calls `choosePurpose` and
+moves on 380 ms later, when the stub has filled (at once with reduced motion). Leaving a step reports
+`onboardingStep(step, detail)`. PUSH exists only on API 33+ without the permission (`OnboardingRoute` sends `AskPush`); the
+system answer goes to `digestPromptAnswered(granted, "onboarding")`, «Не зараз» finishes without it. The end is one
+`finishOnboarding(interests, times, crowd, start)`: FIND also follows the picked artists and districts; the other roles add
+`interestsOf(templates)` and pass a `CreateStart`. `MainActivity` sees `createStart`, opens the editor and counts
+`createStarted("onboarding")`; the editor takes it (`createStartTaken`). Scenes (`OnboardingWelcome.kt`,
+`OnboardingPickers.kt`, `OnboardingCreate.kt`, `OnboardingPush.kt`; shared buttons in `OnboardingLive.kt`): fan of genre tickets,
+role and genre tiles that fill with paint, day/evening slot cards, the pill picker with seats, the first-meetup ticket
+that obeys seats/address/approval, series dates, the Instagram post printed as a ticket (tap replays), and the push stack
+(every 2.8 s, stops on touch for good, pauses outside RESUMED, static with reduced motion). Cinema is not offered while the
+`cinema` flag is off. A repeat run starts from the saved taste: `OnboardingAnswers.from(taste)` (drops cinema while the
+flag is off), `OnboardingFlow.firstStep(taste)` and `OnboardingFlow.districts(all)`; series dates under OFTEN are
+`Frequency.previewDates` every `previewEveryDays`. Artists are country-wide (`loadPopularArtists(true)`), at most 8 plus picked ones.
 
 ### `home`
 
-- **HomeScreen** — one `LazyColumn` under pull-to-refresh. Normal mode: city header (tap = city sheet), time chips that
-  narrow the whole city, today's tickets, a single loader until `screen.ready`, the "With whom" rail (people meetups with
-  free seats + listings where someone looks for company + a blank "create" ticket; first only when `peopleFirst`,
-  i.e. at least one, otherwise as rows under the hero), "Yours", then the city feed (hero pager, sticky filter chips, poster grid, "Show
-  more"). Search mode pins the field (local text, 250 ms debounce — the presenter's echo arrived a frame late and
-  scrambled fast typing), filters, and results (districts, events with "On map" only for in-city search, places,
-  artists). The search `BackHandler` sits at screen level because the header is a lazy item.
+- Files: `HomeScreen.kt` (screen, city row, the two worlds), `HomeWorlds.kt` (`WorldTabs`), `HomeDay.kt` (day chips,
+  `DayPanel`, `CityTicket`), `HomeCity.kt` (the «У місті» grid), `HomePeople.kt` (`PeoplePanel`, `MeetupFan`,
+  `PeopleTicket`), `HomeYours.kt` («Ваше», `NextPlanCard`), `HomeSearch.kt` (search mode).
+- **HomeScreen** — pull-to-refresh over two "worlds" (preview v3, `.impeccable/mocks/live-app/Main`): a fixed city row
+  (tap = city sheet, search button) and `WorldTabs` («Афіша» / «Від людей» with the `openRooms` count), then a
+  `HorizontalPager` with one `LazyColumn` per world. A tab tap moves the bar with `Motion.springy` and the pages with
+  `Motion.nav` (500 ms); a swipe drags the bar with the finger; reduced motion switches at once. The fan runs only on the
+  settled «Від людей» page and only while the fan itself is at least 35 % on screen (`Motion.SCENE_VISIBLE`): it sits
+  under the meetups, so its entrance waits until it is scrolled into view.
+  - **Афіша**: today's wallet tickets, a single loader until `screen.ready`, day chips (Today/Tomorrow/Weekend from
+    `timeChips`, no "All"), the deep `DayPanel` (rolling count, rail of `DayTicket`s with countdown chips dealt in from
+    the right 55 ms apart on a chip change, "All of the day" → `ShowDayOnMap` with the matching `DateFilter`), "Yours",
+    then «У місті» as a grid of `CityTicket`s (poster on top for listings with a cover, printed with a genre tag for
+    people's meetups; listing source always shown), "Show more". The day comes from the presenter (`dayChips`,
+    `daySelected`, `day`, `dayCount` from the whole index; `SelectDay` → `selectDay`, which does not narrow «У місті»).
+    Top item keys stay even when empty, otherwise the late day panel lands above the anchored "Yours".
+  - **Від людей** (owner, 16.12: meetups first, the animation below): the `openRooms` count, `PeopleTicket`s (host ·
+    place, seat dots, "N more seats · countdown", pink when one is left; company rows show how many look for company),
+    «Усі N» (or «Знайти на мапі» when no card is listed) → `ShowPeopleOnMap` when the index has more rooms than cards, then
+    the orange `PeoplePanel`. With no meetups (and nothing loading) the panel is alone at the top. The panel: template
+    chips, `MeetupFan` of five «Ваша зустріч» tickets at the time `QuickEvent.defaultStart` would propose, the front one
+    fills seat by seat then two in the queue, a new one comes forward every 5.6 s, «Зібрати своїх» →
+    `CreateEvent("home_people")`. `FanSession` is per process: the entrance (fan opening, first fill) plays once per app
+    launch, and a touch stops the tour until the next launch. The ticket shadow is an offset underlay without blur, since
+    a blurred shadow on a rotating layer is recomputed every frame.
+  - Search mode pins the field (local text, 250 ms debounce — the presenter's echo arrived a frame late and scrambled
+    fast typing), filters, and results (districts, events with "On map" only for in-city search, places, artists). The
+    search `BackHandler` sits at screen level.
 - **Yours** (`PersonalSection`) packs plans, waiting requests, the weekly deck row, artist radar dates and follows into
-  `HomeRules.YOURS_ROWS` rows. The lead plan is `NextPlanCard`: its role stamp slams only once per new plan id
-  (`PLAN_STAMPED` in the `PROMPTS` prefs) and only once it is visible above the tab bar, the splash is gone and the window
-  is resumed and focused.
+  `HomeRules.YOURS_ROWS` rows. The lead plan is `NextPlanCard`: a horizontal live ticket (title, place · role, live
+  countdown) with map, chat and requests buttons under it.
 - **HomeViewModel** — local search mode, page limits and city sheet; loads cards for result pages beyond the first;
   `SwitchCity` clears the search text before switching (otherwise the old city name stays a filter).
 - **DeckScreen** — "Your week" ([return-hooks.md](../return-hooks.md)): yes/no over upcoming "For you" events, swipe is
   only an accelerator, index and kept ids are saveable, `flying` blocks double taps. At the end it may ask for
   notifications (sets `DIGEST_ASKED`; "Not now" also counts as an answer).
 - **HomeRadar.kt** — `radarLine` (artist caption: next date in the city, tour elsewhere, or quiet), `RadarPickerSheet`
-  and `PopularArtistChips`, shared with onboarding ([artist-radar.md](../artist-radar.md)).
+  and `PopularArtistChips` ([artist-radar.md](../artist-radar.md)).
 
 ### `explore` (map)
 
@@ -157,9 +189,13 @@ country-wide (`loadPopularArtists(true)`), because location is asked after the q
   synchronous consumption, so not `Animatable`) and is applied in the layout phase; `expanded` flips content between the
   carousel and the list. Header drag and list nested scroll both move it; fling settles on PEEK/HALF/FULL. Carousel and
   map share one selection; `userDriven` (finger drags only) breaks the feedback loop; far jumps snap instead of animating;
-  new results reset to the first card until the user drags or selects. `QuietCard` offers one action by priority.
+  new results reset to the first card until the user drags or selects. Cards are the same `DayTicket` as the Home day
+  rail (stub clock, countdown, title, place · source); unselected ones shrink to .94. The peek row has «3D» (only when
+  `rememberMapDepth()`), recenter and near-me. `QuietCard` offers one action by priority.
 - **ExploreScreen / ExploreSheets** — map, top controls (city, district, "With whom", category, date chips), filters,
-  city search (shared with Home), districts with follow bells, near-me denial sheet.
+  city search (shared with Home), districts with follow bells, near-me denial sheet. With «Сьогодні» a «Встигнути з»
+  slider (10-minute steps from the next 10 minutes to 23:30, hour labels thinned to five) sends `CatchFrom` →
+  `ExplorePresenter.catchFrom`; leaving it resets to "from now".
 
 ### `detail`
 
@@ -178,10 +214,22 @@ country-wide (`loadPopularArtists(true)`), because location is asked after the q
   same `DetailIntent.Share` invite link. Cards stamp "Збираємо M/N" ahead of "you're going". Only the web cabinet
   sets or changes the threshold.
 - Screen: hero (media carousel or art, title fades in `graphicsLayer`, listing source attribution is mandatory), a sheet
-  overlapping the hero, sections in `DetailSections.kt`, a floating sticky action ticket whose measured height pads the
+  overlapping the hero, sections in `DetailSections.kt` (facts, lineup, sessions, description), `DetailTickets.kt`, `DetailCompany.kt`
+  (gathering, people, company) and `DetailVenue.kt` (venue, safety, others here), a floating sticky action ticket whose measured height pads the
   content, "Bought a ticket?" card after returning from a seller (auto-hides after 10 s). Safety (shelters, curfew) is
   required by Ministry of Culture rules; shelter data needs CC BY attribution. The roster is visible only to the organizer
   and participants (RLS); others see a count.
+- Organizer view (`OrgDetail.kt`, approved preview OrgDetail, 16.12): when `screen.organizer`, the body below the hero is
+  its own column: the hall (`OrgPeople`: seats as tickets; via «Поряд» in the person's colour with the initial, or the
+  person glyph when the name is unknown (attendees not loaded yet, or past the list); outside «Поряд» a solid muted fill
+  with the glyph; free dashed; queue yellow after a dash; the organizer is not in `attendee_count`, so has no seat; the
+  accepted seat pops in, no toast), `OrgRequests` (ticket cards,
+  decline asks first), `OrgQuestions`, `OrgChat` (one unread message from `chatUnread`, or the hint; read-only hint after
+  the end or a cancel), `OrgRatings` (ended), `OrgFacts` (full date via `fullWhen`), `OrgManage` (edit only before start,
+  cancel with `cancel_event_confirm`). A person's colour comes from their id (`Faces.paint` through `facePaint`), so it matches across sections and on iOS.
+  The sticky bar shows mini seats and the text of `orgBar` (core `OrgBar`); its button is share, `repeat_event` after the end (`canRepeat` →
+  `DetailEffect.Repeat` → `Editor(repeatOf)`), or a disabled «Скасовано». The top bar shows edit instead of save/share.
+  The hero stub speaks time, day and countdown as one sentence; the hall speaks `seatsSentence`.
 - **MediaCarousel** — muted looping video only on the settled page while the hero is visible; one process-wide
   `SimpleCache` (Storage egress is paid). **PhotoPicker** — re-encodes any picked image to JPEG without EXIF (public
   bucket), longest side 2048 by default.
@@ -195,6 +243,18 @@ an empty composer. Online payment threads show a request bar, proofs (Photo Pick
 decoded off the main thread), "payment received" under the last proof, and a warning with copy-number and report under
 payment details sent to a payer. The feed is a reversed `LazyColumn`; times are in the device zone.
 
+The «Корінець» look: the header carries the event stub (weekday on paper, time in the genre paint; tap → `ChatEffect.OpenEvent`,
+which pops back when the screen below is that event's detail, otherwise opens it) above a dotted perforation. In a
+question thread the organizer sees «Питає …» as the title and the event as the subtitle. The note at the top is
+`chat_disclaimer` in the group chat, `questions_section_hint` / `question_subtitle` in a thread. Days are perforated pills.
+A run is one author within 5 minutes on the same day: the name (plus the genre-painted `organizer_short` badge for the
+organizer) on the first bubble, the face (colour by user id, as on the detail) and the time under the last. Own bubbles are
+ink on the right; the organizer's bubbles, as others see them, mix 30 % genre paint into the surface. Only messages that
+arrive after the first frame rise in (18 dp, scale .94, 500 ms); reduced motion shows them at once. The send button takes
+the genre paint while there is text or while sending (spinner inside). Long press opens the action sheet (copy; report and
+block for others; delete for own, or any for the organizer). A read-only chat shows `chat_read_only` instead of the field
+and drops the "write first" empty state.
+
 ### `editor`
 
 - **EditorViewModel** — one-screen "quick event" ([creation-platform-plan-2026-11.md](../creation-platform-plan-2026-11.md)):
@@ -203,25 +263,42 @@ payment details sent to a payer. The feed is a reversed `LazyColumn`; times are 
   new form from a fully loaded event. Address suggestions, point descriptions, time zone and "N people nearby" use
   debounced callbacks with tokens so late answers never overwrite newer input. Media compresses one file at a time in a
   child job that "Start over" can cancel. While publishing, Close is ignored (a second "+" would publish the same draft
-  again); the result is shown above the button, not as a banner.
+  again); the result is shown above the button, not as a banner. While the title is the person's own (no template), it
+  repaints the ticket with `QuickEvent.guessCategory`; a template, an announcement fill or a guess bumps `EditorState.bump`,
+  which lifts the draft ticket. A `CreateStart` from onboarding is taken once in `init` for a new event and turned into
+  a `DraftStart` by the core `applyTo` over the restored draft (onboarding only turns hidden address and approval on, never
+  off): address and approval go straight into the form; a template waits in `EditorState.start` until the screen sends
+  `PickTemplate` with its label (only the screen has strings), and the seats are applied after it.
 - **EditorForm** keeps raw strings (half-typed numbers are not numbers yet), validates with the same rules as
   `EventDraft.validate`, moves the end with the start (like `moveStart` on iOS) and fills an empty description with the
   template text before publishing.
-- **EditorScreen** — form, draft ticket preview (decorative for TalkBack), full-screen point picker, confirm sheets.
-  Publishing hides the bottom button while the IME is open; errors focus title/address only. Fields that will eventually
-  be web-only (extra media, age limits, pay-when) stay so that editing a web event loses nothing.
+- **EditorScreen / CreateLive.kt** — the live «Корінець» draft ticket sits above the scrolling form (hidden with the IME
+  on screens under 700 dp): a new genre washes the stub from its left edge, the face shows genre, title, place and
+  seats · entry. Templates are mini tickets (the chosen one lifts; «Своя» focuses the title), seats are genre dots up to
+  16, and the bottom «Готовність квитка» marks come from `DraftPart.ready(problems)` — the publish button takes the genre
+  paint only when nothing is missing but stays tappable to show what is. The ticket is decorative for TalkBack; the
+  readiness row reads as one sentence. Errors focus title/address only. Fields that will eventually be web-only (extra
+  media, age limits, pay-when) stay so that editing a web event loses nothing.
 - **DraftMediaFiles / DraftStore** — compressed media live in `filesDir/draft_media` until publish (Storage accepts files
   only for existing events). Video: first 30 s, H.264, short side 720 (retry at 540), 30 fps, CBR, HDR tone-mapped,
   metadata stripped. A global mutex serialises Transformers.
-- **Published** — "Event created" screen: share (promote or friend link), copy link, calendar, cabinet. It closes itself
-  when the store has no `published` event (process restored). **CreateChoice** — the "+" sheet: own meetup vs company for
-  a listing.
+- **Published** — «Квиток на місці» on the violet panel: the event's `DayTicket` prints out of a slot (1.1 s after
+  0.25 s) and the «Опубліковано» stamp hits at 1.45 s; share (promote or friend link), copy link, calendar, cabinet. It
+  closes itself when the store has no `published` event (process restored). **CreateChoice** — the "+" sheet on
+  `canvas`: the own-meetup stub flips through templates every 1.7 s while the sheet is resumed and tears off (380 ms)
+  before the editor opens; the second ticket leads to company for a listing.
 
 ### `mine` (My events)
 
-Wraps `MyEventsPresenter` ([my-events.md](../my-events.md)). Tabs GOING / ORGANIZING / SAVED, plus TICKETS opened from a
-header button (guests: SAVED and TICKETS only, [guest-saves.md](../guest-saves.md)). The opening tab is chosen once from
-the first non-empty board. Declining a request has a 5 s undo; a pending decline commits when another one starts or the
+Wraps `MyEventsPresenter` ([my-events.md](../my-events.md)). Tabs GOING / ORGANIZING / SAVED / TICKETS are all chips
+(guests: SAVED and TICKETS only, [guest-saves.md](../guest-saves.md)); a new tab deals in from 28 dp to the right. The
+opening tab is chosen once from the first non-empty board. The first event ahead (GOING: first non-past section;
+ORGANIZING: first upcoming) becomes the «Найближча» panel (`MineLive.kt`): violet for GOING with the wallet ticket,
+route and chat (two of them, in that order), blue for ORGANIZING with seat dots and the queue from `queueOf`, the first
+join request, «Написати всім» and «Посилання» (Share). Repeat lives in the long-press menu of the panel ticket and of
+organizing rows; SAVED rows unsave from the long-press menu or the TalkBack action. The panel ticket reads the countdown
+(and the queue) in its one TalkBack sentence. Other events are ticket rows with a time stub; past ones are cards with
+«Оцінити» or «Повторити». Declining a request has a 5 s undo; a pending decline commits when another one starts or the
 model is cleared, and Undo sits on the left because the next request's Approve takes the right side. Repeat and Threads
 post go through `withMedia`. `countdownOverline` is shared with detail.
 
@@ -232,7 +309,9 @@ post go through `withMedia`. `countdownOverline` is shared with detail.
 ticket id, the "you're not alone" hint and the `added` flag My events reacts to. `TicketOverlay` draws the full-screen
 ticket as a layer in the same window (not a `Dialog`, so Morph can unfold into it), maxes screen brightness for scanners,
 renders only the visited page, keeps codes on white even at night and scales code crops without filtering.
-`TicketsSection` (My events) and `TodayTickets` (Home) list wallet cards.
+`TicketsSection` (My events) stacks wallet cards (14 dp apart, 5 % smaller, three visible) until a tap spreads them
+with a spring; one ticket is a plain button, and TalkBack sees the folded stack as one «Квитки» button. Cards are paper
+tickets in the genre paint of the linked event («other» without one). `TodayTickets` (Home) lists the same cards.
 
 ### `artist`
 
@@ -243,11 +322,29 @@ already did with the name. Guests can follow (stored on the phone).
 
 - **Auth** — default sign-in is an emailed code, then Google if the build has a Web client ID; password only for
   existing accounts. After Google or code the store may ask for age (`askBirthDate`) and a name (`askName`); the screen
-  closes only when the sign-in fully finished (`signedIn && !session.finishing`, the same flag the guest's pending publish waits for). A code step the person backed out of is hidden locally, not via `dismissConfirmationStep()`, which
-  would also cancel a guest's pending publish. Code cells and auto-submit come from `AccountRules.CODE_DIGITS` (the input still takes 6–10 digits), resend after 60 s.
-- **Profile** — activity-scoped; edit profile, change password and delete account sheets show their errors inside the
-  sheet. One notification request serves two toggles (`askingDigest` routes the answer); toggles show store flag AND
-  system permission and are re-read on `ON_RESUME`. See [profile.md](../profile.md).
+  closes only on "Далі" of the "Готово" step. A code step the person backed out of is hidden locally, not via
+  `dismissConfirmationStep()`, which would also cancel a guest's pending publish. Resend after 60 s, shown only on the
+  code step. Steps with nothing to write on a ticket (email, password, reset, "Лист уже в дорозі", new password) are a
+  plain heading; the purple ticket appears for code, age, name and "Готово" and prints top-down (550 ms). Code: cells
+  in the stub over a hidden OTP-autofill field (`ContentType.SmsOtpCode`); the last cell (`AccountRules.CODE_DIGITS`; the input still takes 6–10 digits)
+  submits by itself. A wrong code is the notice turning into `Failed(InvalidCode)`: the ticket shakes, the error sits
+  under it, and the global banner is cleared. A good code tears the stub off, the "Ви з нами" stamp falls, then the next
+  step; Google or password print the ticket on the next step and stamp it after ~600 ms. Sign-in resets the session
+  (`forAccount`) before `mutating` ends, so the model keeps the code address while signed in and mutating, or the screen
+  would flash the email step. The name title types live from the field; "Готово" calls `nameYourself`. Reduced motion
+  shows the ticket and stamp at once.
+- **Profile** — activity-scoped; the screen is the pass (`ProfilePass.kt`): `ProfileViewModel` wraps
+  `ProfilePresenter(app, viewModelScope)` into `state.pass`, the UI only renders it (level, tape, stubs, genres, stamps,
+  organizer panel, next genre; rules in [domain.md](domain.md) "Profile"). The pile of stubs drops and the tape fills
+  once per process (`PassSession`), only after 35 % of the block is on screen; a touch on the pile spreads it into a
+  strip and ends the drop; reduced motion shows the end state. A stub opens its event, or its wallet ticket when it has
+  no event (`WalletUi.shown`). "Мої зустрічі" opens My events on Organizing through `MinePick`. Edit profile ("Так
+  вас бачать") shows a live person card from the fields. See [profile.md](../profile.md).
+- **Settings** — a separate `Settings` key behind the gear; `SettingsRoute` shares the activity-scoped
+  `ProfileViewModel` and its effects with `ProfileRoute` (`profileModel`). Change password, delete account, blocked
+  people and the sign-out question are sheets there and show their errors inside the sheet. One notification request
+  serves two toggles (`askingDigest` routes the answer); toggles show store flag AND system permission and are re-read on
+  `ON_RESUME`.
 - **Follows** — snapshot of "new" counters taken before `followsSeen()` clears them, kept while the screen is in the
   stack ([follows.md](../follows.md)).
 - **MyPlaces** — districts and circles for "near you" pushes ([my-places.md](../my-places.md)); district hit ranking is
@@ -259,4 +356,4 @@ already did with the name. Guests can follow (stored on the phone).
 - Several folds send effects or call the store from inside `reduce`/`observe` (`AuthViewModel`, `EditorViewModel`,
   `PublishedViewModel`). `MutableStateFlow.update` may retry its block; today everything runs on the main thread so it
   never does, but moving side effects out of the fold would make that explicit.
-- `WalletTicketCard` is public without a `modifier` parameter; no caller needs one yet.
+- `WalletTicketCard` is public without a `modifier` parameter; no caller needs one yet. Its `category` paints the stub.

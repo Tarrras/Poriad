@@ -30,8 +30,11 @@ around it.
    Non-fatals are wrapped in `NonFatal`, which drops the foreign exception's `message` (it can carry URLs with ids or
    JSON) and keeps only the issue name and a safe summary.
 3. `startKoin(appModule, navigationModule)`.
-4. Amplitude, only when the build has a key (prod). It is created *after* the store so the saved analytics opt-out is
-   already in `PoruchAnalytics.enabled`. Autocapture excludes `DEEP_LINKS` because the SDK would log the full
+4. Amplitude, only when the build has a key (prod). The sink queues events from the start, but the SDK and Session
+   Replay are created only after the first frame (`MainActivity` posts `startAnalytics()` on the decor view; a process
+   without a window, e.g. one woken by a push, starts them after 5 s). Started late, the SDK still picks up open
+   windows (Curtains) and the foreground state (`ProcessLifecycleOwner`); only the autocaptured "Screen Viewed" of the
+   very first activity start is lost. At creation the saved analytics opt-out is already in `PoruchAnalytics.enabled`. Autocapture excludes `DEEP_LINKS` because the SDK would log the full
    `intent.data`, including the auth callback with codes or tokens. Session Replay uses `MaskLevel.CONSERVATIVE`.
 5. `PoruchAnalytics.collection` toggles Firebase, Crashlytics and Amplitude together.
 6. `Push.start` sends the FCM token to the store.
@@ -75,7 +78,13 @@ notice banner and the mutation progress bar. Overlays that must cover every tab 
 first-session deck dialog, the ticket intake sheet) sit above it in `PoruchRoot`.
 
 The splash is a Compose overlay over the already-loading app; the system splash uses the same canvas colour, so there
-is no seam. `LaunchSplash.gone` tells the home screen when it may play its stamp animation.
+is no seam. Data does not wait for it: `PoruchApp` is created in `PoruchApplication.onCreate`, and its `init` launches
+the first home request; only Amplitude waits for the first frame. The core scope runs on `Dispatchers.Main`, so that
+launch is queued behind the activity start and sometimes lands after the first frame. The splash plays the `intro` marker of
+`splash.json` once (1.5 s) and shows the name at 0.75 s. If `AppState.launchReady` is already true by then, it leaves at
+once (scale ×2.4 and fade, 450 ms); otherwise it loops the `idle` marker and leaves the moment `launchReady` turns true,
+even mid-loop, so the home screen opens with its first results instead of a loader. A fallback ends it 3.5 s after it
+appears whatever the state. With reduced motion there is no splash.
 
 ## MVI base contract
 
@@ -127,7 +136,7 @@ design system and say so in a comment.
 
 **Tokens** ([`Tokens.kt`](../../androidApp/src/main/java/app/poruch/android/ui/Tokens.kt)):
 `PoruchColors` (light/dark), category colour helpers (`categoryColor` raw hue for pins, `categoryInk` for text,
-`categoryStub` for ticket stubs, gradients), `Spacing`, `Corner`/`Radius`, `Elevation`, `PoruchType` (Sofia Sans
+`categoryStub` for ticket stubs, gradients), `Spacing`, `Corner`/`Radius` (`Corner.ticket` 16 for small tickets, `Corner.ticketLarge` 20 for full-width ones), `Elevation`, `Paper` (the cream ticket face and its inks, the same in both themes; raw paper colours live only here), `PoruchType` (Sofia Sans
 Condensed for titles, stubs and stamps; system font elsewhere; plus role aliases matching iOS `PoruchFont`), `Motion`,
 and `PoruchTheme`. Read tokens through `Poruch.colors` and `Poruch.reducedMotion`. Reduced motion is detected from the
 system animator scale being 0.
@@ -136,16 +145,17 @@ system animator scale being 0.
 
 | File | Components |
 |---|---|
-| `Buttons.kt` | `PrimaryButton`, `SecondaryButton`, `GhostButton` (the only way to make a text action: 48 dp target), `SaveButton`, `RoundAction`, `CreateButton` |
+| `Buttons.kt` | `PrimaryButton`, `SecondaryButton`, `GhostButton` (the only way to make a text action: 48 dp target), `SaveButton`, `RoundAction` |
 | `Chips.kt` | `IconPill`, `PoruchChip`, `FollowPill`, `SegmentedPill`, `CategoryTile`, `StatusBadge`, `CountBadge`, `BadgeTone` |
-| `Components.kt` | `Modifier.cardSurface`, `Modifier.pressable` (use instead of bare `clickable`), `ScrimButton`, `PhotoScrim`, tab-bar clearance helpers, `StatusBarBand`, `HairLine`, `CategoryDot`, `Modifier.decorative` |
-| `Ticket.kt` | `TicketShape`, `Ticket` (body + stub behind a perforation), `StubTime`, `StubTile`, `TicketStamp`, `SlamStamp`, `MiniTickets`, `Avatar`, `MetaLine`, `ticketA11yLabel` + `Modifier.ticketSemantics` |
-| `EventCards.kt` / `HomeCards.kt` | `EventRow`, `EventResultRow`, `EventMapCard`, `EventHeroCard`, `CreateEventCard`, `EventImage`/`EventArt`, `eventState`, `EventDescriptor` |
+| `Components.kt` | `Modifier.cardSurface`, `Modifier.pressable` (use instead of bare `clickable`), `ScrimButton`, tab-bar clearance helpers, `StatusBarBand`, `HairLine`, `CategoryDot`, `Modifier.decorative` |
+| `Ticket.kt` | `TicketShape`, `HalfTicketShape` (one half of a torn ticket: notches on the tear edge), `Ticket` (body + stub behind a perforation), `StubTime`, `StubTile`, `TicketStamp`, `MiniTickets`, `Avatar`, `MetaLine`, `ticketA11yLabel` + `Modifier.ticketSemantics` (the lambda overload reads ticking state inside semantics, so a tick does not recompose the ticket; `a11yWith` joins the parts) |
+| `EventCards.kt` / `HomeCards.kt` | `EventResultRow`, `EventHeroCard`, `CreateEventCard`, `EventImage`/`EventArt`, `eventState`, `EventDescriptor` |
+| `Live.kt` | live «Корінець»: `LiveTicket` (stub in the genre paint, dotted perforation; its own layout, no intrinsic measuring of the face), `StubClock`, `GenreTag`, `DrawScope.perforation`/`Modifier.perforation` (the one dotted line of the whole app; dash effects are cached per size), `rememberCountdown` (returns `State`: read it only in a leaf such as `Ticking` or inside `semantics`, otherwise every tick recomposes the caller)/`CountdownChip`, `RollingNumber` (only its inner leaf reads the animation frame), `SeatDots`/`SeatMeter`, `PaperStamp`, `ChromeButton`, `TicketButton`, `DayTicket`, `Modifier.paperDrop` (flat offset shadow for moving tickets instead of a blurred one), `Modifier.panel`, `Modifier.bleed`, `heavy` |
 | `Fields.kt` | `PoruchSearchField`, `PoruchField`, `LabelledField`, `DateTimeField`, `PoruchSwitch`, `rememberBufferedText` |
 | `Rows.kt` | search rows (`ArtistRow`, `PlaceRow`, `DistrictRow`), `LinkRow`, `GroupLabel`, `GroupedRows`, `ZoneBell` |
 | `States.kt` | `PullToRefresh`, `SectionHeader`, `PageHeader`, `EmptyState`/`OfflineState`, `PoruchLoader`, `BannerCard`, `TicketFan`, `NoticeBanner` |
 | `Sheets.kt`, `PersonSheet.kt` | `PoruchSheet` (+ `PoruchSheetScope.close`), `PoruchConfirmSheet`, `PersonSheet`, `ProfileSummary` |
-| `Navigation.kt` | `PoruchTabBar`, `PoruchNavRail`, `TabItem`, `LocalWideLayout`, `ContentColumn` |
+| `Navigation.kt` | `PoruchTabBar` (tab-bar ticket: four tabs and the «+» stub in ART paint; the selected tab is a cream mini-ticket on a spring, a jump with reduced motion; labels shrink to 85 % under a large system font, then only glyphs remain), `PoruchNavRail` (the same ticket upright from 600 dp, «+» on top), `TabItem` (outline `icon`, filled `iconOn`), `TabBarHeight`, `LocalWideLayout`, `ContentColumn` |
 | `CoachMarks.kt` | first-run spotlight tips (`CoachMarks`, `Modifier.coachTarget`), see [`docs/coach-marks.md`](../coach-marks.md) |
 | `Morph.kt` | ticket-to-screen unfold (`Unfold`, `UnfoldSource`, `UnfoldLayer`) — currently disabled by `UNFOLDS = false` |
 | `Format.kt`, `Wording.kt`, `Refund.kt` | date/price formatting shared in wording with iOS, `AppNotice`/`AppError` → text |
@@ -171,7 +181,7 @@ deliberately left out.
 ## Map
 
 [`EventMap.kt`](../../androidApp/src/main/java/app/poruch/android/EventMap.kt) wraps MapLibre Native in an
-`AndroidView`.
+`AndroidView`. Layer builders live in `MapLayers.kt`, pin and stack bitmaps in `MapBitmaps.kt`.
 
 - **Shared map.** Creating a `MapView` and parsing the style are the most expensive main-thread work in the app, so the
   Explore tab reuses one `SharedMapView` created lazily by `PoruchRoot` and provided through `LocalSharedMapView`. The
@@ -185,11 +195,19 @@ deliberately left out.
   `BuildConfig.MAP_TILES_URL`/`MAP_GLYPHS_URL` (blank → `MapEndpoints` defaults). The renderer logo is hidden; data
   attribution stays. Sources and layers are added in a fixed order (district casing and dots under pins).
 - **Clustering** happens inside MapLibre (`GeoJsonOptions.withCluster`), so panning never rebuilds markers. A pin is a
-  place, so the cluster sums a custom `events` property instead of using `point_count`.
-- **Selection** changes only the pin layer's expression; each feature stores its event ids as `,id1,id2,` so the
-  layer can match `,id,` without substring false positives. Pin, cluster and dot images are rasterised from
-  `PoruchIcons` vectors and registered per style.
-- `MapController` exposes zoom buttons; `MapZoom.city`/`street` are shared with the editor.
+  place, so the cluster sums a custom `events` property instead of using `point_count`. Each genre adds an `f_<key>`
+  max-flag; the cluster icon name is `poruch-stack-` plus those bits, and `OnStyleImageMissingListener` draws the stack
+  of up to three genre tickets the first time the map asks for it (too many combinations to pre-register).
+- **Pins** are stubs from preview v3 (genre paint square with the glyph, stem and foot). **Selection** changes only the
+  pin layer's expression and redraws one `poruch-pin-selected` image with "HH:mm · title" in Sofia Sans; each feature
+  stores its event ids as `,id1,id2,` so the layer can match `,id,` without substring false positives. The count badge
+  uses `text-offset` (em), not `text-translate`, which shrank with the map plane when pitched.
+- **Depth.** Genre light is a blurred `circle` layer on the ground; `fill-extrusion` buildings (openmaptiles
+  `render_height`, from zoom 14) and light pillars over events where `EventIndexEntry.isUnderway` (an octagon source,
+  refreshed every minute) are visible only while the camera is pitched. No tilt or rotate gestures: the «3D» button
+  (`MapController.toggle3D`, 58°, 900 ms, zooms to 14.5 first from the city view) and a chosen district tilt; the city
+  recenter flattens. `rememberMapDepth()` is false on low-RAM devices, which keep a flat map without the button.
+- `MapController` exposes zoom buttons, `toggle3D` and `pitched`; `MapZoom.city`/`street` are shared with the editor.
 - The manifest removes `ACCESS_FINE_LOCATION` that MapLibre adds: the app only asks for coarse location.
 
 ## Platform services (`platform/`)
@@ -249,6 +267,13 @@ advertising-ID permissions and disables `google_analytics_adid_collection_enable
   `ignoreAssetsPatterns`, and Bouncy Castle's post-quantum tables via `packaging.resources.excludes`; pdfbox never calls
   them.
 - `ui-tooling` is `debugImplementation` only (Prevue previews).
+- **Baseline profile.** `:baselineprofile` (a `com.android.test` module) drives the dev build through cold start → home
+  → map → detail and writes the profile into `androidApp/src/main/generated/baselineProfiles/` (`mergeIntoMain`, one
+  profile for both flavors: the code is the same). Regenerate it after large UI changes, on an emulator or device:
+  `./gradlew :androidApp:generateBaselineProfile` (the producer is wired to the `dev` flavor only). `StartupBenchmark`
+  measures cold start without and with the profile (`:baselineprofile:connectedDevBenchmarkReleaseAndroidTest`). Only
+  dev is driven: a prod build at start talks to the prod backend and sends analytics. To include Amplitude's start
+  cost, pass a dummy key (`-Pporiad.dev.amplitudeKey=…`); events then go nowhere.
 - There is no unit-test source set in `androidApp`; business logic is tested in the shared modules.
 
 Typical commands:
