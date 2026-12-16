@@ -1162,6 +1162,13 @@ enum Copy {
     static func create_template_meta(_ a0: String, _ a1: String) -> String { "до \(a0) · \(a1) год" }
     static let create_published_title = "Квиток на місці"
     static let create_published_stamp = "Опубліковано"
+    static let onboarding_live_slogan = "Куди піти.\nЩо затіяти."
+    static let onboarding_live_body = "Тут уся афіша міста і зустрічі, які збирають самі люди. Кілька питань — і спершу ви бачитимете своє. Відповіді лишаються на цьому пристрої."
+    static let onboarding_fan_concert = "Концерт"
+    static let onboarding_fan_exhibition = "Виставка"
+    static func onboarding_picked(_ a0: String) -> String { "Обрано \(a0)" }
+    static let onboarding_picked_none = "Ще нічого не обрано"
+    static func onboarding_following(_ a0: String) -> String { "Стежите: \(a0)" }
 
     // ---- Множини: `one` / `few` / `many` за українським правилом, число підставляється замість %d.
     static func media_failed(_ n: Int) -> String { ukrainianPlural(n, "Не вдалося додати \(n) файл. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файли. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файлів. Спробуйте ще раз у редагуванні.") }

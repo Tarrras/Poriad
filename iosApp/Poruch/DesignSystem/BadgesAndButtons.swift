@@ -128,12 +128,14 @@ struct SecondaryButton: View {
 struct InkButton: View {
     let title: String
     var enabled = true
+    /// На всю ширину й 58 pt — кнопки онбордингу.
+    var wide = false
     let action: () -> Void
     var body: some View {
         Button(action: action) {
             Text(title).font(PoruchFont.ticket(20, .title3)).lineLimit(2).multilineTextAlignment(.center)
                 .foregroundStyle(enabled ? Palette.onBrand : Palette.inkTertiary)
-                .padding(.horizontal, 22).frame(minHeight: 52)
+                .padding(.horizontal, 22).frame(maxWidth: wide ? .infinity : nil, minHeight: wide ? 58 : 52)
                 .background(enabled ? Palette.ink : Palette.brandContainer, in: buttonShape)
         }
         .buttonStyle(PressableStyle())

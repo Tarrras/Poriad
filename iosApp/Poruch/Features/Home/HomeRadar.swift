@@ -107,6 +107,8 @@ struct RadarChip: View {
     var date: String?
     let on: Bool
     var offFill: Color = Palette.surface
+    var onFill: Color = Palette.ink
+    var onInk: Color = Palette.onBrand
     var off: PoruchGlyph?
     let action: () -> Void
 
@@ -117,9 +119,9 @@ struct RadarChip: View {
                 Text(name).font(PoruchFont.label).multilineTextAlignment(.leading)
                 if let date { Text(date).font(PoruchFont.caption).opacity(0.7) }
             }
-            .foregroundStyle(on ? Palette.onBrand : Palette.ink)
+            .foregroundStyle(on ? onInk : Palette.ink)
             .padding(.horizontal, Space.lg).frame(minHeight: 44)
-            .background(on ? Palette.ink : offFill, in: Capsule())
+            .background(on ? onFill : offFill, in: Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(PressableStyle())

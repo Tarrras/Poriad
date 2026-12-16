@@ -1525,4 +1525,11 @@
   <string name="create_template_meta">до %1$d · %2$s год</string>
   <string name="create_published_title">Квиток на місці</string>
   <string name="create_published_stamp">Опубліковано</string>
+  <string name="onboarding_live_slogan">Куди піти.\nЩо затіяти.</string>
+  <string name="onboarding_live_body">Тут уся афіша міста і зустрічі, які збирають самі люди. Кілька питань — і спершу ви бачитимете своє. Відповіді лишаються на цьому пристрої.</string>
+  <string name="onboarding_fan_concert">Концерт</string>
+  <string name="onboarding_fan_exhibition">Виставка</string>
+  <string name="onboarding_picked">Обрано %1$d</string>
+  <string name="onboarding_picked_none">Ще нічого не обрано</string>
+  <string name="onboarding_following">Стежите: %1$d</string>
 </resources>
