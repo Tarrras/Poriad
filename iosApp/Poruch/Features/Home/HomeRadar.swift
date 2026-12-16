@@ -96,45 +96,15 @@ struct PopularArtistChips: View {
         }
     }
 
-    private func chip(_ artist: PopularArtist) -> AnyView {
+    @ViewBuilder private func chip(_ artist: PopularArtist) -> some View {
         let followed = model.root.followedArtists.contains(artist.artistId)
-        if avatars {
-            return AnyView(FollowChip(name: artist.name, avatar: Faces.shared.paint(id: artist.artistId), on: followed || picked[artist.artistId] != nil) {
-                picked[artist.artistId] = picked[artist.artistId] == nil ? artist : nil
-            }
-            .disabled(followed))
-        }
-        let date = dates ? artist.firstAt.flatMap(parseEventDate).map { formatter(zone: "Europe/Kyiv", "d.MM").string(from: $0) } : nil
-        return AnyView(RadarChip(name: artist.name, date: date, on: followed || picked[artist.artistId] != nil) {
+        let date = dates && !avatars ? artist.firstAt.flatMap(parseEventDate).map { formatter(zone: "Europe/Kyiv", "d.MM").string(from: $0) } : nil
+        FollowChip(
+            name: artist.name, avatar: avatars ? Faces.shared.paint(id: artist.artistId) : nil, date: date,
+            on: followed || picked[artist.artistId] != nil
+        ) {
             picked[artist.artistId] = picked[artist.artistId] == nil ? artist : nil
         }
-        .disabled(followed))
-    }
-}
-
-struct RadarChip: View {
-    let name: String
-    var date: String?
-    let on: Bool
-    var offFill: Color = Palette.surface
-    var onFill: Color = Palette.ink
-    var onInk: Color = Palette.onBrand
-    var off: PoruchGlyph?
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: Space.xs) {
-                if on { PoruchIcon(glyph: PoruchIcons.check, size: 14) } else if let off { PoruchIcon(glyph: off, size: 14) }
-                Text(name).font(PoruchFont.label).multilineTextAlignment(.leading)
-                if let date { Text(date).font(PoruchFont.caption).opacity(0.7) }
-            }
-            .foregroundStyle(on ? onInk : Palette.ink)
-            .padding(.horizontal, Space.lg).frame(minHeight: 44)
-            .background(on ? onFill : offFill, in: Capsule())
-            .contentShape(Capsule())
-        }
-        .buttonStyle(PressableStyle())
-        .accessibilityAddTraits(on ? .isSelected : [])
+        .disabled(followed)
     }
 }

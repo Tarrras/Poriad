@@ -258,12 +258,18 @@ struct PickedStack: View {
 }
 
 /// Чип «Про що сказати?»: аватарка з ініціалами у фарбі (для артиста), обраний — заливка й дзвіночок після імені.
+/// Чип «стежити»: артист, район, склад події. Дзвіночок — коли обрано.
 struct FollowChip: View {
     let name: String
     var avatar: EventCategory?
+    /// Найближча дата артиста в місті.
+    var date: String?
     let on: Bool
+    var offFill: Color = Palette.surface
     var onFill: Color = Palette.ink
     var onInk: Color = Palette.onBrand
+    /// Гліф перед назвою, поки не обрано.
+    var off: PoruchGlyph?
     let action: () -> Void
 
     var body: some View {
@@ -273,14 +279,17 @@ struct FollowChip: View {
                     Text(Faces.shared.initials(name: name)).font(PoruchFont.ticket(13)).foregroundStyle(paintInk(avatar))
                         .frame(width: 34, height: 34).background(paint(avatar), in: Circle())
                         .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                } else if !on, let off {
+                    PoruchIcon(glyph: off, size: 14)
                 }
                 Text(name).textFont(15, .semibold).multilineTextAlignment(.leading)
+                if let date { Text(date).font(PoruchFont.caption).opacity(0.7) }
                 if on { PoruchIcon(glyph: PoruchIcons.bell, size: 16).transition(.scale.combined(with: .opacity)) }
             }
             .foregroundStyle(on ? onInk : Palette.ink)
             .padding(.leading, avatar == nil ? 16 : 5).padding(.trailing, avatar == nil ? 16 : 14)
             .frame(minHeight: 44)
-            .background(on ? onFill : Palette.surface, in: Capsule())
+            .background(on ? onFill : offFill, in: Capsule())
             .overlay { if !on { Capsule().strokeBorder(Palette.hairline) } }
             .contentShape(Capsule())
             .motion(.spring(duration: 0.3), value: on)

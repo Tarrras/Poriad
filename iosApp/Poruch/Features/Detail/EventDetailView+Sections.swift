@@ -123,7 +123,7 @@ extension EventDetailView {
                     .fixedSize(horizontal: false, vertical: true)
                 FlowLayout(spacing: Space.sm) {
                     ForEach(view.radarLineup, id: \.artist.id) { row in
-                        RadarChip(name: row.artist.name, on: row.following, offFill: Palette.surfaceMuted, off: PoruchIcons.bell) {
+                        FollowChip(name: row.artist.name, on: row.following, offFill: Palette.surfaceMuted, off: PoruchIcons.bell) {
                             if row.following {
                                 model.app.setFollowing(kind: .artist, targetId: row.artist.id, name: row.artist.name, following: false)
                             } else {
