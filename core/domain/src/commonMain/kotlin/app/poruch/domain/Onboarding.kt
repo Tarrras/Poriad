@@ -76,6 +76,11 @@ data class OnboardingAnswers(
         OnboardingStep.TOOLS -> organizer.key
         else -> null
     }
+
+    companion object {
+        /** Те, з чого починаються екрани. Swift не бачить аргументів за замовчуванням, тож бере звідси. */
+        val Initial = OnboardingAnswers()
+    }
 }
 
 object OnboardingFlow {
