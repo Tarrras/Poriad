@@ -3,17 +3,18 @@ import AVKit
 import SwiftUI
 import Shared
 
-/// Сторінка — розміром з обкладинку й від краю екрана, як `HeroBackdrop`: смугу під годинником малює він із поточною сторінкою.
+/// Сторінка — розміром з блок під квитком деталей: [height] — його висота, вона ж найкоротша сторона кадру.
 struct MediaCarousel: View {
     let media: [EventMedia]
     let scroll: DetailScroll
+    let height: CGFloat
     @State private var playing: PlayingVideo?
-    @State private var onScreen = true
+    @State private var live = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Reduce Motion чи вимкнене «Автовідтворення відео» — лише постер. Грає, лише поки обкладинку видно й екран зверху.
+    /// Reduce Motion чи вимкнене «Автовідтворення відео» — лише постер. Грає, лише поки блок видно й екран зверху.
     private var autoplay: Bool {
-        !reduceMotion && UIAccessibility.isVideoAutoplayEnabled && onScreen && scroll.heroVisible && playing == nil
+        !reduceMotion && UIAccessibility.isVideoAutoplayEnabled && live && playing == nil
     }
 
     var body: some View {
@@ -23,7 +24,7 @@ struct MediaCarousel: View {
                     // Лише поточна сторінка: сусідні LazyHStack створює наперед, а кожен перегляд — трафік Storage.
                     page(item, playing: autoplay && index == scroll.mediaPage)
                         .containerRelativeFrame(.horizontal)
-                        .frame(height: heroHeight).clipped()
+                        .frame(height: height).clipped()
                         .id(index)
                 }
             }
@@ -32,16 +33,14 @@ struct MediaCarousel: View {
         .scrollTargetBehavior(.paging)
         .scrollIndicators(.hidden)
         .scrollPosition(id: Binding(get: { scroll.mediaPage }, set: { scroll.mediaPage = $0 ?? 0 }))
-        .overlay(photoScrim.allowsHitTesting(false))
         .fullScreenCover(item: $playing) { FullScreenVideo(url: VideoCache.cached($0.url) ?? $0.url) }
-        .onAppear { onScreen = true }
-        .onDisappear { onScreen = false }
+        .liveWhileVisible($live)
     }
 
     @ViewBuilder private func page(_ item: EventMedia, playing live: Bool) -> some View {
         if item.kind == .video, let url = URL(string: item.url) {
             ZStack {
-                if let poster = item.poster.flatMap(URL.init(string:)) { CachedImage(url: poster, maxDimension: heroHeight, fill: true) }
+                if let poster = item.poster.flatMap(URL.init(string:)) { CachedImage(url: poster, maxDimension: height, fill: true) }
                 if live { CachedVideo(remote: url) }
             }
                 .contentShape(Rectangle())
@@ -51,7 +50,7 @@ struct MediaCarousel: View {
                 .accessibilityAddTraits(.isButton)
                 .accessibilityAction { playing = PlayingVideo(url: url) }
         } else if let url = URL(string: item.url) {
-            CachedImage(url: url, maxDimension: heroHeight, fill: true).decorative()
+            CachedImage(url: url, maxDimension: height, fill: true).decorative()
         }
     }
 }

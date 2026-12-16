@@ -393,7 +393,6 @@ struct DetailDialogs: ViewModifier {
 }
 
 let rosterCollapsed = 3
-let heroHeight: CGFloat = 480
 let detailScrollSpace = "detail"
 
 let companySectionID = "company-section"
@@ -403,15 +402,12 @@ let companyPeopleID = "company-people"
 /// Зміщення читають лише вигляди нижче, тож кадр прокрутки не перераховує секції й панель дії.
 @Observable final class DetailScroll {
     var offset: CGFloat = 0 {
-        // Окремі прапорці, що міняються рідко: карусель і шапка читають їх, а не зміщення на кожен кадр.
+        // Окремий прапорець, що міняється рідко: шапка читає його, а не зміщення на кожен кадр.
         didSet {
-            let visible = offset > -heroHeight * 0.8
-            if heroVisible != visible { heroVisible = visible }
             let compact = offset < -240
             if self.compact != compact { self.compact = compact }
         }
     }
     private(set) var compact = false
     var mediaPage = 0
-    private(set) var heroVisible = true
 }

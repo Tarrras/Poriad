@@ -34,12 +34,6 @@ struct CreateEventCard: View {
     }
 }
 
-/// Спільне для великої картки головної й обкладинки деталей, щоб афіша не мінялась тоном між екранами; від теми не залежить.
-let photoScrim = LinearGradient(
-    stops: [.init(color: .clear, location: 0.3), .init(color: .black.opacity(0.55), location: 0.7), .init(color: .black.opacity(0.85), location: 1)],
-    startPoint: .top, endPoint: .bottom
-)
-
 struct EventHeroCard: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let event: Event

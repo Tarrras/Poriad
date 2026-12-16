@@ -13,7 +13,7 @@ extension EventDetailView {
                     .frame(height: 260).frame(maxWidth: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: Corner.lg, style: .continuous))
             } else if !event.media.isEmpty {
-                MediaCarousel(media: event.media, scroll: scroll)
+                MediaCarousel(media: event.media, scroll: scroll, height: 260)
                     .frame(height: 260)
                     .clipShape(RoundedRectangle(cornerRadius: Corner.lg, style: .continuous))
                     .overlay(alignment: .bottom) {
