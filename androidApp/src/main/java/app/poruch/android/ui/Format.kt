@@ -303,6 +303,6 @@ fun previousDate(event: Event): String? {
 }
 
 
-private fun hryvnia(amount: Double): String =
+internal fun hryvnia(amount: Double): String =
     if (amount == amount.toLong().toDouble()) amount.toLong().toString()
     else "%.2f".format(ukrainian, amount)

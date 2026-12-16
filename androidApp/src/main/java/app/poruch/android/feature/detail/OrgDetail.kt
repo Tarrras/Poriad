@@ -57,6 +57,7 @@ import app.poruch.domain.RatingRules
 import app.poruch.domain.SeatLayout
 import com.amplitude.android.sessionreplay.compose.ampBlock
 import coil3.compose.AsyncImage
+import app.poruch.shared.OrgBar
 import app.poruch.shared.proofInThread
 import app.poruch.shared.questionsWithoutRequests
 import kotlinx.coroutines.delay
@@ -540,16 +541,13 @@ internal fun OrgManage(state: DetailState, onIntent: (DetailIntent) -> Unit) {
 
 /** Підпис панелі організатора: скільки вільних, черга, кінець чи скасування. */
 @Composable
-internal fun orgBarTitle(state: DetailState): String {
-    val room = state.screen.room
-    return when {
-        state.screen.cancelled -> stringResource(R.string.cancelled)
-        state.screen.ended -> stringResource(R.string.event_ended)
-        room == null -> ""
-        room.seatsLeft > 0 -> stringResource(R.string.seats, room.seatsLeft)
-        state.screen.queue > 0 -> stringResource(R.string.detail_seats_queue_next).replaceFirstChar { it.uppercase() } + " · " + state.screen.queue
-        else -> stringResource(R.string.full)
-    }
+internal fun OrgBar.text(): String = when (this) {
+    OrgBar.Cancelled -> stringResource(R.string.cancelled)
+    OrgBar.Ended -> stringResource(R.string.event_ended)
+    OrgBar.Organize -> stringResource(R.string.you_organize)
+    is OrgBar.SeatsLeft -> stringResource(R.string.seats, count)
+    is OrgBar.Queue -> stringResource(R.string.detail_seats_queue_next).replaceFirstChar { it.uppercase() } + " · " + count
+    OrgBar.Full -> stringResource(R.string.full)
 }
 
 /** Головна дія організатора: поширити, після кінця — повторити, скасовану — неактивна. */

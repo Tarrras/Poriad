@@ -225,7 +225,7 @@ that obeys seats/address/approval, series dates, the Instagram post printed as a
   decline asks first), `OrgQuestions`, `OrgChat` (one unread message from `chatUnread`, or the hint; read-only hint after
   the end or a cancel), `OrgRatings` (ended), `OrgFacts` (full date via `fullWhen`), `OrgManage` (edit only before start,
   cancel with `cancel_event_confirm`). A person's colour comes from their id (`Faces.paint` through `facePaint`), so it matches across sections and on iOS.
-  The sticky bar shows mini seats and `orgBarTitle`; its button is share, `repeat_event` after the end (`canRepeat` →
+  The sticky bar shows mini seats and the text of `orgBar` (core `OrgBar`); its button is share, `repeat_event` after the end (`canRepeat` →
   `DetailEffect.Repeat` → `Editor(repeatOf)`), or a disabled «Скасовано». The top bar shows edit instead of save/share.
   The hero stub speaks time, day and countdown as one sentence; the hall speaks `seatsSentence`.
 - **MediaCarousel** — muted looping video only on the settled page while the hero is visible; one process-wide

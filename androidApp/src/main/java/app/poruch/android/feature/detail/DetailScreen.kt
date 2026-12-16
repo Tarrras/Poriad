@@ -60,6 +60,7 @@ import app.poruch.domain.EventRules
 import app.poruch.domain.TitleRules
 import app.poruch.domain.ListingState
 import app.poruch.shared.DetailAction
+import app.poruch.shared.DetailBar
 import app.poruch.shared.opensPaymentChat
 import app.poruch.shared.questionsWithoutRequests
 import androidx.compose.animation.AnimatedVisibility
@@ -348,9 +349,9 @@ internal fun StickyAction(
         val labels = @Composable { modifier: Modifier ->
             if (state.screen.organizer) Column(modifier, verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 state.screen.seats?.let { SeatDots(it, genrePaint(event.category), size = SeatSize.Tiny, free = colors.inkTertiary) }
-                Text(orgBarTitle(state), style = heavy(20f, 22f), color = colors.ink)
+                Text(state.screen.orgBar.text(), style = heavy(20f, 22f), color = colors.ink)
             } else Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                barTitle(state)?.let { Text(it, style = PoruchType.brandTitle3.copy(fontSize = 22.sp, lineHeight = 24.sp, fontWeight = FontWeight.ExtraBold), color = colors.ink) }
+                state.screen.guestBar?.let { Text(it.text(), style = PoruchType.brandTitle3.copy(fontSize = 22.sp, lineHeight = 24.sp, fontWeight = FontWeight.ExtraBold), color = colors.ink) }
                 Text(
                     barSub(state), style = MaterialTheme.typography.bodySmall,
                     color = if (event.isCalledOff) colors.danger else colors.inkSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis
@@ -388,25 +389,20 @@ private fun ChatSquare(onClick: () -> Unit) {
 
 /** Велике слово панелі: «Місце ваше», ціна чи «Безкоштовно». Null — лише пояснення. */
 @Composable
-private fun barTitle(state: DetailState): String? {
-    val screen = state.screen
-    if (screen.cancelled) return stringResource(R.string.cancelled)
-    screen.listing?.let { listing ->
-        return if (listing.hasSource || listing.priceMin != null) listingPrice(listing) else null
-    }
-    val room = screen.room ?: return null
-    return when {
-        screen.ended -> null
-        room.joined && !screen.organizer -> stringResource(R.string.detail_bar_yours)
-        else -> room.price?.let { stringResource(R.string.price_value, EventRules.formatPrice(it)) } ?: stringResource(R.string.entry_free)
-    }
+private fun DetailBar.text(): String = when (this) {
+    DetailBar.Cancelled -> stringResource(R.string.cancelled)
+    DetailBar.Yours -> stringResource(R.string.detail_bar_yours)
+    DetailBar.Free -> stringResource(R.string.entry_free)
+    is DetailBar.Price -> stringResource(R.string.price_value, EventRules.formatPrice(amount))
+    is DetailBar.PriceFrom -> stringResource(R.string.listing_price_from, hryvnia(amount))
+    DetailBar.PriceAtSource -> stringResource(R.string.listing_price_unknown)
 }
 
 @Composable
 private fun barSub(state: DetailState): String {
     val screen = state.screen
     val listing = screen.listing
-    if (listing != null) return if (barTitle(state) == null || screen.cancelled) stickyHint(state) else listing.badge()
+    if (listing != null) return if (screen.guestBar == null || screen.cancelled) stickyHint(state) else listing.badge()
     val room = screen.room ?: return stickyHint(state)
     return when {
         screen.cancelled || screen.ended || screen.organizer -> stickyHint(state)
