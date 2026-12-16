@@ -115,13 +115,14 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
 - Cinema and kids categories are curated only for people who chose them (hundreds of sessions a day would flood
   every list); map, category filter and search still show them (`Taste.curates`).
 - Imported listings never get room points (no capacity), which keeps imports as background behind people's events.
-- Home: open rooms from people come first (three hero cards, then first in each round-robin lane); with
-  `PEOPLE_SECTION_MIN` or more they get their own rail instead. The finished feed is then stably sorted by tier
-  (`HomeRules.feed(tiers)`): pinned, then organizers' events, then listings, each keeping the lane order; only events
-  already present in the filtered lists take part. The people and company rails feed the "From people" world
-  (`HomePresenter`): every open room of the city, interests first, your own included, so the list matches
-  `openRooms` (which is never smaller than the list: the map does not count rooms without a seat limit). The feed
-  skips what the rails show, except a pinned event, which stays at the top of "Afisha" and may also sit in a rail.
+- Home has two worlds. "Afisha" (`HomeRules.feed`) never holds a room, whether open, full, cancelled or pinned:
+  any event with a `gathering` is skipped, so a `partner` event without sign-up still stands there. The feed is
+  stably sorted by tier (`HomeRules.feed(tiers)`): pinned, then organizers' events, then listings, each keeping the
+  lane order; only events already present in the filtered lists take part. The "From people" world
+  (`HomePresenter`) holds the people rail: every open room of the city, a pinned one first, then interests, your own
+  included, so the list matches `openRooms` (which is never smaller than the list: the map does not count rooms
+  without a seat limit). Rooms past `PEOPLE_SECTION_MAX` are reached through "Усі N" on the map, not the feed. A
+  listing in the company rail leaves the feed, unless it is pinned.
   The "Yours" block has a budget of four rows shared by plans, waiting, deck, artist dates and
   "following".
 - Duplicates: only listings at the same point and the same minute, different sources, title similarity ≥ 0.55

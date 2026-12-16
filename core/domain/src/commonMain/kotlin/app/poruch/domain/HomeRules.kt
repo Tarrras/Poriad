@@ -91,27 +91,25 @@ object HomeRules {
     }
 
     /**
-     * Три списки по колу; подія стоїть раз, там, де знайдена першою. [roomsFirst]: перші [HERO_COUNT] відкритих кімнат —
-     * великі картки, решта перші в кожному колі; `false`, коли кімнати мають власну секцію ([people]). Наостанок — за
-     * щаблем з сервера ([Rankable.tier], у [tiers] лише не-афіша): закріплені, потім від організаторів, потім афіша;
-     * усередині щабля порядок кіл лишається. Фільтри й [skip] щабель не обходить.
+     * «Афіша»: три списки по колу; подія стоїть раз, там, де знайдена першою. Кімнат тут нема ніяких — ні відкритих,
+     * ні повних, ні закріплених: вони у світі «Від людей» ([people]). Наостанок — за щаблем з сервера ([Rankable.tier],
+     * у [tiers] лише не-афіша): закріплені, потім від організаторів, потім афіша; усередині щабля порядок кіл лишається.
+     * Фільтри й [skip] щабель не обходить.
      */
     fun feed(
         forYou: List<Event>, city: List<Event>, following: List<Event>,
-        skip: Set<String> = emptySet(), roomsFirst: Boolean = true, tiers: Map<String, Int> = emptyMap()
+        skip: Set<String> = emptySet(), tiers: Map<String, Int> = emptyMap()
     ): List<FeedEntry> {
         val followed = following.mapTo(HashSet()) { it.id }
         val picked = forYou.mapTo(HashSet()) { it.id }
-        val rooms = if (roomsFirst) openRooms(forYou, city, following, skip) else emptyList()
         val seen = skip.toHashSet()
         val feed = ArrayList<FeedEntry>()
         fun add(event: Event): Boolean {
-            if (!seen.add(event.id)) return false
+            if (event.isCommunity || !seen.add(event.id)) return false
             feed += FeedEntry(event, sourceOf(event, picked, followed))
             return true
         }
-        rooms.forEach { if (feed.size < HERO_COUNT) add(it) }
-        val lanes = listOf(rooms, forYou, city, following).map { it.iterator() }
+        val lanes = listOf(forYou, city, following).map { it.iterator() }
         do {
             var added = false
             for (lane in lanes) {
