@@ -88,6 +88,8 @@ enum Palette {
 
     static let hairline = Color(light: 0xE2DACB, dark: 0x363029)
     /// Край поверхні на полотні: уночі лінія, удень нема (`--edge` превʼю).
+    /// Будинки обʼємом у нахиленій мапі.
+    static let mapBuilding = Color(light: 0xFFFDF8, dark: 0x3A332B)
     static let edge = Color(light: 0xE2DACB, dark: 0x363029, lightAlpha: 0, darkAlpha: 1)
 
     // Живий «Корінець» (docs/design-live.md): кремове обличчя квитка однакове в обох темах.

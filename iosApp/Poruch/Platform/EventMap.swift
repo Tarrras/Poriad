@@ -441,6 +441,9 @@ struct EventMap: UIViewRepresentable {
         var retryToken = 0
         var scheme: ColorScheme = .light
         private var styleReady = false
+        /// Шари нахилу: `syncPitch` іде на кожен кадр руху камери, тож без пошуку за id.
+        private var tiltLayers: [MLNStyleLayer] = []
+        private var beamsSource: MLNShapeSource?
 
         init(_ parent: EventMap) { self.parent = parent }
 
@@ -454,11 +457,21 @@ struct EventMap: UIViewRepresentable {
         }
 
         /// Новий стиль стирає джерела й шари.
-        func styleReplaced() { styleReady = false }
+        func styleReplaced() {
+            styleReady = false
+            tiltLayers = []
+            beamsSource = nil
+        }
+
+        private func cacheTiltLayers(_ style: MLNStyle) {
+            tiltLayers = [buildingsLayerID, beamsLayerID].compactMap { style.layer(withIdentifier: $0) }
+            beamsSource = style.source(withIdentifier: beamsSourceID) as? MLNShapeSource
+        }
 
         private func install(_ style: MLNStyle, on mapView: MLNMapView) {
             // Повторний addSource з тим самим id — виняток.
             guard style.source(withIdentifier: eventSourceID) == nil else {
+                cacheTiltLayers(style)
                 styleReady = true
                 featureKey = ""
                 districtKey = ""
@@ -495,7 +508,7 @@ struct EventMap: UIViewRepresentable {
                 buildings.minimumZoomLevel = Float(buildingsZoom)
                 buildings.fillExtrusionHeight = NSExpression(forKeyPath: "render_height")
                 buildings.fillExtrusionBase = NSExpression(forKeyPath: "render_min_height")
-                buildings.fillExtrusionColor = NSExpression(forConstantValue: UIColor(rgb: scheme == .dark ? 0x3A332B : 0xFFFDF8))
+                buildings.fillExtrusionColor = NSExpression(forConstantValue: resolvedUIColor(Palette.mapBuilding, scheme))
                 buildings.fillExtrusionOpacity = NSExpression(forConstantValue: 0.92)
                 buildings.isVisible = mapView.camera.pitch > 1
                 if let labels = style.layer(withIdentifier: "label-road-major") { style.insertLayer(buildings, below: labels) }
@@ -529,6 +542,7 @@ struct EventMap: UIViewRepresentable {
                 beams.isVisible = buildings.isVisible
                 style.insertLayer(beams, above: buildings)
             }
+            cacheTiltLayers(style)
 
             // Крапки — символами, а не пунктиром: на Android пунктирний шар часом не малювався, а вигляд має бути один.
             // Шари межі — під пінами.
@@ -681,8 +695,9 @@ struct EventMap: UIViewRepresentable {
         }
 
         /// Квадрат 16 м навколо мітки: оновлюється разом з мітками, тож «йде зараз» свіже на кожне оновлення мапи.
+        /// Стовпи видно лише в нахилі: пласка мапа подій не перебирає, а нахил перераховує їх сам (`syncPitch`).
         private func updateBeams(_ map: MLNMapView) {
-            guard let source = map.style?.source(withIdentifier: beamsSourceID) as? MLNShapeSource else { return }
+            guard map.camera.pitch > 1, let source = beamsSource else { return }
             let now = instant(.now)
             let half = 8.0 / 111_320
             let beams: [MLNPolygonFeature] = parent.events.compactMap { entry in
@@ -751,9 +766,12 @@ struct EventMap: UIViewRepresentable {
 
         private func syncPitch(_ map: MLNMapView) {
             let pitched = map.camera.pitch > 1
-            for id in [buildingsLayerID, beamsLayerID] {
-                if let layer = map.style?.layer(withIdentifier: id), layer.isVisible != pitched { layer.isVisible = pitched }
+            var tilted = false
+            for layer in tiltLayers where layer.isVisible != pitched {
+                layer.isVisible = pitched
+                tilted = pitched
             }
+            if tilted { updateBeams(map) }
             MainActor.assumeIsolated {
                 if let controller = parent.controller, controller.pitched != pitched { controller.pitched = pitched }
             }
