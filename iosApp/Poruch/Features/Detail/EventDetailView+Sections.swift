@@ -4,46 +4,24 @@ import EventKit
 import Shared
 
 extension EventDetailView {
-    /// Лише місце під обкладинку: картинку малює тло стрічки (`HeroBackdrop`), а стрічка починається під верхнім відступом.
+    /// Великий квиток; фото й відео — окремим блоком під ним.
     func hero(_ event: Event, _ view: DetailScreenState) -> some View {
-        Color.clear
-            // Низ обкладинки на `Corner.xl` ховається під аркушем секцій.
-            .frame(height: max(heroHeight - topInset - Corner.xl, 0)).frame(maxWidth: .infinity)
-            .background(alignment: .top) {
-                if !event.media.isEmpty {
-                    MediaCarousel(media: event.media, scroll: scroll).frame(height: heroHeight).offset(y: -topInset)
-                }
-            }
-            .overlay(alignment: .bottomLeading) {
-                HeroTextFade(scroll: scroll) {
-                    VStack(alignment: .leading, spacing: Space.md) {
-                        if let inviter = view.inviter { InviterLine(inviter: inviter).transition(.opacity) }
-                        if let stamp = coverState(event, view) {
-                            TicketStamp(text: stamp.0, tone: stamp.1, glyph: stamp.2, onFill: true)
-                        }
-                        VStack(alignment: .leading, spacing: Space.sm) {
-                            Text(event.displayTitle).font(PoruchFont.brandDisplay).kerning(-0.5).foregroundStyle(.white)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Text(coverMeta(event, view)).font(PoruchFont.subhead).foregroundStyle(.white.opacity(0.8)).lineLimit(1)
-                        }
+        VStack(spacing: Space.lg) {
+            DetailTicket(event: event, view: view, state: coverState(event, view), stampHit: stampHit)
+            if event.media.isEmpty, event.hasCover {
+                EventThumbnail(event: event, maxDimension: 420, fill: true)
+                    .frame(height: 260).frame(maxWidth: .infinity)
+                    .clipShape(RoundedRectangle(cornerRadius: Corner.lg, style: .continuous))
+            } else if !event.media.isEmpty {
+                MediaCarousel(media: event.media, scroll: scroll)
+                    .frame(height: 260)
+                    .clipShape(RoundedRectangle(cornerRadius: Corner.lg, style: .continuous))
+                    .overlay(alignment: .bottom) {
+                        if event.media.count > 1 { MediaDots(count: event.media.count, scroll: scroll).padding(.bottom, Space.md) }
                     }
-                    .padding(.horizontal, Space.page).padding(.bottom, Space.xl)
-                    .motion(Motion.spring, value: view.inviter != nil)
-                }
             }
-            .overlay(alignment: .top) {
-                HStack(spacing: Space.sm) {
-                    ScrimButton(glyph: PoruchIcons.chevronLeft, label: Copy.back) { dismiss() }
-                    Spacer()
-                    if event.media.count > 1 { MediaDots(count: event.media.count, scroll: scroll); Spacer() }
-                    if view.canSave {
-                        ScrimButton(
-                            glyph: view.saved ? PoruchIcons.bookmarkFilled : PoruchIcons.bookmark,
-                            label: view.saved ? Copy.unsave : Copy.save
-                        ) { actions.toggleSaved(event) }
-                    }
-                }.padding(Space.page)
-            }
+        }
+        .padding(.horizontal, Space.md)
     }
 
     func coverState(_ event: Event, _ view: DetailScreenState) -> (String, BadgeTone, PoruchGlyph?)? {
@@ -216,7 +194,14 @@ extension EventDetailView {
         let organizerAvatar = view.organizerAvatar
         let shown = showAllPeople ? view.attendees : Array(view.attendees.prefix(rosterCollapsed))
         return VStack(alignment: .leading, spacing: Space.sm) {
-            SectionHeader(title: Copy.attendees_going)
+            SectionHeader(title: Copy.detail_who_goes)
+            if let layout = seatLayout(room) {
+                SeatDots(layout: layout, category: view.event?.category ?? .social, mine: room.joined ? max(Int(room.attendeeCount - room.outside) - 1, 0) : nil)
+                    .padding(.top, Space.xs)
+                Text(seatsLine(room)).font(PoruchFont.ticket(19, .headline)).foregroundStyle(Palette.ink)
+                    .accessibilityHidden(true)
+                    .padding(.bottom, Space.sm)
+            }
             GroupedRows {
                 personRow(room.organizerName.isEmpty ? Copy.organizer_short : room.organizerName,
                           avatar: organizerAvatar, caption: Copy.organizer_short, userId: room.organizerId, view)
@@ -237,6 +222,13 @@ extension EventDetailView {
                 Text(Copy.going_of("\(room.attendeeCount)", "\(room.capacity)")).font(PoruchFont.caption).foregroundStyle(Palette.inkTertiary)
             }
         }
+    }
+
+    /// «5 з 8 місць · ще 3 вільні»: VoiceOver читає речення з `SeatDots`, а не цей рядок.
+    func seatsLine(_ room: Gathering) -> String {
+        let free = Int(room.seatsLeft)
+        return Copy.detail_seats_line("\(room.attendeeCount)", "\(room.capacity)") + " · "
+            + (free > 0 ? Copy.detail_seats_free(free) : Copy.detail_seats_queue_next)
     }
 
     func openPerson(_ userId: String) {
@@ -644,60 +636,71 @@ extension EventDetailView {
         }
     }
 
+    /// Корінець-панель з превʼю: кремовий друк, пунктир відриву вгорі, без бічного корінця.
     func stickyBar(_ event: Event, _ view: DetailScreenState) -> some View {
-        Ticket(stubColor: ticketStub(event), stubLength: 84, radius: Corner.xl, surface: Palette.surfaceRaised) {
-            VStack(alignment: .leading, spacing: Space.md) {
-                if view.canWantCompany || view.canSeekCompany {
-                    // На великому шрифті — одне під одним: кнопка з fixedSize розпирала панель ширше за екран.
-                    if typeSize.isAccessibilitySize {
-                        summary(view)
-                        if view.action != .none { secondaryAction(event, view) }
-                    } else {
-                        HStack(spacing: Space.md) {
-                            summary(view)
-                            Spacer(minLength: 0)
-                            if view.action != .none { secondaryAction(event, view).fixedSize(horizontal: true, vertical: false) }
-                        }
-                    }
+        VStack(alignment: .leading, spacing: Space.md) {
+            if view.canWantCompany || view.canSeekCompany {
+                // На великому шрифті — одне під одним: кнопка з fixedSize розпирала панель ширше за екран.
+                if typeSize.isAccessibilitySize {
+                    summary(view)
+                    if view.action != .none { secondaryAction(event, view) }
                 } else {
-                    // На великому шрифті штамп — над поясненням: поруч воно обрізалось.
-                    let stampLayout = typeSize.isAccessibilitySize
-                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.sm)) : AnyLayout(HStackLayout(spacing: Space.sm))
-                    stampLayout {
-                        if let stamp = participationStamp(view) {
-                            StampDrop(stamp: TicketStamp(text: stamp.0, tone: stamp.1, glyph: stamp.2), hit: stampHit, armed: joinTapped)
-                        }
+                    HStack(spacing: Space.md) {
                         summary(view)
+                        Spacer(minLength: 0)
+                        if view.action != .none { secondaryAction(event, view).fixedSize(horizontal: true, vertical: false) }
                     }
-                    // Б'є лише щойно зроблений запис, а не стан, з яким екран відкрили.
-                    .onChange(of: participationStamp(view)?.0) { _, stamp in
-                        guard stamp != nil, joinTapped else { return }
-                        joinTapped = false
-                        stampHit += 1
-                    }
-                    if view.action != .none { primaryAction(event, view) }
                 }
-                if view.canWantCompany && view.companyTeaser?.mine == true {
-                    companySearchingRow(view)
-                } else if view.canWantCompany {
-                    // На великому шрифті без гліфа: поруч із корінцем напис обрізався.
-                    PrimaryButton(title: Copy.company_want, glyph: typeSize.isAccessibilitySize ? nil : PoruchIcons.social, enabled: !view.mutating) {
-                        // Гостя спільний шар веде на вхід і ставить намір після нього.
-                        model.app.wantCompany()
-                        companyAsked = true
-                        if !view.signedIn { auth = .company }
+            } else {
+                let layout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.md)) : AnyLayout(HStackLayout(spacing: Space.md))
+                layout {
+                    summary(view).frame(maxWidth: .infinity, alignment: .leading)
+                    HStack(spacing: Space.md) {
+                        if view.hasChat, view.action == .leave || view.action == .organizer {
+                            NavigationLink(value: ChatRoute(id: event.id)) {
+                                PoruchIcon(glyph: PoruchIcons.chat, size: 22).foregroundStyle(Palette.ink)
+                                    .frame(width: 52, height: 52)
+                                    .background(Palette.canvas, in: RoundedRectangle(cornerRadius: Corner.md, style: .continuous))
+                                    .overlay(RoundedRectangle(cornerRadius: Corner.md, style: .continuous).strokeBorder(Palette.hairline, lineWidth: 1))
+                            }
+                            .buttonStyle(PressableStyle())
+                            .accessibilityLabel(Copy.contact_label)
+                        }
+                        if view.action != .none { primaryAction(event, view) }
                     }
-                    .coachTarget(.companion)
                 }
             }
-            .padding(.horizontal, Space.lg).padding(.vertical, Space.md)
-            // Висоту панелі задає корінець: без кнопки пояснення стоїть посередині, а не над порожнечею.
-            .frame(maxHeight: .infinity, alignment: .leading)
-        } stub: {
-            StubTime(event: event)
+            if view.canWantCompany && view.companyTeaser?.mine == true {
+                companySearchingRow(view)
+            } else if view.canWantCompany {
+                // На великому шрифті без гліфа: поруч із корінцем напис обрізався.
+                OutlineButton(title: Copy.company_want, glyph: typeSize.isAccessibilitySize ? nil : PoruchIcons.social, enabled: !view.mutating) {
+                    // Гостя спільний шар веде на вхід і ставить намір після нього.
+                    model.app.wantCompany()
+                    companyAsked = true
+                    if !view.signedIn { auth = .company }
+                }
+                .coachTarget(.companion)
+            }
         }
-        .lifted(Elevation.overlay)
-        .padding(.horizontal, Space.md)
+        // Б'є лише щойно зроблений запис, а не стан, з яким екран відкрили.
+        .onChange(of: participationStamp(view)?.0) { _, stamp in
+            guard stamp != nil, joinTapped else { return }
+            joinTapped = false
+            stampHit += 1
+        }
+        .padding(.top, 20).padding(.bottom, 16).padding(.leading, 18).padding(.trailing, 14)
+        .background(Palette.surfaceRaised, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Palette.hairline, lineWidth: scheme == .dark ? 1 : 0)
+        }
+        .overlay(alignment: .top) { PaperPerforation(color: Palette.hairline).padding(.horizontal, 22).padding(.top, 6) }
+        .shadow(color: .black.opacity(0.3), radius: 15, y: 10)
+        .padding(.horizontal, 10)
+        .confirmationDialog(Copy.leave, isPresented: $confirmingLeave, titleVisibility: .hidden) {
+            Button(Copy.leave, role: .destructive) { _ = actions.perform(.leave, on: event, signedIn: view.signedIn) }
+        }
     }
 }
 
@@ -746,6 +749,12 @@ extension EventDetailView {
                 // «Лише за посиланням»: особисте посилання другу, як на Android.
                 PrimaryButton(title: Copy.share_friend, glyph: PoruchIcons.personAdd, loading: inviting) { invite(event) }
             }
+        } else if view.action == .leave {
+            GoButton(going: true, loading: view.mutating) { confirmingLeave = true }
+        } else if view.action == .join {
+            GoButton(going: false, loading: view.mutating, enabled: !view.mutating) {
+                if actions.perform(view.action, on: event, signedIn: view.signedIn) { joinTapped = true } else { auth = .join }
+            }
         } else if participationStamp(view) != nil {
             SecondaryButton(title: view.action.title, enabled: view.action.isEnabled && !view.mutating, lines: 3) {
                 if !actions.perform(view.action, on: event, signedIn: view.signedIn) { auth = .join }
@@ -780,20 +789,32 @@ extension EventDetailView {
     }
 
     private func summary(_ view: DetailScreenState) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            if let price = view.room.flatMap(gatheringPrice) {
-                Text(price).font(PoruchFont.cardName).foregroundStyle(Palette.ink).lineLimit(1)
+        VStack(alignment: .leading, spacing: 5) {
+            if let title = barTitle(view) {
+                Text(title).font(PoruchFont.ticket(22, .title3)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
             }
-            Text([view.room.flatMap { $0.price != nil && !view.ended && !view.cancelled ? payWhenText($0) : nil }, view.seatsSummary]
-                .compactMap { $0 }.joined(separator: " · ")).font(PoruchFont.subhead)
-                .foregroundStyle(view.event?.isCalledOff == true ? Palette.danger : Palette.inkSecondary)
-                .lineLimit(3)
+            if view.listing == nil { subline(view) }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
 
+    private func subline(_ view: DetailScreenState) -> some View {
+        Text([view.room.flatMap { $0.price != nil && !view.ended && !view.cancelled ? payWhenText($0) : nil }, view.seatsSummary]
+                .compactMap { $0 }.joined(separator: " · ")).font(PoruchFont.subhead)
+                .foregroundStyle(view.event?.isCalledOff == true ? Palette.danger : Palette.inkSecondary)
+                .lineLimit(3)
+    }
+
+    /// Афіша: ціна чи стан джерела голосом квитка; зустріч: «Місце ваше», ціна або «Безкоштовно».
+    func barTitle(_ view: DetailScreenState) -> String? {
+        if view.listing != nil { return view.seatsSummary }
+        guard let room = view.room, !view.ended, !view.cancelled else { return view.room.flatMap(gatheringPrice) }
+        if room.joined && !view.organizer { return Copy.detail_bar_yours }
+        return gatheringPrice(room) ?? Copy.listing_free
+    }
+
     func secondaryAction(_ event: Event, _ view: DetailScreenState) -> some View {
-        SecondaryButton(title: view.action.title, enabled: view.action.isEnabled && !view.mutating) {
+        InkButton(title: view.action.title, enabled: view.action.isEnabled && !view.mutating) {
             if !actions.perform(view.action, on: event, signedIn: view.signedIn) { auth = .join }
         }
     }
@@ -1214,7 +1235,7 @@ struct PromoTicket: View {
                     Text((copied ? Copy.chat_copied : Copy.chat_copy).uppercased())
                         .font(PoruchFont.stamp).kerning(0.6).lineLimit(1).minimumScaleFactor(0.6)
                 }
-                .foregroundStyle(.white)
+                .foregroundStyle(ticketStubInk(event))
                 .padding(.horizontal, Space.sm)
                 // Корінець росте лише до 1,5×, тож і друк на ньому — як у `StubTime`.
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)

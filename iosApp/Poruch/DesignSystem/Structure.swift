@@ -22,7 +22,7 @@ struct SectionHeader: View {
     }
 
     private var heading: some View {
-        Text(title).font(PoruchFont.brandTitle2).kerning(-0.2).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+        Text(title).font(PoruchFont.ticket(26, .title2)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
     }
 
     @ViewBuilder private func actionButton(stacked: Bool) -> some View {
@@ -158,7 +158,7 @@ struct TicketFan: View {
             .frame(maxWidth: .infinity, minHeight: compact ? 52 : 72, alignment: .leading)
         } stub: {
             // Порожній корінець теж має тіло: без нього рамка не малює заливки.
-            if let glyph { PoruchIcon(glyph: glyph, size: compact ? 18 : 22).foregroundStyle(.white) } else { Color.clear }
+            if let glyph { PoruchIcon(glyph: glyph, size: compact ? 18 : 22).foregroundStyle(paintInk(category)) } else { Color.clear }
         }
         .frame(width: compact ? 132 : 184)
         .shadow(color: Palette.shadowSpot, radius: 5, y: 2)

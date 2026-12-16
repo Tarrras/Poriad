@@ -51,12 +51,11 @@ struct EventDetailView: View, Equatable {
     @State var threadsEvent: Event?
     @State var joinTapped = false
     @State var stampHit = 0
+    @State var confirmingLeave = false
+    @Environment(\.colorScheme) var scheme
     @State var askingBirthDate = false
     /// Класом, а не `@State CGFloat`: зміщення читають лише обкладинка, смуга статусу й згасання назви, а не весь екран.
     @State var scroll = DetailScroll()
-    /// У стосі — смуга статусу, у шторці майже нуль, а число з вікна там завищене. Початкове — для першого кадру в стосі; далі `onGeometryChange`.
-    @State var topInset: CGFloat = measuredStatusBarInset()
-    /// Панель дії виїжджає після zoom: рамка переходу різала її по-живому.
     @State private var barRisen = false
     @State var showAllPeople = false
     @State var showingPerson = false
@@ -116,14 +115,8 @@ struct EventDetailView: View, Equatable {
                 }
                 .padding(Space.page).frame(maxWidth: .infinity, maxHeight: .infinity).background(Palette.canvas)
             } else {
-                ZStack(alignment: .top) {
+                ZStack {
                     Palette.canvas.ignoresSafeArea()
-                    if let card = homeCard() {
-                        EventArt(event: card, maxDimension: heroHeight, glyphSize: 260, glyphDrop: 120, fill: true)
-                            .frame(height: heroHeight).frame(maxWidth: .infinity).clipped()
-                            .overlay(photoScrim)
-                            .ignoresSafeArea(edges: .top)
-                    }
                     PoruchLoader().opacity(loaderShown ? 1 : 0).frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .task { try? await Task.sleep(for: .milliseconds(400)); loaderShown = true }
@@ -196,50 +189,38 @@ struct EventDetailView: View, Equatable {
 
     private var ageRequired: Bool { (model.root.notice as? AppNoticeFailed)?.error is AppErrorAgeRequired }
 
-    /// Та сама рамка й декодування, що в `HeroBackdrop`: шапка потім бере картинку з кеша, а не блимає.
-    private func homeCard() -> Event? {
-        let home = model.homeScreen.state
-        return home.feed.first { $0.event.id == eventID }?.event
-            ?? home.people.first { $0.event.id == eventID }?.event
-            ?? home.company.first { $0.event.id == eventID }?.event
-    }
-
     @ViewBuilder
     func detail(_ event: Event, _ view: DetailScreenState) -> some View {
         ScrollViewReader { proxy in
             ZStack(alignment: .bottom) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        if zoomed { Color.clear.frame(height: topInset) }
-                        hero(event, view)
-                        sections(event, view).padding(.horizontal, Space.page).padding(.top, Space.xl)
+                        hero(event, view).padding(.top, 54)
+                        sections(event, view).padding(.horizontal, Space.page).padding(.top, 30)
                             .padding(.bottom, view.canSeekCompany ? 210 : 140)
                             .motion(value: view.loading)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Palette.canvas, in: UnevenRoundedRectangle(
-                                topLeadingRadius: Corner.xl, topTrailingRadius: Corner.xl, style: .continuous))
                     }
                     // Напряму в `scroll`, без `Binding(get:)`: геттер біндингу читався в тілі екрана, і кожен кадр прокрутки перераховував увесь екран.
                     .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(detailScrollSpace)).minY } action: { scroll.offset = $0 }
                 }
                 .coordinateSpace(name: detailScrollSpace)
-                .refreshable(if: !zoomed) { await screen.refresh() }
-                .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { if !zoomed { topInset = $0 } }
-                // Під час zoom верхня safe area нульова й зʼявляється лише наприкінці (стрічка стрибала на 60 pt), тож відступ — сталий, з вікна.
-                .ignoresSafeArea(.container, edges: zoomed ? .top : [])
-                .background(alignment: .top) { HeroBackdrop(event: event, scroll: scroll) }
-                .overlay(alignment: .top) { StatusStrip(scroll: scroll, topInset: topInset) }
+                .refreshable { await screen.refresh() }
+                .overlay(alignment: .top) {
+                    DetailTopBar(
+                        scroll: scroll, title: event.displayTitle, saved: view.canSave ? view.saved : nil,
+                        back: { dismiss() }, save: { actions.toggleSaved(event) }
+                    )
+                }
                 VStack(spacing: Space.sm) {
                     if boughtPrompt { boughtCard(event, view) }
                     stickyBar(event, view)
                 }
-                // Короткий рух, а не виїзд з-за краю: у цю мить головний потік зайнятий, і пружина на 240 pt рвалась кадрами.
-                .offset(y: zoomed && !barRisen ? 32 : 0)
-                .opacity(zoomed && !barRisen ? 0 : 1)
-                // Затримка в самій анімації (~0,3 с): сигналу кінця zoom SwiftUI не дає, а `transitionCoordinator` каже його аж за 1–1,3 с.
+                // Корінець-панель виїжджає знизу пружиною ~700 мс.
+                .offset(y: barRisen ? 0 : 220)
                 .onAppear {
-                    guard zoomed, !barRisen else { return }
-                    withMotion(.easeOut(duration: 0.3).delay(0.3)) { barRisen = true }
+                    guard !barRisen else { return }
+                    withMotion(Motion.bounce(0.7).delay(0.26)) { barRisen = true }
                 }
             }
             .onChange(of: companyFocusTick) { _, _ in
@@ -425,10 +406,6 @@ extension View {
 
 let rosterCollapsed = 3
 let heroHeight: CGFloat = 480
-let heroTextFadeFrom: CGFloat = 100
-let heroTextFade: CGFloat = 140
-let scrimFade: CGFloat = 40
-let heroParallax: CGFloat = 0.5
 let detailScrollSpace = "detail"
 
 let companySectionID = "company-section"
@@ -438,62 +415,15 @@ let companyPeopleID = "company-people"
 /// Зміщення читають лише вигляди нижче, тож кадр прокрутки не перераховує секції й панель дії.
 @Observable final class DetailScroll {
     var offset: CGFloat = 0 {
-        // Окремий прапорець, що міняється рідко: карусель читає його, а не зміщення на кожен кадр.
+        // Окремі прапорці, що міняються рідко: карусель і шапка читають їх, а не зміщення на кожен кадр.
         didSet {
             let visible = offset > -heroHeight * 0.8
             if heroVisible != visible { heroVisible = visible }
+            let compact = offset < -240
+            if self.compact != compact { self.compact = compact }
         }
     }
+    private(set) var compact = false
     var mediaPage = 0
     private(set) var heroVisible = true
-}
-
-/// При потягу розтягується, при прокрутці — паралакс (з Reduce Motion — разом зі стрічкою). Стрічка лишається в safe area, щоб індикатор потягу було видно.
-private struct HeroBackdrop: View {
-    let event: Event
-    let scroll: DetailScroll
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// Карусель їде зі стрічкою, тож шапка з її сторінкою — без паралаксу.
-    private var page: URL? {
-        guard !event.media.isEmpty else { return nil }
-        let item = event.media[min(scroll.mediaPage, event.media.count - 1)]
-        return URL(string: item.kind == .video ? item.poster ?? "" : item.url)
-    }
-    var body: some View {
-        let offset = scroll.offset
-        let page = page
-        Group {
-            if let page {
-                CachedImage(url: page, maxDimension: heroHeight, fill: true).id(page)
-            } else {
-                EventArt(event: event, maxDimension: heroHeight, glyphSize: 260, glyphDrop: 120, fill: true)
-            }
-        }
-            .frame(height: heroHeight + max(offset, 0)).frame(maxWidth: .infinity).clipped()
-            .overlay(photoScrim)
-            .offset(y: min(offset, 0) * (reduceMotion || !event.media.isEmpty ? 1 : heroParallax))
-            .ignoresSafeArea(edges: .top)
-    }
-}
-
-/// Колір полотна — лише коли аркуш доїхав до годинника: раніше світла смуга відрізала б темну обкладинку.
-private struct StatusStrip: View {
-    let scroll: DetailScroll
-    let topInset: CGFloat
-    var body: some View {
-        Palette.canvas.frame(height: topInset).ignoresSafeArea(edges: .top)
-            .opacity(min(max((-scroll.offset - (heroHeight - topInset - Corner.xl - scrimFade)) / scrimFade, 0), 1))
-            .allowsHitTesting(false)
-    }
-}
-
-/// Окремим виглядом, а не модифікатором: тіло модифікатора SwiftUI рахує разом із батьком, і зміщення перераховувало б увесь екран.
-struct HeroTextFade<Content: View>: View {
-    let scroll: DetailScroll
-    @ViewBuilder let content: Content
-    var body: some View {
-        let scrolled = min(max(1 - (-scroll.offset - heroTextFadeFrom) / heroTextFade, 0), 1)
-        // Скасовану не приглушуємо: біла назва на 70 % втрачала контраст на затемненні; скасування каже штамп.
-        content.opacity(scrolled)
-    }
 }

@@ -1117,6 +1117,11 @@ enum Copy {
     static let quick_large_hint = "Для великих подій зручніше кабінет"
     static let quick_open_cabinet = "Відкрити кабінет"
     static let quick_full_settings = "Повні налаштування — в кабінеті"
+    static let until_started = "почалось"
+    static let detail_who_goes = "Хто йде"
+    static func detail_seats_line(_ a0: String, _ a1: String) -> String { "\(a0) з \(a1) місць" }
+    static let detail_seats_queue_next = "далі черга"
+    static let detail_bar_yours = "Місце ваше"
 
     // ---- Множини: `one` / `few` / `many` за українським правилом, число підставляється замість %d.
     static func media_failed(_ n: Int) -> String { ukrainianPlural(n, "Не вдалося додати \(n) файл. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файли. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файлів. Спробуйте ще раз у редагуванні.") }
@@ -1152,4 +1157,5 @@ enum Copy {
     static func chat_new_messages(_ n: Int) -> String { ukrainianPlural(n, "\(n) нове повідомлення", "\(n) нових повідомлення", "\(n) нових повідомлень") }
     static func onboarding_places_follow(_ n: Int) -> String { ukrainianPlural(n, "Стежити за \(n) районом", "Стежити за \(n) районами", "Стежити за \(n) районами") }
     static func editor_audience(_ n: Int) -> String { ukrainianPlural(n, "Анонс отримає \(n) людина поруч", "Анонс отримають \(n) людини поруч", "Анонс отримають \(n) людей поруч") }
+    static func detail_seats_free(_ n: Int) -> String { ukrainianPlural(n, "ще \(n) вільне", "ще \(n) вільні", "ще \(n) вільних") }
 }

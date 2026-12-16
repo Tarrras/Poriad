@@ -152,7 +152,7 @@ struct StubTime: View {
                 .padding(.horizontal, Space.sm)
             }
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(ticketStubInk(event))
         // Корінець росте лише до 1,5×, тож і друк на ньому обмежено (на AX5 обрізався); повну дату читає VoiceOver.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityElement(children: .ignore)

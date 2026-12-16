@@ -224,7 +224,7 @@ private struct DraftTicket: View {
                     Text("\(taken)/\(form.capacity)").font(PoruchFont.overline).monospacedDigit()
                 }
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(paintInk(form.category))
             .padding(.horizontal, Space.xs)
         }
         .motion(value: [title.isEmpty, place.isEmpty])
@@ -855,7 +855,7 @@ private struct CreateChoiceSheet: View {
                     .padding(.horizontal, Space.lg).padding(.vertical, Space.md)
                     .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
                 } stub: {
-                    PoruchIcon(glyph: PoruchIcons.ticket, size: 22).foregroundStyle(.white)
+                    PoruchIcon(glyph: PoruchIcons.ticket, size: 22).foregroundStyle(paintInk(.music))
                 }
             }
             .buttonStyle(PressableStyle())

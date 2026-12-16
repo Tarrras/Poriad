@@ -1430,4 +1430,16 @@
   <string name="quick_large_hint">Для великих подій зручніше кабінет</string>
   <string name="quick_open_cabinet">Відкрити кабінет</string>
   <string name="quick_full_settings">Повні налаштування — в кабінеті</string>
+  <!-- живий Корінець · iOS -->
+  <string name="until_started">почалось</string>
+  <string name="detail_who_goes">Хто йде</string>
+  <string name="detail_seats_line">%1$d з %2$d місць</string>
+  <plurals name="detail_seats_free">
+    <item quantity="one">ще %1$d вільне</item>
+    <item quantity="few">ще %1$d вільні</item>
+    <item quantity="many">ще %1$d вільних</item>
+    <item quantity="other">ще %1$d вільного</item>
+  </plurals>
+  <string name="detail_seats_queue_next">далі черга</string>
+  <string name="detail_bar_yours">Місце ваше</string>
 </resources>

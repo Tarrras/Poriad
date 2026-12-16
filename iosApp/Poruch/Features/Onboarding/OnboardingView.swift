@@ -293,7 +293,7 @@ private struct WelcomeTicket: View {
         } stub: {
             HStack(spacing: 2) {
                 ForEach(genres, id: \.self) { genre in
-                    PoruchIcon(glyph: categoryGlyph(genre), size: 22).foregroundStyle(.white)
+                    PoruchIcon(glyph: categoryGlyph(genre), size: 22).foregroundStyle(paintInk(genre))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(categoryStub(genre))
                 }

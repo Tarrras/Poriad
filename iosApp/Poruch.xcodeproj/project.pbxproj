@@ -17,6 +17,7 @@
 		92073F24529C753B5C1EE3A9 /* EventSurfaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 711294D80E610DB58D859B18 /* EventSurfaces.swift */; };
 		75BEE2FCB7EFBC1BA597E5E7 /* Fields.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51487D6E83E0C89F11882DBE /* Fields.swift */; };
 		68630267980F02EB9D268C34 /* HomeCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B1094FB5AB9491B0A3AEA72 /* HomeCards.swift */; };
+		4FAEE0FB67BD9365C8819030 /* Live.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97D3B557391F279B2BE5A9CC /* Live.swift */; };
 		183B1AB4775B00B08B902838 /* Navigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 126C710CAF842E7085A6276A /* Navigation.swift */; };
 		E11AF06EA8B72262BD732FFA /* NoticeBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A7E9060FBE2DB312596EC8E /* NoticeBanner.swift */; };
 		EA98667D98580D7D5407297D /* PoruchIcons.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB5843C3340925213A666A6A /* PoruchIcons.swift */; };
@@ -32,6 +33,7 @@
 		B252AA32864504DE8FD7FA9B /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39B8DC0C3B365C8E3663478D /* ProfileView.swift */; };
 		09FD69866F17E9FBA6E7891F /* ArtistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8598B7A6AC9715403E146553 /* ArtistView.swift */; };
 		35C1B1E33A85AE545784A155 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 389BE804E97C692901E47112 /* ChatView.swift */; };
+		7231FCC1B5FACB2B0E51068C /* DetailHero.swift in Sources */ = {isa = PBXBuildFile; fileRef = 223CDD514BB3F2A6354ED6F2 /* DetailHero.swift */; };
 		FB348EECC8AEE6F247438E6E /* DetailSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76AB685B58C8B818381D2C35 /* DetailSheets.swift */; };
 		54B79975C47085C90F3626E4 /* EventActionsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14CCD46204242AE4E715A09B /* EventActionsModel.swift */; };
 		79EA5B997F3C8BA4D1D833A6 /* EventDetailPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FEBDE6DB777033A65306F53 /* EventDetailPresentation.swift */; };
@@ -91,6 +93,7 @@
 		711294D80E610DB58D859B18 /* EventSurfaces.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = EventSurfaces.swift; path = DesignSystem/EventSurfaces.swift; sourceTree = "<group>"; };
 		51487D6E83E0C89F11882DBE /* Fields.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Fields.swift; path = DesignSystem/Fields.swift; sourceTree = "<group>"; };
 		4B1094FB5AB9491B0A3AEA72 /* HomeCards.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = HomeCards.swift; path = DesignSystem/HomeCards.swift; sourceTree = "<group>"; };
+		97D3B557391F279B2BE5A9CC /* Live.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Live.swift; path = DesignSystem/Live.swift; sourceTree = "<group>"; };
 		126C710CAF842E7085A6276A /* Navigation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Navigation.swift; path = DesignSystem/Navigation.swift; sourceTree = "<group>"; };
 		8A7E9060FBE2DB312596EC8E /* NoticeBanner.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = NoticeBanner.swift; path = DesignSystem/NoticeBanner.swift; sourceTree = "<group>"; };
 		DB5843C3340925213A666A6A /* PoruchIcons.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PoruchIcons.swift; path = DesignSystem/PoruchIcons.swift; sourceTree = "<group>"; };
@@ -106,6 +109,7 @@
 		39B8DC0C3B365C8E3663478D /* ProfileView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ProfileView.swift; path = Features/Account/ProfileView.swift; sourceTree = "<group>"; };
 		8598B7A6AC9715403E146553 /* ArtistView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArtistView.swift; path = Features/Artist/ArtistView.swift; sourceTree = "<group>"; };
 		389BE804E97C692901E47112 /* ChatView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ChatView.swift; path = Features/Detail/ChatView.swift; sourceTree = "<group>"; };
+		223CDD514BB3F2A6354ED6F2 /* DetailHero.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = DetailHero.swift; path = Features/Detail/DetailHero.swift; sourceTree = "<group>"; };
 		76AB685B58C8B818381D2C35 /* DetailSheets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = DetailSheets.swift; path = Features/Detail/DetailSheets.swift; sourceTree = "<group>"; };
 		14CCD46204242AE4E715A09B /* EventActionsModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = EventActionsModel.swift; path = Features/Detail/EventActionsModel.swift; sourceTree = "<group>"; };
 		0FEBDE6DB777033A65306F53 /* EventDetailPresentation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = EventDetailPresentation.swift; path = Features/Detail/EventDetailPresentation.swift; sourceTree = "<group>"; };
@@ -200,6 +204,7 @@
 				711294D80E610DB58D859B18 /* EventSurfaces.swift */,
 				51487D6E83E0C89F11882DBE /* Fields.swift */,
 				4B1094FB5AB9491B0A3AEA72 /* HomeCards.swift */,
+				97D3B557391F279B2BE5A9CC /* Live.swift */,
 				126C710CAF842E7085A6276A /* Navigation.swift */,
 				8A7E9060FBE2DB312596EC8E /* NoticeBanner.swift */,
 				DB5843C3340925213A666A6A /* PoruchIcons.swift */,
@@ -215,6 +220,7 @@
 				39B8DC0C3B365C8E3663478D /* ProfileView.swift */,
 				8598B7A6AC9715403E146553 /* ArtistView.swift */,
 				389BE804E97C692901E47112 /* ChatView.swift */,
+				223CDD514BB3F2A6354ED6F2 /* DetailHero.swift */,
 				76AB685B58C8B818381D2C35 /* DetailSheets.swift */,
 				14CCD46204242AE4E715A09B /* EventActionsModel.swift */,
 				0FEBDE6DB777033A65306F53 /* EventDetailPresentation.swift */,
@@ -437,6 +443,7 @@
 				92073F24529C753B5C1EE3A9 /* EventSurfaces.swift in Sources */,
 				75BEE2FCB7EFBC1BA597E5E7 /* Fields.swift in Sources */,
 				68630267980F02EB9D268C34 /* HomeCards.swift in Sources */,
+				4FAEE0FB67BD9365C8819030 /* Live.swift in Sources */,
 				183B1AB4775B00B08B902838 /* Navigation.swift in Sources */,
 				E11AF06EA8B72262BD732FFA /* NoticeBanner.swift in Sources */,
 				EA98667D98580D7D5407297D /* PoruchIcons.swift in Sources */,
@@ -452,6 +459,7 @@
 				B252AA32864504DE8FD7FA9B /* ProfileView.swift in Sources */,
 				09FD69866F17E9FBA6E7891F /* ArtistView.swift in Sources */,
 				35C1B1E33A85AE545784A155 /* ChatView.swift in Sources */,
+				7231FCC1B5FACB2B0E51068C /* DetailHero.swift in Sources */,
 				FB348EECC8AEE6F247438E6E /* DetailSheets.swift in Sources */,
 				54B79975C47085C90F3626E4 /* EventActionsModel.swift in Sources */,
 				79EA5B997F3C8BA4D1D833A6 /* EventDetailPresentation.swift in Sources */,
