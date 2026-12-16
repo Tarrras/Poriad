@@ -413,7 +413,7 @@ struct TicketImportSheet: View {
                             Text(eventDate(matched)).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
                         }
                     }
-                    .tint(Palette.ink).padding(Space.lg).cardSurface()
+                    .tint(Palette.settingsOn).padding(Space.lg).cardSurface()
                 }
                 if !onListing {
                     LabelledField(label: Copy.wallet_name, text: $title, placeholder: Copy.wallet_name_hint)

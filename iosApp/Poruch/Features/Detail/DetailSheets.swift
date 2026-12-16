@@ -370,7 +370,7 @@ struct RateSheet: View {
                             Toggle(isOn: Binding(get: { followOrganizer }, set: { follow = $0 })) {
                                 Text(Copy.rate_follow_title).font(PoruchFont.bodyText).foregroundStyle(Palette.ink)
                             }
-                            .tint(Palette.brand)
+                            .tint(Palette.settingsOn)
                             Text(Copy.follow_organizer_hint).font(PoruchFont.caption).foregroundStyle(Palette.inkTertiary)
                         }.padding(Space.lg).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
                     }

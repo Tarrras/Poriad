@@ -464,7 +464,7 @@ private struct WhereSection: View {
                 Text(Copy.link_only_hint).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-        }.tint(Palette.brand)
+        }.tint(Palette.settingsOn)
         .padding(Space.lg).cardSurface()
         Toggle(isOn: Binding(get: { editor.form.addressHidden == true }, set: { editor.form.addressHidden = $0 })) {
             VStack(alignment: .leading, spacing: 2) {
@@ -472,7 +472,7 @@ private struct WhereSection: View {
                 Text(Copy.address_hidden_hint).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-        }.tint(Palette.brand)
+        }.tint(Palette.settingsOn)
         .padding(Space.lg).cardSurface()
     }
 }
@@ -573,7 +573,7 @@ private struct MoreSection: View {
                     Text(Copy.approval_hint)
                         .font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
                 }
-            }.tint(Palette.brand)
+            }.tint(Palette.settingsOn)
             .padding(Space.lg).cardSurface()
             LabelledField(
                 label: Copy.contact_label,
@@ -666,7 +666,7 @@ private struct AgeFields: View {
                 Toggle(Copy.age_max_toggle, isOn: Binding(
                     get: { form.maxAge != nil },
                     set: { form.maxAge = $0 ? max(form.minAge, form.minAge + 7) : nil }
-                )).tint(Palette.brand)
+                )).tint(Palette.settingsOn)
                 if let maximum = form.maxAge {
                     Stepper("\(Copy.age_to): \(maximum)", value: Binding(
                         get: { maximum }, set: { form.maxAge = $0 }

@@ -143,7 +143,7 @@ struct LineToggle: View {
     @Binding var on: Bool
     var body: some View {
         Toggle(isOn: $on) { Text(title).textFont(16, .medium).foregroundStyle(Palette.ink) }
-            .tint(Palette.success)
+            .tint(Palette.settingsOn)
             .frame(minHeight: 56)
             .overlay(alignment: .top) { Rectangle().fill(Palette.hairline).frame(height: 1) }
     }
