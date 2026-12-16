@@ -83,7 +83,7 @@ private struct SplashView: View {
             }
             .transition(.asymmetric(insertion: .identity, removal: .scale(scale: 2.4).combined(with: .opacity)))
             .task {
-                try? await Task.sleep(for: .milliseconds(950))
+                try? await Task.sleep(for: .milliseconds(450))
                 withAnimation(.easeOut(duration: 0.4)) { titled = true }
                 // Страховка, якщо анімація не відіграла.
                 try? await Task.sleep(for: .seconds(2.5))

@@ -106,7 +106,7 @@ struct EmptyState: View {
     var body: some View {
         VStack(spacing: compact ? Space.sm : Space.md) {
             if let animation {
-                BrandAnimation(name: animation, still: reduceMotion).frame(width: 240, height: 140).decorative()
+                BrandAnimation(name: animation, loop: false, still: reduceMotion, stillAt: 1).frame(width: 240, height: 140).decorative()
             } else {
                 TicketFan(glyph: glyph, compact: compact).padding(.bottom, compact ? 0 : Space.sm)
             }
