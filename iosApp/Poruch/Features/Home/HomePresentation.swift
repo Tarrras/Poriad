@@ -15,6 +15,7 @@ import Shared
     }
 
     func selectFeedFilter(_ filter: FeedFilter) { presenter.selectFeedFilter(filter: filter) }
+    func selectDay(_ filter: FeedFilter) { presenter.selectDay(filter: filter) }
 
     // Без `deinit`: модель живе весь процес, а з неізольованого `deinit` MainActor-класу підписку не закрити.
 }

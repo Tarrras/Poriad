@@ -24,6 +24,8 @@ private let pointLayerID = "poruch-point-pin"
 private let chosenIconName = "poruch-chosen"
 private let glowLayerID = "poruch-glow"
 private let buildingsLayerID = "poruch-buildings-3d"
+private let beamsSourceID = "poruch-beams"
+private let beamsLayerID = "poruch-beams"
 private let selectedPinName = "poruch-pin-selected"
 private let clusterStackPrefix = "poruch-stack-"
 /// Нахил «поруч» з превʼю: 58°, 900 мс.
@@ -515,6 +517,17 @@ struct EventMap: UIViewRepresentable {
                 glow.circlePitchAlignment = NSExpression(forConstantValue: "map")
                 glow.circleScaleAlignment = NSExpression(forConstantValue: "map")
                 style.insertLayer(glow, below: buildings)
+                // Стовп світла над подією, що йде зараз, — лише в нахилі, як будинки.
+                let beamSource = MLNShapeSource(identifier: beamsSourceID, shape: nil)
+                style.addSource(beamSource)
+                let beams = MLNFillExtrusionStyleLayer(identifier: beamsLayerID, source: beamSource)
+                beams.fillExtrusionColor = glow.circleColor
+                beams.fillExtrusionHeight = NSExpression(forConstantValue: 160)
+                beams.fillExtrusionBase = NSExpression(forConstantValue: 0)
+                beams.fillExtrusionOpacity = NSExpression(forConstantValue: scheme == .dark ? 0.55 : 0.4)
+                beams.fillExtrusionHasVerticalGradient = NSExpression(forConstantValue: true)
+                beams.isVisible = buildings.isVisible
+                style.insertLayer(beams, above: buildings)
             }
 
             // Крапки — символами, а не пунктиром: на Android пунктирний шар часом не малювався, а вигляд має бути один.
@@ -664,6 +677,28 @@ struct EventMap: UIViewRepresentable {
                 return feature
             }
             source.shape = MLNShapeCollectionFeature(shapes: features)
+            updateBeams(map)
+        }
+
+        /// Квадрат 16 м навколо мітки: оновлюється разом з мітками, тож «йде зараз» свіже на кожне оновлення мапи.
+        private func updateBeams(_ map: MLNMapView) {
+            guard let source = map.style?.source(withIdentifier: beamsSourceID) as? MLNShapeSource else { return }
+            let now = instant(.now)
+            let half = 8.0 / 111_320
+            let beams: [MLNPolygonFeature] = parent.events.compactMap { entry in
+                guard entry.isUnderway(now: now), let lat = entry.latitude?.doubleValue, let lon = entry.longitude?.doubleValue else { return nil }
+                let dLon = half / max(cos(lat * .pi / 180), 0.1)
+                var corners = [
+                    CLLocationCoordinate2D(latitude: lat - half, longitude: lon - dLon),
+                    CLLocationCoordinate2D(latitude: lat - half, longitude: lon + dLon),
+                    CLLocationCoordinate2D(latitude: lat + half, longitude: lon + dLon),
+                    CLLocationCoordinate2D(latitude: lat + half, longitude: lon - dLon)
+                ]
+                let feature = MLNPolygonFeature(coordinates: &corners, count: 4)
+                feature.attributes = ["cat": entry.category.key]
+                return feature
+            }
+            source.shape = MLNShapeCollectionFeature(shapes: beams)
         }
 
         private var pinCache: (key: String, pins: [VenuePin])?
@@ -716,7 +751,9 @@ struct EventMap: UIViewRepresentable {
 
         private func syncPitch(_ map: MLNMapView) {
             let pitched = map.camera.pitch > 1
-            if let layer = map.style?.layer(withIdentifier: buildingsLayerID), layer.isVisible != pitched { layer.isVisible = pitched }
+            for id in [buildingsLayerID, beamsLayerID] {
+                if let layer = map.style?.layer(withIdentifier: id), layer.isVisible != pitched { layer.isVisible = pitched }
+            }
             MainActor.assumeIsolated {
                 if let controller = parent.controller, controller.pitched != pitched { controller.pitched = pitched }
             }

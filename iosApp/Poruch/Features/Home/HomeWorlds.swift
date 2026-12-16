@@ -59,6 +59,7 @@ struct WorldTabs: View {
 /// Темна панель: число дня, рейка квитків з корінцем ліворуч, посилання на всю афішу дня.
 struct DayPanel: View {
     let view: HomeScreenState
+    let day: FeedFilter
     let open: (String, String) -> Void
     let showAll: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -67,7 +68,7 @@ struct DayPanel: View {
     private var tone: PanelTone { .deep }
 
     var body: some View {
-        let rail = Array(view.feed.prefix(dayRailCount))
+        let rail = view.day
         VStack(alignment: .leading, spacing: 0) {
             heading.padding(.horizontal, 20)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -99,31 +100,39 @@ struct DayPanel: View {
         .padding(.top, 24).padding(.bottom, 8)
         .background(tone.fill, in: RoundedRectangle(cornerRadius: Corner.panel, style: .continuous))
         .padding(.horizontal, 12)
-        .onChange(of: view.feedTime) { _, _ in redeal() }
+        .onChange(of: day) { _, _ in redeal() }
     }
 
-    /// Число — лише справжнє, з індексу; поки його нема, заголовок — сам день.
-    @ViewBuilder private var heading: some View {
-        Text(when.prefix(1).uppercased() + when.dropFirst())
-            .font(PoruchFont.ticket(44, .largeTitle)).kerning(-0.9)
-            .accessibilityAddTraits(.isHeader)
+    /// Число — з усього індексу за чипом (`dayCount`), не з показаних квитків.
+    private var heading: some View {
+        let count = Int(view.dayCount)
+        let word = day.kind == .free ? Copy.home_day_free(count) : Copy.home_day_events(count)
+        return HStack(alignment: .lastTextBaseline, spacing: 12) {
+            RollingNumber(value: count)
+                .font(PoruchFont.figure(104, .largeTitle)).kerning(-3).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.5)
+            Text("\(word)\n\(when)")
+                .font(PoruchFont.ticket(27, .title2)).kerning(-0.3).lineSpacing(-4)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(count) \(word) \(when)")
+        .accessibilityAddTraits(.isHeader)
     }
 
     private var when: String {
-        switch view.feedTime.kind {
-        case .today: Copy.home_day_when_today
+        switch day.kind {
         case .tomorrow: Copy.home_day_when_tomorrow
         case .weekend: Copy.home_day_when_weekend
-        default: Copy.home_day_when_all
+        default: Copy.home_day_when_today
         }
     }
 
     private var allLabel: String {
-        switch view.feedTime.kind {
-        case .today: Copy.home_day_all_today
+        switch day.kind {
         case .tomorrow: Copy.home_day_all_tomorrow
         case .weekend: Copy.home_day_all_weekend
-        default: Copy.home_day_all
+        default: Copy.home_day_all_today
         }
     }
 
@@ -137,7 +146,6 @@ struct DayPanel: View {
     }
 }
 
-private let dayRailCount = 8
 
 struct RailTicket: View {
     let event: Event
@@ -176,7 +184,8 @@ struct CityGrid: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let shown = Array(view.feed.dropFirst(dayRailCount).prefix(cityGridCount))
+        let onPanel = Set(view.day.map(\.event.id))
+        let shown = Array(view.feed.filter { !onPanel.contains($0.event.id) }.prefix(cityGridCount))
         if !shown.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 SectionHeader(
@@ -518,7 +527,7 @@ struct PeopleCount: View {
 
 struct FeedChipsRow: View {
     let chips: [FeedFilter]
-    let selected: FeedFilter
+    let selected: FeedFilter?
     let select: (FeedFilter) -> Void
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -536,7 +545,7 @@ private func feedChipLabel(_ chip: FeedFilter) -> String {
     case .today: Copy.today
     case .tomorrow: Copy.tomorrow
     case .weekend: Copy.weekend
-    case .free: Copy.listing_free
+    case .free: Copy.home_day_chip_free
     case .category: chip.category.map(categoryName) ?? Copy.feed_all
     default: Copy.feed_all
     }

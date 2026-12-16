@@ -1452,11 +1452,9 @@
   <string name="home_day_when_today">сьогодні</string>
   <string name="home_day_when_tomorrow">завтра</string>
   <string name="home_day_when_weekend">на вихідних</string>
-  <string name="home_day_when_all">у місті</string>
   <string name="home_day_all_today">Уся афіша дня</string>
   <string name="home_day_all_tomorrow">Уся афіша завтра</string>
   <string name="home_day_all_weekend">Уся афіша вихідних</string>
-  <string name="home_day_all">Уся афіша</string>
   <string name="home_people_title">Зустрічі збирають самі люди</string>
   <string name="home_people_gather">Зібрати своїх</string>
   <string name="home_fan_kind_run">Пробіжка</string>
@@ -1492,4 +1490,11 @@
   <string name="map_catch">Встигнути з</string>
   <string name="map_catch_now">зараз</string>
   <string name="map_catch_from">з %1$s</string>
+  <string name="home_day_chip_free">Безкоштовні</string>
+  <plurals name="home_day_free">
+    <item quantity="one">безкоштовна</item>
+    <item quantity="few">безкоштовні</item>
+    <item quantity="many">безкоштовних</item>
+    <item quantity="other">безкоштовної</item>
+  </plurals>
 </resources>

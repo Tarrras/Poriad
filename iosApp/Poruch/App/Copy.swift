@@ -1126,11 +1126,9 @@ enum Copy {
     static let home_day_when_today = "сьогодні"
     static let home_day_when_tomorrow = "завтра"
     static let home_day_when_weekend = "на вихідних"
-    static let home_day_when_all = "у місті"
     static let home_day_all_today = "Уся афіша дня"
     static let home_day_all_tomorrow = "Уся афіша завтра"
     static let home_day_all_weekend = "Уся афіша вихідних"
-    static let home_day_all = "Уся афіша"
     static let home_people_title = "Зустрічі збирають самі люди"
     static let home_people_gather = "Зібрати своїх"
     static let home_fan_kind_run = "Пробіжка"
@@ -1148,6 +1146,7 @@ enum Copy {
     static let map_catch = "Встигнути з"
     static let map_catch_now = "зараз"
     static func map_catch_from(_ a0: String) -> String { "з \(a0)" }
+    static let home_day_chip_free = "Безкоштовні"
 
     // ---- Множини: `one` / `few` / `many` за українським правилом, число підставляється замість %d.
     static func media_failed(_ n: Int) -> String { ukrainianPlural(n, "Не вдалося додати \(n) файл. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файли. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файлів. Спробуйте ще раз у редагуванні.") }
@@ -1188,4 +1187,5 @@ enum Copy {
     static func home_fan_free(_ n: Int) -> String { ukrainianPlural(n, "Вільно \(n) місце", "Вільно \(n) місця", "Вільно \(n) місць") }
     static func home_people_count(_ n: Int) -> String { ukrainianPlural(n, "зустріч у місті\nзбирають зараз", "зустрічі в місті\nзбирають зараз", "зустрічей у місті\nзбирають зараз") }
     static func home_people_left(_ n: Int) -> String { ukrainianPlural(n, "Ще \(n) місце", "Ще \(n) місця", "Ще \(n) місць") }
+    static func home_day_free(_ n: Int) -> String { ukrainianPlural(n, "безкоштовна", "безкоштовні", "безкоштовних") }
 }

@@ -55,9 +55,9 @@ struct HomeView: View, Equatable {
         .fullScreenCover(item: $deck) { DeckView(cards: $0.events) { deck = nil } }
         .onChange(of: view.searchKey) { _, _ in resultsLimit = homeResultsLimit }
         .onChange(of: view.timeChips, initial: true) { _, chips in
-            // «Сьогодні» за замовчуванням: «Усе» в ряду дня не показуємо.
-            if view.feedTime.kind == .all, let today = chips.first(where: { $0.kind == .today }) {
-                model.homeScreen.selectFeedFilter(today)
+            // Час стрічки міста більше не має керування на головній: збережений із давніших версій звужував би її невидимо.
+            if view.feedTime.kind != .all, let all = chips.first(where: { $0.kind == .all }) {
+                model.homeScreen.selectFeedFilter(all)
             }
         }
     }
@@ -116,18 +116,17 @@ struct HomeView: View, Equatable {
     }
 
     @ViewBuilder private func afisha(_ view: HomeScreenState) -> some View {
-        let days = view.timeChips.filter { $0.kind != .all }
-        if !days.isEmpty {
-            FeedChipsRow(chips: days, selected: view.feedTime) { chip in
-                if chip != view.feedTime { withMotion { model.homeScreen.selectFeedFilter(chip) } }
+        if !view.dayChips.isEmpty {
+            FeedChipsRow(chips: view.dayChips, selected: view.daySelected) { chip in
+                if chip != view.daySelected { withMotion { model.homeScreen.selectDay(chip) } }
             }
             .padding(.top, 2)
         }
         if !view.todayTickets.isEmpty { TodayTickets(tickets: view.todayTickets).padding(.top, 14) }
         if view.ready {
             if view.offline && !view.feed.isEmpty { OfflineNote().padding(.horizontal, Space.page).padding(.top, 14) }
-            if !view.feed.isEmpty {
-                DayPanel(view: view, open: open, showAll: showDay).padding(.top, 14)
+            if let day = view.daySelected, !view.day.isEmpty {
+                DayPanel(view: view, day: day, open: open, showAll: showDay).padding(.top, 14)
             }
             HomePersonalSection(
                 view: view, deckDue: deckWeek != view.deckWeek, open: open,
@@ -195,8 +194,9 @@ struct HomeView: View, Equatable {
     }
 
     private func showDay() {
-        let filter: DateFilter = switch view.feedTime.kind {
-        case .today: .today
+        // На мапі нема фільтра «Безкоштовні»: з нього — уся афіша дня.
+        let filter: DateFilter = switch view.daySelected?.kind {
+        case .today, .free: .today
         case .tomorrow: .tomorrow
         case .weekend: .weekend
         default: .any
