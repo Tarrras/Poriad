@@ -64,7 +64,8 @@ enum class DetailAction {
 
 data class LineupFollow(val artist: Artist, val following: Boolean)
 
-enum class HeroStamp { CANCELLED, LISTING, LINK_ONLY, ORGANIZING, WENT, GOING, QUEUE, PAY, REQUESTED }
+/** [SCARCE] — «Лишилось N місць» ([Gathering.seatsLeft]), коли місць мало й людина ще не записана. */
+enum class HeroStamp { CANCELLED, LISTING, LINK_ONLY, ORGANIZING, WENT, GOING, QUEUE, PAY, REQUESTED, SCARCE }
 
 data class DetailScreenState(
     val event: Event? = null,
@@ -128,6 +129,7 @@ data class DetailScreenState(
             room?.joined == true -> HeroStamp.GOING
             waitlisted -> HeroStamp.QUEUE
             room?.awaitingApproval == true -> if (room.payOnline) HeroStamp.PAY else HeroStamp.REQUESTED
+            room?.isScarce == true -> HeroStamp.SCARCE
             else -> null
         }
     }
