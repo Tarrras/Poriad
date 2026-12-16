@@ -290,7 +290,7 @@ struct RootView: View {
             if !tabBarHidden {
                 PoruchTabBar(
                     items: tabItems(waiting: root.waitingEvents, newFollows: root.newFollows), selection: $tab, reselect: reselectTab,
-                    createLabel: tab == 3 ? Copy.pass_org_create : Copy.create
+                    createLabel: tab == 3 ? Copy.create : Copy.pass_org_create
                 ) { startCreating(from: "fab") }
                 .padding(.bottom, Space.sm)
                 // Під клавіатурою, а не над нею: інакше закриває результати пошуку.
