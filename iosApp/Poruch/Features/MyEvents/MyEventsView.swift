@@ -15,10 +15,8 @@ struct MyEventsView: View, Equatable {
     @State private var tab = MyEventsTab.going
     /// Розріз уже обрано (людиною чи першою дошкою): далі дошка його не перемикає.
     @State private var tabChosen = false
-    @State private var beforeTickets = MyEventsTab.going
     /// Відхилений запит кілька секунд чекає на «Повернути»; на сервер ще нічого не пішло.
     @State private var declining: JoinRequest?
-    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var creating = false
     @State private var choosingCreate = false
     @State private var auth = false
@@ -56,6 +54,10 @@ struct MyEventsView: View, Equatable {
             header(board)
             // Лише на вмісті: `refreshable` на всьому екрані діставався й ряду чипів, і той гойдався вертикально.
             content(board).refreshable { await model.reloadMyEvents() }
+                // Розріз роздається справа: новий вміст заходить на 28 pt і проявляється.
+                .id(tab)
+                .transition(.asymmetric(insertion: .offset(x: 28).combined(with: .opacity), removal: .identity))
+                .motion(.spring(duration: 0.5, bounce: 0.2), value: tab)
         }
         .background(Palette.canvas)
         .toolbar(.hidden, for: .navigationBar)
@@ -66,6 +68,12 @@ struct MyEventsView: View, Equatable {
             tab = .tickets
             // Скидаємо після цього оновлення: корінь у тому самому мусить ще побачити `true`.
             Task { model.root.ticketAdded = false }
+        }
+        .onChange(of: model.root.showOrganizing, initial: true) { _, show in
+            guard show, signedIn else { return }
+            tabChosen = true
+            tab = .organizing
+            Task { model.root.showOrganizing = false }
         }
         // Гостю «Іду» й «Організовую» нема; сесія доїжджає після першої дошки — тоді розріз вибираємо наново.
         .onChange(of: signedIn, initial: true) { _, signed in
@@ -95,28 +103,18 @@ struct MyEventsView: View, Equatable {
     }
 
     private func header(_ board: MyEventsBoard?) -> some View {
-        VStack(alignment: .leading, spacing: Space.lg) {
-            HStack(alignment: .top, spacing: Space.md) {
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    Text(Copy.my_events).font(PoruchFont.brandDisplay).kerning(-0.5).foregroundStyle(Palette.ink)
-                    if signedIn {
-                        Text(subtitle(board)).font(PoruchFont.subhead).foregroundStyle(Palette.inkSecondary)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                IconPill(glyph: PoruchIcons.ticket, label: Copy.wallet_title, selected: tab == .tickets, action: toggleTickets)
-                    .accessibilityAddTraits(tab == .tickets ? .isSelected : [])
-            }
-            .padding(.horizontal, Space.page)
+        VStack(alignment: .leading, spacing: 16) {
+            Text(Copy.my_events).font(PoruchFont.ticket(40, .largeTitle)).kerning(-0.8).foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, Space.page)
             // Значенням, не через `self`: вигляд `Equatable` без полів, тож замикання `ForEach`, що читає лише
             // `self.tab`, SwiftUI вважає незмінним і чипи не перемальовує.
             let current = tab
-            let chips = tabs.filter { $0 != .tickets }
             // Гортаються: на великому шрифті чипи не вміщались.
-            if chips.count > 1 {
+            if tabs.count > 1 {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: Space.sm) {
-                        ForEach(chips, id: \.self) { entry in
+                        ForEach(tabs, id: \.self) { entry in
                             Chip(label: title(entry), badge: badge(entry, board), selected: current == entry) {
                                 tabChosen = true
                                 tab = entry
@@ -128,17 +126,6 @@ struct MyEventsView: View, Equatable {
             }
         }
         .padding(.top, Space.xl).padding(.bottom, Space.md)
-    }
-
-    private func toggleTickets() {
-        tabChosen = true
-        if tab == .tickets {
-            // Гостю «Іду» нема, а квитки він міг відкрити не кнопкою.
-            tab = tabs.contains(beforeTickets) ? beforeTickets : .saved
-        } else {
-            beforeTickets = tab
-            tab = .tickets
-        }
     }
 
     private func title(_ tab: MyEventsTab) -> String {
@@ -159,32 +146,13 @@ struct MyEventsView: View, Equatable {
         }
     }
 
-    private func subtitle(_ board: MyEventsBoard?) -> String {
-        guard let board else { return Copy.my_events_subtitle }
-        var parts: [String] = []
-        switch tab {
-        case .organizing:
-            let ahead = Int(board.organizingAhead), requests = Int(board.requests)
-            if ahead > 0 { parts.append(Copy.organizing_ahead(ahead)) }
-            if requests > 0 { parts.append(Copy.join_requests(requests)) }
-        case .saved:
-            let ahead = Int(board.savedAhead), week = Int(board.savedThisWeek)
-            if ahead > 0 { parts.append(Copy.saved_ahead(ahead)) }
-            if week > 0 { parts.append(Copy.saved_this_week("\(week)")) }
-        case .tickets:
-            let ahead = Int(board.ticketsAhead)
-            if ahead > 0 { parts.append(Copy.tickets_ahead(ahead)) }
-        default:
-            let ahead = Int(board.goingAhead), awaiting = Int(board.awaiting)
-            if ahead > 0 { parts.append(Copy.going_ahead(ahead)) }
-            if awaiting > 0 { parts.append(Copy.awaiting_reply(awaiting)) }
-        }
-        return parts.isEmpty ? Copy.my_events_subtitle : parts.joined(separator: " · ")
-    }
-
     @ViewBuilder private func content(_ board: MyEventsBoard?) -> some View {
         if tab == .tickets {
-            ScrollView { TicketsSection(tickets: view.tickets, past: view.pastTickets) }.morphScrollable()
+            let screen = view
+            ScrollView {
+                TicketsSection(tickets: screen.tickets, past: screen.pastTickets) { screen.categoryOf(ticket: $0) }
+            }
+            .morphScrollable()
         } else if !signedIn, (board?.savedAhead ?? 0) == 0 {
             EmptyState(
                 glyph: PoruchIcons.ticket, title: Copy.guest_empty,
@@ -197,8 +165,9 @@ struct MyEventsView: View, Equatable {
                     if view.offline { OfflineNote() }
                     if !signedIn { guestNote }
                     if board.nothingAhead(tab: tab) { aheadCard }
+                    let hero = board.hero(tab: tab)
                     ForEach(board.sections(tab: tab), id: \.group) { section in
-                        sectionView(section)
+                        sectionView(section, hero: hero)
                     }
                     if tab == .organizing, !board.nothingAhead(tab: tab) {
                         CreateEventCard(title: Copy.home_create_title, subtitle: Copy.create_banner_subtitle) { startCreating() }
@@ -260,122 +229,103 @@ struct MyEventsView: View, Equatable {
         }
     }
 
-    @ViewBuilder private func sectionView(_ section: MyEventsSection) -> some View {
+    @ViewBuilder private func sectionView(_ section: MyEventsSection, hero: String?) -> some View {
         let events = section.events
-        switch section.group {
-        case .today:
-            overline(Copy.today)
-            if let first = events.first { GoingHero(event: first, unread: unread[first.id] ?? 0, open: { open($0, from: "my_panel") }, chat: openChat) }
-            rows(Array(events.dropFirst()))
-        case .upcoming where tab == .organizing:
-            overline(Copy.section_nearest)
-            if let first = events.first {
-                OrganizerPanel(event: first, unread: unread[first.id] ?? 0,
-                               requests: view.requestsFor(id: first.id).filter { !isDeclining($0) },
-                               declined: declining.flatMap { $0.eventId == first.id ? $0 : nil },
-                               preparing: preparing,
-                               open: { open($0, from: "my_panel") }, chat: openChat, thread: openThread,
-                               decline: startDecline, undo: { declining = nil },
-                               threads: startThreads, repeatEvent: startRepeat)
-            }
-            if events.count > 1 {
-                overline(Copy.next)
-                rows(Array(events.dropFirst()))
-            }
-        case .past:
-            let shown = allPast ? events : Array(events.prefix(Int(MyEventsRules.shared.PAST_PREVIEW)))
-            overline(Copy.section_past)
-            rows(shown, past: true)
-            if events.count > shown.count {
-                Button(Copy.show_all_past("\(events.count)")) { allPast = true }
+        let lead = events.first.flatMap { $0.id == hero ? $0 : nil }
+        let rest = lead == nil ? events : Array(events.dropFirst())
+        if let lead { panel(lead) }
+        if section.group == .past {
+            let shown = allPast ? rest : Array(rest.prefix(Int(MyEventsRules.shared.PAST_PREVIEW)))
+            sectionTitle(Copy.section_past)
+            VStack(spacing: 10) { ForEach(shown, id: \.id) { pastCard($0) } }
+            if rest.count > shown.count {
+                Button(Copy.show_all_past("\(rest.count)")) { allPast = true }
                     .font(PoruchFont.label).foregroundStyle(Palette.ink).frame(minHeight: 44)
             }
-        case .thisWeek:
-            overline(Copy.section_this_week)
-            rows(events)
-        case .later:
-            overline(Copy.companion_later)
-            rows(events)
-        default:
-            overline(Copy.next)
-            rows(events)
-        }
-    }
-
-    private func overline(_ text: String) -> some View {
-        Text(text.uppercased(with: Locale(identifier: "uk_UA"))).font(PoruchFont.overline).kerning(1.0)
-            .foregroundStyle(Palette.inkTertiary).padding(.bottom, -Space.md)
-    }
-
-    @ViewBuilder private func rows(_ events: [Event], past: Bool = false) -> some View {
-        if !events.isEmpty {
+        } else if !rest.isEmpty {
+            sectionTitle(lead != nil ? Copy.section_next : groupTitle(section.group))
             let unread = unread
-            GroupedRows {
-                ForEach(Array(events.enumerated()), id: \.element.id) { position, event in
-                    row(event, unread: unread[event.id] ?? 0, past: past)
-                    if position < events.count - 1 {
-                        Divider().overlay(Palette.hairline).padding(.leading, Space.lg + 60 + Space.md)
-                    }
+            VStack(spacing: 10) { ForEach(rest, id: \.id) { row($0, unread: unread[$0.id] ?? 0) } }
+        }
+    }
+
+    private func groupTitle(_ group: MyEventsGroup) -> String {
+        switch group {
+        case .today: Copy.today
+        case .thisWeek: Copy.section_this_week
+        case .later: Copy.companion_later
+        default: Copy.section_next
+        }
+    }
+
+    private func sectionTitle(_ text: String) -> some View {
+        Text(text).font(PoruchFont.ticket(26, .title2)).foregroundStyle(Palette.ink)
+            .accessibilityAddTraits(.isHeader)
+            .padding(.top, Space.sm).padding(.bottom, -Space.md)
+    }
+
+    @ViewBuilder private func panel(_ event: Event) -> some View {
+        if tab == .organizing {
+            OrganizerPanel(event: event, screen: view, unread: unread[event.id] ?? 0,
+                           requests: view.requestsFor(id: event.id).filter { !isDeclining($0) },
+                           declined: declining.flatMap { $0.eventId == event.id ? $0 : nil },
+                           preparing: preparing,
+                           open: { open($0, from: "my_panel") }, chat: openChat, thread: openThread,
+                           decline: startDecline, undo: { declining = nil },
+                           threads: startThreads, repeatEvent: startRepeat)
+                .padding(.horizontal, -4)
+        } else {
+            GoingPanel(event: event, ticket: view.tickets.first { $0.eventId == event.id }, unread: unread[event.id] ?? 0,
+                       open: { open($0, from: "my_panel") }, chat: openChat)
+                .padding(.horizontal, -4)
+        }
+    }
+
+    private func row(_ event: Event, unread: Int) -> some View {
+        let own = tab == .organizing && event.isOwnMeetup
+        let asks = tab == .organizing ? view.requestsFor(id: event.id).count : 0
+        return Button { open(event.id, from: "my_row") } label: {
+            MineRow(event: event) {
+                if asks > 0 {
+                    Text(Copy.join_requests(asks)).font(PoruchFont.ticket(15)).foregroundStyle(Palette.hot)
+                } else if tab == .organizing, let room = event.gathering, room.capacity > 0 {
+                    TakenBar(room: room, category: event.category)
+                } else {
+                    // Як у превʼю: місце · стан або ціна; джерело афіші тут шум.
+                    let state = event.isCancelled || event.listing == nil ? eventState(event, waitlisted: view.isWaitlisted(id: event.id))?.0 : nil
+                    let extra = state ?? event.listing.map(listingPrice) ?? event.gathering.flatMap(gatheringPrice)
+                    let chat = unread > 0 ? Copy.chat_short_unread("\(unread)") : nil
+                    Text([chat, eventPlace(event, withCity: false), extra].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+                        .textFont(13, .medium).foregroundStyle(unread > 0 ? Palette.hot : Palette.inkSecondary)
+                        .lineLimit(2)
                 }
+            }
+        }
+        .buttonStyle(PressableStyle())
+        .ticketAccessibility(event)
+        .morphSource("my_row/\(event.id)")
+        .contextMenu {
+            if own {
+                Button { startRepeat(event) } label: { Label(Copy.repeat_event, systemImage: "arrow.clockwise") }
+                    .disabled(preparing)
+                Button { startThreads(event) } label: { Label(Copy.share_promote, systemImage: "square.and.arrow.up") }
+                    .disabled(preparing)
+            }
+            if tab == .saved {
+                Button { model.app.toggleSaved(id: event.id) } label: { Label(Copy.unsave, systemImage: "bookmark.slash") }
             }
         }
     }
 
-    private func row(_ event: Event, unread: Int, past: Bool) -> some View {
-        let now = nowInstant()
+    private func pastCard(_ event: Event) -> some View {
         let score = view.myScore(id: event.id)?.intValue
-        let rate = tab == .going && score == nil && RatingRules.shared.canRate(event: event, now: now)
-        let bookmark = tab == .saved
-        let own = tab == .organizing && event.gathering != nil && event.gathering?.companionOf == nil
-        let again = own && past
-        let asks = tab == .organizing ? view.requestsFor(id: event.id).count : 0
-        let status: (String, BadgeTone, PoruchGlyph?)? = asks > 0
-            ? (Copy.join_requests(asks), .accent, PoruchIcons.personAdd)
-            : own && event.gathering?.linkOnly == true ? (Copy.link_only_stamp, .neutral, PoruchIcons.link) : nil
-        // На великому шрифті дія стає під рядок: поруч вона стискала назву.
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: Space.sm))
-        return layout {
-            Button { open(event.id, from: "my_row") } label: {
-                EventRow(event: event, unread: unread, waitlisted: view.isWaitlisted(id: event.id),
-                         note: score.map { Copy.my_score("\($0)") }, chevron: !rate && !bookmark && !again, status: status)
-            }.buttonStyle(PressableStyle(pressedScale: 1))
+        let rate = tab == .going && score == nil && RatingRules.shared.canRate(event: event, now: nowInstant())
+        let again = tab == .organizing && event.isOwnMeetup
+        let note = [stubParts(event).small, score.map { Copy.my_score("\($0)") }].compactMap { $0 }.joined(separator: " · ")
+        let action: (title: String, run: () -> Void)? = rate ? (Copy.rate_action, { rating = EventRoute(id: event.id) })
+            : again ? (Copy.repeat_event, { startRepeat(event) }) : nil
+        return PastCard(event: event, note: note, action: action) { open(event.id, from: "my_row") }
             .morphSource("my_row/\(event.id)")
-            .contextMenu {
-                if own {
-                    Button { startRepeat(event) } label: { Label(Copy.repeat_event, systemImage: "arrow.clockwise") }
-                        .disabled(preparing)
-                    Button { startThreads(event) } label: { Label(Copy.share_promote, systemImage: "square.and.arrow.up") }
-                        .disabled(preparing)
-                }
-            }
-            if again {
-                Button { startRepeat(event) } label: {
-                    HStack(spacing: Space.xs) {
-                        if preparingRepeat == event.id { ProgressView() }
-                        Text(Copy.repeat_event).font(PoruchFont.label).foregroundStyle(Palette.ink)
-                    }
-                    .padding(.horizontal, Space.md).frame(minHeight: 36).background(Palette.brandContainer, in: buttonShape)
-                    .frame(minHeight: 44)
-                }
-                .buttonStyle(PressableStyle()).fixedSize()
-                .disabled(preparing)
-                .padding(.bottom, typeSize.isAccessibilitySize ? Space.md : 0)
-            }
-            if rate {
-                Button { rating = EventRoute(id: event.id) } label: {
-                    Text(Copy.rate_action).font(PoruchFont.label).foregroundStyle(Palette.ink)
-                        .padding(.horizontal, Space.md).frame(minHeight: 36).background(Palette.brandContainer, in: buttonShape)
-                        .frame(minHeight: 44)
-                }
-                .buttonStyle(PressableStyle()).fixedSize()
-                .padding(.bottom, typeSize.isAccessibilitySize ? Space.md : 0)
-            }
-            if bookmark {
-                SaveButton(saved: true) { model.app.toggleSaved(id: event.id) }
-                    .accessibilityLabel(Copy.unsave)
-            }
-        }.padding(.horizontal, Space.lg)
     }
 
     /// Картка «Моїх подій» медіа не несе — спершу деталі.
@@ -418,115 +368,73 @@ struct MyEventsView: View, Equatable {
     }
 }
 
+/// Відлік лише в межах доби, як `COUNTDOWN_MAX_MINUTES`; що показувати, вирішує ядро (`Event.countdown`).
 func countdownOverline(_ event: Event) -> String {
     let base = cardOverline(event)
-    guard !event.hasStarted(now: nowInstant()), let start = parseEventDate(event.startsAt) else { return base }
-    let minutes = max(Int(start.timeIntervalSinceNow / 60), 1)
-    guard minutes < Int(MyEventsRules.shared.COUNTDOWN_MAX_MINUTES) else { return base }
-    let left = minutes < 60 ? Copy.countdown_minutes("\(minutes)") : Copy.countdown_hours("\(minutes / 60)")
-    return base + " · " + left.uppercased(with: Locale(identifier: "uk_UA"))
-}
-
-private func panelCountdown(_ event: Event) -> String? {
-    let ukrainian = Locale(identifier: "uk_UA")
-    if event.isUnderway(now: nowInstant()) { return Copy.underway_now.uppercased(with: ukrainian) }
-    guard let start = parseEventDate(event.startsAt), start > Date() else { return nil }
-    let minutes = max(Int(start.timeIntervalSinceNow / 60), 1)
-    guard minutes < Int(MyEventsRules.shared.COUNTDOWN_MAX_MINUTES) else { return nil }
-    return (minutes < 60 ? Copy.countdown_minutes("\(minutes)") : Copy.countdown_hours("\(minutes / 60)")).uppercased(with: ukrainian)
-}
-
-private struct CardButton: View {
-    let title: String
-    var glyph: PoruchGlyph?
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: Space.sm) {
-                if let glyph { PoruchIcon(glyph: glyph, size: 18) }
-                Text(title).font(PoruchFont.button).lineLimit(2)
-            }
-            .foregroundStyle(Palette.ink)
-            .padding(.horizontal, Space.md).padding(.vertical, Space.sm).frame(minHeight: 48).frame(maxWidth: .infinity)
-            .background(Palette.brandContainer, in: buttonShape)
-        }
-        .buttonStyle(PressableStyle())
+    let left: String? = switch event.countdown(now: nowInstant(), withinDays: 1) {
+    case let clock as CountdownClock: Copy.countdown_minutes("\(max(clock.minutes, 1))")
+    case let hours as CountdownHours: Copy.countdown_hours("\(hours.hours)")
+    default: nil
     }
+    return left.map { base + " · " + $0.uppercased(with: Locale(identifier: "uk_UA")) } ?? base
 }
 
-private struct PanelTicket<Status: View>: View {
+private struct GoingPanel: View {
+    @Environment(\.appModel) private var appModel
     let event: Event
-    let open: (String) -> Void
-    @ViewBuilder let status: () -> Status
-    var body: some View {
-        Button { open(event.id) } label: {
-            Ticket(stubColor: ticketStub(event)) {
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    if let countdown = panelCountdown(event) {
-                        Text(countdown).font(PoruchFont.overline).kerning(1.0).foregroundStyle(Palette.accentText)
-                    }
-                    Text(event.displayTitle).font(PoruchFont.brandTitle3).kerning(-0.1).foregroundStyle(Palette.ink)
-                        .multilineTextAlignment(.leading).lineLimit(3)
-                    status()
-                }
-                .padding(Space.lg).frame(maxWidth: .infinity, alignment: .leading)
-            } stub: {
-                StubTime(event: event)
-            }
-        }
-        .buttonStyle(PressableStyle())
-        .ticketAccessibility(event, state: event.isCancelled ? Copy.cancelled_short : nil)
-        .morphSource("my_panel/\(event.id)")
-    }
-}
-
-/// На великому шрифті — одна під одною: у третину ширини підписи обрізались.
-private struct PanelActions<Content: View>: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @ViewBuilder let content: () -> Content
-    var body: some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.sm)) : AnyLayout(HStackLayout(spacing: Space.sm))
-        layout { content() }
-    }
-}
-
-private struct GoingHero: View {
-    let event: Event
+    let ticket: WalletTicket?
     let unread: Int
     let open: (String) -> Void
     let chat: (String) -> Void
+
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
-            PanelTicket(event: event, open: open) {
-                if event.isCancelled {
-                    TicketStamp(text: Copy.cancelled_short, tone: .danger)
-                } else if let badge = eventBadge(event), event.gathering?.joined != true {
-                    StatusBadge(text: badge.0, tone: badge.1, glyph: badge.2)
-                } else { EventDescriptor(event: event) }
+        MinePanel(tone: .violet, event: event) {
+            Button { open(event.id) } label: {
+                PanelTicket(event: event, suffix: ticket == nil ? nil : Copy.mine_wallet_tag) {
+                    if event.isCancelled {
+                        TicketStamp(text: Copy.cancelled_short, tone: .danger).padding(.top, 10)
+                    } else if event.listing == nil, event.gathering?.joined != true, let badge = eventState(event) {
+                        StatusBadge(text: badge.0, tone: badge.1, glyph: badge.2).padding(.top, 10)
+                    }
+                }
             }
-            PanelActions {
-                if !event.addressLocked {
-                    CardButton(title: Copy.rate_tag_route, glyph: PoruchIcons.myLocation) { SystemActions.openInMaps(event) }
+            .buttonStyle(PressableStyle())
+            .ticketAccessibility(event, state: event.isCancelled ? Copy.cancelled_short : nil)
+            .morphSource("my_panel/\(event.id)")
+            let actions = actions
+            if !actions.isEmpty {
+                HStack(spacing: 10) {
+                    ForEach(Array(actions.enumerated()), id: \.offset) { index, action in
+                        PanelButton(title: action.0, filled: index == 0, action: action.1)
+                    }
                 }
-                // Чат бачать лише підтверджені: із запитом чи в черзі туди не пускає сервер.
-                if event.gathering?.joined == true {
-                    CardButton(title: unread > 0 ? Copy.chat_short_unread("\(unread)") : Copy.chat_short, glyph: PoruchIcons.chat) { chat(event.id) }
-                }
+            }
+        }
+    }
+
+    /// Які дві дії, вирішує ядро (`goingActions`); тут лише підпис і дія.
+    private var actions: [(String, () -> Void)] {
+        MyEventsRules.shared.goingActions(event: event, hasTicket: ticket != nil).map { action in
+            switch action {
+            case .ticket: (Copy.wallet_show, { if let ticket { appModel?.root.shownTicket = TicketRoute(id: ticket.id) } })
+            case .route: (Copy.rate_tag_route, { SystemActions.openInMaps(event) })
+            default: (unread > 0 ? Copy.chat_short_unread("\(unread)") : Copy.chat_short, { chat(event.id) })
             }
         }
     }
 }
 
 /// Для `sheet(item:)`: Kotlin-клас identity не має.
-private struct RepeatDraft: Identifiable {
+struct RepeatDraft: Identifiable {
     let id = UUID()
     let draft: EventDraft
 }
 
 private struct OrganizerPanel: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(\.appModel) private var appModel
+    private var model: AppModel { appModel! }
     let event: Event
+    let screen: MyEventsScreenState
     let unread: Int
     let requests: [JoinRequest]
     let declined: JoinRequest?
@@ -537,92 +445,88 @@ private struct OrganizerPanel: View {
     let decline: (JoinRequest) -> Void
     let undo: () -> Void
     let threads: (Event) -> Void
+    private var queue: Int { Int(screen.queueOf(id: event.id)) }
     let repeatEvent: (Event) -> Void
+
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
-            PanelTicket(event: event, open: open) {
-                if event.isCancelled { TicketStamp(text: Copy.cancelled_short, tone: .danger) } else { EventDescriptor(event: event) }
+        // Збір на афішу не повторюють і не анонсують.
+        let own = event.isOwnMeetup
+        MinePanel(tone: .blue, event: event) {
+            Button { open(event.id) } label: {
+                PanelTicket(event: event, suffix: Copy.mine_you_gather, titleSize: 34) { seats }
+            }
+            .buttonStyle(PressableStyle())
+            .ticketAccessibility(event, state: event.isCancelled ? Copy.cancelled_short : nil)
+            .morphSource("my_panel/\(event.id)")
+            .contextMenu {
+                if own {
+                    Button { repeatEvent(event) } label: { Label(Copy.repeat_event, systemImage: "arrow.clockwise") }
+                        .disabled(preparing)
+                }
             }
             if let declined { declinedRow(declined) }
-            else if let request = requests.first { requestRow(request) }
-            actions
+            else if let request = requests.first {
+                PanelRequest(
+                    request: request,
+                    acceptTitle: event.gathering?.payOnline == true ? Copy.request_chat : Copy.approve,
+                    decline: { decline(request) },
+                    accept: {
+                        if event.gathering?.payOnline == true { thread(event.id, request.userId) }
+                        else { model.app.approveMember(eventId: event.id, userId: request.userId) }
+                    }
+                )
+                .disabled(screen.mutating)
+                .transition(.offset(y: -12).combined(with: .opacity))
+            }
+            HStack(spacing: 10) {
+                PanelButton(title: unread > 0 ? "\(Copy.mine_write_all) · \(unread)" : Copy.mine_write_all) { chat(event.id) }
+                share
+            }
+        }
+        .motion(.spring(duration: 0.45, bounce: 0.2), value: requests.first?.key)
+    }
+
+    @ViewBuilder private var seats: some View {
+        if event.isCancelled {
+            TicketStamp(text: Copy.cancelled_short, tone: .danger).padding(.top, 14)
+        } else if let room = event.gathering, let layout = seatLayout(room, queue: queue) {
+            SeatDots(layout: layout, category: event.category, onPaper: true).padding(.top, 16)
+            let taken = Int(room.attendeeCount), capacity = Int(room.capacity)
+            let full = room.isFull
+            Text(full ? (queue > 0 ? Copy.mine_seats_queue("\(taken)", "\(capacity)", "\(queue)") : Copy.mine_seats_full("\(taken)", "\(capacity)"))
+                 : Copy.detail_seats_line("\(taken)", "\(capacity)"))
+                .font(PoruchFont.ticket(19)).foregroundStyle(full ? Palette.paper : Palette.paperInk)
+                .padding(.horizontal, 9).padding(.top, 5).padding(.bottom, 4)
+                .background(full ? Palette.paperInk : .clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .padding(.leading, -9).padding(.top, 12)
+                .accessibilityHidden(true)
         }
     }
 
-    /// Поруч із круглими кнопками другорядні — без гліфів: з ними на SE підписи рвались по складах.
-    private var actions: some View {
-        // Збір на афішу не повторюють і не анонсують.
-        let own = event.gathering?.companionOf == nil
-        // Те саме правило, що `shareMode` деталей.
-        let promote = ShareRules.shared.mode(event: event, me: model.state?.session.userId, now: nowInstant()) == .promote
-        return PanelActions {
-            CardButton(title: Copy.participants, glyph: own ? nil : PoruchIcons.social) { open(event.id) }
-            CardButton(title: unread > 0 ? Copy.chat_short_unread("\(unread)") : Copy.chat_short, glyph: own ? nil : PoruchIcons.chat) { chat(event.id) }
-            if promote {
-                Button { threads(event) } label: { round(PoruchIcon(glyph: PoruchIcons.share, size: 18)) }
-                    .buttonStyle(PressableStyle())
-                    .accessibilityLabel(Copy.share_promote)
-                    .disabled(preparing)
-            } else {
-                ShareLink(item: SystemActions.shareText(for: event)) { round(PoruchIcon(glyph: PoruchIcons.share, size: 18)) }
-                    .accessibilityLabel(Copy.share)
-                    .simultaneousGesture(TapGesture().onEnded { model.app.eventShared() })
-            }
-            if own {
-                Menu {
-                    Button { repeatEvent(event) } label: { Label(Copy.repeat_event, systemImage: "arrow.clockwise") }
-                } label: { round(Image(systemName: "ellipsis").font(.system(size: 17, weight: .semibold))) }
-                    .accessibilityLabel(Copy.more_actions)
-                    .disabled(preparing)
-            }
+    @ViewBuilder private var share: some View {
+        let promote = screen.shareMode(eventId: event.id) == .promote
+        if promote {
+            Button { threads(event) } label: { PanelButtonLabel(title: Copy.mine_link, filled: false) }
+                .buttonStyle(PressableStyle())
+                .accessibilityLabel(Copy.share_promote)
+                .disabled(preparing)
+        } else {
+            ShareLink(item: SystemActions.shareText(for: event)) { PanelButtonLabel(title: Copy.mine_link, filled: false) }
+                .simultaneousGesture(TapGesture().onEnded { model.app.eventShared() })
         }
     }
 
-    private func round(_ glyph: some View) -> some View {
-        glyph.foregroundStyle(Palette.ink).frame(width: 48, height: 48).background(Palette.brandContainer, in: Circle())
-    }
-
-    private func requestRow(_ request: JoinRequest) -> some View {
-        HStack(spacing: Space.md) {
-            Avatar(name: request.name, url: request.avatarUrl, size: 36)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(request.name.isEmpty ? Copy.chat_member : request.name).font(PoruchFont.cardName).foregroundStyle(Palette.ink).lineLimit(1)
-                Text(requests.count > 1 ? Copy.wants_to_join_more("\(requests.count - 1)") : Copy.wants_to_join)
-                    .font(PoruchFont.caption).foregroundStyle(Palette.onAccentContainer).lineLimit(1)
-            }
-            Spacer(minLength: 0)
-            Button { decline(request) } label: {
-                PoruchIcon(glyph: PoruchIcons.close, size: 16).foregroundStyle(Palette.ink)
-                    .frame(width: 40, height: 40).background(Palette.surface, in: Circle()).tapTarget()
-            }.buttonStyle(PressableStyle()).accessibilityLabel(Copy.decline_request_a11y("\(request.name)"))
-            // Поля й тло — у мітці: поза міткою SwiftUI зараховує до дотику лише саме слово.
-            Button {
-                if event.gathering?.payOnline == true { thread(event.id, request.userId) }
-                else { model.app.approveMember(eventId: event.id, userId: request.userId) }
-            } label: {
-                Text(event.gathering?.payOnline == true ? Copy.request_chat : Copy.approve)
-                    .font(PoruchFont.button).foregroundStyle(Palette.onBrand).lineLimit(1).fixedSize()
-                    .padding(.horizontal, Space.lg).frame(height: 40)
-                    .background(Palette.brand, in: buttonShape)
-                    .tapTarget()
-            }.buttonStyle(PressableStyle())
-        }
-        .disabled(model.state?.mutating == true)
-        .padding(Space.md)
-        .background(Palette.accentContainer, in: RoundedRectangle(cornerRadius: Corner.md, style: .continuous))
-    }
-
-    /// «Повернути» — зліва: справа тут стоїть «Прийняти» наступного запиту, і запізнілий дотик приймав чужу людину.
+    /// «Повернути» — зліва: справа стоїть «Прийняти» наступного запиту, і запізнілий дотик приймав чужу людину.
     private func declinedRow(_ request: JoinRequest) -> some View {
         HStack(spacing: Space.md) {
             Button(Copy.undo, action: undo)
-                .font(PoruchFont.button).foregroundStyle(Palette.ink).tapTarget()
+                .font(PoruchFont.ticket(17)).foregroundStyle(Palette.paper).tapTarget()
             Text(Copy.request_declined(request.name.isEmpty ? Copy.chat_member : request.name))
-                .font(PoruchFont.label).foregroundStyle(Palette.inkSecondary).lineLimit(1)
+                .textFont(15, .medium).opacity(0.85).lineLimit(1)
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, Space.md).frame(minHeight: 52)
-        .background(Palette.surfaceMuted, in: RoundedRectangle(cornerRadius: Corner.md, style: .continuous))
+        .padding(.horizontal, 14).frame(minHeight: 52)
+        .background(Palette.paperInk.opacity(0.28), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }

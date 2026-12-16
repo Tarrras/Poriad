@@ -15,7 +15,6 @@ private let districtDot: CGFloat = 3.5
 private let districtDotSpacing: CGFloat = 8
 private let districtMargin: CGFloat = 24
 private let clusterLayerID = "poruch-cluster"
-private let clusterIconName = "poruch-cluster-ticket"
 private let pinCountID = "poruch-pin-count"
 private let clusterLeafLimit: UInt = 60
 /// pt, той самий, що на Android: під ширину квитка-кластера (46 × до 1,3).
@@ -23,8 +22,46 @@ private let clusterRadius = 60
 private let pinLayerID = "poruch-pin"
 private let pointLayerID = "poruch-point-pin"
 private let chosenIconName = "poruch-chosen"
+private let glowLayerID = "poruch-glow"
+private let buildingsLayerID = "poruch-buildings-3d"
+private let beamsSourceID = "poruch-beams"
+private let beamsLayerID = "poruch-beams"
+private let selectedPinName = "poruch-pin-selected"
+private let clusterStackPrefix = "poruch-stack-"
+/// Нахил «поруч» з превʼю: 58°, 900 мс.
+private let nearPitch: CGFloat = 58
+private let tiltDuration: TimeInterval = 0.9
+private let buildingsZoom: Double = 14
+/// Порядок бітів у назві стосу кластера; жанр без біта лишається поза стосом.
+private let stackCategories: [EventCategory] = EventCategory.companion.selectable
+
 @MainActor final class MapController: ObservableObject {
-    fileprivate weak var map: MLNMapView?
+    fileprivate weak var map: MLNMapView? {
+        // Присвоюється з makeUIView: публікувати можна лише після оновлення подання.
+        didSet {
+            guard let map else { return }
+            let pitch = map.camera.pitch
+            DispatchQueue.main.async { self.pitched = pitch > 1 }
+        }
+    }
+    @Published fileprivate(set) var pitched = false
+
+    /// Без жесту нахилу: лише кнопка «3D» і нахил біля району.
+    func toggle3D(animated: Bool) {
+        guard let map else { return }
+        let tilt = { [weak map] in
+            guard let map else { return }
+            let camera = map.camera
+            camera.pitch = self.pitched ? 0 : nearPitch
+            map.setCamera(camera, withDuration: animated ? tiltDuration : 0, animationTimingFunction: CAMediaTimingFunction(name: .easeOut))
+        }
+        // Обʼєм видно лише між будинками: з міста спершу ближче, як у превʼю.
+        if !pitched, map.zoomLevel < buildingsZoom {
+            map.setCenter(map.centerCoordinate, zoomLevel: buildingsZoom + 0.5, direction: map.direction, animated: animated) { tilt() }
+        } else {
+            tilt()
+        }
+    }
 
     func zoomIn() { zoom(by: 1) }
     func zoomOut() { zoom(by: -1) }
@@ -48,95 +85,11 @@ private func iconName(_ category: EventCategory, selected: Bool) -> String {
     "poruch-pin-\(category.key)" + (selected ? "-on" : "")
 }
 
-/// Раз на категорію й тему: `UIGraphicsImageRenderer` з тінню не безплатний, а екран перемальовується часто.
-@MainActor private var snapshotPins: [String: UIImage] = [:]
-@MainActor private func snapshotPin(category: EventCategory, scheme: ColorScheme) -> UIImage {
-    let key = "\(category.key)|\(scheme == .dark ? "dark" : "light")"
-    if let cached = snapshotPins[key] { return cached }
-    let pin = pinImage(glyph: categoryGlyph(category), hue: categoryUIColor(category), surface: resolvedUIColor(Palette.surface, scheme), selected: true)
-    snapshotPins[key] = pin
-    return pin
-}
-
-/// 46×28 pt вміщують «999»; число друкує шар поверх.
-private func clusterTicketImage(fill: UIColor, edge: UIColor) -> UIImage {
-    let ticket = CGSize(width: 46, height: 28)
-    let pad: CGFloat = 5
-    let size = CGSize(width: ticket.width + pad * 2, height: ticket.height + pad * 2)
-    return UIGraphicsImageRenderer(size: size).image { context in
-        let canvas = context.cgContext
-        let rect = CGRect(origin: CGPoint(x: pad, y: pad), size: ticket)
-        let notch: CGFloat = 4.5
-        let shape = Path(roundedRect: rect, cornerRadius: 7, style: .continuous)
-            .subtracting(Path(ellipseIn: CGRect(x: rect.minX - notch, y: rect.midY - notch, width: notch * 2, height: notch * 2)))
-            .subtracting(Path(ellipseIn: CGRect(x: rect.maxX - notch, y: rect.midY - notch, width: notch * 2, height: notch * 2)))
-        canvas.setShadow(offset: CGSize(width: 0, height: 2), blur: 5, color: UIColor.black.withAlphaComponent(0.25).cgColor)
-        canvas.addPath(shape.cgPath)
-        canvas.setFillColor(fill.cgColor)
-        canvas.fillPath()
-        canvas.setShadow(offset: .zero, blur: 0, color: nil)
-        canvas.addPath(shape.cgPath)
-        canvas.setStrokeColor(edge.cgColor)
-        canvas.setLineWidth(2)
-        canvas.strokePath()
-    }
-}
-
-private func pinImage(glyph: PoruchGlyph, hue: UIColor, surface: UIColor, selected: Bool) -> UIImage {
-    let disc: CGFloat = selected ? 46 : 38
-    let pointer: CGFloat = 9
-    let pad: CGFloat = 6
-    let size = CGSize(width: disc + pad * 2, height: disc + pointer + pad * 2)
-    return UIGraphicsImageRenderer(size: size).image { context in
-        let canvas = context.cgContext
-        let cx = size.width / 2
-        let cy = pad + disc / 2
-        let radius = disc / 2
-        canvas.setShadow(offset: CGSize(width: 0, height: 2), blur: 5, color: UIColor.black.withAlphaComponent(0.25).cgColor)
-        canvas.setFillColor((selected ? hue : surface).cgColor)
-        let tail = UIBezierPath()
-        tail.move(to: CGPoint(x: cx - pointer * 0.6, y: cy + radius - 1))
-        tail.addLine(to: CGPoint(x: cx, y: cy + radius + pointer))
-        tail.addLine(to: CGPoint(x: cx + pointer * 0.6, y: cy + radius - 1))
-        tail.close()
-        canvas.addPath(tail.cgPath)
-        canvas.fillPath()
-        canvas.fillEllipse(in: CGRect(x: cx - radius, y: cy - radius, width: disc, height: disc))
-        canvas.setShadow(offset: .zero, blur: 0, color: nil)
-        canvas.setStrokeColor((selected ? surface : hue).cgColor)
-        canvas.setLineWidth(2.5)
-        canvas.strokeEllipse(in: CGRect(x: cx - radius + 1.25, y: cy - radius + 1.25, width: disc - 2.5, height: disc - 2.5))
-        let box: CGFloat = selected ? 22 : 18
-        let scale = box / PoruchIconMetrics.grid
-        canvas.saveGState()
-        canvas.translateBy(x: cx - box / 2, y: cy - box / 2)
-        let ink = (selected ? surface : hue).cgColor
-        if let stroke = glyph.stroke {
-            var path = Path()
-            stroke(&path, scale)
-            canvas.addPath(path.cgPath)
-            canvas.setStrokeColor(ink)
-            canvas.setLineWidth(PoruchIconMetrics.stroke * scale)
-            canvas.setLineCap(.round)
-            canvas.setLineJoin(.round)
-            canvas.strokePath()
-        }
-        canvas.setFillColor(ink)
-        // Без even-odd внутрішні контури заливаються і гліф стає диском.
-        if let punch = glyph.punch {
-            var path = Path()
-            punch(&path, scale)
-            canvas.addPath(path.cgPath)
-            canvas.fillPath(using: .evenOdd)
-        }
-        if let fill = glyph.fill {
-            var path = Path()
-            fill(&path, scale)
-            canvas.addPath(path.cgPath)
-            canvas.fillPath()
-        }
-        canvas.restoreGState()
-    }
+/// «19:00 · Назва» вибраного піна; назва коротшає до 20 знаків.
+private func pinLabel(_ entry: EventIndexEntry) -> String {
+    let time = parseEventDate(entry.startsAt).map { formatter(zone: entry.timeZone, "HH:mm").string(from: $0) }
+    let title = entry.title.count > 20 ? entry.title.prefix(19).trimmingCharacters(in: .whitespaces) + "…" : entry.title
+    return [time, title].compactMap { $0 }.joined(separator: " · ")
 }
 
 private func mapStyleJSON(_ scheme: ColorScheme) -> String {
@@ -168,7 +121,7 @@ struct EventMapSnapshot: View {
             ZStack {
                 Palette.canvasTint
                 if let image { Image(uiImage: image).resizable().scaledToFill() }
-                // Вістря — у центрі. 6 — відступ під тінь у `pinImage`.
+                // Слід ніжки — у центрі: він на 6 вище низу картинки `stubPinImage`.
                 Image(uiImage: pin).offset(y: -(pin.size.height / 2 - 6))
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
@@ -329,7 +282,10 @@ struct EventMap: UIViewRepresentable {
         )
         // Зверху вдвічі: ряд чипів сягає нижче за `topInset`.
         let margin = UIEdgeInsets(top: districtMargin * 2, left: districtMargin, bottom: districtMargin, right: districtMargin)
-        map.setVisibleCoordinateBounds(bounds, edgePadding: margin, animated: animated, completionHandler: nil)
+        // Район — «поруч»: нахиляємо, як у превʼю.
+        let camera = map.cameraThatFitsCoordinateBounds(bounds, edgePadding: margin)
+        camera.pitch = nearPitch
+        map.setCamera(camera, withDuration: animated ? tiltDuration : 0, animationTimingFunction: CAMediaTimingFunction(name: .easeOut))
     }
 
     final class Coordinator: NSObject, MLNMapViewDelegate {
@@ -343,6 +299,9 @@ struct EventMap: UIViewRepresentable {
         var retryToken = 0
         var scheme: ColorScheme = .light
         private var styleReady = false
+        /// Шари нахилу: `syncPitch` іде на кожен кадр руху камери, тож без пошуку за id.
+        private var tiltLayers: [MLNStyleLayer] = []
+        private var beamsSource: MLNShapeSource?
 
         init(_ parent: EventMap) { self.parent = parent }
 
@@ -356,11 +315,21 @@ struct EventMap: UIViewRepresentable {
         }
 
         /// Новий стиль стирає джерела й шари.
-        func styleReplaced() { styleReady = false }
+        func styleReplaced() {
+            styleReady = false
+            tiltLayers = []
+            beamsSource = nil
+        }
+
+        private func cacheTiltLayers(_ style: MLNStyle) {
+            tiltLayers = [buildingsLayerID, beamsLayerID].compactMap { style.layer(withIdentifier: $0) }
+            beamsSource = style.source(withIdentifier: beamsSourceID) as? MLNShapeSource
+        }
 
         private func install(_ style: MLNStyle, on mapView: MLNMapView) {
             // Повторний addSource з тим самим id — виняток.
             guard style.source(withIdentifier: eventSourceID) == nil else {
+                cacheTiltLayers(style)
                 styleReady = true
                 featureKey = ""
                 districtKey = ""
@@ -374,13 +343,64 @@ struct EventMap: UIViewRepresentable {
                 NSExpression(format: "sum:({$featureAccumulated, events})"),
                 NSExpression(forKeyPath: "count")
             ]
+            // Прапорець жанру на кластер: з них складається назва картинки стосу (`clusterStackPrefix`).
+            var properties: [String: [NSExpression]] = ["events": sumEvents]
+            for category in stackCategories {
+                properties["f_\(category.key)"] = [
+                    NSExpression(format: "max:({$featureAccumulated, f_\(category.key)})"),
+                    NSExpression(format: "TERNARY(cat == %@, 1, 0)", category.key)
+                ]
+            }
             let events = MLNShapeSource(identifier: eventSourceID, shape: nil, options: [
                 .clustered: true, .clusterRadius: clusterRadius, .maximumZoomLevelForClustering: 15,
-                .clusterProperties: ["events": sumEvents]
+                .clusterProperties: properties
             ])
             let point = MLNShapeSource(identifier: pointSourceID, shape: nil, options: nil)
             style.addSource(events)
             style.addSource(point)
+
+            // Будинки обʼємом лише в нахилі; світло жанру лежить на землі під ними.
+            if let tiles = style.source(withIdentifier: "openmaptiles") {
+                let buildings = MLNFillExtrusionStyleLayer(identifier: buildingsLayerID, source: tiles)
+                buildings.sourceLayerIdentifier = "building"
+                buildings.minimumZoomLevel = Float(buildingsZoom)
+                buildings.fillExtrusionHeight = NSExpression(forKeyPath: "render_height")
+                buildings.fillExtrusionBase = NSExpression(forKeyPath: "render_min_height")
+                buildings.fillExtrusionColor = NSExpression(forConstantValue: resolvedUIColor(Palette.mapBuilding, scheme))
+                buildings.fillExtrusionOpacity = NSExpression(forConstantValue: 0.92)
+                buildings.isVisible = mapView.camera.pitch > 1
+                if let labels = style.layer(withIdentifier: "label-road-major") { style.insertLayer(buildings, below: labels) }
+                else { style.addLayer(buildings) }
+                let glow = MLNCircleStyleLayer(identifier: glowLayerID, source: events)
+                glow.predicate = NSPredicate(format: "cluster != YES")
+                glow.circleColor = NSExpression(
+                    forMLNMatchingKey: NSExpression(forKeyPath: "cat"),
+                    in: Dictionary(uniqueKeysWithValues: stackCategories.map {
+                        (NSExpression(forConstantValue: $0.key), NSExpression(forConstantValue: UIColor(paint($0))))
+                    }),
+                    default: NSExpression(forConstantValue: UIColor(paint(.unknown)))
+                )
+                glow.circleRadius = NSExpression(
+                    format: "mgl_interpolate:withCurveType:parameters:stops:($zoomLevel, 'linear', nil, %@)", [11: 10, 14: 34, 17: 90]
+                )
+                glow.circleBlur = NSExpression(forConstantValue: 1)
+                glow.circleOpacity = NSExpression(forConstantValue: scheme == .dark ? 0.7 : 0.45)
+                glow.circlePitchAlignment = NSExpression(forConstantValue: "map")
+                glow.circleScaleAlignment = NSExpression(forConstantValue: "map")
+                style.insertLayer(glow, below: buildings)
+                // Стовп світла над подією, що йде зараз, — лише в нахилі, як будинки.
+                let beamSource = MLNShapeSource(identifier: beamsSourceID, shape: nil)
+                style.addSource(beamSource)
+                let beams = MLNFillExtrusionStyleLayer(identifier: beamsLayerID, source: beamSource)
+                beams.fillExtrusionColor = glow.circleColor
+                beams.fillExtrusionHeight = NSExpression(forConstantValue: 160)
+                beams.fillExtrusionBase = NSExpression(forConstantValue: 0)
+                beams.fillExtrusionOpacity = NSExpression(forConstantValue: scheme == .dark ? 0.55 : 0.4)
+                beams.fillExtrusionHasVerticalGradient = NSExpression(forConstantValue: true)
+                beams.isVisible = buildings.isVisible
+                style.insertLayer(beams, above: buildings)
+            }
+            cacheTiltLayers(style)
 
             // Крапки — символами, а не пунктиром: на Android пунктирний шар часом не малювався, а вигляд має бути один.
             // Шари межі — під пінами.
@@ -401,20 +421,14 @@ struct EventMap: UIViewRepresentable {
             style.addLayer(border)
 
             let cluster = MLNSymbolStyleLayer(identifier: clusterLayerID, source: events)
-            cluster.iconImageName = NSExpression(forConstantValue: clusterIconName)
-            cluster.iconScale = NSExpression(
-                format: "mgl_interpolate:withCurveType:parameters:stops:(CAST(events, 'NSNumber'), 'linear', nil, %@)",
-                [2: 1.0, 60: 1.3]
-            )
+            let bits = stackCategories.map { "CAST(f_\($0.key), 'NSString')" }.joined(separator: ", ")
+            cluster.iconImageName = NSExpression(format: "mgl_join({'\(clusterStackPrefix)', \(bits)})")
             cluster.iconAllowsOverlap = NSExpression(forConstantValue: true)
             cluster.iconIgnoresPlacement = NSExpression(forConstantValue: true)
             cluster.text = NSExpression(format: "CAST(events, 'NSString')")
             cluster.textFontNames = NSExpression(forConstantValue: ["Noto Sans Bold"])
-            cluster.textFontSize = NSExpression(
-                format: "mgl_interpolate:withCurveType:parameters:stops:(CAST(events, 'NSNumber'), 'linear', nil, %@)",
-                [2: 13, 60: 16]
-            )
-            cluster.textColor = NSExpression(forConstantValue: resolvedUIColor(Palette.onBrand, scheme))
+            cluster.textFontSize = NSExpression(forConstantValue: 15)
+            cluster.textColor = NSExpression(forConstantValue: resolvedUIColor(Palette.canvas, scheme))
             cluster.textAllowsOverlap = NSExpression(forConstantValue: true)
             cluster.textIgnoresPlacement = NSExpression(forConstantValue: true)
             cluster.predicate = NSPredicate(format: "cluster == YES")
@@ -436,10 +450,10 @@ struct EventMap: UIViewRepresentable {
             perPin.textColor = NSExpression(forConstantValue: resolvedUIColor(Palette.onBrand, scheme))
             perPin.textHaloColor = NSExpression(forConstantValue: resolvedUIColor(Palette.brand, scheme))
             perPin.textHaloWidth = NSExpression(forConstantValue: 9)
-            perPin.textTranslation = NSExpression(forConstantValue: NSValue(cgVector: CGVector(dx: 12, dy: -22)))
+            perPin.textTranslation = NSExpression(forConstantValue: NSValue(cgVector: CGVector(dx: 17, dy: -56)))
             perPin.textAllowsOverlap = NSExpression(forConstantValue: true)
             perPin.textIgnoresPlacement = NSExpression(forConstantValue: true)
-            perPin.predicate = NSPredicate(format: "cluster != YES AND count > 1")
+            perPin.predicate = NSPredicate(format: "cluster != YES AND count > 1 AND icon != %@", selectedPinName)
             style.addLayer(perPin)
 
             let chosen = MLNSymbolStyleLayer(identifier: pointLayerID, source: point)
@@ -464,21 +478,12 @@ struct EventMap: UIViewRepresentable {
             let brand = resolvedUIColor(Palette.brand, scheme)
             // З невідомою: пін новішої категорії бере нейтральний значок, а не зникає.
             for category in EventCategory.entries {
-                let hue = categoryUIColor(category)
-                style.setImage(
-                    pinImage(glyph: categoryGlyph(category), hue: hue, surface: surface, selected: false),
-                    forName: iconName(category, selected: false)
-                )
-                style.setImage(
-                    pinImage(glyph: categoryGlyph(category), hue: hue, surface: surface, selected: true),
-                    forName: iconName(category, selected: true)
-                )
+                style.setImage(stubPinImage(category), forName: iconName(category, selected: false))
             }
             style.setImage(
                 pinImage(glyph: PoruchIcons.pin, hue: brand, surface: surface, selected: true),
                 forName: chosenIconName
             )
-            style.setImage(clusterTicketImage(fill: brand, edge: surface), forName: clusterIconName)
             let ink = resolvedUIColor(Palette.ink, scheme)
             style.setImage(UIGraphicsImageRenderer(size: CGSize(width: districtDot, height: districtDot)).image { context in
                 ink.setFill()
@@ -526,6 +531,9 @@ struct EventMap: UIViewRepresentable {
             featureKey = key
             // Групування спільне з Android.
             let pins = groupedPins(key: key, events: parent.events)
+            if let id = parent.selectedID, let chosen = parent.events.first(where: { $0.id == id }) {
+                map.style?.setImage(stubPinImage(chosen.category, label: pinLabel(chosen)), forName: selectedPinName)
+            }
             let features: [MLNPointFeature] = pins.map { pin in
                 let feature = MLNPointFeature()
                 feature.coordinate = CLLocationCoordinate2D(latitude: pin.latitude, longitude: pin.longitude)
@@ -533,13 +541,37 @@ struct EventMap: UIViewRepresentable {
                 feature.attributes = [
                     "id": isSelected ? (parent.selectedID ?? pin.representative.id) : pin.representative.id,
                     "ids": pin.eventIds.joined(separator: ","),
-                    "icon": iconName(pin.representative.category, selected: isSelected),
+                    "icon": isSelected ? selectedPinName : iconName(pin.representative.category, selected: false),
+                    "cat": pin.representative.category.key,
                     "count": pin.count,
                     "sort": isSelected ? 1 : 0
                 ]
                 return feature
             }
             source.shape = MLNShapeCollectionFeature(shapes: features)
+            updateBeams(map)
+        }
+
+        /// Квадрат 16 м навколо мітки: оновлюється разом з мітками, тож «йде зараз» свіже на кожне оновлення мапи.
+        /// Стовпи видно лише в нахилі: пласка мапа подій не перебирає, а нахил перераховує їх сам (`syncPitch`).
+        private func updateBeams(_ map: MLNMapView) {
+            guard map.camera.pitch > 1, let source = beamsSource else { return }
+            let now = instant(.now)
+            let half = 8.0 / 111_320
+            let beams: [MLNPolygonFeature] = parent.events.compactMap { entry in
+                guard entry.isUnderway(now: now), let lat = entry.latitude?.doubleValue, let lon = entry.longitude?.doubleValue else { return nil }
+                let dLon = half / max(cos(lat * .pi / 180), 0.1)
+                var corners = [
+                    CLLocationCoordinate2D(latitude: lat - half, longitude: lon - dLon),
+                    CLLocationCoordinate2D(latitude: lat - half, longitude: lon + dLon),
+                    CLLocationCoordinate2D(latitude: lat + half, longitude: lon + dLon),
+                    CLLocationCoordinate2D(latitude: lat + half, longitude: lon - dLon)
+                ]
+                let feature = MLNPolygonFeature(coordinates: &corners, count: 4)
+                feature.attributes = ["cat": entry.category.key]
+                return feature
+            }
+            source.shape = MLNShapeCollectionFeature(shapes: beams)
         }
 
         private var pinCache: (key: String, pins: [VenuePin])?
@@ -587,10 +619,33 @@ struct EventMap: UIViewRepresentable {
 
         func mapViewRegionIsChanging(_ mapView: MLNMapView) {
             parent.scaleChanged?(mapView.metersPerPoint(atLatitude: mapView.centerCoordinate.latitude))
+            syncPitch(mapView)
+        }
+
+        private func syncPitch(_ map: MLNMapView) {
+            let pitched = map.camera.pitch > 1
+            var tilted = false
+            for layer in tiltLayers where layer.isVisible != pitched {
+                layer.isVisible = pitched
+                tilted = pitched
+            }
+            if tilted { updateBeams(map) }
+            MainActor.assumeIsolated {
+                if let controller = parent.controller, controller.pitched != pitched { controller.pitched = pitched }
+            }
+        }
+
+        /// Стоси кластерів малюємо, коли мапа вперше їх просить: жанрових поєднань забагато, щоб готувати всі.
+        func mapView(_ mapView: MLNMapView, didFailToLoadImage imageName: String) -> UIImage? {
+            guard imageName.hasPrefix(clusterStackPrefix) else { return nil }
+            let bits = Array(imageName.dropFirst(clusterStackPrefix.count))
+            let present = zip(stackCategories, bits).filter { $0.1 == "1" }.map(\.0)
+            return clusterStackImage(present, canvasColor: resolvedUIColor(Palette.canvas, scheme), inkColor: resolvedUIColor(Palette.ink, scheme))
         }
 
         func mapView(_ mapView: MLNMapView, regionDidChangeWith reason: MLNCameraChangeReason, animated: Bool) {
             parent.scaleChanged?(mapView.metersPerPoint(atLatitude: mapView.centerCoordinate.latitude))
+            syncPitch(mapView)
             let center = mapView.centerCoordinate
             parent.centerChanged(center.latitude, center.longitude)
             let bounds = mapView.visibleCoordinateBounds

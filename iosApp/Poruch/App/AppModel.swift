@@ -44,6 +44,8 @@ extension EnvironmentValues {
 @MainActor @Observable final class RootScreenModel {
     private(set) var ready = false
     private(set) var needsOnboarding = false
+    /// Сплеш тримається, доки головна не отримала першу відповідь (або далі однаково онбординг).
+    private(set) var launchReady = false
     private(set) var digestEnabled = true
     private(set) var followsMade: Int32 = 0
     private(set) var savesMade: Int32 = 0
@@ -58,11 +60,22 @@ extension EnvironmentValues {
     var ticketNext: TicketRoute?
     /// Скидають «Мої події» після перемикання своєї вкладки.
     var ticketAdded = false
+    /// Панель організатора в профілі веде на «Мої події», розріз «Організовую».
+    var showOrganizing = false
     var shownTicket: TicketRoute?
+    /// Зріз для онбордингу й радара артистів: їм не треба весь стор.
+    private(set) var popularArtists: [PopularArtist]?
+    private(set) var artistMatches: [PopularArtist]?
+    private(set) var cityName = ""
+    private(set) var districts: [District] = []
+    private(set) var taste: Taste?
+    private(set) var followedArtists: Set<String> = []
+    private(set) var createStart: CreateStart?
 
     func apply(_ state: AppState) {
         if !ready { ready = true }
         if needsOnboarding != state.needsOnboarding { needsOnboarding = state.needsOnboarding }
+        if launchReady != state.launchReady { launchReady = state.launchReady }
         if digestEnabled != state.digestEnabled { digestEnabled = state.digestEnabled }
         if followsMade != state.library.followsMade { followsMade = state.library.followsMade }
         if savesMade != state.library.savesMade { savesMade = state.library.savesMade }
@@ -75,6 +88,14 @@ extension EnvironmentValues {
         if passwordRecovery != state.session.passwordRecovery { passwordRecovery = state.session.passwordRecovery }
         let districts = Set(state.zones.compactMap { ($0 as? ZoneArea)?.districtId })
         if followedDistricts != districts { followedDistricts = districts }
+        if popularArtists != state.popularArtists { popularArtists = state.popularArtists }
+        if artistMatches != state.artistMatches { artistMatches = state.artistMatches }
+        if cityName != state.city.name { cityName = state.city.name }
+        if self.districts != state.city.districts { self.districts = state.city.districts }
+        if taste != state.taste { taste = state.taste }
+        let artists = Set(state.library.follows.filter { $0.kind == .artist }.map(\.targetId))
+        if followedArtists != artists { followedArtists = artists }
+        if createStart != state.createStart { createStart = state.createStart }
         // Kotlin-інтерфейс — протокол без `Equatable`: порівнюємо за посиланням.
         if (notice as AnyObject?) !== (state.notice as AnyObject?) { notice = state.notice }
     }
@@ -104,6 +125,7 @@ extension EnvironmentValues {
     lazy var homeScreen = HomeScreenModel(app: app)
     lazy var exploreScreen = ExploreScreenModel(app: app)
     lazy var myEventsScreen = MyEventsScreenModel(app: app)
+    lazy var profileScreen = ProfileScreenModel(app: app)
 
     private var subscription: Subscription?
     private let network = NWPathMonitor()
@@ -133,20 +155,23 @@ extension EnvironmentValues {
         // Після графа: збережена відмова від аналітики діє з першої події. Без мережевого автозбору (URL несуть id);
         // replay ховає весь текст.
         if let key = info["AMPLITUDE_API_KEY"] as? String, !key.isEmpty {
-            let amplitude = Amplitude(configuration: Configuration(
-                apiKey: key, optOut: !PoruchAnalytics.shared.enabled,
-                autocapture: AutocaptureOptions.all.subtracting(.networkTracking)
-            ))
-            amplitude.add(plugin: AmplitudeSwiftSessionReplayPlugin(sampleRate: 1, maskLevel: .conservative))
-            let firebaseSink = PoruchAnalytics.shared.sink
-            PoruchAnalytics.shared.sink = { name, params in
-                firebaseSink?(name, params)
-                amplitude.track(eventType: name, eventProperties: params)
-            }
-            let firebase = PoruchAnalytics.shared.collection
-            PoruchAnalytics.shared.collection = { enabled in
-                firebase?(enabled)
-                amplitude.optOut = !enabled.boolValue
+            // Після першого кадру: Amplitude з replay налаштовується довго. Події до того йдуть лише у Firebase.
+            Task { @MainActor in
+                let amplitude = Amplitude(configuration: Configuration(
+                    apiKey: key, optOut: !PoruchAnalytics.shared.enabled,
+                    autocapture: AutocaptureOptions.all.subtracting(.networkTracking)
+                ))
+                amplitude.add(plugin: AmplitudeSwiftSessionReplayPlugin(sampleRate: 0.2, maskLevel: .conservative))
+                let firebaseSink = PoruchAnalytics.shared.sink
+                PoruchAnalytics.shared.sink = { name, params in
+                    firebaseSink?(name, params)
+                    amplitude.track(eventType: name, eventProperties: params)
+                }
+                let firebase = PoruchAnalytics.shared.collection
+                PoruchAnalytics.shared.collection = { enabled in
+                    firebase?(enabled)
+                    amplitude.optOut = !enabled.boolValue
+                }
             }
         } else {
             PoruchLog.shared.w(tag: "analytics") { "Amplitude API key missing — analytics disabled" }

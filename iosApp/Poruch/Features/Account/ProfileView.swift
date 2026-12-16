@@ -2,102 +2,83 @@ import SwiftUI
 import Shared
 
 struct ProfileView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(\.appModel) private var appModel
+    private var model: AppModel { appModel! }
     var openFollows: () -> Void
     var openPlaces: () -> Void
-    var createEvent: () -> Void
+    var openInterests: () -> Void
+    var openSettings: () -> Void
+    var openEvent: (String) -> Void
     @State private var newPassword = ""
     @State private var revealed = false
     @State private var showAuth = false
-    @State private var deleting = false
-    @State private var changingPassword = false
     @State private var editingProfile = false
-    @State private var sharingApp: ShareText?
     @State private var adult = false
+    @State private var filled = tapeFilled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var signedIn: Bool { model.state?.signedIn == true }
-    private var recovering: Bool { model.state?.session.passwordRecovery == true }
-    private var blocked: [Attendee] { model.state?.library.blocked ?? [] }
+    private var screen: ProfileScreenState { model.profileScreen.state }
+    private var signedIn: Bool { screen.signedIn }
+    private var recovering: Bool { screen.passwordRecovery }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Space.xxl) {
+            VStack(alignment: .leading, spacing: 0) {
                 header
-                VStack(alignment: .leading, spacing: Space.xxl) {
-                    if recovering { recovery }
-                    if !signedIn && !recovering { signInPrompt }
-                    if model.state?.needsAgeDeclaration == true { ageDeclaration }
-                    if signedIn, let profile = model.state?.library.profile, profile.organized == 0, profile.attended == 0 {
-                        CreateEventCard(title: Copy.home_create_title, subtitle: Copy.home_create_subtitle, action: createEvent)
-                    }
-                    follows
-                    taste
-                    notifications
-                    privacy
-                    about
-                    if signedIn { exit }
-                    Text(Copy.app_version("\(appVersion)"))
-                        .font(PoruchFont.caption).foregroundStyle(Palette.inkTertiary)
-                        .frame(maxWidth: .infinity)
-                }.padding(.horizontal, Space.page)
-            }.padding(.bottom, Space.section)
+                PassCard(pass: screen.pass, signedIn: signedIn, profile: screen.profile,
+                         edit: { editingProfile = true }, signIn: { showAuth = true })
+                    .padding(.horizontal, 12).padding(.top, 22)
+                if recovering { recovery.padding(.horizontal, Space.page).padding(.top, 24) }
+                if screen.needsAgeDeclaration { ageDeclaration.padding(.horizontal, Space.page).padding(.top, 24) }
+                if signedIn {
+                    PassTape(pass: screen.pass, filled: filled).padding(.horizontal, 16).padding(.top, 24)
+                } else {
+                    PassGhosts().padding(.horizontal, 16).padding(.top, 26)
+                }
+                if let panel = screen.organizer {
+                    OrganizerPanelCard(panel: panel) { model.root.showOrganizing = true }
+                        .padding(.horizontal, 12).padding(.top, 30)
+                }
+                if signedIn {
+                    PassStubs(stubs: screen.pass.stubs, open: openStub).padding(.top, 34)
+                    PassGenres(pass: screen.pass, next: screen.nextGenre) { openEvent($0.id) }
+                        .padding(.horizontal, 16).padding(.top, 34)
+                    PassStamps(stamps: screen.pass.stamps, earned: Int(screen.pass.stampsEarned))
+                        .padding(.horizontal, 12).padding(.top, 34)
+                }
+                rows.padding(.horizontal, 16).padding(.top, 30)
+            }
+            .padding(.bottom, Space.section)
         }
         .background(Palette.canvas)
         .statusBarBand()
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showAuth) { NavigationStack { AuthView() } }
-        // Лише `.large`: на `.medium` з клавіатурою пароля ховалась головна дія.
-        .sheet(isPresented: $deleting) { DeleteAccountSheet().presentationDetents([.large]) }
-        .sheet(isPresented: $changingPassword) { ChangePasswordSheet().presentationDetents([.large]) }
-        .sheet(item: $sharingApp) { share in ActivitySheet(items: [share.text]).presentationDetents([.medium, .large]) }
         .sheet(isPresented: $editingProfile) {
-            if let profile = model.state?.library.profile { EditProfileSheet(profile: profile).presentationDetents([.large]) }
+            if let profile = screen.profile { EditProfileSheet(profile: profile).presentationDetents([.large]) }
         }
-        .onChange(of: (model.state?.notice as? AppNoticeTold)?.message) { _, message in
-            if message == .passwordChanged { changingPassword = false }
+        .onChange(of: signedIn) { _, signedIn in if !signedIn { editingProfile = false } }
+        .onAppear {
+            guard !filled else { return }
+            tapeFilled = true
+            if reduceMotion { filled = true } else { withAnimation { filled = true } }
         }
-        .onChange(of: signedIn) { _, signedIn in if !signedIn { deleting = false; editingProfile = false } }
     }
 
-    @ViewBuilder
     private var header: some View {
-        if signedIn, let profile = model.state?.library.profile {
-            VStack(spacing: Space.md) {
-                ProfileSummary(profile: profile)
-                if let bio = profile.bio {
-                    Text(bio).font(PoruchFont.bodyText).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
-                }
-                SecondaryButton(title: Copy.profile_edit, glyph: PoruchIcons.edit) { editingProfile = true }
-            }
-            .padding(.horizontal, Space.page).padding(.top, Space.section).padding(.bottom, Space.sm)
-            .frame(maxWidth: .infinity)
-        } else {
-            genericHeader
+        HStack(alignment: .center, spacing: Space.md) {
+            Text(Copy.profile).font(PoruchFont.ticket(40, .largeTitle)).kerning(-0.8).foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            IconPill(glyph: PoruchIcons.filters, label: Copy.settings_title, size: 46, action: openSettings)
         }
+        .padding(.horizontal, Space.page).padding(.top, Space.xl)
     }
 
-    private var genericHeader: some View {
-        VStack(spacing: Space.md) {
-            if signedIn {
-                PoruchIcon(glyph: PoruchIcons.person, size: 36).foregroundStyle(Palette.onBrandContainer)
-                    .frame(width: 88, height: 88).background(Palette.brandContainer, in: Circle())
-            } else {
-                TicketFan(glyph: PoruchIcons.social, genres: (.games, .outdoors, .social))
-            }
-            Text(signedIn ? Copy.account_title : Copy.guest_title).font(PoruchFont.brandTitle1).kerning(-0.4).foregroundStyle(Palette.ink)
-                .multilineTextAlignment(.center)
-            Text(signedIn
-                 ? Copy.profile_events_hint
-                 : Copy.guest_description)
-                .font(PoruchFont.subhead).foregroundStyle(Palette.inkSecondary).multilineTextAlignment(.center)
-        }
-        .padding(.horizontal, Space.xxl).padding(.top, Space.section).padding(.bottom, Space.sm)
-        .frame(maxWidth: .infinity)
-    }
-
-    private var signInPrompt: some View {
-        PrimaryButton(title: Copy.profile_guest_cta, glyph: PoruchIcons.enter) { showAuth = true }
-            .frame(maxWidth: .infinity)
+    /// Корінець із гаманця без події відкриває сам квиток.
+    private func openStub(_ stub: Stub) {
+        if let id = stub.eventId { openEvent(id); return }
+        if let ticket = stub.ticketId { model.root.shownTicket = TicketRoute(id: ticket) }
     }
 
     private var recovery: some View {
@@ -109,7 +90,7 @@ struct ProfileView: View {
             .textContentType(.newPassword)
             PrimaryButton(
                 title: Copy.save_password,
-                enabled: AccountRules.shared.isPassword(value: newPassword) && model.state?.mutating != true
+                enabled: AccountRules.shared.isPassword(value: newPassword) && !screen.mutating
             ) { model.app.updatePassword(password: newPassword) }
         }
     }
@@ -119,137 +100,97 @@ struct ProfileView: View {
         VStack(alignment: .leading, spacing: Space.md) {
             Text(Copy.confirm_age_title).font(PoruchFont.cardName).foregroundStyle(Palette.ink)
             AdultCheckbox(checked: $adult)
-            PrimaryButton(title: Copy.confirm_age_adult_action, loading: model.state?.mutating == true, enabled: adult) {
+            PrimaryButton(title: Copy.confirm_age_adult_action, loading: screen.mutating, enabled: adult) {
                 model.app.confirmAdult()
             }
         }
         .padding(Space.lg).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
     }
 
-    /// «Мої місця» — завжди, і гостю: зони належать телефону.
-    private var follows: some View {
-        let zones = model.state?.zones.count ?? 0
-        return GroupedRows {
-            if signedIn && !(model.state?.library.follows ?? []).isEmpty {
-                LinkRow(
-                    glyph: PoruchIcons.bell, title: Copy.follows_title, subtitle: Copy.follows_hint,
-                    value: "\(model.state?.library.follows.count ?? 0)",
-                    badge: (model.state?.library.newFollowEvents).flatMap { $0 > 0 ? Copy.follows_new(Int($0)) : nil },
-                    action: openFollows
-                )
-                Divider().overlay(Palette.hairline).padding(.leading, Space.lg + 40 + Space.md)
+    /// «Мої місця» й «Інтереси» — і гостю: зони й відповіді належать телефону.
+    private var rows: some View {
+        let follows = signedIn ? screen.follows.count : 0
+        let fresh = Int(screen.newFollowEvents)
+        let interests = screen.interests.map { categoryName($0) }
+        return VStack(spacing: 0) {
+            if follows > 0 {
+                PassRow(glyph: PoruchIcons.bell, title: Copy.follows_title, hint: Copy.follows_hint,
+                        badge: fresh > 0 ? Copy.follows_new(fresh) : nil, action: openFollows)
+                Divider().overlay(Palette.hairline)
             }
-            LinkRow(
-                glyph: PoruchIcons.district, title: Copy.places_title, subtitle: Copy.places_hint,
-                value: zones > 0 ? "\(zones)" : nil, action: openPlaces
-            )
+            PassRow(glyph: PoruchIcons.district, title: Copy.places_title, hint: Copy.places_hint, action: openPlaces)
+            Divider().overlay(Palette.hairline)
+            PassRow(glyph: PoruchIcons.games, title: Copy.pass_row_interests,
+                    hint: interests.isEmpty ? nil : interests.joined(separator: ", "), action: openInterests)
         }
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Palette.edge, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
+}
 
-    /// Відповіді онбордингу належать пристрою, тож секція є і в гостя.
-    private var taste: some View {
-        VStack(alignment: .leading, spacing: Space.md) {
-            SectionHeader(title: Copy.interests, actionLabel: Copy.retake_quiz) { model.app.restartOnboarding() }
-            FlexibleChips(
-                items: categories.map { ($0.0.key, $0.1, $0.0) },
-                isSelected: { key in model.state?.interests.contains { $0.key == key } == true }
-            ) { model.app.toggleInterest(category: EventCategory.companion.fromKey(key: $0)) }
-        }
-    }
+/// Пропуск наливає стрічку раз за запуск.
+@MainActor private var tapeFilled = false
 
-    /// Дайджест про місто, а не про акаунт: гість його теж отримує.
-    private var notifications: some View {
-        VStack(alignment: .leading, spacing: Space.md) {
-            SectionHeader(title: Copy.notifications_section)
-            GroupedRows {
-                DigestPreference()
-                if signedIn {
-                    Divider().overlay(Palette.hairline).padding(.leading, Space.lg)
-                    ReminderPreference()
-                }
-            }
-        }
-    }
+struct PassRow: View {
+    let glyph: PoruchGlyph
+    let title: String
+    var hint: String? = nil
+    var badge: String? = nil
+    let action: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// Згода на аналітику належить пристрою, тож перемикач є і в гостя.
-    private var privacy: some View {
-        VStack(alignment: .leading, spacing: Space.md) {
-            SectionHeader(title: Copy.privacy_section)
-            GroupedRows {
-                AnalyticsPreference()
-                if signedIn && model.state?.session.passwordless != true {
-                    Divider().overlay(Palette.hairline).padding(.leading, Space.lg)
-                    LinkRow(glyph: PoruchIcons.lock, title: Copy.update_password) { changingPassword = true }
-                }
-            }
-            if !blocked.isEmpty {
-                Text(Copy.blocked_section).font(PoruchFont.subhead).foregroundStyle(Palette.inkSecondary).padding(.top, Space.sm)
-                GroupedRows {
-                    ForEach(Array(blocked.enumerated()), id: \.element.userId) { position, person in
-                        if position > 0 { Divider().overlay(Palette.hairline).padding(.leading, Space.lg) }
-                        HStack(spacing: Space.md) {
-                            Text(person.name.isEmpty ? Copy.chat_member : person.name)
-                                .font(PoruchFont.cardName).foregroundStyle(Palette.ink)
-                            Spacer(minLength: 0)
-                            Button { model.app.unblockUser(userId: person.userId) } label: {
-                                Text(Copy.unblock).font(PoruchFont.button).foregroundStyle(Palette.ink).tapTarget()
-                            }
-                            .buttonStyle(.plain)
-                        }
-                        .padding(.horizontal, Space.lg).padding(.vertical, Space.sm)
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                PoruchIcon(glyph: glyph, size: 24).foregroundStyle(Palette.ink).decorative()
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(PoruchFont.ticket(19, .headline)).foregroundStyle(Palette.ink)
+                    if let hint {
+                        Text(hint).textFont(15, .medium).foregroundStyle(Palette.inkSecondary)
+                            .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                     }
                 }
-            }
-        }
-    }
-
-    private var about: some View {
-        VStack(alignment: .leading, spacing: Space.md) {
-            SectionHeader(title: Copy.about_app)
-            Text(Copy.about_app_body)
-                .font(PoruchFont.subhead).foregroundStyle(Palette.inkSecondary)
-            GroupedRows {
-                LinkRow(glyph: PoruchIcons.hand, title: Copy.privacy_policy) { open(LegalLinks.shared.PRIVACY) }
-                Divider().overlay(Palette.hairline).padding(.leading, Space.lg + 40 + Space.md)
-                LinkRow(glyph: PoruchIcons.doc, title: Copy.terms_of_use) { open(LegalLinks.shared.TERMS) }
-                Divider().overlay(Palette.hairline).padding(.leading, Space.lg + 40 + Space.md)
-                LinkRow(glyph: PoruchIcons.mail, title: Copy.contact_support, subtitle: LegalLinks.shared.SUPPORT_EMAIL) {
-                    open("mailto:" + LegalLinks.shared.SUPPORT_EMAIL)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if let badge {
+                    Text(badge).font(PoruchFont.ticket(13, .caption)).foregroundStyle(Palette.paper)
+                        .padding(.horizontal, 8).padding(.vertical, 4)
+                        .background(Palette.hotFill, in: Capsule())
                 }
+                PoruchIcon(glyph: PoruchIcons.chevronRight, size: 18).foregroundStyle(Palette.inkTertiary).decorative()
             }
-            GroupedRows {
-                LinkRow(glyph: PoruchIcons.share, title: Copy.share_app) {
-                    model.app.appShared()
-                    sharingApp = ShareText(text: Copy.share_app_text("\(StoreLinks.shared.SHARE)"))
-                }
-                Divider().overlay(Palette.hairline).padding(.leading, Space.lg + 40 + Space.md)
-                LinkRow(glyph: PoruchIcons.star, title: Copy.rate_app, subtitle: Copy.rate_app_subtitle_ios) {
-                    model.app.rateAppOpened()
-                    open(StoreLinks.shared.APP_STORE_REVIEW)
-                }
-            }
+            .padding(.leading, 16).padding(.trailing, 14).padding(.vertical, 8)
+            .frame(minHeight: 60)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
     }
+}
 
-    private var exit: some View {
-        VStack(spacing: Space.sm) {
-            SecondaryButton(title: Copy.logout, glyph: PoruchIcons.signOut) { model.app.signOut() }
-            Button { deleting = true } label: {
-                Text(Copy.delete_account).font(PoruchFont.button).foregroundStyle(Palette.danger)
-                    .multilineTextAlignment(.center).padding(.horizontal, Space.lg).tapTarget()
+struct InterestsRoute: Hashable {}
+
+/// Відповіді онбордингу належать пристрою, тож екран є і в гостя.
+struct InterestsView: View {
+    @EnvironmentObject var model: AppModel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.lg) {
+                IconPill(glyph: PoruchIcons.chevronLeft, label: Copy.back, size: 46) { dismiss() }
+                Text(Copy.interests).font(PoruchFont.ticket(40, .largeTitle)).kerning(-0.8).foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader)
+                FlexibleChips(
+                    items: categories.map { ($0.0.key, $0.1, $0.0) },
+                    isSelected: { key in model.state?.interests.contains { $0.key == key } == true }
+                ) { model.app.toggleInterest(category: EventCategory.companion.fromKey(key: $0)) }
+                SecondaryButton(title: Copy.retake_quiz) { model.app.restartOnboarding() }
             }
-            .buttonStyle(.plain)
+            .padding(.horizontal, Space.page).padding(.top, Space.lg).padding(.bottom, Space.section)
         }
-        .padding(.top, Space.lg)
-    }
-
-    private func open(_ url: String) { if let url = URL(string: url) { UIApplication.shared.open(url) } }
-
-    private var appVersion: String {
-        let info = Bundle.main.infoDictionary
-        let version = info?["CFBundleShortVersionString"] as? String ?? "—"
-        let build = info?["CFBundleVersion"] as? String ?? "—"
-        return "\(version) (\(build))"
+        .background(Palette.canvas)
+        .statusBarBand()
+        .toolbar(.hidden, for: .navigationBar).hidesTabBar()
     }
 }
 
@@ -306,7 +247,7 @@ struct DeleteAccountSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.lg) {
-                Text(Copy.delete_account_title).font(PoruchFont.brandTitle1).kerning(-0.4).foregroundStyle(Palette.ink)
+                Text(Copy.delete_account_title).font(PoruchFont.ticket(28, .title)).foregroundStyle(Palette.ink)
                 Text(Copy.delete_account_body)
                     .font(PoruchFont.bodyText).foregroundStyle(Palette.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -340,17 +281,18 @@ struct DeleteAccountSheet: View {
         let methods = (model.state?.session.providers ?? []).sorted().compactMap { provider -> String? in
             switch provider { case "email": Copy.sign_in_method_email; case "google": "Google"; case "apple": "Apple"; default: nil }
         }
-        return VStack(alignment: .leading, spacing: Space.xs) {
-            Text(Copy.delete_account_who).font(PoruchFont.overline).kerning(1.0).foregroundStyle(Palette.inkTertiary)
-            Text(email).font(PoruchFont.cardName).foregroundStyle(Palette.ink)
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(Copy.settings_delete_box.uppercased()).font(PoruchFont.ticket(12, .caption)).kerning(0.96).foregroundStyle(Palette.inkTertiary)
+            Text(email).textFont(16, .semibold).foregroundStyle(Palette.ink)
             if methods.count > 1 {
                 Text(Copy.delete_account_methods(methods.joined(separator: " · ")))
                     .font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(Space.lg).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Corner.sm, style: .continuous))
+        .padding(.horizontal, 14).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.canvas, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Palette.hairline, lineWidth: 1))
     }
 
     @ViewBuilder private var codeConfirmation: some View {
@@ -419,14 +361,12 @@ struct ReminderPreference: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             Toggle(isOn: enabled) {
-                Text(Copy.reminders).font(PoruchFont.bodyText).foregroundStyle(Palette.ink)
+                SettingLabel(title: Copy.reminders, note: denied ? nil : Copy.reminders_note)
             }
-            .tint(Palette.brand)
-            if denied { NotificationsDenied() } else {
-                Text(Copy.reminders_note).font(PoruchFont.caption).foregroundStyle(Palette.inkTertiary)
-            }
+            .tint(Palette.settingsOn)
+            if denied { NotificationsDenied() }
         }
-        .padding(Space.lg)
+        .settingRow()
         .notificationsDenied($denied, allowed: $allowed)
     }
 }
@@ -455,14 +395,12 @@ struct DigestPreference: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             Toggle(isOn: enabled) {
-                Text(Copy.digest).font(PoruchFont.bodyText).foregroundStyle(Palette.ink)
+                SettingLabel(title: Copy.digest, note: denied ? nil : Copy.digest_note)
             }
-            .tint(Palette.brand)
-            if denied { NotificationsDenied() } else {
-                Text(Copy.digest_note).font(PoruchFont.caption).foregroundStyle(Palette.inkTertiary)
-            }
+            .tint(Palette.settingsOn)
+            if denied { NotificationsDenied() }
         }
-        .padding(Space.lg)
+        .settingRow()
         .notificationsDenied($denied, allowed: $allowed)
     }
 }
@@ -500,16 +438,13 @@ struct AnalyticsPreference: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
-            Toggle(isOn: Binding(
-                get: { model.state?.analyticsEnabled ?? true },
-                set: { model.app.setAnalyticsEnabled(enabled: $0) }
-            )) {
-                Text(Copy.analytics).font(PoruchFont.bodyText).foregroundStyle(Palette.ink)
-            }
-            .tint(Palette.brand)
-            Text(Copy.analytics_note)
-                .font(PoruchFont.caption).foregroundStyle(Palette.inkTertiary)
-        }.padding(Space.lg)
+        Toggle(isOn: Binding(
+            get: { model.state?.analyticsEnabled ?? true },
+            set: { model.app.setAnalyticsEnabled(enabled: $0) }
+        )) {
+            SettingLabel(title: Copy.analytics, note: Copy.analytics_note)
+        }
+        .tint(Palette.settingsOn)
+        .settingRow()
     }
 }

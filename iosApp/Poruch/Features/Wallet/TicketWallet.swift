@@ -413,7 +413,7 @@ struct TicketImportSheet: View {
                             Text(eventDate(matched)).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
                         }
                     }
-                    .tint(Palette.ink).padding(Space.lg).cardSurface()
+                    .tint(Palette.settingsOn).padding(Space.lg).cardSurface()
                 }
                 if !onListing {
                     LabelledField(label: Copy.wallet_name, text: $title, placeholder: Copy.wallet_name_hint)
@@ -775,61 +775,6 @@ struct TodayTickets: View {
     }
 }
 
-// MARK: - «Мої події»
-
-struct TicketsSection: View {
-    @Environment(\.appModel) private var appModel
-    private var model: AppModel { appModel! }
-    let tickets: [WalletTicket]
-    var past: [WalletTicket] = []
-    @State private var choosing = false
-    @State private var showsPast = false
-
-    private func ticketButton(_ ticket: WalletTicket, punched: Bool = false) -> some View {
-        let morph = "mine/\(ticket.id)"
-        return Button { model.root.shownTicket = TicketRoute(id: ticket.id, morph: morph) } label: {
-            WalletTicketCard(ticket: ticket, punched: punched).morphSource(morph)
-        }
-        .buttonStyle(PressableStyle())
-    }
-
-    var body: some View {
-        Group {
-            if tickets.isEmpty, past.isEmpty {
-                EmptyState(
-                    glyph: PoruchIcons.ticket, title: Copy.wallet_empty_title, message: Copy.wallet_empty_text,
-                    actionLabel: Copy.wallet_add_title
-                ) { choosing = true }
-            } else {
-                VStack(alignment: .leading, spacing: Space.md) {
-                    SectionHeader(title: Copy.wallet_title)
-                    ForEach(tickets, id: \.id) { ticketButton($0) }
-                    LinkRow(glyph: PoruchIcons.ticket, title: Copy.wallet_add_title, subtitle: Copy.wallet_add_hint) { choosing = true }
-                        .cardSurface()
-                    if !past.isEmpty {
-                        Button { withMotion { showsPast.toggle() } } label: {
-                            HStack(spacing: Space.sm) {
-                                Text(Copy.wallet_past("\(past.count)")).font(PoruchFont.subhead).foregroundStyle(Palette.inkSecondary)
-                                Spacer(minLength: 0)
-                                PoruchIcon(glyph: PoruchIcons.chevronDown, size: 16).foregroundStyle(Palette.inkTertiary)
-                                    .rotationEffect(.degrees(showsPast ? 180 : 0))
-                            }
-                            .tapTarget()
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityValue(showsPast ? Copy.expanded : Copy.collapsed)
-                        if showsPast {
-                            ForEach(past, id: \.id) { ticketButton($0, punched: true) }
-                        }
-                    }
-                }
-                .padding(.horizontal, Space.page).padding(.vertical, Space.md)
-            }
-        }
-        .ticketPicker($choosing)
-    }
-}
-
 extension View {
     func ticketPicker(_ choosing: Binding<Bool>, source: String = "picker", event: String? = nil) -> some View {
         modifier(TicketPicker(choosing: choosing, source: source, event: event))
@@ -874,47 +819,5 @@ private struct TicketPicker: ViewModifier {
                 onDismiss: { if let next = appModel?.root.ticketNext { appModel?.root.ticketNext = nil; shown = next } }
             ) { TicketIntakeSheet(intake: $0) }
             .fullScreenCover(item: $shown) { TicketViewer(ticketID: $0.id, invite: $0.invite) }
-    }
-}
-
-struct WalletTicketCard: View {
-    let ticket: WalletTicket
-    var punched = false
-    @Environment(\.dynamicTypeSize) private var typeSize
-    /// На великому шрифті корінець ширшає в півтора раза: два рядки обрізали б назву й місце.
-    private var lines: Int? { typeSize.isAccessibilitySize ? nil : 2 }
-
-    var body: some View {
-        let date = parseEventDate(ticket.startsAt)
-        Ticket(stubColor: Palette.ink, stubLength: 84, punched: punched) {
-            VStack(alignment: .leading, spacing: Space.xs) {
-                Text(ticket.title).font(PoruchFont.brandTitle3).foregroundStyle(Palette.ink).lineLimit(lines)
-                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                if let place = ticket.place, !place.isEmpty {
-                    Text(place).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary).lineLimit(lines)
-                }
-                Text(ticketSeats(ticket) ?? Copy.wallet_count(Int(ticket.count)))
-                    .font(PoruchFont.caption).foregroundStyle(Palette.inkTertiary).lineLimit(lines)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(Space.lg)
-        } stub: {
-            VStack(spacing: 2) {
-                if let date {
-                    Text(formatter(zone: ticket.timeZone, "HH:mm").string(from: date))
-                        .font(PoruchFont.numeral).monospacedDigit().minimumScaleFactor(0.6).lineLimit(1)
-                    Text(formatter(zone: ticket.timeZone, "EE d.MM").string(from: date).uppercased())
-                        .font(PoruchFont.overline).kerning(0.6).lineLimit(1).minimumScaleFactor(0.7)
-                }
-            }
-            .foregroundStyle(Palette.onBrand).padding(.horizontal, Space.sm)
-        }
-        .accessibilityElement(children: .combine)
-        // Минулий — словами для VoiceOver: пробиття видно лише оком.
-        .accessibilityLabel(
-            [ticket.title, ticketWhen(ticket), ticket.place ?? "", ticketSeats(ticket) ?? Copy.wallet_count(Int(ticket.count)), punched ? Copy.event_ended : ""]
-                .filter { !$0.isEmpty }.joined(separator: ", ")
-        )
-        .accessibilityAddTraits(.isButton)
     }
 }

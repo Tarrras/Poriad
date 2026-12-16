@@ -117,6 +117,8 @@ func meetupAbout(_ template: MeetupTemplate?) -> String {
 
     @Published private(set) var aimAddress = ""
     @Published private(set) var audience: Int?
+    /// Лічильник-сигнал: шаблон чи анонс підкидає квиток чернетки.
+    @Published private(set) var bump = 0
 
     @Published private(set) var preparing = 0
     @Published private(set) var compressing = false
@@ -148,13 +150,14 @@ func meetupAbout(_ template: MeetupTemplate?) -> String {
     private var aimed: (point: (latitude: Double, longitude: Double), place: PlaceResult)?
     private var aimPoint: (latitude: Double, longitude: Double)?
 
-    init(app: PoruchApp, event: Event?, home: AppState?, repeated: EventDraft? = nil) {
+    init(app: PoruchApp, event: Event?, home: AppState?, repeated: EventDraft? = nil, start: CreateStart? = nil) {
         self.app = app
         self.event = event
         self.home = home
         self.repeated = repeated
         edited = event.flatMap { app.editDraft(event: $0) }
         restore()
+        if let start, event == nil, repeated == nil { begin(start) }
         issues = form.issues(imageUrl: event?.imageUrl)
         resumed = canStartOver
         track("quick")
@@ -182,6 +185,24 @@ func meetupAbout(_ template: MeetupTemplate?) -> String {
         form.category = template.category
         form.capacity = Int(template.seats)
         form.ends = form.starts.addingTimeInterval(TimeInterval(template.minutes) * 60)
+        bump += 1
+    }
+
+    /// Відповіді онбордингу поверх відновленої чернетки (`CreateStart.applyTo`): шаблон тапом, потім решта.
+    private func begin(_ start: CreateStart) {
+        let draft = start.applyTo(capacity: Int32(form.capacity), addressHidden: form.addressHidden == true, approvalRequired: form.approvalRequired)
+        if let template = draft.template_, let entry = meetupTemplates.first(where: { $0.template == template }) {
+            pick(template, label: entry.label)
+        }
+        form.capacity = Int(draft.capacity)
+        form.addressHidden = draft.addressHidden
+        form.approvalRequired = draft.approvalRequired
+    }
+
+    /// Жанр за назвою (`QuickEvent.guessCategory`), поки назва своя, а не з шаблону.
+    func titleChanged() {
+        guard !editing, form.meetup == nil, let guess = QuickEvent.shared.guessCategory(title: form.title) else { return }
+        if form.category != guess { form.category = guess }
     }
 
     private var now: Int64 { Date().millis }
@@ -285,6 +306,7 @@ func meetupAbout(_ template: MeetupTemplate?) -> String {
     }
 
     private func apply(_ fill: AnnouncementFill) {
+        bump += 1
         if let title = fill.title { form.title = title }
         if let description = fill.description_ { form.description = description }
         if let category = fill.category { form.category = category }

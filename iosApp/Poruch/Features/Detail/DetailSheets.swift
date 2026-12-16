@@ -247,17 +247,6 @@ struct ScrimGlyph: View {
     }
 }
 
-struct ScrimButton: View {
-    let glyph: PoruchGlyph
-    let label: String
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) { ScrimGlyph(glyph: glyph).tapTarget() }
-            .buttonStyle(.plain)
-            .accessibilityLabel(label)
-    }
-}
-
 enum ReportTarget: String, Identifiable {
     case event, organizer, message, person
     var id: String { rawValue }
@@ -370,7 +359,7 @@ struct RateSheet: View {
                             Toggle(isOn: Binding(get: { followOrganizer }, set: { follow = $0 })) {
                                 Text(Copy.rate_follow_title).font(PoruchFont.bodyText).foregroundStyle(Palette.ink)
                             }
-                            .tint(Palette.brand)
+                            .tint(Palette.settingsOn)
                             Text(Copy.follow_organizer_hint).font(PoruchFont.caption).foregroundStyle(Palette.inkTertiary)
                         }.padding(Space.lg).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
                     }
@@ -431,48 +420,59 @@ func ratingTagTitle(_ tag: RatingTag) -> String {
     }
 }
 
+/// Відгуки для організатора: велика оцінка, теги смужками (заповнено — скільки відзначили), коментарі записками.
 struct RatingsSummary: View {
     let ratings: [EventRating]
+    let category: EventCategory
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.md) {
-            SectionHeader(title: Copy.ratings_title)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(Copy.ratings_title).font(PoruchFont.ticket(26, .title2)).accessibilityAddTraits(.isHeader)
             if let average = RatingRules.shared.average(ratings: ratings)?.doubleValue {
-                Text(Copy.ratings_summary(String(format: "%.1f", average).replacingOccurrences(of: ".", with: ","), "\(ratings.count)"))
-                    .font(PoruchFont.cardName).foregroundStyle(Palette.ink)
-                let tags = RatingRules.shared.tagCounts(ratings: ratings)
-                if !tags.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: Space.sm) {
-                            ForEach(tags, id: \.tag) { StatusBadge(text: "\(ratingTagTitle($0.tag)) · \($0.count)") }
+                let score = String(format: "%.1f", average).replacingOccurrences(of: ".", with: ",")
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(score).font(PoruchFont.figure(72))
+                    Text(Copy.orgdetail_ratings_of("\(ratings.count)")).font(PoruchFont.ticket(19, .headline)).foregroundStyle(Palette.inkSecondary)
+                }
+                .padding(.top, 12)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Copy.ratings_summary(score, "\(ratings.count)"))
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(RatingRules.shared.tagCounts(ratings: ratings), id: \.tag) { tag in
+                        let layout = typeSize.isAccessibilitySize
+                            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 10))
+                        layout {
+                            Text(ratingTagTitle(tag.tag)).textFont(15, .semibold).frame(minWidth: 132, alignment: .leading)
+                            HStack(spacing: 4) {
+                                ForEach(0..<min(ratings.count, 10), id: \.self) { index in
+                                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                        .fill(index < Int(tag.count) ? paint(category) : Palette.hairline)
+                                        .frame(width: 22, height: 14)
+                                }
+                            }
+                            .accessibilityHidden(true)
                         }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityValue("\(tag.count)")
                     }
                 }
-                ForEach(Array(ratings.filter { !($0.comment ?? "").isEmpty }.enumerated()), id: \.offset) { _, rating in
-                    VStack(alignment: .leading, spacing: Space.xs) {
-                        Stars(score: Int(rating.score), size: 14)
-                        Text(rating.comment ?? "").font(PoruchFont.bodyText).foregroundStyle(Palette.ink)
-                    }.padding(Space.lg).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
+                .padding(.top, 16)
+                VStack(spacing: 10) {
+                    ForEach(Array(ratings.compactMap { $0.comment?.isEmpty == false ? $0.comment : nil }.enumerated()), id: \.offset) { index, comment in
+                        Text(comment).textFont(15, .medium).foregroundStyle(Palette.paperInk)
+                            .padding(.horizontal, 16).padding(.vertical, 14)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Palette.paper, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .rotationEffect(.degrees(index.isMultiple(of: 2) ? -0.6 : 0.5))
+                    }
                 }
+                .padding(.top, 18)
             } else {
-                Text(Copy.ratings_empty)
-                    .font(PoruchFont.subhead).foregroundStyle(Palette.inkSecondary)
+                Text(Copy.ratings_empty).font(PoruchFont.subhead).foregroundStyle(Palette.inkSecondary).padding(.top, 12)
             }
         }
-    }
-}
-
-struct Stars: View {
-    let score: Int
-    var size: CGFloat
-    var body: some View {
-        HStack(spacing: 2) {
-            ForEach(1...5, id: \.self) { value in
-                PoruchIcon(glyph: value <= score ? PoruchIcons.starFilled : PoruchIcons.star, size: 20)
-                    .font(.system(size: size)).foregroundStyle(value <= score ? Palette.brand : Palette.inkTertiary)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Copy.rate_star("\(score)"))
+        .foregroundStyle(Palette.ink)
     }
 }
 

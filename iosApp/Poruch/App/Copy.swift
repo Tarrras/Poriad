@@ -1242,6 +1242,28 @@ enum Copy {
     static let onboarding_demo_name_asks = "Андрій"
     static let onboarding_demo_name_chat = "Оля"
     static let onboarding_demo_chat = "Візьму ще одну гру"
+    static let create_editor_title = "Нова зустріч"
+    static let create_ticket_title_blank = "Назва зустрічі"
+    static let create_ticket_place_blank = "Місце ще не обрано"
+    static let create_ticket_free = "вхід вільний"
+    static let create_template_own = "Своя"
+    static let create_template_own_meta = "будь-яка назва"
+    static func create_template_meta(_ a0: String, _ a1: String) -> String { "до \(a0) · \(a1) год" }
+    static let create_published_title = "Квиток на місці"
+    static let create_published_stamp = "Опубліковано"
+    static let mine_you_gather = "ви збираєте"
+    static let mine_wallet_tag = "квиток у гаманці"
+    static let mine_write_all = "Написати всім"
+    static let mine_link = "Посилання"
+    static func mine_wants(_ a0: String) -> String { "\(a0) хоче піти" }
+    static func mine_taken(_ a0: String, _ a1: String) -> String { "\(a0) з \(a1)" }
+    static func mine_seats_full(_ a0: String, _ a1: String) -> String { "\(a0) з \(a1) · повно" }
+    static func mine_seats_queue(_ a0: String, _ a1: String, _ a2: String) -> String { "\(a0) з \(a1) · \(a2) у черзі" }
+    static let onboarding_push_later = "Не зараз"
+    static let orgdetail_wants = "хоче піти"
+    static let orgdetail_details = "Деталі"
+    static func orgdetail_ratings_of(_ a0: String) -> String { "з 5 · оцінок: \(a0)" }
+    static func orgdetail_faces_more(_ a0: String, _ a1: String) -> String { "\(a0) і ще \(a1)" }
     static let pass_guest_title = "Ваш пропуск"
     static let pass_guest_body = "Корінці подій, жанри й штампи збираються тут."
     static let pass_level = "Рівень"
@@ -1372,14 +1394,15 @@ enum Copy {
     static func home_people_count(_ n: Int) -> String { ukrainianPlural(n, "зустріч у місті\nзбирають зараз", "зустрічі в місті\nзбирають зараз", "зустрічей у місті\nзбирають зараз") }
     static func home_people_left(_ n: Int) -> String { ukrainianPlural(n, "Ще \(n) місце", "Ще \(n) місця", "Ще \(n) місць") }
     static func home_day_free(_ n: Int) -> String { ukrainianPlural(n, "безкоштовна", "безкоштовні", "безкоштовних") }
-    static func detail_bar_free(_ n: Int) -> String { ukrainianPlural(n, "Ще \(n) вільне з \(n)", "Ще \(n) вільні з \(n)", "Ще \(n) вільних з \(n)") }
+    static func detail_bar_free(_ n: Int, _ a1: String) -> String { ukrainianPlural(n, "Ще \(n) вільне з \(a1)", "Ще \(n) вільні з \(a1)", "Ще \(n) вільних з \(a1)") }
     static func onboarding_minutes_ago(_ n: Int) -> String { ukrainianPlural(n, "\(n) хв тому", "\(n) хв тому", "\(n) хв тому") }
-    static func pass_tape_next(_ n: Int) -> String { ukrainianPlural(n, "До «\(n)» — ще \(n) корінець", "До «\(n)» — ще \(n) корінці", "До «\(n)» — ще \(n) корінців") }
+    static func create_ticket_seats(_ n: Int) -> String { ukrainianPlural(n, "\(n) місце", "\(n) місця", "\(n) місць") }
+    static func pass_tape_next(_ n: Int, _ a0: String) -> String { ukrainianPlural(n, "До «\(a0)» — ще \(n) корінець", "До «\(a0)» — ще \(n) корінці", "До «\(a0)» — ще \(n) корінців") }
     static func a11y_pass_stubs_spread(_ n: Int) -> String { ukrainianPlural(n, "\(n) корінець, розкласти", "\(n) корінці, розкласти", "\(n) корінців, розкласти") }
-    static func stamp_got_place(_ n: Int) -> String { ukrainianPlural(n, "«\(n)» · \(n) раз", "«\(n)» · \(n) рази", "«\(n)» · \(n) разів") }
+    static func stamp_got_place(_ n: Int, _ a0: String) -> String { ukrainianPlural(n, "«\(a0)» · \(n) раз", "«\(a0)» · \(n) рази", "«\(a0)» · \(n) разів") }
     static func stamp_got_genres(_ n: Int) -> String { ukrainianPlural(n, "\(n) жанр уже", "\(n) жанри вже", "\(n) жанрів уже") }
     static func stamp_got_ratings(_ n: Int) -> String { ukrainianPlural(n, "\(n) оцінка", "\(n) оцінки", "\(n) оцінок") }
-    static func stamp_got_people(_ n: Int) -> String { ukrainianPlural(n, "«\(n)» · \(n) людина", "«\(n)» · \(n) людини", "«\(n)» · \(n) людей") }
+    static func stamp_got_people(_ n: Int, _ a0: String) -> String { ukrainianPlural(n, "«\(a0)» · \(n) людина", "«\(a0)» · \(n) людини", "«\(a0)» · \(n) людей") }
     static func pass_org_came(_ n: Int) -> String { ukrainianPlural(n, "людина прийшла", "людини прийшли", "людей прийшли") }
     static func pass_org_held(_ n: Int) -> String { ukrainianPlural(n, "зустріч", "зустрічі", "зустрічей") }
     static func pass_org_followers(_ n: Int) -> String { ukrainianPlural(n, "стежить за вами", "стежать за вами", "стежать за вами") }

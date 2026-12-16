@@ -22,7 +22,7 @@ struct SectionHeader: View {
     }
 
     private var heading: some View {
-        Text(title).font(PoruchFont.brandTitle2).kerning(-0.2).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+        Text(title).font(PoruchFont.ticket(26, .title2)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
     }
 
     @ViewBuilder private func actionButton(stacked: Bool) -> some View {
@@ -66,6 +66,8 @@ extension PageHeader where Trailing == EmptyView {
 /// Lottie з Assets: `<name>Light` або `<name>Dark` за темою; малюнки генерує tools/generate_lottie.py.
 struct BrandAnimation: View {
     let name: String
+    /// Відрізок за маркером Lottie; nil — уся анімація.
+    var marker: String?
     var loop = true
     /// Стоп-кадр для «зменшити рух».
     var still = false
@@ -82,7 +84,9 @@ struct BrandAnimation: View {
         if still {
             return AnyView(lottie.paused(at: .progress(stillAt)))
         } else {
-            return AnyView(lottie.playing(loopMode: loop ? .loop : .playOnce).animationDidFinish { _ in onFinish?() })
+            let mode: LottieLoopMode = loop ? .loop : .playOnce
+            let playing = marker.map { lottie.playing(.marker($0, loopMode: mode)) } ?? lottie.playing(loopMode: mode)
+            return AnyView(playing.animationDidFinish { completed in if completed { onFinish?() } })
         }
     }
 }
@@ -106,7 +110,7 @@ struct EmptyState: View {
     var body: some View {
         VStack(spacing: compact ? Space.sm : Space.md) {
             if let animation {
-                BrandAnimation(name: animation, still: reduceMotion).frame(width: 240, height: 140).decorative()
+                BrandAnimation(name: animation, loop: false, still: reduceMotion, stillAt: 1).frame(width: 240, height: 140).decorative()
             } else {
                 TicketFan(glyph: glyph, compact: compact).padding(.bottom, compact ? 0 : Space.sm)
             }
@@ -158,7 +162,7 @@ struct TicketFan: View {
             .frame(maxWidth: .infinity, minHeight: compact ? 52 : 72, alignment: .leading)
         } stub: {
             // Порожній корінець теж має тіло: без нього рамка не малює заливки.
-            if let glyph { PoruchIcon(glyph: glyph, size: compact ? 18 : 22).foregroundStyle(.white) } else { Color.clear }
+            if let glyph { PoruchIcon(glyph: glyph, size: compact ? 18 : 22).foregroundStyle(paintInk(category)) } else { Color.clear }
         }
         .frame(width: compact ? 132 : 184)
         .shadow(color: Palette.shadowSpot, radius: 5, y: 2)
@@ -213,17 +217,23 @@ struct Avatar: View {
     let name: String
     let url: String?
     var size: CGFloat = 32
+    /// Ініціали в кружку фарби палітри за цим id (`Faces.paint`), голосом квитка; без нього — приглушений кружок.
+    var paintId: String?
     var body: some View {
+        let tone = paintId.map { Faces.shared.paint(id: $0) }
         ZStack {
-            Circle().fill(Palette.surfaceMuted)
-            Text(name.trimmingCharacters(in: .whitespaces).prefix(1).uppercased())
-                .font(size >= 56 ? PoruchFont.title1 : PoruchFont.label).foregroundStyle(Palette.inkSecondary)
+            Circle().fill(tone.map { paint($0) } ?? Palette.surfaceMuted)
+            Text(Faces.shared.initials(name: name))
+                .font(tone != nil ? PoruchFont.ticket(size * 0.4, .headline) : size >= 56 ? PoruchFont.title1 : PoruchFont.label)
+                .foregroundStyle(tone.map { paintInk($0) } ?? Palette.inkSecondary)
             if let url, let source = URL(string: url), source.scheme == "https" {
                 // Не `AsyncImage`: той нічого не кешує.
                 CachedImage(url: source, maxDimension: size).clipShape(Circle())
             }
         }
         .frame(width: size, height: size)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .accessibilityHidden(paintId != nil)
         // Обличчя людей не йдуть у Session Replay: маска `conservative` ховає лише текст.
         .amp_setBlocked(true)
     }

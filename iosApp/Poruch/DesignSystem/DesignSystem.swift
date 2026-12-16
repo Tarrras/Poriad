@@ -50,6 +50,8 @@ enum Palette {
     static let onSuccessContainer = Color(light: 0x1B4C2F, dark: 0xBFEBD0)
 
     static let danger = Color(light: 0xC0392B, dark: 0xFF6B5B)
+    /// Заливка руйнівної кнопки: однакова в обох темах, як `hotFill`.
+    static let dangerFill = Color(light: 0xE5484D, dark: 0xE5484D)
     static let dangerContainer = Color(light: 0xFBE3E0, dark: 0x3C1A16)
 
     static let ink = Color(light: 0x1B1712, dark: 0xF6F0E4)
@@ -63,16 +65,105 @@ enum Palette {
     static let canvas = Color(light: 0xF3EEE4, dark: 0x14110D)
     static let canvasTint = Color(light: 0xE9E3D6, dark: 0x1B1712)
 
-    static let heroTop = canvas
-    static let heroBottom = canvas
-
     static let shadowSpot = Color(light: 0x000000, dark: 0x000000, lightAlpha: 0.10, darkAlpha: 0.40)
     static let shadowAmbient = Color(light: 0x000000, dark: 0x000000, lightAlpha: 0.06, darkAlpha: 0.30)
+    /// Панель, що пливе над вмістом: липка панель, тост, готовність, картка мапи, квиток гаманця.
+    static let shadowFloat = Color.black.opacity(0.3)
+    /// Тонка панель над мапою («Встигнути з»).
+    static let shadowBar = Color.black.opacity(0.18)
+    /// Таббар-квиток: панель нерухома, тож розмита тінь під нею дозволена.
+    static let shadowTabBar = Color.black.opacity(0.34)
+    /// Таббар темний в обох темах.
+    static let tabBar = Color(light: 0x1B1712, dark: 0x2A251F)
+    /// Невибрані іконка й підпис таббара — папір крізь панель.
+    static let tabOff = Color(light: 0xFFF8EE, dark: 0xFFF8EE, lightAlpha: 0.64, darkAlpha: 0.62)
+    /// Лічильник і крапка таббара: панель завжди темна, тож один колір на обидві теми.
+    static let tabCount = Color(light: 0xFF8A5B, dark: 0xFF8A5B)
 
     /// Білий друк на ньому тримає ≥ 5:1; прозорість замість сірого опускала текст нижче 3:1.
     static let voidStub = Color(light: 0x625B50, dark: 0x4F4A42)
 
     static let hairline = Color(light: 0xE2DACB, dark: 0x363029)
+    /// Край поверхні на полотні: уночі лінія, удень нема (`--edge` превʼю).
+    /// Будинки обʼємом у нахиленій мапі.
+    static let mapBuilding = Color(light: 0xFFFDF8, dark: 0x3A332B)
+    static let edge = Color(light: 0xE2DACB, dark: 0x363029, lightAlpha: 0, darkAlpha: 1)
+
+    // Живий «Корінець» (docs/design-live.md): кремове обличчя квитка однакове в обох темах.
+    static let paper = Color(light: 0xFFF8EE, dark: 0xFFF8EE)
+    static let paperInk = Color(light: 0x140F1F, dark: 0x140F1F)
+    /// Другорядний друк на кремовому обличчі (місце, «Ваша зустріч»).
+    static let paperInkSoft = Color(light: 0x5A5248, dark: 0x5A5248)
+    /// Тиха кнопка на кремовому обличчі («Відхилити»).
+    static let paperMuted = Color(light: 0xEFE6D6, dark: 0xEFE6D6)
+    /// Лінія-заглушка тексту на кремовому обличчі.
+    static let paperRule = Color(light: 0xE6DDCB, dark: 0xE6DDCB)
+    /// Чорнила зароблених штампів по черзі (`Stamp.inks` на Android).
+    static let stampInks: [Color] = [
+        paperInk, Color(light: 0xB3261E, dark: 0xB3261E), Color(light: 0x2747B0, dark: 0x2747B0), Color(light: 0x1F6B45, dark: 0x1F6B45)
+    ]
+    /// Увімкнений перемикач налаштувань (`.tg` превʼю).
+    static var settingsOn: Color { paint(.sport) }
+    /// Терміновість для тексту й крапок на полотні; заливка чипа — `hotFill` у будь-якій темі.
+    static let hot = Color(light: 0xD41E6B, dark: 0xFF5C9F)
+    static let hotFill = Color(light: 0xD41E6B, dark: 0xD41E6B)
+    /// Черга після риски.
+    static let queueSeat = Color(light: 0xF2C23A, dark: 0xF2C23A)
+    /// Штамп «Ви йдете» й кнопка «Ви йдете»: зелений друк, як на сайті.
+    static let stampGreen = Color(light: 0x2C794C, dark: 0x2C794C)
+}
+
+/// Тони панелей-квитків (docs/design-live.md, «Тони панелей»): 3–4 на екран, між ними папір.
+enum PanelTone {
+    case deep, orange, blue, yellow, violet
+
+    var fill: Color {
+        switch self {
+        case .deep: Color(light: 0x14110D, dark: 0x221E19)
+        case .orange: Color(light: 0xEE7440, dark: 0xEE7440)
+        case .blue: Color(light: 0x3A60D6, dark: 0x3A60D6)
+        case .yellow: Color(light: 0xF2C23A, dark: 0xF2C23A)
+        case .violet: Color(light: 0x6A4FD8, dark: 0x6A4FD8)
+        }
+    }
+    var text: Color {
+        switch self {
+        case .deep: Color(light: 0xF6F0E4, dark: 0xF6F0E4)
+        case .orange, .yellow: Palette.paperInk
+        case .blue, .violet: Palette.paper
+        }
+    }
+    var accent: Color {
+        switch self {
+        case .deep: Color(light: 0xF2C23A, dark: 0xF2C23A)
+        case .orange, .yellow: Palette.paper
+        case .blue: Color(light: 0xC9E25A, dark: 0xC9E25A)
+        case .violet: Color(light: 0xE5487E, dark: 0xE5487E)
+        }
+    }
+    var line: Color {
+        switch self {
+        case .deep: text.opacity(0.22)
+        case .orange, .yellow: text.opacity(0.28)
+        case .blue, .violet: text.opacity(0.36)
+        }
+    }
+}
+
+/// Фарба жанру й друк на ній (рішення 5: кіно й «інше» дібрано за тим самим правилом). Однакові вдень і вночі.
+private let paints: [String: (paint: UInt32, ink: UInt32)] = [
+    "art": (0xE5487E, 0x140F1F), "music": (0x7656E0, 0xFFF8EE), "comedy": (0xF2C23A, 0x140F1F),
+    "kids": (0x2BAFA3, 0x140F1F), "social": (0xEE7440, 0x140F1F), "games": (0x3A60D6, 0xFFF8EE),
+    "food": (0xF0953A, 0x140F1F), "outdoors": (0x4FA85A, 0x140F1F), "sport": (0x2BAA8E, 0x140F1F),
+    "tours": (0x9DBB3A, 0x140F1F), "conference": (0xA55AD6, 0x140F1F), "cinema": (0x36A9E1, 0x140F1F)
+]
+private let otherPaint: (paint: UInt32, ink: UInt32) = (0xB8AE9C, 0x140F1F)
+
+func paintRGB(_ category: EventCategory) -> UInt32 { (paints[category.key] ?? otherPaint).paint }
+func paint(_ category: EventCategory) -> Color { let rgb = paintRGB(category); return Color(light: rgb, dark: rgb) }
+func paintInk(_ category: EventCategory) -> Color {
+    let rgb = (paints[category.key] ?? otherPaint).ink
+    return Color(light: rgb, dark: rgb)
 }
 
 private let categoryHues: [String: UInt32] = [
@@ -95,8 +186,6 @@ func categoryColor(_ category: EventCategory) -> Color {
     guard let hue = categoryHues[category.key] else { return Palette.inkSecondary }
     return Color(light: hue, dark: hue)
 }
-
-func categoryUIColor(_ category: EventCategory) -> UIColor { UIColor(rgb: categoryHues[category.key] ?? 0x6B675E) }
 
 /// Hex для стилю MapLibre через `Color.resolve(in:)`: `UIColor(Color).resolvedColor(with:)` з голою trait collection
 /// на iOS 18 віддає світлий варіант.
@@ -126,10 +215,8 @@ func resolvedUIColor(_ color: Color, _ scheme: ColorScheme) -> UIColor {
     return UIColor(red: CGFloat(resolved.red), green: CGFloat(resolved.green), blue: CGFloat(resolved.blue), alpha: CGFloat(resolved.opacity))
 }
 
-/// На 12 % темніше за відтінок: на сирому білий дрібний текст мав лише 3,7–4,2:1.
-func categoryStub(_ category: EventCategory) -> Color {
-    Color(blend(categoryHues[category.key] ?? 0x6B675E, 0x000000, 0.12))
-}
+/// Корінець усюди у фарбі жанру (рішення 2); друк на ньому — `paintInk`, не білий.
+func categoryStub(_ category: EventCategory) -> Color { paint(category) }
 
 /// Удень на 20 % темніший за сирий відтінок, уночі світліший — контраст тексту ≥ 4.5:1. Пінам і заливкам — `categoryColor`.
 func categoryInk(_ category: EventCategory) -> Color {
@@ -138,6 +225,7 @@ func categoryInk(_ category: EventCategory) -> Color {
 }
 
 func ticketStub(_ event: Event) -> Color { event.isCalledOff ? Palette.voidStub : categoryStub(event.category) }
+func ticketStubInk(_ event: Event) -> Color { event.isCalledOff ? .white : paintInk(event.category) }
 
 private let categoryPartners: [String: UInt32] = [
     "music": 0xC43B6B, "sport": 0x2F63C4, "art": 0x6D4AC9, "food": 0xC43B6B,
@@ -168,8 +256,6 @@ func categoryHeroGradient(_ category: EventCategory) -> LinearGradient {
     )
 }
 
-let heroGradient = LinearGradient(colors: [Palette.heroTop, Palette.heroBottom], startPoint: .top, endPoint: .bottom)
-
 let brandGradient = LinearGradient(colors: [Palette.brand, Palette.brand], startPoint: .top, endPoint: .bottom)
 
 func toneGradient(_ container: Color, _ tone: Color) -> LinearGradient {
@@ -197,6 +283,24 @@ enum PoruchFont {
     static let lead = Font.system(.body)
 }
 
+/// Системний шрифт з точним кеглем превʼю, що росте з Dynamic Type (`relativeTo` найближчого стилю).
+private struct TextFont: ViewModifier {
+    @ScaledMetric private var size: CGFloat
+    let weight: Font.Weight
+
+    init(size: CGFloat, weight: Font.Weight) {
+        let style: Font.TextStyle = size <= 12 ? .caption : size <= 13 ? .footnote : size <= 15 ? .subheadline : size <= 16 ? .callout : .body
+        _size = ScaledMetric(wrappedValue: size, relativeTo: style)
+        self.weight = weight
+    }
+
+    func body(content: Content) -> some View { content.font(.system(size: size, weight: weight)) }
+}
+
+extension View {
+    func textFont(_ size: CGFloat, _ weight: Font.Weight = .regular) -> some View { modifier(TextFont(size: size, weight: weight)) }
+}
+
 /// Sofia Sans Condensed (`Fonts/`, SIL OFL) — лише назви подій, заголовки, час на корінці й штамп; решта — системний шрифт.
 /// `relativeTo` тримає Dynamic Type.
 extension PoruchFont {
@@ -211,9 +315,12 @@ extension PoruchFont {
     static let numeral = Font.custom("SofiaSansExtraCondensed-ExtraBold", size: 34, relativeTo: .title)
     static let numeralSmall = Font.custom("SofiaSansExtraCondensed-ExtraBold", size: 24, relativeTo: .title3)
     static let stamp = condensed(13, .caption, heavy: true)
-}
 
-extension View {
+    /// Живий «Корінець»: голос квитка (Condensed 800) і великі числа (Extra Condensed 800) з превʼю v3.
+    static func ticket(_ size: CGFloat, _ style: Font.TextStyle = .headline) -> Font { condensed(size, style, heavy: true) }
+    static func figure(_ size: CGFloat, _ style: Font.TextStyle = .largeTitle) -> Font {
+        .custom("SofiaSansExtraCondensed-ExtraBold", size: size, relativeTo: style)
+    }
 }
 
 enum Space {
@@ -233,6 +340,10 @@ enum Corner {
     static let md: CGFloat = 14
     static let lg: CGFloat = 18
     static let xl: CGFloat = 22
+    /// Великий квиток угорі деталей.
+    static let hero: CGFloat = 26
+    /// Тонова панель (рішення плану: 28 у застосунку, 36 на сайті).
+    static let panel: CGFloat = 28
     /// `RoundedRectangle` обрізає радіус до половини висоти, тож пігулка лишається пігулкою за будь-якої висоти.
     static let pill: CGFloat = 999
 }
@@ -245,6 +356,9 @@ enum Elevation {
 }
 
 extension View {
+    /// Тінь панелі, що пливе над вмістом.
+    func floating(radius: CGFloat = 12, y: CGFloat = 10) -> some View { shadow(color: Palette.shadowFloat, radius: radius, y: y) }
+
     @ViewBuilder func lifted(_ elevation: CGFloat, tint: Color? = nil) -> some View {
         if elevation > 0 {
             shadow(color: tint ?? Palette.shadowSpot, radius: elevation, y: elevation / 3)
@@ -270,24 +384,6 @@ struct CardSurface: ViewModifier {
     }
 }
 
-struct GlassSurface: ViewModifier {
-    var radius: CGFloat = Corner.xl
-    /// Тінь під склом просвічує крізь нього (над мапою — сіра пляма); `false` лишає тінь лише назовні від форми.
-    var shadow = true
-    @Environment(\.colorScheme) private var scheme
-    func body(content: Content) -> some View {
-        content
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-            .background(Palette.surface.opacity(scheme == .dark ? 0.55 : 0.6), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .strokeBorder(scheme == .dark ? Palette.hairline : Color.white.opacity(0.6), lineWidth: 1)
-            )
-            .background { if !shadow { OuterShadow(radius: radius) } }
-            .lifted(shadow ? Elevation.overlay : 0)
-    }
-}
-
 private struct OuterShadow: View {
     let radius: CGFloat
     /// Маска має вміщати тінь, інакше обріже її.
@@ -309,6 +405,13 @@ private struct OuterShadow: View {
 enum Motion {
     static let quick: Animation = .easeInOut(duration: 0.2)
     static let spring: Animation = .spring(response: 0.32, dampingFraction: 0.86)
+
+    /// Основна крива сайту `cubic-bezier(.2, .8, .2, 1)`.
+    static func ease(_ duration: Double) -> Animation { .timingCurve(0.2, 0.8, 0.2, 1, duration: duration) }
+    /// Пружина сайту `cubic-bezier(.3, 1.4, .5, 1)`: перелітає й вертається.
+    static func bounce(_ duration: Double) -> Animation { .timingCurve(0.3, 1.4, 0.5, 1, duration: duration) }
+    /// Число, що рахується: 900 мс, ease-out-expo `1 − 2^(−10t)`.
+    static let count: Animation = .timingCurve(0.16, 1, 0.3, 1, duration: 0.9)
 }
 
 /// `withAnimation`, що поважає системне «зменшити рух».
@@ -427,7 +530,6 @@ extension View {
     func cardSurface(radius: CGFloat = Corner.lg, elevation: CGFloat = Elevation.card) -> some View {
         modifier(CardSurface(radius: radius, elevation: elevation))
     }
-    func glassSurface(radius: CGFloat = Corner.xl, shadow: Bool = true) -> some View { modifier(GlassSurface(radius: radius, shadow: shadow)) }
     func decorative() -> some View { accessibilityHidden(true) }
 }
 
@@ -530,6 +632,29 @@ func formatter(zone: String, _ pattern: String) -> DateFormatter {
     formatter.dateFormat = pattern
     formatters[key] = formatter
     return formatter
+}
+
+// Час повідомлень — у поясі телефона: це момент, коли людина писала, а не час події.
+
+/// «14:05» у чаті.
+func messageClock(_ iso: String) -> String {
+    parseEventDate(iso).map { formatter(zone: TimeZone.current.identifier, "HH:mm").string(from: $0) } ?? ""
+}
+
+/// Розділювач дня в чаті: «Сьогодні», «Вчора», «5 грудня».
+func messageDay(_ iso: String) -> String {
+    guard let date = parseEventDate(iso) else { return "" }
+    if Calendar.current.isDateInToday(date) { return Copy.chat_today }
+    if Calendar.current.isDateInYesterday(date) { return Copy.chat_yesterday }
+    return formatter(zone: TimeZone.current.identifier, "d MMMM").string(from: date)
+}
+
+/// Час останнього питання в списку розмов: сьогодні — годинник, вчора — «вчора», раніше — дата.
+func threadTime(_ iso: String) -> String {
+    guard let date = parseEventDate(iso) else { return "" }
+    if Calendar.current.isDateInToday(date) { return messageClock(iso) }
+    if Calendar.current.isDateInYesterday(date) { return Copy.chat_yesterday.lowercased() }
+    return formatter(zone: TimeZone.current.identifier, "d.MM").string(from: date)
 }
 
 private func calendar(_ event: Event) -> Calendar { calendar(zone: event.timeZone) }
@@ -643,6 +768,18 @@ func stubParts(_ event: Event, compact: Bool = false, medium: Bool = false) -> (
     return (formatter(event, "HH:mm").string(from: date), day)
 }
 
+/// День на великому квитку: «СЬОГОДНІ», «П'ЯТНИЦЯ, 19 ГРУДНЯ».
+func ticketDay(_ event: Event) -> String {
+    guard let date = parseEventDate(event.startsAt) else { return "" }
+    let now = nowInstant()
+    if event.isUnderway(now: now) { return stubParts(event).small }
+    let calendar = calendar(event)
+    if !event.hasEnded(now: now), calendar.isDateInToday(date) || calendar.isDateInTomorrow(date) {
+        return dayLabel(event, date, short: false).uppercased(with: ukrainian)
+    }
+    return formatter(event, "EEEE, d MMMM").string(from: date).uppercased(with: ukrainian)
+}
+
 func draftStubParts(at date: Date, zone: String) -> (big: String, small: String) {
     let calendar = calendar(zone: zone)
     let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: Date()), to: calendar.startOfDay(for: date)).day ?? 0
@@ -749,17 +886,24 @@ func sessionLabel(_ session: EventSession) -> (day: String, hour: String) {
             formatter(zone: session.timeZone, "HH:mm").string(from: date))
 }
 
-func eventScarce(_ event: Event) -> Bool {
-    guard let room = event.gathering, !event.isCancelled else { return false }
-    return room.isScarce
-}
-
 /// Ціни нема — «Ціну вкаже джерело», а не нуль.
 func listingPrice(_ listing: Listing) -> String { priceLabel(isFree: listing.isFree, price: listing.priceMin) }
 
 /// Точна, без «від»; nil — безкоштовно.
 func gatheringPrice(_ room: Gathering) -> String? {
     room.price.map { Copy.price_value(EventRules.shared.formatPrice(price: $0.int32Value)) }
+}
+
+/// Велике слово панелі гостя з ядра (`DetailScreenState.guestBar`).
+func detailBarText(_ bar: DetailBar) -> String {
+    switch bar {
+    case is DetailBarCancelled: Copy.cancelled
+    case is DetailBarYours: Copy.detail_bar_yours
+    case is DetailBarFree: Copy.listing_free
+    case let price as DetailBarPrice: Copy.price_value(EventRules.shared.formatPrice(price: price.amount))
+    case let from as DetailBarPriceFrom: priceLabel(isFree: nil, price: KotlinDouble(value: from.amount))
+    default: priceLabel(isFree: nil, price: nil)
+    }
 }
 
 func offerPrice(_ offer: Offer) -> String { priceLabel(isFree: offer.isFree, price: offer.priceMin) }

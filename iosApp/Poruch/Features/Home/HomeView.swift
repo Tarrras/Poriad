@@ -25,19 +25,28 @@ struct HomeView: View, Equatable {
     /// Нове поле після «Скасувати»: інакше набране, але ще не віддане нагору, повернулося б за паузу.
     @State private var searchEpoch = 0
     @State private var resultsLimit = homeResultsLimit
-    @State private var feedLimit = Int(HomeRules.shared.FEED_PAGE)
     @State private var citySearch = false
     @AppStorage("poruch.deckWeek") private var deckWeek = ""
     @State private var deck: DeckCards?
-    @State private var chipsPinned = false
+    @State private var world: HomeWorld = .afisha
 
     var body: some View {
         let view = self.view
-        // Поле з фільтрами поза ScrollView: `refreshable` стрічки діставався б горизонтальним рядам чипів
-        // (власний індикатор оновлення й вертикальне гойдання).
         VStack(spacing: 0) {
-            if searchActive(view) { header(view) }
-            feed(view).refreshable { await model.reloadAll() }
+            header(view)
+            if searchActive(view) {
+                page { search(view) }
+            } else {
+                // Поле й вкладки поза ScrollView: `refreshable` діставався б горизонтальним рядам чипів.
+                WorldTabs(world: $world, peopleCount: Int(view.openRooms))
+                    .padding(.horizontal, Space.page).padding(.top, 6)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                TabView(selection: $world) {
+                    page { afisha(view) }.tag(HomeWorld.afisha)
+                    page { people(view) }.tag(HomeWorld.people)
+                }
+                .tabViewStyle(.page(indexDisplayMode: .never))
+            }
         }
         .background(Palette.canvas.ignoresSafeArea())
         .statusBarBand()
@@ -65,80 +74,126 @@ struct HomeView: View, Equatable {
     private func header(_ view: HomeScreenState) -> some View {
         HomeHeader(
             view: view, searchActive: searchActive(view), searchEpoch: searchEpoch, focus: $searchFocused,
-            startSearch: startSearch, cancelSearch: cancelSearch, openCitySearch: { citySearch = true }, selectTime: narrow
+            startSearch: startSearch, cancelSearch: cancelSearch, openCitySearch: { citySearch = true }
         )
     }
 
-    private func feed(_ view: HomeScreenState) -> some View {
-        ScrollViewReader { proxy in ScrollView {
-            VStack(spacing: 0) {
-                Color.clear.frame(height: 0).id(homeTop)
-                if !searchActive(view) { header(view) }
-                VStack(alignment: .leading, spacing: Space.xxl) {
-                    if view.searching {
-                        SearchResults(view: view, resultsLimit: $resultsLimit, open: open, openMap: openMap)
-                    } else if searchActive(view) {
-                        EmptyState(
-                            glyph: PoruchIcons.search, title: Copy.search_hint_title,
-                            message: Copy.searching_scope("\(view.searchScope)")
-                        ).padding(.horizontal, Space.page).padding(.top, Space.section)
-                    } else {
-                        if !view.todayTickets.isEmpty { TodayTickets(tickets: view.todayTickets) }
-                        if view.ready {
-                            let people: HomePeopleSection? = view.withWhomPending ? nil : HomePeopleSection(
-                                view: view, open: open, showPeople: showPeople, createEvent: createEvent, openProfile: openProfile,
-                                compact: !view.peopleFirst
-                            )
-                            if view.peopleFirst, let people { people }
-                            HomePersonalSection(
-                                view: view, deckDue: deckWeek != view.deckWeek, open: open,
-                                openRequests: openRequests, openChat: openChat,
-                                openMyEvents: openMyEvents, openFollows: openFollows,
-                                openDeck: {
-                                    deckWeek = view.deckWeek
-                                    deck = DeckCards(events: view.deck)
-                                }
-                            )
-                            if !view.peopleFirst, view.feed.isEmpty, let people { people }
-                            HomeCityFeed(
-                                view: view, feedLimit: $feedLimit, open: open, showCity: showCity, openMap: openMap,
-                                chipsPinned: $chipsPinned, selectChip: { selectChip($0, proxy: proxy) },
-                                afterHeroes: view.peopleFirst ? nil : people.map { AnyView($0) }
-                            )
-                        } else {
-                            PoruchLoader().frame(maxWidth: .infinity).padding(.vertical, Space.section)
-                        }
-                    }
-                }.padding(.top, Space.md).padding(.bottom, Space.section)
+    private func page<Content: View>(@ViewBuilder _ content: @escaping () -> Content) -> some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    Color.clear.frame(height: 0).id(homeTop)
+                    content()
+                }
+                .padding(.bottom, Space.section)
                 .motion(value: view.ready)
             }
-        }
-        .morphScrollable()
-        .overlay(alignment: .top) {
-            if chipsPinned && !searchActive(view) {
-                FeedChipsRow(chips: view.chips, selected: view.feedFilter) { selectChip($0, proxy: proxy) }
-                    .padding(.top, Space.md).padding(.bottom, Space.sm)
-                    .background(Palette.canvas)
-                    .overlay(alignment: .bottom) { Divider().overlay(Palette.hairline) }
-                    .transition(.opacity)
+            .refreshable { await model.reloadAll() }
+            // Свій таббар не має системного «вгору» на повторний тап.
+            .onReceive(NotificationCenter.default.publisher(for: .homeScrollToTop)) { _ in
+                withMotion { proxy.scrollTo(homeTop, anchor: .top) }
             }
         }
-        // Свій таббар не має системного «вгору» на повторний тап.
-        .onReceive(NotificationCenter.default.publisher(for: .homeScrollToTop)) { _ in
-            withMotion { proxy.scrollTo(homeTop, anchor: .top) }
+    }
+
+    @ViewBuilder private func search(_ view: HomeScreenState) -> some View {
+        VStack(alignment: .leading, spacing: Space.xxl) {
+            if view.searching {
+                SearchResults(view: view, resultsLimit: $resultsLimit, open: open, openMap: openMap)
+            } else {
+                EmptyState(
+                    glyph: PoruchIcons.search, title: Copy.search_hint_title,
+                    message: Copy.searching_scope("\(view.searchScope)")
+                ).padding(.horizontal, Space.page).padding(.top, Space.section)
+            }
+        }.padding(.top, Space.md)
+    }
+
+    @ViewBuilder private func afisha(_ view: HomeScreenState) -> some View {
+        if !view.dayChips.isEmpty {
+            FeedChipsRow(chips: view.dayChips, selected: view.daySelected) { chip in
+                if chip != view.daySelected { withMotion { model.homeScreen.selectDay(chip) } }
+            }
+            .padding(.top, 2)
         }
+        if !view.todayTickets.isEmpty { TodayTickets(tickets: view.todayTickets).padding(.top, 14) }
+        if view.ready {
+            if view.offline && !view.feed.isEmpty { OfflineNote().padding(.horizontal, Space.page).padding(.top, 14) }
+            if let day = view.daySelected, !view.day.isEmpty {
+                DayPanel(view: view, day: day, open: open, showAll: showDay).padding(.top, 14)
+            }
+            HomePersonalSection(
+                view: view, deckDue: deckWeek != view.deckWeek, open: open,
+                openRequests: openRequests, openChat: openChat,
+                openMyEvents: openMyEvents, openFollows: openFollows,
+                openDeck: {
+                    deckWeek = view.deckWeek
+                    deck = DeckCards(events: view.deck)
+                }
+            ).padding(.top, 30)
+            CityGrid(view: view, open: open, showCity: showCity).padding(.top, 30)
+            if view.feed.isEmpty { feedState(view).padding(.top, Space.section) }
+        } else {
+            PoruchLoader().frame(maxWidth: .infinity).padding(.vertical, Space.section)
         }
     }
 
-    private func selectChip(_ chip: FeedFilter, proxy: ScrollViewProxy) {
-        let pinned = chipsPinned
-        narrow(chip)
-        if pinned { withMotion { proxy.scrollTo(homeFeedChips, anchor: .top) } }
+    @ViewBuilder private func feedState(_ view: HomeScreenState) -> some View {
+        if view.loading {
+            PoruchLoader().frame(maxWidth: .infinity)
+        } else if view.offline {
+            OfflineState(message: Copy.offline_home_hint)
+        } else if view.isEmpty {
+            EmptyState(
+                glyph: PoruchIcons.compass, title: Copy.nothing_here, message: Copy.nothing_here_hint,
+                actionLabel: Copy.find_on_map, action: openMap
+            )
+        }
     }
 
-    private func narrow(_ chip: FeedFilter) {
-        withMotion { model.homeScreen.selectFeedFilter(chip) }
-        feedLimit = Int(HomeRules.shared.FEED_PAGE)
+    @ViewBuilder private func people(_ view: HomeScreenState) -> some View {
+        if view.listedRooms > 0 || view.openRooms > 0 {
+            if view.openRooms > 0 {
+                PeopleCount(count: Int(view.openRooms)).padding(.horizontal, Space.page).padding(.top, 6)
+            }
+            VStack(spacing: 12) {
+                ForEach(view.people, id: \.event.id) { entry in
+                    PeopleTicket(event: entry.event) { self.open(entry.event.id, from: "home_people") }
+                }
+                ForEach(view.company, id: \.event.id) { entry in
+                    PeopleTicket(event: entry.event, reason: Copy.company_reason(Int(entry.count))) { self.open(entry.event.id, from: "home_company") }
+                }
+                if view.moreRooms {
+                    SecondaryButton(title: view.listedRooms == 0 ? Copy.find_on_map : Copy.home_all_count("\(view.openRooms)"), action: showPeople)
+                }
+                if !view.signedIn { guestLogin }
+            }
+            .padding(.horizontal, Space.page).padding(.top, 14)
+            PeoplePanel(world: $world) { createEvent("home_people") }.padding(.top, 30)
+        } else {
+            PeoplePanel(world: $world) { createEvent("home_people") }.padding(.top, 2)
+            if !view.signedIn { guestLogin.padding(.horizontal, Space.page).padding(.top, 14) }
+        }
+    }
+
+    private var guestLogin: some View {
+        Button(action: openProfile) {
+            HStack(spacing: Space.sm) {
+                PoruchIcon(glyph: PoruchIcons.lock, size: 16)
+                Text(Copy.guest_home_slim).font(PoruchFont.label)
+                Spacer(minLength: Space.sm)
+                PoruchIcon(glyph: PoruchIcons.chevronRight, size: 15)
+            }
+            .foregroundStyle(Palette.inkSecondary)
+            .padding(.horizontal, Space.xs).frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle(pressedScale: 1))
+    }
+
+    private func showDay() {
+        model.app.showDayOnMap(day: view.daySelected)
+        openMap()
     }
 
     /// Квитки, що кличуть `open`, мають мати `morphSource("\(from)/\(id)")`, інакше zoom виростає з центру екрана.
@@ -168,7 +223,6 @@ private struct HomeHeader: View {
     @Environment(\.appModel) private var appModel
     private var model: AppModel { appModel! }
     @State private var categoryPicker = false
-    let selectTime: (FeedFilter) -> Void
 
     /// Один рядок: у два шеврон (шлях, а не символ тексту) відставав від останнього слова.
     private var cityButton: some View {
@@ -197,9 +251,6 @@ private struct HomeHeader: View {
                         IconPill(glyph: PoruchIcons.search, label: Copy.search_scope("\(view.searchScope)"), action: startSearch)
                     }
                     .padding(.horizontal, Space.page)
-                    if !view.timeChips.isEmpty {
-                        FeedChipsRow(chips: view.timeChips, selected: view.feedTime, select: selectTime)
-                    }
                 }
             } else {
                 HStack(spacing: Space.md) {
@@ -216,7 +267,7 @@ private struct HomeHeader: View {
                 searchFilters
             }
         }
-        .padding(.top, searchActive ? Space.md : Space.xl).padding(.bottom, Space.md)
+        .padding(.top, searchActive ? Space.md : Space.xl).padding(.bottom, searchActive ? Space.md : 0)
         .motion(value: searchActive)
         .frame(maxWidth: .infinity, alignment: .leading)
     }

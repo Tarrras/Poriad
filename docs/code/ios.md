@@ -20,7 +20,8 @@ level up in [docs/](..), e.g. [design-system.md](../design-system.md), [analytic
 
 Generated files — edit the generator, not the output:
 
-- `App/Copy.swift` ← `tools/generate_copy.py` from `androidApp/src/main/res/values/strings.xml` (same keys as `R.string.*`; plurals via `ukrainianPlural`).
+- `App/Copy.swift` ← `tools/generate_copy.py` from `androidApp/src/main/res/values/strings.xml` (same keys as `R.string.*`; plurals via `ukrainianPlural`: the lowest-numbered `%N$d` is the count `n`, every other
+  positional argument is a parameter `aN-1`; an unnumbered `%s` in a plural is an error).
 - `DesignSystem/PoruchIcons.swift` ← `tools/generate_icons.py` (one geometry source for Compose and SwiftUI).
 - After adding/removing Swift files run `python3 tools/sync_xcode_sources.py` (rewrites the target's source list).
 
@@ -50,7 +51,10 @@ Every `observe(onChange)` returns a Kotlin `Subscription`; whoever stores it mus
   `start()`, `.background` calls `stop()`. `deinit` closes the subscription, cancels `NWPathMonitor` and
   closes the graph. The network monitor is started once in `init` because a cancelled `NWPathMonitor`
   cannot be restarted.
-- **Home / Explore / MyEvents screen models** have no `deinit`: they live as long as `AppModel`, and a
+- **Splash** (`SplashView` in `PoruchApp.swift`): the graph is built in `AppModel.init`, and the core starts the home
+  request there, so data loads under the splash. It plays the `intro` marker once, then loops `idle` until
+  `RootScreenModel.launchReady`, and leaves after 3.5 s whatever the state.
+- **Home / Explore / MyEvents / Profile screen models** have no `deinit`: they live as long as `AppModel`, and a
   `@MainActor` class cannot close the subscription from its nonisolated `deinit`. Do not create them per view.
 - **`DetailScreenModel`**: one per event screen, created in `EventDetailView.init` via
   `StateObject(wrappedValue:)` (evaluated once per view identity). Teardown is its `deinit` —
@@ -90,6 +94,14 @@ Each store emission is a new `AppState`, and every read of a Kotlin list crosses
 `RootView` ([PoruchApp.swift](../../iosApp/Poruch/App/PoruchApp.swift)) holds four explicit `NavigationPath`s
 (home, map, my events, profile) and a custom `PoruchTabBar`; the system tab bar is hidden.
 
+- `PoruchTabBar` is one dark ticket (`Palette.tabBar` in both themes, 64 pt, radius 22) with the «+» stub on the right
+  (`paint(.art)`, 66 pt, notches and perforation like `TicketShape`). The stub paint is a shape over the whole ticket,
+  and the tab row is clipped at the stub, so the spring overshoot of the selection hides under it. The selected tab
+  sits on one cream mini-ticket (`SelectedChip`) that moves by index with `.spring(response: 0.5, dampingFraction:
+  0.68)` and lands from −7° / 0.92 via `keyframeAnimator`; with Reduce Motion it jumps and «+» does not turn. The
+  shadow comes from a static shape behind the bar, so the moving chip does not re-render it. Labels grow up to
+  `.xxLarge`, never wider than the chip; above that only icons stay (Large Content Viewer keeps the names).
+
 - Explicit paths instead of `navigationDestination(isPresented:)`: after `dismiss()` SwiftUI did not always
   reset the binding. Jumps across tabs (`showMap`, push taps) reset paths themselves rather than calling
   `dismiss()` in the same transaction, which SwiftUI dropped.
@@ -115,12 +127,17 @@ Tokens mirror `androidApp/.../ui/Tokens.kt`; spec in [design-system.md](../desig
   iOS 18, and rasters never re-read dynamic colours. Text colours keep ≥ 4.5:1 contrast (`accentText` for small
   text). Category hues are lookup tables shared with Android.
 - **Type**: system font for UI text; Sofia Sans Condensed / Extra Condensed (`Fonts/`, SIL OFL) only for event
-  titles, headers, stub time and stamps. All custom fonts use `relativeTo:` to keep Dynamic Type.
-- **Spacing/shape**: `Space` (4-pt scale, `page` = 16), `Corner` (`pill` = 999), `Elevation` (single soft shadow).
+  titles, headers, stub time and stamps. All custom fonts use `relativeTo:` to keep Dynamic Type; a system font at
+  the preview's exact size goes through `.textFont(size, weight)` (a `@ScaledMetric` relative to the nearest style),
+  never `.font(.system(size:))`.
+- **Spacing/shape**: `Space` (4-pt scale, `page` = 16), `Corner` (`pill` = 999, `panel` = 28), `Elevation` (single
+  soft shadow). A panel floating over content (sticky bar, toast, ready bar, map card, wallet ticket) uses
+  `.floating()` (`Palette.shadowFloat`); colours outside the palette (stamp inks, paper rule, settings switch) live
+  in `Palette` too.
 - **Motion**: `Motion.quick` (≤ 220 ms easeInOut) and `Motion.spring`. Animate via `withMotion {}` and
   `.motion(value:)`, which respect Reduce Motion.
 - **Accessibility**: `tapTarget()` gives ≥ 44 pt and must sit inside the button label (SwiftUI ignores padding
-  outside it). Dynamic Type is capped only where layout would break (tab bar at `.large`, ticket stubs, map
+  outside it). Dynamic Type is capped only where layout would break (tab bar labels at `.xxLarge`, then icons only; ticket stubs, map
   cards, badges); accessibility sizes switch rails/grids to one column. Banners and deck answers are announced
   to VoiceOver.
 - **Components**: tickets (`Ticket`, `TicketShape`, `StampDrop`), cards (`EventCard`, `EventHeroCard`,
@@ -129,6 +146,100 @@ Tokens mirror `androidApp/.../ui/Tokens.kt`; spec in [design-system.md](../desig
   (`.coachTarget` + `.coachMarks`). Imported listings must always show their source.
 - Status-bar inset is measured from the window (`tracksStatusBarInset`), not with a `GeometryReader` wrapper
   (broke horizontal rails, caused AttributeGraph cycles).
+
+### Live «Корінець»
+
+The app follows the approved preview v3 ([design-live.md](../design-live.md), `.impeccable/mocks/live-app/`).
+Rules every live component keeps: it moves only on real data, only while visible, a touch stops a loop for good, and
+Reduce Motion shows the final frame. Screen transitions stay standard (`NavigationStack`, `.sheet`, swipe back).
+
+- **Tokens** (`DesignSystem.swift`): `Palette.paper` / `paperInk` / `paperInkSoft` are the cream ticket face and its
+  print in both themes; `paint(category)` / `paintInk(category)` are the genre paint and the print that sits on it;
+  `PanelTone` (`.deep`, orange, blue, yellow, violet) gives the big panels' fill and text.
+- **Components** ([Live.swift](../../iosApp/Poruch/DesignSystem/Live.swift)): `liveWhileVisible` (on screen,
+  ≥ 35 % inside the scroll view by an `onGeometryChange` frame check on every version — iOS 18's
+  `onScrollVisibilityChange` together with `onAppear` marked items below the fold as visible — and the scene active;
+  `PeoplePanel` also stops under `homeCovered` sheets and on the other home world), `CountdownChip` (a `TimelineView` that
+  ticks once a minute, every second in the last hour, and stops off screen), `RollingNumber`, `SeatDots` /
+  `SeatMeter` from the core `SeatLayout` (seats taken outside Poriad are a muted fill, never an outline, so they don't
+  read as free), `GoingStamp`, `InkStamp` («Ви організатор» / «За посиланням»: ink, slaps in 620 ms after the ticket
+  appears), `GenreTag`, `StubTicket` (paint stub with the time + cream
+  face), `FlowRow`. VoiceOver reads the countdown and the seats as one sentence each
+  (`countdownText`, `seatsSentence`); tickets combine into one element via `ticketAccessibility`.
+- **Detail** (`DetailHero.swift`; sections split by area: `DetailGuestSections`, `DetailStickyBar`, `DetailListing`,
+  `DetailSafety`, the rest in `EventDetailView+Sections`): the big ticket with perforation, live countdown, seats and the going stamp.
+  The sticky bar's big word is `DetailScreenState.guestBar` from the core (`detailBarText`); under it a listing with a
+  price shows where tickets come from (`badge`), otherwise the state hint (`seatsSummary`), as on Android.
+- **Home** (`HomeWorlds.swift`): two worlds. Both big counts are `BigCount`: the number shares its baseline with the
+  caption's last line, and each caption line is its own `Text` in a frame one line high (0.98 / 1.02 of the size, as in
+  the preview), since iOS 17 cannot set line height below the font's own. «Афіша» is the day panel (`dayChips`, `day`, `dayCount` from the core)
+  with a rail of tickets; «Від людей» puts the city's open meetups first (count, tickets, «Усі N»), then the orange
+  panel with the fan of example meetups; with no meetups the fan stands alone on top. The fan deals once per app
+  launch and only when on screen; seat filling and the tour also run only on screen. Each fan ticket is one
+  `drawingGroup` layer with a paper drop (`StubTicket(drop:)`, an offset silhouette, no blur), its content does not
+  animate on a regroup and it does not shrink on press: a blurred shadow or animated content on a rotating ticket was
+  re-rasterized every frame and dropped frames (same approach as Android). Accessibility sizes switch rails
+  to wrapped text and grids to one column.
+- **Map** (`EventMap.swift`, pin bitmaps in `MapImages.swift`): stub pins, a glow per genre, 3D buildings in tilt only, light columns over events that
+  are underway, the «Встигнути з» carousel.
+- **Create** (`CreateLive.swift`): the choice sheet, the draft ticket above the form, template mini-tickets, the
+  readiness bar.
+- **My Events** ([MineLive.swift](../../iosApp/Poruch/Features/MyEvents/MineLive.swift)): the nearest event is a big
+  panel (violet if you go, blue if you organize, with `MyEventsScreenState.queueOf` for queue seats and the first join
+  request), the rest are stub rows, past ones are cards with one action, wallet tickets are a stack that spreads on
+  touch.
+- **Organizer detail** ([OrgDetail.swift](../../iosApp/Poruch/Features/Detail/OrgDetail.swift)): when
+  `DetailScreenState.organizer` and the event is not a listing, `EventDetailView` shows `orgSections` instead of the
+  guest sections: the hall (`HallSeats` from `seats`: via Poriad = paint + initial, or a person glyph when the name
+  is not known, i.e. attendees not loaded or past the list; outside Poriad = muted fill + glyph; queue seats after a
+  dash; faces), join requests as tickets (decline : approve = 1 : 1.35; decline after confirmation), questions, the chat card (`chatUnread`), ratings once it ended, facts,
+  then edit / cancel (edit only before the start, from full details). The sticky bar shows `orgBar` from the core (seats left or the queue),
+  and its button is promote / share with a friend, «Повторити» after the end (`canRepeat`, `repeatDraft`) or a disabled
+  «Скасовано».
+- **Chat** ([ChatView.swift](../../iosApp/Poruch/Features/Detail/ChatView.swift)): the header carries the event stub
+  (day and time); `ChatRoute.fromDetail` makes a tap go back instead of opening the details a second time. Messages of
+  one author within 5 minutes form a group: name on the first (not in a question thread), avatar and time on the last.
+  For a guest the organizer's messages get the genre tint and the «Організатор» badge. A long press opens a sheet
+  (copy, report, block, delete with the confirmation inside the sheet); report and block open after it closes
+  (`afterMenu` in `onDismiss`), since SwiftUI drops a second presentation in the same transaction. VoiceOver gets the
+  same actions through the rotor. New messages rise in with `Motion.bounce`; Reduce Motion skips it.
+- **Profile** ([ProfilePass.swift](../../iosApp/Poruch/Features/Account/ProfilePass.swift),
+  [ProfileGame.swift](../../iosApp/Poruch/Features/Account/ProfileGame.swift)): `ProfileScreenModel`
+  (`ProfilePresentation.swift`) wraps the shared
+  `ProfilePresenter`; the screen computes nothing and reads no `AppModel.state`: account, recovery, age, follows and
+  interests come in `ProfileScreenState` (a guest gets them too). The pass is a cream `TicketShape` with a stub in the paint of
+  `pass.color`: level number (`ordinal + 1`, «0» before the first stub) and its name; a guest gets «№» and the sign-in
+  button. The tape fills once per launch. The blue organizer panel appears only when `organizer != null` and sets
+  `RootScreenModel.showOrganizing`, which switches «Мої події» to «Організовую». Stubs drop as a pile once per launch when
+  first visible (`liveWhileVisible`); the pile is a `ZStack` of only its top spots, and a tap swaps it for a lazy
+  horizontal strip of the whole history (`matchedGeometryEffect` carries the top stubs over); «Стосом» folds them back; each stub is one `drawingGroup` layer with an unblurred drop, like the fan on Home. A stub without `eventId` opens its wallet ticket.
+  Stamps cycle four inks among the earned ones; a tap slams an earned stamp again (none under Reduce Motion). The
+  gear opens `SettingsView` (switches, password, blocked list, about, sign out with a confirmation sheet, delete).
+  «Так вас бачать» (`EditProfileSheet`) shows a live person card above the fields.
+- **Sign-in** ([AuthView.swift](../../iosApp/Poruch/Features/Account/AuthView.swift)): the violet `AuthTicket` appears
+  only where there is something to write on it: code, age, name and «Готово». Email, password, recovery, «Лист уже в
+  дорозі» and `NewPasswordView` have a plain `AuthHeader`, and the first step fits an 844 pt screen without scrolling.
+  The step is derived from the session (`askBirthDate`, `askName`, `finished`) and local flags. The ticket prints top
+  to bottom when it appears (an animated `clipShape`, not `.mask`: under the mask the code digits past the fourth
+  stopped drawing; −14 pt offset, 0.5 opacity, 550 ms) and stays the same view for the following
+  steps. The code step has `AccountRules.CODE_DIGITS` cells in the stub over an invisible `.oneTimeCode` field (up to 10
+  digits; cells shrink to fit 320 pt) and submits on the last one; a right code tears the stub off and drops the «Ви з нами» stamp. After Apple, Google, a password or a new password the
+  ticket prints straight on the next step and the stamp drops about 600 ms later. `InvalidCode` shakes the ticket and
+  shows the error under it instead of the banner. With Reduce Motion the ticket and stamp appear at once. The sheet
+  does not close by itself: the last step is «Готово» with «Далі». The new-password sheet is held by local state, so
+  it stays open after saving and prints its own «Готово» ticket.
+
+### Onboarding with roles
+
+`OnboardingView` takes its path from the core: `OnboardingFlow.steps(purpose, canFollow, askPush)`. «Що вас сюди
+привело?» sets a `Purpose`; `find` goes through interests, times and follows, the others through `kind` /
+`startSmall` / `often` / `tools`. The push step appears only when `NotificationPermission.askable()`.
+Each step reports `onboardingStep(step, detail)`. For roles with `endsInCreate`, `finishOnboarding(... start:)` puts a
+`CreateStart` into `AppState.createStart`; `RootView` watches its mirror `RootScreenModel.createStart`, takes it
+(`createStartTaken()`) and opens `EventEditor` with
+the template, seats, address-for-members and approval already set (`CreateStart.applyTo` from the core in
+`EventEditorModel.begin`, skipped when a draft is being edited or repeated). Demo cards on the `tools` and push steps (`OnboardingRoles.swift`) are illustrations with
+fixed copy, hidden from VoiceOver where they repeat the text.
 
 ## Platform services
 
@@ -167,9 +278,10 @@ ID token bound to a nonce from `idTokenNonce()`. `AppleReauthorization` gets a f
 account deletion so the server can revoke Apple tokens. Email uses one-time codes (resend ≥ 60 s).
 
 **Analytics & crashes**. Events come from Kotlin through `PoruchAnalytics.shared.sink` (Firebase, plus
-Amplitude in prod only); the profile opt-out flows through `PoruchAnalytics.shared.collection`, which is called
-immediately with the current value. Amplitude network autocapture is off (URLs carry ids); Session Replay masks
-all text, and avatars are blocked explicitly (`amp_setBlocked`). Crashlytics non-fatals group by `NSError.domain`
+Amplitude in prod only, set up in a main-actor `Task` after launch, so the first events reach only Firebase); the
+profile opt-out flows through `PoruchAnalytics.shared.collection`, which is called
+immediately with the current value. Amplitude network autocapture is off (URLs carry ids); Session Replay records
+20 % of sessions (`sampleRate: 0.2`) and masks all text, and avatars are blocked explicitly (`amp_setBlocked`). Crashlytics non-fatals group by `NSError.domain`
 and carry only a safe summary. No names or free text go to analytics or logs.
 
 **Media & files**. `CachedImage`/`ThumbnailCache` downsample with ImageIO into an `NSCache` (64 MB + 32 MB

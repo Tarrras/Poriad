@@ -123,3 +123,44 @@ struct SecondaryButton: View {
         .disabled(!enabled)
     }
 }
+
+/// Головна дія живого «Корінця»: чорнило з полотняним друком, голос квитка.
+struct InkButton: View {
+    let title: String
+    var enabled = true
+    /// На всю ширину й 58 pt — кнопки онбордингу.
+    var wide = false
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Text(title).font(PoruchFont.ticket(20, .title3)).lineLimit(2).multilineTextAlignment(.center)
+                .foregroundStyle(enabled ? Palette.onBrand : Palette.inkTertiary)
+                .padding(.horizontal, 22).frame(maxWidth: wide ? .infinity : nil, minHeight: wide ? 58 : 52)
+                .background(enabled ? Palette.ink : Palette.brandContainer, in: buttonShape)
+        }
+        .buttonStyle(PressableStyle())
+        .disabled(!enabled)
+    }
+}
+
+/// Друга дія: поверхня з обведенням чорнилом 2 pt.
+struct OutlineButton: View {
+    let title: String
+    var glyph: PoruchGlyph?
+    var enabled = true
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: Space.sm) {
+                if let glyph { PoruchIcon(glyph: glyph, size: 18) }
+                Text(title).font(PoruchFont.ticket(18, .headline)).lineLimit(2).multilineTextAlignment(.center)
+            }
+            .foregroundStyle(enabled ? Palette.ink : Palette.inkTertiary)
+            .padding(.horizontal, Space.xxl).frame(minHeight: 52).frame(maxWidth: .infinity)
+            .background(Palette.surface, in: buttonShape)
+            .overlay(buttonShape.strokeBorder(enabled ? Palette.ink : Palette.hairline, lineWidth: 2))
+        }
+        .buttonStyle(PressableStyle())
+        .disabled(!enabled)
+    }
+}

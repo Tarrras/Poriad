@@ -97,8 +97,30 @@ def write_swift() -> None:
     lines.append("    // ---- Множини: `one` / `few` / `many` за українським правилом, число підставляється замість %d.")
     for name, items in plurals:
         forms = [items.get(q, items.get("other", "")) for q in ("one", "few", "many")]
-        forms_swift = ", ".join(swift_literal(PLACEHOLDER.sub("\0", f)).replace("\0", "\\(n)") for f in forms)
-        lines.append(f"    static func {ident(name)}(_ n: Int) -> String {{ ukrainianPlural(n, {forms_swift}) }}")
+        found = [(int(p) if p else None, kind) for f in forms for p, kind in PLACEHOLDER.findall(f)]
+        if any(kind == "s" and p is None for p, kind in found):
+            raise SystemExit(f"{name}: %s без номера позиції — у множині пишіть %N$s")
+        # Кількість — перший %d (найменший номер позиції); решта позиційних (d чи s) — параметри a{N-1}:
+        # «Ще %1$d вільне з %2$d» → (n, a1), «До «%1$s» — ще %2$d корінці» → (n, a0).
+        counts = sorted({p for p, kind in found if kind == "d" and p is not None})
+        count_at = counts[0] if counts else None
+        texts = sorted({p - 1 for p, kind in found if p is not None and p != count_at})
+
+        def fill(match: re.Match) -> str:
+            position = int(match.group(1)) if match.group(1) else None
+            if match.group(2) == "d" and position in (None, count_at):
+                return "\0n\0"
+            return "\0%d\0" % (position - 1)
+
+        def swift_form(form: str) -> str:
+            literal = swift_literal(PLACEHOLDER.sub(fill, form)).replace("\0n\0", "\\(n)")
+            for index in texts:
+                literal = literal.replace("\0%d\0" % index, "\\(a%d)" % index)
+            return literal
+
+        forms_swift = ", ".join(swift_form(f) for f in forms)
+        params = "".join(f", _ a{i}: String" for i in texts)
+        lines.append(f"    static func {ident(name)}(_ n: Int{params}) -> String {{ ukrainianPlural(n, {forms_swift}) }}")
     lines.append("}")
     TARGET.write_text("\n".join(lines) + "\n")
     print(f"{len(strings)} рядків + {len(plurals)} множин → {TARGET.relative_to(ROOT)}")

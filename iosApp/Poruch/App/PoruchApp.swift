@@ -37,7 +37,7 @@ import GoogleSignIn
     var body: some Scene {
         WindowGroup {
             RootView().environmentObject(model).environment(\.appModel, model).tint(Palette.brand)
-                .overlay { SplashView() }
+                .overlay { SplashView(root: model.root) }
                 .onOpenURL { url in
                     if url.isFileURL {
                         TicketFiles.intake(model) { await TicketFiles.load(url, app: model.app, origin: "share") }
@@ -62,15 +62,19 @@ import GoogleSignIn
     }
 }
 
+/// Вступ грає раз; якщо головна ще без відповіді — петля `idle`, доки `launchReady` (не довше 3,5 с від появи).
 private struct SplashView: View {
+    let root: RootScreenModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var done = false
     @State private var titled = false
+    @State private var idle = false
     var body: some View {
         if !done, !reduceMotion {
             ZStack {
                 Palette.canvas.ignoresSafeArea()
-                BrandAnimation(name: "Splash", loop: false, onFinish: finish).frame(width: 280, height: 280)
+                BrandAnimation(name: "Splash", marker: idle ? "idle" : "intro", loop: idle, onFinish: introEnded)
+                    .frame(width: 280, height: 280)
                     // Оверлеєм, не в стовпці: мапа лишається точно в центрі, як на екрані запуску.
                     .overlay(alignment: .bottom) {
                         VStack(spacing: Space.xs) {
@@ -82,25 +86,34 @@ private struct SplashView: View {
                     }
             }
             .transition(.asymmetric(insertion: .identity, removal: .scale(scale: 2.4).combined(with: .opacity)))
+            .onChange(of: root.launchReady) { _, ready in if ready && idle { finish() } }
             .task {
-                try? await Task.sleep(for: .milliseconds(950))
+                try? await Task.sleep(for: .milliseconds(750))
                 withAnimation(.easeOut(duration: 0.4)) { titled = true }
-                // Страховка, якщо анімація не відіграла.
-                try? await Task.sleep(for: .seconds(2.5))
+                // Страховка: мережа висить чи анімація не відіграла.
+                try? await Task.sleep(for: .milliseconds(2750))
                 finish()
             }
         }
     }
 
-    private func finish() { withAnimation(.easeIn(duration: 0.45)) { done = true } }
+    private func introEnded() {
+        guard !idle else { return }
+        if root.launchReady { finish() } else { idle = true }
+    }
+
+    private func finish() {
+        guard !done else { return }
+        withAnimation(.easeIn(duration: 0.45)) { done = true }
+    }
 }
 
 private func tabItems(waiting: Int, newFollows: Bool) -> [TabItem] {
     [
-        TabItem(id: 0, label: Copy.home, glyph: PoruchIcons.home),
-        TabItem(id: 1, label: Copy.map, glyph: PoruchIcons.map),
-        TabItem(id: 2, label: Copy.my_events, glyph: PoruchIcons.calendar, badge: waiting),
-        TabItem(id: 3, label: Copy.profile, glyph: PoruchIcons.person, dot: newFollows)
+        TabItem(id: 0, label: Copy.home, glyph: PoruchIcons.tabHome, selectedGlyph: PoruchIcons.tabHomeOn),
+        TabItem(id: 1, label: Copy.map, glyph: PoruchIcons.tabMap, selectedGlyph: PoruchIcons.tabMapOn),
+        TabItem(id: 2, label: Copy.my_events, glyph: PoruchIcons.tabMine, selectedGlyph: PoruchIcons.tabMineOn, badge: waiting),
+        TabItem(id: 3, label: Copy.profile, glyph: PoruchIcons.tabProfile, selectedGlyph: PoruchIcons.tabProfileOn, dot: newFollows)
     ]
 }
 
@@ -110,8 +123,10 @@ struct RootView: View {
     private var model: AppModel { appModel! }
     private var root: RootScreenModel { model.root }
     @State private var tab = 0
+    @State private var newPassword = false
     @State private var creating = false
     @State private var choosingCreate = false
+    @State private var createStart: CreateStart?
     @State private var tabBarHidden = false
     /// Явні шляхи, не `navigationDestination(isPresented:)`: після `dismiss()` SwiftUI не завжди скидав біндінг.
     @State private var homePath = NavigationPath()
@@ -237,13 +252,13 @@ struct RootView: View {
                         openFollows: { homePath.append(FollowsRoute()) }
                     )
                     .equatable()
-                    .environment(\.homeCovered, deck != nil || (newcomer && !deckDone) || digestAsk || creating
+                    .environment(\.homeCovered, deck != nil || (newcomer && !deckDone) || digestAsk || creating || choosingCreate
                         || !homePath.isEmpty || tab != 0 || root.shownTicket != nil)
                     .safeAreaPadding(.bottom, 92)
                     .toolbar(.hidden, for: .tabBar)
                     // Пуш ставить нову подію в той самий слот стосу: без `.id` SwiftUI лишав екран попередньої з її станом.
                     .navigationDestination(for: EventRoute.self) { EventScreen(route: $0) }
-                    .navigationDestination(for: ChatRoute.self) { ChatView(eventID: $0.id, thread: $0.thread).id($0) }
+                    .navigationDestination(for: ChatRoute.self) { ChatView(eventID: $0.id, thread: $0.thread, fromDetail: $0.fromDetail).id($0) }
                     .navigationDestination(for: FollowsRoute.self) { _ in FollowsView() }
                     .navigationDestination(for: ArtistRoute.self) { ArtistView(route: $0) }
                 }.tag(0)
@@ -254,7 +269,7 @@ struct RootView: View {
                     ).equatable().toolbar(.hidden, for: .tabBar)
                         .navigationDestination(for: ArtistRoute.self) { ArtistView(route: $0) }
                         .navigationDestination(for: EventRoute.self) { EventScreen(route: $0) }
-                        .navigationDestination(for: ChatRoute.self) { ChatView(eventID: $0.id, thread: $0.thread).id($0) }
+                        .navigationDestination(for: ChatRoute.self) { ChatView(eventID: $0.id, thread: $0.thread, fromDetail: $0.fromDetail).id($0) }
                 }.tag(1)
                 NavigationStack(path: $minePath) {
                     MyEventsView(
@@ -264,17 +279,21 @@ struct RootView: View {
                         .equatable()
                         .safeAreaPadding(.bottom, 92).toolbar(.hidden, for: .tabBar)
                         .navigationDestination(for: EventRoute.self) { EventScreen(route: $0) }
-                        .navigationDestination(for: ChatRoute.self) { ChatView(eventID: $0.id, thread: $0.thread) }
+                        .navigationDestination(for: ChatRoute.self) { ChatView(eventID: $0.id, thread: $0.thread, fromDetail: $0.fromDetail) }
                         .navigationDestination(for: ArtistRoute.self) { ArtistView(route: $0) }
                 }.tag(2)
                 NavigationStack(path: $profilePath) {
                     ProfileView(
                         openFollows: { profilePath.append(FollowsRoute()) }, openPlaces: { profilePath.append(PlacesRoute()) },
-                        createEvent: { startCreating(from: "profile") }
+                        openInterests: { profilePath.append(InterestsRoute()) }, openSettings: { profilePath.append(SettingsRoute()) },
+                        openEvent: { profilePath.append(EventRoute(id: $0)) }
                     )
                         .safeAreaPadding(.bottom, 92).toolbar(.hidden, for: .tabBar)
                         .navigationDestination(for: FollowsRoute.self) { _ in FollowsView() }
                         .navigationDestination(for: PlacesRoute.self) { _ in MyPlacesView() }
+                        .navigationDestination(for: InterestsRoute.self) { _ in InterestsView() }
+                        .navigationDestination(for: SettingsRoute.self) { _ in SettingsView() }
+                        .navigationDestination(for: BlockedRoute.self) { _ in BlockedView() }
                         .navigationDestination(for: ArtistRoute.self) { ArtistView(route: $0) }
                         .navigationDestination(for: EventRoute.self) { EventScreen(route: $0) }
                 }.tag(3)
@@ -282,11 +301,10 @@ struct RootView: View {
             .toolbar(.hidden, for: .tabBar)
             .onPreferenceChange(HidesTabBarKey.self) { hidden in tabBarHidden = hidden }
             if !tabBarHidden {
-                PoruchTabBar(items: tabItems(waiting: root.waitingEvents, newFollows: root.newFollows), selection: $tab, reselect: reselectTab) {
-                    CreateButton { startCreating(from: "fab") }.coachTarget(.create)
-                }
-                // Як системний таббар: підписи не ростуть з Dynamic Type, інакше чотири вкладки не вміщаються.
-                .dynamicTypeSize(...DynamicTypeSize.large)
+                PoruchTabBar(
+                    items: tabItems(waiting: root.waitingEvents, newFollows: root.newFollows), selection: $tab, reselect: reselectTab,
+                    createLabel: tab == 3 ? Copy.create : Copy.pass_org_create
+                ) { startCreating(from: "fab") }
                 .padding(.bottom, Space.sm)
                 // Під клавіатурою, а не над нею: інакше закриває результати пошуку.
                 .ignoresSafeArea(.keyboard, edges: .bottom)
@@ -330,14 +348,26 @@ struct RootView: View {
         .environment(\.openMap, showMap)
         .environment(\.morphSpace, morphs ? morph : nil)
         .createChoice(isPresented: $choosingCreate, app: model.app, own: { creating = true }, afisha: showMap)
-        .sheet(isPresented: $creating) { EventEditor(event: nil, app: model.app, home: model.state) }
-        .sheet(isPresented: Binding(get: { root.passwordRecovery }, set: { _ in })) { NewPasswordView() }
+        .sheet(isPresented: $creating, onDismiss: { createStart = nil }) {
+            EventEditor(event: nil, app: model.app, home: model.state, start: createStart)
+        }
+        // Онбординг творця кінчається в редакторі; `initial`, бо стан приходить разом із появою застосунку.
+        .onChange(of: root.createStart, initial: true) { _, start in
+            guard let start else { return }
+            model.app.createStartTaken()
+            model.app.createStarted(from: "onboarding")
+            createStart = start
+            creating = true
+        }
+        // Шторка лишається після збереження: на ній друкується «Готово», закриває «Далі».
+        .onChange(of: root.passwordRecovery, initial: true) { _, on in if on { newPassword = true } }
+        .sheet(isPresented: $newPassword) { NewPasswordView() }
         .sheet(
             item: Binding(get: { root.ticketIntake.flatMap { $0.local ? nil : $0 } }, set: { root.ticketIntake = $0 }),
             onDismiss: { if let next = root.ticketNext { root.ticketNext = nil; root.shownTicket = next } }
         ) { TicketIntakeSheet(intake: $0) }
-        .onChange(of: root.ticketAdded) { _, added in
-            guard added else { return }
+        .onChange(of: root.ticketAdded || root.showOrganizing) { _, show in
+            guard show else { return }
             tab = 2
             minePath = NavigationPath()
         }

@@ -207,52 +207,12 @@ struct CountBadge: View {
     }
 }
 
-struct EventRow: View {
-    let event: Event
-    var unread: Int = 0
-    var waitlisted = false
-    var note: String? = nil
-    var chevron = true
-    var status: (String, BadgeTone, PoruchGlyph?)? = nil
-    var body: some View {
-        HStack(spacing: Space.md) {
-            StubTile(event: event)
-            VStack(alignment: .leading, spacing: Space.xs) {
-                Text(event.displayTitle).font(PoruchFont.brandTitle3).foregroundStyle(Palette.ink)
-                    .multilineTextAlignment(.leading).lineLimit(2)
-                if let note { Text(note).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary).lineLimit(1) }
-                else {
-                    if let badge = status ?? eventState(event, waitlisted: waitlisted) {
-                        TicketStamp(text: badge.0, tone: badge.1, glyph: badge.2).padding(.top, 2)
-                    }
-                    if let moved = movedLine(event) {
-                        moved.font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary).lineLimit(1).minimumScaleFactor(0.8)
-                    }
-                    EventDescriptor(event: event)
-                    if let listing = event.listing, !listing.isWithdrawn {
-                        Text(listing.badge).font(PoruchFont.overline)
-                            .foregroundStyle(Palette.inkTertiary).lineLimit(1)
-                    }
-                }
-            }
-            Spacer(minLength: 0)
-            if unread > 0 { CountBadge(count: unread) }
-            if chevron {
-                PoruchIcon(glyph: PoruchIcons.chevronRight, size: 15).foregroundStyle(Palette.inkTertiary)
-            }
-        }
-        .padding(.vertical, Space.md)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore).accessibilityLabel(ticketA11yLabel(event, state: note ?? (status ?? eventBadge(event, waitlisted: waitlisted))?.0))
-        .accessibilityValue(unread > 0 ? Copy.unread_messages_a11y("\(unread)") : "")
-    }
-}
-
 let mapCardHeight: CGFloat = 112
 
 /// Росте з Dynamic Type, але не більше ніж у 1.6 раза.
 func scaledMapCardHeight(_ scaled: CGFloat) -> CGFloat { min(max(scaled, mapCardHeight), mapCardHeight * 1.6) }
 
+/// Квиток каруселі мапи з превʼю: кремове обличчя, корінець ліворуч з часом і відліком.
 struct EventMapCard: View {
     @ScaledMetric(relativeTo: .body) private var cardHeight = mapCardHeight
     let event: Event
@@ -261,38 +221,47 @@ struct EventMapCard: View {
     var onSave: (() -> Void)?
     var elevation = Elevation.raised
     let action: () -> Void
+
+    private var tag: String {
+        if let room = event.gathering, !room.organizerName.isEmpty { return "\(Copy.from_people) · \(room.organizerName)" }
+        return categoryName(event.category)
+    }
+
     var body: some View {
+        let parts = stubParts(event, medium: true)
         Button(action: action) {
-            Ticket(
-                stubColor: ticketStub(event), stubLength: 80, radius: Corner.lg, surface: Palette.surfaceRaised,
-                outline: focused ? (Palette.ink, StrokeStyle(lineWidth: 2)) : nil
-            ) {
-                HStack(spacing: Space.md) {
-                    EventThumbnail(event: event, maxDimension: 76)
-                        .frame(width: 76, height: 76)
-                        .clipShape(RoundedRectangle(cornerRadius: Corner.sm, style: .continuous))
-                    VStack(alignment: .leading, spacing: Space.xs) {
-                        Text(event.displayTitle).font(PoruchFont.brandTitle3).foregroundStyle(Palette.ink)
-                            .multilineTextAlignment(.leading).lineLimit(2)
-                        if let badge = eventState(event) { TicketStamp(text: badge.0, tone: badge.1, glyph: badge.2) }
-                        else if let artists = artistsLine(event) { MetaLine(glyph: PoruchIcons.person, text: artists) }
-                        else { EventDescriptor(event: event) }
-                        if let price = event.gathering.flatMap(gatheringPrice) { MetaLine(glyph: PoruchIcons.ticket, text: price) }
+            StubTicket(paint: ticketStub(event), stub: 86, radius: 18, drop: elevation != Elevation.flat) {
+                VStack(spacing: 6) {
+                    Text(parts.big).font(PoruchFont.figure(30, .title)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+                    if countdownLine(event) != nil {
+                        CountdownChip(event: event, withinDays: CountdownCompanion.shared.TICKET_DAYS)
+                    } else {
+                        Text(parts.small).font(PoruchFont.ticket(12, .caption)).kerning(0.5).lineLimit(2)
+                            .multilineTextAlignment(.center).minimumScaleFactor(0.7)
                     }
-                    Spacer(minLength: 0)
                 }
-                .padding(.leading, Space.md).padding(.trailing, Space.sm)
-                .frame(height: scaledMapCardHeight(cardHeight))
-            } stub: {
-                VStack(spacing: Space.xs) {
-                    if let onSave { SaveButton(saved: saved, action: onSave) }
-                    StubTime(event: event, compact: onSave != nil, showsGenre: false)
+                .foregroundStyle(ticketStubInk(event))
+                .padding(.horizontal, 4)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            } content: {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(tag.uppercased()).font(PoruchFont.ticket(12, .caption)).kerning(1)
+                        .foregroundStyle(Palette.paperInkSoft).lineLimit(1)
+                    Text(event.displayTitle).font(PoruchFont.ticket(20, .headline)).foregroundStyle(Palette.paperInk)
+                        .multilineTextAlignment(.leading).lineLimit(2)
+                    if let badge = eventState(event) {
+                        TicketStamp(text: badge.0, tone: badge.1, glyph: badge.2)
+                    } else {
+                        Text(eventPlace(event, withCity: false)).font(PoruchFont.caption.weight(.medium))
+                            .foregroundStyle(Palette.paperInkSoft).lineLimit(1)
+                    }
                 }
+                .padding(.horizontal, 14)
             }
-            .lifted(elevation)
+            .frame(height: scaledMapCardHeight(cardHeight))
         }
         .buttonStyle(PressableStyle())
-        .ticketAccessibility(event, state: eventState(event)?.0, saved: saved, onSave: onSave)
+        .ticketAccessibility(event, state: [eventState(event)?.0, countdownLine(event)].compactMap { $0 }.joined(separator: ", "), saved: saved, onSave: onSave)
         .accessibilityAddTraits(focused ? .isSelected : [])
     }
 }

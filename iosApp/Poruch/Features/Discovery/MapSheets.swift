@@ -37,7 +37,7 @@ struct FiltersView: View {
                             Text(Copy.home_with_whom).font(PoruchFont.bodyText).foregroundStyle(Palette.ink)
                             Text(Copy.from_people_hint).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
                         }
-                    }.tint(Palette.brand)
+                    }.tint(Palette.settingsOn)
                 }
                 .padding(.horizontal, Space.page)
                 .padding(.vertical, Space.lg)

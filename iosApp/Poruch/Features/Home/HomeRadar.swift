@@ -15,11 +15,12 @@ func radarLine(_ row: ArtistRadar) -> String {
 }
 
 struct RadarPickerSheet: View {
-    @EnvironmentObject private var model: AppModel
+    @Environment(\.appModel) private var appModel
+    private var model: AppModel { appModel! }
     @Environment(\.dismiss) private var dismiss
     @State private var picked: [String: PopularArtist] = [:]
 
-    private var artists: [PopularArtist]? { model.state?.popularArtists }
+    private var artists: [PopularArtist]? { model.root.popularArtists }
 
     var body: some View {
         ScrollView {
@@ -57,18 +58,21 @@ struct RadarPickerSheet: View {
 
 /// [dates] — найближча дата в місті; в онбордингу список по країні, тож там false.
 struct PopularArtistChips: View {
-    @EnvironmentObject private var model: AppModel
+    @Environment(\.appModel) private var appModel
+    private var model: AppModel { appModel! }
     @Binding var picked: [String: PopularArtist]
     let dates: Bool
     var limit: Int? = nil
+    /// Онбординг: чипи з аватаркою й дзвіночком, як у превʼю.
+    var avatars = false
     @State private var query = ""
 
     private var searching: Bool { query.trimmingCharacters(in: .whitespaces).count >= Int(DiscoveryRules.shared.MIN_ARTIST_QUERY) }
 
     /// Обрані пошуком — першими, інакше вони зникали б зі списку, лишаючись у «Стежити за N».
     private var shown: [PopularArtist]? {
-        if searching { return model.state?.artistMatches }
-        guard let popular = model.state?.popularArtists else { return nil }
+        if searching { return model.root.artistMatches }
+        guard let popular = model.root.popularArtists else { return nil }
         let head = limit.map { Array(popular.prefix($0)) } ?? popular
         let ids = Set(head.map(\.artistId))
         return picked.values.filter { !ids.contains($0.artistId) }.sorted { $0.name < $1.name } + head
@@ -92,37 +96,15 @@ struct PopularArtistChips: View {
         }
     }
 
-    private func chip(_ artist: PopularArtist) -> some View {
-        let followed = model.state?.isFollowing(kind: .artist, targetId: artist.artistId) == true
-        let date = dates ? artist.firstAt.flatMap(parseEventDate).map { formatter(zone: "Europe/Kyiv", "d.MM").string(from: $0) } : nil
-        return RadarChip(name: artist.name, date: date, on: followed || picked[artist.artistId] != nil) {
+    @ViewBuilder private func chip(_ artist: PopularArtist) -> some View {
+        let followed = model.root.followedArtists.contains(artist.artistId)
+        let date = dates && !avatars ? artist.firstAt.flatMap(parseEventDate).map { formatter(zone: "Europe/Kyiv", "d.MM").string(from: $0) } : nil
+        FollowChip(
+            name: artist.name, avatar: avatars ? Faces.shared.paint(id: artist.artistId) : nil, date: date,
+            on: followed || picked[artist.artistId] != nil
+        ) {
             picked[artist.artistId] = picked[artist.artistId] == nil ? artist : nil
         }
         .disabled(followed)
-    }
-}
-
-struct RadarChip: View {
-    let name: String
-    var date: String?
-    let on: Bool
-    var offFill: Color = Palette.surface
-    var off: PoruchGlyph?
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: Space.xs) {
-                if on { PoruchIcon(glyph: PoruchIcons.check, size: 14) } else if let off { PoruchIcon(glyph: off, size: 14) }
-                Text(name).font(PoruchFont.label).multilineTextAlignment(.leading)
-                if let date { Text(date).font(PoruchFont.caption).opacity(0.7) }
-            }
-            .foregroundStyle(on ? Palette.onBrand : Palette.ink)
-            .padding(.horizontal, Space.lg).frame(minHeight: 44)
-            .background(on ? Palette.ink : offFill, in: Capsule())
-            .contentShape(Capsule())
-        }
-        .buttonStyle(PressableStyle())
-        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
