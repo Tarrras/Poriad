@@ -27,6 +27,7 @@ Models and interfaces
 | [JoinRequests.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/JoinRequests.kt) | Join requests, "already shown" keys and `RequestRules.alerts`. |
 | [Push.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Push.kt) | `PushTokens` (register, release, device touch, radar, zones) and device-owned stores for pending unregisters. |
 | [Profile.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Profile.kt) | `Profile`, `ProfileRules`, `ProfileRepository`. |
+| [Pass.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Pass.kt) | The profile game: `Stub`, `PassLevel`, `PassStamp`, `ProfilePass`, `PassRules` (see "Profile" below). |
 | [Media.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Media.kt) | `EventMedia`, `DraftMedia` (remote, copied, local), `MediaBytes`, `MediaRules`. |
 | [Artist.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Artist.kt), [Radar.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Radar.kt) | Artists in events and the "your artists" radar (`RadarRules.dates`). |
 | [Place.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Place.kt) | Venue from `public.places` and the count that matches its map pin. |
@@ -131,6 +132,25 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
   grouped by exact equality of the normalized title tokens at one point; there is deliberately no similarity
   threshold (it would glue different gigs at the same venue).
 - Map pins and places use coordinates rounded to six decimals as an exact key; the key is a pair, not a hash.
+
+### Profile
+
+- The game is private: stubs, levels and stamps are computed on the device and shown only to the person. Nothing is
+  sent to the server, there is no ranking between people and no push about levels.
+- A stub is a past, not cancelled meetup where the person held a confirmed seat (`gathering.joined`, not the
+  organizer), or a past wallet ticket added before the event ended (`addedAt < start + PAST_AFTER`). A ticket for an
+  event that is already a stub is not counted twice. Attendance can't be proven either way: a ticket added after the
+  event is a memory, not a visit, and "Іду" on a listing gives no stub because only meetups have seats. A ticket takes
+  its event's category when the event is known, otherwise `UNKNOWN` (counts for the level, not for genres).
+- Levels by stub count: 1, 5, 12, 25 (`PassLevel.from`). Genres are `EventCategory.selectable` without cinema. The
+  pass colour is the most visited genre, ties go to the latest; with no stubs, the first interest, else social.
+- Stamps, all from data already on the phone: first stub; a stub starting 05:00–10:59 (event's own zone); a stub
+  starting 22:00–04:59; Saturday and the next Sunday; the same place twice (place name or address, case-insensitive);
+  five genres; three ratings (`myRatings`); a past own meetup with three or more people (`attendeeCount`).
+- "Next genre" is the soonest listed event of a genre with no stubs yet (interests first); with no stubs at all, the
+  soonest one from the interests.
+- The organizer panel counts past, not cancelled own meetups and the people on them; followers come from
+  `organizer_stats` together with the queues.
 
 ### Reminders, digest, deck
 

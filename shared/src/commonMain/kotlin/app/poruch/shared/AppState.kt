@@ -151,6 +151,8 @@ data class LibraryState(
     val pendingRequests: List<JoinRequest> = emptyList(),
     /** Черга на події, які людина організовує: id → скільки чекає. */
     val queues: Map<String, Int> = emptyMap(),
+    /** Скільки людей стежать за організатором; приходить разом з [queues]. */
+    val followers: Int = 0,
     val myRatings: Map<String, Int> = emptyMap(),
     val account: AccountFacts = AccountFacts(),
     val profile: Profile? = null,
@@ -183,7 +185,8 @@ data class SessionState(
     val pushRegistered: Boolean = false,
     val providers: Set<String> = emptySet(),
     val methods: Set<String> = emptySet(),
-    val askBirthDate: Boolean = false
+    val askBirthDate: Boolean = false,
+    val askName: Boolean = false
 ) {
     val passwordless get() = (providers.isNotEmpty() && "email" !in providers) || viaCode
 

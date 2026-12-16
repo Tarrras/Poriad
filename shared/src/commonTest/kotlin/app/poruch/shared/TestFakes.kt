@@ -192,8 +192,8 @@ internal class Events: EventDiscovery, SavedEvents, EventAuthoring, EventPartici
     override suspend fun joinRequests(id:String)=emptyList<Attendee>()
     var pending=emptyList<JoinRequest>()
     override suspend fun pendingRequests()=if(failPending) fail(AppError.ServiceUnavailable) else pending
-    var queues=emptyMap<String,Int>(); var queueReads=0
-    override suspend fun queues():Map<String,Int> { queueReads++; return queues }
+    var queues=emptyMap<String,Int>(); var followers=0; var queueReads=0
+    override suspend fun organizerStats():OrganizerStats { queueReads++; return OrganizerStats(queues, followers) }
     override suspend fun approveMember(eventId:String,userId:String) {}
     override suspend fun declineMember(eventId:String,userId:String) {}
 }

@@ -150,7 +150,7 @@ androidApp / iosApp   render state, forward intents, own platform services
 
 - **State.** `AppState` is one immutable snapshot with slices (`map`, `home`, `detail`, `library`, `chat`,
   `session`, …). Each slice has one writer: an engine or a use-case class inside `shared`. Per-screen presenters
-  (`HomePresenter`, `ExplorePresenter`, `DetailPresenter`, `MyEventsPresenter`) turn the snapshot into what a screen
+  (`HomePresenter`, `ExplorePresenter`, `DetailPresenter`, `MyEventsPresenter`, `ProfilePresenter`) turn the snapshot into what a screen
   draws, the same way on both platforms.
 - **Actions.** A tap becomes a `PoruchApp` verb. User mutations go through `AppStore.mutate`, which runs one at a time
   (a second tap meanwhile is dropped) and turns failures into an `AppNotice`. A notice is a *name*. Each app has its
