@@ -56,4 +56,31 @@ class OnboardingFlowTest {
         assertNull(first.copy(purpose = null).start, "a seeker lands on the home screen")
         assertEquals("weekly", host.detail(OFTEN))
     }
+
+    @Test
+    fun theEditorStartsFromTheTemplateAndTheAnswers() {
+        val first = CreateStart(MeetupTemplate.BOARD_GAMES, 4, addressHidden = true, approvalRequired = true)
+        assertEquals(DraftStart(MeetupTemplate.BOARD_GAMES, 4, addressHidden = true, approvalRequired = true), first.applyTo(10, false, false))
+        assertEquals(DraftStart(MeetupTemplate.WALK, MeetupTemplate.WALK.seats, false, false), CreateStart(MeetupTemplate.WALK).applyTo(10, false, false))
+        assertEquals(DraftStart(null, 10, true, false), CreateStart().applyTo(10, true, false), "answers never reveal what the draft hid")
+    }
+
+    @Test
+    fun aRetakeStartsFromTheSavedTaste() {
+        val taste = Taste(listOf(EventCategory.CINEMA, EventCategory.MUSIC), listOf(TimeSlot.WEEKEND_EVENING), Crowd.INTIMATE, purpose = Purpose.HOST)
+        val answers = OnboardingAnswers.from(taste)
+        assertEquals(listOf(EventCategory.MUSIC), answers.interests, "cinema has no tile while the flag is off")
+        assertEquals(taste.times, answers.times)
+        assertEquals(taste.crowd, answers.crowd)
+        assertEquals(Purpose.HOST, answers.purpose)
+        assertEquals(PURPOSE, OnboardingFlow.firstStep(taste))
+        assertEquals(WELCOME, OnboardingFlow.firstStep(Taste()))
+
+        fun district(name: String, radius: Int? = null) = District(1, "Київ", name, rings = emptyList(), radiusM = radius)
+        assertEquals(
+            listOf("Поділ", "Шевченківський"),
+            OnboardingFlow.districts(listOf(district("Шевченківський"), district("Троєщина", 1500), district("Поділ"))).map { it.name }
+        )
+        assertEquals(listOf(12 to 7, 3 to 28, 1 to 7), listOf(Frequency.WEEKLY, Frequency.MONTHLY, Frequency.ONCE).map { it.previewDates to it.previewEveryDays })
+    }
 }

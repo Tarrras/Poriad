@@ -67,6 +67,32 @@ data class LineupFollow(val artist: Artist, val following: Boolean)
 /** [SCARCE] — «Лишилось N місць» ([Gathering.seatsLeft]), коли місць мало й людина ще не записана. */
 enum class HeroStamp { CANCELLED, LISTING, LINK_ONLY, ORGANIZING, WENT, GOING, QUEUE, PAY, REQUESTED, SCARCE }
 
+/** Велике слово панелі гостя (превʼю Detail). Текст складає застосунок. */
+sealed interface DetailBar {
+    data object Cancelled : DetailBar
+    /** «Місце ваше». */
+    data object Yours : DetailBar
+    data object Free : DetailBar
+    /** Ціна зустрічі, точна. */
+    data class Price(val amount: Int) : DetailBar
+    /** Афіша: «Від N ₴». */
+    data class PriceFrom(val amount: Double) : DetailBar
+    /** Афіша з джерелом, але без ціни: «Ціну вкаже джерело». */
+    data object PriceAtSource : DetailBar
+}
+
+/** Підпис панелі організатора (превʼю OrgDetail). */
+sealed interface OrgBar {
+    data object Cancelled : OrgBar
+    data object Ended : OrgBar
+    /** Без місць: «Ви організовуєте». */
+    data object Organize : OrgBar
+    data class SeatsLeft(val count: Int) : OrgBar
+    /** Місць нема, у черзі [count]. */
+    data class Queue(val count: Int) : OrgBar
+    data object Full : OrgBar
+}
+
 data class DetailScreenState(
     val event: Event? = null,
     val sessions: List<EventSession> = emptyList(),
@@ -131,6 +157,34 @@ data class DetailScreenState(
             room?.awaitingApproval == true -> if (room.payOnline) HeroStamp.PAY else HeroStamp.REQUESTED
             room?.isScarce == true -> HeroStamp.SCARCE
             else -> null
+        }
+    }
+    /** Null — без великого слова, лише пояснення: минула зустріч чи афіша без джерела й ціни. */
+    val guestBar: DetailBar? get() {
+        if (cancelled) return DetailBar.Cancelled
+        listing?.let {
+            return when {
+                !it.hasSource && it.priceMin == null -> null
+                it.isFree == true -> DetailBar.Free
+                else -> it.priceMin?.let { price -> DetailBar.PriceFrom(price) } ?: DetailBar.PriceAtSource
+            }
+        }
+        val room = room ?: return null
+        return when {
+            ended -> null
+            room.joined && !organizer -> DetailBar.Yours
+            else -> room.price?.let { DetailBar.Price(it) } ?: DetailBar.Free
+        }
+    }
+    val orgBar: OrgBar get() {
+        val room = room
+        return when {
+            cancelled -> OrgBar.Cancelled
+            ended -> OrgBar.Ended
+            room == null || room.capacity <= 0 -> OrgBar.Organize
+            room.seatsLeft > 0 -> OrgBar.SeatsLeft(room.seatsLeft)
+            queue > 0 -> OrgBar.Queue(queue)
+            else -> OrgBar.Full
         }
     }
     val companionOf: CompanionParent? get() = room?.companionOf
