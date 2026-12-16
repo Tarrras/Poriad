@@ -170,7 +170,9 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
   `DetailSafety`, the rest in `EventDetailView+Sections`): the big ticket with perforation, live countdown, seats and the going stamp.
   The sticky bar's big word is `DetailScreenState.guestBar` from the core (`detailBarText`); under it a listing with a
   price shows where tickets come from (`badge`), otherwise the state hint (`seatsSummary`), as on Android.
-- **Home** (`HomeWorlds.swift`): two worlds. «Афіша» is the day panel (`dayChips`, `day`, `dayCount` from the core)
+- **Home** (`HomeWorlds.swift`): two worlds. Both big counts are `BigCount`: the number shares its baseline with the
+  caption's last line, and each caption line is its own `Text` in a frame one line high (0.98 / 1.02 of the size, as in
+  the preview), since iOS 17 cannot set line height below the font's own. «Афіша» is the day panel (`dayChips`, `day`, `dayCount` from the core)
   with a rail of tickets; «Від людей» puts the city's open meetups first (count, tickets, «Усі N»), then the orange
   panel with the fan of example meetups; with no meetups the fan stands alone on top. The fan deals once per app
   launch and only when on screen; seat filling and the tour also run only on screen. Each fan ticket is one

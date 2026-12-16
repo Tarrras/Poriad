@@ -107,14 +107,7 @@ struct DayPanel: View {
     private var heading: some View {
         let count = Int(view.dayCount)
         let word = day.kind == .free ? Copy.home_day_free(count) : Copy.home_day_events(count)
-        return HStack(alignment: .lastTextBaseline, spacing: 12) {
-            RollingNumber(value: count)
-                .font(PoruchFont.figure(104, .largeTitle)).kerning(-3).monospacedDigit()
-                .lineLimit(1).minimumScaleFactor(0.5)
-            Text("\(word)\n\(when)")
-                .font(PoruchFont.ticket(27, .title2)).kerning(-0.3).lineSpacing(-4)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+        return BigCount(count: count, lines: [word, when], figure: 104, caption: 27, leading: 0.98, gap: 12, lift: 3, tracking: -0.3)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(count) \(word) \(when)")
         .accessibilityAddTraits(.isHeader)
@@ -526,14 +519,45 @@ struct PeopleTicket: View {
     }
 }
 
+/// Велике число й підпис рядками, як у превʼю: базова лінія числа = базова лінія останнього рядка.
+/// Рядки окремими `Text` у рамці висотою з рядок: на iOS 17 інтерліньяж менший за 1,2 інакше не задати.
+struct BigCount: View {
+    let count: Int
+    let lines: [String]
+    let figure: CGFloat
+    let caption: CGFloat
+    let leading: CGFloat
+    let gap: CGFloat
+    /// На скільки підпис вище базової лінії числа.
+    var lift: CGFloat = 0
+    var tracking: CGFloat = 0
+    @ScaledMetric(relativeTo: .title2) private var unit: CGFloat = 1
+
+    var body: some View {
+        HStack(alignment: .lastTextBaseline, spacing: gap) {
+            RollingNumber(value: count)
+                .font(PoruchFont.figure(figure, .largeTitle)).kerning(-figure * 0.03).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.5)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(lines.indices, id: \.self) { index in
+                    Text(lines[index])
+                        .font(PoruchFont.ticket(caption, .title2)).kerning(tracking)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        // Своя висота тексту, а рамка — висотою рядка: інакше він стискався б до рамки.
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(height: caption * leading * unit)
+                }
+            }
+            .alignmentGuide(.lastTextBaseline) { $0[.lastTextBaseline] + lift }
+        }
+    }
+}
+
 /// «12 зустрічей у місті збирають зараз» — число з індексу, поруч справжній список.
 struct PeopleCount: View {
     let count: Int
     var body: some View {
-        HStack(alignment: .bottom, spacing: 10) {
-            RollingNumber(value: count).font(PoruchFont.figure(66))
-            Text(Copy.home_people_count(count)).font(PoruchFont.ticket(23, .title2)).fixedSize(horizontal: false, vertical: true)
-        }
+        BigCount(count: count, lines: Copy.home_people_count(count).components(separatedBy: "\n"), figure: 66, caption: 23, leading: 1.02, gap: 10)
         .foregroundStyle(Palette.ink)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(count) " + Copy.home_people_count(count).replacingOccurrences(of: "\n", with: " "))
