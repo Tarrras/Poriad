@@ -296,6 +296,7 @@ internal class UserLibrary(
                                 savedIds = if (edits == savedEdits) result.saved else previous.savedIds,
                                 waitlistedIds = result.queued,
                                 pendingRequests = result.pending ?: previous.pendingRequests,
+                                queues = previous.queues,
                                 myRatings = result.ratings ?: previous.myRatings,
                                 account = result.facts ?: previous.account,
                                 profile = result.profile ?: previous.profile,
@@ -311,6 +312,7 @@ internal class UserLibrary(
                         ).rankedIfTasteChanged(it.taste)
                     }
                 }
+                loadQueues(uid)
                 consumePendingCompany()
                 afterAccountLoad?.invoke()
             } catch (e: CancellationException) {
@@ -321,6 +323,13 @@ internal class UserLibrary(
                 if (error !is AppError.Network) store.failed(error)
             }
         }
+    }
+
+    /** Окремо від списку й лише організатору: `organizer_stats` важчий за решту читань. Збій лишає відоме. */
+    private suspend fun loadQueues(uid: String) {
+        val organizes = store.value.library.myEvents.any { it.organizerId == uid && it.gathering != null }
+        val queues = if (organizes) optional { requests.queues() } ?: return else emptyMap()
+        store.update { it.copy(library = it.library.copy(queues = queues)) }
     }
 
     private class Loaded(

@@ -192,6 +192,8 @@ internal class Events: EventDiscovery, SavedEvents, EventAuthoring, EventPartici
     override suspend fun joinRequests(id:String)=emptyList<Attendee>()
     var pending=emptyList<JoinRequest>()
     override suspend fun pendingRequests()=if(failPending) fail(AppError.ServiceUnavailable) else pending
+    var queues=emptyMap<String,Int>(); var queueReads=0
+    override suspend fun queues():Map<String,Int> { queueReads++; return queues }
     override suspend fun approveMember(eventId:String,userId:String) {}
     override suspend fun declineMember(eventId:String,userId:String) {}
 }
@@ -321,7 +323,8 @@ internal fun page(events: List<Event>, inlineCards: Int = Int.MAX_VALUE) = Disco
             id = it.id, latitude = it.latitude, longitude = it.longitude, category = it.category,
             startsAt = it.startsAt, timeZone = it.timeZone, title = it.title,
             origin = if (it.isCommunity) EventOrigin.COMMUNITY else EventOrigin.IMPORT,
-            capacity = it.gathering?.capacity, attendeeCount = it.gathering?.attendeeCount ?: 0
+            capacity = it.gathering?.capacity, attendeeCount = it.gathering?.attendeeCount ?: 0,
+            minutes = it.asIndexEntry().minutes
         )
     },
     total = events.size, truncated = false, cards = events.take(inlineCards)

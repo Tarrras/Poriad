@@ -50,6 +50,29 @@ object QuickEvent {
         DraftField.TITLE, DraftField.ADDRESS, DraftField.LOCATION, DraftField.STARTS_AT, DraftField.CAPACITY
     )
 
+    /** Жанр за словами в назві, поки людина пише: квиток фарбується сам. «Кіно вдома» — зустріч, не кінопоказ. */
+    fun guessCategory(title: String): EventCategory? {
+        val text = title.lowercase()
+        return GUESS.firstOrNull { (words, _) -> words.containsMatchIn(text) }?.second
+    }
+
+    // Початок слова: «кав» не має знаходитись у «цікаво».
+    private fun word(stems: String) = Regex("(^|[^а-яіїєґ'’])($stems)")
+
+    private val GUESS = listOf(
+        word("настол|квіз|покер|мафі|ігр") to EventCategory.GAMES,
+        word("біг|пробіж|футбол|волей|йог|велопро|трену") to EventCategory.SPORT,
+        word("прогул|пікнік|парк|похід|гори|озер") to EventCategory.OUTDOORS,
+        word("кав|вечер|сніда|піц|вин|їж") to EventCategory.FOOD,
+        word("малю|скетч|керамі|майстер|акварел") to EventCategory.ART,
+        word("джем|гітар|співа|музик|вініл") to EventCategory.MUSIC,
+        word("стендап|імпров|гумор") to EventCategory.COMEDY,
+        word("кіно|фільм|серіал") to EventCategory.SOCIAL,
+        word("діт|сімей|малюк") to EventCategory.KIDS,
+        word("екскурс") to EventCategory.TOURS,
+        word("лекці|доповід") to EventCategory.CONFERENCE
+    )
+
     fun placeProblems(problems: List<DraftField>): List<DraftField> =
         if (DraftField.LOCATION in problems) problems - DraftField.ADDRESS else problems
 

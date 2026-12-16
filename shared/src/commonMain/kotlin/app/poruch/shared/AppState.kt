@@ -147,6 +147,8 @@ data class LibraryState(
     val savedIds: List<String> = emptyList(),
     val waitlistedIds: List<String> = emptyList(),
     val pendingRequests: List<JoinRequest> = emptyList(),
+    /** Черга на події, які людина організовує: id → скільки чекає. */
+    val queues: Map<String, Int> = emptyMap(),
     val myRatings: Map<String, Int> = emptyMap(),
     val account: AccountFacts = AccountFacts(),
     val profile: Profile? = null,

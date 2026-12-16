@@ -11,6 +11,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
@@ -1418,6 +1419,28 @@ class PoruchAppTest {
         app.close()
     }
 
+    @Test fun theOrganizerSeesWhoWaitsInTheQueue()=runTest {
+        val events=Events()
+        events.mine=listOf(event("mine1",EventCategory.SOCIAL,"2090-03-02T19:00:00Z").copy(gathering=Gathering("user","Я",2,2,false)))
+        events.queues=mapOf("mine1" to 3)
+        val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(1000); runCurrent()
+        assertEquals(mapOf("mine1" to 3),app.state.value.library.queues)
+        val presenter=MyEventsPresenter(app,backgroundScope,StandardTestDispatcher(testScheduler))
+        runCurrent(); advanceTimeBy(200); runCurrent()
+        assertEquals(3,presenter.state.value.queueOf("mine1"))
+        app.close()
+    }
+
+    @Test fun onlyOrganizersAskForQueues()=runTest {
+        val events=Events()
+        events.mine=listOf(event("theirs",EventCategory.SOCIAL,"2090-03-02T19:00:00Z").copy(gathering=Gathering("organizer","Інша",2,1,true)))
+        events.queues=mapOf("theirs" to 3)
+        val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(1000); runCurrent()
+        assertEquals(0,events.queueReads)
+        assertEquals(emptyMap(),app.state.value.library.queues)
+        app.close()
+    }
+
     @Test fun anAccountsInterestsDoNotMoveToTheNextOne()=runTest {
         val app=app(Events(),backgroundScope); runCurrent(); advanceTimeBy(1000); runCurrent()
         app.saveTaste(listOf(EventCategory.MUSIC),emptyList(),Crowd.ANY); runCurrent()
@@ -2428,6 +2451,23 @@ class PoruchAppTest {
         presenter.toggleCategory(EventCategory.SPORT); presenter.clearStack(); runCurrent()
         app.showEverythingOnMap(); runCurrent()
         assertNotNull(presenter.state.value.categoryCounts)
+        app.close()
+    }
+    @Test fun catchFromHidesWhatEndsBeforeOnlyToday()=runTest {
+        val events=Events()
+        val start=Clock.System.now()+1.hours
+        val short=listed("short",start.toString()).copy(endsAt=(start+30.minutes).toString())
+        val long=listed("long",start.toString()).copy(endsAt=(start+4.hours).toString(),latitude=50.5)
+        events.results=listOf(short,long)
+        val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(101); runCurrent()
+        val presenter=ExplorePresenter(app,backgroundScope,StandardTestDispatcher(testScheduler))
+        runCurrent()
+        presenter.catchFrom(start+1.hours); runCurrent()
+        assertEquals(setOf("short","long"),presenter.state.value.mapEvents.map { it.id }.toSet(),"без «Сьогодні» не гасимо")
+        app.setDateFilter(DateFilter.TODAY); runCurrent(); advanceTimeBy(200); runCurrent()
+        assertEquals(listOf("long"),presenter.state.value.mapEvents.map { it.id })
+        presenter.catchFrom(null); runCurrent()
+        assertEquals(setOf("short","long"),presenter.state.value.mapEvents.map { it.id }.toSet())
         app.close()
     }
     @Test fun nearMeOrdersTheSheetByDistance()=runTest {

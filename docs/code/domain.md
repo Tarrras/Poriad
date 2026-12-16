@@ -53,7 +53,7 @@ Rules
 | [Companions.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Companions.kt), [Company.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Company.kt) | "Looking for company" companion events and "want to go with company" intents. |
 | [Follows.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Follows.kt) | Follows and an executable description of the server's place push. |
 | [EventReuse.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/EventReuse.kt) | Edit draft, "Repeat" a week later, share mode, Threads post text. |
-| [QuickEvent.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/QuickEvent.kt) | Quick meetup form: templates, day chips, default times. |
+| [QuickEvent.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/QuickEvent.kt) | Quick meetup form: templates, day chips, default times, the genre guessed from the title (`guessCategory`, stems at a word start). |
 | [Announcement.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Announcement.kt) | "Paste announcement" result, fallback, hidden character cleaning. |
 | [Rating.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Rating.kt), [RefundPolicy.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/RefundPolicy.kt) | Ratings and tags per category; refund policy keys. |
 | [Safety.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Safety.kt) | Shelters and the curfew note on event details. |
