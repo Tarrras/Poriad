@@ -129,7 +129,7 @@ struct FirstMeetTicket: View {
         .frame(height: 150)
         .background(Palette.paper)
         .clipShape(TicketShape(stub: 96, radius: 20, notch: 9))
-        .shadow(color: .black.opacity(0.22), radius: 14, y: 12)
+        .background { TicketShape(stub: 96, radius: 20, notch: 9).fill(Palette.paperInk.opacity(0.22)).offset(y: 10) }
         .motion(.spring(duration: 0.45, bounce: 0.25), value: seats)
         .motion(.spring(duration: 0.45, bounce: 0.3), value: approve)
         .motion(.easeOut(duration: 0.3), value: hidden)
@@ -185,7 +185,7 @@ struct SeriesDates: View {
                 .frame(height: 50)
                 .background(Palette.paper)
                 .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-                .shadow(color: .black.opacity(0.18), radius: 5, y: 4)
+                .background { RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Palette.paperInk.opacity(0.22)).offset(y: 4) }
                 .rotationEffect(.degrees(on ? (index.isMultiple(of: 2) ? -2 : 2) : 0))
                 .scaleEffect(on ? 1 : 0.6).offset(y: on ? 0 : 16).opacity(on ? 1 : 0)
                 .animation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.3).delay(Double(index) * 0.035), value: dates.count)
@@ -265,7 +265,7 @@ struct AnnouncePrint: View {
             .frame(width: 160, height: 150)
             .background(Palette.paper)
             .clipShape(TicketShape(vertical: true, stub: 104, radius: 16, notch: 7))
-            .shadow(color: .black.opacity(0.26), radius: 14, y: 12)
+            .background { TicketShape(vertical: true, stub: 104, radius: 16, notch: 7).fill(Palette.paperInk.opacity(0.22)).offset(y: 10) }
             .scaleEffect(printed ? 1 : 0.7).rotationEffect(.degrees(printed ? 0 : -8))
             .offset(x: printed ? 0 : -90).opacity(printed ? 1 : 0)
             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -344,7 +344,7 @@ struct PushStack: View {
         }
         .padding(14)
         .background(Palette.paper, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .shadow(color: .black.opacity(0.18), radius: 12, y: 10)
+        .background { RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.paperInk.opacity(0.22)).offset(y: 10) }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityElement(children: .combine)
     }

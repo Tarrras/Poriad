@@ -271,7 +271,7 @@ struct EventMapCard: View {
     var body: some View {
         let parts = stubParts(event, medium: true)
         Button(action: action) {
-            StubTicket(paint: ticketStub(event), stub: 86, radius: 18) {
+            StubTicket(paint: ticketStub(event), stub: 86, radius: 18, drop: elevation != Elevation.flat) {
                 VStack(spacing: 6) {
                     Text(parts.big).font(PoruchFont.figure(30, .title)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                     if countdownLine(event) != nil {
@@ -300,7 +300,6 @@ struct EventMapCard: View {
                 .padding(.horizontal, 14)
             }
             .frame(height: scaledMapCardHeight(cardHeight))
-            .shadow(color: elevation == Elevation.flat ? .clear : Palette.shadowFloat, radius: 10, y: 8)
         }
         .buttonStyle(PressableStyle())
         .ticketAccessibility(event, state: [eventState(event)?.0, countdownLine(event)].compactMap { $0 }.joined(separator: ", "), saved: saved, onSave: onSave)

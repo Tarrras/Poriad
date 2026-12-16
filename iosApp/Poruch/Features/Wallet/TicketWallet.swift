@@ -799,8 +799,7 @@ struct TicketsSection: View {
     }
 
     private func card(_ ticket: WalletTicket) -> some View {
-        WalletTicketCard(ticket: ticket, category: category(ticket))
-            .floating()
+        WalletTicketCard(ticket: ticket, category: category(ticket), drop: true)
             .matchedGeometryEffect(id: ticket.id, in: stack)
     }
 
@@ -927,13 +926,15 @@ struct WalletTicketCard: View {
     var punched = false
     /// Фарба жанру події, до якої прив'язаний квиток; без події — «інше».
     var category: EventCategory = .unknown
+    /// Колода гаманця: квитки їздять, тож тінь — зсунута підкладка.
+    var drop = false
     @Environment(\.dynamicTypeSize) private var typeSize
     /// На великому шрифті корінець ширшає в півтора раза: два рядки обрізали б назву й місце.
     private var lines: Int? { typeSize.isAccessibilitySize ? nil : 2 }
 
     var body: some View {
         let date = parseEventDate(ticket.startsAt)
-        StubTicket(paint: paint(category), stub: 76, radius: 18) {
+        StubTicket(paint: paint(category), stub: 76, radius: 18, drop: drop) {
             VStack(spacing: 5) {
                 if let date {
                     Text(formatter(zone: ticket.timeZone, "HH:mm").string(from: date))

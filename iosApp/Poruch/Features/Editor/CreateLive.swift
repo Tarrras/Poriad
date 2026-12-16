@@ -248,7 +248,7 @@ private struct MiniTicket: View {
                 .background(on ? Palette.paper : Palette.surface)
                 .clipShape(shape)
                 .overlay { shape.stroke(edge, lineWidth: on ? 2 : 1) }
-                .shadow(color: .black.opacity(on ? 0.28 : 0), radius: 10, y: 10)
+                .background { shape.fill(Palette.paperInk.opacity(0.22)).offset(y: 10).opacity(on ? 1 : 0) }
                 .offset(y: on ? -10 : 0).rotationEffect(.degrees(on ? -3 : 0))
                 .motion(.spring(duration: 0.45, bounce: 0.35), value: on)
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
