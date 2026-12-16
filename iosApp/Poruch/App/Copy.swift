@@ -1375,12 +1375,12 @@ enum Copy {
     static func detail_bar_free(_ n: Int) -> String { ukrainianPlural(n, "Ще \(n) вільне з \(n)", "Ще \(n) вільні з \(n)", "Ще \(n) вільних з \(n)") }
     static func onboarding_minutes_ago(_ n: Int) -> String { ukrainianPlural(n, "\(n) хв тому", "\(n) хв тому", "\(n) хв тому") }
     static func create_ticket_seats(_ n: Int) -> String { ukrainianPlural(n, "\(n) місце", "\(n) місця", "\(n) місць") }
-    static func pass_tape_next(_ n: Int) -> String { ukrainianPlural(n, "До «\(n)» — ще \(n) корінець", "До «\(n)» — ще \(n) корінці", "До «\(n)» — ще \(n) корінців") }
+    static func pass_tape_next(_ n: Int, _ a0: String) -> String { ukrainianPlural(n, "До «\(a0)» — ще \(n) корінець", "До «\(a0)» — ще \(n) корінці", "До «\(a0)» — ще \(n) корінців") }
     static func a11y_pass_stubs_spread(_ n: Int) -> String { ukrainianPlural(n, "\(n) корінець, розкласти", "\(n) корінці, розкласти", "\(n) корінців, розкласти") }
-    static func stamp_got_place(_ n: Int) -> String { ukrainianPlural(n, "«\(n)» · \(n) раз", "«\(n)» · \(n) рази", "«\(n)» · \(n) разів") }
+    static func stamp_got_place(_ n: Int, _ a0: String) -> String { ukrainianPlural(n, "«\(a0)» · \(n) раз", "«\(a0)» · \(n) рази", "«\(a0)» · \(n) разів") }
     static func stamp_got_genres(_ n: Int) -> String { ukrainianPlural(n, "\(n) жанр уже", "\(n) жанри вже", "\(n) жанрів уже") }
     static func stamp_got_ratings(_ n: Int) -> String { ukrainianPlural(n, "\(n) оцінка", "\(n) оцінки", "\(n) оцінок") }
-    static func stamp_got_people(_ n: Int) -> String { ukrainianPlural(n, "«\(n)» · \(n) людина", "«\(n)» · \(n) людини", "«\(n)» · \(n) людей") }
+    static func stamp_got_people(_ n: Int, _ a0: String) -> String { ukrainianPlural(n, "«\(a0)» · \(n) людина", "«\(a0)» · \(n) людини", "«\(a0)» · \(n) людей") }
     static func pass_org_came(_ n: Int) -> String { ukrainianPlural(n, "людина прийшла", "людини прийшли", "людей прийшли") }
     static func pass_org_held(_ n: Int) -> String { ukrainianPlural(n, "зустріч", "зустрічі", "зустрічей") }
     static func pass_org_followers(_ n: Int) -> String { ukrainianPlural(n, "стежить за вами", "стежать за вами", "стежать за вами") }

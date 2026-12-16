@@ -97,8 +97,21 @@ def write_swift() -> None:
     lines.append("    // ---- Множини: `one` / `few` / `many` за українським правилом, число підставляється замість %d.")
     for name, items in plurals:
         forms = [items.get(q, items.get("other", "")) for q in ("one", "few", "many")]
-        forms_swift = ", ".join(swift_literal(PLACEHOLDER.sub("\0", f)).replace("\0", "\\(n)") for f in forms)
-        lines.append(f"    static func {ident(name)}(_ n: Int) -> String {{ ukrainianPlural(n, {forms_swift}) }}")
+        # `%d` — число, `%1$s` — рядковий аргумент `a0` після числа: «До «%1$s» — ще %2$d корінці» → (n, a0).
+        texts = sorted({int(p) - 1 for f in forms for p, kind in PLACEHOLDER.findall(f) if kind == "s" and p})
+
+        def fill(match: re.Match) -> str:
+            return "\0n\0" if match.group(2) == "d" else "\0%d\0" % (int(match.group(1)) - 1)
+
+        def swift_form(form: str) -> str:
+            literal = swift_literal(PLACEHOLDER.sub(fill, form)).replace("\0n\0", "\\(n)")
+            for index in texts:
+                literal = literal.replace("\0%d\0" % index, "\\(a%d)" % index)
+            return literal
+
+        forms_swift = ", ".join(swift_form(f) for f in forms)
+        params = "".join(f", _ a{i}: String" for i in texts)
+        lines.append(f"    static func {ident(name)}(_ n: Int{params}) -> String {{ ukrainianPlural(n, {forms_swift}) }}")
     lines.append("}")
     TARGET.write_text("\n".join(lines) + "\n")
     print(f"{len(strings)} рядків + {len(plurals)} множин → {TARGET.relative_to(ROOT)}")
