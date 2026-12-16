@@ -63,6 +63,7 @@ sealed interface DetailIntent {
     data class ShowMeetTime(val from: String?) : DetailIntent
     data class MoveMeet(val meetAt: String) : DetailIntent
     data object Edit : DetailIntent
+    data object Repeat : DetailIntent
     data class ConfirmCancel(val open: Boolean) : DetailIntent
     data class ShowReport(val target: ReportTarget?) : DetailIntent
     // Ціль їде всередині: шторка спершу закривається (і скидає [DetailState.reporting]), а вже потім шле це.
@@ -88,6 +89,7 @@ sealed interface DetailIntent {
 sealed interface DetailEffect {
     data object Back : DetailEffect
     data class Edit(val id: String) : DetailEffect
+    data class Repeat(val id: String) : DetailEffect
     data class RequireSignIn(val reason: AuthReason = AuthReason.GENERAL) : DetailEffect
     data object AskNotificationPermission : DetailEffect
     data class ShareEvent(val event: Event) : DetailEffect

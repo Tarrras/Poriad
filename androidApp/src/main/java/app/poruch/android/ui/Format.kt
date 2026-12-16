@@ -233,6 +233,9 @@ fun stubDayLong(event: Event, words: DateWords, now: Instant = Instant.now()): S
     return dayLabel(at, now.atZone(at.zone), words, short = false)
 }
 
+/** «неділя, 20 грудня, 18:00» у «Деталях» організатора. */
+fun fullWhen(event: Event): String = zoned(event)?.format(pattern("EEEE, d MMMM, $HOUR")) ?: event.startsAt
+
 /** «16 грудня» під словом дня на корінці панелі «Найближча». */
 fun stubDate(event: Event): String? = zoned(event)?.format(pattern("d MMMM"))
 

@@ -63,9 +63,6 @@ import androidx.compose.ui.unit.dp
 import app.poruch.android.EventMap
 import app.poruch.android.R
 import app.poruch.shared.DetailAction
-import app.poruch.shared.questionsWithoutRequests
-import app.poruch.shared.unreadInThread
-import app.poruch.shared.proofInThread
 import app.poruch.android.ui.*
 import androidx.compose.ui.text.font.FontWeight
 import app.poruch.domain.SeatLayout
@@ -73,7 +70,6 @@ import app.poruch.android.feature.mine.countdownOverline
 import app.poruch.android.feature.wallet.WalletTicketCard
 import app.poruch.android.feature.wallet.WalletUi
 import app.poruch.domain.WalletTicket
-import app.poruch.domain.Attendee
 import app.poruch.domain.Artist
 import app.poruch.domain.ArtistRole
 import app.poruch.domain.ContactRules
@@ -100,7 +96,6 @@ import app.poruch.domain.EventSession
 import app.poruch.domain.asIndexEntry
 import app.poruch.domain.Gathering
 import app.poruch.domain.EventRating
-import app.poruch.domain.RatingRules
 import app.poruch.domain.RatingTag
 import app.poruch.domain.ReportReason
 import app.poruch.domain.ShelterKind
@@ -110,7 +105,7 @@ internal fun ContactSection(state: DetailState, event: Event, onIntent: (DetailI
     val colors = Poruch.colors
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         SectionHeader(stringResource(R.string.contact_section))
-        if (state.screen.hasChat) {
+        if (state.screen.hasChat && !state.screen.organizer) {
             SecondaryButton(
                 stringResource(R.string.chat_open), { onIntent(DetailIntent.OpenChat) },
                 Modifier.fillMaxWidth(), icon = PoruchIcons.chat
@@ -306,105 +301,6 @@ internal fun AskOrganizer(state: DetailState, onIntent: (DetailIntent) -> Unit) 
 }
 
 @Composable
-internal fun Questions(state: DetailState, onIntent: (DetailIntent) -> Unit) {
-    val colors = Poruch.colors
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        SectionHeader(stringResource(R.string.questions_section))
-        Column(Modifier.fillMaxWidth().cardSurface()) {
-            state.screen.questionsWithoutRequests.forEachIndexed { index, question ->
-                if (index > 0) HorizontalDivider(Modifier.padding(start = Spacing.lg + 40.dp + Spacing.md), color = colors.hairline)
-                val name = question.askerName.ifBlank { stringResource(R.string.chat_member) }
-                Row(
-                    Modifier.fillMaxWidth().clickable { onIntent(DetailIntent.OpenQuestion(question.askerId)) }
-                        .padding(horizontal = Spacing.lg, vertical = Spacing.md),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)
-                ) {
-                    Avatar(name, question.askerAvatar, 40.dp)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(name, style = MaterialTheme.typography.titleSmall, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(
-                            if (question.lastMine) stringResource(R.string.chat_you) + ": " + question.lastBody else question.lastBody,
-                            style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    if (question.unread > 0) CountBadge(question.unread)
-                    Icon(PoruchIcons.chevronRight, null, Modifier.size(16.dp), tint = colors.inkTertiary)
-                }
-            }
-        }
-        Text(stringResource(R.string.questions_section_hint), style = MaterialTheme.typography.bodySmall, color = colors.inkTertiary)
-    }
-}
-
-@Composable
-internal fun JoinRequests(
-    state: DetailState, onIntent: (DetailIntent) -> Unit, highlight: () -> Float = { 0f }, modifier: Modifier = Modifier
-) {
-    val colors = Poruch.colors
-    Column(
-        modifier.drawWithContent {
-            drawContent()
-            val alpha = highlight()
-            if (alpha > 0f) drawRoundRect(
-                colors.ink.copy(alpha = alpha), topLeft = Offset(-Spacing.sm.toPx(), -Spacing.sm.toPx()),
-                size = Size(size.width + Spacing.sm.toPx() * 2, size.height + Spacing.sm.toPx() * 2),
-                cornerRadius = CornerRadius(Corner.lg.toPx()), style = Stroke(2.dp.toPx())
-            )
-        },
-        verticalArrangement = Arrangement.spacedBy(Spacing.md)
-    ) {
-        SectionHeader(stringResource(R.string.requests_section))
-        var declining by remember { mutableStateOf<Attendee?>(null) }
-        declining?.let { person ->
-            PoruchConfirmSheet(
-                title = stringResource(R.string.decline_confirm_title),
-                message = stringResource(if (state.screen.payOnline) R.string.decline_confirm_body_pay else R.string.decline_confirm_body, person.name),
-                confirmLabel = stringResource(R.string.decline),
-                dismissLabel = stringResource(R.string.cancel),
-                onConfirm = { declining = null; onIntent(DetailIntent.DeclineRequest(person.userId)) },
-                onDismiss = { declining = null },
-                tone = colors.danger
-            )
-        }
-        state.screen.requests.forEach { person ->
-            // Дії під ім'ям: поруч із двома кнопками воно ламалось посеред слова.
-            Column(Modifier.fillMaxWidth().cardSurface().padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                Row(
-                    Modifier.fillMaxWidth().clip(Radius.sm).clickable { onIntent(DetailIntent.OpenPerson(person.userId)) },
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)
-                ) {
-                    Avatar(person.name, person.avatarUrl, 36.dp)
-                    Column {
-                        Text(person.name, style = MaterialTheme.typography.titleSmall, color = colors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        if (state.screen.payOnline && state.screen.proofInThread(person.userId)) {
-                            Text(stringResource(R.string.pay_proof_sent), style = PoruchType.caption, color = colors.inkSecondary)
-                        }
-                    }
-                }
-                Row(
-                    Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.md, Alignment.End)
-                ) {
-                    GhostButton(stringResource(R.string.decline), { declining = person }, tone = colors.inkSecondary)
-                    if (state.screen.payOnline) {
-                        val unread = state.screen.unreadInThread(person.userId)
-                        // Лічильник TalkBack чує в назві кнопки разом з іменем.
-                        val label = stringResource(R.string.thread_with, person.name) +
-                            if (unread > 0) ", " + stringResource(R.string.unread_messages_a11y, unread) else ""
-                        Box(Modifier.semantics(mergeDescendants = true) { contentDescription = label }) {
-                            PrimaryButton(stringResource(R.string.request_chat), { onIntent(DetailIntent.OpenQuestion(person.userId)) })
-                            if (unread > 0) CountBadge(unread, Modifier.align(Alignment.TopEnd))
-                        }
-                    } else {
-                        PrimaryButton(stringResource(R.string.approve), { onIntent(DetailIntent.ApproveRequest(person.userId)) }, enabled = !state.screen.mutating)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 internal fun RateEvent(state: DetailState, onIntent: (DetailIntent) -> Unit) {
     val event = state.screen.event ?: return
     var open by rememberSaveable { mutableStateOf(false) }
@@ -421,47 +317,6 @@ internal fun RateEvent(state: DetailState, onIntent: (DetailIntent) -> Unit) {
         ?.let { FollowRules.followOnRating(it in state.screen.followedOrganizers, state.screen.myRating != null) }
     if (open) RatingSheet(event, state.screen.myRating, state.screen.mutating, follow, { open = false }) { score, comment, tags, following ->
         onIntent(DetailIntent.Rate(score, comment, tags, following))
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun Ratings(state: DetailState) {
-    val colors = Poruch.colors
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-        SectionHeader(stringResource(R.string.ratings_title))
-        val average = RatingRules.average(state.screen.ratings)
-        if (average == null) {
-            Text(stringResource(R.string.ratings_empty), style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary)
-            return@Column
-        }
-        Text(
-            stringResource(R.string.ratings_summary, average.toString().replace('.', ','), state.screen.ratings.size),
-            style = MaterialTheme.typography.titleMedium, color = colors.ink
-        )
-        val tags = RatingRules.tagCounts(state.screen.ratings)
-        if (tags.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            tags.forEach { StatusBadge("${stringResource(it.tag.label)} · ${it.count}") }
-        }
-        state.screen.ratings.filter { !it.comment.isNullOrBlank() }.forEach { rating ->
-            Column(Modifier.fillMaxWidth().cardSurface().padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                Stars(rating.score, size = 16.dp)
-                Text(rating.comment.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = colors.ink)
-            }
-        }
-    }
-}
-
-@Composable
-internal fun Stars(score: Int, size: androidx.compose.ui.unit.Dp) {
-    val colors = Poruch.colors
-    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        (1..5).forEach { value ->
-            Icon(
-                if (value <= score) PoruchIcons.starFilled else PoruchIcons.star, null, Modifier.size(size),
-                tint = if (value <= score) colors.brand else colors.inkTertiary
-            )
-        }
     }
 }
 
@@ -1019,40 +874,6 @@ internal fun Description(event: Event, onIntent: (DetailIntent) -> Unit) {
             tone = Poruch.colors.brand
         )
     }
-}
-
-@Composable
-internal fun OrganizerActions(state: DetailState, onIntent: (DetailIntent) -> Unit) {
-    val colors = Poruch.colors
-    HairLine()
-    // Супутник редагує сервер, а після початку правок він не приймає: лишається скасувати.
-    val editable = state.screen.companionOf == null && !state.screen.started
-    state.screen.event?.takeIf { state.screen.canMoveMeet }?.let { event ->
-        SecondaryButton(
-            stringResource(R.string.meet_change), { onIntent(DetailIntent.ShowMeetTime(event.startsAt)) },
-            Modifier.fillMaxWidth(), enabled = !state.screen.mutating, icon = PoruchIcons.clock
-        )
-    }
-    // compact: на 360 dp з гліфом «Редагувати» рвалось посеред слова.
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-        if (editable) SecondaryButton(
-            stringResource(R.string.edit), { onIntent(DetailIntent.Edit) }, Modifier.weight(1f), enabled = state.detailed,
-            icon = PoruchIcons.edit, compact = true
-        )
-        SecondaryButton(
-            stringResource(R.string.cancel_event), { onIntent(DetailIntent.ConfirmCancel(true)) },
-            Modifier.weight(1f), enabled = !state.screen.mutating, tone = colors.danger, compact = true
-        )
-    }
-    if (state.confirmingCancel) PoruchConfirmSheet(
-        title = stringResource(R.string.cancel_event),
-        message = stringResource(R.string.cancel_explain),
-        confirmLabel = stringResource(R.string.cancel_event),
-        dismissLabel = stringResource(R.string.keep),
-        onConfirm = { onIntent(DetailIntent.CancelEvent) },
-        onDismiss = { onIntent(DetailIntent.ConfirmCancel(false)) },
-        tone = colors.danger
-    )
 }
 
 @Composable

@@ -1635,4 +1635,9 @@
   <string name="mine_taken">%1$d з %2$d</string>
   <string name="mine_seats_full">%1$d з %2$d · повно</string>
   <string name="mine_seats_queue">%1$d з %2$d · %3$d у черзі</string>
+  <string name="org_request_wants">хоче піти</string>
+  <string name="org_faces_more">%1$s і ще %2$d</string>
+  <string name="org_ratings_of">з 5 · оцінок: %1$d</string>
+  <string name="org_in_queue">у черзі %1$d</string>
+  <string name="org_details">Деталі</string>
 </resources>

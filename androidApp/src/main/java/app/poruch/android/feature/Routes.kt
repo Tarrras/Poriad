@@ -204,6 +204,7 @@ fun DetailRoute(route: Detail, navigator: Navigator) {
             DetailEffect.Back -> back()
             DetailEffect.AskNotificationPermission -> notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
             is DetailEffect.Edit -> navigator.open(Editor(effect.id))
+            is DetailEffect.Repeat -> navigator.open(Editor(repeatOf = effect.id))
             is DetailEffect.RequireSignIn -> navigator.open(Auth(effect.reason))
             is DetailEffect.ShareEvent -> context.shareEvent(effect.event)
             is DetailEffect.Invite -> context.inviteEvent(effect.event, effect.link)

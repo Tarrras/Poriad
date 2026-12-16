@@ -206,6 +206,15 @@ that obeys seats/address/approval, series dates, the Instagram post printed as a
   content, "Bought a ticket?" card after returning from a seller (auto-hides after 10 s). Safety (shelters, curfew) is
   required by Ministry of Culture rules; shelter data needs CC BY attribution. The roster is visible only to the organizer
   and participants (RLS); others see a count.
+- Organizer view (`OrgDetail.kt`, approved preview OrgDetail, 16.12): when `screen.organizer`, the body below the hero is
+  its own column: the hall (`OrgPeople`: seats as tickets with initials from `attendees`, via «Поряд» filled, outside
+  outlined, free dashed, queue yellow after a dash; the accepted seat pops in, no toast), `OrgRequests` (ticket cards,
+  decline asks first), `OrgQuestions`, `OrgChat` (one unread message from `chatUnread`, or the hint; read-only hint after
+  the end or a cancel), `OrgRatings` (ended), `OrgFacts` (full date via `fullWhen`), `OrgManage` (edit only before start,
+  cancel with `cancel_event_confirm`). A person's colour comes from their id (`facePaint`), so it matches across sections.
+  The sticky bar shows mini seats and `orgBarTitle`; its button is share, `repeat_event` after the end (`canRepeat` →
+  `DetailEffect.Repeat` → `Editor(repeatOf)`), or a disabled «Скасовано». The top bar shows edit instead of save/share.
+  The hero stub speaks time, day and countdown as one sentence; the hall speaks `seatsSentence`.
 - **MediaCarousel** — muted looping video only on the settled page while the hero is visible; one process-wide
   `SimpleCache` (Storage egress is paid). **PhotoPicker** — re-encodes any picked image to JPEG without EXIF (public
   bucket), longest side 2048 by default.

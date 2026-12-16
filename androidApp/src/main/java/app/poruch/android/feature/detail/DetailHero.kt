@@ -32,6 +32,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -85,8 +87,10 @@ internal fun LiveHero(event: Event, state: DetailState, onIntent: (DetailIntent)
         LiveTicket(
             paint,
             stub = {
+                // Час, день і відлік — одне речення для TalkBack: сам чип декоративний.
+                val spoken = listOfNotNull(time, day, countdown?.let { countdownText(it) }).filter { it.isNotBlank() }.joinToString(", ")
                 Row(
-                    Modifier.fillMaxSize().padding(horizontal = 20.dp),
+                    Modifier.fillMaxSize().padding(horizontal = 20.dp).clearAndSetSemantics { contentDescription = spoken },
                     horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
                 ) {
                     StubClock(time, day, print, Modifier.weight(1f, fill = false), timeSize = 76f, daySize = 13f, align = Alignment.Start)
@@ -244,8 +248,13 @@ internal fun DetailTopBar(event: Event, state: DetailState, scroll: ScrollState,
                     alpha = shown.value; translationY = 10.dp.toPx() * (1f - shown.value)
                 }
             )
-            if (state.screen.action != DetailAction.ORGANIZER) ChromeButton(PoruchIcons.share, stringResource(R.string.share), { onIntent(DetailIntent.Share) })
-            if (state.screen.canSave) ChromeButton(
+            if (!state.screen.organizer) ChromeButton(PoruchIcons.share, stringResource(R.string.share), { onIntent(DetailIntent.Share) })
+            // Організатор править звідси, поки подія не почалась (макет OrgDetail); зберігати свою нема чого.
+            if (state.screen.organizer) {
+                if (state.screen.companionOf == null && !state.screen.started && !state.screen.cancelled && !state.screen.ended) ChromeButton(
+                    PoruchIcons.edit, stringResource(R.string.edit), { if (state.detailed) onIntent(DetailIntent.Edit) }
+                )
+            } else if (state.screen.canSave) ChromeButton(
                 if (state.screen.saved) PoruchIcons.bookmarkFilled else PoruchIcons.bookmark,
                 stringResource(if (state.screen.saved) R.string.unsave else R.string.save), onSave, bump = saves
             )

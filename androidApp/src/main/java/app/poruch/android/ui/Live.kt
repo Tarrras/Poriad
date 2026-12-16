@@ -260,7 +260,7 @@ fun RollingNumber(value: Int, style: TextStyle, modifier: Modifier = Modifier) {
 
 /** Розмір крапки-місця: на квитках стрічки 12×16, у розділі 14×20, на великому квитку 17×25. */
 enum class SeatSize(val width: Dp, val height: Dp, val corner: Dp, val gap: Dp) {
-    Small(12.dp, 16.dp, 4.dp, 4.dp), Medium(14.dp, 20.dp, 5.dp, 5.dp), Large(17.dp, 25.dp, 6.dp, 6.dp)
+    Tiny(9.dp, 13.dp, 3.dp, 3.dp), Small(12.dp, 16.dp, 4.dp, 4.dp), Medium(14.dp, 20.dp, 5.dp, 5.dp), Large(17.dp, 25.dp, 6.dp, 6.dp)
 }
 
 @Composable

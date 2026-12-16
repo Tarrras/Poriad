@@ -177,7 +177,29 @@ fun DetailScreen(state: DetailState, onIntent: (DetailIntent) -> Unit, focusRequ
                 Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
                 Spacer(Modifier.height(TOP_BAR))
                 LiveHero(event, state, onIntent)
-                Column(
+                // Очима організатора (превʼю OrgDetail): зала, запити, питання, чат, відгуки, деталі, керування.
+                if (state.screen.organizer) Column(
+                    Modifier.padding(horizontal = Spacing.page).padding(top = Spacing.section),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.section)
+                ) {
+                    event.gathering?.let { OrgPeople(state, it, onIntent) }
+                    GatherBlock(state, event, onIntent)
+                    state.screen.companionOf?.let { parent ->
+                        GroupedRows {
+                            LinkRow(PoruchIcons.social, stringResource(R.string.companion_parent, TitleRules.display(parent.title)), onClick = { onIntent(DetailIntent.OpenEvent(parent.id)) })
+                        }
+                    }
+                    if (state.screen.requests.isNotEmpty()) OrgRequests(
+                        state, onIntent, { highlight.value }, Modifier.onGloballyPositioned { requestsTop = it.positionInRoot().y }
+                    )
+                    if (state.screen.questionsWithoutRequests.isNotEmpty()) OrgQuestions(state, onIntent)
+                    if (state.screen.hasChat) OrgChat(state, onIntent)
+                    if (event.gathering?.hasContact == true) ContactSection(state, event, onIntent)
+                    if (state.screen.ended && !state.screen.cancelled) OrgRatings(state)
+                    event.gathering?.let { OrgFacts(event, it) }
+                    event.activePromo(kotlin.time.Clock.System.now())?.let { PromoRow(event, it) { onIntent(DetailIntent.PromoCopied) } }
+                    if (!state.screen.cancelled && !state.screen.ended) OrgManage(state, onIntent)
+                } else Column(
                     Modifier.padding(horizontal = Spacing.page).padding(top = Spacing.section),
                     verticalArrangement = Arrangement.spacedBy(Spacing.section)
                 ) {
@@ -202,8 +224,8 @@ fun DetailScreen(state: DetailState, onIntent: (DetailIntent) -> Unit, focusRequ
                     else if (state.screen.companions.isNotEmpty() && !state.screen.cancelled) Companions(state, onIntent)
                     ExternalActions(state, onIntent)
                 }
-                if (state.screen.sessions.size > 1) Sessions(state, onIntent, Modifier.padding(top = Spacing.section))
-                Column(
+                if (!state.screen.organizer && state.screen.sessions.size > 1) Sessions(state, onIntent, Modifier.padding(top = Spacing.section))
+                if (!state.screen.organizer) Column(
                     Modifier.padding(horizontal = Spacing.page).padding(top = Spacing.section),
                     verticalArrangement = Arrangement.spacedBy(Spacing.section)
                 ) {
@@ -220,14 +242,8 @@ fun DetailScreen(state: DetailState, onIntent: (DetailIntent) -> Unit, focusRequ
                     if (!state.screen.organizer && !state.screen.cancelled && !state.screen.ended) Safety(state, onIntent)
                     if (!state.screen.organizer && state.screen.othersHere.isNotEmpty()) OthersHere(state.screen.othersHere, event.placeName, onIntent)
                     if (state.screen.hasChat || event.gathering?.hasContact == true) ContactSection(state, event, onIntent)
-                    if (state.screen.organizer && state.screen.requests.isNotEmpty()) JoinRequests(
-                        state, onIntent, { highlight.value }, Modifier.onGloballyPositioned { requestsTop = it.positionInRoot().y }
-                    )
-                    if (state.screen.organizer && state.screen.questionsWithoutRequests.isNotEmpty()) Questions(state, onIntent)
                     if (state.screen.canRate) RateEvent(state, onIntent)
-                    if (state.screen.organizer && state.screen.ended && !state.screen.cancelled) Ratings(state)
-                    if (state.screen.organizer && !state.screen.cancelled && !state.screen.ended) OrganizerActions(state, onIntent)
-                    if (!state.screen.organizer) SafetyActions(event, onIntent)
+                    SafetyActions(event, onIntent)
                 }
             }
         }
@@ -368,7 +384,10 @@ internal fun StickyAction(
             .padding(start = 18.dp, end = 14.dp, top = 20.dp, bottom = 16.dp)
     ) {
         val labels = @Composable { modifier: Modifier ->
-            Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            if (state.screen.organizer) Column(modifier, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                state.screen.seats?.let { SeatDots(it, genrePaint(event.category), size = SeatSize.Tiny, free = colors.inkTertiary) }
+                Text(orgBarTitle(state), style = heavy(20f, 22f), color = colors.ink)
+            } else Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 barTitle(state)?.let { Text(it, style = PoruchType.brandTitle3.copy(fontSize = 22.sp, lineHeight = 24.sp, fontWeight = FontWeight.ExtraBold), color = colors.ink) }
                 Text(
                     barSub(state), style = MaterialTheme.typography.bodySmall,
@@ -377,7 +396,9 @@ internal fun StickyAction(
             }
         }
         val actions = @Composable { modifier: Modifier ->
-            Row(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (state.screen.organizer) Row(modifier) {
+                OrgAction(state, onIntent, if (stacked) Modifier.weight(1f) else Modifier.widthIn(min = 150.dp))
+            } else Row(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (state.screen.hasChat && state.screen.room != null) ChatSquare { onIntent(DetailIntent.OpenChat) }
                 if (state.screen.action != DetailAction.NONE) PrimaryAction(state, onIntent, if (stacked) Modifier.weight(1f) else Modifier)
             }
