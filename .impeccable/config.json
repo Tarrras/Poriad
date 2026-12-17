@@ -141,6 +141,15 @@
         ],
         "createdAt": "2026-11-17T16:59:04.618Z",
         "reason": "video mock of a messenger: the message column (#msgs) starts at top 0 in static layout but GSAP translates it to y 390+ under the header; rendered frames show proper insets (checked 17.11)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/organizatoram.html"
+        ],
+        "createdAt": "2026-12-17T13:23:31.023Z",
+        "reason": "Корінець мапи навмисно без відступу: нічна мапа заповнює його повністю, а чип «400 м» стоїть усередині мапи; tk-stub — наявний квиток з home.css"
       }
     ]
   },

@@ -1,11 +1,13 @@
 /* «Організаторам» у стилі головної (home.css): ті самі розділи, панелі, квитки з корінцем і жива мапа тижня. Тут лише
    своє для цієї сторінки. Синій — колір організаторів на обох сторінках. */
 
-/* ---- Перший екран: синя частина з реченням і діями, нічний корінець — список, яким стає директ. */
-.org-hero { min-height: min(calc(100svh - 150px), 700px); }
-.org-hero .hook-say { --bg: #3A60D6; --fg: #FFF8EE; grid-template-rows: auto auto auto 1fr; }
+/* ---- Перший екран: квиток героя (синя частина з реченням і діями, нічний корінець — список, яким стає директ) і під
+   ним чотири квитки «що ще». Разом заповнюють екран: герой забирає те, що лишається над квитками. */
+.org-page .hook { min-height: min(100svh, 1000px); grid-template-rows: 1fr auto; align-content: stretch; padding-bottom: clamp(20px, 2.4vw, 32px); }
+.org-hero { min-height: 400px; }
+.org-hero .hook-say { --bg: #3A60D6; --fg: #FFF8EE; grid-template-rows: auto auto auto 1fr; gap: clamp(16px, 2.4vh, 28px); padding-block: clamp(28px, 3vw, 48px); }
 .org-hero .hook-say .note { align-self: end; opacity: 1; }
-.org-hero .say { font-size: clamp(46px, 5.2vw, 86px); line-height: .92; }
+.org-hero .say { font-size: clamp(44px, 4.6vw, 78px); line-height: .92; }
 .org-hero .say .say-ln:last-child { font-size: inherit; }
 .org-hero .copy { max-width: 30ch; }
 .roster { display: flex; flex-direction: column; padding-bottom: 22px; background: #0F0F13; color: #F6F0E4; border-left: 4px dotted var(--canvas); }
@@ -25,6 +27,50 @@
 .r-count b { display: inline-block; transition: color .3s; }
 .r-queue.empty { visibility: hidden; }
 .r-queue { margin: auto 28px 0; padding-top: 14px; border-top: 3px dotted rgb(246 240 228 / .22); font: 800 19px/1 var(--cond); color: #F2C23A; }
+
+/* Чотири вертикальні квитки: на корінці кольору — те, що бачите ви чи гість, під лінією відриву — вигода. Фокус видно на
+   нижній частині: маска вирізів зрізала б звичайну рамку. */
+.org-perks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.org-perks a { --seam: 124px; height: 100%; display: grid; grid-template-rows: var(--seam) auto; border-radius: 22px; overflow: hidden;
+  background: var(--surface); color: var(--ink); transition: transform .25s var(--ease);
+  -webkit-mask: radial-gradient(circle 11px at 0 var(--seam), #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% var(--seam), #0000 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 11px at 0 var(--seam), #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% var(--seam), #0000 98%, #000) right / 51% 100% no-repeat; }
+.org-perks a:hover { transform: translateY(-4px); }
+.org-perks a:focus-visible { outline: 0; }
+.org-perks a:focus-visible .pk-face { box-shadow: inset 0 0 0 3px var(--ink); }
+.pk-stub { position: relative; display: grid; place-items: center; padding: 14px 18px; overflow: hidden; background: var(--g); color: var(--gf);
+  border-bottom: 3px dotted var(--surface); }
+.pk-face { display: grid; align-content: start; gap: 6px; padding: 16px 20px 20px; border-radius: 0 0 22px 22px; }
+.pk-face b { font: 800 clamp(21px, 1.75vw, 27px)/1 var(--cond); letter-spacing: -.012em; text-wrap: balance; }
+.pk-face span { font: 600 clamp(15px, 1.15vw, 17px)/1.32 var(--cond); color: var(--ink-secondary); text-wrap: pretty; }
+/* Серія: дати-корінці наступних п’ятниць (js/org.js), і ще вісім. */
+.pk-dates { display: flex; align-items: center; gap: 6px; }
+.pk-dates i { display: grid; justify-items: center; gap: 3px; width: clamp(38px, 3.3vw, 50px); padding: 8px 0 9px; border-radius: 10px; background: #FFF8EE; color: #140F1F;
+  font: 800 clamp(24px, 2.1vw, 32px)/.85 var(--xcond); font-style: normal; rotate: -3deg; box-shadow: 0 6px 14px rgb(20 15 31 / .16); }
+.pk-dates i:nth-child(even) { rotate: 2deg; translate: 0 4px; }
+.pk-dates small { font: 800 11px/1 var(--cond); letter-spacing: .06em; text-transform: uppercase; color: rgb(20 15 31 / .66); }
+.pk-dates em { margin-left: 4px; font: 800 clamp(24px, 2.1vw, 32px)/1 var(--xcond); font-style: normal; }
+/* Перенос: сповіщення у форматі справжнього пуша (supabase/functions/push: назва події, «Перенесено на …»). */
+.pk-push { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; width: 100%; padding: 11px 12px; border-radius: 16px;
+  background: #FFFDF8; color: rgb(20 15 31 / .74); box-shadow: 0 8px 20px rgb(20 15 31 / .18); font: 500 14px/1.3 var(--cond); }
+.pk-push img { border-radius: 8px; }
+.pk-push > span { display: grid; gap: 3px; min-width: 0; }
+.pk-push small { font: 700 11px/1 var(--cond); letter-spacing: .06em; text-transform: uppercase; color: rgb(20 15 31 / .66); }
+.pk-push b { font: 700 15px/1.3 var(--cond); color: #140F1F; }
+/* Анонс: картинка для сторіз, як у кабінеті — тло жанру, день тижня на весь екран і квиток події. Вилазить з-за лінії відриву. */
+.pk-story { align-self: end; display: grid; align-content: start; gap: 8px; width: 76px; aspect-ratio: 9 / 16; margin-bottom: -46px; padding: 10px 8px;
+  border-radius: 10px; background: var(--g); color: var(--gf); rotate: -7deg; box-shadow: 0 10px 24px rgb(20 15 31 / .3); }
+.pk-story b { font: 800 44px/.8 var(--xcond); text-transform: uppercase; }
+.pk-story i { display: grid; gap: 3px; padding: 6px 7px; border-radius: 5px; background: #FFFDF8; color: #140F1F; font: 800 12px/1 var(--cond); font-style: normal; }
+.pk-story small { font: 800 20px/.85 var(--xcond); color: #B93F1C; }
+/* Мапа: та сама нічна мапа, що нижче, — подія шпилькою, гість поруч і пунктир між ними. Вулиці — лише малюнок. */
+.pk-stub.pk-map { padding: 0; background: #0F0F13; color: #F6F0E4; }
+.pk-map svg:not(.ico) { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgb(246 240 228 / .1); stroke-linecap: round; }
+.pk-map path { vector-effect: non-scaling-stroke; }
+.pk-map .walk { stroke: #F6F0E4; stroke-width: 3; stroke-dasharray: 0 8; opacity: .75; }
+.pk-map .me { position: absolute; left: 26%; top: 86.7%; width: 14px; height: 14px; translate: -50% -50%; }
+.pk-map .ev { position: absolute; left: 65.3%; top: 60%; translate: -50% -100%; scale: .8; transform-origin: 50% 100%; }
+.pk-map small { position: absolute; left: 38%; top: 48%; padding: 4px 8px 3px; border-radius: 6px; background: #F6F0E4; color: #140F1F; font: 800 13px/1 var(--cond); }
 
 /* ---- Болі директу: три вертикальні квитки. Корінець жанру зверху — їхні повідомлення, під лінією відриву — що робить посилання. */
 .pain-tks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 24px); }
@@ -163,7 +209,9 @@
 @keyframes me-ring { from { opacity: .8; transform: scale(1); } to { opacity: 0; transform: scale(3.2); } }
 
 @media (max-width: 900px) {
-  .org-hero { --stub-h: 520px; min-height: 0; }
+  .org-page .hook { min-height: 0; grid-template-rows: none; }
+  .org-hero { --stub-h: 440px; min-height: 0; }
+  .org-perks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .org-hero .say { font-size: clamp(40px, 11vw, 64px); }
   .roster { border-left: 0; border-top: 4px dotted var(--canvas); }
   .roster li { padding: 6px 0; }
@@ -174,4 +222,12 @@
   .demo .pick b { font-size: 17px; }
   .tk.sample { rotate: -1deg; }
   .receipt { rotate: 0deg; }
+}
+
+/* Телефон: квитки «що ще» стрічкою, наступний видно краєм. */
+@media (max-width: 620px) {
+  .org-perks { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin: 0 calc(-1 * var(--side)); padding: 0 var(--side) 6px; scroll-padding: 0 var(--side); }
+  .org-perks::-webkit-scrollbar { display: none; }
+  .org-perks li { flex: 0 0 min(78vw, 300px); scroll-snap-align: start; }
 }

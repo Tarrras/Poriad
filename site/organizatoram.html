@@ -22,11 +22,11 @@
 <link rel="stylesheet" href="tokens.css?v=44">
 <link rel="stylesheet" href="web.css?v=44">
 <link rel="stylesheet" href="home.css?v=44">
-<link rel="stylesheet" href="org.css?v=44">
+<link rel="stylesheet" href="org.css?v=45">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <script src="js/boot.js?v=44"></script>
-<script type="module" src="js/org.js?v=44"></script>
+<script type="module" src="js/org.js?v=45"></script>
 </head>
 <body class="week-page org-page">
 <!-- «Організаторам» у стилі головної (DESIGN.md, «Тиждень міста»): синій — колір організаторів, квитки з корінцем, живі
@@ -67,6 +67,29 @@
       <p class="r-queue" data-queue>Ще двоє в&nbsp;черзі</p>
     </div>
   </div>
+  <!-- Під героєм — що ще кабінет бере на себе, кожне одним квитком: на корінці те, що бачите ви чи гість, під лінією
+       відриву вигода. Квиток веде до розділу, де про це докладніше. Лише живе на prod. -->
+  <ul class="org-perks" aria-label="Що ще бере на себе кабінет">
+    <li><a href="#how">
+      <span class="pk-stub g-comedy" aria-hidden="true"><span class="pk-dates" data-dates><i><small>пт</small>18</i><i><small>пт</small>25</i><i><small>пт</small>1</i><i><small>пт</small>8</i><em>+8</em></span></span>
+      <span class="pk-face"><b>Щотижнева гра заводиться раз</b><span>Повтор до&nbsp;12 дат за раз, і&nbsp;в&nbsp;кожної дати свій список.</span></span>
+    </a></li>
+    <li><a href="#pains">
+      <span class="pk-stub g-social" aria-hidden="true"><span class="pk-push"><img src="icon.png" width="30" height="30" alt=""><span><small>Поряд · зараз</small><b>Мафія в&nbsp;п’ятницю</b>Перенесено на суботу, 19:00</span></span></span>
+      <span class="pk-face"><b>Перенесли, і&nbsp;знає кожен</b><span>Лист кожному записаному, а&nbsp;в&nbsp;застосунку ще й&nbsp;пуш.</span></span>
+    </a></li>
+    <li><a href="#how">
+      <span class="pk-stub g-art" aria-hidden="true"><span class="pk-story g-games"><b>Пт</b><i>Мафія<small>19:00</small></i></span></span>
+      <span class="pk-face"><b>Анонс для сторіз готовий</b><span>Одна кнопка робить картинку-квиток і&nbsp;кладе посилання в&nbsp;буфер.</span></span>
+    </a></li>
+    <li><a href="#map">
+      <span class="pk-stub pk-map" aria-hidden="true">
+        <svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice"><path d="M-10 84 300 52M40-10 92 130M150-10 128 130M220-10 262 130M-10 18 300 30" stroke-width="7"/><path d="M-10 112 300 92M188-10 178 130M70-10 300 120" stroke-width="3"/><path class="walk" d="M78 104Q122 80 196 72"/></svg>
+        <i class="me"></i><span class="ev g-games"><span class="ev-pin"><svg class="ico"><use href="img/icons.svg#i-games"/></svg></span></span><small>400 м</small>
+      </span>
+      <span class="pk-face"><b>І&nbsp;точка на мапі міста</b><span>Подію бачать ті, хто шукає, куди піти поблизу.</span></span>
+    </a></li>
+  </ul>
 </section>
 
 <!-- Три болі з директу: зверху на корінці — їхні власні повідомлення, під лінією відриву — що з ними робить посилання. -->

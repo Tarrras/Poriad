@@ -45,6 +45,11 @@ let beat = 0;
 $("[data-roster]").classList.toggle("live", !calm);
 scene($("[data-roster]"), () => { ROSTER[beat]?.(); beat = (beat + 1) % ROSTER.length; }, 650, 900);
 
+// Квиток серії: найближчі чотири п’ятниці, щоб дати не застарівали.
+const friday = new Date();
+friday.setDate(friday.getDate() + ((12 - friday.getDay()) % 7));
+$$("[data-dates] i").forEach((el, i) => { el.lastChild.textContent = new Date(friday.getFullYear(), friday.getMonth(), friday.getDate() + 7 * i).getDate(); });
+
 // Болі й чек грають раз, коли їх добре видно, а не коли розділ лише виглянув з-під попереднього.
 const play = new IntersectionObserver((list) => list.forEach(({ target, isIntersecting }) => {
   if (isIntersecting) { target.classList.add("play"); play.unobserve(target); }
