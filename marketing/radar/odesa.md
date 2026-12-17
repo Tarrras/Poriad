@@ -1,36 +1,33 @@
 # Радар організаторів: Одеса
 
-Оновлено 2026-12-10. Живих акаунтів 124, кураторів 2, у черзі на перевірку 16, відкинуто 118. Файл генерує скіл organizer-radar з `odesa.json`, руками не правити.
+Оновлено 2026-12-17. Живих акаунтів 128, кураторів 2, у черзі на перевірку 17, відкинуто 135. Файл генерує скіл organizer-radar з `odesa.json`, руками не правити.
 
 ## Чернетки подій
 
-Усього 51, повних (назва, час, місце) 39, уже на prod 1, перевірено 19, з помилками 2. Позначайте в odesa.json поле review: «ok» або «помилка: …».
+Усього 62, повних (назва, час, місце) 48, уже на prod 1, перевірено 20, з помилками 3. Позначайте в odesa.json поле review: «ok» або «помилка: …».
 
 | Коли | Подія | Де | Ціна | Хто | Повна | На prod |
 |---|---|---|---|---|---|---|
-| 2026-12-10 19:00 | [Стендап: Відкритий мікрофон](https://www.instagram.com/p/DghrBkDMKV_/) | Стендап-клуб «Вирій», вул. Дерибасівська, 33 (Пасаж, винний бар «Порт», 2 поверх) | донат | @vyriy_standup | так | ні |
-| 2026-12-11 18:30 | [Фрідман + Поступальська: стендап та імпровізація](https://www.instagram.com/p/DgmyEuwMchC/) | Стендап-клуб «Вирій», вул. Дерибасівська, 33 (Пасаж, винний бар «Порт», 2 поверх) | 250 грн | @vyriy_standup | так | ні |
-| 2026-12-11 19:00 | [Rooftop Cinema в P1](https://www.instagram.com/p/Dgps65yNdj0/) | P1 Bar&Restaurant, пров. Гетьмана Сагайдачного, 1 (заклад акаунта) | — | @p1_bar_restaurant | так | ні |
-| 2026-12-12 12:00 | [Різдвяна Здибанка](https://www.instagram.com/p/Df45JttoP3T/) | Книгарня-кав'ярня «Паперове життя», Грецька 7 | — | @paper_life_od | так | ні |
-| 2026-12-12 16:00 | [Майстер-клас з кераміки: ліпимо тарілку](https://www.instagram.com/p/DgLkXy7OjcT/) | Центр Одеси | 1500 грн | @galina_odesavibe | так | ні |
-| 2026-12-12 16:00 | [Презентація книги Артура Дроня «Лікарня Святого Пантелеймона»](https://www.instagram.com/p/Dgcd9uWiAhE/) | Одеський обласний театр ляльок | — | @uzberezhzhia.svobody | так | ні |
-| 2026-12-12 16:00 (12 і 13 грудня 16:00) | [Майстерка зі співу колядок із гуртом «Сиваш»](https://www.instagram.com/p/Dgcd9uWiAhE/) | Одеський обласний центр української культури | — | @uzberezhzhia.svobody | так | ні |
-| 2026-12-12 18:00 | [Іван Голованенко: сольний стендап «Хлопчик здібний, але ледачий»](https://www.instagram.com/p/DgKQRXMxhMq/) | Стендап-клуб «Вирій», вул. Дерибасівська, 33 (Пасаж, винний бар «Порт», 2 поверх) | від 350 грн | @vyriy_standup | так | ні |
-| 2026-12-12 18:00 | [Новорічна кіновечірка «Один вдома» (перша частина)](https://www.instagram.com/p/DgPHwaqhHcH/) | Генуезька 5 | 550 грн | @light.event_ | так | ні |
-| 2026-12-13, час ? | [Створення пряникових будиночків](https://www.instagram.com/p/Df6tOabO9t7/) | Простір Лайтхаус (@lighthouse_as), де ком'юніті проводить заходи (з біо акаунта) | — | @light.event_ | ні | ні |
-| 2026-12-13 12:00 | [Різдвяна Здибанка (другий день)](https://www.instagram.com/p/Df45JttoP3T/) | Книгарня-кав'ярня «Паперове життя», Грецька 7 | — | @paper_life_od | так | ні |
-| 2026-12-13 16:00 | [Детективний квіз](https://www.instagram.com/p/DgsIMzSsLdP/) | BEERTEKA, вул. Генуезька, 5/2 | 300 грн з гравця | @quiztime.odesa | так | ні |
-| 2026-12-13 16:00 (12 і 13 грудня 16:00) | [Майстерка зі співу колядок із гуртом «Сиваш»](https://www.instagram.com/p/Dgcd9uWiAhE/) | Одеський обласний центр української культури | — | @uzberezhzhia.svobody | так | ні |
-| 2026-12-13 17:00 | [Стендап Олексія Горбунова](https://www.instagram.com/p/DgfVsKosuYp/) | Стендап-клуб «Вирій», вул. Дерибасівська, 33 (Пасаж, винний бар «Порт», 2 поверх) | від 500 грн | @vyriy_standup | так | ні |
+| 2026-12-17 19:00 | [Квіз «Про все потрошки» в Реберні](https://www.instagram.com/p/DgzugPxNtp4/) | Реберня на Дерибасівській, вул. Гаванна, 10/12 | 300 грн з людини | @quiztime.odesa | так | ні |
+| 2026-12-17 19:30 | [Стендап Богдана Богаченка](https://www.instagram.com/p/Dg7oDAXjBLm/) | Mainstream Jazz Club, Аркадійська алея 1А, −1 поверх Spatium Hotel | — | @mainstream.jazz.club | так | ні |
+| 2026-12-18 19:00 | [Стретчинг і арт-терапія](https://www.instagram.com/p/Dg7AKG8ILvR/) | Аркадія, ЖК «Елегія Парк» | 1100 грн | @theeunoiaart | так | ні |
+| 2026-12-18 19:30 | [IMPASTO DUO](https://www.instagram.com/p/Dg7oDAXjBLm/) | Mainstream Jazz Club, Аркадійська алея 1А, −1 поверх Spatium Hotel | — | @mainstream.jazz.club | так | ні |
 | 2026-12-19 12:00 | [Груднева зустріч клубу «More сторінок»](https://www.instagram.com/p/DgLbh6hINbd/) | Книгарня-кав'ярня «Паперове життя», Грецька 7 | 500 грн | @paper_life_od | так | ні |
 | 2026-12-19 15:00 | [Майстерка зі створення й розпису різдвяних зірок](https://www.instagram.com/p/Dgcd9uWiAhE/) | — | — | @uzberezhzhia.svobody | ні | ні |
 | 2026-12-19 17:00 | [Гумористичне шоу «Що гірше?» з Женею Коротковим і Нікітою Трандафіловим](https://www.instagram.com/p/DgZq6avRLxQ/) | Стендап-клуб «Вирій», вул. Дерибасівська, 33 (Пасаж, винний бар «Порт», 2 поверх) | від 300 грн | @vyriy_standup | так | ні |
 | 2026-12-19 18:00 | [Новорічна кіновечірка «Один вдома» (друга частина)](https://www.instagram.com/p/DgPHwaqhHcH/) | Генуезька 5 | 550 грн | @light.event_ | так | ні |
+| 2026-12-19 18:00 | [The Quiz Lite — квіз для новачків](https://www.instagram.com/p/Dg-pyPrSnJ9/) | UNIT CAFE, вул. Тираспольська, 22 | 250 грн з особи | @thequiz_odessa | так | ні |
+| 2026-12-20, час ? | [Niko Gerosimchyk. Різдвяний джаз](https://www.instagram.com/p/DgfCBqXNVVx/) | Porto-Franco, вул. Рішельєвська, 9а (заклад акаунта) | — | @porto.franco.odesa | ні | ні |
 | 2026-12-20 12:00 | [Мова квітів | Christmas Edition](https://www.instagram.com/p/DgNOdkEkbGM/) | Генуезька 5, творчий простір Лайтхаус | 1800 грн | @light.event_ | так | ні |
+| 2026-12-20 16:00 | [Квіз Quiz Time у Beerteka](https://www.instagram.com/p/Dg99cqPtnXj/) | BEERTEKA, вул. Генуезька, 5/2 (ТРЦ Gagarinn Plaza, 4 поверх) | 300 грн з особи | @quiztime.odesa | так | ні |
+| 2026-12-20 19:00 | [Vinyl Evening з DJ Boore](https://www.instagram.com/p/Dg7oDAXjBLm/) | Mainstream Jazz Club, Аркадійська алея 1А, −1 поверх Spatium Hotel | — | @mainstream.jazz.club | так | ні |
 | 2026-12-23 18:00 | [Письменницький клуб Odesa Unmuted: кінематографічність і Ugly Sweater Party](https://www.instagram.com/p/DgS8X-pAa0i/) | America House Odesa, вул. Грецька, 1А | безкоштовно | @americahouse_odesa | так | ні |
+| 2026-12-24, час ? | [Різдвяний гала-концерт](https://www.instagram.com/p/DgfCBqXNVVx/) | Porto-Franco, вул. Рішельєвська, 9а (заклад акаунта) | — | @porto.franco.odesa | ні | ні |
 | 2026-12-25 13:00 | [Спільна коляда](https://www.instagram.com/p/Dgcd9uWiAhE/) | перетин вул. Ланжеронівської та Рішельєвської | — | @uzberezhzhia.svobody | так | ні |
+| 2026-12-25 18:30 | [Гумористично-детективне шоу «Крайм Тайм»](https://www.instagram.com/p/Dg7NBfzxWiR/) | Стендап-клуб «Вирій», вул. Дерибасівська, 33 (Пасаж, винний бар «Порт», 2 поверх) | 250 грн | @vyriy_standup | так | ні |
 | 2026-12-25 19:00 | [Блюз на Різдво](https://www.instagram.com/p/DgIoYdnDSWm/) | Горище джаз-клубу «Перон №7», пр-т Українських Героїв 16 | — | @perron7_jazz_club | так | ні |
 | 2026-12-26 12:00 | [Святкова арттерапія](https://www.instagram.com/p/DgPaoylkaYN/) | Генуезька 5 | 1250 грн | @light.event_ | так | ні |
+| 2026-12-26 18:00 | [Гумористичне шоу «Перший раз»](https://www.instagram.com/p/Dg67hDxxlnE/) | Стендап-клуб «Вирій», вул. Дерибасівська, 33 (Пасаж, винний бар «Порт», 2 поверх) | 250 грн | @vyriy_standup | так | ні |
 | 2026-12-27, час ? | [Таємний Санта](https://www.instagram.com/p/Df6tOabO9t7/) | Простір Лайтхаус (@lighthouse_as), де ком'юніті проводить заходи (з біо акаунта) | — | @light.event_ | ні | ні |
 | 2026-12-31 20:00 | [Новорічний квартирник у Пероні №7](https://www.instagram.com/p/Df1K74pjdTf/) | Джаз-клуб «Перон №7», пр-т Українських Героїв 16 | від 2000 грн | @perron7_jazz_club | так | ні |
 
@@ -38,40 +35,36 @@
 
 | Акаунт | Що | Як часто | Підп. | Останній пост | | Доказ |
 |---|---|---|---|---|---|---|
+| [@porto.franco.odesa](https://instagram.com/porto.franco.odesa) | Італійський ресторан Porto-Franco, Рішельєвська 9а; жива музика чт–сб, різдвяний джаз у неділю, тематичні вечори; вхід — бронь столу | щотижня · music | 33 700 | 2026-12-16 | A | [пост](https://www.instagram.com/p/DgfCBqXNVVx/) |
 | [@reef.restaurant](https://instagram.com/reef.restaurant) | Ресторан REEF, Фонтанська дорога; щоп’ятниці вечір пісень, вечірки VECHIRKA × REEF зимовий сезон, шоу | щотижня · music, dj_party | 30 300 | 2026-12-10 | A | [пост](https://www.instagram.com/p/DgsIUWbtXEG/) |
 | [@p1_bar_restaurant](https://instagram.com/p1_bar_restaurant) | P1 Bar&Restaurant (M1 Club Hotel), пров. Гетьмана Сагайдачного 1; Winter Music Evenings і Rooftop Cinema у грудні | щотижня · music, screening | 20 100 | 2026-12-07 | A | [пост](https://www.instagram.com/p/Dgps65yNdj0/) |
 | [@shibbar.odesa](https://instagram.com/shibbar.odesa) | Ресторан-тераса SHIB у Gagarinn Plaza; вечірки чт–нд, жива музика по суботах, хіти 90-х по п’ятницях | щотижня · dj_party, music | 10 800 | 2026-12-09 | A | [пост](https://www.instagram.com/p/DgsmFUHo0HU/) |
-| [@lampquiz](https://instagram.com/lampquiz) | «Ламповий квіз»: командні квізи в BEERTEKA, Генуезька 5/2; гра щотижня, турнір «Чотирьох епох», 250 грн з особи | щотижня · quiz | 2 783 | 2026-12-01 | A | [пост](https://www.instagram.com/p/DgZ8CFRxgKc/) |
 | [@uzberezhzhia.svobody](https://instagram.com/uzberezhzhia.svobody) | ГО «Узбережжя Свободи»; щомісяця календар: майстерки, колядки, презентації книг, Спільна коляда; вхід вільний | щомісяця · workshop, music, festival | 2 450 | 2026-12-09 | A | [пост](https://www.instagram.com/p/Dgcd9uWiAhE/) |
-| [@cinevibe_odesa](https://instagram.com/cinevibe_odesa) | Кіноквізи (Гаррі Поттер, Марвел, серіали) у BEERTEKA, Генуезька 5/2; гра раз на два тижні, 300 грн з гравця | щомісяця · quiz | 979 | 2026-11-29 | A | [пост](https://www.instagram.com/p/DgVTmWoISdh/) |
 | [@jennifer.club](https://instagram.com/jennifer.club) | Караоке й нічний клуб Jennifer, Люстдорфська дорога 96А; караоке-вечірки щоп’ятниці й щосуботи з 17:00 | щотижня · dj_party, music | 18 100 | 2026-11-14 | B | біо |
+| [@rabbit_handmade](https://instagram.com/rabbit_handmade) | Творча студія, Базарна 15; групові МК (кераміка, свічки, вінки), зараз різдвяні, від 1100 грн | щотижня · workshop | 12 400 | 2026-12-14 | B | [пост](https://www.instagram.com/p/DgvLLsyNmNz/) |
 | [@odesafilmstudio](https://instagram.com/odesafilmstudio) | Одеська кіностудія, Французький бульв. 33; Арт-центр: «Мовний парк атракціонів» до 18.12, перформанси, покази | нерегулярно · screening, festival | 6 423 | 2026-12-08 | B | [пост](https://www.instagram.com/p/DgsTUejKaaN/) |
-| [@artgo_studio](https://instagram.com/artgo_studio) | Арт-студія ART GO, Ніни Строкатої 12; відкриті майстер-класи й арт-вечори (Girls evening 1000 грн), онлайн-запис | щотижня · workshop | 6 012 | 2026-11-30 | B | [пост](https://www.instagram.com/p/Df1WGYxNiWd/) |
 | [@bandol.odesa](https://instagram.com/bandol.odesa) | Винний магазин-бар Bandol, Катерининська площа 6; винні вечори й тематичні вихідні (Божоле), раз на кілька тижнів | нерегулярно · food_wine | 4 440 | 2026-12-08 | B | [пост](https://www.instagram.com/p/DgswSu1g8yC/) |
 | [@legit_ethnicunion](https://instagram.com/legit_ethnicunion) | Етногурт «Легіт»; співи, майстер-класи й підготовка до Маланки, лекції про традиції; у різних просторах | нерегулярно · music, workshop | 3 961 | 2026-12-10 | B | [пост](https://www.instagram.com/p/DgwsSeSDZOa/) |
-| [@alliance_francaise_odessa](https://instagram.com/alliance_francaise_odessa) | Alliance Française, Садова 5а; курси французької, книжковий клуб club de lecture і кінопокази | нерегулярно · book_club, talk_club | 2 720 | 2026-11-30 | B | [пост](https://www.instagram.com/p/DgPJuyrM0dF/) |
+| [@vip_mafia_odessa](https://instagram.com/vip_mafia_odessa) | Клуб мафії; «психологічна гра для дорослих» щочетверга, щосуботи й щонеділі, також дитяча мафія й корпоративи | щотижня · mafia | 3 315 | 2026-12-14 | B | біо |
+| [@7.40_events](https://instagram.com/7.40_events) | Івент-агенція фестивалів; сімейні фестивалі й різдвяні маркети в Пасажі з БФ «Тримай» (шоу, МК, ярмарок), кілька разів на сезон | нерегулярно · festival, market, kids | 2 192 | 2026-12-15 | B | [пост](https://www.instagram.com/p/Dg-e6yTiCE_/) |
 | [@12_running_club](https://instagram.com/12_running_club) | Біговий клуб 12 Running Club; групові тренування вт і чт зранку, підготовка до забігів, платно | щотижня · sport | 1 999 | 2026-12-08 | B | [пост](https://www.instagram.com/p/DgZtha9ok5W/) |
 | [@prostir_odesa](https://instagram.com/prostir_odesa) | Простір «Одеса», Дерибасівська 17 (дворик); творчі вечори, лекції, МК українською, раз на кілька тижнів | нерегулярно · lecture, workshop | 1 776 | 2026-11-24 | B | [пост](https://www.instagram.com/p/DffZYcBRgNR/) |
-| [@oounb.grushevsky](https://instagram.com/oounb.grushevsky) | Обласна бібліотека ім. Грушевського, Троїцька 49/51; лекції, виставки й презентації, вхід вільний | щотижня · lecture | 1 768 | 2026-12-02 | B | [пост](https://www.instagram.com/p/Dgcro7iiKWD/) |
-| [@frigate2024](https://instagram.com/frigate2024) | Музичний простір «Фрегат», вул. Тараса Кузьміна, 27 (пости 09.12; біо — Градоначальницька); рок-вечірки й квартирники з живою музикою, бронь за телефоном | нерегулярно · music | 1 698 | 2026-12-03 | B | [пост](https://www.instagram.com/p/DgKoPNONm51/) |
-| [@serbina_irina_](https://instagram.com/serbina_irina_) | Ірина Сербіна: нетворкінги й бранчі для експертів і підприємців у закладах Одеси, кілька разів на місяць | щомісяця · networking | 1 201 | 2026-11-30 | B | біо |
 | [@costa.reeca](https://instagram.com/costa.reeca) | Ірина Кириченко, фольклористка; спільноспіви колядок, гаївки, лекції про традиції — разом з @oplot_second_home | нерегулярно · music, workshop | 598 | 2026-12-10 | B | [пост](https://www.instagram.com/p/DghUgH0MoFr/) |
-| [@timelearn_go](https://instagram.com/timelearn_go) | TimeLearn: активний відпочинок (каяки, велопрогулянки, волейбол) і мафія для нових знайомств; участь безкоштовна | нерегулярно · mafia, sport | 369 | 2026-11-23 | B | [пост](https://www.instagram.com/p/DfUmbRkCcbF/) |
-| [@gameclub_odesa](https://instagram.com/gameclub_odesa) | GAME CLUB ODESA, центр міста; соціальні ігри «Бункер» і «Перевертень» щонеділі 17:00 і щосереди 18:30 | щотижня · boardgames | 344 | 2026-11-30 | B | біо |
-| [@vdh.od](https://instagram.com/vdh.od) | Кафе «Видихай», Канатна 101Б; тут грають мафію «Легенди Молдаванки» (@vdh.mafia.odesa) чт і сб, бувають майстер-класи _(сумнів: той самий організатор, що @vdh.mafia.odesa (чернетка листа 28.11) — писати одним листом, кафе як «Ваш заклад»)_ | щотижня · mafia, workshop | 7 812 | 2026-11-30 | C | [пост](https://www.instagram.com/p/DgX8z0Gjaj-/) |
 | [@trendsevents_](https://instagram.com/trendsevents_) | Бізнес-конференції WOMAN TRENDS (організатор @andrew_topsalebiz); 06.12 в Одесі, платні квитки | разово · networking | 4 915 | 2026-12-09 | C | [пост](https://www.instagram.com/p/DgqNEk7N0EP/) |
+| [@comic_wave_odesa](https://instagram.com/comic_wave_odesa) | Comic Wave — фестиваль гік-культури, косплею й коміксів, раз на рік (серпень, Одеська кіностудія) | разово · festival | 3 948 | 2026-11-10 | C | біо |
 | [@anima_odesa](https://instagram.com/anima_odesa) | Жіночий фестиваль «АНІМА», Premier hotel; спікери, нетворкінг, Т-ігри; сезонний, останній 29.11 | нерегулярно · festival, networking | 3 913 | 2026-12-08 | C | [пост](https://www.instagram.com/p/DgfiZhuIsfG/) |
 | [@villa_tinta_wines](https://instagram.com/villa_tinta_wines) | Виноробня Villa Tinta (Бессарабія); лекції-дегустації в Одесі, зокрема в @onfam_ua | нерегулярно · food_wine, lecture | 2 725 | 2026-12-04 | C | [пост](https://www.instagram.com/p/DgXp8grNx-_/) |
 | [@new_reality_by_oksana_penkova](https://instagram.com/new_reality_by_oksana_penkova) | Оксана Пенькова (NEW REALITY): жіночі події, автоквести, творчі МК; грудень — новорічні майстер-класи _(сумнів: місто лише з гілки Threads Одеси, у біо не видно; є ще @newreality.club — перевірити, який основний)_ | нерегулярно · workshop, networking | 1 334 | 2026-12-07 | C | [пост](https://www.instagram.com/p/DgnjC61o0v1/) |
 | [@odesaurbanmarket](https://instagram.com/odesaurbanmarket) | Різдвяний маркет Odesa Urban Market, ТЦ «Маяк А1»; 12–13.12 бренди, МК, кіно, Санта, вхід вільний | разово · market, workshop | 971 | 2026-12-10 | C | [пост](https://www.instagram.com/p/DgZy5kCIzil/) |
+| [@theater_lutyi](https://instagram.com/theater_lutyi) | «Лютий театр»: документальні вистави й читки сучасних українських п'єс у різних просторах, половина донатів на ЗСУ | нерегулярно · lecture | 486 | 2026-12-15 | C | [пост](https://www.instagram.com/p/DhAiTHoiJ78/) |
 | [@seven__of__nine](https://instagram.com/seven__of__nine) | Біговий клуб; групові тренування в манежі «Олімпієць» по вівторках, онлайн і офлайн, платно | щотижня · sport | 202 | 2026-10-31 | C | [пост](https://www.instagram.com/p/DfJzFFGs9xh/) |
-| [@odesa.networking](https://instagram.com/odesa.networking) | «Одеський нетворкінг»: зустрічі підприємців, експертів і творців кілька разів на рік, Італійська 12 | нерегулярно · networking | 153 | 2026-12-02 | C | [пост](https://www.instagram.com/p/DgKUwdNIkWI/) |
 | [@dolinizh](https://instagram.com/dolinizh) | «долініж» — квартирники для творчої молоді в America House: відкрита сцена, вірші, музика; раз на 1–2 місяці | нерегулярно · music, talk_club | 118 | 2026-12-02 | C | [пост](https://www.instagram.com/p/DgdNZR7Eb4i/) |
 
 ## Заклади з вечорами
 
 | Акаунт | Що | Як часто | Підп. | Останній пост | | Доказ |
 |---|---|---|---|---|---|---|
+| [@porto.franco.odesa](https://instagram.com/porto.franco.odesa) | Італійський ресторан Porto-Franco, Рішельєвська 9а; жива музика чт–сб, різдвяний джаз у неділю, тематичні вечори; вхід — бронь столу | щотижня · music | 33 700 | 2026-12-16 | A | [пост](https://www.instagram.com/p/DgfCBqXNVVx/) |
 | [@reef.restaurant](https://instagram.com/reef.restaurant) | Ресторан REEF, Фонтанська дорога; щоп’ятниці вечір пісень, вечірки VECHIRKA × REEF зимовий сезон, шоу | щотижня · music, dj_party | 30 300 | 2026-12-10 | A | [пост](https://www.instagram.com/p/DgsIUWbtXEG/) |
 | [@p1_bar_restaurant](https://instagram.com/p1_bar_restaurant) | P1 Bar&Restaurant (M1 Club Hotel), пров. Гетьмана Сагайдачного 1; Winter Music Evenings і Rooftop Cinema у грудні | щотижня · music, screening | 20 100 | 2026-12-07 | A | [пост](https://www.instagram.com/p/Dgps65yNdj0/) |
 | [@shibbar.odesa](https://instagram.com/shibbar.odesa) | Ресторан-тераса SHIB у Gagarinn Plaza; вечірки чт–нд, жива музика по суботах, хіти 90-х по п’ятницях | щотижня · dj_party, music | 10 800 | 2026-12-09 | A | [пост](https://www.instagram.com/p/DgsmFUHo0HU/) |
@@ -80,10 +73,11 @@
 | [@paper_life_od](https://instagram.com/paper_life_od) | Книгарня-кав'ярня «Паперове життя», Грецька 7; щомісячні книжкові клуби з МК, ярмарки, вечори від різних організаторів | щомісяця · book_club, workshop, market | 3 796 | 2026-11-26 | A | [пост](https://www.instagram.com/p/DgLbh6hINbd/) |
 | [@_localpub](https://instagram.com/_localpub) | Паб Local Pub; DJ-вечірки по суботах о 19:00 (у листопаді три: 14, 21 і 28.11), а ще футбол і банкети | щотижня · dj_party | 3 100 | 2026-12-02 | A | [пост](https://www.instagram.com/p/DffOG1BoeqV/) |
 | [@happy_wine_store](https://instagram.com/happy_wine_store) | Винний бар Happy Wine, Європейська пл. 4а (пт–нд 18–23); щосуботи англійський Speaking Club, вінілові DJ-вечори, «Французькі п'ятниці» | щотижня · talk_club, dj_party, food_wine | 1 813 | 2026-11-16 | A | [пост](https://www.instagram.com/p/Dfz0BnHDVym/) |
-| [@12monkeys.odesa](https://instagram.com/12monkeys.odesa) | Ресторан-коктейль-бар; тематичні вечірки (OOPS 2000 5.12, Witches Ball, Новий рік) | — | 27 300 | 2026-11-11 | B | — |
+| [@12monkeys.odesa](https://instagram.com/12monkeys.odesa) | Ресторан-коктейль-бар; тематичні вечірки (OOPS 2000 5.12, Witches Ball, Новий рік) | щомісяця · dj_party | 27 400 | 2026-12-07 | B | [пост](https://www.instagram.com/p/DgIFbUmIJ-l/) |
 | [@beerteka.craft](https://instagram.com/beerteka.craft) | Ресторан пива BEERTEKA; квізи QUIZ TIME, вечірка на 6 років (22.11), пивні фестивалі з @beerka_brewery | нерегулярно · quiz, dj_party, food_wine | 20 700 | 2026-12-01 | B | [пост](https://www.instagram.com/reel/DgCgpEJMkSu/) |
 | [@bryk.space](https://instagram.com/bryk.space) | Готель-ресторан БРИК, пров. Футуристів 7; лекції про одеське мистецтво в синій залі, разові вечори | нерегулярно · lecture | 18 400 | 2026-11-24 | B | [пост](https://www.instagram.com/p/DgLTcEMoHSE/) |
 | [@jennifer.club](https://instagram.com/jennifer.club) | Караоке й нічний клуб Jennifer, Люстдорфська дорога 96А; караоке-вечірки щоп’ятниці й щосуботи з 17:00 | щотижня · dj_party, music | 18 100 | 2026-11-14 | B | біо |
+| [@rabbit_handmade](https://instagram.com/rabbit_handmade) | Творча студія, Базарна 15; групові МК (кераміка, свічки, вінки), зараз різдвяні, від 1100 грн | щотижня · workshop | 12 400 | 2026-12-14 | B | [пост](https://www.instagram.com/p/DgvLLsyNmNz/) |
 | [@maman.rest](https://instagram.com/maman.rest) | Ресторани MAMAN (Фонтанська дор. 93/1, Театральний пров. 19); щонеділі гра @odesa.mafia | щотижня · mafia, food_wine | 9 199 | 2026-11-25 | B | — |
 | [@st_magicart](https://instagram.com/st_magicart) | Арт-студія, Армійська 11; щомісячний розклад майстер-класів для дорослих і дітей, також свята, корпоративи й оренда | щомісяця · workshop, kids | 8 393 | 2026-11-21 | B | [пост](https://www.instagram.com/p/DcbZaqyDW2k/) |
 | [@artgo_studio](https://instagram.com/artgo_studio) | Арт-студія ART GO, Ніни Строкатої 12; відкриті майстер-класи й арт-вечори (Girls evening 1000 грн), онлайн-запис | щотижня · workshop | 6 012 | 2026-11-30 | B | [пост](https://www.instagram.com/p/Df1WGYxNiWd/) |
@@ -122,6 +116,7 @@
 | [@cinevibe_odesa](https://instagram.com/cinevibe_odesa) | Кіноквізи (Гаррі Поттер, Марвел, серіали) у BEERTEKA, Генуезька 5/2; гра раз на два тижні, 300 грн з гравця | щомісяця · quiz | 979 | 2026-11-29 | A | [пост](https://www.instagram.com/p/DgVTmWoISdh/) |
 | [@odesaspeaking](https://instagram.com/odesaspeaking) | Talk Talk, розмовний клуб англійської від A2; зустрічі щосуботи по 2 години у Frenchi 29 (Французький бульвар 41), 350 грн | щотижня · talk_club | 946 | 2026-11-25 | A | [пост](https://www.instagram.com/p/DgKJyzgRG2Z/) |
 | [@mafia_odessa1](https://instagram.com/mafia_odessa1) | Мафія Cosa Nostra; відкриті ігри в Одесі щонеділі, онлайн у Discord, також приватні | щотижня · mafia | 6 968 | 2026-10-30 | B | біо |
+| [@vip_mafia_odessa](https://instagram.com/vip_mafia_odessa) | Клуб мафії; «психологічна гра для дорослих» щочетверга, щосуботи й щонеділі, також дитяча мафія й корпоративи | щотижня · mafia | 3 315 | 2026-12-14 | B | біо |
 | [@12_running_club](https://instagram.com/12_running_club) | Біговий клуб 12 Running Club; групові тренування вт і чт зранку, підготовка до забігів, платно | щотижня · sport | 1 999 | 2026-12-08 | B | [пост](https://www.instagram.com/p/DgZtha9ok5W/) |
 | [@we_mafia_odesa](https://instagram.com/we_mafia_odesa) | Клуб мафії WE MAFIA; ігри для новачків і досвідчених щопонеділка, щосереди й щосуботи, запис за посиланням у біо | щотижня · mafia | 1 037 | 2026-11-22 | B | біо |
 | [@musicalspace.ua](https://instagram.com/musicalspace.ua) | Квартирники авторської музики сучасних композиторів; останній 20.11 у «Тактілі», Канатна 39, квитки за посиланням | нерегулярно · music | 791 | 2026-11-23 | B | біо |
@@ -136,7 +131,6 @@
 | [@trendsevents_](https://instagram.com/trendsevents_) | Бізнес-конференції WOMAN TRENDS (організатор @andrew_topsalebiz); 06.12 в Одесі, платні квитки | разово · networking | 4 915 | 2026-12-09 | C | [пост](https://www.instagram.com/p/DgqNEk7N0EP/) |
 | [@mafiaclub_odessa](https://instagram.com/mafiaclub_odessa) | Клуб мафії SOPRANO MAFIA; ігри в ресторанах (Nonna), новачків беруть, запис словом «Гра» в директ; також ігри під ключ _(сумнів: у біо Telegram t.me/mafia_odessa1 — той самий нік, що в @mafia_odessa1 (Cosa Nostra); можливо, один організатор, тоді duplicate)_ | mafia | 2 742 | 2026-12-02 | C | [пост](https://www.instagram.com/reel/DgK9H7fOSoy/) |
 | [@poskotrunclub](https://instagram.com/poskotrunclub) | Біговий клуб Poskot Run, Пересип; групові пробіжки й тренування, участь у забігах | sport | 642 | 2026-12-06 | C | [пост](https://www.instagram.com/p/DgXcVM9i-b7/) |
-| [@side_b_events_odessa](https://instagram.com/side_b_events_odessa) | SIDE:B: вечірки з електронікою (серія FLASHBACK); дата останнього поста не видно | — | 296 | — | C | — |
 | [@playback.numo](https://instagram.com/playback.numo) | Плейбек-театр «НУМО»: вистави-імпровізації за історіями глядачів, раз на кілька тижнів | нерегулярно · talk_club | 295 | 2026-12-07 | C | [пост](https://www.instagram.com/p/DgpeSvzgj6a/) |
 | [@seven__of__nine](https://instagram.com/seven__of__nine) | Біговий клуб; групові тренування в манежі «Олімпієць» по вівторках, онлайн і офлайн, платно | щотижня · sport | 202 | 2026-10-31 | C | [пост](https://www.instagram.com/p/DfJzFFGs9xh/) |
 | [@she.book.club](https://instagram.com/she.book.club) | Книжковий клуб, Одеса й онлайн | щомісяця · book_club | 176 | 2026-11-30 | C | [пост](https://www.instagram.com/p/DfmZ8oMRCKy/) |
@@ -157,16 +151,17 @@
 | [@light.event_](https://instagram.com/light.event_) | Жіноче ком'юніті: арттерапія, зустрічі й івенти в просторі @lighthouse_as уже 7 років; кілька подій на місяць, платно | щомісяця · wellbeing, workshop | 4 003 | 2026-11-27 | A | [пост](https://www.instagram.com/p/DgPaoylkaYN/) |
 | [@uzberezhzhia.svobody](https://instagram.com/uzberezhzhia.svobody) | ГО «Узбережжя Свободи»; щомісяця календар: майстерки, колядки, презентації книг, Спільна коляда; вхід вільний | щомісяця · workshop, music, festival | 2 450 | 2026-12-09 | A | [пост](https://www.instagram.com/p/Dgcd9uWiAhE/) |
 | [@hey_odesa](https://instagram.com/hey_odesa) | Агенція подій і екскурсій: прогулянки двориками, залаштунки Оперного, творчі бранчі; кілька дат на місяць, запис у директ | щомісяця · lecture, workshop | 27 000 | 2026-11-16 | B | [пост](https://www.instagram.com/p/DfrZTc0jBTS/) |
-| [@amalgamaevents](https://instagram.com/amalgamaevents) | «Амальгама», благодійні маркети, локальна культура | — | 7 384 | 2026-10-16 | B | — |
 | [@legit_ethnicunion](https://instagram.com/legit_ethnicunion) | Етногурт «Легіт»; співи, майстер-класи й підготовка до Маланки, лекції про традиції; у різних просторах | нерегулярно · music, workshop | 3 961 | 2026-12-10 | B | [пост](https://www.instagram.com/p/DgwsSeSDZOa/) |
+| [@7.40_events](https://instagram.com/7.40_events) | Івент-агенція фестивалів; сімейні фестивалі й різдвяні маркети в Пасажі з БФ «Тримай» (шоу, МК, ярмарок), кілька разів на сезон | нерегулярно · festival, market, kids | 2 192 | 2026-12-15 | B | [пост](https://www.instagram.com/p/Dg-e6yTiCE_/) |
 | [@soul.sisters.space](https://instagram.com/soul.sisters.space) | Жіночий простір Soul Sisters, Ланжерон; артсніданки й творчі МК щомісяця, різдвяні МК у грудні | щомісяця · workshop, wellbeing | 1 700 | 2026-12-09 | B | [пост](https://www.instagram.com/p/Dgrf7INNRzN/) |
 | [@ladiescircle.odesa](https://instagram.com/ladiescircle.odesa) | Жіночий клуб Ladies Circle: бранчі, нетворкінги, квіз-вечірки; 25.11 оголосили повтор квіз-вечірки | нерегулярно · networking, quiz | 1 218 | 2026-12-02 | B | [пост](https://www.instagram.com/reel/DgKX6g2of-R/) |
 | [@esnodesa](https://instagram.com/esnodesa) | ESN Odesa (Erasmus Student Network); міжнародні зустрічі, дискусії, Social Impact Days | нерегулярно · networking, talk_club | 762 | 2026-12-09 | B | [пост](https://www.instagram.com/p/DguRO7fMSMk/) |
 | [@odesavibe_event](https://instagram.com/odesavibe_event) | Жіночі заходи Galina: естетичні бранчі, творчі МК, знайомства | — | 695 | 2026-11-19 | B | — |
-| [@tilesne_odesa](https://instagram.com/tilesne_odesa) | Тілесні практики, «Ритм життя» щочетверга 18:00, безкоштовно | — | 543 | 2026-11-26 | B | — |
+| [@tilesne_odesa](https://instagram.com/tilesne_odesa) | Тілесні практики, «Ритм життя» щочетверга 18:00, безкоштовно | щотижня · wellbeing | 553 | 2026-12-13 | B | [пост](https://www.instagram.com/p/Dg40X_iBzjF/) |
 | [@theeunoiaart](https://instagram.com/theeunoiaart) | Жіночі бранчі, творчі МК, книжковий клуб | щомісяця · workshop, book_club | 410 | 2026-12-07 | B | [пост](https://www.instagram.com/p/DgpA8mvCI4T/) |
 | [@designers.odesa](https://instagram.com/designers.odesa) | Дизайн-спільнота Одеси; воркшопи, зустрічі, візити до художників; кілька разів на місяць, для дизайнерів | щомісяця · workshop, networking | 374 | 2026-12-09 | B | [пост](https://www.instagram.com/p/DgQEn3YtJgV/) |
 | [@timelearn_go](https://instagram.com/timelearn_go) | TimeLearn: активний відпочинок (каяки, велопрогулянки, волейбол) і мафія для нових знайомств; участь безкоштовна | нерегулярно · mafia, sport | 369 | 2026-11-23 | B | [пост](https://www.instagram.com/p/DfUmbRkCcbF/) |
+| [@amalgamaevents](https://instagram.com/amalgamaevents) | «Амальгама», благодійні маркети, локальна культура _(сумнів: тихий з 16.10, стане dead після 14.01; згадки про бригаду @azov.one — перевірити за правилом 2.12)_ | нерегулярно · market | 7 335 | 2026-10-16 | C | [пост](https://www.instagram.com/p/Dd9T10WsJ6w/) |
 | [@eleven.club.ua](https://instagram.com/eleven.club.ua) | Жіноче ком'юніті: події, подорожі _(сумнів: здебільшого жіночі подорожі-ретрити, а не події в місті)_ | нерегулярно · networking, wellbeing | 1 321 | 2026-12-10 | C | [пост](https://www.instagram.com/p/DgmoqvAtlW2/) |
 | [@odesa.it.family](https://instagram.com/odesa.it.family) | Odesa IT Family, ІТ-спільнота регіону; конференція IT Wave (9.10, ~600 гостей), IT CUP, ODESA IT SUMMER — кілька подій на рік | нерегулярно · networking, lecture | 1 310 | 2026-12-02 | C | [пост](https://www.instagram.com/p/DeeLCZ5jvEm/) |
 | [@odesaurbanmarket](https://instagram.com/odesaurbanmarket) | Різдвяний маркет Odesa Urban Market, ТЦ «Маяк А1»; 12–13.12 бренди, МК, кіно, Санта, вхід вільний | разово · market, workshop | 971 | 2026-12-10 | C | [пост](https://www.instagram.com/p/DgZy5kCIzil/) |
@@ -180,12 +175,11 @@
 |---|---|---|---|---|---|---|
 | [@swishgrom](https://instagram.com/swishgrom) | Сергій, «оповідач української музики»: «Музикограй» щомісяця, слухання й обговорення нових українських релізів, безкоштовно в America House | щомісяця · music, talk_club | 21 500 | 2026-11-27 | A | [пост](https://www.instagram.com/p/DgNXK5-MKxG/) |
 | [@galina_odesavibe](https://instagram.com/galina_odesavibe) | Авторські жіночі бранчі й атмосферні заходи в закладах міста; подієвий акаунт @odesavibe_event | нерегулярно · workshop, food_wine | 9 300 | 2026-11-26 | A | [пост](https://www.instagram.com/p/DgLkXy7OjcT/) |
-| [@esm_creator](https://instagram.com/esm_creator) | Світлана, арт-події: творчі вечори з вином, «вечір таємниць» у катакомбах, арт-зустрічі в Пасажі й ботсаду | — | 1 984 | — | B | — |
-| [@arthur_euphoria](https://instagram.com/arthur_euphoria) | Музичне бінго в пабах («Територія»), суботи; дати в рілсах, останнє бачене 24.10 | — | 1 680 | — | B | — |
 | [@serbina_irina_](https://instagram.com/serbina_irina_) | Ірина Сербіна: нетворкінги й бранчі для експертів і підприємців у закладах Одеси, кілька разів на місяць | щомісяця · networking | 1 201 | 2026-11-30 | B | біо |
 | [@sexydeephouse](https://instagram.com/sexydeephouse) | Марат Вагін, арт-директор @bryk.space, співвласник вечірок | — | 997 | 2026-11-25 | B | — |
 | [@costa.reeca](https://instagram.com/costa.reeca) | Ірина Кириченко, фольклористка; спільноспіви колядок, гаївки, лекції про традиції — разом з @oplot_second_home | нерегулярно · music, workshop | 598 | 2026-12-10 | B | [пост](https://www.instagram.com/p/DghUgH0MoFr/) |
 | [@villa_tinta_wines](https://instagram.com/villa_tinta_wines) | Виноробня Villa Tinta (Бессарабія); лекції-дегустації в Одесі, зокрема в @onfam_ua | нерегулярно · food_wine, lecture | 2 725 | 2026-12-04 | C | [пост](https://www.instagram.com/p/DgXp8grNx-_/) |
+| [@arthur_euphoria](https://instagram.com/arthur_euphoria) | Музичне бінго в пабах («Територія»), суботи; дати в рілсах, останнє бачене 24.10 _(сумнів: тихий з 22.10, стане dead після 20.01; анонси, можливо, веде окремий акаунт «Квізфорія»)_ | нерегулярно · quiz | 1 673 | 2026-10-22 | C | [пост](https://www.instagram.com/p/DettcyPswCw/) |
 | [@new_reality_by_oksana_penkova](https://instagram.com/new_reality_by_oksana_penkova) | Оксана Пенькова (NEW REALITY): жіночі події, автоквести, творчі МК; грудень — новорічні майстер-класи _(сумнів: місто лише з гілки Threads Одеси, у біо не видно; є ще @newreality.club — перевірити, який основний)_ | нерегулярно · workshop, networking | 1 334 | 2026-12-07 | C | [пост](https://www.instagram.com/p/DgnjC61o0v1/) |
 | [@juli.etmusic](https://instagram.com/juli.etmusic) | Композиторка; квартирник Musical Space на 8 місць | — | 418 | 2026-11-26 | C | — |
 | [@psy.oleksa](https://www.threads.com/@psy.oleksa) | Збирає зустріч «карта бажань» на 6–10 дівчат | — | — | 2026-11-25 | C | — |
@@ -198,10 +192,10 @@
 | [@lighthouse_as](https://instagram.com/lighthouse_as) | Простір для подій і фотостудія, Аркадія | — | 4 951 | 2026-11-27 | B | — |
 | [@tonki_materii](https://instagram.com/tonki_materii) | Артпростір і фотостудія «Тонкі Матерії» в квартирі, Катерининська 24; виставки, лекції, концерти (6.12 Odesa Combo, 500 грн) | нерегулярно · music, lecture | 2 622 | 2026-12-02 | B | [пост](https://www.instagram.com/p/Dgcro7iiKWD/) |
 | [@art.space_od](https://instagram.com/art.space_od) | Художня студія ARTspace; майстер-класи й арт-вечірки, зараз новорічні МК | — | 1 979 | 2026-11-18 | B | — |
-| [@krynytsya](https://instagram.com/krynytsya) | Керамічна майстерня, МК | — | 1 811 | 2026-11-16 | B | — |
+| [@krynytsya](https://instagram.com/krynytsya) | Керамічна майстерня, МК | нерегулярно · workshop | 1 811 | 2026-11-16 | B | [пост](https://www.instagram.com/p/DhAiTHoiJ78/) |
 | [@prostir_odesa](https://instagram.com/prostir_odesa) | Простір «Одеса», Дерибасівська 17 (дворик); творчі вечори, лекції, МК українською, раз на кілька тижнів | нерегулярно · lecture, workshop | 1 776 | 2026-11-24 | B | [пост](https://www.instagram.com/p/DffZYcBRgNR/) |
 | [@talkies.space](https://instagram.com/talkies.space) | Простір, Успенська 66, до 12 гостей, проектор | — | 1 072 | 2026-11-24 | B | — |
-| [@u_dvori_pravoruch](https://instagram.com/u_dvori_pravoruch) | Майстерня в центрі: артвечори за донат, МК | — | 1 034 | 2026-11-17 | B | — |
+| [@u_dvori_pravoruch](https://instagram.com/u_dvori_pravoruch) | Майстерня в центрі: артвечори за донат, МК | нерегулярно · workshop | 1 034 | 2026-11-17 | B | [пост](https://www.instagram.com/p/DhAiTHoiJ78/) |
 | [@nachasi.space](https://instagram.com/nachasi.space) | «На часі»: спільнота, коворкінг і зали; лекції й зустрічі (бізнес, безпека), зараз переїжджає | — | 999 | 2026-11-24 | C | — |
 | [@m56_art.space](https://instagram.com/m56_art.space) | Простір M56: МК з ліпки, арт-терапія, творчі події | — | 256 | 2026-11-25 | C | — |
 | [@kvartyra.myttsya](https://instagram.com/kvartyra.myttsya) | Арт-студія «Квартира митця»: МК з акварелі, розпис шоперів і ялинкових іграшок | — | 206 | — | C | — |
@@ -213,14 +207,16 @@
 | [@gesheftgaragesale](https://instagram.com/gesheftgaragesale) | Гешефт Garage Sale: великий дизайн-маркет українських брендів, найближчий 12–13.12 | — | 38 800 | 2026-11-24 | B | — |
 | [@msmo.odesa](https://instagram.com/msmo.odesa) | Музей сучасного мистецтва Одеси, вул. Європейська 31/33; відкриття виставок (нові 28.11), події | — | 9 378 | 2026-11-24 | B | — |
 | [@weartmuseum](https://instagram.com/weartmuseum) | Музей західного і східного мистецтва, вул. Італійська 9; виставки, лекції | — | 8 380 | 2026-11-25 | B | — |
-| [@zatyshok_fest](https://instagram.com/zatyshok_fest) | Артфестиваль; 19–20.12 «Різдвяний Затишок» в Union | — | 7 084 | 2026-11-25 | B | — |
+| [@zatyshok_fest](https://instagram.com/zatyshok_fest) | Артфестиваль; 19–20.12 «Різдвяний Затишок» в Union | нерегулярно · festival, market, workshop | 7 084 | 2026-11-25 | B | [пост](https://www.instagram.com/p/DhAiTHoiJ78/) |
 | [@odesafilmstudio](https://instagram.com/odesafilmstudio) | Одеська кіностудія, Французький бульв. 33; Арт-центр: «Мовний парк атракціонів» до 18.12, перформанси, покази | нерегулярно · screening, festival | 6 423 | 2026-12-08 | B | [пост](https://www.instagram.com/p/DgsTUejKaaN/) |
-| [@americahouse_odesa](https://instagram.com/americahouse_odesa) | Американський культурний центр, усі події безкоштовні | — | 3 674 | 2026-11-24 | B | — |
+| [@americahouse_odesa](https://instagram.com/americahouse_odesa) | Американський культурний центр, усі події безкоштовні | щотижня · talk_club, lecture | 3 674 | 2026-11-24 | B | [пост](https://www.instagram.com/p/DhAiTHoiJ78/) |
 | [@alliance_francaise_odessa](https://instagram.com/alliance_francaise_odessa) | Alliance Française, Садова 5а; курси французької, книжковий клуб club de lecture і кінопокази | нерегулярно · book_club, talk_club | 2 720 | 2026-11-30 | B | [пост](https://www.instagram.com/p/DgPJuyrM0dF/) |
 | [@ryba_lab](https://instagram.com/ryba_lab) | RYBA LAB, мистецтво й наука про Чорне море | — | 1 849 | 2026-11-25 | B | — |
 | [@oounb.grushevsky](https://instagram.com/oounb.grushevsky) | Обласна бібліотека ім. Грушевського, Троїцька 49/51; лекції, виставки й презентації, вхід вільний | щотижня · lecture | 1 768 | 2026-12-02 | B | [пост](https://www.instagram.com/p/Dgcro7iiKWD/) |
-| [@onfam_ua](https://instagram.com/onfam_ua) | Художній музей: лекції, музейні майстерні | — | 31 200 | 2026-11-25 | C | — |
+| [@onfam_ua](https://instagram.com/onfam_ua) | Художній музей: лекції, музейні майстерні | нерегулярно · workshop | 31 200 | 2026-11-25 | C | [пост](https://www.instagram.com/p/DhAiTHoiJ78/) |
+| [@comic_wave_odesa](https://instagram.com/comic_wave_odesa) | Comic Wave — фестиваль гік-культури, косплею й коміксів, раз на рік (серпень, Одеська кіностудія) | разово · festival | 3 948 | 2026-11-10 | C | біо |
 | [@anima_odesa](https://instagram.com/anima_odesa) | Жіночий фестиваль «АНІМА», Premier hotel; спікери, нетворкінг, Т-ігри; сезонний, останній 29.11 | нерегулярно · festival, networking | 3 913 | 2026-12-08 | C | [пост](https://www.instagram.com/p/DgfiZhuIsfG/) |
+| [@theater_lutyi](https://instagram.com/theater_lutyi) | «Лютий театр»: документальні вистави й читки сучасних українських п'єс у різних просторах, половина донатів на ЗСУ | нерегулярно · lecture | 486 | 2026-12-15 | C | [пост](https://www.instagram.com/p/DhAiTHoiJ78/) |
 
 ## Куратори
 
