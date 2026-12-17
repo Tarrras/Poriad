@@ -92,39 +92,66 @@ function ticketWall(W, H) {
   return wall;
 }
 
-// ---- Header 3840×1646 (CSS 1920×823 при ×2). Безпечна зона: x 548.5–1371.5, y 246.5–577.
-// У безпечній зоні — квиток зі слоганом: корінець стендапу на сьогодні з місцями «2/4» сам несе обидві половини,
-// «є куди» (час) і «буде з ким» (місця), тож на iPhone, де лишається лише він, вистачає одного квитка. Обабіч —
-// афіша й компанія на неї для ширших екранів, позаду — притемнена пачка вечірніх квитків замість голого полотна.
-function headerHtml() {
-  const u = 2.25, h = 310, y = (823 - h) / 2, stub = 84 * u, gap = 12 * u;
-  const cw = 760, cx = (1920 - cw) / 2, sw = 500;
-  const title = (t) => `<div style="font:700 ${24 * u}px/1.08 Cond;letter-spacing:-.004em">${t}</div>`;
-  const place = (color, t) => `<div style="display:flex;align-items:center;gap:${8 * u}px;margin-top:${10 * u}px;font-size:${15 * u}px;color:${C.ink2}">`
-    + `<span style="width:${8 * u}px;height:${8 * u}px;border-radius:50%;background:${color}"></span>${t}</div>`;
-  // `HostLine`: буквений аватар 20 і «Збирає {імʼя}» caption.
-  const host = `<div style="display:flex;align-items:center;gap:${6 * u}px;margin-top:${10 * u}px;font-size:${13 * u}px;color:${C.ink2};white-space:nowrap">`
-    + `<span style="width:${20 * u}px;height:${20 * u}px;border-radius:50%;background:${C.hairline};color:${C.paper};display:grid;place-items:center;font-weight:600;font-size:${11 * u}px">О</span>Збирає Оля</div>`;
-  const row = [
-    ticket({ x: cx - sw - gap, y, w: sw, h, u, stub, fill: STUB.music, pad: 14, stubHtml: stubTime("Музика", "19:00", "Сьогодні"),
-      main: title("Камерний<br>концерт") + place(inkOf(CAT.music), "Поділ") }),
-    ticket({ x: cx, y, w: cw, h, u, stub, fill: STUB.comedy, pad: 20, stubHtml: stubTime("Стендап", "20:00", "Сьогодні") + seats(u, "2/4"),
-      main: `<div data-fit style="font:800 ${56 * u}px/.94 Cond;letter-spacing:-.012em;white-space:nowrap">Є куди.<br>Буде з ким.</div>` }),
-    // Компанія на той самий концерт («Разом на: …» у застосунку): збір за пів години до початку.
-    ticket({ x: cx + cw + gap, y, w: sw, h, u, stub, fill: STUB.social, pad: 14, stubHtml: stubTime("Зустрічі", "18:30", "Сьогодні") + seats(u, "3/5"),
-      main: title("Разом<br>на концерт") + host }),
-  ];
-  const wall = ticketWall(1920, 823);
-  // Слоган — найбільший кегль, з яким «Буде з ким.» ще вміщається в рядок квитка.
-  return `<!doctype html><html><head><meta charset="utf-8"><style>${CSS}body{width:1920px;height:823px}
-.wall{position:absolute;inset:0;transform:rotate(-7deg) scale(1.12)}
-.veil{position:absolute;inset:0;background:${C.canvas};opacity:.88}</style></head>
-<body>${ICONS}<div class="wall">${wall.join("")}</div><div class="veil"></div>${row.join("")}<script>document.fonts.ready.then(() => {
-  for (const el of document.querySelectorAll("[data-fit]"))
-    for (let s = parseFloat(getComputedStyle(el).fontSize); el.scrollWidth > el.clientWidth; ) el.style.fontSize = (s -= 1) + "px";
-  document.title = "ready";
-})</script></body></html>`;
+// ---- Header 3840×1646 і Search Results 3840×2560 — «Корінець» на папері, як скріни (tools/store_shots.py).
+// У безпечній зоні — квиток із рядком: на тілі заголовок, на нічному корінці знак і назва. Обабіч і рядами вище й нижче —
+// квитки афіші й зустрічей від людей (вигадані, без імен виконавців), корінці кольору жанру з часом.
+const PAPER = { canvas: "#F3EEE4", body: "#FFFDF8", ink: "#1B1712", ink2: "#625B50", line: "rgba(27,23,18,.08)", deep: "#14110D", deepInk: "#F6F0E4" };
+const PAINT = { art: "#E5487E", music: "#7656E0", comedy: "#F2C23A", kids: "#2BAFA3", social: "#EE7440", games: "#3A60D6", food: "#F0953A", outdoors: "#4FA85A", sport: "#2BAA8E" };
+const LIGHT_INK = new Set(["art", "music", "games"]);
+const EVENTS = [
+  ["Камерний концерт", "Поділ", "music", "19:00", "Сьогодні"], ["Вечір настолок", "Збирає Соня", "games", "18:00", "Сьогодні"],
+  ["Стендап-вечір", "Печерськ", "comedy", "20:00", "Завтра"], ["Пробіжка набережною", "Збирає Денис", "sport", "18:30", "Сьогодні"],
+  ["Виставка графіки", "Лук'янівка", "art", "12:00", "Субота"], ["Розписуємо пряники", "Збирає Марта", "food", "16:00", "Завтра"],
+  ["Прогулянка узвозом", "Збирає Олег", "outdoors", "12:00", "Завтра"], ["Лялькова вистава", "Оболонь", "kids", "11:00", "Неділя"],
+  ["Розмовний клуб", "Збирає Іра", "social", "17:30", "Сьогодні"],
+];
+function paperTicket({ x, y, w, h, stub, fill, ink, main, stubHtml, lift = false }) {
+  const r = Math.min(28, h * 0.09), n = h * 0.06, s = w - stub, id = `p${clipSeq++}`;
+  const d = `M${r} 0H${s - n}A${n} ${n} 0 0 0 ${s + n} 0H${w - r}A${r} ${r} 0 0 1 ${w} ${r}V${h - r}A${r} ${r} 0 0 1 ${w - r} ${h}`
+    + `H${s + n}A${n} ${n} 0 0 0 ${s - n} ${h}H${r}A${r} ${r} 0 0 1 0 ${h - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`;
+  const dot = h * 0.022;
+  return `<div class="t" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;filter:drop-shadow(0 ${lift ? 18 : 6}px ${lift ? 40 : 14}px rgba(20,17,13,${lift ? .22 : .1}))">
+<svg class="shape" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><clipPath id="${id}"><path d="${d}"/></clipPath>
+<path d="${d}" fill="${PAPER.body}"/><rect x="${s}" y="0" width="${stub}" height="${h}" fill="${fill}" clip-path="url(#${id})"/>
+<line x1="${s}" x2="${s}" y1="${n + dot * 3}" y2="${h - n - dot * 3}" stroke="${PAPER.canvas}" stroke-width="${dot * 2}" stroke-linecap="round" stroke-dasharray="0 ${dot * 4.4}"/>
+<path d="${d}" fill="none" stroke="${PAPER.line}" stroke-width="1.5"/></svg>
+<div class="main" style="width:${s}px;padding:0 ${h * 0.12}px;color:${PAPER.ink}">${main}</div>
+<div class="stub" style="width:${stub}px;color:${ink}">${stubHtml}</div></div>`;
 }
+function eventTicket(x, y, h, i) {
+  const [title, line, g, time, day] = EVENTS[((i % EVENTS.length) + EVENTS.length) % EVENTS.length], u = h / 116;
+  return paperTicket({ x, y, w: 343 * u, h, stub: 96 * u, fill: PAINT[g], ink: LIGHT_INK.has(g) ? "#FFF8EE" : "#140F1F",
+    main: `<div style="font:800 ${24 * u}px/1.05 Cond;white-space:nowrap">${title}</div><div style="font:700 ${15 * u}px/1 Cond;color:${PAPER.ink2};margin-top:${9 * u}px">${line}</div>`,
+    stubHtml: `<div style="font:800 ${30 * u}px/1 XCond;font-variant-numeric:tabular-nums">${time}</div><div style="font:800 ${11 * u}px/1 Cond;letter-spacing:.08em;text-transform:uppercase;margin-top:${6 * u}px">${day}</div>` });
+}
+/** Полотно W×H: квиток із рядком на весь бік безпечної зони safe {x, y, w, h}, обабіч і рядами — квитки подій висоти rowH. */
+function paperHero(W, H, safe, rowH) {
+  const gap = rowH * 0.08, ew = 343 * rowH / 116, hero = [];
+  const cy = safe.y + safe.h / 2, heroH = safe.h - 16, heroW = safe.w - 16, hx = safe.x + 8, hy = cy - heroH / 2;
+  const icon = pathToFileURL(join(ROOT, "store", "play", "icon_512.png")).href, k = Math.min(heroH / 310, heroW / 823);
+  hero.push(paperTicket({ x: hx, y: hy, w: heroW, h: heroH, stub: 250 * k, fill: PAPER.deep, ink: PAPER.deepInk, lift: true,
+    main: `<div style="font:800 ${78 * k}px/.92 Cond;letter-spacing:-.012em;white-space:nowrap">Місто багатше,<br>ніж здається</div>`
+      + `<div style="font:700 ${27 * k}px/1.2 Cond;color:${PAPER.ink2};margin-top:${20 * k}px">Афіша і зустрічі від людей на одній мапі</div>`,
+    stubHtml: `<img src="${icon}" style="width:${92 * k}px;height:${92 * k}px;border-radius:${22 * k}px"><div style="font:800 ${36 * k}px/1 Cond;margin-top:${16 * k}px">Поряд</div>` }));
+  const rows = [];
+  for (let r = -3; r <= 3; r++) {
+    const y = r === 0 ? cy - rowH / 2 : r < 0 ? hy - gap - rowH + (r + 1) * (rowH + gap) : hy + heroH + gap + (r - 1) * (rowH + gap);
+    if (y > H || y + rowH < 0) continue;
+    if (r === 0) { // ряд квитка з рядком: від його країв назовні
+      for (let i = 0, x = hx - gap - ew; x + ew > 0; i++, x -= ew + gap) rows.push(eventTicket(x, y, rowH, 1 + i * 2));
+      for (let i = 0, x = hx + heroW + gap; x < W; i++, x += ew + gap) rows.push(eventTicket(x, y, rowH, 4 + i * 2));
+      continue;
+    }
+    const shift = ((r % 2) + 2) % 2 * ew / 2;
+    for (let i = -8, x = safe.x - 8 * (ew + gap) + shift; x < W; i++, x += ew + gap) rows.push(eventTicket(x, y, rowH, i * 3 + r * 5 + 40));
+  }
+  return `<!doctype html><html lang="uk"><head><meta charset="utf-8"><style>${CSS}body{width:${W}px;height:${H}px;background:${PAPER.canvas}}</style></head>
+<body>${rows.join("")}${hero.join("")}<script>document.fonts.ready.then(() => document.title = "ready")</script></body></html>`;
+}
+// Header 3840×1646 (CSS 1920×823 при ×2): безпечна зона x 548.5–1371.5, y 246.5–577.
+const headerHtml = () => paperHero(1920, 823, { x: 548.5, y: 246.5, w: 823, h: 330.5 }, 200);
+// Search Results 3840×2560 (CSS 1920×1280 при ×2): безпечна зона x 418–1502, y 382–897.
+const searchHtml = () => paperHero(1920, 1280, { x: 418, y: 382, w: 1084, h: 515 }, 220);
 
 // ---- Нічна мапа міста зі справжніми подіями тижня: Search Results, постер 16:9 і тло роликів 16:9.
 // Кластери-квитки й піни стоять там, де події, кластеризовані як у застосунку. Ліворуч — фраза-гачок і квиток
@@ -170,7 +197,7 @@ async function mapHtml({ w, h, city = "Київ", only = null, focus, box, phras
     .map((e) => [e.lng, e.lat, e.category]);
   const { lat, lng } = cityOf(city);
   const card = phrase ? `<div class="raised" id="card">${pick(box.l + 24, box.b - 46 - 116 * K, below)}</div>` : "";
-  return `<!doctype html><html><head><meta charset="utf-8">
+  return `<!doctype html><html lang="uk"><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>${FONTS}${inter ? INTER : SF}</style><style id="look">${BASE}body{width:${w}px;height:${h}px}#map{position:absolute;inset:0}
@@ -314,7 +341,7 @@ const META = join(ROOT, "marketing", "meta-ads");
 // «щотижня» тримає лише Київ). Події — жанрами без назв (юр. аудит 28.10). У 9:16 текст — між 250 і 1250:
 // угорі профіль, нижні 35 % закривають підпис і кнопка.
 const CITY = { "Київ": ["у Києві", "Києва", "Поділ"], "Львів": ["у Львові", "Львова", "Середмістя"], "Одеса": ["в Одесі", "Одеси", "Центр"] };
-const adPage = (w, h, css, body) => `<!doctype html><html><head><meta charset="utf-8"><style>${FONTS}${INTER}${BASE}body{width:${w}px;height:${h}px}
+const adPage = (w, h, css, body) => `<!doctype html><html lang="uk"><head><meta charset="utf-8"><style>${FONTS}${INTER}${BASE}body{width:${w}px;height:${h}px}
 .frame{position:absolute;left:80px;right:80px;display:flex;flex-direction:column;justify-content:space-between}
 .frame>*{flex:none}.nine{justify-content:flex-start;gap:44px}.nine .foot{order:-1}
 h1{font:800 104px/.92 Cond;letter-spacing:-.012em}
@@ -409,7 +436,7 @@ function orgOgHtml() {
   const rows = [["link", "Запис за посиланням"], ["list", "Один список з іменами"], ["queue", "Черга сама"],
     ["bell", "Листи про зміни"], ["calendar", "Серії щотижня"], ["map", "Мапа міста"]];
   const stub = 196, hole = `radial-gradient(circle 8px at calc(100% - ${stub}px) var(--y), #0000 7.5px, #000 8px)`;
-  return `<!doctype html><html><head><meta charset="utf-8"><style>${FONTS}${INTER}*{margin:0;box-sizing:border-box}
+  return `<!doctype html><html lang="uk"><head><meta charset="utf-8"><style>${FONTS}${INTER}*{margin:0;box-sizing:border-box}
 body{width:600px;height:315px;background:${P.canvas};color:${P.ink};font-family:Sys,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
 .tk{position:absolute;inset:14px;display:flex;border-radius:14px;overflow:hidden;background:${P.surface};
   -webkit-mask:${hole.replace("var(--y)", "0")} top/100% 51% no-repeat,${hole.replace("var(--y)", "100%")} bottom/100% 51% no-repeat}
@@ -438,7 +465,7 @@ i{display:grid;place-items:center;width:23px;height:23px;border-radius:6px;backg
 const PAGES = [
   { name: "og-org", html: orgOgHtml, out: join(ROOT, "site", "img", "og-org.png"), w: 1200, h: 630 },
   { name: "header", html: headerHtml, out: join(OUT, "header_3840x1646.png"), w: 3840, h: 1646 },
-  { name: "search", html: () => mapHtml({ w: 1920, h: 1280, focus: [1120, 560], box: { l: 418, t: 382, r: 1502, b: 898 }, phrase: "Куди піти<br>сьогодні?", below: action("people", "Шукаю компанію") }),
+  { name: "search", html: searchHtml,
     out: join(OUT, "search_3840x2560.png"), w: 3840, h: 2560 },
   { name: "poster", html: () => mapHtml(poster), out: join(ROOT, "marketing", "poster", "poriad-16x9.png"), w: 3840, h: 2160 },
   { name: "poster-b", html: () => mapHtml(posterB), out: join(ROOT, "marketing", "poster", "poriad-16x9-b.png"), w: 3840, h: 2160 },
