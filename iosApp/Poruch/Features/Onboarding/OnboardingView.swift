@@ -39,7 +39,7 @@ struct OnboardingView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         switch step {
-                        case .welcome: welcome
+                        case .welcome: welcome(fan: welcomeFan(proxy.size.height))
                         case .purpose: purposeStep
                         case .city: cityStep
                         case .interests: interestsStep
@@ -189,7 +189,10 @@ struct OnboardingView: View {
         return step == .follow ? Copy.onboarding_following("\(count)") : Copy.onboarding_picked("\(count)")
     }
 
-    private var welcome: some View {
+    /// Віяло стискається на нижчих телефонах, щоб текст вітання вміщався над кнопками; на великому шрифті — прокрутка.
+    private func welcomeFan(_ height: CGFloat) -> CGFloat { min(396, max(300, height - 290)) }
+
+    private func welcome(fan: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
                 BrandMark(size: 28)
@@ -197,13 +200,13 @@ struct OnboardingView: View {
             }
             .padding(.horizontal, 20).padding(.top, Space.sm)
             .accessibilityElement(children: .combine)
-            WelcomeFan().padding(.horizontal, 12).padding(.top, 16)
-            Text(Copy.onboarding_welcome_title).font(PoruchFont.ticket(50, .largeTitle)).kerning(-1.25)
+            WelcomeFan(height: fan).padding(.horizontal, 12).padding(.top, 16)
+            Text(Copy.onboarding_welcome_title).font(PoruchFont.ticket(40, .largeTitle)).kerning(-1)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.horizontal, 20).padding(.top, 26)
+                .padding(.horizontal, 20).padding(.top, 22)
             Text(Copy.onboarding_live_body).font(PoruchFont.lead).foregroundStyle(Palette.inkSecondary)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 20).padding(.top, 12)
+                .padding(.horizontal, 20).padding(.top, 10)
         }
         .foregroundStyle(Palette.ink)
     }
@@ -277,6 +280,11 @@ struct OnboardingView: View {
             }
             .padding(.top, Space.sm)
         }
+    }
+
+    /// Район, який людина обрала на «Стежити»; перший за абеткою — лише якщо не обрала жодного.
+    private var nearDistrict: District? {
+        districts.first { places.contains($0.id) || model.root.followedDistricts.contains($0.id) } ?? districts.first
     }
 
     private var placesTitle: some View {
@@ -579,7 +587,7 @@ struct OnboardingView: View {
                           body: Copy.onboarding_push_artist_when)]
             } ?? []) + [
                 PushNote(category: .social, tag: Copy.onboarding_push_tag_near, title: Copy.onboarding_push_near_title,
-                         body: districts.first.map { Copy.onboarding_push_near_in($0.shortName) } ?? Copy.onboarding_push_near)
+                         body: nearDistrict.map { Copy.onboarding_push_near_in($0.shortName) } ?? Copy.onboarding_push_near)
             ]
         }
         let (category, title): (EventCategory, String) = role == .organize

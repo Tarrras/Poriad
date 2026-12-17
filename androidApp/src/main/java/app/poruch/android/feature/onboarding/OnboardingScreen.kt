@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -161,7 +162,7 @@ private fun Page(step: OnboardingStep, state: OnboardingState, onIntent: (Onboar
                 .padding(horizontal = if (step == OnboardingStep.WELCOME) 0.dp else Spacing.page)
         ) {
             when (step) {
-                OnboardingStep.WELCOME -> Welcome()
+                OnboardingStep.WELCOME -> Welcome(height)
                 OnboardingStep.PURPOSE -> PurposeStep(state, onIntent)
                 OnboardingStep.CITY -> CityPage(state, onIntent, height)
                 OnboardingStep.INTERESTS -> Interests(state, onIntent)
@@ -251,7 +252,7 @@ private fun Question(title: String, hint: String?, content: @Composable ColumnSc
 }
 
 @Composable
-private fun Welcome() {
+private fun Welcome(page: Dp) {
     val colors = Poruch.colors
     val cards = listOf(
         EventCategory.MUSIC to stringResource(R.string.onboarding_fan_concert),
@@ -267,14 +268,18 @@ private fun Welcome() {
         BrandMark(28.dp)
         Text(stringResource(R.string.brand_name), style = heavy(22f), color = colors.ink)
     }
-    WelcomeFan(cards, stringResource(R.string.onboarding_live_slogan), Modifier.padding(start = 12.dp, end = 12.dp, top = Spacing.lg))
+    // Віяло стискається на нижчих телефонах, щоб текст вітання вміщався над кнопками; на великому шрифті — прокрутка.
+    WelcomeFan(
+        cards, stringResource(R.string.onboarding_live_slogan), Modifier.padding(start = 12.dp, end = 12.dp, top = Spacing.lg),
+        height = (page - 290.dp).coerceIn(300.dp, 396.dp)
+    )
     Text(
-        stringResource(R.string.onboarding_welcome_title), style = heavy(50f, 46f, -1.25f), color = colors.ink,
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 26.dp).semantics { heading() }
+        stringResource(R.string.onboarding_welcome_title), style = heavy(40f, 36.8f, -1f), color = colors.ink,
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 22.dp).semantics { heading() }
     )
     Text(
         stringResource(R.string.onboarding_live_body), fontSize = 16.sp, lineHeight = 22.7.sp, fontWeight = FontWeight.Medium,
-        color = colors.inkSecondary, modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = Spacing.lg)
+        color = colors.inkSecondary, modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = Spacing.lg)
     )
 }
 
@@ -605,7 +610,8 @@ private fun pushNotes(state: OnboardingState, role: Purpose): List<PushNote> {
     if (role == Purpose.FIND) {
         val artist = state.picked.values.firstOrNull()?.name ?: state.artists?.firstOrNull()?.name
         val where = state.city.chosen?.name?.let(HomeLocation::where)
-        val district = state.districts.firstOrNull()?.shortName
+        // Район, який людина обрала на «Стежити»; перший за абеткою — лише якщо не обрала жодного.
+        val district = (state.districts.firstOrNull { it.id in state.pickedDistricts || it.id in state.followedDistricts } ?: state.districts.firstOrNull())?.shortName
         return listOfNotNull(
             PushNote(EventCategory.COMEDY, stringResource(R.string.onboarding_push_tag_soon), stringResource(R.string.comedy), stringResource(R.string.onboarding_push_soon)),
             PushNote(EventCategory.ART, stringResource(R.string.onboarding_push_tag_change), stringResource(R.string.onboarding_push_moved_title), stringResource(R.string.onboarding_push_moved)),

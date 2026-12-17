@@ -252,7 +252,7 @@ the body text. Every choice calls `chooseCity(city, located:)` right away and is
 (`located` / `picked` / `searched`); «Далі» with nothing picked keeps the current city as `kept`. The answer lives
 in `OnboardingView` state, so going back to the step keeps it. FOLLOW then shows that city's districts, and the push
 demo names it (`onboarding_push_artist` when `HomeLocation.where(city)` knows the city, `onboarding_push_near_in`
-with its first district). Reduce Motion stops the loops (`TimelineView` paused) and shows each phase at once; at
+with the district picked on FOLLOW, the first one if none was picked). Reduce Motion stops the loops (`TimelineView` paused) and shows each phase at once; at
 accessibility text sizes the card reserves room under the text for the pin, so the art never covers it. When the
 search opens, the field and its chips are scrolled above the bottom bar after `keyboardDidShow` (one turn later, or
 the system's own scroll to the field wins).

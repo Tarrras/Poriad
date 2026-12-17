@@ -150,8 +150,8 @@ suggestion chips). `OnboardingRoute` asks only for coarse location, then `lastKn
 FOUND calls `chooseCity(city, located = true)`, a tile or a suggestion `chooseCity(city, located = false)`, «Далі» with nothing
 picked keeps the current city as manual; `OnboardingAnswers.city` (LOCATED, PICKED, SEARCHED, KEPT) is the step's analytics
 detail. The bottom bar treats CITY in ASK/FINDING as its own kind. The map and the pin draw in their own layers; with reduced
-motion nothing loops and every phase is its final frame. The FIND push demo names the city (`HomeLocation.where`) and its
-first district, or says «поруч» for a city without events.
+motion nothing loops and every phase is its final frame. The FIND push demo names the city (`HomeLocation.where`) and the
+district picked on FOLLOW (the first one if none was picked), or says «поруч» for a city without events.
 
 ### `home`
 

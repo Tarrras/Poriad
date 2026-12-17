@@ -3,6 +3,7 @@ import Shared
 
 /// Вітання: п'ять жанрових квитків розкриваються з-за головного, як карти в руці (пружина 900 мс).
 struct WelcomeFan: View {
+    var height: CGFloat = 396
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var fanned = false
 
@@ -29,7 +30,7 @@ struct WelcomeFan: View {
                 .motion(.spring(duration: 0.9, bounce: 0.25).delay(0.25), value: fanned)
                 .frame(maxHeight: .infinity, alignment: .bottom).padding(.bottom, 28)
         }
-        .frame(height: 396).frame(maxWidth: .infinity)
+        .frame(height: height).frame(maxWidth: .infinity)
         .background(PanelTone.orange.fill)
         .clipShape(RoundedRectangle(cornerRadius: Corner.panel, style: .continuous))
         .accessibilityElement(children: .ignore)

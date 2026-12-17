@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import app.poruch.android.ui.Corner
@@ -51,12 +52,12 @@ import app.poruch.android.ui.perforation
 
 /** Вітання: пʼять жанрових квитків розкриваються з-за головного, як карти в руці (пружина 900 мс). */
 @Composable
-internal fun WelcomeFan(cards: List<Pair<EventCategory, String>>, slogan: String, modifier: Modifier = Modifier) {
+internal fun WelcomeFan(cards: List<Pair<EventCategory, String>>, slogan: String, modifier: Modifier = Modifier, height: Dp = 396.dp) {
     val reduced = Poruch.reducedMotion
     var fanned by rememberSaveable { mutableStateOf(reduced) }
     LaunchedEffect(Unit) { if (!fanned) { delay(250); fanned = true } }
     Box(
-        modifier.fillMaxWidth().height(396.dp).clip(RoundedCornerShape(Corner.panel)).background(panelColors(PanelTone.Orange).fill)
+        modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(Corner.panel)).background(panelColors(PanelTone.Orange).fill)
             .clearAndSetSemantics { contentDescription = slogan.replace("\n", " ") }
     ) {
         cards.forEachIndexed { index, (category, label) ->
