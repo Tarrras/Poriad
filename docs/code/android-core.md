@@ -70,7 +70,8 @@ keeps it for the next start.
 
 `PoruchRoot` collects `app.state` with `collectAsStateWithLifecycle`, owns the shared map view, and runs the one-off
 prompts: location, weekly digest, notification permission after the first follow/save/ticket, Play review, password
-recovery. "Asked once" flags live in the `prompts` SharedPreferences file (`PROMPTS`), shared with `CoachMarks`. The
+recovery. Follows made in onboarding are not a first follow: its push step already asked, and «Не зараз» is an answer.
+"Asked once" flags live in the `prompts` SharedPreferences file (`PROMPTS`), shared with `CoachMarks`. The
 location prompt is the fallback for people who skipped onboarding: when the city was chosen by hand (`app.cityChosen()`,
 the onboarding step «Де шукаємо?» or the map), it asks nothing and reports answered and settled at once, so the
 first-session deck still opens.
