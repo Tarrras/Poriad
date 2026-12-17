@@ -473,7 +473,11 @@ internal class UserLibrary(
         store.update { it.copy(library = it.library.copy(follows = it.library.follows.map { f -> f.copy(fresh = 0) })) }
     }
 
-    fun followMade() = store.update { it.copy(library = it.library.copy(followsMade = it.library.followsMade + 1)) }
+    /** Онбординг питає про сповіщення на своєму кроці: його підписки не привід питати знову, навіть після «Не зараз». */
+    fun followMade(from: String?) {
+        if (from == ONBOARDING) return
+        store.update { it.copy(library = it.library.copy(followsMade = it.library.followsMade + 1)) }
+    }
 
     fun followStarted() { followBusy++ }
 
@@ -523,3 +527,5 @@ internal class UserLibrary(
 /** Best-effort: збій (чи сервер без міграції) — null. Скасування не ковтає. */
 internal suspend fun <T> optional(block: suspend () -> T?): T? =
     try { block() } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+
+internal const val ONBOARDING = "onboarding"

@@ -267,7 +267,8 @@ delegate iOS shows no foreground banners). Identifiers: `poruch.event.<id>`, `po
 `poruch.request.<id>`, `poruch.digest.<id>` (bare `poruch.digest` from old versions is cleared by prefix). The
 last plan is cached and re-applied by `reschedule()` when permission appears, because iOS drops requests
 without permission. First launch asks for *provisional* permission (no prompt); the real prompt comes on the
-second launch, first follow or first save.
+second launch, first follow or first save. Follows made in onboarding do not count as the first follow: the onboarding
+push step already asked.
 `PushDelegate` (the `UIApplicationDelegate`) is created before `AppModel`: the APNs token and a cold-start tap
 are buffered in statics until `PushDelegate.app` / `PushDelegate.openEvent` are set by the root. Tokens are
 registered only with permission. The Apple-silicon simulator receives real APNs tokens.

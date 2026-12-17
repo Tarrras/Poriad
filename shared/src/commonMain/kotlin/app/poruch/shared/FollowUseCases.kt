@@ -38,7 +38,7 @@ internal class FollowUseCases(
         library.setFollow(FollowKind.ARTIST, artistId, name, following)
         guestArtists?.saveArtists(store.value.library.follows.filter { it.kind == FollowKind.ARTIST }.map { GuestArtist(it.targetId, it.name) })
         if (!following) return
-        library.followMade()
+        library.followMade(from)
         PoruchAnalytics.track("follow", "target" to FollowKind.ARTIST.key, "from" to (from ?: "artist"), "guest" to true)
     }
 
@@ -59,7 +59,7 @@ internal class FollowUseCases(
         store.scope.launch {
             try {
                 serial.withLock { send(repository, kind, targetId, following, from) }
-                if (following && store.value.session.userId == uid) library.followMade()
+                if (following && store.value.session.userId == uid) library.followMade(from)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

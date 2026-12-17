@@ -401,12 +401,12 @@ class PoruchApp internal constructor(
     fun finishOnboarding(answers: OnboardingAnswers) {
         if (answers.role == Purpose.FIND) {
             if (answers.artistsShown > 0) {
-                followArtists(answers.artists, "onboarding")
-                radarPickerClosed(answers.artistsShown, answers.artists.size, "onboarding")
+                followArtists(answers.artists, ONBOARDING)
+                radarPickerClosed(answers.artistsShown, answers.artists.size, ONBOARDING)
             }
             // `toggleDistrictZone` — перемикач: уже відстежені не чіпаємо, інакше він їх зняв би.
             val followed = state.value.zones.mapTo(HashSet()) { it.key }
-            answers.districts.filter { Zone.Area(it.id, it.city, it.name).key !in followed }.forEach { toggleDistrictZone(it, "onboarding") }
+            answers.districts.filter { Zone.Area(it.id, it.city, it.name).key !in followed }.forEach { toggleDistrictZone(it, ONBOARDING) }
         }
         finishOnboarding(answers.allInterests, answers.times, answers.crowd, answers.start)
     }

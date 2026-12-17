@@ -32,7 +32,7 @@ internal class ZoneUseCases(
             if (following) "zone_follow" else "zone_unfollow",
             "kind" to if (zone is Zone.Circle) "circle" else "district", "from" to from, "zones" to next.size
         )
-        if (following) library.followMade()
+        if (following) library.followMade(from)
     }
 
     fun audience(latitude: Double, longitude: Double, onCounted: (Int?) -> Unit) {

@@ -53,6 +53,21 @@ class OnboardingPurposeTest {
         app.close()
     }
 
+    @Test fun onboardingFollowsDoNotAskForNotificationsAgain()=runTest {
+        val app=testApp(Events(),backgroundScope,auth=Auth().apply { session.value=null },guestArtists=GuestArtists(),zones=Zones())
+        runCurrent()
+        val podil=District(7,"Київ","Подільський район",rings=listOf(doubleArrayOf(30.0,50.0,31.0,50.0,31.0,51.0,30.0,51.0,30.0,50.0)))
+        app.finishOnboarding(OnboardingAnswers(artists=listOf(PopularArtist("a1","ТІК",null,1,null)),artistsShown=8,districts=listOf(podil)))
+        runCurrent()
+        assertTrue(app.state.value.isFollowing(FollowKind.ARTIST,"a1"))
+        assertEquals(listOf("d:7"),app.state.value.zones.map { it.key })
+        assertEquals(0,app.state.value.library.followsMade,"the onboarding push step already asked; «Не зараз» is an answer")
+
+        app.followArtist("a2","Другий","artist"); runCurrent()
+        assertEquals(1,app.state.value.library.followsMade,"a later follow may ask")
+        app.close()
+    }
+
     @Test fun aFirstMeetupEndsInTheEditor()=runTest {
         val app=testApp(Events(),backgroundScope)
         runCurrent()
