@@ -1,5 +1,7 @@
 package app.poruch.android.feature.onboarding
 
+import app.poruch.domain.CityChoice
+import app.poruch.domain.CityResult
 import app.poruch.domain.Crowd
 import app.poruch.domain.District
 import app.poruch.domain.EventCategory
@@ -33,7 +35,8 @@ data class OnboardingState(
     val addressHidden: Boolean = OnboardingAnswers.Initial.addressHidden,
     val approve: Boolean = OnboardingAnswers.Initial.approve,
     val often: Frequency = OnboardingAnswers.Initial.often,
-    val organizer: OrganizerKind = OnboardingAnswers.Initial.organizer
+    val organizer: OrganizerKind = OnboardingAnswers.Initial.organizer,
+    val city: CityStep = CityStep()
 ) {
     // null — артисти ще їдуть (індикатор); порожньо чи збій — секції нема.
     val hasArtists get() = artists?.isEmpty() != true
@@ -45,6 +48,24 @@ data class OnboardingState(
     val next get() = steps.getOrNull(position + 1)
     val previous get() = steps.getOrNull(position - 1) ?: OnboardingStep.WELCOME
     val followCount get() = picked.size + pickedDistricts.count { it !in followedDistricts }
+}
+
+/** «Де шукаємо?»: питання (ASK), пошук положення (FINDING), знайдене місто (FOUND) чи вибір зі списку (PICK). */
+enum class CityPhase { ASK, FINDING, FOUND, PICK }
+
+/** Чому місто — зі списку: геолокацію не дозволили чи не вийшло визначити. */
+enum class CityProblem { DENIED, FAILED }
+
+data class CityStep(
+    val phase: CityPhase = CityPhase.ASK,
+    val problem: CityProblem? = null,
+    val chosen: CityResult? = null,
+    val choice: CityChoice? = null,
+    val searchOpen: Boolean = false,
+    val query: String = "",
+    val suggestions: List<CityResult> = emptyList()
+) {
+    val asking get() = phase == CityPhase.ASK || phase == CityPhase.FINDING
 }
 
 sealed interface OnboardingIntent {
@@ -66,6 +87,14 @@ sealed interface OnboardingIntent {
     data object ToggleApprove : OnboardingIntent
     data class PickOften(val often: Frequency) : OnboardingIntent
     data class PickOrganizer(val kind: OrganizerKind) : OnboardingIntent
+    /** [holdMs] — «Шукаємо…» на екрані не коротше, ніж стільки: інакше фаза блимає. */
+    data class Locate(val holdMs: Long) : OnboardingIntent
+    data class Located(val city: CityResult) : OnboardingIntent
+    data class LocateFailed(val denied: Boolean) : OnboardingIntent
+    data object PickCityMode : OnboardingIntent
+    data class PickCity(val city: CityResult, val searched: Boolean) : OnboardingIntent
+    data object ToggleCitySearch : OnboardingIntent
+    data class SearchCity(val text: String) : OnboardingIntent
     /** Відповідь на системний дозвіл; null — «Не зараз». */
     data class PushAnswered(val granted: Boolean?) : OnboardingIntent
 }

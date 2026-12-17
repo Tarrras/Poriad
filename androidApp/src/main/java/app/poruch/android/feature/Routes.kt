@@ -12,6 +12,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.runtime.Composable
+import app.poruch.android.ui.Poruch
 import app.poruch.android.ui.Unfold
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -83,7 +84,21 @@ fun OnboardingRoute() {
     }
     @SuppressLint("InlinedApi")
     val enable = { permission.launch(Manifest.permission.POST_NOTIFICATIONS) }
-    OnboardingScreen(model.state.collectAsStateWithLifecycle().value, model::dispatch, enable)
+    // «Де шукаємо?»: лише приблизна геолокація, як на мапі; місто — тим самим геокодером, що й на головній.
+    val nearby = stringResource(R.string.nearby)
+    val hold = if (Poruch.reducedMotion) 0L else LOCATING_MS
+    val location = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) return@rememberLauncherForActivityResult model.dispatch(OnboardingIntent.LocateFailed(denied = true))
+        // Під системним питанням «Шукаємо…» не видно: відлік — від відповіді, а не від дотику.
+        model.dispatch(OnboardingIntent.Locate(hold))
+        context.lastKnownPosition(
+            onFound = { latitude, longitude, _ -> context.cityAt(latitude, longitude, nearby) { model.dispatch(OnboardingIntent.Located(it)) } },
+            onUnavailable = { model.dispatch(OnboardingIntent.LocateFailed(denied = false)) }
+        )
+    }
+    OnboardingScreen(model.state.collectAsStateWithLifecycle().value, model::dispatch, enable) {
+        location.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+    }
 }
 
 @Composable

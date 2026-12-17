@@ -337,8 +337,9 @@ fun PoruchRoot(navigator: Navigator, entryProvider: EntryProvider<NavKey>) {
 }
 
 /**
- * Стартове місто з приблизного положення, раз після онбордингу; відмову мовчки приймаємо. [onSettled] — місто з відповіді
- * поставлено, або його не буде.
+ * Стартове місто з приблизного положення, раз після онбордингу, якщо місто не обрали руками (крок «Де шукаємо?» чи мапа):
+ * лишилось для тих, хто пропустив онбординг. Відмову мовчки приймаємо. [onSettled] — місто з відповіді поставлено, або його
+ * не буде.
  */
 @Composable
 private fun LocationPrompt(app: PoruchApp, appState: State<AppState>, onAnswered: () -> Unit, onSettled: () -> Unit) {
@@ -358,6 +359,7 @@ private fun LocationPrompt(app: PoruchApp, appState: State<AppState>, onAnswered
     LaunchedEffect(state.needsOnboarding) {
         if (state.needsOnboarding || asked) return@LaunchedEffect
         asked = true
+        if (app.cityChosen()) return@LaunchedEffect run { answered(); settled() }
         if (context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
             answered()
             return@LaunchedEffect locate()

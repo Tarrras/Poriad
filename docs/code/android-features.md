@@ -121,9 +121,9 @@ action is dropped. Mirrors `withMedia` on iOS.
 ### `onboarding`
 
 Roles from the core ([Onboarding.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Onboarding.kt), preview v3
-`.impeccable/mocks/live-app/Onboarding`): WELCOME, then PURPOSE, then the road `OnboardingFlow.steps(purpose, canFollow,
-askPush)` gives — FIND: INTERESTS → TIMES → FOLLOW → PUSH; FIRST_MEETUP: KIND (one template) → START_SMALL → PUSH; HOST: KIND
-(several) → OFTEN → PUSH; ORGANIZE: TOOLS → PUSH. «Крок i з N» counts from PURPOSE. A role tap calls `choosePurpose` and
+`.impeccable/mocks/live-app/Onboarding`): WELCOME, then PURPOSE, then CITY on every road, then what `OnboardingFlow.steps(purpose,
+canFollow, askPush)` gives — FIND: INTERESTS → TIMES → FOLLOW → PUSH; FIRST_MEETUP: KIND (one template) → START_SMALL → PUSH;
+HOST: KIND (several) → OFTEN → PUSH; ORGANIZE: TOOLS → PUSH. «Крок i з N» counts from PURPOSE. A role tap calls `choosePurpose` and
 moves on 380 ms later, when the stub has filled (at once with reduced motion). Leaving a step reports
 `onboardingStep(step, detail)`. PUSH exists only on API 33+ without the permission (`OnboardingRoute` sends `AskPush`); the
 system answer goes to `digestPromptAnswered(granted, "onboarding")`, «Не зараз» finishes without it. The end is one
@@ -136,7 +136,22 @@ that obeys seats/address/approval, series dates, the Instagram post printed as a
 (every 2.8 s, stops on touch for good, pauses outside RESUMED, static with reduced motion). Cinema is not offered while the
 `cinema` flag is off. A repeat run starts from the saved taste: `OnboardingAnswers.from(taste)` (drops cinema while the
 flag is off), `OnboardingFlow.firstStep(taste)` and `OnboardingFlow.districts(all)`; series dates under OFTEN are
-`Frequency.previewDates` every `previewEveryDays`. Artists are country-wide (`loadPopularArtists(true)`), at most 8 plus picked ones.
+`Frequency.previewDates` every `previewEveryDays`. Artists start country-wide (`loadPopularArtists(true)`); picking a city
+reloads them for it. At most 8 plus picked ones.
+
+CITY («Де шукаємо?», `OnboardingCity.kt`, states on `OnboardingCity.dc.html`) keeps its own `CityStep` in the state, so going
+back into the step shows it as it was. Four phases: ASK (teal card with a paper map on a Canvas, a bobbing pin, five mini
+tickets blinking around it; «Визначити, де я» / «Обрати місто», no «Далі»), FINDING (dimmed «Шукаємо…», two ripples), FOUND
+(the pin lands, the tickets pop, the «Ваше місто» stamp in the city's paint, the «Інше місто» link) and PICK (the card shrinks
+to ~214 dp, the pin moves to the right edge, the text says why if location was denied or failed; tiles of
+`HomeLocation.covered` painted COMEDY, GAMES, SOCIAL, MUSIC, ART in that order, plus «Інше місто» with `searchCity` and
+suggestion chips). `OnboardingRoute` asks only for coarse location, then `lastKnownPosition` and `cityAt`, and sends
+`Located` / `LocateFailed`; «Шукаємо…» stays at least `LOCATING_MS` from the permission answer (the system dialog hides it).
+FOUND calls `chooseCity(city, located = true)`, a tile or a suggestion `chooseCity(city, located = false)`, «Далі» with nothing
+picked keeps the current city as manual; `OnboardingAnswers.city` (LOCATED, PICKED, SEARCHED, KEPT) is the step's analytics
+detail. The bottom bar treats CITY in ASK/FINDING as its own kind. The map and the pin draw in their own layers; with reduced
+motion nothing loops and every phase is its final frame. The FIND push demo names the city (`HomeLocation.where`) and its
+first district, or says «поруч» for a city without events.
 
 ### `home`
 
