@@ -146,7 +146,8 @@ internal fun CityPage(state: OnboardingState, onIntent: (OnboardingIntent) -> Un
                 modifier = Modifier.padding(top = 14.dp, end = if (pick) 84.dp else 0.dp).semantics { liveRegion = LiveRegionMode.Polite }
             )
         }
-        CityPin(step, { toPick }, Modifier.matchParentSize())
+        // Шпилька й квитки не залазять на текст: на низьких екранах і великому шрифті картка коротша за дошку.
+        CityPin(step, { toPick }, { textHeight }, Modifier.matchParentSize())
         CityStamp(step.chosen?.name.orEmpty(), found, Modifier.align(Alignment.BottomCenter).padding(bottom = 64.dp))
         if (found) Box(
             Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp).heightIn(min = 44.dp)
@@ -174,7 +175,7 @@ private fun DrawScope.cityMap() {
 
 /** Шпилька, хвилі пошуку й квитки подій навколо неї: лише прикраса, малюється без перекомпозиції. */
 @Composable
-private fun CityPin(step: CityStep, toPick: () -> Float, modifier: Modifier) {
+private fun CityPin(step: CityStep, toPick: () -> Float, textHeight: () -> Int, modifier: Modifier) {
     val reduced = Poruch.reducedMotion
     val phase = step.phase
     val found = phase == CityPhase.FOUND
@@ -207,7 +208,9 @@ private fun CityPin(step: CityStep, toPick: () -> Float, modifier: Modifier) {
         val u = 1.dp.toPx()
         val k = max(size.width / MAP_W, size.height / MAP_H)
         val mapY = ASK_Y + (FOUND_Y - ASK_Y) * lift
-        val center = Offset(size.width / 2, size.height - (MAP_H - mapY) * k)
+        // Низ тексту (відступ колонки 26 dp): шпилька з підскоком на ~80 dp вище вістря, квитки вище за текст не малюємо.
+        val clear = 26 * u + textHeight()
+        val center = Offset(size.width / 2, max(size.height - (MAP_H - mapY) * k, clear + 84 * u))
         val corner = Offset(size.width - 50 * u, size.height - 92 * u)
         val at = lerp(center, corner, toPick())
 
@@ -217,6 +220,7 @@ private fun CityPin(step: CityStep, toPick: () -> Float, modifier: Modifier) {
                 CityPhase.FOUND -> pops[i].value.let { (0.3f + 0.7f * it) to it.coerceIn(0f, 1f) }
                 else -> return@forEachIndexed
             }
+            if (at.y + (y - 17) * u < clear) return@forEachIndexed
             withTransform({ translate(at.x + x * u, at.y + y * u); rotate(turn, Offset.Zero); scale(scale * u, scale * u, Offset.Zero) }) {
                 val corner6 = CornerRadius(6f)
                 val topLeft = Offset(-20f, -13f)

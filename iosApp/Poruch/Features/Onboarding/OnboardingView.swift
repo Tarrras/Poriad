@@ -189,8 +189,8 @@ struct OnboardingView: View {
         return step == .follow ? Copy.onboarding_following("\(count)") : Copy.onboarding_picked("\(count)")
     }
 
-    /// Віяло стискається на нижчих телефонах, щоб текст вітання вміщався над кнопками; на великому шрифті — прокрутка.
-    private func welcomeFan(_ height: CGFloat) -> CGFloat { min(396, max(300, height - 290)) }
+    /// Віяло зменшується на нижчих телефонах, щоб текст вітання вміщався над кнопками; на великому шрифті — прокрутка.
+    private func welcomeFan(_ height: CGFloat) -> CGFloat { min(396, max(180, height - 290)) }
 
     private func welcome(fan: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {

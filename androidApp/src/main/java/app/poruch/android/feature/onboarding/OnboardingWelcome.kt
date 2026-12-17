@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -52,41 +53,46 @@ import app.poruch.android.ui.perforation
 
 /** Вітання: пʼять жанрових квитків розкриваються з-за головного, як карти в руці (пружина 900 мс). */
 @Composable
-internal fun WelcomeFan(cards: List<Pair<EventCategory, String>>, slogan: String, modifier: Modifier = Modifier, height: Dp = 396.dp) {
+internal fun WelcomeFan(cards: List<Pair<EventCategory, String>>, slogan: String, modifier: Modifier = Modifier, height: Dp = FAN_HEIGHT) {
     val reduced = Poruch.reducedMotion
     var fanned by rememberSaveable { mutableStateOf(reduced) }
     LaunchedEffect(Unit) { if (!fanned) { delay(250); fanned = true } }
     Box(
         modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(Corner.panel)).background(panelColors(PanelTone.Orange).fill)
-            .clearAndSetSemantics { contentDescription = slogan.replace("\n", " ") }
+            .clearAndSetSemantics { contentDescription = slogan.replace("\n", " ") },
+        contentAlignment = Alignment.Center
     ) {
-        cards.forEachIndexed { index, (category, label) ->
-            val spec = live(tween<Float>(900, delayMillis = abs(index - 2) * 80, easing = Motion.springy))
-            val turn by animateFloatAsState(if (fanned) FAN[index] else 0f, spec, label = "fan-turn")
-            val rise by animateFloatAsState(if (fanned) 1f else 0f, spec, label = "fan-rise")
-            FanCard(
-                category, label,
-                Modifier.align(Alignment.TopCenter).padding(top = 44.dp).zIndex(index + 1f).graphicsLayer {
-                    transformOrigin = TransformOrigin(0.5f, 1.5f)
-                    rotationZ = turn
-                    translationY = (1f - rise) * 70.dp.toPx()
-                    scaleX = 0.92f + 0.08f * rise; scaleY = scaleX
+        // Нижчий телефон стискає всю сцену, а не насуває головний квиток на віяло.
+        Box(Modifier.fillMaxWidth().requiredHeight(FAN_HEIGHT).graphicsLayer { scaleX = height / FAN_HEIGHT; scaleY = scaleX }) {
+            cards.forEachIndexed { index, (category, label) ->
+                val spec = live(tween<Float>(900, delayMillis = abs(index - 2) * 80, easing = Motion.springy))
+                val turn by animateFloatAsState(if (fanned) FAN[index] else 0f, spec, label = "fan-turn")
+                val rise by animateFloatAsState(if (fanned) 1f else 0f, spec, label = "fan-rise")
+                FanCard(
+                    category, label,
+                    Modifier.align(Alignment.TopCenter).padding(top = 44.dp).zIndex(index + 1f).graphicsLayer {
+                        transformOrigin = TransformOrigin(0.5f, 1.5f)
+                        rotationZ = turn
+                        translationY = (1f - rise) * 70.dp.toPx()
+                        scaleX = 0.92f + 0.08f * rise; scaleY = scaleX
+                    }
+                )
+            }
+            val spec = live(tween<Float>(900, delayMillis = 250, easing = Motion.springy))
+            val rise by animateFloatAsState(if (fanned) 1f else 0f, spec, label = "fan-front")
+            FrontTicket(
+                slogan,
+                Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp).zIndex(9f).graphicsLayer {
+                    rotationZ = -2f * rise
+                    translationY = (1f - rise) * 40.dp.toPx()
+                    scaleX = 0.94f + 0.06f * rise; scaleY = scaleX
                 }
             )
         }
-        val spec = live(tween<Float>(900, delayMillis = 250, easing = Motion.springy))
-        val rise by animateFloatAsState(if (fanned) 1f else 0f, spec, label = "fan-front")
-        FrontTicket(
-            slogan,
-            Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp).zIndex(9f).graphicsLayer {
-                rotationZ = -2f * rise
-                translationY = (1f - rise) * 40.dp.toPx()
-                scaleX = 0.94f + 0.06f * rise; scaleY = scaleX
-            }
-        )
     }
 }
 
+private val FAN_HEIGHT = 396.dp
 private val FAN = listOf(-34f, -17f, 0f, 17f, 34f)
 
 @Composable

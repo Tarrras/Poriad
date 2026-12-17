@@ -268,10 +268,10 @@ private fun Welcome(page: Dp) {
         BrandMark(28.dp)
         Text(stringResource(R.string.brand_name), style = heavy(22f), color = colors.ink)
     }
-    // Віяло стискається на нижчих телефонах, щоб текст вітання вміщався над кнопками; на великому шрифті — прокрутка.
+    // Віяло зменшується на нижчих телефонах, щоб текст вітання вміщався над кнопками; на великому шрифті — прокрутка.
     WelcomeFan(
         cards, stringResource(R.string.onboarding_live_slogan), Modifier.padding(start = 12.dp, end = 12.dp, top = Spacing.lg),
-        height = (page - 290.dp).coerceIn(300.dp, 396.dp)
+        height = (page - 290.dp).coerceIn(180.dp, 396.dp)
     )
     Text(
         stringResource(R.string.onboarding_welcome_title), style = heavy(40f, 36.8f, -1f), color = colors.ink,

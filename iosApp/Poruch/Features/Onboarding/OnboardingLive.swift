@@ -30,7 +30,8 @@ struct WelcomeFan: View {
                 .motion(.spring(duration: 0.9, bounce: 0.25).delay(0.25), value: fanned)
                 .frame(maxHeight: .infinity, alignment: .bottom).padding(.bottom, 28)
         }
-        .frame(height: height).frame(maxWidth: .infinity)
+        // Нижчий телефон стискає всю сцену, а не насуває головний квиток на віяло.
+        .frame(height: 396).scaleEffect(min(1, height / 396)).frame(height: height).frame(maxWidth: .infinity)
         .background(PanelTone.orange.fill)
         .clipShape(RoundedRectangle(cornerRadius: Corner.panel, style: .continuous))
         .accessibilityElement(children: .ignore)
