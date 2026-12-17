@@ -67,6 +67,7 @@
 		8EAF545E372E38099A6A0A6C /* HomeYours.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99418B9CD3DAE0102F22312C /* HomeYours.swift */; };
 		C22F64F6D160F393343B7B89 /* MineLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5C5779DCAC9110830398350 /* MineLive.swift */; };
 		8CC7C8A5EA1DB04241C97BCD /* MyEventsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7770E1E082C0714204979180 /* MyEventsView.swift */; };
+		4FDBCD0CDDF94255E570D3D8 /* OnboardingCity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41C3152F0937F8A97FF48E74 /* OnboardingCity.swift */; };
 		1C88731EB2AC5D2A576D6CED /* OnboardingLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = C09826D739DA80A72173EF4B /* OnboardingLive.swift */; };
 		8D17ED5B5C225545B3FFDD2E /* OnboardingRoles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46BC07F11CABB7235B59EA5A /* OnboardingRoles.swift */; };
 		F964E02D3D84C3F3045221E6 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 839351932C693999DF84192A /* OnboardingView.swift */; };
@@ -158,6 +159,7 @@
 		99418B9CD3DAE0102F22312C /* HomeYours.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = HomeYours.swift; path = Features/Home/HomeYours.swift; sourceTree = "<group>"; };
 		C5C5779DCAC9110830398350 /* MineLive.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MineLive.swift; path = Features/MyEvents/MineLive.swift; sourceTree = "<group>"; };
 		7770E1E082C0714204979180 /* MyEventsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MyEventsView.swift; path = Features/MyEvents/MyEventsView.swift; sourceTree = "<group>"; };
+		41C3152F0937F8A97FF48E74 /* OnboardingCity.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = OnboardingCity.swift; path = Features/Onboarding/OnboardingCity.swift; sourceTree = "<group>"; };
 		C09826D739DA80A72173EF4B /* OnboardingLive.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = OnboardingLive.swift; path = Features/Onboarding/OnboardingLive.swift; sourceTree = "<group>"; };
 		46BC07F11CABB7235B59EA5A /* OnboardingRoles.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = OnboardingRoles.swift; path = Features/Onboarding/OnboardingRoles.swift; sourceTree = "<group>"; };
 		839351932C693999DF84192A /* OnboardingView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = OnboardingView.swift; path = Features/Onboarding/OnboardingView.swift; sourceTree = "<group>"; };
@@ -284,6 +286,7 @@
 				99418B9CD3DAE0102F22312C /* HomeYours.swift */,
 				C5C5779DCAC9110830398350 /* MineLive.swift */,
 				7770E1E082C0714204979180 /* MyEventsView.swift */,
+				41C3152F0937F8A97FF48E74 /* OnboardingCity.swift */,
 				C09826D739DA80A72173EF4B /* OnboardingLive.swift */,
 				46BC07F11CABB7235B59EA5A /* OnboardingRoles.swift */,
 				839351932C693999DF84192A /* OnboardingView.swift */,
@@ -538,6 +541,7 @@
 				8EAF545E372E38099A6A0A6C /* HomeYours.swift in Sources */,
 				C22F64F6D160F393343B7B89 /* MineLive.swift in Sources */,
 				8CC7C8A5EA1DB04241C97BCD /* MyEventsView.swift in Sources */,
+				4FDBCD0CDDF94255E570D3D8 /* OnboardingCity.swift in Sources */,
 				1C88731EB2AC5D2A576D6CED /* OnboardingLive.swift in Sources */,
 				8D17ED5B5C225545B3FFDD2E /* OnboardingRoles.swift in Sources */,
 				F964E02D3D84C3F3045221E6 /* OnboardingView.swift in Sources */,

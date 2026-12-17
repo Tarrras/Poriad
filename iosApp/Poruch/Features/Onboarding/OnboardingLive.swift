@@ -94,13 +94,15 @@ struct GenreTile: View {
     let category: EventCategory
     let label: String
     let on: Bool
+    /// Замість гліфа жанру: шпилька міста, пошук.
+    var glyph: PoruchGlyph?
     let action: () -> Void
 
     var body: some View {
         let tint = Palette.surface.overlay(paint(category).opacity(0.18))
         Button(action: action) {
             HStack(spacing: 0) {
-                PoruchIcon(glyph: categoryGlyph(category), size: 24).foregroundStyle(paintInk(category))
+                PoruchIcon(glyph: glyph ?? categoryGlyph(category), size: 24).foregroundStyle(paintInk(category))
                     .frame(width: 50).frame(maxHeight: .infinity).background(paint(category))
                 Text(label).font(PoruchFont.ticket(19)).kerning(-0.2)
                     .foregroundStyle(on ? paintInk(category) : Palette.ink)

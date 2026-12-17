@@ -241,6 +241,22 @@ the template, seats, address-for-members and approval already set (`CreateStart.
 `EventEditorModel.begin`, skipped when a draft is being edited or repeated). Demo cards on the `tools` and push steps (`OnboardingRoles.swift`) are illustrations with
 fixed copy, hidden from VoiceOver where they repeat the text.
 
+«Де шукаємо?» (`OnboardingStep.city`, [OnboardingCity.swift](../../iosApp/Poruch/Features/Onboarding/OnboardingCity.swift))
+has four phases in `CityAnswer.place`: `ask` (teal `CityCard`, a bobbing pin with blinking mini tickets, «Визначити,
+де я» + «Обрати місто», no «Далі»), `finding` (two ripple rings, at least ~800 ms), `found` (the pin lands with a
+squash, the «Ваше місто» stamp drops in, «Інше місто» link) and `pick` (the card shrinks to ~214 pt, `CityTiles`:
+the covered cities as `GenreTile`s plus «Інше місто», which opens a search wired to `searchCity` and shows
+`RootScreenModel.citySuggestions` as chips). The step owns its own `LocationFinder`, not the root's: it awaits
+`$settled`, and a denial or failure (or the geocoder's «Поруч зі мною» stub) lands in `pick` with a notice instead of
+the body text. Every choice calls `chooseCity(city, located:)` right away and is reported as `CityChoice`
+(`located` / `picked` / `searched`); «Далі» with nothing picked keeps the current city as `kept`. The answer lives
+in `OnboardingView` state, so going back to the step keeps it. FOLLOW then shows that city's districts, and the push
+demo names it (`onboarding_push_artist` when `HomeLocation.where(city)` knows the city, `onboarding_push_near_in`
+with its first district). Reduce Motion stops the loops (`TimelineView` paused) and shows each phase at once; at
+accessibility text sizes the card reserves room under the text for the pin, so the art never covers it. When the
+search opens, the field and its chips are scrolled above the bottom bar after `keyboardDidShow` (one turn later, or
+the system's own scroll to the field wins).
+
 ## Platform services
 
 **Notifications** ([Reminders.swift](../../iosApp/Poruch/Platform/Reminders.swift), [Push.swift](../../iosApp/Poruch/Platform/Push.swift)).
@@ -264,7 +280,10 @@ the delegate is set, so `didFinishLoading` never fires — layers are installed 
 a source id throws; the coordinator's change keys must be cheap because `updateUIView` runs on every render;
 `dismantleUIView` clears the delegate and `MapController.map`. The detail screen uses `EventMapSnapshot`
 (`MLNMapSnapshotter`, released as soon as the image is ready) instead of a live map. Keep data attribution
-visible. `LocationFinder` wraps `CLLocationManager` (reduced accuracy) and the system geocoder.
+visible. `LocationFinder` wraps `CLLocationManager` (reduced accuracy) and the system geocoder. `settled` (city,
+denial or failure) is `@Published` so the onboarding city step can await it. After onboarding `RootView` calls
+`skip()` instead of `request()` when `cityChosen()`: a city picked by hand means no system prompt, and the first
+deck and coach marks stop waiting for one (`undecided` is false after `skip()`).
 
 **Calendar & hand-offs** ([SystemActions.swift](../../iosApp/Poruch/Platform/SystemActions.swift)).
 `EKEventEditViewController` runs out of process since iOS 17, so no calendar permission is requested. Share

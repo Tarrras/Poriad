@@ -68,6 +68,7 @@ extension EnvironmentValues {
     private(set) var artistMatches: [PopularArtist]?
     private(set) var cityName = ""
     private(set) var districts: [District] = []
+    private(set) var citySuggestions: [CityResult] = []
     private(set) var taste: Taste?
     private(set) var followedArtists: Set<String> = []
     private(set) var createStart: CreateStart?
@@ -92,6 +93,7 @@ extension EnvironmentValues {
         if artistMatches != state.artistMatches { artistMatches = state.artistMatches }
         if cityName != state.city.name { cityName = state.city.name }
         if self.districts != state.city.districts { self.districts = state.city.districts }
+        if citySuggestions != state.city.suggestions { citySuggestions = state.city.suggestions }
         if taste != state.taste { taste = state.taste }
         let artists = Set(state.library.follows.filter { $0.kind == .artist }.map(\.targetId))
         if followedArtists != artists { followedArtists = artists }
