@@ -9,6 +9,12 @@
 .org-hero .hook-say .note { align-self: end; opacity: 1; }
 .org-hero .say { font-size: clamp(44px, 4.6vw, 78px); line-height: .92; }
 .org-hero .say .say-ln:last-child { font-size: inherit; }
+/* Рутина, яку бере на себе кабінет: рядки закреслюються по черзі. Риска — фон, щоб її можна було «провести»; у режимі
+   примусових кольорів фону нема, тож там звичайне закреслення. */
+.org-gone { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .18em .62em; max-width: 26ch;
+  font: 800 clamp(24px, 2.4vw, 40px)/1.08 var(--cond); letter-spacing: -.01em; color: rgb(255 248 238 / .74); }
+.org-gone del { text-decoration: none; background: linear-gradient(#F2C23A, #F2C23A) no-repeat 0 56% / 100% .11em; }
+@media (forced-colors: active) { .org-gone del { text-decoration: line-through; } }
 .org-hero .copy { max-width: 30ch; }
 .roster { display: flex; flex-direction: column; padding-bottom: 22px; background: #0F0F13; color: #F6F0E4; border-left: 4px dotted var(--canvas); }
 .r-count { margin: 0; padding: 2px 28px 14px; display: flex; align-items: baseline; gap: 10px; }
@@ -157,6 +163,9 @@
 /* ---- Рух. Квитки болю піднімаються по одному, на кожному прилітають їхні повідомлення, далі закреслюється стара рутина
    й виїжджає нова. Чек друкується рядок за рядком і закінчується штампом «0 ₴». Список, кроки й мапа живуть у js/org.js. */
 @media (prefers-reduced-motion: no-preference) {
+  .org-gone del { animation: gone-strike .5s var(--ease) .35s both; }
+  .org-gone li:nth-child(2) del { animation-delay: .63s; } .org-gone li:nth-child(3) del { animation-delay: .91s; }
+  .org-gone li:nth-child(4) del { animation-delay: 1.19s; } .org-gone li:nth-child(5) del { animation-delay: 1.47s; }
   .js .pains .dm p { transition: transform .5s var(--spring), opacity .25s var(--ease); }
   .js .pain-tks li:not(.play) .dm p { transform: translateY(14px) scale(.85); opacity: 0; }
   .js .pains .dm p:nth-child(1) { transition-delay: calc(var(--d) + .3s); } .js .pains .dm p:nth-child(2) { transition-delay: calc(var(--d) + .65s); }
@@ -200,6 +209,7 @@
   .me::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #F6F0E4; animation: me-ring 2.4s ease-out infinite; }
 }
 
+@keyframes gone-strike { from { background-size: 0 .11em; } }
 @keyframes row-in { from { opacity: 0; translate: 48px 0; max-height: 0; padding-block: 0; } to { max-height: 60px; } }
 @keyframes row-out { 40% { opacity: .6; translate: 0; max-height: 60px; } to { opacity: 0; translate: -48px 0; max-height: 0; padding-block: 0; } }
 @keyframes stamp { from { opacity: 0; scale: 1.9; rotate: -8deg; } }

@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="tokens.css?v=44">
 <link rel="stylesheet" href="web.css?v=44">
 <link rel="stylesheet" href="home.css?v=44">
-<link rel="stylesheet" href="org.css?v=45">
+<link rel="stylesheet" href="org.css?v=46">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <script src="js/boot.js?v=44"></script>
@@ -43,12 +43,19 @@
   <a class="get" href="kabinet?from=org#/new">Створити подію</a>
 </header>
 <main>
-<!-- Перший екран — квиток: синя частина з реченням і діями, нічний корінець — список, яким стає директ. -->
+<!-- Перший екран — квиток: на синій частині закреслюється рутина, яку бере на себе кабінет, і речення з діями; нічний
+     корінець — список, яким стає директ. Під квитком — чотири квитки «що ще». -->
 <section class="slide hook" id="start" data-slide>
   <div class="hero-tk org-hero">
     <div class="hook-say">
-      <h1 class="say"><span class="say-ln">Менше переписок.</span> <span class="say-ln">Більше подій.</span></h1>
-      <p class="copy">Гості записуються за&nbsp;одним посиланням у&nbsp;біо. Список, черга й&nbsp;листи про зміни ведуться самі, а&nbsp;директ лишається для розмов.</p>
+      <ul class="org-gone" aria-label="Що більше не робите">
+        <li><del>Щотижня заново збирати запис</del></li>
+        <li><del>Малювати картинку для сторіз</del></li>
+        <li><del>Відповідати „а&nbsp;місця ще є?“</del></li>
+        <li><del>Вести список у&nbsp;нотатках</del></li>
+        <li><del>Скидати адресу кожному окремо</del></li>
+      </ul>
+      <h1 class="say"><span class="say-ln">Ви робите подію.</span> <span class="say-ln">Решта на&nbsp;нас.</span></h1>
       <div class="acts"><a class="cta" href="kabinet?from=org#/new">Створити подію</a><a class="cta ghost" href="kabinet?from=org">Увійти в кабінет</a></div>
       <p class="note">Для клубів, квізів, мафії й&nbsp;майстер-класів. Безкоштовно й&nbsp;без комісії. Гостям застосунок не потрібен.</p>
     </div>
@@ -67,8 +74,6 @@
       <p class="r-queue" data-queue>Ще двоє в&nbsp;черзі</p>
     </div>
   </div>
-  <!-- Під героєм — що ще кабінет бере на себе, кожне одним квитком: на корінці те, що бачите ви чи гість, під лінією
-       відриву вигода. Квиток веде до розділу, де про це докладніше. Лише живе на prod. -->
   <ul class="org-perks" aria-label="Що ще бере на себе кабінет">
     <li><a href="#how">
       <span class="pk-stub g-comedy" aria-hidden="true"><span class="pk-dates" data-dates><i><small>пт</small>18</i><i><small>пт</small>25</i><i><small>пт</small>1</i><i><small>пт</small>8</i><em>+8</em></span></span>
