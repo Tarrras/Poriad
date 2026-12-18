@@ -453,6 +453,17 @@ dialog[open]::backdrop { animation: fade .3s ease; }
 .row .act { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--surface-muted); font: 600 14px/18px var(--font); flex: none; }
 .row .act .ico { width: 18px; height: 18px; }
 a.row:hover { background: var(--surface-muted); }
+/* Святковий сезон: поштовий штемпель «Свята» на святкових подіях у списках /afisha/{місто} (worker, postmark). Не штамп
+   стану квитка — той прямокутний (DESIGN.md); штемпель круглий, як на листівці. Чип святкового розділу — з вогником. */
+.pm-defs { position: absolute; }
+.row.xm { padding-right: 92px; }
+.pm { --pm: #C2185B; position: absolute; right: 18px; top: 50%; width: 66px; height: 66px; margin-top: -33px; color: var(--pm);
+  rotate: var(--pm-r, -14deg); mix-blend-mode: multiply; opacity: .88; pointer-events: none; }
+.row.xm:nth-of-type(3n+1) .pm { --pm-r: -9deg; } .row.xm:nth-of-type(3n+2) .pm { --pm-r: -19deg; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pm { --pm: #FF7AB2; mix-blend-mode: normal; opacity: .94; } }
+:root[data-theme="dark"] .pm { --pm: #FF7AB2; mix-blend-mode: normal; opacity: .94; }
+@media (max-width: 480px) { .row.xm { padding-right: 72px; } .pm { width: 56px; height: 56px; margin-top: -28px; right: 10px; } }
+.chip .bulb-dot { width: 8px; height: 8px; border-radius: 50%; background: #E5487E; box-shadow: 0 0 0 3px color-mix(in srgb, #E5487E 22%, transparent); }
 .fine { font: 400 13px/18px var(--font); color: var(--ink-tertiary); }
 /* «У застосунку»: порожній квиток із чорнильним корінцем, як «Організувати подію». */
 .app-only { --stub-w: 72px; --r: var(--r-lg); }

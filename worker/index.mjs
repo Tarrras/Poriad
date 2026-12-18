@@ -5,7 +5,7 @@
 
 // Назви, дати й ціна — ті самі правила, що на сайті (site/js/poriad.js, порт TitleRules і формату застосунку).
 // wrangler збирає цей імпорт у воркер; той самий файл сайт віддає браузеру.
-import { displayTitle, overline, stubParts, price, httpsOrNull, ticketHref, esc, linkify, CATEGORIES, playUrl, discover, cardsByIds, fold, tierFirst, inWhen, dayLabel, timeOf, cityOf, plural, EVENTS, icsFile, payNote, payWhen, payWay, PAY_ONLINE_FINE, refundText, addressLocked, lockedAddressText, offerPeople, nightDay, nightTime, nightStub, nightGroups, CITIES, discoverArgs } from "../site/js/poriad.js";
+import { displayTitle, overline, stubParts, price, httpsOrNull, ticketHref, esc, linkify, CATEGORIES, playUrl, discover, cardsByIds, fold, tierFirst, inWhen, dayLabel, timeOf, cityOf, plural, EVENTS, icsFile, payNote, payWhen, payWay, PAY_ONLINE_FINE, refundText, addressLocked, lockedAddressText, offerPeople, nightDay, nightTime, nightStub, nightGroups, CITIES, discoverArgs, HOLIDAY, holidayEnd } from "../site/js/poriad.js";
 import { kabinetPage, geocode, reverse } from "./kabinet.mjs";
 import { track } from "./track.mjs";
 export { esc };
@@ -364,9 +364,9 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
       <div class="stores">${storeButtons(ct)}</div></div>
   </div>
 </article>
-${listed ? (live ? `<script type="module" src="/js/event.js?v=44"></script>` : "") : `${joinSheet(e, ct, now)}
-<script type="module" src="/js/join.js?v=44"></script>`}${promo ? `
-<script type="module" src="/js/promo.js?v=44"></script>` : ""}`,
+${listed ? (live ? `<script type="module" src="/js/event.js?v=45"></script>` : "") : `${joinSheet(e, ct, now)}
+<script type="module" src="/js/join.js?v=45"></script>`}${promo ? `
+<script type="module" src="/js/promo.js?v=45"></script>` : ""}`,
   });
 }
 
@@ -603,19 +603,6 @@ export function notFoundPage(message = "Подію не знайдено: її �
 
 /** Місто в адресі → назва в базі й «де» для заголовків («у Львові», як у підказках пошуку). */
 const CITY_PAGES = { kyiv: ["Київ", "в Києві"], lviv: ["Львів", "у Львові"], odesa: ["Одеса", "в Одесі"], dnipro: ["Дніпро", "в Дніпрі"], kharkiv: ["Харків", "в Харкові"] };
-/** Святкова назва: так продавці підписують новорічні вистави, різдвяні концерти, вертепи. */
-const HOLIDAY = /новоріч|новий рік|нового року|new year|різдв|christmas|xmas|коляд|щедрів|вертеп|святий миколай|святого миколая|ялин|санта|santa|сніго|грінч|grinch|дід мороз|зимов/i;
-/**
- * Кінець святкового сезону (9 січня, 00:00 за Києвом), якщо `now` у сезоні (з 15 листопада), інакше null. Поза сезоном
- * святкові розділи порожні й noindex, а їхніх чипів нема.
- */
-export function holidayEnd(now) {
-  const kyiv = new Date(+now + 2 * 36e5); // з листопада по січень Київ — UTC+2
-  const [y, m, d] = [kyiv.getUTCFullYear(), kyiv.getUTCMonth(), kyiv.getUTCDate()];
-  if (m === 0 && d < 9) return new Date(`${y}-01-09T00:00:00+02:00`);
-  if (m === 11 || (m === 10 && d >= 15)) return new Date(`${y + 1}-01-09T00:00:00+02:00`);
-  return null;
-}
 const seasonYears = (end) => `${end.getUTCFullYear() - 1}–${end.getUTCFullYear()}`;
 const MONTHS = ["січень", "лютий", "березень", "квітень", "травень", "червень", "липень", "серпень", "вересень", "жовтень", "листопад", "грудень"];
 const kyivMonth = (date) => +new Intl.DateTimeFormat("en", { month: "numeric", timeZone: "Europe/Kyiv" }).format(date) - 1;
@@ -733,7 +720,7 @@ export function cityPage(slug, key, cards, total, now) {
   const days = groupBy(cards, (c) => dayLabel(new Date(c.starts_at), c.time_zone || "Europe/Kyiv", now, true));
   const end = holidayEnd(now);
   const chips = Object.entries(FACETS).filter(([k, f]) => k !== key && (!f.season || end)).map(([k, f]) =>
-    `<a class="chip${f.category ? ` cat-${f.category}` : ""}" href="${here(slug, k)}">${f.category ? '<span class="dot"></span>' : ""}${f.chip}</a>`).join("");
+    `<a class="chip${f.category ? ` cat-${f.category}` : ""}" href="${here(slug, k)}">${f.category ? '<span class="dot"></span>' : f.season ? '<span class="bulb-dot"></span>' : ""}${f.chip}</a>`).join("");
   const others = Object.entries(CITY_PAGES).filter(([s]) => s !== slug).map(([s, [n]]) => `<a href="${here(s, key)}">${n}</a>`).join(" · ");
   const afishaHref = `/afisha.html${name === "Київ" ? "" : `?city=${encodeURIComponent(name)}`}`;
   const ld = { "@context": "https://schema.org", "@type": "ItemList", name: h1, numberOfItems: cards.length,
@@ -749,11 +736,11 @@ export function cityPage(slug, key, cards, total, now) {
 <link rel="canonical" href="${url}">
 <meta name="apple-itunes-app" content="app-id=6813543772, affiliate-data=ct=city&amp;pt=129478154">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`,
-    body: `<article class="sheet-box"><div class="detail">
+    body: `${end && !facet.match && cards.some((c) => HOLIDAY.test(c.title ?? "")) ? postmark(end) : ""}<article class="sheet-box"><div class="detail">
   <div class="block"><p class="overline">${esc(name)} · афіша й події організаторів</p><h1>${esc(h1)}</h1>
     <p class="lead">${esc(intro)}. Час, місце й ціна; квитки продають на сайтах продавців, а на події організаторів записуються на сторінці події. Афіша оновлюється щодня.</p></div>
   <nav class="chips" aria-label="Розділи афіші">${chips}</nav>
-  ${cards.length ? [...days].map(([day, list]) => `<section class="block"><h2>${esc(day)}</h2><div class="rows">${tierFirst(list).map((c) => cityRow(c, now)).join("")}</div></section>`).join("")
+  ${cards.length ? [...days].map(([day, list]) => `<section class="block"><h2>${esc(day)}</h2><div class="rows">${tierFirst(list).map((c) => cityRow(c, now, true, false, end && !facet.match)).join("")}</div></section>`).join("")
     : `<div class="empty"><b>Тут поки тихо</b><span>На ці дні в афіші ${esc(city.of)} такого нема.</span><a class="btn secondary" href="${key ? here(slug, "") : afishaHref}">Афіша ${esc(city.of)}</a></div>`}
   ${cards.length && cards.length < total ? `<p class="fine">Тут ${cards.length} з ${total}. Решта — <a href="${afishaHref}">в афіші на сайті</a> і в застосунку.</p>` : ""}
   <div class="app-only"><b>Що поруч з вами, видно на мапі</b>
@@ -782,11 +769,29 @@ function cityDescription(facet, at, total, cards) {
   return [head, picked.length ? `${picked.join(", ")}.` : "", tail].filter(Boolean).join(" ");
 }
 
-function cityRow(card, now, where = true, live = false) {
+/**
+ * Поштовий штемпель «Свята»: кільце з написом і сезоном, нерівне чорнило (фільтр). Круглий, щоб не плутати з прямокутним
+ * штампом стану квитка (DESIGN.md). Символ — у самій сторінці: фільтр із зовнішнього спрайта Chrome не малює.
+ */
+const postmark = (end) => `<svg class="pm-defs" width="0" height="0" aria-hidden="true"><defs>
+  <filter id="ink" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="1" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale=".9" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.55" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>
+  <path id="pm-ring" d="M32 32m-22.6 0a22.6 22.6 0 1 1 45.2 0a22.6 22.6 0 1 1-45.2 0"/>
+  <symbol id="pm" viewBox="0 0 64 64"><g filter="url(#ink)">
+    <circle cx="32" cy="32" r="29.8" fill="none" stroke="currentColor" stroke-width="2.4"/>
+    <text font-family="Sofia Sans Condensed, sans-serif" font-weight="800" font-size="7.6" fill="currentColor"><textPath href="#pm-ring" textLength="140" lengthAdjust="spacing">НОВИЙ РІК · РІЗДВО · ${end.getUTCFullYear() - 1}/${String(end.getUTCFullYear()).slice(2)} ·</textPath></text>
+    <path d="M14.5 24.6H49.5M14.5 39.4H49.5" stroke="currentColor" stroke-width="1.4"/>
+    <text x="32" y="36" text-anchor="middle" font-family="Sofia Sans Condensed, sans-serif" font-weight="800" font-size="12" letter-spacing=".4" fill="currentColor">СВЯТА</text>
+  </g></symbol></defs></svg>`;
+
+/** Святкова подія в афіші міста в сезоні — з поштовим штемпелем «Свята» (символ `#pm` додає `layout`). */
+function cityRow(card, now, where = true, live = false, holiday = false) {
   const category = CATEGORIES[card.category] ? card.category : "social";
   const [stubTime, stubDay] = stubParts(card, now, true);
   const meta = [timeOf(new Date(card.starts_at), card.time_zone || "Europe/Kyiv"), CATEGORIES[category], where && (card.place_name || card.address), price(card)].filter(Boolean).join(" · ");
-  return `<a class="row" href="/e/${card.id}"><div class="ticket v stub-tile cat-${category}" aria-hidden="true"><div class="face"><b class="t">${esc(stubTime)}</b></div><div class="stub"><small>${esc(stubDay)}</small></div></div>
+  const stamp = holiday && HOLIDAY.test(card.title ?? "");
+  return `<a class="row${stamp ? " xm" : ""}" href="/e/${card.id}">${stamp ? '<svg class="pm" role="img" aria-label="Свята"><use href="#pm"/></svg>' : ""}<div class="ticket v stub-tile cat-${category}" aria-hidden="true"><div class="face"><b class="t">${esc(stubTime)}</b></div><div class="stub"><small>${esc(stubDay)}</small></div></div>
     <div class="txt"><small>${esc(meta)}</small><b>${esc(displayTitle(card.title))}</b></div>${live ? `<span class="until" data-until="${esc(card.starts_at)}" aria-hidden="true" hidden></span>` : ""}</a>`;
 }
 
@@ -919,8 +924,8 @@ export function profilePage(kind, who, cards, now, services = [], nights = []) {
       : "«Стежити» за закладами й артистами: про нову подію прийде сповіщення"}</li><li>${icon("people")}«Шукаю компанію», якщо нема з ким піти</li><li>${icon("map")}Що ще відбувається поряд — на мапі</li></ul>
     <div class="stores">${storeButtons(ct)}</div></div>
 </div></article>
-<script type="module" src="/js/live.js?v=44"></script>${services.length ? `${orderSheet(name)}
-<script type="module" src="/js/order.js?v=44"></script>` : ""}`,
+<script type="module" src="/js/live.js?v=45"></script>${services.length ? `${orderSheet(name)}
+<script type="module" src="/js/order.js?v=45"></script>` : ""}`,
   });
 }
 
@@ -1024,8 +1029,8 @@ function layout({ title, description, image, url, head, body, from = "event" }) 
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 ${head}
 <link rel="preload" href="/fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/tokens.css?v=44">
-<link rel="stylesheet" href="/web.css?v=44">
+<link rel="stylesheet" href="/tokens.css?v=45">
+<link rel="stylesheet" href="/web.css?v=45">
 <link rel="icon" href="/icon.png">
 </head>
 <body class="event-page">

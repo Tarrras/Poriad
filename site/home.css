@@ -380,3 +380,98 @@
   .recap .stub img { width: 52px; height: 52px; }
   .slide .stores .store { flex: 1 1 200px; justify-content: center; }
 }
+
+/* ---- Святковий сезон (15.11–8.01, holidayEnd у js/poriad.js): гірлянда з квитків на прищіпках і табло «До Нового року».
+   Світ «Корінець»: колір — у корінцях і вогниках, не в оболонці. */
+/* Розділ: ніч, гірлянда звисає з верхнього краю, під нею речення й табло. */
+.xmas { padding-top: 0; row-gap: clamp(28px, 3vw, 44px); overflow: hidden; }
+.xmas .say { grid-column: 1 / 7; align-self: end; }
+.xmas .copy { grid-column: 1 / 7; }
+.xmas .acts { grid-column: 1 / 7; }
+.xmas .nyb { grid-column: 8 / -1; grid-row: 2 / span 3; align-self: end; justify-self: end; }
+@media (max-width: 900px) {
+  .xmas .say, .xmas .copy, .xmas .acts, .xmas .nyb { grid-column: 1 / -1; grid-row: auto; justify-self: start; }
+}
+
+/* Гірлянда — рейка: дріт, вогники й квитки на прищіпках їдуть разом, край екрана обрізає — видно, що далі ще. */
+.garland { position: relative; margin: 0 calc(-1 * var(--side)); overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding: 0 var(--side); }
+.garland::-webkit-scrollbar { display: none; }
+.gl-track { position: relative; height: var(--gl-h, 318px); }
+.gl-wire { position: absolute; inset: 0 auto auto 0; overflow: visible; pointer-events: none; }
+.gl-wire path { fill: none; stroke: #4A4239; stroke-width: 2; stroke-linecap: round; }
+.gl-wire path + path { stroke: rgb(246 240 228 / .14); stroke-width: 1; transform: translateY(-1px); }
+
+/* Вогник: цоколь і скляна колба кольору жанру. Світіння — окремий шар, щоб мерехтіла лише прозорість. */
+.bulb { position: absolute; left: 0; top: 0; width: 14px; height: 22px; margin: -3px 0 0 -7px; translate: var(--x) var(--y); rotate: var(--r);
+  transform-origin: 50% 0; pointer-events: none; }
+.bulb::before { content: ""; position: absolute; left: 4px; top: 0; width: 6px; height: 7px; border-radius: 2px 2px 1px 1px; background: #4A4239; }
+.bulb i { position: absolute; left: 0; top: 6px; width: 14px; height: 16px; border-radius: 45% 45% 50% 50% / 38% 38% 62% 62%;
+  background: color-mix(in srgb, var(--g) 38%, #2A241E); transition: background .5s var(--ease); }
+.bulb b { position: absolute; left: 50%; top: 15px; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--g) 70%, transparent) 0, transparent 66%); opacity: 0; transition: opacity .6s var(--ease); }
+.garland.lit .bulb i { background: color-mix(in srgb, var(--g), #FFF8EE 28%); transition-delay: var(--on); }
+.garland.lit .bulb b { opacity: .8; transition-delay: var(--on); }
+.garland.lit.twinkle .bulb b { animation: twinkle var(--tw) ease-in-out var(--tw-d) infinite alternate; }
+@keyframes twinkle { 0%, 40% { opacity: .85; } 100% { opacity: .28; } }
+
+/* Квиток на прищіпці: корінець жанру зверху (час і день), паперова частина — назва й місце. Гойдається від прищіпки. */
+.gt { --w: 184px; --stub: 84px; position: absolute; left: 0; top: 0; width: var(--w); translate: var(--x) var(--y); scroll-snap-align: start;
+  margin: 0; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; display: grid; grid-template-rows: var(--stub) auto; color: #140F1F; text-decoration: none; transform-origin: 50% -12px; rotate: var(--r0); filter: drop-shadow(0 12px 14px rgb(0 0 0 / .38));
+  animation: sway var(--d) ease-in-out var(--dl) infinite alternate; animation-play-state: paused; transition: scale .3s var(--ease); }
+.garland.lit .gt { animation-play-state: running; }
+.garland.idle .gt, .garland.idle .bulb b { animation-play-state: paused; }
+@keyframes sway { from { rotate: calc(var(--r0) - var(--a)); } to { rotate: calc(var(--r0) + var(--a)); } }
+.gt:hover, .gt:focus-visible { animation-play-state: paused; rotate: 0deg; scale: 1.04; z-index: 2; }
+.gt:focus-visible { outline: none; }
+.gt:focus-visible .gt-face { box-shadow: inset 0 0 0 3px #F2C23A; }
+.gt-stub, .gt-face { -webkit-mask: radial-gradient(circle 9px at 0 var(--cut-y), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 9px at 100% var(--cut-y), #0000 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 9px at 0 var(--cut-y), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 9px at 100% var(--cut-y), #0000 98%, #000) right / 51% 100% no-repeat; }
+.gt-stub { --cut-y: 100%; display: grid; place-content: center; gap: 5px; text-align: center; border-radius: 14px 14px 0 0;
+  background: var(--g); color: var(--gf); border-bottom: 3px dotted #FFF8EE; }
+.gt-stub b { font: 800 46px/.82 var(--xcond); font-variant-numeric: tabular-nums; }
+.gt-stub small { font: 800 12px/1 var(--cond); text-transform: uppercase; letter-spacing: .05em; }
+.gt-face { --cut-y: 0; display: flex; flex-direction: column; gap: 6px; min-height: 128px; padding: 14px 15px 16px; border-radius: 0 0 14px 14px;
+  background: #FFF8EE; }
+.gt-face b { font: 800 21px/1.03 var(--cond); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; text-wrap: pretty; }
+.gt-face span { margin-top: auto; font: 500 14px/1.25 var(--font); color: #5A5248; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 639px) { .gt { --stub: 72px; } .gt-stub b { font-size: 38px; } .gt-face { min-height: 116px; padding: 12px 12px 14px; } .gt-face b { font-size: 18px; } .gt-face span { font-size: 13px; } }
+/* Дерев'яна прищіпка тримає квиток за корінець і сидить на дроті. */
+.pin { position: absolute; left: 50%; top: -16px; width: 12px; height: 32px; margin-left: -6px; border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(90deg, #B98A5E 0 46%, #8E6542 46% 54%, #C99A6C 54%); box-shadow: 0 2px 3px rgb(0 0 0 / .35); }
+.pin::after { content: ""; position: absolute; left: -2px; right: -2px; top: 11px; height: 4px; border-radius: 2px; background: #9AA0A6; }
+
+/* ---- Табло «До Нового року»: перекидні цифри, як на вокзалі. Опівночі 31 грудня перекидається на рік. */
+.nyb { --cell: clamp(44px, 4.4vw, 66px); display: grid; gap: 14px; padding: clamp(18px, 2vw, 26px) clamp(18px, 2.2vw, 30px) clamp(16px, 1.8vw, 22px);
+  border-radius: 26px; background: color-mix(in srgb, #F6F0E4 6%, var(--night)); color: #F6F0E4; box-shadow: inset 0 0 0 1px rgb(246 240 228 / .08); }
+.nyb-cap { margin: 0; font: 800 clamp(24px, 2.1vw, 32px)/1 var(--cond); letter-spacing: -.01em; }
+.flaps { display: flex; align-items: flex-start; gap: clamp(10px, 1.4vw, 18px); }
+.nyb-u { display: grid; justify-items: center; gap: 8px; }
+.nyb-u > div { display: flex; gap: 4px; }
+.nyb-u small { font: 700 15px/1 var(--cond); color: rgb(246 240 228 / .72); }
+.fl { position: relative; width: var(--cell); height: calc(var(--cell) * 1.36); perspective: 260px; font: 800 calc(var(--cell) * 1.14)/1 var(--xcond);
+  font-variant-numeric: tabular-nums; color: #F6F0E4; }
+.fl > span { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 9px; background: #2E2822; backface-visibility: hidden; }
+.fl > span::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; background: var(--night); }
+.fl .top, .fl .ft { clip-path: inset(0 0 50% 0); }
+.fl .bot, .fl .fb { clip-path: inset(50% 0 0 0); }
+.fl .top { background: #332C25; }
+.fl .ft, .fl .fb { visibility: hidden; }
+.fl.go .ft { visibility: visible; animation: fold-top .26s ease-in forwards; transform-origin: 50% 50%; }
+.fl.go .fb { visibility: visible; animation: fold-bot .26s ease-out .24s both; transform-origin: 50% 50%; }
+@keyframes fold-top { to { transform: rotateX(90deg); } }
+@keyframes fold-bot { from { transform: rotateX(-90deg); } }
+.colon { align-self: center; margin-top: calc(var(--cell) * -.3); width: 6px; height: calc(var(--cell) * .5);
+  background: radial-gradient(circle 3px at 50% 3px, rgb(246 240 228 / .5) 98%, #0000) top / 6px 50% repeat-y; }
+.nyb.done .colon { display: none; }
+/* На телефоні секунди не вміщаються поруч із днями — табло показує дні, години й хвилини. */
+@media (max-width: 480px) { .nyb { --cell: 40px; } .flaps { gap: 9px; } .flaps > .colon:nth-last-child(2), .flaps > .nyb-u:last-child:not(:first-child) { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .gt { animation: none; rotate: var(--r0); }
+  .garland .bulb b, .garland .bulb i { transition: none; }
+  .garland.lit.twinkle .bulb b { animation: none; }
+  .fl.go .ft, .fl.go .fb { animation: none; visibility: hidden; }
+}

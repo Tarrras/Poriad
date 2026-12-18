@@ -20,13 +20,27 @@ export const PLAY_URL = playUrl("site");
 
 /** `HomeLocation.covered` (core/domain Rules.kt): центр міста; вікно — ±0.15° широти й ±0.25° довготи, як перша мапа. */
 export const CITIES = [
-  { name: "Київ", lat: 50.4501, lng: 30.5234, in: "Києві", of: "Києва" },
-  { name: "Львів", lat: 49.8397, lng: 24.0297, in: "Львові", of: "Львова" },
-  { name: "Одеса", lat: 46.4825, lng: 30.7233, in: "Одесі", of: "Одеси" },
-  { name: "Дніпро", lat: 48.4647, lng: 35.0462, in: "Дніпрі", of: "Дніпра" },
-  { name: "Харків", lat: 49.9935, lng: 36.2304, in: "Харкові", of: "Харкова" },
+  { name: "Київ", lat: 50.4501, lng: 30.5234, in: "Києві", of: "Києва", slug: "kyiv" },
+  { name: "Львів", lat: 49.8397, lng: 24.0297, in: "Львові", of: "Львова", slug: "lviv" },
+  { name: "Одеса", lat: 46.4825, lng: 30.7233, in: "Одесі", of: "Одеси", slug: "odesa" },
+  { name: "Дніпро", lat: 48.4647, lng: 35.0462, in: "Дніпрі", of: "Дніпра", slug: "dnipro" },
+  { name: "Харків", lat: 49.9935, lng: 36.2304, in: "Харкові", of: "Харкова", slug: "kharkiv" },
 ];
 export const cityOf = (name) => CITIES.find((c) => c.name === name) ?? CITIES[0];
+
+/** Святкова назва: так продавці підписують новорічні вистави, різдвяні концерти, вертепи. */
+export const HOLIDAY = /новоріч|новий рік|нового року|new year|різдв|christmas|xmas|коляд|щедрів|вертеп|святий миколай|святого миколая|ялин|санта|santa|сніго|грінч|grinch|дід мороз|зимов/i;
+/**
+ * Кінець святкового сезону (9 січня, 00:00 за Києвом), якщо `now` у сезоні (з 15 листопада), інакше null. Поза сезоном
+ * святкових розділів на сайті нема (worker/README.md, «Святковий сезон»).
+ */
+export function holidayEnd(now) {
+  const kyiv = new Date(+now + 2 * 36e5); // з листопада по січень Київ — UTC+2
+  const [y, m, d] = [kyiv.getUTCFullYear(), kyiv.getUTCMonth(), kyiv.getUTCDate()];
+  if (m === 0 && d < 9) return new Date(`${y}-01-09T00:00:00+02:00`);
+  if (m === 11 || (m === 10 && d >= 15)) return new Date(`${y + 1}-01-09T00:00:00+02:00`);
+  return null;
+}
 
 /** Підписи категорій — як у застосунку. Порядок — що частіше трапляється в афіші. */
 export const CATEGORIES = {

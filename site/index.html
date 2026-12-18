@@ -18,13 +18,13 @@
 <link rel="preconnect" href="https://tzdogzdvctlumsqlqskr.supabase.co" crossorigin>
 <link rel="preload" href="fonts/sofia-sans-extra-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=44">
-<link rel="stylesheet" href="web.css?v=44">
-<link rel="stylesheet" href="home.css?v=44">
+<link rel="stylesheet" href="tokens.css?v=45">
+<link rel="stylesheet" href="web.css?v=45">
+<link rel="stylesheet" href="home.css?v=45">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script src="js/boot.js?v=44"></script>
-<script type="module" src="js/home.js?v=44"></script>
+<script src="js/boot.js?v=45"></script>
+<script type="module" src="js/home.js?v=45"></script>
 </head>
 <body class="week-page">
 
@@ -64,6 +64,16 @@
 <div class="cities-pop" id="cities" popover data-cities></div>
 <!-- Біжучий рядок найближчих подій: прикраса, ті самі події є в рейках нижче. -->
 <div class="ticker" aria-hidden="true" data-ticker></div>
+
+<!-- Святковий сезон (15.11–8.01, holidayEnd у js/poriad.js): гірлянда зі справжніх святкових подій міста й табло до
+     Нового року. Поза сезоном розділ схований. -->
+<section class="slide deep xmas" id="svyata" data-slide hidden>
+  <div class="garland" data-garland role="group" aria-label="Святкові події"></div>
+  <h2 class="say">Свята <span data-city-in>у Києві</span></h2>
+  <p class="copy" data-xmas-copy></p>
+  <div class="acts"><a class="cta" href="/afisha/kyiv/svyata" data-xmas-all>Усі святкові події</a><a class="cta ghost" href="/afisha/kyiv/novyi-rik" data-xmas-ny>31 грудня</a></div>
+  <div class="nyb" data-board role="timer"></div>
+</section>
 
 <section class="slide plain top" id="top" data-slide>
   <h2 class="say">Топ жанрів тижня <span data-city-in>у Києві</span></h2>

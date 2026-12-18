@@ -1,7 +1,8 @@
 // Сторінки міст (/afisha/{місто}[/{розділ}]): node worker/cities.test.mjs. Лише афіша, лише те, що попереду, готовий
 // HTML з розміткою.
 import assert from "node:assert/strict";
-import worker, { cityResponse, cityPage, eventPage, holidayEnd } from "./index.mjs";
+import worker, { cityResponse, cityPage, eventPage } from "./index.mjs";
+import { holidayEnd } from "../site/js/poriad.js";
 import { base, now, env, ctx } from "./fixtures.mjs";
 
 const cityNow = new Date("2026-10-30T09:00:00Z"); // пт, 12:00 у Києві
@@ -121,6 +122,12 @@ assert.ok(holidays.includes('href="/afisha/kyiv/novorichni-vystavy"') && holiday
 const nye = await (await cityResponse("kyiv", "novyi-rik", env, xmasNow)).text();
 assert.ok(nye.includes("<h1>Куди піти на Новий рік в Києві</h1>") && nye.includes("Christmas Jazz") && nye.includes("Гамлет") && !nye.includes("Снігова королева") && !nye.includes("Вертеп"), "31 грудня й 1 січня — усе");
 assert.equal(discoverBody.p_to, "2027-01-01T22:00:00.000Z");
+// Штемпель «Свята» — на святкових рядках звичайної афіші міста; у святкових розділах святкове все, і штемпеля нема.
+const plainWeek = await (await cityResponse("kyiv", "", env, xmasNow)).text();
+assert.equal((plainWeek.match(/<svg class="pm"/g) ?? []).length, 4, "Снігова королева, Christmas Jazz, новорічний стендап, Вертеп; Гамлет — ні");
+assert.ok(plainWeek.includes('<symbol id="pm"') && plainWeek.includes("НОВИЙ РІК · РІЗДВО · 2026/27") && !/class="row xm"[^>]*>(?:(?!<\/a>)[\s\S])*Гамлет/.test(plainWeek));
+assert.ok(plainWeek.includes('<span class="bulb-dot"></span>Свята') && plainWeek.includes('<span class="dot"></span>Новорічні вистави'), "чип сезону з вогником");
+assert.ok(!holidays.includes('class="pm"') && !holidays.includes('<symbol id="pm"'), "у розділі «Свята» без штемпелів");
 await cityResponse("kyiv", "novorichni-vystavy", env, xmasNow);
 assert.equal(discoverBody.p_category, "kids");
 const offSeason = new Date("2026-06-01T09:00:00Z");
