@@ -1,7 +1,7 @@
 // Сторінки міст (/afisha/{місто}[/{розділ}]): node worker/cities.test.mjs. Лише афіша, лише те, що попереду, готовий
 // HTML з розміткою.
 import assert from "node:assert/strict";
-import worker, { cityResponse, cityPage, eventPage } from "./index.mjs";
+import worker, { cityResponse, cityPage, eventPage, holidayEnd } from "./index.mjs";
 import { base, now, env, ctx } from "./fixtures.mjs";
 
 const cityNow = new Date("2026-10-30T09:00:00Z"); // пт, 12:00 у Києві
@@ -83,6 +83,45 @@ const down = await go("/afisha/lviv");
 assert.equal(down.status, 503);
 assert.equal(down.headers.get("cache-control"), "no-store");
 assert.equal(puts.length, 1, "збій бази в кеш не лягає");
+
+// Свята: розділи живуть з 15.11 до 8.01; «Свята» й «Новорічні вистави» — за назвою, «31 грудня» — за вікном.
+assert.equal(holidayEnd(new Date("2026-11-14T12:00:00Z")), null);
+assert.equal(holidayEnd(new Date("2026-12-18T12:00:00Z")).toISOString(), "2027-01-08T22:00:00.000Z");
+assert.equal(holidayEnd(new Date("2027-01-08T21:00:00Z")).toISOString(), "2027-01-08T22:00:00.000Z", "8 січня ще сезон");
+assert.equal(holidayEnd(new Date("2027-01-08T22:00:00Z")), null, "з 9 січня за Києвом — ні");
+const xmasNow = new Date("2026-12-30T09:00:00Z");
+const xmasIndex = [
+  entry(cityIds[0], "kids", "2026-12-30T12:00:00Z", "Новорічна вистава «Снігова королева»"),
+  entry(cityIds[1], "music", "2026-12-31T19:00:00Z", "Christmas Jazz"),
+  entry(cityIds[2], "comedy", "2026-12-31T18:00:00Z", "Стендап у новорічну ніч"),
+  entry(cityIds[3], "art", "2027-01-01T15:00:00Z", "Гамлет"),
+  entry(cityIds[4], "art", "2027-01-02T15:00:00Z", "Вертеп"),
+];
+const xmasCards = Object.fromEntries(xmasIndex.map(([id, , , category, starts_at, , title]) => [id, { ...cityCards[id], title, category, starts_at }]));
+globalThis.fetch = async (url, init) => {
+  if (url.endsWith("/discover_events")) {
+    discoverBody = JSON.parse(init.body);
+    return new Response(JSON.stringify({ index: xmasIndex.filter(([, , , , startsAt]) => startsAt < discoverBody.p_to), cards: [] }), { status: 200 });
+  }
+  if (url.endsWith("/indexed_event_ids")) return new Response("[]", { status: 200 });
+  return new Response(JSON.stringify(JSON.parse(init.body).p_ids.map((id) => xmasCards[id])), { status: 200 });
+};
+const holidays = await (await cityResponse("kyiv", "svyata", env, xmasNow)).text();
+assert.ok(holidays.includes("<h1>Куди піти на новорічні свята в Києві</h1>") && holidays.includes("<title>Куди піти на новорічні свята в Києві 2026–2027: вистави, концерти, Різдво — Поряд</title>"));
+assert.ok(holidays.includes("Снігова королева") && holidays.includes("Christmas Jazz") && holidays.includes("Вертеп") && holidays.includes("Стендап у новорічну ніч") && !holidays.includes("Гамлет"), "святкове — за назвою");
+assert.equal(discoverBody.p_to, "2027-01-08T22:00:00.000Z", "до кінця сезону");
+assert.ok(holidays.includes('href="/afisha/kyiv/novorichni-vystavy"') && holidays.includes('href="/afisha/lviv/svyata">Львів'));
+const nye = await (await cityResponse("kyiv", "novyi-rik", env, xmasNow)).text();
+assert.ok(nye.includes("<h1>Куди піти на Новий рік в Києві</h1>") && nye.includes("Christmas Jazz") && nye.includes("Гамлет") && !nye.includes("Снігова королева") && !nye.includes("Вертеп"), "31 грудня й 1 січня — усе");
+assert.equal(discoverBody.p_to, "2027-01-01T22:00:00.000Z");
+await cityResponse("kyiv", "novorichni-vystavy", env, xmasNow);
+assert.equal(discoverBody.p_category, "kids");
+const offSeason = new Date("2026-06-01T09:00:00Z");
+const calls = discoverBody;
+const summer = await (await cityResponse("kyiv", "svyata", env, offSeason)).text();
+assert.ok(discoverBody === calls && summer.includes("Тут поки тихо") && summer.includes('content="noindex, follow"') && summer.includes("<title>Куди піти на новорічні свята в Києві — Поряд</title>"), "поза сезоном — без бази, порожньо й noindex");
+assert.ok(!(await (await cityResponse("kyiv", "", env, offSeason)).text()).includes("/afisha/kyiv/svyata"), "поза сезоном святкових чипів нема");
+assert.equal((await worker.fetch(new Request("https://poriad.app/afisha/odesa/rizdviani-kontserty"), env, ctx)).status, 200, "розділ з дефісом");
 
 // Пін (docs/promo-pins-2026-11.md): база ставить закріплену першою в індексі з 15-ю позицією 1, а картки віддає за часом.
 // На сторінці закріплена — перша у своєму дні; дні й решта — за часом, без позначки.

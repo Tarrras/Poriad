@@ -603,9 +603,36 @@ export function notFoundPage(message = "Подію не знайдено: її �
 
 /** Місто в адресі → назва в базі й «де» для заголовків («у Львові», як у підказках пошуку). */
 const CITY_PAGES = { kyiv: ["Київ", "в Києві"], lviv: ["Львів", "у Львові"], odesa: ["Одеса", "в Одесі"], dnipro: ["Дніпро", "в Дніпрі"], kharkiv: ["Харків", "в Харкові"] };
-/** Розділ: чип, заголовок, що беремо й на скільки днів уперед. Категорії — ті, де в кожному місті є з чого вибрати. */
+/** Святкова назва: так продавці підписують новорічні вистави, різдвяні концерти, вертепи. */
+const HOLIDAY = /новоріч|новий рік|нового року|new year|різдв|christmas|xmas|коляд|щедрів|вертеп|святий миколай|святого миколая|ялин|санта|santa|сніго|грінч|grinch|дід мороз|зимов/i;
+/**
+ * Кінець святкового сезону (9 січня, 00:00 за Києвом), якщо `now` у сезоні (з 15 листопада), інакше null. Поза сезоном
+ * святкові розділи порожні й noindex, а їхніх чипів нема.
+ */
+export function holidayEnd(now) {
+  const kyiv = new Date(+now + 2 * 36e5); // з листопада по січень Київ — UTC+2
+  const [y, m, d] = [kyiv.getUTCFullYear(), kyiv.getUTCMonth(), kyiv.getUTCDate()];
+  if (m === 0 && d < 9) return new Date(`${y}-01-09T00:00:00+02:00`);
+  if (m === 11 || (m === 10 && d >= 15)) return new Date(`${y + 1}-01-09T00:00:00+02:00`);
+  return null;
+}
+const seasonYears = (end) => `${end.getUTCFullYear() - 1}–${end.getUTCFullYear()}`;
+/**
+ * Розділ: чип, заголовок, що беремо й на скільки днів уперед. Категорії — ті, де в кожному місті є з чого вибрати.
+ * Святкові (`season`) — до кінця сезону, за назвою (`match`) чи у своєму вікні (`from`/`to`); заголовки — як у підказках
+ * Google: «новорічні вистави для дітей київ», «куди піти на новий рік у львові».
+ */
 const FACETS = {
   "": { chip: "Тиждень", h1: (at, of) => `Афіша ${of}`, title: (at, of) => `Афіша ${of} на тиждень: куди піти`, days: 7, lead: "на найближчий тиждень: концерти, театр, стендап, події для дітей" },
+  svyata: { chip: "Свята", season: true, match: HOLIDAY, h1: (at) => `Куди піти на новорічні свята ${at}`,
+    title: (at, of, years) => `Куди піти на новорічні свята ${at} ${years}: вистави, концерти, Різдво`, lead: "на новорічні й різдвяні свята, до 8 січня" },
+  "novyi-rik": { chip: "31 грудня", season: true, h1: (at) => `Куди піти на Новий рік ${at}`,
+    title: (at) => `Куди піти на Новий рік ${at}: події 31 грудня й 1 січня`, lead: "31 грудня й 1 січня",
+    from: (end) => new Date(`${end.getUTCFullYear() - 1}-12-31T00:00:00+02:00`), to: (end) => new Date(`${end.getUTCFullYear()}-01-02T00:00:00+02:00`) },
+  "novorichni-vystavy": { chip: "Новорічні вистави", season: true, match: HOLIDAY, category: "kids", h1: (at) => `Новорічні вистави для дітей ${at}`,
+    title: (at, of, years) => `Новорічні вистави для дітей ${at} ${years}`, lead: "на свята й зимові канікули" },
+  "rizdviani-kontserty": { chip: "Різдвяні концерти", season: true, match: HOLIDAY, category: "music", h1: (at) => `Різдвяні концерти ${at}`,
+    title: (at, of, years) => `Різдвяні й новорічні концерти ${at} ${years}`, lead: "на новорічні й різдвяні свята" },
   sohodni: { chip: "Сьогодні", h1: (at) => `Куди піти ${at} сьогодні`, when: "today", days: 1, lead: "ще попереду сьогодні" },
   vykhidni: { chip: "Вихідні", h1: (at) => `Куди піти ${at} на вихідних`, when: "weekend", days: 8, lead: "на суботу й неділю" },
   kontserty: { chip: "Концерти", h1: (at) => `Концерти ${at}`, category: "music", days: 31, lead: "на найближчий місяць" },
@@ -621,7 +648,7 @@ async function cityRoute(request, env, ctx) {
   const path = url.pathname.toLowerCase();
   if (path === "/afisha/") return Response.redirect("https://poriad.app/afisha.html", 301);
   if (path.endsWith("/")) return Response.redirect(`https://poriad.app${path.slice(0, -1)}`, 301);
-  const [, slug, facet = ""] = path.match(/^\/afisha\/([a-z]+)(?:\/([a-z]+))?$/) ?? [];
+  const [, slug, facet = ""] = path.match(/^\/afisha\/([a-z]+)(?:\/([a-z-]+))?$/) ?? [];
   if (!Object.hasOwn(CITY_PAGES, slug ?? "") || !Object.hasOwn(FACETS, facet)) return html(notFoundPage("Такої сторінки афіші нема."), 404, CSP.city());
   const cacheKey = new Request(url.origin + path);
   const cached = await caches.default.match(cacheKey);
@@ -646,15 +673,19 @@ async function withLabel(response, label) {
 export async function cityResponse(slug, key, env, now = new Date()) {
   const facet = FACETS[key];
   const db = { url: env.SUPABASE_URL, key: env.SUPABASE_KEY };
+  const end = facet.season ? holidayEnd(now) : null;
+  if (facet.season && !end) return html(cityPage(slug, key, [], 0, now), 200, CSP.city());
   try {
-    const to = new Date(+now + facet.days * 864e5).toISOString();
+    const from = Math.max(+now, facet.from ? +facet.from(end) : 0);
+    const to = (end ? facet.to?.(end) ?? end : new Date(+now + facet.days * 864e5)).toISOString();
     const [{ index }, own] = await Promise.all([discover(CITY_PAGES[slug][0], { cards: 0, category: facet.category ?? null, to, db }),
       // Події з кабінету — доповнення: збій лишає сторінку з самою афішею.
       fetch(`${db.url}/rest/v1/rpc/indexed_event_ids`, { method: "POST", headers: { apikey: db.key, "content-type": "application/json" },
         body: JSON.stringify({ p_city: CITY_PAGES[slug][0], p_to: to }) }).then((r) => (r.ok ? r.json() : [])).catch(() => [])]);
     const listed = new Set(Array.isArray(own) ? own : []);
     // Те, що ще попереду; сеанси прокату й той самий вечір у двох продавців — один рядок.
-    const list = fold(index.filter((e) => (e.origin === "import" || listed.has(e.id)) && Date.parse(e.startsAt) >= +now && (!facet.when || inWhen(e, facet.when, now))));
+    const list = fold(index.filter((e) => (e.origin === "import" || listed.has(e.id)) && Date.parse(e.startsAt) >= from
+      && (!facet.when || inWhen(e, facet.when, now)) && (!facet.match || facet.match.test(e.title ?? ""))));
     // Картки база віддає за часом: закріплену (docs/promo-pins-2026-11.md) позначаємо з індексу.
     const pinned = new Set(list.filter((e) => e.pinned).map((e) => e.id));
     const cards = (await cardsByIds(spread(list, now).map((e) => e.id), db)).filter(isLive).map((c) => (pinned.has(c.id) ? { ...c, pinned: true } : c));
@@ -692,7 +723,8 @@ export function cityPage(slug, key, cards, total, now) {
   const intro = `${plural(total, EVENTS)} ${facet.lead}`;
   // Закріплена — першою у своєму дні: дні лишаються за порядком, заголовок дня не бреше.
   const days = groupBy(cards, (c) => dayLabel(new Date(c.starts_at), c.time_zone || "Europe/Kyiv", now, true));
-  const chips = Object.entries(FACETS).filter(([k]) => k !== key).map(([k, f]) =>
+  const end = holidayEnd(now);
+  const chips = Object.entries(FACETS).filter(([k, f]) => k !== key && (!f.season || end)).map(([k, f]) =>
     `<a class="chip${f.category ? ` cat-${f.category}` : ""}" href="${here(slug, k)}">${f.category ? '<span class="dot"></span>' : ""}${f.chip}</a>`).join("");
   const others = Object.entries(CITY_PAGES).filter(([s]) => s !== slug).map(([s, [n]]) => `<a href="${here(s, key)}">${n}</a>`).join(" · ");
   const afishaHref = `/afisha.html${name === "Київ" ? "" : `?city=${encodeURIComponent(name)}`}`;
@@ -700,7 +732,7 @@ export function cityPage(slug, key, cards, total, now) {
     itemListElement: cards.map((card, i) => ({ "@type": "ListItem", position: i + 1, item: eventLd(card) })) };
 
   return layout({
-    title: facet.title?.(at, city.of) ?? h1,
+    title: (facet.season && !end ? null : facet.title?.(at, city.of, end && seasonYears(end))) ?? h1,
     description: `${h1}: ${intro}. ${cards.slice(0, 3).map((c) => displayTitle(c.title)).join(", ")}`.slice(0, 200),
     image: "https://poriad.app/img/og.png",
     url,
