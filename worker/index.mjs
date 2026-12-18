@@ -617,13 +617,20 @@ export function holidayEnd(now) {
   return null;
 }
 const seasonYears = (end) => `${end.getUTCFullYear() - 1}–${end.getUTCFullYear()}`;
+const MONTHS = ["січень", "лютий", "березень", "квітень", "травень", "червень", "липень", "серпень", "вересень", "жовтень", "листопад", "грудень"];
+const kyivMonth = (date) => +new Intl.DateTimeFormat("en", { month: "numeric", timeZone: "Europe/Kyiv" }).format(date) - 1;
+/** Місяці вікна розділу для заголовка: «грудень–січень», щоб у видачі було видно, що афіша свіжа. */
+const monthsOf = (now, days) => [...new Set([kyivMonth(now), kyivMonth(new Date(+now + days * 864e5))])].map((m) => MONTHS[m]).join("–");
+/** «у Дніпрі» після приголосного: «Стендап у Дніпрі», «6 подій у Дніпрі»; «в Одесі» лишається. */
+const afterConsonant = (at) => at.replace(/^в (?=[^АЕЄИІЇОУЮЯ])/, "у ");
 /**
  * Розділ: чип, заголовок, що беремо й на скільки днів уперед. Категорії — ті, де в кожному місті є з чого вибрати.
  * Святкові (`season`) — до кінця сезону, за назвою (`match`) чи у своєму вікні (`from`/`to`); заголовки — як у підказках
- * Google: «новорічні вистави для дітей київ», «куди піти на новий рік у львові».
+ * Google: «новорічні вистави для дітей київ», «куди піти на новий рік у львові». Решта заголовків — під запити з Search
+ Console 19.12: «афіша дніпро сьогодні», «театр дніпро афіша», «дніпро заходи».
  */
 const FACETS = {
-  "": { chip: "Тиждень", h1: (at, of) => `Афіша ${of}`, title: (at, of) => `Афіша ${of} на тиждень: куди піти`, days: 7, lead: "на найближчий тиждень: концерти, театр, стендап, події для дітей" },
+  "": { chip: "Тиждень", h1: (at, of) => `Афіша ${of}`, title: (at, of) => `Афіша ${of}: події й заходи на тиждень`, days: 7, lead: "на найближчий тиждень: концерти, театр, стендап, події для дітей" },
   svyata: { chip: "Свята", season: true, match: HOLIDAY, h1: (at) => `Куди піти на новорічні свята ${at}`,
     title: (at, of, years) => `Куди піти на новорічні свята ${at} ${years}: вистави, концерти, Різдво`, lead: "на новорічні й різдвяні свята, до 8 січня" },
   "novyi-rik": { chip: "31 грудня", season: true, h1: (at) => `Куди піти на Новий рік ${at}`,
@@ -633,12 +640,13 @@ const FACETS = {
     title: (at, of, years) => `Новорічні вистави для дітей ${at} ${years}`, lead: "на свята й зимові канікули" },
   "rizdviani-kontserty": { chip: "Різдвяні концерти", season: true, match: HOLIDAY, category: "music", h1: (at) => `Різдвяні концерти ${at}`,
     title: (at, of, years) => `Різдвяні й новорічні концерти ${at} ${years}`, lead: "на новорічні й різдвяні свята" },
-  sohodni: { chip: "Сьогодні", h1: (at) => `Куди піти ${at} сьогодні`, when: "today", days: 1, lead: "ще попереду сьогодні" },
-  vykhidni: { chip: "Вихідні", h1: (at) => `Куди піти ${at} на вихідних`, when: "weekend", days: 8, lead: "на суботу й неділю" },
-  kontserty: { chip: "Концерти", h1: (at) => `Концерти ${at}`, category: "music", days: 31, lead: "на найближчий місяць" },
-  teatr: { chip: "Театр і виставки", h1: (at) => `Театр і виставки ${at}`, category: "art", days: 31, lead: "на найближчий місяць" },
-  standup: { chip: "Стендап", h1: (at) => `Стендап ${at}`, category: "comedy", days: 31, lead: "на найближчий місяць" },
-  dityam: { chip: "Дітям", h1: (at) => `Куди піти з дітьми ${at}`, category: "kids", days: 31, lead: "на найближчий місяць" },
+  sohodni: { chip: "Сьогодні", h1: (at) => `Куди піти ${at} сьогодні`, title: (at, of) => `Афіша ${of} на сьогодні: куди піти ${at}`, when: "today", days: 1, lead: "ще попереду сьогодні" },
+  vykhidni: { chip: "Вихідні", h1: (at) => `Куди піти ${at} на вихідних`, title: (at) => `Куди піти ${at} на вихідних: афіша суботи й неділі`, when: "weekend", days: 8, lead: "на суботу й неділю" },
+  kontserty: { chip: "Концерти", h1: (at) => `Концерти ${at}`, title: (at, of, years, months) => `Концерти ${at}: афіша на ${months}`, category: "music", days: 31, lead: "на найближчий місяць" },
+  teatr: { chip: "Театр і виставки", h1: (at) => `Театр і виставки ${at}`, places: true, category: "art",
+    title: (at, of, years, months) => `Театри ${of}: афіша вистав і виставок на ${months}`, days: 31, lead: "на найближчий місяць" },
+  standup: { chip: "Стендап", h1: (at) => `Стендап ${at}`, title: (at, of, years, months) => `Стендап ${afterConsonant(at)}: афіша на ${months}`, category: "comedy", days: 31, lead: "на найближчий місяць" },
+  dityam: { chip: "Дітям", h1: (at) => `Куди піти з дітьми ${at}`, title: (at, of, years, months) => `Куди піти з дітьми ${at}: афіша на ${months}`, category: "kids", days: 31, lead: "на найближчий місяць" },
 };
 const MAX_ROWS = 100; // стеля event_cards_by_ids: сторінка — два запити в базу
 const MIN_INDEXED = 3; // менше — тонка сторінка: людям показуємо, пошуковику індексувати не пропонуємо
@@ -732,8 +740,8 @@ export function cityPage(slug, key, cards, total, now) {
     itemListElement: cards.map((card, i) => ({ "@type": "ListItem", position: i + 1, item: eventLd(card) })) };
 
   return layout({
-    title: (facet.season && !end ? null : facet.title?.(at, city.of, end && seasonYears(end))) ?? h1,
-    description: `${h1}: ${intro}. ${cards.slice(0, 3).map((c) => displayTitle(c.title)).join(", ")}`.slice(0, 200),
+    title: (facet.season && !end ? null : facet.title?.(at, city.of, end && seasonYears(end), monthsOf(now, facet.days ?? 0))) ?? h1,
+    description: cityDescription(facet, at, total, cards),
     image: "https://poriad.app/img/og.png",
     url,
     from: "city",
@@ -754,6 +762,24 @@ export function cityPage(slug, key, cards, total, now) {
   <p class="fine">Афіша інших міст: ${others}</p>
 </div></article>`,
   });
+}
+
+/**
+ * Опис у видачі: скільки й де, кілька назв (у театрів — найчастіші сцени: так шукають «театр шевченка дніпро афіша»)
+ * і що є на сторінці. До 160 знаків, назви лише цілими.
+ */
+function cityDescription(facet, at, total, cards) {
+  const count = plural(total, EVENTS);
+  const head = `${count} ${/[аяї]$/.test(count) ? at : afterConsonant(at)} ${facet.lead}.`;
+  const tail = "Час, місце й ціна кожної, оновлюємо щодня.";
+  const names = facet.places
+    ? [...groupBy(cards.filter((c) => c.place_name), (c) => c.place_name)].sort((a, b) => b[1].length - a[1].length).map(([place]) => place)
+    : [...new Set(cards.map((c) => displayTitle(c.title).replace(/\s*\([^)]*\)$/, "")))];
+  const picked = [];
+  for (const name of names.slice(0, 6)) {
+    if (picked.length < 3 && head.length + [...picked, name].join(", ").length + tail.length + 3 <= 160) picked.push(name);
+  }
+  return [head, picked.length ? `${picked.join(", ")}.` : "", tail].filter(Boolean).join(" ");
 }
 
 function cityRow(card, now, where = true, live = false) {

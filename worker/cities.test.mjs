@@ -30,7 +30,9 @@ const week = await cityResponse("kyiv", "", env, cityNow);
 const weekHtml = await week.text();
 assert.equal(week.status, 200);
 assert.ok(urls.length === 3 && urls.every((url) => url.startsWith(`${env.SUPABASE_URL}/rest/v1/rpc/`)), "база — з env воркера (dev чи prod), а не prod із poriad.js");
-assert.ok(weekHtml.includes("<h1>Афіша Києва</h1>") && weekHtml.includes("<title>Афіша Києва на тиждень: куди піти — Поряд</title>"));
+assert.ok(weekHtml.includes("<h1>Афіша Києва</h1>") && weekHtml.includes("<title>Афіша Києва: події й заходи на тиждень — Поряд</title>"));
+const description = weekHtml.match(/<meta name="description" content="([^"]*)"/)[1];
+assert.ok(description.startsWith("3 події в Києві на найближчий тиждень") && description.endsWith("оновлюємо щодня.") && description.length <= 160, description);
 assert.ok(weekHtml.includes('rel="canonical" href="https://poriad.app/afisha/kyiv"'));
 assert.ok(weekHtml.includes('name="robots" content="index, follow"'), "три події — сторінку індексуємо");
 assert.ok(!weekHtml.includes("Настолки від людей"), "зустрічі людей — лише за посиланням");
@@ -55,6 +57,11 @@ const weekend = await (await cityResponse("kyiv", "vykhidni", env, cityNow)).tex
 assert.ok(weekend.includes("Концерт &lt;/script&gt;&lt;b&gt;") && weekend.includes("Вистава") && !weekend.includes("Стендап «Вечір»"), "вихідні — субота й неділя");
 await cityResponse("kyiv", "kontserty", env, cityNow);
 assert.equal(discoverBody.p_category, "music", "категорію фільтрує сервер");
+const standup = cityPage("kharkiv", "standup", [], 0, cityNow);
+assert.ok(standup.includes("<title>Стендап у Харкові: афіша на жовтень–листопад — Поряд</title>"), "місяці вікна в заголовку");
+const theatre = cityPage("kyiv", "teatr", [{ ...cityCards[cityIds[1]], place_name: "Театр Франка" }, { ...cityCards[cityIds[1]], place_name: "Театр Франка" }, cityCards[cityIds[1]]], 3, cityNow);
+assert.ok(theatre.includes("<title>Театри Києва: афіша вистав і виставок на жовтень–листопад — Поряд</title>")
+  && /name="description" content="[^"]*на найближчий місяць\. Театр Франка, Палац\./.test(theatre), "у театрів в описі — сцени, найчастіша першою");
 const lviv = cityPage("lviv", "sohodni", [], 0, cityNow);
 assert.ok(lviv.includes("Куди піти у Львові сьогодні") && lviv.includes("Тут поки тихо") && lviv.includes('href="/afisha/lviv">Афіша Львова'));
 assert.ok(eventPage(base, now).includes('href="/afisha/kyiv"'), "сторінки подій посилаються на міста");
