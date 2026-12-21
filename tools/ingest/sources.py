@@ -261,6 +261,30 @@ SOURCES: list[Source] = [
         note="2026-11-09: розмовні, книжкові й кіноклуби, лекції; Event JSON-LD без url, у назві хвіст "
              "«— America House Kyiv» і «CANCELLED» для скасованих. Умов на сайті немає.",
     ),
+    # Дефіцитні жанри 20.12.2026 (docs/catalog-taste.md): екскурсії, квізи, розмовні клуби. Адаптери — sites.py.
+    Source(
+        slug="interesniy", name="Цікавий Київ", base_url="https://www.interesniy.kiev.ua",
+        listing_urls={"Київ": "https://www.interesniy.kiev.ua/kyiv-excursions/calendar"},
+        weight=0.75, crawl_delay=2.0, adapter="site:interesniy", max_details=40, category="tours",
+        note="2026-12-20: календар ~30 сеансів на 6 тижнів, ~20 екскурсій. JSON-LD сторінки екскурсії — лише "
+             "найближчий сеанс; решта в `data-event-calendar`. Місце збору — вільний текст, часто без будинку "
+             "(«Фонтан «Самсон»…») — без псевдоніма йде в review.",
+    ),
+    Source(
+        slug="debude", name="ДеБуде?", base_url="https://debude.in.ua",
+        listing_urls={"Одеса": "https://debude.in.ua/tags/kviz/"},
+        # Афіша з других рук (переказує анонси закладів): нижче за сайти організаторів, вище за badseller.
+        weight=0.7, crawl_delay=2.0, adapter="site:debude",
+        note="2026-12-20: теги kviz, sho-de-koli, knigarnya-kavyarnya (sites.DEBUDE_TAGS); Event JSON-LD у списку, "
+             "`location.name` зламаний — заклад і адреса з опису. Час без зсуву, endDate лише датою.",
+    ),
+    Source(
+        slug="lukl", name="Бібліотека Лесі Українки", base_url="https://lukl.kyiv.ua",
+        listing_urls={"Київ": "https://lukl.kyiv.ua/wp-json/tribe/events/v1/events?per_page=50"},
+        weight=0.75, crawl_delay=2.0, adapter="site:lukl",
+        note="2026-12-20: English Speaking Club щосуботи (бул. Шамо, 2/7), лекції, клуби; REST The Events Calendar — "
+             "усі майбутні події. Вартість порожня: «безкоштовно» лише з опису, інакше ціна невідома.",
+    ),
     # Кіно (docs/cinema-import.md). Вимкнено, доки на prod немає категорії `cinema` (CHECK на events.category) і
     # клієнта, що її знає: розклад обходу пише в prod, а сеанс з невідомою категорією зламав би весь дамп міста.
     # Горизонт — тиждень (рішення власника 28.10): Київ ≈ 2 200 сеансів проти ~1 300 інших подій у видачі міста, стеля

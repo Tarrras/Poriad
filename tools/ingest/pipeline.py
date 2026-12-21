@@ -18,7 +18,7 @@ import re
 import threading
 import uuid
 
-from . import artists, cinema, community, culture, extract, normalize, radar
+from . import artists, cinema, community, culture, extract, normalize, radar, sites
 from .fetch import get
 from .sources import Source
 from .geocode import Geocoder, looks_like_street
@@ -319,6 +319,20 @@ def _cinema_listing(source: Source, city: str, now: dt.datetime, counters: dict,
     return raw_events
 
 
+def _site_listing(source: Source, city: str, now: dt.datetime, counters: dict,
+                  groups: dict) -> list[dict] | None:
+    """Сайти організаторів (`site:<slug>`, sites.py): збій картки чи тегу — `detail_errors` і часткове покриття."""
+    try:
+        raw_events, report = sites.collect(source.adapter.split(":", 1)[1], source, city, get=get, now=now)
+    except (PermissionError, OSError, ValueError) as exc:
+        counters["error"] = str(exc)
+        return None
+    counters.update(report)
+    if report["detail_errors"]:
+        counters["error"] = "PARTIAL_DETAILS"
+    return raw_events
+
+
 def _radar_listing(source: Source, city: str, now: dt.datetime, counters: dict,
                    groups: dict) -> list[dict] | None:
     """Анонси з Instagram закладів і клубів (radar.py): файл радара замість сторінки-списку."""
@@ -336,7 +350,8 @@ def _radar_listing(source: Source, city: str, now: dt.datetime, counters: dict,
 # Збирач списку за адаптером джерела (`Source.adapter` до двокрапки): новий адаптер — рядок тут, а не гілка
 # в harvest. Кожен дописує свої лічильники й повертає сирі події або None, коли джерело не прочиталось зовсім.
 _LISTING = {"jsonld": _jsonld_listing, "dou": _community_listing, "yoy": _community_listing,
-            "culture": _culture_listing, "cinema": _cinema_listing, "radar": _radar_listing}
+            "culture": _culture_listing, "cinema": _cinema_listing, "radar": _radar_listing,
+            "site": _site_listing}
 
 
 def _note_groups(groups: dict, source: Source, body: str, page_url: str, category: str | None = None) -> None:
