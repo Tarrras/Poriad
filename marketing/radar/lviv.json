@@ -1,6 +1,6 @@
 {
  "city": "Львів",
- "updated": "2026-12-20",
+ "updated": "2026-12-21",
  "threads_match": "львів|львов|lviv",
  "media_query": "site:suspilne.media/lviv куди піти",
  "demand": {
@@ -52,26 +52,26 @@
   },
   "social": {
    "\"Львів\" \"speaking club\" OR \"розмовний клуб\"": "2026-11-30",
-   "\"Львів\" нетворкінг": "2026-11-29",
+   "\"Львів\" нетворкінг": "2026-12-21",
    "\"Львів\" \"вечір знайомств\" OR \"speed dating\"": "2026-12-20",
    "\"Львів\" \"клуб за інтересами\" OR \"зустріч однодумців\"": "2026-11-30"
   },
   "games": {
-   "\"Львів\" квіз": "2026-11-29",
+   "\"Львів\" квіз": "2026-12-21",
    "\"Львів\" мафія": "2026-11-29",
    "\"Львів\" настолки OR ігротека OR \"настільні ігри\"": "2026-11-30",
    "\"Львів\" \"рольова гра\" OR НРІ": "2026-12-20"
   },
   "tours": {
    "\"Львів\" \"пішохідна екскурсія\" OR \"збірна екскурсія\"": "2026-11-30",
-   "\"Львів\" \"авторська екскурсія\"": null
+   "\"Львів\" \"авторська екскурсія\"": "2026-12-21"
   },
   "conference": {
-   "\"Львів\" \"відкрита лекція\" OR лекторій": null,
+   "\"Львів\" \"відкрита лекція\" OR лекторій": "2026-12-21",
    "\"Львів\" мітап OR конференція": null
   },
   "sport": {
-   "\"Львів\" \"біговий клуб\" OR пробіжка": "2026-11-29",
+   "\"Львів\" \"біговий клуб\" OR пробіжка": "2026-12-21",
    "\"Львів\" забіг": "2026-11-30",
    "\"Львів\" \"аматорський турнір\" OR турнір": "2026-12-20",
    "\"Львів\" падел OR волейбол OR \"настільний теніс\"": "2026-12-20"
@@ -92,9 +92,10 @@
    "signup": "site",
    "evidence": "https://www.instagram.com/p/DgKzsdEiZVa/ — пт 27.11 23:50 концерт жіночого гурту @seventheaven_band, квитки в біо або на вході; Df5wYEsI7Dq — 21.11 23:50 теж",
    "source": "google: \"Львів\" джем OR \"жива музика\" бар: Квартирник Бар",
-   "last_event_post": "DgKzsdEiZVa",
+   "last_event_post": "DhIQuwvR6D_",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "events_checked": "2026-12-21"
   },
   "lelekan.com.ua": {
    "net": "ig",
@@ -110,27 +111,29 @@
    "signup": "telegram",
    "evidence": "https://www.instagram.com/p/DgGBRM0I-1g/ — розклад ігротеки 26–29.11: чт Каркасон 18:30, пт Підземелля 18:00, сб Катан 16:00, нд Кам'яна доба 17:00; DgSrxGioQSi — 5.12 13:30 Warhammer",
    "source": "google: \"Львів\" \"настільні ігри\": Lelekan — магазин, клуб, ігротека, оренда",
-   "last_event_post": "DhBMx94oHsl",
+   "last_event_post": "DhDpKf_Irbo",
    "first_seen": "2026-11-29",
-   "checked": "2026-12-20"
+   "checked": "2026-12-20",
+   "events_checked": "2026-12-21"
   },
   "gluzdogerts": {
    "net": "ig",
    "kind": "club",
    "priority": "A",
-   "followers": 1805,
-   "last_post": "2026-11-28",
+   "followers": 1812,
+   "last_post": "2026-12-19",
    "what": "Квіз-ліга «ГлуздоГерць» у «Старгороді»; сезонні, музичні й кіноквізи щотижня, 300 грн з людини, реєстрація за посиланням у шапці",
    "formats": [
     "quiz"
    ],
    "cadence": "weekly",
    "signup": "form",
-   "evidence": "https://www.instagram.com/p/DgIEpsroJLa/ — 3.12 19:00 музичний квіз у «Старгороді», 300 грн, команди 2–11; Df-M3Ruov0l — 29.11 15:00 перша гра зимового сезону",
+   "evidence": "https://www.instagram.com/p/DgveECFNsFo/ — чт 10.12 19:00 квіз у «Старгороді»; DgIEpsroJLa — 3.12 19:00 музичний квіз, 300 грн, команди 2–11",
    "source": "google: \"Львів\" квіз: ГлуздоГерць",
-   "last_event_post": "DgSDNcQoVRK",
+   "last_event_post": "DhIOTbtIr0z",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-12-21",
+   "events_checked": "2026-12-21"
   },
   "wanna_more_bookclub": {
    "net": "ig",
@@ -146,9 +149,10 @@
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/Df9mavOkbk0/ — 4.12 19:00 «Катабазис» і 6.12 17:00 «Сім смертей Евелін Гардкасл» у Cofferino Cup, 120 грн; 22.11 у Книгарні Є",
    "source": "google: \"Львів\" \"книжковий клуб\": «Хочу ще!»",
-   "last_event_post": "Df9mavOkbk0",
+   "last_event_post": "DhMbTlAhkuJ",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "events_checked": "2026-12-21"
   },
   "midnght_bookclub_lviv": {
    "net": "ig",
@@ -164,9 +168,10 @@
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/Df2AaJ2xVVW/ — 26.11 18:45 обговорення «Баламутки» Лори Сван, 400 грн, «локацію повідомимо згодом»",
    "source": "google: \"Львів\" \"книжковий клуб\": Клуб вечірніх історій",
-   "last_event_post": "Df2AaJ2xVVW",
+   "last_event_post": "DgpRo1HotYF",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "events_checked": "2026-12-21"
   },
   "litclub.lviv": {
    "net": "ig",
@@ -182,9 +187,10 @@
    "signup": "unknown",
    "evidence": "https://www.instagram.com/p/DgIEYIStZgM/ — 27.11 18:30 обговорення «Імені рози» Умберто Еко в бібліотеці Іваничука, пл. Ринок 9",
    "source": "google: \"Львів\" \"книжковий клуб\": Літературний Львів",
-   "last_event_post": "DgIEYIStZgM",
+   "last_event_post": "Dg-ZZS2tpyc",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "events_checked": "2026-12-21"
   },
   "nadia.maslova_ua": {
    "net": "ig",
@@ -201,16 +207,17 @@
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/DgIO5CYRjwW/ — 24.11: щотижневі «Кольорові зустрічі» в центрі, донат 250 грн, «пиши +»; у Threads — нд 15.11 15:00; локація @moment_lviv (пост @di.lviv 15.11)",
    "source": "threads: відповіді (olena_makarenko78 11.11: «щотижневі жіночі релакс арт-зустрічі»)",
-   "last_event_post": "DgIO5CYRjwW",
+   "last_event_post": "DgfOsV-oZNi",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "events_checked": "2026-12-21"
   },
   "deluxe.lviv": {
    "net": "ig",
    "kind": "venue",
    "priority": "A",
    "followers": 28900,
-   "last_post": "2026-11-24",
+   "last_post": "2026-12-15",
    "what": "Ресторан De Luxe, Володимира Великого 2; щотижневе DE LUXE DINNER SHOW — співаки й DJ у вихідні, караоке; бронь столика",
    "formats": [
     "music",
@@ -218,11 +225,12 @@
    ],
    "cadence": "weekly",
    "signup": "direct",
-   "evidence": "https://www.instagram.com/p/DgH6hHYMPqr/ — DE LUXE DINNER SHOW цього тижня: 27.11 Ната Султан і DJ Balu, 28.11 DJ-сет",
+   "evidence": "https://www.instagram.com/p/Dg93cY3I6vU/ — DE LUXE DINNER SHOW тижня: 19.12 DUSHA live band і DJ Balu, 20.12 Ната Султан; Dgr5mWCIa2A — 12.12 20:00 «Українські заспіви» з Денисом Говоруном",
    "source": "google: \"Львів\" джем OR \"жива музика\" бар: «Неймовірні вечори в De Luxe. Жива…»",
-   "last_event_post": "DgH6hHYMPqr",
+   "last_event_post": "Dg93cY3I6vU",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-12-21",
+   "events_checked": "2026-12-21"
   },
   "liga_lviv": {
    "net": "ig",
@@ -313,8 +321,8 @@
    "net": "ig",
    "kind": "club",
    "priority": "C",
-   "followers": 733,
-   "last_post": "2026-10-17",
+   "followers": 736,
+   "last_post": "2026-12-14",
    "what": "Клуб спортивної мафії BlackBerry; у біо ігри вт, ср і пт без місця, школа мафії, турніри в UStart Coworking; з 17.10 постів нема (29.11)",
    "formats": [
     "mafia"
@@ -324,7 +332,9 @@
    "evidence": "біо: «Ігрові дні: вівторок, середа і п'ятниця»; https://www.instagram.com/p/DdGxVjmIqUp/ — турнір «Пара Лева» 10–11.10 в UStart Coworking, Шевченка 111А",
    "source": "google: \"Львів\" мафія: BlackBerry Mafia Club",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-12-21",
+   "last_event_post": "Dg7IxiCCCND",
+   "events_checked": "2026-12-21"
   },
   "tysovka.lviv": {
    "net": "ig",
@@ -349,8 +359,8 @@
    "net": "ig",
    "kind": "venue",
    "priority": "B",
-   "followers": 778,
-   "last_post": "2026-11-25",
+   "followers": 783,
+   "last_post": "2026-12-17",
    "what": "Паб «Кабанос»; вечори відкритого мікрофона (пісні, вірші, інструменти) у четвер 19:00–22:00, приблизно раз на місяць",
    "formats": [
     "music"
@@ -360,13 +370,15 @@
    "evidence": "https://www.instagram.com/p/DgKqH4Btyuf/ — чт 26.11 19:00–22:00 вечір відкритого мікрофона в пабі; раніше DeNCJ4Htvq0 (7.10)",
    "source": "google: \"Львів\" \"відкритий мікрофон\": відкритий мікрофон у «Кабаносі»",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-12-21",
+   "last_event_post": "DhDh2XxDZ4E",
+   "events_checked": "2026-12-21"
   },
   "fern.party": {
    "net": "ig",
    "kind": "community",
-   "priority": "B",
-   "followers": 680,
+   "priority": "C",
+   "followers": 677,
    "last_post": "2026-10-28",
    "what": "Камерні вінілові вечірки й розмови (@bo_ezzha) раз на місяць у барах; остання 24.10 у Дикому барі, у біо досі «некст паті — листопад»",
    "formats": [
@@ -378,7 +390,10 @@
    "evidence": "https://www.instagram.com/p/DeOtF_pNcL4/ — 24.10 вініл і розмови в Дикому барі; біо «Некст паті — листопад», дати ще нема",
    "source": "google: \"Львів\" вечірка бар: Вечірки та знайомства | Львів",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-12-21",
+   "note": "сумнів: пауза до лютого (біо «Повернемось у лютому»), останній пост 28.10 — після 26.01 стане dead, якщо не повернуться",
+   "last_event_post": "DfCWEZSNydr",
+   "events_checked": "2026-12-21"
   },
   "probig.club": {
    "net": "ig",
@@ -402,41 +417,45 @@
    "kind": "club",
    "priority": "B",
    "followers": 14200,
-   "last_post": "2026-11-29",
-   "what": "Студентські вечірки DOBRE PARTY; великі тематичні вечірки з DJ кілька разів на рік, 27.12 новорічна в LEGENDA EVENT HALL (адреси нема), 350 грн, квитки в Direct",
+   "last_post": "2026-11-18",
+   "what": "Студентські вечірки DOBRE PARTY; великі тематичні вечірки з DJ кілька разів на рік (13.11 День студента, 1500 гостей), квитки в Direct; наступна — у 2027",
    "formats": [
     "dj_party"
    ],
    "cadence": "irregular",
    "signup": "direct",
-   "evidence": "https://www.instagram.com/p/DgSfk9XgIT6/ — 27.12 новорічна вечірка Christmas Party x Semester Done, DJ-сет, 350 грн, квитки в Direct; місце не назване",
+   "evidence": "https://www.instagram.com/p/Dfsm-vLAVQ9/ — 13.11 День студента, 1500 гостей; біо 21.12: «Анонс new party скоро, побачимось у 2027!» (пост про 27.12 зі стрічки зник)",
    "source": "google: \"Львів\" вечірка бар: НАЙБІЛЬШІ ВЕЧІРКИ ЛЬВОВА",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-12-21",
+   "last_event_post": "Df4jKHDgPvJ",
+   "events_checked": "2026-12-21"
   },
   "english.bubble.community": {
    "net": "ig",
    "kind": "community",
    "priority": "B",
-   "followers": 1194,
-   "last_post": "2026-11-23",
-   "what": "English Bubble: англомовні зустрічі й speaking clubs у Львові, Києві й онлайн; English Meetup у Львові 9.12",
+   "followers": 1212,
+   "last_post": "2026-12-10",
+   "what": "English Bubble: англомовні зустрічі й speaking clubs у Львові, Києві й онлайн; English Meetup у львівських ресторанах раз на місяць-два",
    "formats": [
     "talk_club",
     "networking"
    ],
    "cadence": "monthly",
    "signup": "unknown",
-   "evidence": "біо: «English Meetup • Lviv • 9.12 | speaking club • Kyiv • 13.12 | Weekly Events • Online»; місце львівської зустрічі не назване",
+   "evidence": "https://www.instagram.com/p/DgZxpVHiLaJ/ — 01.12 English Meetup у Львові в @teddy.restaurant; біо 21.12: Weekly Events онлайн, Book Talk онлайн 23.12",
    "source": "google: \"Львів\" нетворкінг OR знайомства: English Bubble",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-12-21",
+   "last_event_post": "Dgxp2gQgsnk",
+   "events_checked": "2026-12-21"
   },
   "inik.club": {
    "net": "ig",
    "kind": "club",
    "priority": "C",
-   "followers": 74,
+   "followers": 75,
    "last_post": "2026-11-22",
    "what": "Студентський клуб настолок «ІНІК», Львівська політехніка, 28 корпус, 3 поверх; ігри й НРІ щопонеділка й щосереди, «вхід вільний, чекаємо всіх бажаючих», новини в Telegram",
    "formats": [
@@ -447,7 +466,9 @@
    "evidence": "біо: «Щопонеділка та щосереди», 28 корпус Політехніки; https://www.instagram.com/p/DgA8gpjgB1J/ — 21.11 підсумки тижня ігор (Кланк, Авалон, D&D)",
    "source": "google: \"Львів\" \"настільні ігри\": Клуб настільних ігор ІНІК",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-12-21",
+   "last_event_post": "DgDNFEHjuJI",
+   "events_checked": "2026-12-21"
   },
   "stargorodlviv": {
    "kind": "venue",
@@ -500,7 +521,9 @@
    "net": "ig",
    "source": "threads (anastasiia_yaneva, ay.lonaaa): щотижневі збірні екскурсії «Стежками світла» маловідомими районами, розклад у TG",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "last_event_post": "DhKwE66DsZ1",
+   "events_checked": "2026-12-21"
   },
   "mafia__lviv": {
    "kind": "club",
@@ -539,8 +562,8 @@
   "iryna_hubarenko": {
    "kind": "person",
    "priority": "B",
-   "followers": 649,
-   "last_post": "2026-11-29",
+   "followers": 662,
+   "last_post": "2026-12-15",
    "what": "Ірина Губаренко; ігри Cash Flow і мастермайнди нерегулярно, частина онлайн і в Ужгороді; львівських дат від 2.12 нема (29.11)",
    "formats": [
     "networking",
@@ -552,13 +575,15 @@
    "net": "ig",
    "source": "threads olena_makarenko78 11.11: регулярно збирає на Cashflow і мастермайнди (14.11 і 15.11 о 12:00)",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-12-21",
+   "last_event_post": "Dg9oHKUCLYy",
+   "events_checked": "2026-12-21"
   },
   "bookspaceclub": {
    "kind": "community",
    "priority": "B",
-   "followers": 2031,
-   "last_post": "2026-11-18",
+   "followers": 2023,
+   "last_post": "2026-12-13",
    "what": "Книжкова спільнота Book Space (@alla_zayac); живі зустрічі з книгою місяця в різних локаціях кілька разів на рік (лютий, травень, вересень, листопад), буккросинг",
    "formats": [
     "book_club"
@@ -569,7 +594,9 @@
    "net": "ig",
    "source": "google: \"Львів\" \"книжковий клуб\": Book Space, Львів",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-12-21",
+   "last_event_post": "Dg4ifGfAOG2",
+   "events_checked": "2026-12-21"
   },
   "lviv.mafia": {
    "net": "ig",
@@ -585,9 +612,10 @@
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/Df4C50jI5QS/ — 18.11: «цієї неділі» (22.11) прощальна гра й вечірка, «залишилося зовсім мало місць», бронь у Direct; біо: «Граємо в середу, четвер, суботу і неділю»",
    "source": "google: \"Львів\" мафія: «ДНІ НАРОДЖЕННЯ — МАФІЯ ЛЬВІВ», схоже на свята під ключ",
-   "last_event_post": "Df4C50jI5QS",
+   "last_event_post": "DhJDc7JIJyK",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-21"
   },
   "zabava_rest": {
    "net": "ig",
@@ -604,9 +632,10 @@
    "signup": "walk-in",
    "evidence": "https://www.instagram.com/p/DgNcmRuRaI6/ — 4.12 19:00 DANCING QUEEN PARTY від Оксани Караїм, бронь столиків; DgHrxVSRNfb — 24.11 «з пʼятниці по неділю» вечори з живою музикою",
    "source": "google: \"жива музика\" бар: ресторан, «жива музика, хітові сети»",
-   "last_event_post": "DgNcmRuRaI6",
+   "last_event_post": "Dg93FSVGCRt",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-21"
   },
   "gopak.rest": {
    "net": "ig",
@@ -623,9 +652,10 @@
    "signup": "walk-in",
    "evidence": "https://www.instagram.com/p/DgHq3TcsG4R/ — 24.11 «жива музика, запальні DJ-сети, вечірки щопʼятниці»; Df4MXgLOisa — пт 20.11 REWIND PARTY 80-90-00 у залі VIDEN'",
    "source": "google: \"жива музика\" бар: ресторан, «жива музика, хітові сети»",
-   "last_event_post": "DgXHBw7IXNb",
+   "last_event_post": "Dg93BwIiJbi",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-21"
   },
   "g.zone_project": {
    "net": "ig",
@@ -641,9 +671,10 @@
    "signup": "walk-in",
    "evidence": "https://www.instagram.com/p/DgFf5euomh4/ — пт 27.11 19:00–23:30 Friday Vibe з DJ Minch, вхід 350/250 грн; DfuUI6PosTi — 17.11 День студента, вхід зі студентським вільний до 19:00",
    "source": "google: \"Львів\" вечірка бар: «вечірки, караоке, бар Львів»; є ще @g.zone.project — дубль?",
-   "last_event_post": "DgLdfIUIlWV",
+   "last_event_post": "DhGRI6ro4s0",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-21"
   },
   "rafinad_people_tusa_bar": {
    "net": "ig",
@@ -659,9 +690,10 @@
    "signup": "walk-in",
    "evidence": "https://www.instagram.com/p/DgMvqcxgc10/ — 29.11 (нд) 18:00–00:00 DJ Barberina, вхід вільний, частина коштів на ЗСУ; DgPpCe-gXQI — пт 27.11 вечірка «сьогодні»",
    "source": "threads lera_umanets 31.10: бар відповів «Я тут» на «куди сходити»",
-   "last_event_post": "DgPpCe-gXQI",
+   "last_event_post": "DhDVTG1AEbh",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-21"
   },
   "newyou.lviv": {
    "net": "ig",
@@ -679,9 +711,10 @@
    "signup": "telegram",
    "evidence": "https://www.instagram.com/p/DgK6I17NRGx/ — 29.11 14:00 гра Cashflow, 1350 грн; Dfua4LRtk2M — 15.11 14:00 зустріч за кавою, вільний внесок; DfZu9XLt8id — 8.11 14:00 день настолок, 600 грн",
    "source": "google: \"Львів\" нетворкінг OR знайомства: newyou.lviv",
-   "last_event_post": "DgK6I17NRGx",
+   "last_event_post": "DhLtGIARZff",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-21"
   },
   "moment_lviv": {
    "net": "ig",
@@ -698,9 +731,10 @@
    "signup": "walk-in",
    "evidence": "https://www.instagram.com/p/DgITOMxCF_1/ — 24.11 афіша тижня: пт 27.11 20:00 DJ JAN, нд 29.11 20:00 дует «Голосні» наживо; тут же «Кольорові зустрічі» @nadia.maslova_ua",
    "source": "пост @di.lviv 15.11: кав'ярня, де проходять «Кольорові зустрічі»",
-   "last_event_post": "DgITOMxCF_1",
+   "last_event_post": "DhFZtHygz36",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-21"
   },
   "molbert_art.therapy": {
    "net": "ig",
@@ -716,9 +750,10 @@
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/DgK7rKGMfOf/ — 29.11 16:00–18:00 МК «Карта бажань 2027» у @moment_upa (Антоновича 112а), 1000 грн, бронь у Direct",
    "source": "threads ay.lonaaa 23.09: арт-терапія, «запрошуємо приєднатися»",
-   "last_event_post": "DgKb46bDFOm",
+   "last_event_post": "DhILiNzpZB1",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-21"
   },
   "mosaica_official": {
    "net": "ig",
@@ -735,9 +770,10 @@
    "signup": "walk-in",
    "evidence": "https://www.instagram.com/p/DgLnRQwR7PD/ — пт 27.11 18:00 «Бартирник» у пабі Bierlin Lemberg (Скорика 18), вхід вільний; DgNqoQMRp5O — сб 28.11 17:00 «Літературник» у Горіховому домі, донат від 100 грн",
    "source": "threads fullofenegry 22.01: «до нас на події або джеми»",
-   "last_event_post": "DgNqoQMRp5O",
+   "last_event_post": "Dg_KpVyRLRo",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-21"
   },
   "keep.club.ua": {
    "net": "ig",
@@ -753,9 +789,10 @@
    "signup": "unknown",
    "evidence": "https://www.instagram.com/p/DgSOvqKI6Da/ — «Карта бажань 2027»: 05.12 15:00, 16.12 19:00, 19.12 15:00, 1250 грн з матеріалами й напоями",
    "source": "google: \"Львів\" \"майстер-клас\" вечір: Арт-студія & Ком'юніті емоцій; радять у threads fullofenegry і ssheremett",
-   "last_event_post": "DgSOvqKI6Da",
+   "last_event_post": "DhI_s0yIWKz",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-21"
   },
   "zwin.lviv": {
    "net": "ig",
@@ -772,9 +809,10 @@
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/Dfh0cpONXMa/ — 13.11 зустріч з Юрієм Андруховичем і Гасею Шиян у Shoco Zwin, реєстрація в Direct; DfUNA5woE3y — 8.11 фестиваль українського вина ZWIN, 13 виноробів",
    "source": "google: \"Львів\" \"дегустація вина\": вертикальна дегустація в @zwin.lviv (пост @futurahub)",
-   "last_event_post": "Dfh0cpONXMa",
+   "last_event_post": "DhBIZmeCGXv",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-21"
   },
   "paramount_mafia": {
    "net": "ig",
@@ -1141,12 +1179,387 @@
    "checked": "2026-12-20",
    "last_event_post": "DhBY_z2o-va",
    "note": "сумнів: особистий бренд свахи Тетяни (Svaha, публічна оферта й сайт svaha.in.ua); події лише в публічних закладах, тому kind club"
+  },
+  "mindgame_lviv": {
+   "net": "ig",
+   "source": "google: \"Львів\" квіз: музичний квіз MindGame (DhDCpz8DOBj, DhFrNiGM0U0)",
+   "first_seen": "2026-12-21",
+   "checked": "2026-12-21",
+   "kind": "club",
+   "what": "Квіз MindGame (мережа), ігри в «Старгороді», Римлянина 1; командні квізи 4–10 людей щотижня, 300 грн з учасника",
+   "formats": [
+    "quiz"
+   ],
+   "cadence": "weekly",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/DhDYmCbMmUs/ — 23.12 19:00 новорічний квіз у «Старгороді», 300 грн, команди 4–10; DhDCpz8DOBj — 17.12 музичний квіз",
+   "followers": 7847,
+   "last_post": "2026-12-17",
+   "priority": "A",
+   "last_event_post": "DhDYmCbMmUs",
+   "events_checked": "2026-12-21"
+  },
+  "kilinski.restaurant": {
+   "net": "ig",
+   "source": "радар Одеси 21.12: французький ресторан Kilinski, Уласа Самчука 16, 25.3K; гастровечері? подій у сітці 21.12 не видно (різдвяні замовлення); threads (@_kkssssss_ 31.10) сам пише: щоп'ятниці й щонеділі жива музика, щосуботи шоу кабаре",
+   "first_seen": "2026-12-21",
+   "checked": "2026-12-21",
+   "kind": "venue",
+   "what": "Французький ресторан і бар Kilinski, Уласа Самчука 16; жива музика щоп'ятниці й щонеділі, кабаре-шоу щосуботи (зі слів закладу), бронь за телефоном",
+   "formats": [
+    "music"
+   ],
+   "cadence": "weekly",
+   "signup": "unknown",
+   "evidence": "https://www.threads.com/@_kkssssss_/post/DfJ0TlHCjKw — 31.10 заклад сам відповів: «щоп'ятниці та щонеділі жива музика, щосуботи шоу кабаре»; у стрічці грудня — лише різдвяні замовлення",
+   "followers": 25400,
+   "last_post": "2026-12-20",
+   "priority": "B",
+   "last_event_post": "DhLdaXwCJZ0",
+   "events_checked": "2026-12-21"
+  },
+  "hrushevsky.restaurant": {
+   "net": "ig",
+   "source": "радар Одеси 21.12 (google «Одеса» гастровечеря): ресторан «Грушевський» при Modern Art Hotel, просп. Шевченка 28; гастровечері (Glenmorangie whisky & cigar, DguTBUuNNk9), кіно «Гаррі Поттер» на екрані в грудні (DgkwfZqtttU), маскарад 31.12",
+   "first_seen": "2026-12-21",
+   "checked": "2026-12-21",
+   "kind": "venue",
+   "what": "Ресторан «Грушевський» при Modern Art Hotel, просп. Шевченка 28; гастровечері, кіновечори на великому екрані, арт-бранчі, 31.12 маскарад",
+   "formats": [
+    "food_wine",
+    "screening",
+    "music"
+   ],
+   "cadence": "weekly",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/DguTBUuNNk9/ — 16.12 19:00 гастровечеря Glenmorangie whisky & cigar; DgkwfZqtttU — кіновечори «Гаррі Поттер» увесь грудень; Dgm-OyHtN6K — 20.12 різдвяний бранч",
+   "followers": 5976,
+   "last_post": "2026-12-17",
+   "priority": "A",
+   "last_event_post": "DhDfGovI3uA",
+   "events_checked": "2026-12-21"
+  },
+  "nelya_shpilevaya": {
+   "net": "ig",
+   "source": "радар Одеси 21.12: продюсерка подій; гастровечері THE TABLE у Львові (23.10 у @bankhotellviv / @safe.restaurant.lviv, 28.03, 27.08)",
+   "first_seen": "2026-12-21",
+   "checked": "2026-12-21",
+   "kind": "person",
+   "what": "Продюсерка подій (Одеса й Львів); гастровечері THE TABLE раз на кілька місяців, бізнес-бранчі, квитки через WayForPay",
+   "formats": [
+    "food_wine",
+    "networking"
+   ],
+   "cadence": "irregular",
+   "signup": "site",
+   "evidence": "https://www.instagram.com/p/DfccfavoNNN/ — 23.10 гастровечеря в стилі Michelin у @bankhotellviv / @safe.restaurant.lviv; біо: THE TABLE Lviv 27.08, 28.03",
+   "followers": 2996,
+   "last_post": "2026-12-20",
+   "priority": "C",
+   "note": "сумнів: основні події в Одесі (бранчі в Spatium), у Львові гастровечеря раз на кілька місяців; бізнес-аудиторія, є й молитовна вечеря церков",
+   "last_event_post": "DhMEZORNImJ",
+   "events_checked": "2026-12-21"
+  },
+  "tutti.soborna": {
+   "net": "ig",
+   "source": "google: \"Львів\" щочетверга: ресторан Tutti на Соборній, биття тарілок щочетверга й щоп'ятниці (DgQSZS-tGWC)",
+   "first_seen": "2026-12-21",
+   "checked": "2026-12-21",
+   "kind": "venue",
+   "what": "Італійське кафе Tutti, Соборна 2; вечори «б'ємо тарілки» щочетверга, вхід вільний, коктейлі й vin brulé",
+   "formats": [
+    "food_wine"
+   ],
+   "cadence": "weekly",
+   "signup": "walk-in",
+   "evidence": "https://www.instagram.com/p/DhH5Hp0NxS7/ — 18.12 били тарілки з гостями й питали про найщасливішу новину 2026-го; DgQSZS-tGWC — «щочетверга та…» б'ємо тарілки",
+   "followers": 9431,
+   "last_post": "2026-12-19",
+   "priority": "A",
+   "last_event_post": "DhH5Hp0NxS7",
+   "events_checked": "2026-12-21"
+  },
+  "budzzini": {
+   "net": "ig",
+   "source": "google: \"Львів\" щочетверга: кінопокази на Сихові щочетверга повертаються (DgaVi7-jCcE)",
+   "first_seen": "2026-12-21",
+   "checked": "2026-12-21",
+   "kind": "venue",
+   "what": "Італійський ресторан Budzzini, Сихів (Червоної Калини 36) і Шевченка 73; кінопокази на Сихові щочетверга, у грудні поп-ап Gazda rest",
+   "formats": [
+    "screening",
+    "food_wine"
+   ],
+   "cadence": "weekly",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/DgaVi7-jCcE/ — 01.12 «Улюблені кінопокази на Сихові повертаються! Щочетверга…» (підпис з Google)",
+   "followers": 16300,
+   "last_post": "2026-12-16",
+   "priority": "B",
+   "last_event_post": "DhBDd9xjA3F",
+   "events_checked": "2026-12-21"
+  },
+  "renewal_sport": {
+   "net": "ig",
+   "source": "google: \"Львів\" пробіжка: довга пробіжка + чай/кава раз на місяць у третю… (DgxKr8YoLoO)",
+   "first_seen": "2026-12-21",
+   "checked": "2026-12-21",
+   "kind": "community",
+   "what": "Спортивне ком'юніті Renewal Sport; групові пробіжки в Стрийському парку, раз на місяць довга пробіжка з чаєм/кавою, аматорський футбол",
+   "formats": [
+    "sport"
+   ],
+   "cadence": "monthly",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/DgxKr8YoLoO/ — 10.12 «Довга пробіжка + чай/кава раз на місяць, у третю…»; Dg-29peonJV — 15.12 пробіжка в Стрийському парку",
+   "followers": 371,
+   "last_post": "2026-12-15",
+   "priority": "B",
+   "last_event_post": "Dg-29peonJV",
+   "events_checked": "2026-12-21"
+  },
+  "networking_lviv": {
+   "net": "ig",
+   "source": "google: \"Львів\" нетворкінг: новорічний бізнес-нетворкінг 100 підприємців 22.12 (DgaaPaciC5k)",
+   "first_seen": "2026-12-21",
+   "checked": "2026-12-21",
+   "kind": "club",
+   "what": "Бізнес-нетворкінг на 60–100 підприємців раз на 2–3 місяці з майстер-класом спікера; наступний 27.01.2027, квитки в Direct",
+   "formats": [
+    "networking"
+   ],
+   "cadence": "irregular",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/Dd3hFpCMPK_/ — 30.09 18:00–22:00 Rius hotel, МК і нетворкінг 60 підприємців; біо: 27 січня 2027",
+   "followers": 490,
+   "last_post": "2026-12-01",
+   "priority": "B",
+   "last_event_post": "DgaaPaciC5k",
+   "events_checked": "2026-12-21"
+  },
+  "turtle.bookclub": {
+   "net": "ig",
+   "source": "threads: відповіді (@_sofiastr): книжковий клуб @sibilla.librum у Львові; зустрічі 9.10, у листопаді «Сни і поїзди» з екранізацією",
+   "first_seen": "2026-12-21",
+   "checked": "2026-12-21",
+   "kind": "club",
+   "what": "Книжковий клуб «книжкової черепахи» (@sibilla.librum), slow reading; офлайн-зустрічі у Львові приблизно раз на місяць і онлайн",
+   "formats": [
+    "book_club"
+   ],
+   "cadence": "monthly",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/Dgw85aUt23j/ — 10.12 «Забігайте до нас на книжковий клуб у Львові та онлайн»; постери з @zhyttia.lviv і @cukor.lviv (10.12, 24.11, 14.11)",
+   "followers": 239,
+   "last_post": "2026-12-20",
+   "priority": "C",
+   "last_event_post": "DhLmJTjjQV5",
+   "events_checked": "2026-12-21"
+  },
+  "americahouse_lviv": {
+   "net": "ig",
+   "source": "сайт americahouselviv.org/events 20.12 (ніша, social): розмовний клуб щочетверга, читацький клуб 26.12 14:00, Гнатюка 2",
+   "first_seen": "2026-12-21",
+   "checked": "2026-12-21",
+   "kind": "culture",
+   "what": "Американський культурний центр, Гнатюка 2; розмовний клуб щочетверга, читацький клуб American Reading Club, кіновечори й МК, вхід за реєстрацією",
+   "formats": [
+    "talk_club",
+    "book_club",
+    "screening",
+    "workshop"
+   ],
+   "cadence": "weekly",
+   "signup": "site",
+   "evidence": "https://www.instagram.com/p/DgewigXsrGD/ — 03.12 American Reading Club, у грудні «Маленькі жінки»; сайт americahouselviv.org/events: розмовний клуб щочетверга, читацький клуб 26.12 14:00",
+   "followers": 4563,
+   "last_post": "2026-12-20",
+   "priority": "B",
+   "last_event_post": "DhLDBP3kX1o",
+   "events_checked": "2026-12-21"
+  },
+  "kuratrpg": {
+   "net": "ig",
+   "source": "google 20.12 (ніша, games): видавництво НРІ, ігри в «Сонячній машині», Винниченка 30, 400 грн за зустріч (DhIMLXthey5)",
+   "first_seen": "2026-12-21",
+   "checked": "2026-12-21",
+   "kind": "club",
+   "what": "Українське видавництво настільних рольових ігор «Кура»; відкриті НРІ-сесії в «Сонячній машині», Винниченка 30, 400 грн за зустріч",
+   "formats": [
+    "boardgames"
+   ],
+   "cadence": "irregular",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/DhIMLXthey5/ — 19.12 (підпис з Google): ігри в «Сонячній машині», Винниченка 30, 400 грн за зустріч",
+   "followers": 198,
+   "last_post": "2026-12-19",
+   "priority": "C",
+   "last_event_post": "DhIMLXthey5",
+   "events_checked": "2026-12-21"
+  },
+  "lviv.library": {
+   "net": "ig",
+   "source": "сайт lmb.lviv.ua 20.12 (ніша, social): міська бібліотека — читацькі клуби, квізи, настолки, розмовний клуб «Єдині»",
+   "first_seen": "2026-12-21",
+   "checked": "2026-12-21",
+   "kind": "culture",
+   "what": "Львівська муніципальна бібліотека, 49 філій; читацькі клуби, квізи, настолки, розмовний клуб «Єдині», вхід вільний",
+   "formats": [
+    "book_club",
+    "quiz",
+    "boardgames",
+    "talk_club"
+   ],
+   "cadence": "weekly",
+   "signup": "walk-in",
+   "evidence": "https://www.instagram.com/p/Dg7SB-EB_Io/ — 14.12 анонс-постер подій бібліотеки; сайт lmb.lviv.ua: читацькі клуби, квізи, настолки, розмовний клуб «Єдині»",
+   "followers": 3247,
+   "last_post": "2026-12-19",
+   "priority": "B",
+   "last_event_post": "DhIOGJKpR-8",
+   "events_checked": "2026-12-21"
+  },
+  "gomazpan": {
+   "net": "ig",
+   "source": "google 20.12 (ніша, food): чайна церемонія 20.12 16:00, Скорика 25",
+   "first_seen": "2026-12-21",
+   "checked": "2026-12-21",
+   "kind": "person",
+   "what": "Музикант-хендпанер; вечори звукової медитації й чайні церемонії у Львові та виїзні (Рівне, Черкаси), вхід платний за записом",
+   "formats": [
+    "wellbeing",
+    "music"
+   ],
+   "cadence": "irregular",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/Dg9fdlNCCKo/ — 15.12 анонс вечора Sound Healing & Tea Ceremony; google 20.12: чайна церемонія 20.12 16:00, Скорика 25",
+   "followers": 1140,
+   "last_post": "2026-12-20",
+   "priority": "C",
+   "last_event_post": "DhKxAscIXIV",
+   "events_checked": "2026-12-21"
+  },
+  "vinotecaprahalviv": {
+   "net": "ig",
+   "source": "google 20.12 (ніша, food): ресторан «Винотека Прага», Гнатюка 8; гастровечері з @bigwines.bigart (листопад, 4.12) і винні дегустації; нової дати нема",
+   "first_seen": "2026-12-21",
+   "checked": "2026-12-21",
+   "kind": "venue",
+   "what": "Ресторан «Винотека Прага», Гнатюка 8; винні дегустації й гастровечері з виноробами (@bigwines.bigart), 450 позицій вин",
+   "formats": [
+    "food_wine"
+   ],
+   "cadence": "monthly",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/Dg-fBIOo998/ — 15.12 постер-календар; біо: «450 позицій вин та винні дегустації»; google 20.12: гастровечері з @bigwines.bigart (листопад, 4.12)",
+   "followers": 7455,
+   "last_post": "2026-12-20",
+   "priority": "B",
+   "last_event_post": "DhLoWCRAA-L",
+   "events_checked": "2026-12-21"
+  },
+  "kinoklub.lviv": {
+   "net": "ig",
+   "source": "google: \"Львів\" кіноклуб: волонтерський кіноклуб; кіноклуб у «Конфіденсі» 24.09 19:00 (DdeAsbljROz)",
+   "first_seen": "2026-12-21",
+   "checked": "2026-12-21",
+   "kind": "club",
+   "what": "Волонтерський кіноклуб; авторське кіно мовою оригіналу з субтитрами в «Конфіденсі», Петрушевича 2, приблизно раз на місяць, вхід — донат",
+   "formats": [
+    "screening"
+   ],
+   "cadence": "monthly",
+   "signup": "walk-in",
+   "evidence": "https://www.instagram.com/p/DgF_wsZjSxN/ — ср 2.12 19:00 «In Bruges» у Конфіденсі, вул. Євгена Петрушевича 2; Dg5kX9hDRyW — 13.12 постер наступного показу",
+   "followers": 941,
+   "last_post": "2026-12-13",
+   "priority": "B",
+   "last_event_post": "Dg5kX9hDRyW",
+   "events_checked": "2026-12-21"
+  },
+  "juliana_shomonka": {
+   "net": "ig",
+   "source": "threads: відповіді (@_kkssssss_, новенькі у Львові): івент-менеджерка, жіноча баня для знайомства 27.11, Рясне",
+   "first_seen": "2026-12-21",
+   "checked": "2026-12-21",
+   "kind": "person",
+   "what": "Івент-менеджерка агенції DUDA; банні дні для знайомства у Львові (сауна, чан, перекуси), запис у Telegram",
+   "formats": [
+    "wellbeing",
+    "networking"
+   ],
+   "cadence": "irregular",
+   "signup": "telegram",
+   "evidence": "https://www.instagram.com/p/Dgnqf0GMu-c/ — 06.12 банний день у Львові від @juliana_shomonka; threads 25.11: жіноча баня 27.11, Рясне",
+   "followers": 10100,
+   "last_post": "2026-12-20",
+   "priority": "C",
+   "last_event_post": "DhLYuKvn48Y",
+   "events_checked": "2026-12-21"
+  },
+  "garni.ludy.rest": {
+   "net": "ig",
+   "source": "google: \"Львів\" бранч: ресторан «Гарні люди»?; недільний бранч з Мар'яною Гірняк (DfhVS-xjSMc)",
+   "first_seen": "2026-12-21",
+   "checked": "2026-12-21",
+   "kind": "venue",
+   "what": "Ресторан «Гарні Люди», Янева 10; жива музика, недільні бранчі зі спікерами, 25.12 вертеп і коляда, новорічна ніч з DJ",
+   "formats": [
+    "music",
+    "food_wine",
+    "talk_club"
+   ],
+   "cadence": "monthly",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/DhGVCUnA2Nc/ — 25.12 19:00 вертеп і різдвяна коляда, бронь столів; DfhVS-xjSMc — недільний бранч з Мар'яною Гірняк",
+   "followers": 6771,
+   "last_post": "2026-12-20",
+   "priority": "B",
+   "last_event_post": "DhKj5ceANib",
+   "events_checked": "2026-12-21"
+  },
+  "runforfun_ua": {
+   "net": "ig",
+   "source": "google: \"Львів\" \"біговий клуб\": RUN FOR FUN, Янева 10. 29.11: 1.6K, останній пост 20.09 — тихий 70 днів, перевірити пізніше; 30.11 не відкривав — якщо тиша, після 19.12 dead",
+   "first_seen": "2026-12-21",
+   "checked": "2026-12-21",
+   "kind": "club",
+   "what": "Біговий клуб Run For Fun, стадіон на Янева 10; групові тренування на стадіоні за прайсом, дитячі групи й онлайн-підготовка",
+   "formats": [
+    "sport"
+   ],
+   "cadence": "weekly",
+   "signup": "direct",
+   "evidence": "біо: «Групові тренування на стадіоні», висвітлення «Розклад» і «Прайс»; https://www.instagram.com/p/DgaZrlSon0y/ — 01.12 перший пост після 20.09",
+   "followers": 1586,
+   "last_post": "2026-12-01",
+   "priority": "C",
+   "last_event_post": "DgaZrlSon0y",
+   "events_checked": "2026-12-21"
+  },
+  "badboyliquorstore": {
+   "net": "ig",
+   "source": "сайт badboy.ua 20.12 (ніша, food): дегустації в Bad Boy Bar, Стрийська 200А; 27.12 «Шампань», 10000 грн",
+   "first_seen": "2026-12-21",
+   "checked": "2026-12-21",
+   "kind": "venue",
+   "what": "Мережа магазинів алкоголю Bad Boy (Київ, Львів — Стрийська 200А, Дніпро); дегустації й гастровечері за квитками, винні фестивалі",
+   "formats": [
+    "food_wine"
+   ],
+   "cadence": "monthly",
+   "signup": "site",
+   "evidence": "https://www.instagram.com/p/DgXA2l7siy9/ — 30.11 дегустація ігристих: 60 вин на 10 стендах, за квитками; сайт badboy.ua (20.12): дегустації в Bad Boy Bar, Стрийська 200А",
+   "followers": 24500,
+   "last_post": "2026-12-17",
+   "priority": "B",
+   "last_event_post": "DhC6UnpMeVr",
+   "events_checked": "2026-12-21"
   }
  },
  "curators": {},
  "queue": {
   "quiztime.lviv": "google: \"Львів\" квіз: «квіз / гра для компанії / корпоративні ігри» — схоже на корпоративи. 30.11: 249, одеський квіз-франчайз, ігри були в «Оплесках»; останній пост 23.09 (68 днів) — після 22.12 dead",
-  "runforfun_ua": "google: \"Львів\" \"біговий клуб\": RUN FOR FUN, Янева 10. 29.11: 1.6K, останній пост 20.09 — тихий 70 днів, перевірити пізніше; 30.11 не відкривав — якщо тиша, після 19.12 dead",
   "orysyasemeniv": "threads lera_umanets 30.10: «наступної неділі буде чаювання». 30.11: 304, чайні церемонії (анонс 30.10 DfHl1YjNxXN без дати в alt), місто в біо не вказане — відкрити анонс",
   "malva.art.platform": "threads ssheremett 02.08: «щопʼятниці живопис». 30.11: 622, арт-простір, Б. Хмельницького 200; МК по пʼятницях, але останній пост 10.10 (51 день)",
   "soulspace.lviv": "threads fullofenegry і ssheremett: творчий простір. 30.11: 2.5K, Джерельна 20; здебільшого приватні МК, свята й корпоративи; календар 24.11 DgHf12WjZI_ не відкривав",
@@ -1181,23 +1594,26 @@
   "gemucrew": "threads fullofenegry 23.01: «Толока від @gemucrew, скоро буде»",
   "nyzhnyj_zal": "threads fullofenegry 22.01: «Розколяда в @nyzhnyj_zal»",
   "khrystyna_semenovych": "threads fullofenegry 22.01: творча зустріч у суботу 15:00 (аромасвічки, гіпс, ігристе)",
-  "vinotecaprahalviv": "google 20.12 (ніша, food): ресторан «Винотека Прага», Гнатюка 8; гастровечері з @bigwines.bigart (листопад, 4.12) і винні дегустації; нової дати нема",
-  "bigwines.bigart": "google 20.12 (ніша, food): винна компанія, гастровечері в «Винотеці Прага» й інших закладах",
-  "kuratrpg": "google 20.12 (ніша, games): видавництво НРІ, ігри в «Сонячній машині», Винниченка 30, 400 грн за зустріч (DhIMLXthey5)",
   "kstudiya.lavr": "google 20.12 (ніша, food): Різдвяний кулінарний майстер-клас (DgnWmJtOL78)",
-  "gomazpan": "google 20.12 (ніша, food): чайна церемонія 20.12 16:00, Скорика 25",
   "krushelnytskamuseum": "google 20.12 (ніша, food): музей, чайні церемонії в салоні музею (DgcbUnUInhJ); перевірити дати",
   "heech.restaurant": "google 20.12 (ніша, food): гастровечеря з @bigwines.bigart",
   "padel_federation_of_ukraine": "google 20.12 (ніша, sport): календар рейтингових турнірів, грудень — Київ і Львів",
   "roleplayer_workshop": "google 20.12 (ніша, games): «Майстерня рольовика», НРІ у Львові",
   "zhaba_igor": "google 20.12 (ніша, games): набір у гурток НРІ у Львові",
   "gastrobureau.lviv": "google 20.12 (ніша, food): гастровечеря «Україна. Код нації» (reel Dgz3G73AFIy) — раніше no_open_events, перевірити ще раз",
-  "otawara.lviv": "сайт ttrpg.otawara.org 20.12 (ніша, games): клуб НРІ «ōтавара», Винниченка 12; ~30 сесій на місяць, 300 грн",
-  "americahouse_lviv": "сайт americahouselviv.org/events 20.12 (ніша, social): розмовний клуб щочетверга, читацький клуб 26.12 14:00, Гнатюка 2",
-  "lviv.library": "сайт lmb.lviv.ua 20.12 (ніша, social): міська бібліотека — читацькі клуби, квізи, настолки, розмовний клуб «Єдині»",
-  "walkative.tours": "сайт freewalkingtour.com 20.12 (ніша, tours): англомовні тури «плати, скільки хочеш», щодня 10:30 від Нептуна",
-  "badboyliquorstore": "сайт badboy.ua 20.12 (ніша, food): дегустації в Bad Boy Bar, Стрийська 200А; 27.12 «Шампань», 10000 грн",
-  "culinar_academy": "агент 20.12 (ніша, food): кулінарна академія, Героїв УПА 73; розклад лише через форму"
+  "otawara.lviv": "сайт ttrpg.otawara.org 20.12 (ніша, games): клуб ККІ й НРІ «ōтавара», Винниченка 12, ~30 сесій на місяць, 300 грн. 21.12: Instagram 339, останній пост 26.02.2026 — анонси, мабуть, лише на сайті; шукати інший акаунт",
+  "culinar_academy": "агент 20.12 (ніша, food): кулінарна академія, Героїв УПА 73; розклад лише через форму",
+  "lvivart.center": "google: \"Львів\" \"авторська екскурсія\": Палац мистецтв? 15:00 авторська екскурсія «Музеєм…» (DgcvmajoMrg), 18:00 лекції Ігоря Жука, кіноклуб 22.11",
+  "kazantseva_tetiana": "google: \"Львів\" лекторій: веде лекторії, «остання лекція лекторію» (DgsH90vCCxL), питає, який лекторій робити в лютому; 20.12 різдвяна екскурсія з дегустацією в @zwin.lviv (Dg0N0JxIKWC)",
+  "victoriia_romashchenko": "google: \"Львів\" лекторій: «вже завтра о 18:00 заключний лекторій на найзатишному…» (DhJSkFMRIoJ)",
+  "alinaa.marchak": "google: \"Львів\" нетворкінг: подія «Твої правила: енергія, гроші, стосунки» (Dgags1oNUjv); можливо, коучка",
+  "sensehub.official": "google: \"Львів\" нетворкінг. 21.12: коворкінг Sense Bank у Києві й Львові, 2984; лекції (3.12 каліграфія) і бізнес-ігри (17.12) — не ясно, чи відкриті не клієнтам банку",
+  "runday_org": "google: \"Львів\" пробіжка: «Твоя субота починається тут» (DguV2O7sWjX); місто перевірити",
+  "tviyspace_": "google: \"Львів\" кінопоказ: простір; кінопоказ «Будинок «Слово»» (DfUbK_wEiLc)",
+  "artbrunch.lviv": "google: \"Львів\" бранч: «арт-зустрічі у Львові»",
+  "mama.brunch.lviv": "google: \"Львів\" бранч: «Мама Бранч Львів»",
+  "zhyttia.lviv": "теги turtle.bookclub і @midnght_bookclub_lviv 21.12: «Життя», площа Ринок 32 — місце книжкових зустрічей (17.12 «Клуб вечірніх історій», постери 10.12, 24.11)",
+  "confidance.cmmnty": "теги kinoklub.lviv 21.12: «Конфіденс», вул. Євгена Петрушевича 2 — простір, де проходить кіноклуб"
  },
  "rejected": {
   "pandoroom_games": "shop_service: сімейний магазин настолок; ігри проводить у @tysovka.lviv",
@@ -1267,7 +1683,18 @@
   "starface.prod": "not_events: продюсерський центр, конкурси краси",
   "alla.malkin": "not_events: блогерка; разовий SpeedFriending 23.12 у MAMENORI, запис закрито",
   "mamenori.duckslake": "no_open_events: суші-ресторан; SpeedFriending 23.12 проводять інші, запис закрито",
-  "cookeryschool": "not_city: Київ, Жилянська 101 (див. радар Києва)"
+  "cookeryschool": "not_city: Київ, Жилянська 101 (див. радар Києва)",
+  "galmolod_official_": "not_events: «Галицька Молодь», пости від «Патріоту України» до 3-го армійського корпусу — політична й мілітаризована організація",
+  "realove.io": "not_events: застосунок знайомств, рекламує себе у відповідях Threads",
+  "underwu.vinyl": "not_city: Київ, Велика Васильківська 44а (передано в чергу Києва)",
+  "lurunclub.ua": "not_city: біговий клуб Чернівців",
+  "girlsinspire.lviv": "dead: останній пост 09.03.2026",
+  "events_club_lviv": "dead: останній пост 15.04.2025",
+  "nata_bookslover_": "duplicate: книжкова блогерка, співзасновниця клубу — основний @midnght_bookclub_lviv",
+  "walkative.tours": "not_city: міжнародна мережа турів (Барселона, Рим, Афіни, Краків, Париж); Львів лише на сайті freewalkingtour.com, в Instagram його нема",
+  "bigwines.bigart": "shop_service: виробник вина; гастровечері — у закладах різних міст, анонси в їхніх акаунтах (@vinotecaprahalviv)",
+  "lubovunit": "not_events: благодійна роздача обідів (щочетверга 13:00), частина — Київ",
+  "la.brunch_ua": "dead: останній пост 04.05.2025"
  },
  "threads_seen": [
   "@mrvolodymyrivna/post/De_7G8Mjdnj",
@@ -1277,18 +1704,21 @@
   "@ay.lonaaa/post/DdpCc24iNcY",
   "@fullofenegry/post/DT0qEDZCI4X",
   "@ssheremett/post/DbiZyZJDMMU",
-  "@kvvito4ka/post/DWtqcCfDEdU"
+  "@kvvito4ka/post/DWtqcCfDEdU",
+  "@_sofiastr/post/DdofVxMjOz1",
+  "@anthony777918/post/DgF5JRuEZYt",
+  "@_kkssssss_/post/DfJ0TlHCjKw"
  ],
  "google_queries": {
-  "\"Львів\" \"щочетверга\" OR \"щоп'ятниці\"": null,
+  "\"Львів\" \"щочетверга\" OR \"щоп'ятниці\"": "2026-12-21",
   "\"Львів\" стендап": "2026-11-29",
   "\"Львів\" \"відкритий мікрофон\"": "2026-11-29",
   "\"Львів\" \"книжковий клуб\"": "2026-11-29",
   "\"Львів\" джем OR \"жива музика\" бар": "2026-11-29",
   "\"Львів\" вечірка бар": "2026-11-29",
   "\"Львів\" \"майстер-клас\" вечір": "2026-11-30",
-  "\"Львів\" кінопоказ OR кіноклуб": null,
-  "\"Львів\" бранч": null,
+  "\"Львів\" кінопоказ OR кіноклуб": "2026-12-21",
+  "\"Львів\" бранч": "2026-12-21",
   "\"Львів\" караоке вечірка": null,
   "\"Львов\" квиз OR мафия": null,
   "\"Львов\" \"настольные игры\"": null,
@@ -1499,6 +1929,193 @@
    "contact_url": null,
    "on_prod": true,
    "extracted": "2026-12-20",
+   "review": null
+  },
+  "mindgame_lviv/DhDYmCbMmUs": {
+   "account": "mindgame_lviv",
+   "post": "https://www.instagram.com/p/DhDYmCbMmUs/",
+   "title": "Новорічний квіз MindGame",
+   "day": "2026-12-23",
+   "starts_at": "2026-12-23T19:00",
+   "ends_at": "2026-12-23T21:30",
+   "place": "Броварня-ресторан «Старгород», вул. Римлянина 1",
+   "price": "300 грн",
+   "category": "games",
+   "description": "Святкова командна гра: питання про 2026 рік, несподівані завдання й сюрпризи. Команди по 4–10 людей, гра триває до 150 хвилин, місця бронюють заздалегідь.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-21",
+   "review": null
+  },
+  "garni.ludy.rest/DhGVCUnA2Nc": {
+   "account": "garni.ludy.rest",
+   "post": "https://www.instagram.com/p/DhGVCUnA2Nc/",
+   "title": "Вертеп і різдвяна коляда",
+   "day": "2026-12-25",
+   "starts_at": "2026-12-25T19:00",
+   "ends_at": null,
+   "place": "Ресторан «Гарні Люди», вул. Янева, 10",
+   "price": null,
+   "category": "music",
+   "description": "Різдвяний вечір у ресторані: вертеп, колядки й спільний спів за столами. Вхід із бронюванням столика за телефоном закладу.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-21",
+   "review": null
+  },
+  "hrushevsky.restaurant/De9EsG6tJvs": {
+   "account": "hrushevsky.restaurant",
+   "post": "https://www.instagram.com/p/De9EsG6tJvs/",
+   "title": "Маскарад 2027: новорічна ніч",
+   "day": "2026-12-31",
+   "starts_at": "2026-12-31T21:00",
+   "ends_at": null,
+   "place": "Ресторан «Грушевський», просп. Шевченка, 28",
+   "price": null,
+   "category": "music",
+   "description": "Новорічна ніч-маскарад у ресторані: ведучий Юрій Шептицький, шоу-програма, меню від шефа й DJ-сет в Underground Lounge до ранку. Умови й бронь у Direct.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-21",
+   "review": null
+  },
+  "keep.club.ua/DhI_s0yIWKz": {
+   "account": "keep.club.ua",
+   "post": "https://www.instagram.com/p/DhI_s0yIWKz/",
+   "title": "Майстер-клас «Новорічні віночки»",
+   "day": "2026-12-23",
+   "starts_at": "2026-12-23T19:00",
+   "ends_at": null,
+   "place": "Keep Club, вул. Парфановичів, 4 (з біо)",
+   "price": "1700 грн",
+   "category": "art",
+   "description": "Майстер-клас з новорічного віночка з живої ялинки й натуральних матеріалів, декор без обмежень; віночок забираєте додому. Запис у Direct студії.",
+   "recurring": "23.12, 27.12 і 30.12",
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-21",
+   "review": null
+  },
+  "keep.club.ua/DhI_s0yIWKz#2": {
+   "account": "keep.club.ua",
+   "post": "https://www.instagram.com/p/DhI_s0yIWKz/",
+   "title": "Майстер-клас «Новорічні віночки»",
+   "day": "2026-12-27",
+   "starts_at": "2026-12-27T17:00",
+   "ends_at": null,
+   "place": "Keep Club, вул. Парфановичів, 4 (з біо)",
+   "price": "1700 грн",
+   "category": "art",
+   "description": "Майстер-клас з новорічного віночка з живої ялинки й натуральних матеріалів, декор без обмежень; віночок забираєте додому. Запис у Direct студії.",
+   "recurring": "23.12, 27.12 і 30.12",
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-21",
+   "review": null
+  },
+  "keep.club.ua/DhI_s0yIWKz#3": {
+   "account": "keep.club.ua",
+   "post": "https://www.instagram.com/p/DhI_s0yIWKz/",
+   "title": "Майстер-клас «Новорічні віночки»",
+   "day": "2026-12-30",
+   "starts_at": "2026-12-30T19:00",
+   "ends_at": null,
+   "place": "Keep Club, вул. Парфановичів, 4 (з біо)",
+   "price": "1700 грн",
+   "category": "art",
+   "description": "Майстер-клас з новорічного віночка з живої ялинки й натуральних матеріалів, декор без обмежень; віночок забираєте додому. Запис у Direct студії.",
+   "recurring": "23.12, 27.12 і 30.12",
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-21",
+   "review": null
+  },
+  "keep.club.ua/DhI_s0yIWKz#4": {
+   "account": "keep.club.ua",
+   "post": "https://www.instagram.com/p/DhI_s0yIWKz/",
+   "title": "Майстер-клас «Карта бажань»",
+   "day": "2026-12-29",
+   "starts_at": "2026-12-29T19:00",
+   "ends_at": null,
+   "place": "Keep Club, вул. Парфановичів, 4 (з біо)",
+   "price": "1250 грн",
+   "category": "art",
+   "description": "Творчий вечір: збираєте карту бажань на рік з картинок і своїх фото, які студія друкує заздалегідь. Запис у Direct студії.",
+   "recurring": "29.12, 6.01 і 9.01",
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-21",
+   "review": null
+  },
+  "keep.club.ua/DhI_s0yIWKz#5": {
+   "account": "keep.club.ua",
+   "post": "https://www.instagram.com/p/DhI_s0yIWKz/",
+   "title": "Майстер-клас «Карта бажань»",
+   "day": "2027-01-06",
+   "starts_at": "2027-01-06T19:00",
+   "ends_at": null,
+   "place": "Keep Club, вул. Парфановичів, 4 (з біо)",
+   "price": "1250 грн",
+   "category": "art",
+   "description": "Творчий вечір: збираєте карту бажань на рік з картинок і своїх фото, які студія друкує заздалегідь. Запис у Direct студії.",
+   "recurring": "29.12, 6.01 і 9.01",
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-21",
+   "review": null
+  },
+  "keep.club.ua/DhI_s0yIWKz#6": {
+   "account": "keep.club.ua",
+   "post": "https://www.instagram.com/p/DhI_s0yIWKz/",
+   "title": "Майстер-клас «Карта бажань»",
+   "day": "2027-01-09",
+   "starts_at": "2027-01-09T19:00",
+   "ends_at": null,
+   "place": "Keep Club, вул. Парфановичів, 4 (з біо)",
+   "price": "1250 грн",
+   "category": "art",
+   "description": "Творчий вечір: збираєте карту бажань на рік з картинок і своїх фото, які студія друкує заздалегідь. Запис у Direct студії.",
+   "recurring": "29.12, 6.01 і 9.01",
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-21",
+   "review": null
+  },
+  "g.zone_project/DhGRI6ro4s0": {
+   "account": "g.zone_project",
+   "post": "https://www.instagram.com/p/DhGRI6ro4s0/",
+   "title": "Merry Christmas Party у стилі Retro Disco",
+   "day": "2026-12-25",
+   "starts_at": "2026-12-25T19:00",
+   "ends_at": "2026-12-25T23:30",
+   "place": "G•Zone, просп. Свободи, 16-18",
+   "price": "350 грн",
+   "category": "music",
+   "description": "Святкова вечірка в стилі ретро-диско: DJ-сети, караоке, конкурси й пампушки для гостей, фотограф. Вхід 16+, дрес-код без спортивного одягу, столики за телефоном.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-21",
+   "review": null
+  },
+  "wanna_more_bookclub/Dgh806cF4r1": {
+   "account": "wanna_more_bookclub",
+   "post": "https://www.instagram.com/p/Dgh806cF4r1/",
+   "title": "Книжковий клуб: «Завтра, завтра, завтра» Ґабріель Зевін",
+   "day": "2026-12-27",
+   "starts_at": "2026-12-27T17:00",
+   "ends_at": null,
+   "place": "Cofferino Cup, вул. Виговського, 29б",
+   "price": "120 грн",
+   "category": "social",
+   "description": "Обговорення роману Ґабріель Зевін у книжковому клубі «Хочу ще!» — остання зустріч грудневої програми клубу в кав'ярні. Вхід 120 грн, запис у Direct клубу.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-21",
    "review": null
   }
  }
