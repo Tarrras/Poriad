@@ -4,11 +4,13 @@
 
 ## Чернетки подій
 
-Усього 77, повних (назва, час, місце) 58, уже на prod 1, перевірено 20, з помилками 3. Позначайте в odesa.json поле review: «ok» або «помилка: …».
+Усього 88, повних (назва, час, місце) 66, уже на prod 1, перевірено 21, з помилками 4. Позначайте в odesa.json поле review: «ok» або «помилка: …».
 
 | Коли | Подія | Де | Ціна | Хто | Повна | На prod |
 |---|---|---|---|---|---|---|
 | 2026-12-21 19:00 | [«Святкова Наша гра» — квіз The Quiz](https://www.instagram.com/p/DhKqxGQSeUj/) | Ресторан Black Sea, вул. Рішельєвська, 59 | 250 грн | @thequiz_odessa | так | ні |
+| 2026-12-22, час ? | [Дискотека 80–90-х з DJ і ведучим](https://www.instagram.com/p/DgceOWBiCSV/) | Local Pub, вул. Академіка Сахарова, 20а (з біо) | — | @_localpub | ні | ні |
+| 2026-12-22 16:00 (22.12, 26.12, 27.12, 29.12) | [Кіновечір з ліпкою з глини: «Клаус»](https://www.instagram.com/p/DhGwxEjjUHp/) | Майстерня кераміки «Світло», вул. Успенська, 83/85 | 1550 грн | @svitlo.ceramics.studio | так | ні |
 | 2026-12-23, час ? (щосереди) | [Гра в мафію Одеської мафії в Panorama Deluxe](https://www.instagram.com/odesa.mafia/) | Panorama Deluxe (з біо) | — | @odesa.mafia | ні | ні |
 | 2026-12-23 18:00 | [Письменницький клуб Odesa Unmuted: кінематографічність і Ugly Sweater Party](https://www.instagram.com/p/DgS8X-pAa0i/) | America House Odesa, вул. Грецька, 1А | безкоштовно | @americahouse_odesa | так | ні |
 | 2026-12-24, час ? | [Різдвяний гала-концерт](https://www.instagram.com/p/DgfCBqXNVVx/) | Porto-Franco, вул. Рішельєвська, 9а (заклад акаунта) | — | @porto.franco.odesa | ні | ні |
@@ -22,14 +24,23 @@
 | 2026-12-26 12:00 | [Святкова арттерапія](https://www.instagram.com/p/DgPaoylkaYN/) | Генуезька 5 | 1250 грн | @light.event_ | так | ні |
 | 2026-12-26 15:00 | [Книжковий клуб «Літературний чай»: «Чорти»](https://www.instagram.com/p/DgXtlj9NX0T/) | Книгарня-кав'ярня «Паперове життя», вул. Грецька, 7 | 400 грн | @bookishtea.club | так | ні |
 | 2026-12-26 16:00 | [Вюсал Талибов: сольна перевірка](https://www.instagram.com/p/DhKt9WFxxHO/) | Стендап-клуб «Вирій», Пасаж, вул. Преображенська, 34 (бар «Порт», другий поверх) | 250 грн | @vyriy_standup | так | ні |
-| 2026-12-26 17:00 | [Музикограй — Name That Tune](https://www.instagram.com/p/DhFmYYetX8s/) | America House, вул. Грецька, 1А | — | @swishgrom | так | ні |
+| 2026-12-26 16:30 | [Новорічний арт-вечір: розпис гіпсових форм](https://www.instagram.com/p/DhL55RijQgD/) | «У Дворі Праворуч», вул. Європейська, 20 | донат від 400 грн | @u_dvori_pravoruch | так | ні |
+| 2026-12-26 17:00 | [Музикограй — Name That Tune](https://www.instagram.com/p/DhFmYYetX8s/) | America House Odesa, вул. Грецька, 1А | — | @swishgrom | так | ні |
 | 2026-12-26 18:00 | [Гумористичне шоу «Перший раз»](https://www.instagram.com/p/Dg67hDxxlnE/) | Стендап-клуб «Вирій», вул. Дерибасівська, 33 (Пасаж, винний бар «Порт», 2 поверх) | 250 грн | @vyriy_standup | так | ні |
+| 2026-12-26 18:00 | [Станіслав Подлипський: новорічний концерт](https://www.instagram.com/p/DhK-xsiN968/) | Музичний простір «Фрегат», вул. Тараса Кузьміна, 27 | 150 грн | @frigate2024 | так | ні |
+| 2026-12-26 18:30 (22.12, 26.12, 27.12, 29.12) | [Кіновечір з ліпкою з глини: «Відпочинок за обміном»](https://www.instagram.com/p/DhGwxEjjUHp/) | Майстерня кераміки «Світло», вул. Успенська, 83/85 | 1550 грн | @svitlo.ceramics.studio | так | ні |
 | 2026-12-26 19:30 | [Burlesque Show](https://www.instagram.com/p/DhIt19WtKrx/) | Mainstream Jazz Club, Аркадійська алея 1А, −1 поверх Spatium Hotel | 700 грн | @mainstream.jazz.club | так | ні |
 | 2026-12-27, час ? | [Таємний Санта](https://www.instagram.com/p/Df6tOabO9t7/) | Простір Лайтхаус (@lighthouse_as), де ком'юніті проводить заходи (з біо акаунта) | — | @light.event_ | ні | ні |
 | 2026-12-27, час ? (щонеділі) | [Гра в мафію Одеської мафії в Maman](https://www.instagram.com/odesa.mafia/) | Ресторан Maman (з біо) | — | @odesa.mafia | ні | ні |
+| 2026-12-27, час ? | [Арт-сніданок: дофамінова ваза-цукерниця](https://www.instagram.com/p/DhHz1t_gEHa/) | в центрі міста | 1700 грн | @soul.sisters.space | ні | ні |
 | 2026-12-27 16:00 | [Футбольний вечір: трансляції Англійської Прем'єр-ліги](https://www.instagram.com/p/DhM8hebEU_2/) | Tref Beer Hub, Люстдорфська дорога, 55з | — | @tref_beer_hub | так | ні |
+| 2026-12-27 16:30 | [Арт-майстер-клас «Картина бажання»](https://www.instagram.com/p/DhIyGTZAXmR/) | Secret kava, вул. Канатна, 100/4 | 1000 грн | @secret_kava | так | ні |
 | 2026-12-27 18:00 | [Великий різдвяний стендап](https://www.instagram.com/p/DhF2xXcRia2/) | Стендап-клуб «Вирій», Пасаж, вул. Преображенська, 34 (бар «Порт», другий поверх) | 400 грн | @vyriy_standup | так | ні |
+| 2026-12-27 18:30 (22.12, 26.12, 27.12, 29.12) | [Кіновечір з ліпкою з глини: «Різдвяні хроніки 2»](https://www.instagram.com/p/DhGwxEjjUHp/) | Майстерня кераміки «Світло», вул. Успенська, 83/85 | 1550 грн | @svitlo.ceramics.studio | так | ні |
+| 2026-12-29 16:00 (22.12, 26.12, 27.12, 29.12) | [Кіновечір з ліпкою з глини: «Гаррі Поттер 2»](https://www.instagram.com/p/DhGwxEjjUHp/) | Майстерня кераміки «Світло», вул. Успенська, 83/85 | 1550 грн | @svitlo.ceramics.studio | так | ні |
+| 2026-12-31, час ? | [Новорічна ніч у BEERTEKA з «Дітьми Фіделя»](https://www.instagram.com/p/DgZx_M0oAmk/) | BEERTEKA, вул. Генуезька, 5/2 (з біо) | — | @beerteka.craft | ні | ні |
 | 2026-12-31 20:00 | [Новорічний квартирник у Пероні №7](https://www.instagram.com/p/Df1K74pjdTf/) | Джаз-клуб «Перон №7», пр-т Українських Героїв 16 | від 2000 грн | @perron7_jazz_club | так | ні |
+| 2026-12-31 22:00 | [Новорічна ніч VECHIRKA × REEF](https://www.instagram.com/p/DgcXhf0CN0_/) | Ресторан REEF, Premier Hotel Odesa | — | @vechirka_od | так | ні |
 | 2027-01-10 12:00 | [Книжковий клуб ACOTAR: «Двір розколотої гармонії»](https://www.instagram.com/p/DhDsZ-ytaDw/) | Книгарня-кав'ярня «Паперове життя», вул. Грецька, 7 | 350 грн | @paper_life_od | так | ні |
 | 2027-01-10 14:00 (раз на місяць) | [Книжковий клуб: «Різдво Еркюля Пуаро» і «Різдвяна скринька»](https://www.instagram.com/book.zagovor/) | — | донат 200 грн | @book.zagovor | ні | ні |
 
