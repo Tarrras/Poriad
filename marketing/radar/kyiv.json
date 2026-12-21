@@ -1,15 +1,89 @@
 {
  "city": "Київ",
- "updated": "2026-11-29",
+ "updated": "2026-12-20",
  "threads_match": "київ|киев|kyiv|kiev",
  "media_query": "site:suspilne.media/kyiv куди піти",
+ "demand": {
+  "updated": "2026-12-20",
+  "devices": 81,
+  "gaps": {
+   "food": [
+    83,
+    1.1
+   ],
+   "social": [
+    67,
+    0.3
+   ],
+   "tours": [
+    65,
+    2.1
+   ],
+   "outdoors": [
+    64,
+    0.3
+   ],
+   "games": [
+    57,
+    0.2
+   ],
+   "conference": [
+    43,
+    0.0
+   ],
+   "sport": [
+    40,
+    0.6
+   ]
+  }
+ },
+ "gap_queries": {
+  "food": {
+   "\"Київ\" дегустація": "2026-12-20",
+   "\"Київ\" \"винна вечеря\" OR гастровечеря": "2026-12-20",
+   "\"Київ\" \"кулінарний майстер-клас\"": "2026-12-20",
+   "\"Київ\" \"сирна дегустація\" OR \"кавова дегустація\" OR \"чайна церемонія\"": "2026-12-20"
+  },
+  "social": {
+   "\"Київ\" \"speaking club\" OR \"розмовний клуб\"": "2026-11-29",
+   "\"Київ\" нетворкінг": "2026-12-20",
+   "\"Київ\" \"вечір знайомств\" OR \"speed dating\"": "2026-12-20",
+   "\"Київ\" \"клуб за інтересами\" OR \"зустріч однодумців\"": "2026-12-20"
+  },
+  "tours": {
+   "\"Київ\" \"пішохідна екскурсія\" OR \"збірна екскурсія\"": null,
+   "\"Київ\" \"авторська екскурсія\"": null
+  },
+  "outdoors": {
+   "\"Київ\" \"похід вихідного дня\" OR хайкінг": "2026-12-20",
+   "\"Київ\" велопрогулянка OR велозаїзд": "2026-12-20",
+   "\"Київ\" \"йога в парку\" OR \"ранкова йога\"": null,
+   "\"Київ\" \"еко-прогулянка\" OR екостежка OR \"прогулянка парком\"": "2026-12-20"
+  },
+  "games": {
+   "\"Київ\" квіз": "2026-11-29",
+   "\"Київ\" мафія": "2026-11-29",
+   "\"Київ\" настолки OR ігротека OR \"настільні ігри\"": "2026-11-29",
+   "\"Київ\" \"рольова гра\" OR НРІ": "2026-12-20"
+  },
+  "conference": {
+   "\"Київ\" \"відкрита лекція\" OR лекторій": null,
+   "\"Київ\" мітап OR конференція": null
+  },
+  "sport": {
+   "\"Київ\" \"біговий клуб\" OR пробіжка": "2026-12-20",
+   "\"Київ\" забіг": null,
+   "\"Київ\" \"аматорський турнір\" OR турнір": null,
+   "\"Київ\" падел OR волейбол OR \"настільний теніс\"": "2026-12-20"
+  }
+ },
  "accounts": {
   "cityquizshow": {
    "net": "ig",
    "kind": "club",
    "priority": "A",
    "followers": 1481,
-   "last_post": "2026-11-26",
+   "last_post": "2026-12-16",
    "what": "City Quiz Київ у THIS IS ПИВБАР; квіз-шоу на 8 раундів щосереди, з веселим ведучим, реєстрація команд за посиланням у профілі",
    "formats": [
     "quiz"
@@ -19,15 +93,15 @@
    "evidence": "https://www.instagram.com/p/DgNyJogoX53/ — 26.11 «Грудневі середи вже розписані»: квізи щосереди грудня; фото з ігор у THIS IS ПИВБАР 16–26.11",
    "source": "google: \"Київ\" квіз: City Quiz Київ",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29",
-   "last_event_post": "DgNyJogoX53"
+   "checked": "2026-12-20",
+   "last_event_post": "DhAVhO3oDC7"
   },
   "q4u_kyiv": {
    "net": "ig",
    "kind": "club",
    "priority": "A",
    "followers": 1414,
-   "last_post": "2026-11-21",
+   "last_post": "2026-12-14",
    "what": "Квіз Q4U; тематичні турніри (музичний, «Гаррі Поттер») у неділю о 17:30 приблизно раз на два тижні в Urban Grill, Хорива 25/12, 300 грн, запис у Direct",
    "formats": [
     "quiz"
@@ -37,15 +111,15 @@
    "evidence": "https://www.instagram.com/p/DgAMLthNns0/ — 29.11 17:30 «Музтурнір Vol 2, гра третя» в Urban Grill (вул. Хорива 25/12), 300 грн, команди 2–8",
    "source": "google: \"Київ\" квіз: Q4U - Квіз для тебе",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29",
-   "last_event_post": "DgAMLthNns0"
+   "checked": "2026-12-20",
+   "last_event_post": "Dg7DCbKoTSq"
   },
   "quiztime.kyiv": {
    "net": "ig",
    "kind": "club",
    "priority": "A",
    "followers": 3331,
-   "last_post": "2026-11-26",
+   "last_post": "2026-12-16",
    "what": "Квіз QuizTime для компаній друзів; кіно- й тематичні квізи кожні 1–2 тижні в ШELTER Stand-Up Club, запис у Direct; також корпоративи",
    "formats": [
     "quiz"
@@ -55,14 +129,15 @@
    "evidence": "біо: «Найближча гра: КІНО КВІЗ | 29.11 16:00 @shelter.standup.club»; https://www.instagram.com/p/DgNmO2lMwyD/ — 26.11 анонс, «80+ гравців минулого разу»",
    "source": "google: \"Київ\" квіз: «Перший квіз 2026 року, КІНОКВІЗ»",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-12-20",
+   "last_event_post": "DhAbgNPhq8g"
   },
   "geekach_center": {
    "net": "ig",
    "kind": "venue",
    "priority": "A",
    "followers": 3052,
-   "last_post": "2026-11-27",
+   "last_post": "2026-12-19",
    "what": "Клуб настільних ігор Geekach, Січових Стрільців 77, пт–нд; турніри (Unmatched), рольові ігри «Поклик Ктулху», ігротеки щотижня",
    "formats": [
     "boardgames"
@@ -72,15 +147,15 @@
    "evidence": "https://www.instagram.com/p/DgQLgsKRiLs/ — 12.12 11:30–15:30 рольова гра «Поклик Ктулху: Вій», Січових Стрільців 77; DgPdwEGRwAh — турнір Unmatched у сб 21.11",
    "source": "google: \"Київ\" \"настільні ігри\": Клуб настільних ігор Geekach",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29",
-   "last_event_post": "DgQLgsKRiLs"
+   "checked": "2026-12-20",
+   "last_event_post": "DhIkmVLowEV"
   },
   "cbgames_kyiv": {
    "net": "ig",
    "kind": "venue",
    "priority": "A",
    "followers": 1936,
-   "last_post": "2026-11-27",
+   "last_post": "2026-12-06",
    "what": "Магазин-клуб настільних ігор CBGames, Братська 6/13 біля Поштової площі; щодня 10–22, тижневий розклад ігротек (CashFlow, Unmatched, Codenames), мафія, DnD",
    "formats": [
     "boardgames",
@@ -91,8 +166,8 @@
    "evidence": "https://www.instagram.com/p/DgNpE32RNof/ — розклад ігротек 27–29.11: пт 15:00 CashFlow, 18:00 «Еволюція»; сб 13:00 Unmatched, 15:00 Codenames…",
    "source": "google: \"Київ\" \"настільні ігри\": CBGames Магазин & Клуб настільних ігор",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29",
-   "last_event_post": "DgNpE32RNof"
+   "checked": "2026-12-20",
+   "last_event_post": "DgneOq7uLpY"
   },
   "book_gossips": {
    "net": "ig",
@@ -135,7 +210,7 @@
    "kind": "club",
    "priority": "B",
    "followers": 862,
-   "last_post": "2026-11-28",
+   "last_post": "2026-12-16",
    "what": "Mafia Club Kiev, клуб класичної мафії; ігри щопонеділка, щосереди й щоп'ятниці, реєстрація в Direct або Telegram; місце й час у профілі не названі",
    "formats": [
     "mafia"
@@ -145,14 +220,15 @@
    "evidence": "біо: «Граємо щопонеділка, щосереди та щопʼятниці | Реєстрація в дірект або Тг»; DgR5mPLAmix — фото з гри 28.11",
    "source": "google: \"Київ\" мафія: Mafia Club Kiev · Kyiv",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-12-20",
+   "last_event_post": "DhAdW_og1Tf"
   },
   "lysytsia.bg": {
    "net": "ig",
    "kind": "venue",
    "priority": "B",
    "followers": 4833,
-   "last_post": "2026-11-26",
+   "last_post": "2026-12-19",
    "what": "Клуб-кав'ярня «Кульгава Лисиця», пров. Кріпосний 2; щотижня ігрова середа, мафія й настолки в чт і сб (сб — навчальна), нд ігри; запис у Telegram-бот",
    "formats": [
     "boardgames",
@@ -164,14 +240,15 @@
    "evidence": "https://www.instagram.com/p/DgIHKjNo8S2/ — розклад 25–29.11: ср 18:00, чт 18:00 мафія, сб 16:00 навчальна мафія, нд 16:00; запис через ТГ-бот або Direct, «раді новачкам»",
    "source": "google: \"Київ\" \"настільні ігри\": Кульгава Лисиця - клуб настільних ігор та мафії, кав'ярня",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-12-20",
+   "last_event_post": "DhI4TehoDnw"
   },
   "igromag_club": {
    "net": "ig",
    "kind": "venue",
    "priority": "B",
    "followers": 2736,
-   "last_post": "2026-11-25",
+   "last_post": "2026-12-16",
    "what": "Клуб настільних ігор «Ігромаг», Липинського 4В; щодня 13–21, 700+ ігор; щотижневі ігротеки з новою грою (ср–пт 18:00, сб–нд 14:00), набір у сюжетні кампанії",
    "formats": [
     "boardgames"
@@ -181,7 +258,8 @@
    "evidence": "https://www.instagram.com/p/DgLSLiFsOcD/ — «Ігротеки цього тижня» 26–29.11: чт 18:00, пт 18:00, сб і нд 14:00; Dfznu-PDLyZ — набір у сюжетні кампанії 16.11",
    "source": "google: \"Київ\" \"настільні ігри\": Клуб настільних ігор · Kyiv",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-12-20",
+   "last_event_post": "DhBCUlfoBie"
   },
   "kyivbookclub": {
    "net": "ig",
@@ -353,6 +431,61 @@
    "source": "google: \"Київ\" джем OR \"жива музика\" бар: 32 Jazz Club / Old Fashioned Bar · Kyiv",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29"
+  },
+  "speed_dating_kiev_tetatet": {
+   "net": "ig",
+   "kind": "club",
+   "what": "Швидкі побачення «ТетАтеТ»: 20+ побачень по 5–7 хв щонеділі в ресторані в центрі Києва (адресу називають після запису), запис на сайті",
+   "formats": [
+    "networking"
+   ],
+   "cadence": "weekly",
+   "signup": "site",
+   "evidence": "https://www.instagram.com/p/DhIODSMNE3S/ — швидкі побачення 20.12, 27.12, 10.01, «у ресторані в центрі Києва»",
+   "followers": 11200,
+   "last_post": "2026-12-19",
+   "priority": "B",
+   "source": "google: \"Київ\" \"вечір знайомств\" OR \"speed dating\"",
+   "first_seen": "2026-12-20",
+   "checked": "2026-12-20"
+  },
+  "cult.motive": {
+   "net": "ig",
+   "kind": "venue",
+   "what": "Культурний простір «КультМотив» на Подолі, Спаська 36/31; вечори швидких побачень, джаз (Jazz Hall Podil), вечірки щотижня",
+   "formats": [
+    "networking",
+    "music",
+    "dj_party"
+   ],
+   "cadence": "weekly",
+   "signup": "site",
+   "evidence": "https://www.instagram.com/p/DgvPg03txAy/ — «Культ знайомств» 16.12 і 24.12 18:30–22:00, 650 грн",
+   "followers": 34200,
+   "last_post": "2026-12-19",
+   "priority": "A",
+   "source": "google: site:instagram.com Київ «події тижня»: «Події тижня. Квитки на події за посиланням в шапці»",
+   "first_seen": "2026-12-20",
+   "checked": "2026-12-20",
+   "last_event_post": "DhHvuiwtPlM"
+  },
+  "guanyin_cha": {
+   "net": "ig",
+   "kind": "venue",
+   "what": "Чайна студія «Ґуаньїнь», Боричів узвіз 5; щотижневі дегустації й чайні вечори, ~600 грн, запис у Direct",
+   "formats": [
+    "food_wine"
+   ],
+   "cadence": "weekly",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/DhDBP5MstEx/ — 20.12 19:00 «Тибетська варка чаю на молоці», 600 грн",
+   "followers": 1788,
+   "last_post": "2026-12-19",
+   "priority": "A",
+   "source": "google 20.12 (ніша, food): \"Одеса\" чайна церемонія — збіг з київським постом",
+   "first_seen": "2026-12-20",
+   "checked": "2026-12-20",
+   "last_event_post": "DhDBP5MstEx"
   }
  },
  "curators": {},
@@ -367,13 +500,12 @@
   "geekach_kyiv": "google: \"Київ\" \"настільні ігри\": Geekach Київ — можливо, дубль geekach_center",
   "arcanum.kyiv": "google: \"Київ\" \"настільні ігри\": Арканум",
   "lucky_quest_ua": "google: \"Київ\" \"настільні ігри\": Магазин настільних ігор Київ — схоже на магазин",
-  "lse.ua": "google: \"Київ\" \"розмовний клуб\": рілс «Безкоштовні розмовні клуби у Києві!»",
   "lets_speak_esc": "google: \"Київ\" \"розмовний клуб\": Англійська - English Speaking Club — можливо, школа",
   "kruglyi_kruzhok": "google: \"Київ\" \"книжковий клуб\": Книжковий Клуб 5К · Kyiv",
   "nebobookclub": "google: \"Київ\" \"книжковий клуб\": Книжковий клуб від Nebo Booklab Publishing",
   "knyzhkydovely": "google: \"Київ\" \"книжковий клуб\": Книжки довели · Київ",
   "tse.misto": "google: \"Київ\" \"книжковий клуб\": Арт-книгарня «Місто»",
-  "uwines.bar": "google: \"Київ\" \"винна вечеря\" OR дегустація: Uwines - винний бар та магазин українського вина. 29.11: 5 626 підписників, бар-магазин-ком'юніті в центрі; у стрічці новинки вин, подій з датою не видно",
+  "uwines.bar": "google: \"Київ\" дегустація: винний бар українських вин, Скоропадського 5; дегустації з виноробами лише в сторіз («2026🍷Дегустації»), у стрічці 20.12 дат нема",
   "kateryna_winelover": "google: \"Київ\" \"винна вечеря\" OR дегустація: Kateryna Spasichenko, сомельє, дегустації",
   "tiflis_vin": "google: \"Київ\" \"винна вечеря\" OR дегустація: «Ексклюзивна дегустація французьких вин у ресторані»",
   "cacioepepe.kyiv": "google: \"Київ\" \"винна вечеря\" OR дегустація: «шефський сет меню з винною парою»",
@@ -384,14 +516,43 @@
   "mamyna.khustka_kyiv": "google: \"Київ\" \"щочетверга\" OR \"щоп'ятниці\": «Щочетверга, щоп'ятниці та щосуботи з…» — ресторан",
   "esco.bar.kyiv": "google: \"Київ\" \"щочетверга\" OR \"щоп'ятниці\": «П'ятниці в Esco ЖК Варшавський звучать по-особливому»",
   "starbath_house": "google: \"Київ\" \"щочетверга\" OR \"щоп'ятниці\": «Щоп'ятниці в ресторації… час співати»",
-  "cult.motive": "google: site:instagram.com Київ «події тижня»: «Події тижня. Квитки на події за посиланням в шапці»",
   "molodspace": "google: site:instagram.com Київ «події тижня»: «Листопад добігає кінця…»",
   "alvastar.music": "threads: відповіді @sky882_1_12 05.11 «де беруть нових друзів»: «збираємось на настільні ігри цієї суботи, давайте до нас»",
   "annergy_kyiv_": "threads: відповіді @sky882_1_12 05.11: «у нас на групових усе починається з «Ви теж уперше?»», Теремки",
   "beerzha.kyiv": "теги secret.quiz: пивний бар, де щомісяця квізи «Секрет»; перевірити власні вечори",
   "knyharnia_ye.poshtova": "теги onlybooksua 14.11: Книгарня Є на Поштовій, де проходять події книжкових клубів",
   "alisumanova": "біо uareadersclub: організаторка київського книжкового клубу",
-  "knyharnia_ye.lysenka": "листи Києва 29.11: Книгарня «Є» на Золотих воротах, тут 29.11 зустріч @onlybooksua; мережа «Є» — поруч з @knyharnia_ye.poshtova"
+  "knyharnia_ye.lysenka": "листи Києва 29.11: Книгарня «Є» на Золотих воротах, тут 29.11 зустріч @onlybooksua; мережа «Є» — поруч з @knyharnia_ye.poshtova",
+  "fainowine.kyiv": "google: \"Київ\" дегустація: Faino Wine, Гусовського 11/11, «місце винних подій», постер дегустації щонеділі (8.12, 30.11, 23.11); дата лише на постері — читати скріном",
+  "winewine.shop": "google: \"Київ\" дегустація: магазин-склад вина, Предславинська 47; дегустації на постерах (14.12), схоже, для покупців — перевірити",
+  "2085brewery": "google: \"Київ\" гастровечеря: пивоварня, Магнітогорська 1-А; гастровечеря 9.01 16:00 у пості @sozanovskiy reel/DhBACB1BkMW — чи пивоварня співорганізатор",
+  "galushka.kyiv": "google 20.12 (ніша): гастровечеря «Україна на смак», Бессарабська пл. 5",
+  "biarritz.kyiv": "google 20.12 (ніша): гастровечеря 17.12 19:00",
+  "spiro.pasta.bar": "google 20.12 (ніша): гастровечеря 20.11 (Думки на смак?)",
+  "nikas_restaurant": "google 20.12 (ніша): гастровечеря з виноробами @bigwines.bigart, @46parallel",
+  "theroasterybyodesa": "google 20.12 (ніша): гастровечеря THE ROASTERY, Сагайдачного (готель-ресторан)",
+  "gastroloft": "google 20.12 (ніша): інтерактивні кулінарні МК з шефами — чи є відкриті групові дати",
+  "le_flacon": "google 20.12 (ніша): дегустації (1.12 повтор у GoodWine — GoodWine уже в імпорті)",
+  "4s_runclub": "google 20.12 (ніша): біговий клуб Four Seasons: групові тренування, розклад лише в сторіз",
+  "run21club": "google 20.12 (ніша): бігова команда RUN21, новий сезон з 1.12; відкритих пробіжок з датою в стрічці нема",
+  "lehonkovykh_club": "google 20.12 (ніша): біговий клуб, теги 4s_runclub",
+  "sdating.ua": "google 20.12 (ніша, social): швидкі побачення Svaha, у Києві 20.12 12:00 Capuleti; акаунт у радарі Львова",
+  "cookeryschool": "google 20.12 (ніша, food): кулінарна школа, Жилянська 101, 32.6K; майстер-класи на вихідних, розклад на cookeryschool.com.ua",
+  "11.11.lounge.kyiv": "google 20.12 (ніша, food): чайні церемонії в лаунжі",
+  "dnd_kryzhanyi_lilik_club": "google 20.12 (ніша, games): клуб НРІ (D&D, Cyberpunk RED, Vampire)",
+  "kyblo_che": "google 20.12 (ніша, games): Lore — клуб настільних ігор, Warhammer, Pathfinder",
+  "m87.games": "google 20.12 (ніша, games): НРІ, постер у «БУР Київ» 10.12",
+  "espace_kyiv": "google 20.12 (ніша, games): рольова гра живої дії «Безодня божевілля» 20.02.2027, від 600 грн",
+  "roll_in_life_ua": "google 20.12 (ніша, games): зустрічі НРІ, вул. Іллінська 9 (11.10)",
+  "fainoquiz": "сайт fainoquiz.com/kyiv 20.12 (ніша, games): квіз-франшиза, 22.12 19:00 «Hello 2027» у BRUSSEL, Рогніденська 6/16, 350 грн",
+  "dates.ua": "сайт dates.ua 20.12 (ніша, social): швидкі побачення щонеділі 13:00, ресторан KINTO, бул. Лесі Українки 26, 690 грн",
+  "interesting_kyiv_tours": "сайт interesniy.kiev.ua 20.12 (ніша, tours): бюро «Цікавий Київ», 26 сеансів піших екскурсій на 20.12–10.01, сайт з JSON-LD",
+  "thecitykievua": "сайт the-city.kiev.ua 20.12 (ніша, tours): «Київ – моє улюблене місто», піші екскурсії щовихідних, 400 грн",
+  "sabotage.wine": "сайт sabotage.wine/events 20.12 (ніша, food): дегустації натурального вина, 27.12 18:30 Jura, Межигірська 82, 2850 грн",
+  "badboyliquorstore": "сайт badboy.ua/catalog/events 20.12 (ніша, food): дегустації в Bad Boy Bar, Дніпровська наб. 14К; 24.12 19:00 «Різдвяні коктейлі», 2000 грн",
+  "new_lemon_cookery_school_": "сайт lemon.kiev.ua 20.12 (ніша, food): кондитерська школа, Палладіна 25а; МК на весь день ~13 на місяць, 4200–6200 грн",
+  "vitis_wine_school": "агент 20.12 (ніша, food): дегустації з сомельє в Artania Bar, Хорива 25/12; сайт застарілий",
+  "luk.library": "сайт lukl.kyiv.ua 20.12 (ніша, social): бібліотека Лесі Українки, English Speaking Club щосуботи 11:00, бул. Шамо 2/7 (акаунт не звірено)"
  },
  "rejected": {
   "hey.kyiv": "not_events: міське медіа 54.6K; «топ-10 подій на вихідні» великих подій без @згадок, у листопаді 2026 добірок нема",
@@ -407,30 +568,28 @@
   "english.speakingclub": "dead: онлайн щопонеділка, останній пост 2023",
   "bar_blud": "not_city: Івано-Франківськ",
   "moremusic_club": "not_city: Одеса",
-  "alliance.global.kyiv": "not_events: ЛГБТ-організація; такі спільноти не беремо (Тарас 30.11)"
+  "alliance.global.kyiv": "not_events: ЛГБТ-організація; такі спільноти не беремо (Тарас 30.11)",
+  "giannivino_italia": "not_city: GIANNIVINO у Дніпрі (дегустації 17.12, 23.12); київський — @giannivino_italia_kyiv",
+  "sozanovskiy": "not_events: блог ресторатора; події — у його закладах (гастровечеря 9.01 у 2085 Brewery, див. queue @2085brewery)",
+  "playersgetready": "not_events: видавець психологічних ігор; вечір знайомств 27–28.11 був разовим у @bgrn_kyiv",
+  "lse.ua": "shop_service: мовна школа; розмовні клуби для учнів, відкриті події (Brain Ring) — у Львові",
+  "run_race.ua": "not_events: онлайн-забіги й заїзди з медалями",
+  "store.booklover": "not_city: книгарня в селі Щасливе"
  },
  "threads_seen": [
   "@sky882_1_12/post/DfXs_TRkQYJ"
  ],
  "google_queries": {
-  "\"Київ\" квіз": "2026-11-29",
-  "\"Київ\" мафія": "2026-11-29",
-  "\"Київ\" \"настільні ігри\"": "2026-11-29",
   "\"Київ\" \"щочетверга\" OR \"щоп'ятниці\"": "2026-11-29",
   "\"Київ\" стендап": null,
   "\"Київ\" \"відкритий мікрофон\"": null,
-  "\"Київ\" \"розмовний клуб\"": "2026-11-29",
   "\"Київ\" \"книжковий клуб\"": "2026-11-29",
   "\"Київ\" джем OR \"жива музика\" бар": "2026-11-29",
-  "\"Київ\" \"винна вечеря\" OR дегустація": "2026-11-29",
   "\"Київ\" вечірка бар": null,
   "\"Київ\" \"майстер-клас\" вечір": null,
   "\"Київ\" кінопоказ OR кіноклуб": null,
   "\"Київ\" бранч": null,
-  "\"Київ\" \"біговий клуб\"": null,
-  "\"Київ\" нетворкінг OR знайомства": null,
   "\"Київ\" караоке вечірка": null,
-  "\"Київ\" турнір OR чемпіонат аматорський": null,
   "\"Киев\" квиз OR мафия": null,
   "\"Киев\" \"настольные игры\"": null,
   "\"Київ\" \"події тижня\" OR \"афіша тижня\"": "2026-11-29"
@@ -691,46 +850,12 @@
    "extracted": "2026-11-29",
    "review": null
   },
-  "geekach_center/DgKcVokR0Y1#6": {
-   "account": "geekach_center",
-   "post": "https://www.instagram.com/p/DgKcVokR0Y1/",
-   "title": "Рольова гра «Поклик Ктулху»",
-   "day": "2026-12-25",
-   "starts_at": "2026-12-25T16:30",
-   "ends_at": null,
-   "place": "Geekach, вул. Січових Стрільців, 77",
-   "price": null,
-   "category": "games",
-   "description": "Сесія настільної рольової гри з грудневого розкладу Geekach, 18+; записатися можна вже зараз, опис гри клуб викладе згодом.",
-   "recurring": null,
-   "contact_url": null,
-   "on_prod": false,
-   "extracted": "2026-11-29",
-   "review": null
-  },
   "geekach_center/DgKcVokR0Y1#7": {
    "account": "geekach_center",
    "post": "https://www.instagram.com/p/DgKcVokR0Y1/",
    "title": "Рольова гра «Поклик Ктулху»",
    "day": "2026-12-26",
    "starts_at": "2026-12-26T11:30",
-   "ends_at": null,
-   "place": "Geekach, вул. Січових Стрільців, 77",
-   "price": null,
-   "category": "games",
-   "description": "Сесія настільної рольової гри з грудневого розкладу Geekach, 18+; записатися можна вже зараз, опис гри клуб викладе згодом.",
-   "recurring": null,
-   "contact_url": null,
-   "on_prod": false,
-   "extracted": "2026-11-29",
-   "review": null
-  },
-  "geekach_center/DgKcVokR0Y1#8": {
-   "account": "geekach_center",
-   "post": "https://www.instagram.com/p/DgKcVokR0Y1/",
-   "title": "Рольова гра «Вампіри: Маскарад»",
-   "day": "2026-12-26",
-   "starts_at": "2026-12-26T16:30",
    "ends_at": null,
    "place": "Geekach, вул. Січових Стрільців, 77",
    "price": null,
@@ -757,6 +882,142 @@
    "contact_url": null,
    "on_prod": false,
    "extracted": "2026-11-29",
+   "review": null
+  },
+  "q4u_kyiv/Dg7DCbKoTSq": {
+   "account": "q4u_kyiv",
+   "post": "https://www.instagram.com/p/Dg7DCbKoTSq/",
+   "title": "Музтурнір Vol. 2, гра четверта — квіз Q4U",
+   "day": "2026-12-20",
+   "starts_at": "2026-12-20T17:30",
+   "ends_at": null,
+   "place": "Urban Grill, вул. Хорива, 25/12",
+   "price": "300 грн",
+   "category": "games",
+   "description": "Музичний квіз на 7 раундів про пісні й виконавців різних жанрів; команди 2–8 людей або поодинці, запис у Direct.",
+   "recurring": "приблизно раз на два тижні, нд 17:30",
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-20",
+   "review": null
+  },
+  "quiztime.kyiv/Dg5g_IxR_QF": {
+   "account": "quiztime.kyiv",
+   "post": "https://www.instagram.com/p/Dg5g_IxR_QF/",
+   "title": "Квіз QuizTime",
+   "day": "2026-12-20",
+   "starts_at": "2026-12-20T16:00",
+   "ends_at": null,
+   "place": "ШELTER Stand-Up Club (адреса з афіші), вул. Петра Сагайдачного, 41",
+   "price": null,
+   "category": "games",
+   "description": "Мультимедійний квіз для компаній друзів у стендап-клубі ШELTER, бронь місця в Direct.",
+   "recurring": "кожні 1–2 тижні",
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-20",
+   "review": null
+  },
+  "geekach_center/DhIkmVLowEV": {
+   "account": "geekach_center",
+   "post": "https://www.instagram.com/p/DhIkmVLowEV/",
+   "title": "«Бостонське чаювання» — рольова гра «Вампіри: Маскарад»",
+   "day": "2026-12-26",
+   "starts_at": "2026-12-26T16:30",
+   "ends_at": "2026-12-26T20:30",
+   "place": "Geekach, вул. Січових Стрільців, 77",
+   "price": "700 грн",
+   "category": "games",
+   "description": "Фінальна сесія кампанії «Вампіри: Маскарад» (5-та редакція) для 3–5 гравців 18+, з майстром.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-20",
+   "review": null
+  },
+  "geekach_center/DhDKW6KR3_g": {
+   "account": "geekach_center",
+   "post": "https://www.instagram.com/p/DhDKW6KR3_g/",
+   "title": "«Прадавній кошмар» — рольова гра «Поклик Ктулху»",
+   "day": "2026-12-25",
+   "starts_at": "2026-12-25T16:30",
+   "ends_at": "2026-12-25T20:30",
+   "place": "Geekach, вул. Січових Стрільців, 77",
+   "price": null,
+   "category": "games",
+   "description": "Пригода в настільній рольовій грі «Поклик Ктулху» з майстром, 18+.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-20",
+   "review": null
+  },
+  "igromag_club/DhBCUlfoBie": {
+   "account": "igromag_club",
+   "post": "https://www.instagram.com/p/DhBCUlfoBie/",
+   "title": "Зимовий ярмарок в «Ігромагу»",
+   "day": "2026-12-20",
+   "starts_at": "2026-12-20T13:00",
+   "ends_at": "2026-12-20T18:00",
+   "place": "Ігромаг, вул. Липинського, 4В",
+   "price": "50 грн",
+   "category": "art",
+   "description": "Передсвятковий ярмарок клубу настільних ігор і спільноти митців «Мальовій»: авторський арт, крафт, ігри, збір на ЗСУ.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-20",
+   "review": null
+  },
+  "cult.motive/DgvPg03txAy#2": {
+   "account": "cult.motive",
+   "post": "https://www.instagram.com/p/DgvPg03txAy/",
+   "title": "«Культ знайомств» — вечір швидких побачень",
+   "day": "2026-12-24",
+   "starts_at": "2026-12-24T18:30",
+   "ends_at": "2026-12-24T22:00",
+   "place": "КультМотив, вул. Спаська, 36/31",
+   "price": "650 грн",
+   "category": "social",
+   "description": "Швидкі побачення по 6–7 хвилин, ігри-знайомства, анонімні симпатії й вечірка. Квиток за посиланням у профілі.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-20",
+   "review": null
+  },
+  "cult.motive/DhHvuiwtPlM": {
+   "account": "cult.motive",
+   "post": "https://www.instagram.com/p/DhHvuiwtPlM/",
+   "title": "Jazz Hall Podil — святковий джазовий вечір",
+   "day": "2026-12-25",
+   "starts_at": "2026-12-25T19:00",
+   "ends_at": null,
+   "place": "КультМотив, вул. Спаська, 36/31",
+   "price": null,
+   "category": "music",
+   "description": "Живий джаз, кухня й вино в КультМотиві. Квитки за посиланням у профілі.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-20",
+   "review": null
+  },
+  "cult.motive/DhHvuiwtPlM#2": {
+   "account": "cult.motive",
+   "post": "https://www.instagram.com/p/DhHvuiwtPlM/",
+   "title": "Jazz Hall Podil — святковий джазовий вечір",
+   "day": "2026-12-27",
+   "starts_at": "2026-12-27T18:00",
+   "ends_at": null,
+   "place": "КультМотив, вул. Спаська, 36/31",
+   "price": null,
+   "category": "music",
+   "description": "Живий джаз, кухня й вино в КультМотиві. Квитки за посиланням у профілі.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-20",
    "review": null
   }
  }
