@@ -128,6 +128,9 @@ Everything a client may do is decided in Postgres:
   `discover_index` filters on plain columns first (`ends_at > now()`, the first condition of `is_listed`) and calls
   `sees_address` and `is_pinned` only when they can change the answer (`address_hidden` set, a row in `event_pins`).
   If either helper starts to depend on anything else, change these fast paths with it.
+  `events` has RLS with per-row helpers too, so an invoker RPC that finds the caller's rows (`my_events`) reads
+  `auth.uid()` into a variable first: inline, it expands to `current_setting(...)`, which Postgres will not run before
+  the policy, so `organizer_id = auth.uid()` becomes a scan of every event with `has_event_access` on each row.
 - **Notifications** start in the database. Triggers (new chat message, join request, cancellation or
   rescheduling, a new event from someone you follow, …) call `private.notify_push`. It holds back pushes during
   quiet hours, then `pg_net` POSTs to the `push` edge function. That function picks the recipients and their tokens
