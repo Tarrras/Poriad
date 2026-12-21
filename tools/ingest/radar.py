@@ -13,7 +13,8 @@ import os
 import pathlib
 import re
 
-from .geocode import CITY_BBOX, looks_like_street
+from .geocode import _HOUSE_NUMBER, _STREET_KINDS, CITY_BBOX, canonical_street, looks_like_street
+from .normalize import normalize_name
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 RADAR_DIR = ROOT / "marketing" / "radar"
@@ -71,6 +72,15 @@ def _place_tokens(raw, city: str) -> set[str]:
     return _tokens(name or street)
 
 
+def _street_key(raw, city: str) -> tuple[frozenset, str] | None:
+    """«просп. Українських Героїв, 4» -> ({українських, героїв}, «4»): вулиця без родового слова й номер будинку."""
+    _, street = _place(raw, city)
+    number = _HOUSE_NUMBER.search(street)
+    words = frozenset(w for w in normalize_name(canonical_street(street)).split()
+                      if len(w) >= 4 and w not in _STREET_KINDS and not w[0].isdigit())
+    return (words, re.sub(r"\W", "", number.group(0).lower())) if number and words else None
+
+
 def same_event(a: dict, b: dict, city: str) -> bool:
     """Та сама подія у двох чернетках (її постять заклад, клуб і куратор) або в чернетці й на prod.
 
@@ -84,8 +94,11 @@ def same_event(a: dict, b: dict, city: str) -> bool:
         return False
     pa, pb = _place_tokens(a.get("place"), city), _place_tokens(b.get("place"), city)
     # Місце — лише вкладеністю: «Одеський обласний театр ляльок» і «…обласний центр культури» мають два спільні слова.
+    # Не вклались — та сама вулиця з номером: у кабінеті пишуть лише адресу, без назви закладу («Лямпа» 25.12).
     if pa and pb and not (pa <= pb or pb <= pa):
-        return False
+        sa, sb = _street_key(a.get("place"), city), _street_key(b.get("place"), city)
+        if not (sa and sb and sa[1] == sb[1] and (sa[0] <= sb[0] or sb[0] <= sa[0])):
+            return False
     return _titles_agree(_tokens(a.get("title") or ""), _tokens(b.get("title") or "")) or bool(ta and ta == tb and pa and pb)
 
 

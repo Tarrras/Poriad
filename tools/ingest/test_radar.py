@@ -78,6 +78,18 @@ class RadarTests(unittest.TestCase):
         assert [r["url"] for r in raw] == ["https://www.instagram.com/p/B/"], raw
         assert report["skipped"] == {"ON_PROD": 1}, report
 
+    def test_cabinet_event_with_bare_address(self):
+        """У кабінеті часто пишуть лише адресу без назви закладу: тоді звіряємо вулицю й номер будинку."""
+        events = {"lampa/X": {"title": "«Від Дунаю до Бога»: кутя з істориком", "day": "2026-12-25",
+                              "starts_at": "2026-12-25T18:00", "post": "https://www.instagram.com/p/X/",
+                              "place": "Дегустаційна зала «Лямпа», просп. Українських Героїв, 4"}}
+        row = lambda address: [{"title": "КУТЯ від Дунаю до Бога — лекція-дегустація", "urls": [],
+                                "starts_at": "2026-12-25T18:00", "address": address}]
+        assert radar.prod_matches(events, row("проспект Українських Героїв, 4"), "Одеса") == {
+            "lampa/X": "КУТЯ від Дунаю до Бога — лекція-дегустація"}
+        assert radar.prod_matches(events, row("проспект Українських Героїв, 16"), "Одеса") == {}
+        assert radar.prod_matches(events, row("вулиця Грецька, 4"), "Одеса") == {}
+
     def test_one_event_one_draft(self):
         def ev(account, title, place, at="2026-12-09T19:00", **kw):
             return {"account": account, "title": title, "place": place, "day": at[:10], "starts_at": at,
