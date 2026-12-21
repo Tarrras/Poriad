@@ -113,7 +113,8 @@
    "source": "google: \"Київ\" квіз: Q4U - Квіз для тебе",
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
-   "last_event_post": "Dg7DCbKoTSq"
+   "last_event_post": "Dg7DCbKoTSq",
+   "events_checked": "2026-12-21"
   },
   "quiztime.kyiv": {
    "net": "ig",
@@ -131,7 +132,8 @@
    "source": "google: \"Київ\" квіз: «Перший квіз 2026 року, КІНОКВІЗ»",
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
-   "last_event_post": "DhAbgNPhq8g"
+   "last_event_post": "DhAbgNPhq8g",
+   "events_checked": "2026-12-21"
   },
   "geekach_center": {
    "net": "ig",
@@ -149,7 +151,8 @@
    "source": "google: \"Київ\" \"настільні ігри\": Клуб настільних ігор Geekach",
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
-   "last_event_post": "DhIkmVLowEV"
+   "last_event_post": "DhIkmVLowEV",
+   "events_checked": "2026-12-21"
   },
   "cbgames_kyiv": {
    "net": "ig",
@@ -187,7 +190,8 @@
    "source": "google: \"Київ\" \"книжковий клуб\": книжковий клуб «книжкові пліткарки»",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "last_event_post": "DgRt4t5lRCd"
+   "last_event_post": "DhGS1WljYNp",
+   "events_checked": "2026-12-21"
   },
   "thekyivhills": {
    "net": "ig",
@@ -263,7 +267,8 @@
    "source": "google: \"Київ\" \"настільні ігри\": Клуб настільних ігор · Kyiv",
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
-   "last_event_post": "DhBCUlfoBie"
+   "last_event_post": "DhBCUlfoBie",
+   "events_checked": "2026-12-21"
   },
   "kyivbookclub": {
    "net": "ig",
@@ -280,7 +285,9 @@
    "evidence": "біо: «19/12/2026 — «Кореспондентка» Еванс (онлайн) | 12/12/2026 — «Випишемо вам кота» Ішіди Шьо (вживу)»",
    "source": "google: \"Київ\" \"книжковий клуб\": Книжковий клуб у Києві",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "events_checked": "2026-12-21",
+   "last_event_post": "DhLUc2FuyXk"
   },
   "delulu_community": {
    "net": "ig",
@@ -336,7 +343,9 @@
    "evidence": "https://www.instagram.com/p/DgCbuOghUvt/ — 22.11 вечір з @irina_gatun за келихом вина VITICCIO; DewXGYYuOeG — п'ятнична дегустація вина",
    "source": "google: \"Київ\" \"винна вечеря\" OR дегустація: «Дегустація вина в KULDIM! Ідеальний вечір п'ятниці»",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "events_checked": "2026-12-21",
+   "last_event_post": "DhMw_ERo8Rr"
   },
   "wekyivcafe": {
    "net": "ig",
@@ -430,7 +439,9 @@
    "evidence": "https://www.instagram.com/p/DfzQyFPNw23/ — закріп 16.11: сб 26.12 12:00 різдвяна відкрита зустріч і МК, 800 грн, передоплата, місце «повідомлю згодом»; De7fpeNOPBl — обговорення 25.10",
    "source": "google: \"Київ\" \"книжковий клуб\": Книжковий цвіт | book club | Київ",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "events_checked": "2026-12-21",
+   "last_event_post": "DhF-4KPApRR"
   },
   "32jazzclub": {
    "net": "ig",
@@ -488,7 +499,8 @@
    "source": "google: site:instagram.com Київ «події тижня»: «Події тижня. Квитки на події за посиланням в шапці»",
    "first_seen": "2026-12-20",
    "checked": "2026-12-20",
-   "last_event_post": "DhHvuiwtPlM"
+   "last_event_post": "DhNF_WkhY2K",
+   "events_checked": "2026-12-21"
   },
   "guanyin_cha": {
    "net": "ig",
@@ -1143,35 +1155,35 @@
   "geekach_center/DhIkmVLowEV": {
    "account": "geekach_center",
    "post": "https://www.instagram.com/p/DhIkmVLowEV/",
-   "title": "«Бостонське чаювання» — рольова гра «Вампіри: Маскарад»",
+   "title": "Рольова гра «Вампіри: Маскарад»: «Бостонське чаювання»",
    "day": "2026-12-26",
    "starts_at": "2026-12-26T16:30",
    "ends_at": "2026-12-26T20:30",
-   "place": "Geekach, вул. Січових Стрільців, 77",
+   "place": "Клуб настільних ігор Geekach, вул. Січових Стрільців, 77",
    "price": "700 грн",
    "category": "games",
-   "description": "Фінальна сесія кампанії «Вампіри: Маскарад» (5-та редакція) для 3–5 гравців 18+, з майстром.",
+   "description": "Фінальна сесія пригоди за системою Vampire: The Masquerade 5E з майстром Олесем; 18+, 3–5 гравців, запис через підтримку центру в Telegram.",
    "recurring": null,
    "contact_url": null,
    "on_prod": false,
-   "extracted": "2026-12-20",
+   "extracted": "2026-12-21",
    "review": null
   },
   "geekach_center/DhDKW6KR3_g": {
    "account": "geekach_center",
    "post": "https://www.instagram.com/p/DhDKW6KR3_g/",
-   "title": "«Прадавній кошмар» — рольова гра «Поклик Ктулху»",
+   "title": "Рольова гра «Поклик Ктулху»: «Прадавній кошмар»",
    "day": "2026-12-25",
    "starts_at": "2026-12-25T16:30",
    "ends_at": "2026-12-25T20:30",
-   "place": "Geekach, вул. Січових Стрільців, 77",
-   "price": null,
+   "place": "Клуб настільних ігор Geekach, вул. Січових Стрільців, 77",
+   "price": "700 грн",
    "category": "games",
-   "description": "Пригода в настільній рольовій грі «Поклик Ктулху» з майстром, 18+.",
+   "description": "Настільна рольова пригода за системою Call of Cthulhu 7E з майстром Олесем; 18+, 3–5 гравців, запис через підтримку центру в Telegram або в директ.",
    "recurring": null,
    "contact_url": null,
    "on_prod": false,
-   "extracted": "2026-12-20",
+   "extracted": "2026-12-21",
    "review": null
   },
   "igromag_club/DhBCUlfoBie": {
@@ -1288,6 +1300,23 @@
    "category": "games",
    "description": "Турнір зі спортивного покеру в клубі настільних ігор: лише рейтинг і фішки, без грошових ставок. Грають щоп'ятниці; час і запис — у Telegram-боті клубу.",
    "recurring": "щоп'ятниці",
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-21",
+   "review": null
+  },
+  "knyzhkovyi.tsvit/Dg8MnPjN6wW": {
+   "account": "knyzhkovyi.tsvit",
+   "post": "https://www.instagram.com/p/Dg8MnPjN6wW/",
+   "title": "Різдвяна зустріч книжкового клубу «Книжковий цвіт»",
+   "day": "2026-12-26",
+   "starts_at": "2026-12-26T12:00",
+   "ends_at": null,
+   "place": "Книгарня-кав'ярня «Простір на Вознесенському», Вознесенський узвіз, 23-А",
+   "price": null,
+   "category": "social",
+   "description": "Обговорення книжки «Будь-який троп тільки не з тобою», какао й декорування свічок власноруч; запис у директ.",
+   "recurring": null,
    "contact_url": null,
    "on_prod": false,
    "extracted": "2026-12-21",

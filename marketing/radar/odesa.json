@@ -199,7 +199,9 @@
    "cadence": "unknown",
    "signup": "unknown",
    "note": "сумнів: власних подій у стрічці не видно — можливо, лише в сторіз; відкинути як no_open_events?",
-   "evidence": "https://www.instagram.com/p/DgZgDYcvQl3/ — 3.12: найновіші 7 постів лише знижки й запрошення в книгарню, події з датою не видно"
+   "evidence": "https://www.instagram.com/p/DgZgDYcvQl3/ — 3.12: найновіші 7 постів лише знижки й запрошення в книгарню, події з датою не видно",
+   "events_checked": "2026-12-21",
+   "last_event_post": "DhGGAN3SewZ"
   },
   "knyharnia_ye.odesa": {
    "net": "ig",
@@ -218,7 +220,9 @@
    "cadence": "unknown",
    "signup": "unknown",
    "note": "сумнів: доказу з датою нема — потрібно відкрити пости",
-   "evidence": "https://www.instagram.com/p/DgcP53SRjMk/ — 3.12: сітка без підписів у alt, подію з датою не підтверджено"
+   "evidence": "https://www.instagram.com/p/DgcP53SRjMk/ — 3.12: сітка без підписів у alt, подію з датою не підтверджено",
+   "events_checked": "2026-12-21",
+   "last_event_post": "DhGAiA9RsBY"
   },
   "monkey.pub_": {
    "net": "ig",
@@ -236,7 +240,9 @@
    "cadence": "unknown",
    "signup": "unknown",
    "note": "сумнів: подій у стрічці не видно; відкинути як no_open_events?",
-   "evidence": "https://www.instagram.com/p/DgFvRdANRfZ/ — 3.12: найновіші 7 постів про меню, події з датою не видно"
+   "evidence": "https://www.instagram.com/p/DgFvRdANRfZ/ — 3.12: найновіші 7 постів про меню, події з датою не видно",
+   "events_checked": "2026-12-21",
+   "last_event_post": "DhLVt43Deyy"
   },
   "maman.rest": {
    "net": "ig",
@@ -494,7 +500,9 @@
    ],
    "cadence": "monthly",
    "signup": "telegram",
-   "evidence": "https://www.instagram.com/p/DfmZ8oMRCKy/ — 6.12 о 18:00 офлайн-обговорення «Булер» у книгарні-кав'ярні"
+   "evidence": "https://www.instagram.com/p/DfmZ8oMRCKy/ — 6.12 о 18:00 офлайн-обговорення «Булер» у книгарні-кав'ярні",
+   "events_checked": "2026-12-21",
+   "last_event_post": "Dg4Mt_JNvAX"
   },
   "delulu.bookclub": {
    "net": "ig",
@@ -546,7 +554,8 @@
    "cadence": "weekly",
    "signup": "walk-in",
    "evidence": "https://www.instagram.com/p/DgrsfUkOy5G/ — «в цей четвер 10.12 о 7:00 біля кафе «Крим» збираємось»",
-   "last_event_post": "DhBgWTToVr9"
+   "last_event_post": "DhBgWTToVr9",
+   "events_checked": "2026-12-21"
   },
   "poskotrunclub": {
    "net": "ig",
@@ -659,7 +668,9 @@
    "cadence": "irregular",
    "signup": "unknown",
    "evidence": "https://www.instagram.com/p/DgmoqvAtlW2/ — пости про ретрит і подорожі (06.12); міських подій з датою не видно",
-   "note": "сумнів: здебільшого жіночі подорожі-ретрити, а не події в місті"
+   "note": "сумнів: здебільшого жіночі подорожі-ретрити, а не події в місті",
+   "events_checked": "2026-12-21",
+   "last_event_post": "DhNKPiJDbZ0"
   },
   "soul.sisters.space": {
    "net": "ig",
@@ -766,18 +777,22 @@
    "priority": "B",
    "source": "теги bryk.space",
    "first_seen": "2026-11-27",
-   "checked": "2026-11-27"
+   "checked": "2026-11-27",
+   "events_checked": "2026-12-21",
+   "last_event_post": "DhA1yhPCDDn"
   },
   "psy.oleksa": {
    "net": "threads",
    "kind": "person",
    "what": "Збирає зустріч «карта бажань» на 6–10 дівчат",
    "followers": null,
-   "last_post": "2026-11-25",
+   "last_post": "2026-10-21",
    "priority": "C",
    "source": "threads-пошук",
    "first_seen": "2026-11-27",
-   "checked": "2026-11-27"
+   "checked": "2026-11-27",
+   "events_checked": "2026-12-21",
+   "last_event_post": "Dew6MT7MPit"
   },
   "talkies.space": {
    "net": "ig",
@@ -843,7 +858,9 @@
     "workshop"
    ],
    "cadence": "irregular",
-   "signup": "walk-in"
+   "signup": "walk-in",
+   "events_checked": "2026-12-21",
+   "last_event_post": "DhLBjpeo_RX"
   },
   "americahouse_odesa": {
    "net": "ig",
@@ -892,7 +909,9 @@
     "workshop"
    ],
    "cadence": "irregular",
-   "signup": "unknown"
+   "signup": "unknown",
+   "events_checked": "2026-12-21",
+   "last_event_post": "DhF1f13I5Az"
   },
   "svitlo.ceramics.studio": {
    "net": "ig",
@@ -949,7 +968,9 @@
    ],
    "cadence": "monthly",
    "signup": "walk-in",
-   "evidence": "https://www.instagram.com/p/Dg-o_NABMf3/ — виставка «Ненадійний оповідач» Юлії Данилевської, 4 проєкти, триває"
+   "evidence": "https://www.instagram.com/p/Dg-o_NABMf3/ — виставка «Ненадійний оповідач» Юлії Данилевської, 4 проєкти, триває",
+   "events_checked": "2026-12-21",
+   "last_event_post": "DhGB2SGtdy0"
   },
   "nachasi.space": {
    "net": "ig",
@@ -978,7 +999,9 @@
    "priority": "B",
    "source": "queue",
    "first_seen": "2026-11-27",
-   "checked": "2026-11-27"
+   "checked": "2026-11-27",
+   "events_checked": "2026-12-21",
+   "last_event_post": "DhNC3aUCqit"
   },
   "12monkeys.odesa": {
    "net": "ig",
@@ -1045,7 +1068,9 @@
    ],
    "cadence": "irregular",
    "signup": "walk-in",
-   "evidence": "https://www.instagram.com/p/DfRkjGHxvq8/ — 12–13.12 святковий маркет подарунків «Гешефт», два дні живих концертів"
+   "evidence": "https://www.instagram.com/p/DfRkjGHxvq8/ — 12–13.12 святковий маркет подарунків «Гешефт», два дні живих концертів",
+   "events_checked": "2026-12-21",
+   "last_event_post": "DhGfq-iEysq"
   },
   "arthur_euphoria": {
    "net": "ig",
@@ -1266,23 +1291,6 @@
    "first_seen": "2026-11-27",
    "checked": "2026-11-27"
   },
-  "vdh.mafia.odesa": {
-   "kind": "club",
-   "what": "Мафія «Легенди Молдаванки» в закладі «Видихай»; ігри щочетверга й щосуботи 16:00–20:00, бронь у дірект чи телефоном",
-   "formats": [
-    "mafia"
-   ],
-   "cadence": "weekly",
-   "signup": "direct",
-   "evidence": "біо: «Четвер та Субота | 16:00 - 20:00 | Бронь у Direct»; https://www.instagram.com/p/DgX8z0Gjaj-/ — колаб з @vdh.od: 3.12 (чт) 17:00–21:00, 500 грн",
-   "followers": 78,
-   "last_post": "2026-11-30",
-   "priority": "C",
-   "net": "ig",
-   "source": "google: \"Одеса\" мафія: «Одеса засинає. Мафія прокидається»",
-   "first_seen": "2026-11-27",
-   "checked": "2026-12-03"
-  },
   "perron7_jazz_club": {
    "kind": "venue",
    "what": "Джаз-клуб «Перон №7» в атмосфері комуналки, пр. Українських Героїв; джаз, блюз, рок-н-рол і імерсивні вистави кілька разів на тиждень",
@@ -1334,7 +1342,9 @@
    "net": "ig",
    "source": "google: \"Одеса\" \"книжковий клуб\": Книжковий клуб Chapters",
    "first_seen": "2026-11-27",
-   "checked": "2026-11-27"
+   "checked": "2026-11-27",
+   "events_checked": "2026-12-21",
+   "last_event_post": "DgaOMXKR_Iu"
   },
   "book.therapy.odesa": {
    "kind": "community",
@@ -1351,7 +1361,9 @@
    "net": "ig",
    "source": "suspilne 21–22.11: «Книготерапія», читання разом, 21.11 16:10, вхід вільний; google: книготерапія Одеса",
    "first_seen": "2026-11-27",
-   "checked": "2026-11-27"
+   "checked": "2026-11-27",
+   "events_checked": "2026-12-21",
+   "last_event_post": "DhGdeXECYOr"
   },
   "exit.art.club": {
    "kind": "venue",
@@ -1614,7 +1626,9 @@
    "priority": "B",
    "source": "google: \"Одеса\" нетворкінг OR знайомства: «ІВЕНТИ | НЕТВОРКІНГ | ОДЕСА»",
    "first_seen": "2026-12-02",
-   "checked": "2026-12-02"
+   "checked": "2026-12-02",
+   "events_checked": "2026-12-21",
+   "last_event_post": "DhKxtCfoHYC"
   },
   "liampazal": {
    "net": "ig",
@@ -1632,7 +1646,9 @@
    "priority": "C",
    "source": "google: \"Одеса\" \"винна вечеря\" OR дегустація: Лямпа Дегустаційна",
    "first_seen": "2026-12-02",
-   "checked": "2026-12-02"
+   "checked": "2026-12-02",
+   "events_checked": "2026-12-21",
+   "last_event_post": "DhM9t8NCl5f"
   },
   "soup.station": {
    "net": "ig",
@@ -1667,7 +1683,9 @@
    "priority": "C",
    "source": "google: \"Одеса\" \"майстер-клас\" вечір: LexArt простір, майстер-класи",
    "first_seen": "2026-12-02",
-   "checked": "2026-12-02"
+   "checked": "2026-12-02",
+   "events_checked": "2026-12-21",
+   "last_event_post": "DhBCvz-NoP1"
   },
   "odesa.it.family": {
    "net": "ig",
@@ -1868,7 +1886,9 @@
    "source": "google: \"Одеса\" нетворкінг OR знайомства: Serbina Community, нетворкінги й бранчі, 22.11 12:00, 1.2K",
    "net": "ig",
    "first_seen": "2026-12-03",
-   "checked": "2026-12-18"
+   "checked": "2026-12-18",
+   "events_checked": "2026-12-21",
+   "last_event_post": "DhJLsiCNe3Z"
   },
   "oounb.grushevsky": {
    "kind": "culture",
@@ -1902,7 +1922,9 @@
    "source": "google: \"Одеса\" нетворкінг OR знайомства: «Одеський нетворкінг 5.0» 31.10 13:00, Італійська 12, 150+",
    "net": "ig",
    "first_seen": "2026-12-03",
-   "checked": "2026-12-03"
+   "checked": "2026-12-03",
+   "events_checked": "2026-12-21",
+   "last_event_post": "DhKmmPGowpT"
   },
   "shibbar.odesa": {
    "kind": "venue",
@@ -2404,7 +2426,9 @@
    "note": "сумнів: не видно, чи події відкриті тим, хто не резидент клубу (членство)",
    "source": "threads: відповіді (olgayermulenko «порадьте бізнес клуб»)",
    "first_seen": "2026-12-21",
-   "checked": "2026-12-21"
+   "checked": "2026-12-21",
+   "events_checked": "2026-12-21",
+   "last_event_post": "DhKz65YiED8"
   },
   "vinologist_ua": {
    "net": "ig",
@@ -2842,7 +2866,8 @@
   "hrushevsky.restaurant": "not_city: ресторан «Грушевський», Львів (передано в радар Львова)",
   "kilinski.restaurant": "not_city: ресторан Kilinski, Львів (передано в радар Львова)",
   "lighthouse_as": "duplicate: простір і фотостудія, свої заходи веде основний @light.event_ (біо)",
-  "juli.etmusic": "duplicate: особистий акаунт засновниці, квартирники анонсує основний @musicalspace.ua"
+  "juli.etmusic": "duplicate: особистий акаунт засновниці, квартирники анонсує основний @musicalspace.ua",
+  "vdh.mafia.odesa": "dead: сторінка недоступна 21.12 («Sorry, this page isn't available»)"
  },
  "threads_seen": [
   "@kattyyaa.m/post/Deyp5FUiI_g",
@@ -4370,6 +4395,108 @@
    "price": "150 грн",
    "category": "music",
    "description": "Новорічний виступ Станіслава Подлипського в музичному просторі «Фрегат»: знайомі історії й душевні акорди, внесок у спільну справу 150 грн.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-21",
+   "review": null
+  },
+  "weartmuseum/DhNC3aUCqit": {
+   "account": "weartmuseum",
+   "post": "https://www.instagram.com/p/DhNC3aUCqit/",
+   "title": "Лекція «Жінка і таємниця каменю. Рене Пюїссан та Van Cleef & Arpels»",
+   "day": "2026-12-26",
+   "starts_at": "2026-12-26T14:00",
+   "ends_at": null,
+   "place": "Музей західного та східного мистецтва, вул. Італійська, 9",
+   "price": "200 грн",
+   "category": "art",
+   "description": "Музейна лекція Авеліни Цеховалової про ювелірний дім Van Cleef & Arpels і Рене Пюїссан; студентам і пенсіонерам знижка 50%, бронювання в особистих.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-21",
+   "review": null
+  },
+  "liampazal/DhM9t8NCl5f": {
+   "account": "liampazal",
+   "post": "https://www.instagram.com/p/DhM9t8NCl5f/",
+   "title": "«Від Дунаю до Бога»: кутя з істориком Володимиром Полтораком",
+   "day": "2026-12-25",
+   "starts_at": "2026-12-25T18:00",
+   "ends_at": null,
+   "place": "Дегустаційна зала «Лямпа», просп. Українських Героїв, 4",
+   "price": null,
+   "category": "food",
+   "description": "Історик Володимир Полторак розповідає про традиції куті в Одеській області; разом готуємо й куштуємо кілька видів куті, є глінтвейн. Бронювання в особистих.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-21",
+   "review": null
+  },
+  "starylev.yevropeiska/DhGGAN3SewZ": {
+   "account": "starylev.yevropeiska",
+   "post": "https://www.instagram.com/p/DhGGAN3SewZ/",
+   "title": "Колажування карти бажань",
+   "day": "2026-12-27",
+   "starts_at": "2026-12-27T15:00",
+   "ends_at": null,
+   "place": "Книгарня-кав'ярня Старого Лева, вул. Європейська, 2",
+   "price": "300 грн",
+   "category": "art",
+   "description": "Творча зустріч: вирізаємо, клеїмо й складаємо власний vision board на новий рік. Кількість місць обмежена.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-21",
+   "review": null
+  },
+  "odesa.networking/DhGR4oxRWJG": {
+   "account": "odesa.networking",
+   "post": "https://www.instagram.com/p/DhGR4oxRWJG/",
+   "title": "Одеський нетворкінг 6.0: підсумки року",
+   "day": "2026-12-26",
+   "starts_at": "2026-12-26T13:00",
+   "ends_at": null,
+   "place": "вул. Італійська, 12",
+   "price": null,
+   "category": "social",
+   "description": "Нетворкінг підприємців, експертів і творців: підсумки року й наміри на 2027-й. Час — з біо акаунта, квитки через @odesa.networking.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-21",
+   "review": null
+  },
+  "synergate_ua/DgXJj1bxkKK#1": {
+   "account": "synergate_ua",
+   "post": "https://www.instagram.com/p/DgXJj1bxkKK/",
+   "title": "Кава з психологом",
+   "day": "2026-12-27",
+   "starts_at": "2026-12-27T15:00",
+   "ends_at": "2026-12-27T18:00",
+   "place": "Бізнес-клуб SYNERGATE, вул. Канатна, 22",
+   "price": "500 грн",
+   "category": "social",
+   "description": "Відкрита для гостей зустріч за кавою з психологом у бізнес-клубі SYNERGATE, з афіші клубу на грудень.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-21",
+   "review": null
+  },
+  "synergate_ua/DgXJj1bxkKK#2": {
+   "account": "synergate_ua",
+   "post": "https://www.instagram.com/p/DgXJj1bxkKK/",
+   "title": "Afterparty «Новий рік»",
+   "day": "2027-01-01",
+   "starts_at": "2027-01-01T17:00",
+   "ends_at": "2027-01-01T22:00",
+   "place": "Бізнес-клуб SYNERGATE, вул. Канатна, 22",
+   "price": "1500 грн",
+   "category": "social",
+   "description": "Новорічна вечірка бізнес-клубу SYNERGATE, відкрита для гостей; на перший візит знижка 1000 грн.",
    "recurring": null,
    "contact_url": null,
    "on_prod": false,

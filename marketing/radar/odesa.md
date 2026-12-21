@@ -1,10 +1,10 @@
 # Радар організаторів: Одеса
 
-Оновлено 2026-12-21. Живих акаунтів 143, кураторів 2, у черзі на перевірку 33, відкинуто 152. Файл генерує скіл organizer-radar з `odesa.json`, руками не правити.
+Оновлено 2026-12-21. Живих акаунтів 142, кураторів 2, у черзі на перевірку 33, відкинуто 153. Файл генерує скіл organizer-radar з `odesa.json`, руками не правити.
 
 ## Чернетки подій
 
-Усього 88, повних (назва, час, місце) 66, уже на prod 1, перевірено 21, з помилками 4. Позначайте в odesa.json поле review: «ok» або «помилка: …».
+Усього 94, повних (назва, час, місце) 72, уже на prod 1, перевірено 21, з помилками 4. Позначайте в odesa.json поле review: «ok» або «помилка: …».
 
 | Коли | Подія | Де | Ціна | Хто | Повна | На prod |
 |---|---|---|---|---|---|---|
@@ -16,12 +16,15 @@
 | 2026-12-24, час ? | [Різдвяний гала-концерт](https://www.instagram.com/p/DgfCBqXNVVx/) | Porto-Franco, вул. Рішельєвська, 9а (заклад акаунта) | — | @porto.franco.odesa | ні | ні |
 | 2026-12-24 19:15 | [Різдвяний квіз для початківців](https://www.instagram.com/p/DhLdAKsR-0B/) | Кафе Unit, вул. Тираспольська, 22 | 250 грн | @lampquiz | так | ні |
 | 2026-12-25 13:00 | [Спільна коляда](https://www.instagram.com/p/Dgcd9uWiAhE/) | перетин вул. Ланжеронівської та Рішельєвської | — | @uzberezhzhia.svobody | так | ні |
+| 2026-12-25 18:00 | [«Від Дунаю до Бога»: кутя з істориком Володимиром Полтораком](https://www.instagram.com/p/DhM9t8NCl5f/) | Дегустаційна зала «Лямпа», просп. Українських Героїв, 4 | — | @liampazal | так | ні |
 | 2026-12-25 18:30 | [Гумористично-детективне шоу «Крайм Тайм»](https://www.instagram.com/p/Dg7NBfzxWiR/) | Стендап-клуб «Вирій», вул. Дерибасівська, 33 (Пасаж, винний бар «Порт», 2 поверх) | 250 грн | @vyriy_standup | так | ні |
 | 2026-12-25 19:00 | [Блюз на Різдво](https://www.instagram.com/p/DgIoYdnDSWm/) | Горище джаз-клубу «Перон №7», пр-т Українських Героїв 16 | — | @perron7_jazz_club | так | ні |
 | 2026-12-25 19:30 | [Kyiv Jazz Quintet: різдвяний джаз](https://www.instagram.com/p/DhIujD_t8h-/) | Mainstream Jazz Club, Аркадійська алея 1А, −1 поверх Spatium Hotel | 750 грн | @mainstream.jazz.club | так | ні |
 | 2026-12-26, час ? (щосуботи) | [Гра в мафію Одеської мафії в Stella Residence](https://www.instagram.com/odesa.mafia/) | Stella Residence Club (з біо) | — | @odesa.mafia | ні | ні |
 | 2026-12-26, час ? | [Різдвяні мелодії: Гаваї, Новий Орлеан, Чикаго, Неаполь](https://www.instagram.com/p/Dg_x6LgBy9f/) | Горище джаз-клубу «Перон №7», пр-т Українських Героїв 16 | — | @perron7_jazz_club | ні | ні |
 | 2026-12-26 12:00 | [Святкова арттерапія](https://www.instagram.com/p/DgPaoylkaYN/) | Генуезька 5 | 1250 грн | @light.event_ | так | ні |
+| 2026-12-26 13:00 | [Одеський нетворкінг 6.0: підсумки року](https://www.instagram.com/p/DhGR4oxRWJG/) | вул. Італійська, 12 | — | @odesa.networking | так | ні |
+| 2026-12-26 14:00 | [Лекція «Жінка і таємниця каменю. Рене Пюїссан та Van Cleef & Arpels»](https://www.instagram.com/p/DhNC3aUCqit/) | Музей західного та східного мистецтва, вул. Італійська, 9 | 200 грн | @weartmuseum | так | ні |
 | 2026-12-26 15:00 | [Книжковий клуб «Літературний чай»: «Чорти»](https://www.instagram.com/p/DgXtlj9NX0T/) | Книгарня-кав'ярня «Паперове життя», вул. Грецька, 7 | 400 грн | @bookishtea.club | так | ні |
 | 2026-12-26 16:00 | [Вюсал Талибов: сольна перевірка](https://www.instagram.com/p/DhKt9WFxxHO/) | Стендап-клуб «Вирій», Пасаж, вул. Преображенська, 34 (бар «Порт», другий поверх) | 250 грн | @vyriy_standup | так | ні |
 | 2026-12-26 16:30 | [Новорічний арт-вечір: розпис гіпсових форм](https://www.instagram.com/p/DhL55RijQgD/) | «У Дворі Праворуч», вул. Європейська, 20 | донат від 400 грн | @u_dvori_pravoruch | так | ні |
@@ -33,6 +36,8 @@
 | 2026-12-27, час ? | [Таємний Санта](https://www.instagram.com/p/Df6tOabO9t7/) | Простір Лайтхаус (@lighthouse_as), де ком'юніті проводить заходи (з біо акаунта) | — | @light.event_ | ні | ні |
 | 2026-12-27, час ? (щонеділі) | [Гра в мафію Одеської мафії в Maman](https://www.instagram.com/odesa.mafia/) | Ресторан Maman (з біо) | — | @odesa.mafia | ні | ні |
 | 2026-12-27, час ? | [Арт-сніданок: дофамінова ваза-цукерниця](https://www.instagram.com/p/DhHz1t_gEHa/) | в центрі міста | 1700 грн | @soul.sisters.space | ні | ні |
+| 2026-12-27 15:00 | [Колажування карти бажань](https://www.instagram.com/p/DhGGAN3SewZ/) | Книгарня-кав'ярня Старого Лева, вул. Європейська, 2 | 300 грн | @starylev.yevropeiska | так | ні |
+| 2026-12-27 15:00 | [Кава з психологом](https://www.instagram.com/p/DgXJj1bxkKK/) | Бізнес-клуб SYNERGATE, вул. Канатна, 22 | 500 грн | @synergate_ua | так | ні |
 | 2026-12-27 16:00 | [Футбольний вечір: трансляції Англійської Прем'єр-ліги](https://www.instagram.com/p/DhM8hebEU_2/) | Tref Beer Hub, Люстдорфська дорога, 55з | — | @tref_beer_hub | так | ні |
 | 2026-12-27 16:30 | [Арт-майстер-клас «Картина бажання»](https://www.instagram.com/p/DhIyGTZAXmR/) | Secret kava, вул. Канатна, 100/4 | 1000 грн | @secret_kava | так | ні |
 | 2026-12-27 18:00 | [Великий різдвяний стендап](https://www.instagram.com/p/DhF2xXcRia2/) | Стендап-клуб «Вирій», Пасаж, вул. Преображенська, 34 (бар «Порт», другий поверх) | 400 грн | @vyriy_standup | так | ні |
@@ -41,6 +46,7 @@
 | 2026-12-31, час ? | [Новорічна ніч у BEERTEKA з «Дітьми Фіделя»](https://www.instagram.com/p/DgZx_M0oAmk/) | BEERTEKA, вул. Генуезька, 5/2 (з біо) | — | @beerteka.craft | ні | ні |
 | 2026-12-31 20:00 | [Новорічний квартирник у Пероні №7](https://www.instagram.com/p/Df1K74pjdTf/) | Джаз-клуб «Перон №7», пр-т Українських Героїв 16 | від 2000 грн | @perron7_jazz_club | так | ні |
 | 2026-12-31 22:00 | [Новорічна ніч VECHIRKA × REEF](https://www.instagram.com/p/DgcXhf0CN0_/) | Ресторан REEF, Premier Hotel Odesa | — | @vechirka_od | так | ні |
+| 2027-01-01 17:00 | [Afterparty «Новий рік»](https://www.instagram.com/p/DgXJj1bxkKK/) | Бізнес-клуб SYNERGATE, вул. Канатна, 22 | 1500 грн | @synergate_ua | так | ні |
 | 2027-01-10 12:00 | [Книжковий клуб ACOTAR: «Двір розколотої гармонії»](https://www.instagram.com/p/DhDsZ-ytaDw/) | Книгарня-кав'ярня «Паперове життя», вул. Грецька, 7 | 350 грн | @paper_life_od | так | ні |
 | 2027-01-10 14:00 (раз на місяць) | [Книжковий клуб: «Різдво Еркюля Пуаро» і «Різдвяна скринька»](https://www.instagram.com/book.zagovor/) | — | донат 200 грн | @book.zagovor | ні | ні |
 
@@ -161,7 +167,6 @@
 | [@chapters.od](https://instagram.com/chapters.od) | Книжковий клуб Chapters, офлайн-зустрічі з кавою; раз на місяць обговорюють книгу, обрану голосуванням | щомісяця · book_club | 131 | 2026-11-22 | C | [пост](https://www.instagram.com/p/DgCwT8pxLp6/) |
 | [@dolinizh](https://instagram.com/dolinizh) | «долініж» — квартирники для творчої молоді в America House: відкрита сцена, вірші, музика; раз на 1–2 місяці | нерегулярно · music, talk_club | 118 | 2026-12-02 | C | [пост](https://www.instagram.com/p/DgdNZR7Eb4i/) |
 | [@music.brave.od](https://instagram.com/music.brave.od) | Відкритий мікрофон для музикантів MUSIC BRAVE; збори майже щотижня, 14+ випусків, зокрема в @exit.art.club | нерегулярно · music | 90 | 2026-11-18 | C | [пост](https://www.instagram.com/p/Df5NJqQufD5/) |
-| [@vdh.mafia.odesa](https://instagram.com/vdh.mafia.odesa) | Мафія «Легенди Молдаванки» в закладі «Видихай»; ігри щочетверга й щосуботи 16:00–20:00, бронь у дірект чи телефоном | щотижня · mafia | 78 | 2026-11-30 | C | біо |
 | [@048padel](https://instagram.com/048padel) | Падел-ком'юніті 048; відкриті ігри й турніри-серії (американо) щотижня на кортах міста, запис у Telegram | щотижня · sport | 71 | 2026-12-19 | C | [пост](https://www.instagram.com/p/Dg3MGhuxf6W/) |
 | [@delulu.bookclub](https://instagram.com/delulu.bookclub) | Delulu Readers Club, книжковий клуб fantasy/romance; зустрічі раз на місяць у @paper_life_od, обговорення + стразування | щомісяця · book_club | 70 | 2026-12-03 | C | [пост](https://www.instagram.com/p/DfcC-w2xHAI/) |
 | [@bookapism.club](https://instagram.com/bookapism.club) | Камерний книжковий клуб; невеликі зустрічі з обговоренням книжок, раз на місяць | щомісяця · book_club | 50 | 2026-12-05 | C | [пост](https://www.instagram.com/p/DgcbtGOtuQv/) |
@@ -208,7 +213,7 @@
 | [@villa_tinta_wines](https://instagram.com/villa_tinta_wines) | Виноробня Villa Tinta (Бессарабія); лекції-дегустації в Одесі, зокрема в @onfam_ua | нерегулярно · food_wine, lecture | 2 725 | 2026-12-04 | C | [пост](https://www.instagram.com/p/DgXp8grNx-_/) |
 | [@arthur_euphoria](https://instagram.com/arthur_euphoria) | Музичне бінго в пабах («Територія»), суботи; дати в рілсах, останнє бачене 24.10 _(сумнів: тихий з 22.10, стане dead після 20.01; анонси, можливо, веде окремий акаунт «Квізфорія»)_ | нерегулярно · quiz | 1 673 | 2026-10-22 | C | [пост](https://www.instagram.com/p/DettcyPswCw/) |
 | [@new_reality_by_oksana_penkova](https://instagram.com/new_reality_by_oksana_penkova) | Оксана Пенькова (NEW REALITY): жіночі події, автоквести, творчі МК; грудень — новорічні майстер-класи _(сумнів: місто лише з гілки Threads Одеси, у біо не видно; є ще @newreality.club — перевірити, який основний)_ | нерегулярно · workshop, networking | 1 334 | 2026-12-07 | C | [пост](https://www.instagram.com/p/DgnjC61o0v1/) |
-| [@psy.oleksa](https://www.threads.com/@psy.oleksa) | Збирає зустріч «карта бажань» на 6–10 дівчат | — | — | 2026-11-25 | C | — |
+| [@psy.oleksa](https://www.threads.com/@psy.oleksa) | Збирає зустріч «карта бажань» на 6–10 дівчат | — | — | 2026-10-21 | C | — |
 
 ## Простори для подій
 
