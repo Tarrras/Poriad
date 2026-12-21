@@ -26,6 +26,11 @@ assert.ok(imported.includes('rel="canonical" href="https://concert.ua/x"'));
 assert.ok(imported.includes('class="btn primary" href="https://concert.ua/x?utm_source=poriad"'), "кнопка квитків — з міткою, canonical — без");
 assert.ok(imported.includes("від 450 ₴"));
 assert.ok(!imported.includes("Учасників"), "в імпорті місць нема");
+assert.ok(!imported.includes("Це ваша подія?"), "афіша сайту — без рядка для власника");
+// Анонс з Instagram закладу: кнопка веде на пост, власник забирає чи прибирає подію листом.
+const insta = eventPage({ ...base, origin: "import", canonical_url: "https://www.instagram.com/p/1/", source_name: "Instagram" }, now);
+assert.ok(insta.includes(">Анонс в Instagram</a>") && !insta.includes("Квитки на Instagram"));
+assert.ok(insta.includes(`href="mailto:hello@poriad.app?subject=${encodeURIComponent(`Моя подія в «Поряд»: https://poriad.app/e/${base.id}`)}"`));
 
 // Ціна від людей (1.7): точна, поруч з учасниками; коли платять — передоплата чи на зустрічі, поза «Поряд» (05.11); на панелі — ціна.
 const priced = eventPage({ ...base, price_min: 1500 }, now);

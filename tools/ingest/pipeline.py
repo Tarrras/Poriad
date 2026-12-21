@@ -12,6 +12,7 @@ import dataclasses
 import datetime as dt
 import json
 import math
+import os
 import random
 import re
 import threading
@@ -320,10 +321,12 @@ def _cinema_listing(source: Source, city: str, now: dt.datetime, counters: dict,
 
 def _radar_listing(source: Source, city: str, now: dt.datetime, counters: dict,
                    groups: dict) -> list[dict] | None:
-    """Анонси з Instagram організаторів, що погодились (radar.py): файл радара замість сторінки-списку."""
+    """Анонси з Instagram закладів і клубів (radar.py): файл радара замість сторінки-списку."""
+    # Під час `apply_sql.py run` звіряємо з базою цілі; без неї (тести, ручний дамп) — лише позначки `on_prod`.
+    live = radar._prod_rows if os.environ.get(radar.TARGET_DB) else None
     try:
-        raw_events, report = radar.collect(source.listing_urls[city], city, now)
-    except (OSError, ValueError) as exc:
+        raw_events, report = radar.collect(source.listing_urls[city], city, now, live_rows=live)
+    except Exception as exc:                  # база недоступна — джерело не прочитане, пропозицій не знімаємо
         counters["error"] = str(exc)
         return None
     counters.update(report)
@@ -844,6 +847,9 @@ def _build(raw: dict, source: Source, city: str, index: VenueIndex,
     else:
         category, category_how = normalize.classify_with_reason(
             raw, title, venue_name, getattr(source, "type_policy", "trust"))
+    named = normalize.named_format(title)
+    if named and category not in (named, "kids"):      # «Дитячий квіз» лишається дитячою програмою
+        category, category_how = named, "title"
     end, end_declared = normalize.resolve_end(
         start, raw.get("endDate"), category, source.tz_policy, source.time_zone)
     if end <= now or (start <= now and not end_declared):

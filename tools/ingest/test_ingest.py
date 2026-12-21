@@ -133,6 +133,14 @@ def test_title_and_category() -> None:
           cat("Пастка серпня 1939 року: радянський архів") != "music", True)
     check("а рок-опера лишається музикою", cat("Рок-опера «Ісус Христос»"), "music")
 
+    # Формат у назві: квізи й побачення продавці кладуть у concerts, а вистава про мафію — це вистава.
+    check("PubQuiz — гра", normalize.named_format("Інтелектуально-розважальна гра PubQuiz"), "games")
+    check("настільна мафія — гра", normalize.named_format("\"Мафія\". Інтерактивна настільна гра"), "games")
+    check("швидкі побачення — зустріч", normalize.named_format("Швидкі Побачення Львів"), "social")
+    check("вистава лишається виставою", normalize.named_format("Вистава «МАФІЯ. Мокра справа»"), None)
+    check("театральна гра теж", normalize.named_format("Чорний Квадрат. Мафія. Театральна гра-вистава"), None)
+    check("комедійне шоу про побачення — ні", normalize.named_format("Комедійно романтичне шоу Перше Побачення"), None)
+
     # Перелік категорій збігається з клієнтами і CHECK у базі.
     check("категорій одинадцять", len(normalize.CATEGORIES), 11)
 
@@ -842,6 +850,14 @@ def test_catalog_rung() -> None:
                return_value=[{**raw, "_poruch_category": "вигадане"}]):
         items, _ = harvest(one, "Київ", index)
     check("невідома категорія зі стампу відкидається", items[0].category_how != "catalog", True)
+
+    # Формат у назві перебиває каталог: Concert.ua продає PubQuiz у concerts. Дитячий каталог — ні.
+    for stamp, want in (("music", ("games", "title")), ("kids", ("kids", "catalog"))):
+        quiz = {**raw, "name": "Інтелектуально-розважальна гра PubQuiz", "_poruch_category": stamp}
+        with patch("tools.ingest.pipeline.get", return_value=_R()), \
+             patch("tools.ingest.extract.events_from_html", return_value=[quiz]):
+            items, _ = harvest(one, "Київ", index)
+        check(f"квіз з каталогу {stamp}", (items[0].category, items[0].category_how), want)
 
 
 def main() -> int:

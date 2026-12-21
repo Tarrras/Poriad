@@ -1,12 +1,15 @@
-"""Події з Instagram організаторів, які дозволили «Поряд» ставити їхні анонси (marketing/radar/<місто>.json).
+"""Події з Instagram закладів, клубів і спільнот міста (marketing/radar/<місто>.json).
 
-Чернетки подій пише скіл organizer-radar; тут лише ті, чий акаунт має `consent`, і без `review: «помилка…»`.
-Решту пайплайну (геокодер, дублікати з афішами, якість, SQL) вони проходять, як будь-яка афіша.
+Чернетки подій пише скіл organizer-radar. З 21.12 (рішення Тараса) беремо все, що знайшов радар: від акаунтів з
+`consent` — з описом, від решти — лише факти: назва, час, місце, ціна, посилання на пост. Акаунт з `optout` не беремо
+зовсім. Решту пайплайну (геокодер, дублікати з афішами, якість, SQL) вони проходять, як будь-яка афіша.
 """
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import json
+import os
 import pathlib
 import re
 
@@ -16,6 +19,11 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 RADAR_DIR = ROOT / "marketing" / "radar"
 _PAREN = re.compile(r"\s*\([^)]*\)")
 _FREE = re.compile(r"безкоштовн|вхід вільний|вільний вхід", re.I)
+TARGET_DB = "PORIAD_TARGET_DB_URL"
+# Чернетка, старша за тиждень, могла вже змінитись у пості. Перевірену людиною (`review: ok`) беремо й старшою.
+FRESH_DAYS = 7
+# Джерело зветься «Instagram»: подія з іншого сайту отримала б чужу мітку «Афіша · Instagram» (docs/event-ingestion.md §2).
+INSTAGRAM_POST = re.compile(r"^https://(www\.)?instagram\.com/")
 
 
 def files() -> dict[str, str]:
@@ -57,27 +65,111 @@ def _place(raw, city: str) -> tuple[str, str]:
     return name, ", ".join(street)
 
 
-def collect(path: str, city: str, now: dt.datetime | None = None) -> tuple[list[dict], dict]:
-    """Сирі події у вигляді JSON-LD і звіт: скільки й чому пропущено."""
+def _place_tokens(raw, city: str) -> set[str]:
+    from .pipeline import _tokens      # тут, а не вгорі: pipeline імпортує radar
+    name, street = _place(raw, city)
+    return _tokens(name or street)
+
+
+def same_event(a: dict, b: dict, city: str) -> bool:
+    """Та сама подія у двох чернетках (її постять заклад, клуб і куратор) або в чернетці й на prod.
+
+    День спільний, час — теж, якщо названо в обох. Заклади, коли відомі обидва, мають збігатися (слова однієї назви —
+    серед слів іншої): «Настолки» щосереди о 19:00 є в кількох барах. Тоді вирішує назва (множини значущих слів, як `pipeline.same_event`) або та сама
+    хвилина: «Квіз» у пості бару і «City Quiz #12» у пості клубу — одна гра.
+    """
+    from .pipeline import _titles_agree, _tokens
+    ta, tb = a.get("starts_at"), b.get("starts_at")
+    if str(a.get("day")) != str(b.get("day")) or (ta and tb and ta != tb):
+        return False
+    pa, pb = _place_tokens(a.get("place"), city), _place_tokens(b.get("place"), city)
+    # Місце — лише вкладеністю: «Одеський обласний театр ляльок» і «…обласний центр культури» мають два спільні слова.
+    if pa and pb and not (pa <= pb or pb <= pa):
+        return False
+    return _titles_agree(_tokens(a.get("title") or ""), _tokens(b.get("title") or "")) or bool(ta and ta == tb and pa and pb)
+
+
+# Хто лишається з дублів: зі згодою, далі сам організатор (клуб, спільнота), далі заклад, що приймає, далі простір.
+_HOST_RANK = {"venue": 1, "space": 2}
+
+
+def duplicates(events: dict, accounts: dict, city: str) -> dict[str, str]:
+    """Ключ дубля -> ключ чернетки, що лишається."""
+    def rank(key):
+        account = accounts.get(events[key].get("account")) or {}
+        return (not account.get("consent"), _HOST_RANK.get(account.get("kind"), 0), key)
+    out: dict[str, str] = {}
+    keys = sorted(events, key=rank)
+    for i, key in enumerate(keys):
+        if key in out:
+            continue
+        for other in keys[i + 1:]:
+            if other not in out and same_event(events[key], events[other], city):
+                out[other] = key
+    return out
+
+
+def prod_matches(events: dict, rows: list[dict], city: str) -> dict[str, str]:
+    """Ключ чернетки -> назва тієї самої події на prod. `rows`: title, starts_at (місцевий YYYY-MM-DDTHH:MM),
+    address, urls. Подію, яку імпорт уже поставив із цього самого поста, дублем не вважаємо."""
+    out = {}
+    for key, event in events.items():
+        for row in rows:
+            other = {"day": row["starts_at"][:10], "starts_at": row["starts_at"], "title": row["title"],
+                     "place": row["address"]}
+            if event.get("post") not in row["urls"] and same_event(event, other, city):
+                out[key] = row["title"]
+                break
+    return out
+
+
+def collect(path: str, city: str, now: dt.datetime | None = None,
+            live_rows=None) -> tuple[list[dict], dict]:
+    """Сирі події у вигляді JSON-LD і звіт: скільки й чому пропущено. `live_rows(city, days)` — опубліковані події
+    цілі; чернетку, що збігається з такою (організатор завів її в кабінеті, прийшла з афіші), не беремо."""
     data = json.loads((ROOT / path).read_text(encoding="utf-8"))
     accounts = data.get("accounts", {})
-    today = (now or dt.datetime.now(dt.timezone.utc)).date().isoformat()
-    raw, skipped = [], {}
-    for event in data.get("events", {}).values():
+    day = (now or dt.datetime.now(dt.timezone.utc)).date()
+    today, fresh_since = day.isoformat(), (day - dt.timedelta(days=FRESH_DAYS)).isoformat()
+    skipped, ready = {}, {}
+    for key, event in data.get("events", {}).items():
         account = accounts.get(event.get("account")) or {}
         name, street = _place(event.get("place"), city)
-        reason = ("NO_CONSENT" if not account.get("consent")
+        reason = ("OPT_OUT" if account.get("optout")
                   else "REVIEW_ERROR" if str(event.get("review") or "").startswith("помилка")
                   else "PAST" if str(event.get("day") or "") < today
+                  else "STALE" if event.get("review") != "ok" and str(event.get("extracted") or "") < fresh_since
                   else "INCOMPLETE" if not (event.get("title") and event.get("starts_at") and (name or street)
                                             and str(event.get("post") or "").startswith("https://"))
+                  else "NOT_INSTAGRAM" if not INSTAGRAM_POST.match(event["post"])
+                  # Уже є з афіші чи іншого джерела (`python3 -m tools.ingest.radar … --prod`): другий пін не ставимо.
+                  else "ON_PROD" if event.get("on_prod") is True
                   else None)
         if reason:
             skipped[reason] = skipped.get(reason, 0) + 1
+        else:
+            ready[key] = event
+    # Звірка під час кожного імпорту, а не лише в день чернетки: організатор міг завести подію в кабінеті пізніше.
+    # Пропущена чернетка — пропозиція, якої обхід не бачив, тож уже поставлену копію імпорт сам зніме.
+    if live_rows is not None and ready:
+        found = prod_matches(ready, live_rows(city, sorted({str(e["day"]) for e in ready.values()})), city)
+        for key in found:
+            del ready[key]
+        if found:
+            skipped["ON_PROD"] = skipped.get("ON_PROD", 0) + len(found)
+    dupes = duplicates(ready, accounts, city)
+    if dupes:
+        skipped["DUPLICATE"] = len(dupes)
+    raw = []
+    for key, event in ready.items():
+        if key in dupes:
             continue
+        consent = bool((accounts.get(event["account"]) or {}).get("consent"))
+        name, street = _place(event["place"], city)
         item = {"@type": "Event", "name": event["title"], "startDate": event["starts_at"],
                 "endDate": event.get("ends_at"), "url": event["post"],
-                "description": event.get("description") or "",
+                # Опис — текст організатора: без згоди лише факти (docs/event-ingestion.md §8).
+                "description": (event.get("description") or "") if consent else "",
                 "location": {"@type": "Place", "name": name,
                              "address": {"streetAddress": street, "addressLocality": city}},
                 "_poruch_category": event.get("category")}
@@ -87,6 +179,61 @@ def collect(path: str, city: str, now: dt.datetime | None = None) -> tuple[list[
         if event.get("image"):
             item["image"] = event["image"]
         raw.append(item)
-    # Порожньо, бо ніхто ще не погодився чи все минуло, — нормальний стан, а не зламана афіша.
+    # Порожньо, бо все минуло чи радар давно не оновлювали, — нормальний стан, а не зламана афіша.
     return raw, {"skipped": skipped, "valid_empty": True}
 
+
+# Події міста на дні чернеток з усіма посиланнями на них: пост, з якого імпорт уже поставив подію, — не дубль.
+_PROD_ROWS = """
+select e.title, to_char(e.starts_at at time zone 'Europe/Kyiv', 'YYYY-MM-DD"T"HH24:MI') starts_at,
+       concat_ws(', ', p.name, e.address) address,
+       array_remove(array(select o.canonical_url from public.event_offers o where o.event_id = e.id)
+                    || e.canonical_url, null) urls
+from public.events e left join public.places p on p.id = e.place_id
+where e.status = 'published' and e.merged_into is null and e.companion_of is null and e.city = %s
+  and (e.starts_at at time zone 'Europe/Kyiv')::date = any(%s::date[])
+"""
+
+
+def _prod_rows(city: str, days: list[str]) -> list[dict]:
+    import types
+    from .. import apply_sql
+    # TARGET_DB ставить `apply_sql.py run`: звіряємо з тією базою, куди пишемо (dev чи prod).
+    url = os.environ.get(TARGET_DB) or apply_sql.database_url(types.SimpleNamespace(env=None, db_url=None), writing=False)
+    with apply_sql.connect(url, "60s") as conn:
+        conn.execute("set default_transaction_read_only = on")
+        cur = conn.execute(_PROD_ROWS, (city, days))
+        names = [c.name for c in cur.description]
+        return [dict(zip(names, row)) for row in cur.fetchall()]
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="python3 -m tools.ingest.radar",
+                                 description="Дублі серед чернеток радара і звірка з prod.")
+    ap.add_argument("path", help="marketing/radar/<місто>.json")
+    ap.add_argument("--prod", action="store_true",
+                    help="звірити майбутні чернетки з prod: лише читання, рядок SUPABASE_DB_URL з .env")
+    ap.add_argument("--write", action="store_true", help="з --prod: записати on_prod у файл")
+    args = ap.parse_args(argv)
+    path = pathlib.Path(args.path)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    city, events = data["city"], data.get("events", {})
+    dupes = duplicates(events, data.get("accounts", {}), city)
+    for dup, keep in dupes.items():
+        print(f"дубль: {dup} — та сама подія, що {keep}; лиши одну чернетку, пост організатора")
+    if args.prod:
+        today = dt.date.today().isoformat()
+        future = {k: e for k, e in events.items() if str(e.get("day")) >= today}
+        found = prod_matches(future, _prod_rows(city, sorted({e["day"] for e in future.values()})), city)
+        for key, title in found.items():
+            print(f"на prod: {key} — «{title}»")
+        print(f"майбутніх чернеток {len(future)}, уже на prod {len(found)}, дублів у файлі {len(dupes)}")
+        if args.write:
+            for key, event in future.items():
+                event["on_prod"] = key in found
+            path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return 1 if dupes else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

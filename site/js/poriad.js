@@ -330,8 +330,9 @@ export const priceText = (value) => `${new Intl.NumberFormat("uk-UA").format(Mat
 
 /** «Афіша · Concert.ua», «Організатор · Клуб» або «Від людей». */
 // Подія з кабінету без запису (`origin = 'partner'`, 20261129120000) — від організатора, як `Listing.byOrganizer` у застосунку.
+// Анонс з Instagram (радар) — «Від людей», як `Listing.badge` у застосунку.
 export const sourceNote = (card) => {
-  if (card.origin === "community") return "Від людей";
+  if (card.origin === "community" || /^https:\/\/(www\.)?instagram\.com\//.test(card.canonical_url ?? "")) return "Від людей";
   if (card.origin === "partner") return card.organizer_name ? `Організатор · ${card.organizer_name}` : "Організатор";
   return `Афіша${card.source_name ? ` · ${card.source_name}` : ""}`;
 };

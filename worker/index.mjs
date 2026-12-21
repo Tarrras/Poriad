@@ -22,6 +22,8 @@ const ANDROID_CERT_FINGERPRINTS = [
 ];
 const CACHE_SECONDS = 300;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// Анонс з Instagram закладу (джерело `instagram`), як `Listing.fromInstagram` у застосунку.
+const INSTAGRAM = /^https:\/\/(www\.)?instagram\.com\//;
 // Токен «Покликати з собою» (docs/invites.md): 128 біт у base64url.
 const INVITE = /^[A-Za-z0-9_-]{22}$/;
 // Хеш єдиного вбудованого скрипта (кнопка «Поділитися» внизу layout: ділиться адресою без запрошення — хто ділиться
@@ -256,6 +258,7 @@ export function eventPage(e, now, shelters = [], invite = null) {
     .map((m) => ({ kind: m?.kind, url: httpsOrNull(m?.url), poster: httpsOrNull(m?.poster) }))
     .filter((m) => m.url && (m.kind === "photo" || m.kind === "video")).slice(0, 5);
   const ticketUrl = listed ? httpsOrNull(e.canonical_url) : null;
+  const instagram = imported && INSTAGRAM.test(e.canonical_url ?? "");
   const category = CATEGORIES[e.category] ? e.category : "social";
   const when = overline(e, now);
   const [stubTime, stubDay] = stubParts(e, now);
@@ -324,7 +327,7 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
     <div class="facts">${facts.map(([label, value, sub, info]) => `<div><span class="overline">${label}</span><b${label === "Учасники" ? " data-spots" : ""}>${esc(value)}${info
       ? ` <button class="info" type="button" popovertarget="fact-info" aria-label="Як платити">${icon("info")}</button>` : ""}</b>${sub && sub !== value ? `<small${label === "Де" && locked ? " data-address-hidden" : ""}>${esc(sub)}</small>` : ""}${info
       ? `<div class="info-pop" id="fact-info" popover>${esc(info)}</div>` : ""}</div>`).join("")}</div>
-    <p class="stub"><span class="kind">${icon(category)}${esc(CATEGORIES[category])}</span><small>${listed ? "Афіша" : "Від людей"}${e.min_age ? ` · ${Number(e.min_age)}+` : ""}</small></p>
+    <p class="stub"><span class="kind">${icon(category)}${esc(CATEGORIES[category])}</span><small>${listed && !instagram ? "Афіша" : "Від людей"}${e.min_age ? ` · ${Number(e.min_age)}+` : ""}</small></p>
   </header>
   <div class="hold">
     ${notice ? `<p class="notice${calm ? " calm" : ""}">${notice}</p>` : ""}
@@ -333,7 +336,7 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
     ${live && !listed ? gatherBlock(e) : ""}
     <div class="bar"><div class="ticket cat-${category}"><div class="face"><div class="top"><div class="meta">${listed ? "" : `<b class="stamp" data-going hidden></b>`}${spots && !cost ? `<small>Учасники</small><span data-spots>${esc(spots.replace("Учасників: ", ""))}</span>`
         : `${cost || !spots ? `<small>${!listed && cost ? `Ціна · ${payWay(e)}` : "Ціна"}</small>` : ""}<span>${esc(cost || spots || "Вхід уточнюйте")}</span>`}</div>
-      ${ticketUrl && live ? `<a class="btn primary" href="${esc(ticketHref(ticketUrl))}" rel="nofollow noopener">Квитки${e.source_name ? ` на ${esc(e.source_name)}` : ""}</a>`
+      ${ticketUrl && live ? `<a class="btn primary" href="${esc(ticketHref(ticketUrl))}" rel="nofollow noopener">${instagram ? "Анонс в Instagram" : `Квитки${e.source_name ? ` на ${esc(e.source_name)}` : ""}`}</a>`
         : listed && !imported && live ? `<p class="closed">Вхід без запису</p>`
         : listed ? `<a class="btn primary" href="/app?from=${ct}">Завантажити «Поряд»</a>`
         : open ? `<button class="btn primary" type="button" data-join>Йду</button>` : `<p class="closed">Запис на цю подію закрито</p>`}</div>
@@ -350,6 +353,7 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
     </div>
     ${!imported && e.pay_online ? `<p class="fine">${esc(PAY_ONLINE_FINE)}${e.refund_policy ? ` ${esc(refundText(e.refund_policy))}` : ""}</p>`
       : !imported && e.approval_required ? `<p class="fine">Участь за підтвердженням організатора.</p>` : ""}
+    ${instagram ? `<p class="fine">Це ваша подія? <a href="mailto:hello@poriad.app?subject=${esc(encodeURIComponent(`Моя подія в «Поряд»: ${link}`))}">Напишіть нам</a>: перенесемо її у ваш кабінет або приберемо того ж дня.</p>` : ""}
     ${!listed && (live || (cancelled && e.pay_online && !past)) && UUID.test(e.organizer_id ?? "") ? `<button class="btn secondary ask" type="button" data-ask>${icon("chat")}Написати організатору</button>` : ""}
   </div>
   <div class="detail">

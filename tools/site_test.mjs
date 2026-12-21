@@ -153,3 +153,4 @@ console.log("csp ok");
 assert.equal(sourceNote({ origin: "partner", organizer_name: "Клуб" }), "Організатор · Клуб");
 assert.equal(sourceNote({ origin: "import", source_name: "Concert.ua", organizer_name: "Concert.ua" }), "Афіша · Concert.ua");
 assert.equal(sourceNote({ origin: "community" }), "Від людей");
+assert.equal(sourceNote({ origin: "import", source_name: "Instagram", canonical_url: "https://www.instagram.com/p/X/" }), "Від людей");

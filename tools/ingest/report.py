@@ -148,6 +148,9 @@ def print_category_gaps(gaps: dict, known_categories: list[str]) -> None:
     print("ЧИ ВИСТАЧАЄ КАТЕГОРІЙ")
     total = gaps["total"] or 1
     how = gaps["how"]
+    named = how.get("title", 0)
+    if named:
+        print(f"  формат названо в заголовку     : {named:>5}  ({100 * named / total:.0f}%)")
     cat = how.get("catalog", 0)
     if cat:
         print(f"  взято з каталогу джерела       : {cat:>5}  ({100 * cat / total:.0f}%)")

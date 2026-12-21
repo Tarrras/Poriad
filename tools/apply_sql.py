@@ -507,7 +507,8 @@ def cmd_run(args) -> int:
     print(f"Тека партії: {workdir}")
 
     # 1. Ціль і нові міграції — до генерації, щоб підтвердження prod не чекало кінця обходу.
-    conn = connect(database_url(args, writing=args.apply), args.statement_timeout)
+    target_url = database_url(args, writing=args.apply)
+    conn = connect(target_url, args.statement_timeout)
     ensure_ledger(conn)
     applied = applied_migrations(conn)
     versions = {v for v, _ in applied}
@@ -538,7 +539,8 @@ def cmd_run(args) -> int:
         cmd += ["--sql-max-bytes", str(args.split_bytes)]
     cmd += args.ingest_args
     print("\n── Генерація: " + " ".join(cmd[1:]) + "\n")
-    result = subprocess.run(cmd, cwd=ROOT)
+    # Радар звіряє чернетки з подіями цієї ж бази (кабінет, афіша), щоб не ставити другу копію.
+    result = subprocess.run(cmd, cwd=ROOT, env={**os.environ, "PORIAD_TARGET_DB_URL": target_url})
     data_files = sorted(workdir.glob("poruch-events*.sql"), key=_natural)
     if result.returncode not in (0, 1) or not data_files:
         raise SystemExit(f"\n✗ Конвеєр завершився з кодом {result.returncode}, SQL не створено. Тека лишена: {workdir}")

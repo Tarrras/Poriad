@@ -283,6 +283,22 @@ _LEXICON = [
     ("social", r"розмовн клуб|воркшоп|майстер.?клас|знайомств|спілкуванн"),
 ]
 
+# Формат, який назва називає прямо, сильніший за каталог продавця й тип: Concert.ua кладе PubQuiz і «Швидкі
+# побачення» в concerts, badseller — «Мафія. Настільна гра» в театр. Вистава про мафію лишається виставою.
+_NAMED_FORMAT = [
+    ("games", r"квіз|quiz|настільн\w* гр|ігротек"),
+    ("social", r"швидк\w* побачен|speed.?dating|speed.?friending|побачення наосліп"),
+]
+_STAGED = r"вистав|театр|імпровіз"
+
+
+def named_format(title: str) -> str | None:
+    """Категорія, яку заголовок називає прямо, або None. `pipeline` ставить її понад каталог і тип."""
+    t = title.lower()
+    if re.search(_STAGED, t):
+        return None
+    return next((category for category, pattern in _NAMED_FORMAT if re.search(pattern, t)), None)
+
 
 def schema_type(event: dict) -> str:
     """Тип schema.org як рядок. Саме він, а не слова в заголовку, розрізняє РІД події."""

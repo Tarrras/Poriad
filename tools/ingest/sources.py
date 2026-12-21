@@ -306,12 +306,12 @@ SOURCES: list[Source] = [
         name="Instagram",
         base_url="https://www.instagram.com",
         listing_urls=radar.files(),          # місто -> marketing/radar/<місто>.json, лише закомічені
-        weight=1.0,                          # анонс від самого організатора, з його згоди
+        weight=1.0,                          # анонс від самого організатора
         crawl_delay=0.0,                     # Instagram не обходимо: чернетки пише скіл organizer-radar
         licence="agreed",
         tz_policy="force_local",
         adapter="radar",
-        note="Лише акаунти з consent у радарі. Скіл organizers, docs/event-ingestion.md.",
+        note="Акаунти з consent і публічні точки без згоди (лише факти). Скіл organizers, docs/event-ingestion.md.",
     ),
 ]
 
