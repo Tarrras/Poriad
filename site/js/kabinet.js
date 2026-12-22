@@ -3,11 +3,11 @@
 // організатора. Вхід (Google або пошта з паролем, docs/web-auth.md) — auth.js, дані —
 // ті самі функції бази, що в застосунку; сторінка перевіряє лише очевидне, решту каже сервер. Чисті правила вгорі (дати,
 // тривалість, медіа, текст для Threads) перевіряє `node tools/kabinet_test.mjs`; DOM — нижче, лише в браузері.
-import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track, offerFacts, offerPeople, nightDay, nightTime, nightTerms } from "./poriad.js?v=45";
-import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=45";
-import { alive, roll, still } from "./live.js?v=45";
+import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track, offerFacts, offerPeople, nightDay, nightTime, nightTerms } from "./poriad.js?v=47";
+import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=47";
+import { alive, roll, still } from "./live.js?v=47";
 import { session, verifyCode, google, completeRedirect, rpc, upload, signOut, inAppBrowser, browserLink, signInWithPassword, signUp, resendSignup,
-  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=45";
+  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=47";
 
 // ---- Дати. Усі п'ять міст в одному поясі; подія з іншим поясом (з застосунку) редагується у своєму.
 export const TZ = "Europe/Kyiv";
@@ -162,7 +162,7 @@ export function priceProblem(price) {
 export const priceParam = (price) => String(price ?? "").trim() ? Math.round(Number(price)) : 0;
 
 // ---- «Пост для Threads» (1.5) — у poriad.js: той самий текст ділить і сторінка події (1.6).
-export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=45";
+export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=47";
 
 // ---- Анімації публікації (1.6, design/lottie/LICENSES.md): корінець запечений кольором музики — фарбуємо в жанр.
 const MUSIC_STUB = [0x60, 0x41, 0xb1].map((v) => v / 255);
@@ -212,6 +212,7 @@ export function publishPlan({ editing = false, existed = false, items, original 
 
 const DRAFT = "poriad.kabinet.draft";
 const FILES = "poriad.kabinet";
+const ANNOUNCE = "poriad.kabinet.announce"; // sessionStorage: анонс зі сторінки сайту (js/maker.js)
 export function writeDraft(draft) { try { draft ? localStorage.setItem(DRAFT, JSON.stringify(draft)) : localStorage.removeItem(DRAFT); } catch { /* приватне вікно */ } }
 /** Вихід з акаунта: на спільному комп'ютері наступний не має побачити чужої чернетки (з чатом після «Повторити») і файлів. */
 export function forgetDraft() {
@@ -2548,14 +2549,16 @@ async function showEditor(id) {
     hadDraft = Boolean(saved);
     if (!saved) repeated = false;
     track("kab_editor", { mode: mode(), draft: Boolean(saved) });
-    fill(saved ?? blank());
+    // Чернетка зі сторінки сайту (js/maker.js) несе лише те, що є в реченні: решта — з порожньої події.
+    fill({ ...blank(), ...saved });
     original = "";
     media = repeatFiles ?? (await mediaStore()) ?? [];
     repeatFiles = null;
   }
   $("[data-editor-title]").textContent = editing ? "Редагувати подію" : "Нова подія";
   $("[data-submit]").textContent = editing ? "Зберегти зміни" : "Опублікувати";
-  $("[data-announce-box]").hidden = Boolean(editing);
+  // Подію вже почато на сторінці сайту чи в чернетці — «Є готовий анонс?» її б затерло.
+  $("[data-announce-box]").hidden = Boolean(editing || form().title.value.trim());
   $("[data-view=editor] .kab-back").href = editing ? `#/e/${editing.id}` : "#/";
   renderMedia();
   preview();
@@ -2587,6 +2590,18 @@ async function showEditor(id) {
   if (auto) usePlace(auto);
   paintOwnPlaces();
   if (pendingPublish) { pendingPublish = false; publish(); }
+  else if (!editing) await fromSite();
+}
+
+/** Подія зі сторінки сайту (js/maker.js): довгий анонс розбираємо одразу, адресу без точки — у підказки. */
+async function fromSite() {
+  let text = null;
+  try { text = sessionStorage.getItem(ANNOUNCE); sessionStorage.removeItem(ANNOUNCE); } catch { /* приватне вікно */ }
+  if (text) {
+    $("[data-announce-box]").hidden = false;
+    $("[data-announce]").value = text;
+    await fillFromAnnouncement();
+  } else if (form().address.value.trim() && !place.placed) await suggest(form().address.value);
 }
 
 /** Подія → чернетка редактора й «Повторити». Тест: ціна проходить її без втрат (інакше правка надіслала б 0). */
@@ -3039,7 +3054,7 @@ async function fillFromAnnouncement() {
   }
   if (!fields || fields.error || typeof fields.title !== "string") {
     // Як у застосунку: перший рядок — назва, весь текст — опис, далі людина дописує сама.
-    f.title.value = firstLine(text);
+    f.title.value ||= firstLine(text);
     f.description.value = text.slice(0, 5000);
     note.textContent = limited ? "Забагато анонсів за годину. Текст уже в описі — допишіть назву." : "Не вдалося розібрати анонс. Текст уже в описі — допишіть назву.";
     return changed();
@@ -3770,7 +3785,7 @@ function setupScenes() {
 }
 
 async function start() {
-  ui = await import("./ui.js?v=45");
+  ui = await import("./ui.js?v=47");
   window.poriadReady = true;
   setupAuth();
   setupAccount();

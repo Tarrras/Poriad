@@ -213,10 +213,9 @@ p { margin: 0; text-wrap: pretty; }
 @media (max-width: 359px) { .nav .brand { gap: 0; font-size: 0; } }
 /* Шапка головної — на всіх сторінках, крім кабінету: знак, розділи вузьким гротеском, «Завантажити» чорнилом. На головній
    вона фіксована над першим екраном (home.css), на решті — липка. Висота 72, на телефоні 64: під неї липне панель афіші. */
-header.bar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: clamp(14px, 2.4vw, 32px);
+header.bar { filter: none; position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: clamp(14px, 2.4vw, 32px);
   padding: 16px max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter))) 14px;
-  background: color-mix(in srgb, var(--canvas) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--hairline); color: var(--ink); }
+  background: var(--canvas); border-bottom: 1px solid var(--hairline); color: var(--ink); }
 header.bar .brand { gap: 10px; font: 800 24px/1 var(--cond); color: inherit; }
 header.bar .brand img { width: 30px; height: 30px; }
 header.bar nav { display: flex; gap: 28px; margin-left: auto; }

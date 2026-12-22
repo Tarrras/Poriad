@@ -95,7 +95,7 @@ export async function discoverWeek(city) {
 // lat і lng — null у події з адресою лише для учасників (20261207120000): у списках вона є, на мапі — ні (`onMap`).
 // 15-та позиція — 1 у закріпленої (docs/promo-pins-2026-11.md); база до 20261204120000 її не віддає.
 // 16-та — щабель видачі (20261205120000_feed_tiers), див. tierFirst.
-const toEntry = ([id, lat, lng, category, startsAt, tz, title, origin, source, capacity, count, , , , pinned, tier]) =>
+export const toEntry = ([id, lat, lng, category, startsAt, tz, title, origin, source, capacity, count, , , , pinned, tier]) =>
   ({ id, lat, lng, category, startsAt, tz: tz || "Europe/Kyiv", title, origin, source, capacity, count, pinned: pinned === 1, tier });
 
 export const onMap = (e) => e.lat != null && e.lng != null;
@@ -217,7 +217,7 @@ function fmt(tz, options) {
 const dayNumber = (date, tz) => Date.parse(fmt(tz, { locale: "en-CA", year: "numeric", month: "2-digit", day: "2-digit" }).format(date)) / 864e5;
 /** 0 — понеділок … 6 — неділя. 1970-01-01 був четвергом. */
 const isoWeekday = (day) => (day + 3) % 7;
-const WEEKDAY_ON = ["У понеділок", "У вівторок", "У середу", "У четвер", "У п’ятницю", "У суботу", "У неділю"];
+export const WEEKDAY_ON = ["У понеділок", "У вівторок", "У середу", "У четвер", "У п’ятницю", "У суботу", "У неділю"];
 const year = (date, tz) => fmt(tz, { year: "numeric" }).format(date);
 
 export const timeOf = (date, tz) => fmt(tz, { hour: "2-digit", minute: "2-digit" }).format(date);

@@ -42,17 +42,19 @@ const withOwn = await (await cityResponse("kyiv", "", env, cityNow)).text();
 ownIds = [];
 assert.ok(withOwn.includes("Настолки від людей") && withOwn.includes(`href="/e/${cityIds[2]}"`), "подія з кабінету (indexed_event_ids) — поруч з афішею");
 assert.ok(!weekHtml.includes("Ранок, що вже почався"), "те, що почалось, — ні");
-assert.ok(weekHtml.includes("Стендап «Вечір»") && weekHtml.includes("18:00 · Стендап · Палац · від 300 ₴"), "назва й час — як у застосунку, у поясі події");
+assert.ok(weekHtml.includes("Стендап «Вечір»") && /<b>18:00<\/b><small>стендап<\/small>.*?<span>Палац<\/span><em>від 300 ₴<\/em>/.test(weekHtml), "назва й час — як у застосунку, у поясі події");
 assert.ok(weekHtml.includes(`href="/e/${cityIds[1]}"`), "рядок веде на сторінку події");
 const ld = JSON.parse(weekHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
-assert.equal(ld.itemListElement.length, 3);
-assert.equal(ld.itemListElement[0].item.offers.price, 300);
-assert.ok(!ld.itemListElement.some(({ item }) => "image" in item), "постер продавця в розмітку для Google не віддаємо");
+const [items, crumbs] = ld["@graph"];
+assert.equal(items.itemListElement.length, 3);
+assert.deepEqual(crumbs.itemListElement.map((c) => c.item), ["https://poriad.app/", "https://poriad.app/afisha/kyiv"]);
+assert.equal(items.itemListElement[0].item.offers.price, 300);
+assert.ok(!items.itemListElement.some(({ item }) => "image" in item), "постер продавця в розмітку для Google не віддаємо");
 assert.ok(!weekHtml.includes("</script><b>"), "назва в розмітці не закриває скрипт");
 assert.equal(discoverBody.p_cards, 0, "індекс без карток: картки — лише для показаних");
 
 const today = await (await cityResponse("kyiv", "sohodni", env, cityNow)).text();
-assert.ok(today.includes("<h1>Куди піти в Києві сьогодні</h1>") && today.includes("Стендап «Вечір»") && !today.includes("Вистава"));
+assert.ok(today.includes("<h1>Куди піти в\u00a0Києві сьогодні</h1>") && today.includes("Стендап «Вечір»") && !today.includes("Вистава"));
 assert.ok(today.includes('content="noindex, follow"'), "тонку сторінку пошуковику не пропонуємо");
 const weekend = await (await cityResponse("kyiv", "vykhidni", env, cityNow)).text();
 assert.ok(weekend.includes("Концерт &lt;/script&gt;&lt;b&gt;") && weekend.includes("Вистава") && !weekend.includes("Стендап «Вечір»"), "вихідні — субота й неділя");
@@ -65,6 +67,10 @@ assert.ok(theatre.includes("<title>Театри Києва: афіша вист�
   && /name="description" content="[^"]*на найближчий місяць\. Театр Франка, Палац\./.test(theatre), "у театрів в описі — сцени, найчастіша першою");
 const lviv = cityPage("lviv", "sohodni", [], 0, cityNow);
 assert.ok(lviv.includes("Куди піти у Львові сьогодні") && lviv.includes("Тут поки тихо") && lviv.includes('href="/afisha/lviv">Афіша Львова'));
+const quiz = cityPage("kyiv", "kvizy", [], 0, cityNow);
+assert.ok(quiz.includes("Квізи й мафія в Києві: ігри на жовтень–листопад") && quiz.includes('href="/afisha/lviv/kvizy">Львів') && quiz.includes('href="/afisha/dnipro">Дніпро'),
+  "розділ є не в кожному місті: в інші ведемо на афішу міста");
+assert.ok(!cityPage("dnipro", "", [], 0, cityNow).includes("/vechirky") && cityPage("kyiv", "", [], 0, cityNow).includes("/afisha/kyiv/vechirky"));
 assert.ok(eventPage(base, now).includes('href="/afisha/kyiv"'), "сторінки подій посилаються на міста");
 
 const puts = [];
@@ -115,17 +121,17 @@ globalThis.fetch = async (url, init) => {
   return new Response(JSON.stringify(JSON.parse(init.body).p_ids.map((id) => xmasCards[id])), { status: 200 });
 };
 const holidays = await (await cityResponse("kyiv", "svyata", env, xmasNow)).text();
-assert.ok(holidays.includes("<h1>Куди піти на новорічні свята в Києві</h1>") && holidays.includes("<title>Куди піти на новорічні свята в Києві 2026–2027: вистави, концерти, Різдво — Поряд</title>"));
+assert.ok(holidays.includes("<h1>Куди піти на\u00a0новорічні свята в\u00a0Києві</h1>") && holidays.includes("<title>Куди піти на новорічні свята в Києві 2026–2027: вистави, концерти, Різдво — Поряд</title>"));
 assert.ok(holidays.includes("Снігова королева") && holidays.includes("Christmas Jazz") && holidays.includes("Вертеп") && holidays.includes("Стендап у новорічну ніч") && !holidays.includes("Гамлет"), "святкове — за назвою");
 assert.equal(discoverBody.p_to, "2027-01-08T22:00:00.000Z", "до кінця сезону");
 assert.ok(holidays.includes('href="/afisha/kyiv/novorichni-vystavy"') && holidays.includes('href="/afisha/lviv/svyata">Львів'));
 const nye = await (await cityResponse("kyiv", "novyi-rik", env, xmasNow)).text();
-assert.ok(nye.includes("<h1>Куди піти на Новий рік в Києві</h1>") && nye.includes("Christmas Jazz") && nye.includes("Гамлет") && !nye.includes("Снігова королева") && !nye.includes("Вертеп"), "31 грудня й 1 січня — усе");
+assert.ok(nye.includes("<h1>Куди піти на\u00a0Новий рік в\u00a0Києві</h1>") && nye.includes("Christmas Jazz") && nye.includes("Гамлет") && !nye.includes("Снігова королева") && !nye.includes("Вертеп"), "31 грудня й 1 січня — усе");
 assert.equal(discoverBody.p_to, "2027-01-01T22:00:00.000Z");
 // Штемпель «Свята» — на святкових рядках звичайної афіші міста; у святкових розділах святкове все, і штемпеля нема.
 const plainWeek = await (await cityResponse("kyiv", "", env, xmasNow)).text();
 assert.equal((plainWeek.match(/<svg class="pm"/g) ?? []).length, 4, "Снігова королева, Christmas Jazz, новорічний стендап, Вертеп; Гамлет — ні");
-assert.ok(plainWeek.includes('<symbol id="pm"') && plainWeek.includes("НОВИЙ РІК · РІЗДВО · 2026/27") && !/class="row xm"[^>]*>(?:(?!<\/a>)[\s\S])*Гамлет/.test(plainWeek));
+assert.ok(plainWeek.includes('<symbol id="pm"') && plainWeek.includes("НОВИЙ РІК · РІЗДВО · 2026/27") && !/class="g-[a-z]+ xm"[^>]*>(?:(?!<\/a>)[\s\S])*Гамлет/.test(plainWeek));
 assert.ok(plainWeek.includes('<span class="bulb-dot"></span>Свята') && plainWeek.includes('<span class="dot"></span>Новорічні вистави'), "чип сезону з вогником");
 assert.ok(!holidays.includes('class="pm"') && !holidays.includes('<symbol id="pm"'), "у розділі «Свята» без штемпелів");
 await cityResponse("kyiv", "novorichni-vystavy", env, xmasNow);

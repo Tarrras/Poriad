@@ -1,7 +1,7 @@
 // Креативні ассети з нічною мапою «Корінця»: Header і Search Results App Store (iOS 27), постер 16:9 і тло роликів 16:9.
-// А ще og-картка сторінки «Організаторам» (site/img/og-org.png).
+// А ще og-картки сайту (site/img/og.png, og-org.png).
 //
-//     node tools/store_creative.mjs [header|search|poster|map|og-org…]
+//     node tools/store_creative.mjs [header|search|poster|map|og…]
 //
 // Безпечні зони — з шаблонів Apple (developer.apple.com/app-store/asset-best-practices, PSD «Art Safe Area»):
 // Header 3840×1646 — 1646×661 по центру, Search Results 3840×2560 — 2168×1030 по центру. Усе важливе стоїть
@@ -429,41 +429,39 @@ ${foot(city)}</div>`);
 }
 const AD2 = join(META, "v2");
 
-// ---- og-картка «Організаторам» 1200×630 (CSS 600×315 при ×2): перший екран сторінки у світлому «Папері» — квиток
-// із заголовком і чорнильний корінець «Кабінет бере на себе». Функції — ті самі, що на сторінці, лише живі на prod.
-const P = { canvas: "#F3EEE4", surface: "#FFFDF8", ink: "#1B1712", ink2: "#625B50" };
-function orgOgHtml() {
-  const rows = [["link", "Запис за посиланням"], ["list", "Один список з іменами"], ["queue", "Черга сама"],
-    ["bell", "Листи про зміни"], ["calendar", "Серії щотижня"], ["map", "Мапа міста"]];
-  const stub = 196, hole = `radial-gradient(circle 8px at calc(100% - ${stub}px) var(--y), #0000 7.5px, #000 8px)`;
+// ---- og-картки сайту 1200×630 (CSS 600×315 при ×2): ліворуч заголовок сторінки, праворуч квитки, які обрізає край.
+// Без чисел і назв справжніх подій: картку месенджери тримають місяцями.
+function ogHtml(title, sub, right) {
+  const cut = (x) => `radial-gradient(circle 6px at ${x} 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 6px at ${x} 100%,#0000 98%,#000) bottom/100% 51% no-repeat`;
   return `<!doctype html><html lang="uk"><head><meta charset="utf-8"><style>${FONTS}${INTER}*{margin:0;box-sizing:border-box}
-body{width:600px;height:315px;background:${P.canvas};color:${P.ink};font-family:Sys,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
-.tk{position:absolute;inset:14px;display:flex;border-radius:14px;overflow:hidden;background:${P.surface};
-  -webkit-mask:${hole.replace("var(--y)", "0")} top/100% 51% no-repeat,${hole.replace("var(--y)", "100%")} bottom/100% 51% no-repeat}
-.face{flex:1;padding:20px 22px 22px;display:flex;flex-direction:column}
-.brand{display:flex;align-items:center;gap:7px;font:800 15px/1 Cond}.brand img{width:20px;height:20px;border-radius:5px}
-.brand span{font:400 10px/1 Sys;color:${P.ink2};margin-left:2px}
-h1{margin-top:auto;font:800 46px/.9 Cond;letter-spacing:-.02em}
-p{margin-top:10px;font:400 12.5px/1.4 Sys;color:${P.ink2};max-width:30ch}
-.stamp{align-self:flex-start;margin-top:14px;padding:3px 7px;border:1.5px solid ${P.ink};border-radius:4px;transform:rotate(-4deg);
-  font:800 10px/1.2 Cond;letter-spacing:.06em;text-transform:uppercase}
-.stub{width:${stub}px;flex:none;padding:20px 16px;background:${P.ink};color:#fff;border-left:3px dotted ${P.canvas};display:flex;flex-direction:column;gap:12px}
-h2{font:800 19px/1 Cond;letter-spacing:-.01em}
-ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
-li{display:flex;align-items:center;gap:9px;font:700 13.5px/1 Cond}
-i{display:grid;place-items:center;width:23px;height:23px;border-radius:6px;background:rgba(255,255,255,.12)}.ico{width:13px;height:13px}
-.url{margin-top:auto;font:600 11px/1 Sys;opacity:.72}
-</style></head><body>${ICONS}<div class="tk"><div class="face">
-<div class="brand"><img src="${pathToFileURL(join(ROOT, "site", "icon.png")).href}">Поряд<span>· для організаторів</span></div>
-<h1>Менше переписок.<br>Більше подій.</h1>
-<p>Запис, список і черга живуть за одним посиланням, поки ви готуєте наступну подію.</p>
-<span class="stamp">Безкоштовно й без комісії</span></div>
-<div class="stub"><h2>Рутину беремо на себе</h2><ul>${rows.map(([icon, text]) => `<li><i><svg class="ico"><use href="#i-${icon}"/></svg></i>${text}</li>`).join("")}</ul><span class="url">poriad.app/organizatoram</span></div></div>
+body{width:600px;height:315px;position:relative;background:#14120E;color:#F6F0E4;font-family:Sys,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+.say{position:absolute;inset:32px auto 32px 34px;width:300px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:8px;font:800 19px/1 Cond}.brand img{width:24px;height:24px;border-radius:6px}
+h1{margin-top:auto;font:800 47px/.96 Cond;letter-spacing:-.022em}
+p{margin-top:12px;font:400 14px/1.4 Sys;color:#C9C1B2}
+.tks{position:absolute;left:362px;top:50%;width:300px;translate:0 -50%;display:grid;gap:8px}
+.tk{display:flex;height:64px;border-radius:13px;overflow:hidden;color:#1B1712;-webkit-mask:${cut("84px")}}
+.tk span{width:84px;flex:none;display:grid;place-items:center;background:var(--g);color:var(--gf);font:800 31px/1 XCond}
+.tk b{flex:1;display:flex;align-items:center;padding-left:18px;background:#FFFDF8;font:800 25px/1 Cond;letter-spacing:-.01em}
+.pg{position:absolute;left:366px;top:36px;width:204px;height:300px;border-radius:20px 20px 0 0;background:#F1EEE6;color:#1B1712;padding:10px}
+.pg .url{height:24px;border-radius:7px;background:#E2DED2;display:grid;place-items:center;font:600 9.5px/1 Sys;color:#625B50}
+.pg .face{margin-top:8px;border-radius:13px;overflow:hidden;background:#FFFDF8}.pg .face b{display:block;padding:16px 14px 20px;font:800 27px/1 Cond}
+.pg .face div{padding:12px 14px 14px;background:var(--g);color:var(--gf);font:800 42px/.9 XCond}.pg .face small{display:block;margin-top:6px;font:700 11px/1 Cond}
+.pg .go{margin-top:8px;height:44px;border-radius:11px;background:#1B1712;color:#F6F0E4;display:grid;place-items:center;font:600 13px/1 Sys}
+.pg .left{margin-top:10px;text-align:center;font:400 10.5px/1 Sys;color:#625B50}
+</style></head><body><div class="say"><div class="brand"><img src="${pathToFileURL(join(ROOT, "site", "icon.png")).href}">Поряд</div>
+<h1>${title}</h1><p>${sub}</p></div>${right}
 <script>Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]).then(() => document.title = "ready")</script></body></html>`;
 }
+const row = ([time, name, g, gf = "#140F1F"]) => `<div class="tk" style="--g:${g};--gf:${gf}"><span>${time}</span><b>${name}</b></div>`;
+const ogHome = () => ogHtml("Куди піти<br>сьогодні", "Афіша Києва, Львова, Одеси, Дніпра й Харкова на мапі",
+  `<div class="tks">${[["18:00", "Концерти", "#7656E0", "#FFF8EE"], ["18:30", "Театр", "#E5487E"], ["19:00", "Стендап", "#F2C23A"], ["19:30", "Ігри", "#3A60D6", "#FFF8EE"]].map(row).join("")}</div>`);
+const ogOrg = () => ogHtml("Запис на вашу подію за одним посиланням", "Сторінка події, список гостей і черга. Безкоштовно",
+  `<div class="pg" style="--g:#3A60D6;--gf:#FFF8EE"><div class="url">poriad.app/e/…</div><div class="face"><b>Мафія</b><div>19:00<small>п’ятниця</small></div></div><div class="go">Йду</div><div class="left">10 місць</div></div>`);
 
 const PAGES = [
-  { name: "og-org", html: orgOgHtml, out: join(ROOT, "site", "img", "og-org.png"), w: 1200, h: 630 },
+  { name: "og-home", html: ogHome, out: join(ROOT, "site", "img", "og.png"), w: 1200, h: 630 },
+  { name: "og-org", html: ogOrg, out: join(ROOT, "site", "img", "og-org.png"), w: 1200, h: 630 },
   { name: "header", html: headerHtml, out: join(OUT, "header_3840x1646.png"), w: 3840, h: 1646 },
   { name: "search", html: searchHtml,
     out: join(OUT, "search_3840x2560.png"), w: 3840, h: 2560 },
