@@ -1,169 +1,148 @@
-// «Організаторам» у стилі головної (js/week.js): розділи з перфорацією й нічна мапа міста. На мапі не афіша міста, а
-// те, що отримає організатор: його подія крапкою поруч з гостем і картка, яку гість бачить. Приклади — типові події з
-// аудиторії сторінки, не справжні записи. MapLibre вантажиться, лише коли розділ мапи наближається.
-import { cityOf, CATEGORIES, esc } from "./poriad.js?v=45";
-import { reveal } from "./ui.js?v=45";
-import { scene } from "./live.js?v=45";
-import { $, $$, calm, slides, state, cityPicker, markCity, loadLibre, nightMap } from "./week.js?v=45";
+// «Організаторам» (DESIGN.md, «Сайт»): подію можна створити на першому екрані (js/maker.js), і її промінь одразу
+// загоряється в нічному місті (js/city.js). Нижче — шлях посилання від чату до наступної дати й подія серед справжньої
+// програми міста. Гості в прикладах вигадані й підписані як приклад; програма й промені — з живої афіші.
+import { cityOf, CATEGORIES, displayTitle, esc, inWhen, timeOf } from "./poriad.js?v=47";
+import { ensureCards, reveal } from "./ui.js?v=47";
+import { scene, still } from "./live.js?v=47";
+import { maker } from "./maker.js?v=47";
+import { nightCity, beamsOf } from "./city.js?v=47";
+import { tonight, programRows } from "./program.js?v=47";
+import { $, $$, ahead, calm, slides, state, cityIndex, cityPicker, markCity } from "./week.js?v=47";
 
 reveal();
 slides();
+const top = $("#start"), wide = () => innerWidth > 900;
+let sky = null, program = null, others = [], mine = { category: "games", title: "Мафія", time: "19:00" };
 
-// ---- Перший екран: список наживо. Гості записуються згори, лічильник росте до 10 з 10, далі черга; хтось скасовує,
-// і місце йде першому з черги. Це той самий «Приклад списку учасників», лише в русі.
-const ARRIVE = [["ОК", "Оля К.", "art"], ["М", "Макс", "music"], ["ІР", "Ірина", "comedy", "+1"], ["Д", "Дмитро", "social"],
-  ["А", "Аня", "sport"], ["ТС", "Тарас С.", "games"], ["Л", "Лєна", "kids", "директ"], ["В", "Вова", "music"], ["С", "Соня", "art"]];
-const list = $("[data-list]"), count = $("[data-count]"), queue = $("[data-queue]");
-const bump = (el) => el.animate([{ transform: "scale(1.3)" }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.3,1.6,.5,1)" });
-function recount() {
-  const n = [...list.children].filter((li) => !li.classList.contains("gone")).reduce((sum, li) => sum + Number(li.dataset.n), 0);
-  if (count.textContent !== String(n)) { count.textContent = n; bump(count); }
-  $("[data-roster]").classList.toggle("full", n >= 10);
+// ---- Ваш промінь: стоїть за карткою події, спалахує заново, коли міняється жанр.
+const spot = (city) => ({ lng: city.lng - .002, lat: city.lat + .0015 });
+function light() {
+  if (!sky) return;
+  const at = spot(cityOf(state.city)), [own] = beamsOf([{ ...at, category: mine.category, startsAt: "2000-01-01T00:00:00Z", tz: "Europe/Kyiv" }]);
+  // На телефоні текст лежить просто на місті: чужі промені ближче за ~900 м світили б крізь літери.
+  const clear = wide() ? others : others.filter((b) => Math.hypot((b.lng - at.lng) * .64, b.lat - at.lat) > .008);
+  sky.light([...clear.map((b) => ({ ...b, delay: -1e6 })), { ...own, height: 1500, size: 2.4 }]);
 }
+const event = maker({ from: "org", city: () => state.city, seen(e) {
+  const fresh = e.category !== mine.category;
+  mine = e;
+  if (fresh) light();
+  among();
+} });
+
+// Камера обертається довкола вашого променя: перший екран і чотири кроки, на останньому відходить, щоб було видно місто.
+const LEGS = [{ bearing: -22, zoom: 15.1, pitch: 70 }, { bearing: 18, zoom: 15.7, pitch: 66 }, { bearing: 58, zoom: 16.1, pitch: 62 }, { bearing: 98, zoom: 15.7, pitch: 66 }, { bearing: 138, zoom: 14.6, pitch: 72 }];
+const opened = performance.now();
+function view() {
+  const steps = $("[data-steps]"), first = steps.offsetTop, leg = steps.offsetHeight / 4;
+  const way = scrollY < first ? scrollY / first : 1 + (scrollY - first) / leg, i = Math.min(LEGS.length - 2, Math.max(0, Math.floor(way)));
+  const k = Math.min(1, Math.max(0, way - i)), t = k * k * (3 - 2 * k), mix = (key) => LEGS[i][key] + (LEGS[i + 1][key] - LEGS[i][key]) * t;
+  const drift = still || matchMedia("(pointer: coarse)").matches ? 0 : 4 * Math.sin((performance.now() - opened) / 8000);
+  return { ...spot(cityOf(state.city)), zoom: mix("zoom") - (wide() ? 0 : .5), pitch: mix("pitch"), bearing: mix("bearing") + drift, shift: wide() ? .5 : .62, lift: wide() ? .5 : -.8 };
+}
+async function boot() {
+  const city = cityOf(state.city);
+  top.dataset.city = city.slug;
+  if (navigator.connection?.saveData) return;
+  sky = await nightCity($("[data-sky]"), city, view);
+  top.classList.add("live");
+  light();
+}
+
+// «Створити подію» в шапці й унизу — до поля вгорі, одразу з курсором у ньому.
+$$("[data-start]").forEach((a) => a.addEventListener("click", (click) => {
+  click.preventDefault();
+  scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+  $("#mk-text").focus({ preventScroll: true });
+}));
+const bar = $("header.bar");
+const header = () => { bar.classList.toggle("over", top.getBoundingClientRect().bottom > bar.offsetHeight); bar.classList.toggle("deep", scrollY > 24); };
+addEventListener("scroll", header, { passive: true });
+header();
+
+// ---- Кроки: на широкому екрані сцени переїжджають в один липкий екран праворуч і міняються разом із кроком. На
+// телефоні кожна лишається під своїм текстом.
+const steps = $$("[data-step]"), screens = $$("[data-scr]"), device = $("[data-device]"), room = matchMedia("(min-width: 901px)");
+function seat() {
+  screens.forEach((s, i) => (room.matches ? device : steps[i]).append(s));
+  $("[data-steps]").classList.toggle("pinned", room.matches);
+}
+seat();
+room.addEventListener("change", seat);
+const at = new IntersectionObserver((list) => list.forEach((e) => {
+  if (!e.isIntersecting) return;
+  const now = steps.indexOf(e.target);
+  steps.forEach((s, i) => s.classList.toggle("on", i === now));
+  screens.forEach((s, i) => s.classList.toggle("on", i === now));
+}), { rootMargin: "-50% 0px -50% 0px" });
+steps.forEach((s) => at.observe(s));
+screens[0].classList.add("on");
+
+// ---- Список наживо: гості записуються, лічильник росте до 10 з 10, далі черга; хтось скасовує — місце йде першому з черги.
+const ARRIVE = [["ОК", "Оля К.", "art"], ["М", "Макс", "music"], ["ІР", "Ірина", "comedy", "+1"], ["Д", "Дмитро", "social"],
+  ["А", "Аня", "sport"], ["ТС", "Тарас С.", "games"], ["Л", "Лєна", "kids", "додано вами"], ["В", "Вова", "music"], ["С", "Соня", "art"]];
+const list = $("[data-list]"), count = $("[data-count]"), queue = $("[data-queue]");
+const recount = () => { count.textContent = [...list.children].filter((li) => !li.classList.contains("gone")).reduce((sum, li) => sum + Number(li.dataset.n), 0); };
 function add([ini, name, g, tag = ""]) {
-  list.insertAdjacentHTML("afterbegin", `<li class="add" data-n="${tag === "+1" ? 2 : 1}"><i class="g-${g}">${ini}</i><span>${name}</span>${tag ? `<small${tag === "з черги" ? ' class="q"' : ""}>${tag}</small>` : ""}</li>`);
+  list.insertAdjacentHTML("afterbegin", `<li class="add" data-n="${tag === "+1" ? 2 : 1}"><i class="g-${g}">${ini}</i><span>${name}</span>${tag ? `<small>${tag}</small>` : ""}</li>`);
   recount();
 }
 function wait(n) {
   queue.textContent = ["", "Ще один у черзі", "Ще двоє в черзі"][n];
   queue.classList.toggle("empty", !n);
-  if (n) bump(queue);
 }
 const ROSTER = [
-  () => list.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, fill: "forwards" }).finished.then(() => {
-    list.getAnimations().forEach((a) => a.cancel());
-    list.innerHTML = "";
-    wait(0);
-    recount();
-  }),
-  ...ARRIVE.map((p) => () => add(p)),
+  () => { list.innerHTML = ""; ARRIVE.slice(0, 5).forEach(add); wait(0); }, // порожнього списку на пів екрана не показуємо
+  ...ARRIVE.slice(5).map((p) => () => add(p)),
   null, () => wait(1), () => wait(2), null,
   () => { [...list.children].find((li) => li.textContent.includes("Дмитро"))?.classList.add("gone"); recount(); },
   null, () => { list.querySelector(".gone")?.remove(); wait(1); add(["Ю", "Юля", "games", "з черги"]); }, null, null, null, null,
 ];
 let beat = 0;
 $("[data-roster]").classList.toggle("live", !calm);
-scene($("[data-roster]"), () => { ROSTER[beat]?.(); beat = (beat + 1) % ROSTER.length; }, 650, 900);
+if (!calm) ROSTER[beat++]();
+scene($("[data-roster]"), () => { ROSTER[beat]?.(); beat = (beat + 1) % ROSTER.length; }, 800, 900);
 
-// Квиток серії: найближчі чотири п’ятниці, щоб дати не застарівали.
-const friday = new Date();
-friday.setDate(friday.getDate() + ((12 - friday.getDay()) % 7));
-$$("[data-dates] i").forEach((el, i) => { el.lastChild.textContent = new Date(friday.getFullYear(), friday.getMonth(), friday.getDate() + 7 * i).getDate(); });
+// ---- Чотири найближчі п'ятниці: у кожної дати свій список.
+$("[data-weeks]").innerHTML = [10, 8, 5, 2].map((n, i) => {
+  const now = new Date(), day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ((12 - now.getDay()) % 7 || 7) + i * 7);
+  return `<li class="g-games"><span class="st"><b>${day.getDate()}</b><small>${esc(day.toLocaleDateString("uk-UA", { month: "short" }).replace(".", ""))}</small></span><p><b>${n} з 10</b><i>${"<u></u>".repeat(n)}${"<s></s>".repeat(10 - n)}</i></p></li>`;
+}).join("");
 
-// Болі й чек грають раз, коли їх добре видно, а не коли розділ лише виглянув з-під попереднього.
-const play = new IntersectionObserver((list) => list.forEach(({ target, isIntersecting }) => {
-  if (isIntersecting) { target.classList.add("play"); play.unobserve(target); }
-}), { threshold: .6 });
-$$(".pain-tks li, .receipt").forEach((el) => play.observe(el));
-
-// ---- Від поста до запису: кроки йдуть самі, квиток гостя показує кожен. 1 — назва друкується з анонсу, 2 — штамп
-// «Опубліковано», 3 — «Йду» і місця займаються. Клік по кроку зупиняє показ.
-const how = $("#how"), steps = $$("#how .steps li"), title = $("[data-title]"), gseats = $("[data-gseats]"), go = $("[data-go]");
-const TITLE = title.textContent;
-let shown = 0;
-function showStep(i) {
-  const run = ++shown;
-  how.dataset.step = i;
-  steps.forEach((li, n) => li.classList.toggle("on", n === i));
-  title.textContent = TITLE;
-  gseats.textContent = i ? "0 з 10 місць" : "";
-  if (i === 0) {
-    let n = 0;
-    const type = () => { if (run !== shown) return; title.textContent = TITLE.slice(0, ++n); if (n < TITLE.length) setTimeout(type, 60); };
-    title.textContent = "";
-    setTimeout(type, 350);
-  }
-  if (i === 2) {
-    let n = 0;
-    const take = () => { if (run !== shown) return; gseats.textContent = `${++n} з 10 місць`; if (n < 8) setTimeout(take, 240); };
-    setTimeout(() => { if (run !== shown) return; go.animate([{ transform: "scale(.86)" }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.3,1.6,.5,1)" }); take(); }, 600);
-  }
-}
-const holdHow = scene(how, () => showStep((Number(how.dataset.step ?? -1) + 1) % steps.length), 5200, 500);
-$("#how .steps").addEventListener("click", (event) => {
-  const li = event.target.closest("li");
-  if (!li || calm) return;
-  holdHow();
-  how.classList.add("held");
-  showStep(steps.indexOf(li));
-});
-
-// Зсув точки від центру міста (градуси) і відстань від гостя — щоб кожен приклад стояв у своєму місці.
-const KINDS = [
-  { chip: "Мафія", cat: "games", title: "Мафія щоп’ятниці", time: "19:00", day: "п’ятниця", seats: "8 з 10 місць", far: 400, at: [.002, -.004] },
-  { chip: "Майстер-клас", cat: "art", title: "Майстер-клас з кераміки", time: "12:00", day: "субота", seats: "6 з 8 місць", far: 650, at: [.009, -.012] },
-  { chip: "Клуб", cat: "social", title: "Книжковий клуб", time: "19:30", day: "середа", seats: "9 з 12 місць", far: 300, at: [-.006, .005] },
-  { chip: "Пробіжка", cat: "sport", title: "Пробіжка з кавою після", time: "09:00", day: "неділя", seats: "14 з 20 місць", far: 900, at: [-.011, -.008] },
-];
-let kind = 0, map = null, pin = null, me = null;
-
-function spots(city) {
-  const k = KINDS[kind];
-  const ev = [city.lng + k.at[1], city.lat + k.at[0]];
-  // Гість — на південний захід від події, за k.far метрів.
-  const d = k.far / 111320 / Math.SQRT2;
-  return { ev, me: [ev[0] - d / Math.cos((ev[1] * Math.PI) / 180), ev[1] - d] };
+// ---- Подія серед справжньої програми міста.
+function among() {
+  if (!program) return;
+  // Чотири події довкола вашого часу, щоб ваша стала на своє місце, а не посеред чужих 18:00.
+  const at = mine.time || "19:00", clock = (e) => timeOf(new Date(e.startsAt), e.tz);
+  const split = program.events.filter((e) => clock(e) <= at).length, from = Math.max(0, Math.min(split - 2, program.events.length - 4));
+  const events = program.events.slice(from, from + 4), { cards } = program;
+  const rows = programRows(events, cards).split("</li>").filter(Boolean).map((r) => `${r}</li>`);
+  const genre = CATEGORIES[mine.category] ? mine.category : "none";
+  rows.splice(split - from, 0, `<li class="yours"><a class="g-${genre}" href="#start" data-start-here><span class="pg-t"><b>${esc(at)}</b><small>${esc((CATEGORIES[mine.category] ?? "подія").toLowerCase())}</small></span>`
+    + `<span class="pg-f"><b>${esc(displayTitle(mine.title || "Ваша подія"))}</b><span>Ваша подія</span><em>${mine.price ? `${esc(String(mine.price))} ₴` : "Безкоштовно"}</em></span></a></li>`);
+  $("[data-among]").innerHTML = rows.join("");
 }
 
-function paintKind() {
-  const k = KINDS[kind];
-  const tk = $("[data-demo-tk]");
-  tk.className = `tk sample demo-tk g-${k.cat}`;
-  tk.innerHTML = `<span class="tk-stub"><b>${k.time}</b><small>${k.day}</small></span>
-    <span class="tk-face"><small>${esc(CATEGORIES[k.cat])} · ${k.far} м від вас</small><b>${esc(k.title)}</b><span class="tk-seats">${k.seats}</span><i>Йду</i></span>`;
-  $$("[data-kinds] button").forEach((b, i) => b.setAttribute("aria-pressed", String(i === kind)));
-  if (!map) return;
-  const city = cityOf(state.city), { ev, me: at } = spots(city);
-  pin.getElement().className = `ev g-${k.cat}`;
-  pin.getElement().innerHTML = `<span class="ev-pin"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-${k.cat}"/></svg></span>`;
-  pin.setLngLat(ev);
-  me.setLngLat(at);
-  map.getSource("walk").setData({ type: "Feature", geometry: { type: "LineString", coordinates: [at, ev] } });
-  // Камера — між гостем і подією, з місцем під карткою внизу.
-  map.fitBounds([at, ev], { padding: { top: 70, bottom: $("[data-demo-tk]").offsetHeight + 60, left: 70, right: 70 }, maxZoom: 14.6, duration: calm ? 0 : 1100 });
-}
-
-$("[data-kinds]").innerHTML = KINDS.map((k, i) => `<button type="button" data-k="${i}"><span class="dot g-${k.cat}"></span><b>${k.chip}</b></button>`).join("");
-let holdMap = () => {};
-$("[data-kinds]").addEventListener("click", (event) => {
-  const b = event.target.closest("[data-k]");
-  if (!b) return;
-  holdMap();
-  kind = Number(b.dataset.k);
-  paintKind();
-});
-paintKind();
-
-
-async function boot() {
-  const city = cityOf(state.city);
-  await loadLibre();
-  map = await nightMap($("[data-livemap]"), [city.lng, city.lat], 14);
-  map.addSource("walk", { type: "geojson", data: { type: "Feature", geometry: { type: "LineString", coordinates: [] } } });
-  map.addLayer({ id: "walk", type: "line", source: "walk", layout: { "line-cap": "round" },
-    paint: { "line-color": "#F6F0E4", "line-width": 3, "line-opacity": .75, "line-dasharray": [0, 2] } });
-  me = new maplibregl.Marker({ element: Object.assign(document.createElement("i"), { className: "me" }) });
-  pin = new maplibregl.Marker({ element: document.createElement("div"), anchor: "bottom" });
-  me.setLngLat([city.lng, city.lat]).addTo(map);
-  pin.setLngLat([city.lng, city.lat]).addTo(map);
-  // Приклади йдуть по колу, поки мапа на екрані; будь-який дотик до мапи чи типів зупиняє показ.
-  holdMap = scene($("[data-demo]"), () => { kind = (kind + 1) % KINDS.length; paintKind(); }, 3400, 2600);
-  for (const type of ["mousedown", "touchstart"]) map.on(type, () => holdMap());
-  $("[data-demo]").classList.add("live");
-  paintKind();
-}
-
-cityPicker(() => {
+async function load() {
   const city = cityOf(state.city);
   markCity(city);
-  holdMap();
-  if (map) { map.jumpTo({ center: [city.lng, city.lat] }); paintKind(); }
+  event.repaint();
+  const folded = await cityIndex(city.name).catch(() => cityIndex(city.name)).catch(() => []);
+  if (city.name !== state.city || !folded.length) return;
+  others = beamsOf(folded.filter((e) => ahead(e) && inWhen(e, "today")));
+  light();
+  const { events } = tonight(folded), cards = await ensureCards(events.map((e) => e.id)).catch(() => []);
+  if (city.name !== state.city || !events.length) return;
+  program = { events, cards };
+  among();
+}
+cityPicker(() => {
+  const city = cityOf(state.city);
+  top.dataset.city = city.slug;
+  others = [];
+  sky?.move(city);
+  light();
+  load();
 });
-markCity(cityOf(state.city));
-
-const near = new IntersectionObserver(([e]) => {
-  if (!e.isIntersecting) return;
-  near.disconnect();
-  boot().catch(() => {});
-}, { rootMargin: "600px 0px" });
-near.observe($("[data-demo]"));
+boot().catch((error) => console.warn("city", error));
+load();

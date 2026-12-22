@@ -10,6 +10,8 @@ const WORD = /^[A-Za-z0-9_-]{1,40}$/; // дефіс — для промокод�
 
 /** Подія → її параметри. Значення — слово (`WORD`), число чи прапорець; решту відкидаємо мовчки. */
 export const TRACKED = {
+  // Подія, розпочата на головній чи «Організаторам» (site/js/maker.js): лише дія, без тексту.
+  org_maker: ["action", "from", "long", "draft", "mobile"],
   kab_open: ["guest", "from", "mobile"],
   kab_editor: ["mode", "draft", "mobile"],
   kab_submit: ["mode", "guest", "blocked", "mobile"],
