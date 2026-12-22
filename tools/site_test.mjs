@@ -168,7 +168,10 @@ assert.equal(sourceNote({ origin: "import", source_name: "Instagram", canonical_
   for (const can of cans) assert.ok(art.includes(`  ${can}: (`), `нема малюнка для «${can}»`);
   const beats = [...page.matchAll(/data-beat="([-\d.]+),([\d.]+)"/g)].map((m) => [Number(m[1]), Number(m[2])]);
   assert.ok(beats.length === 7 && beats.every(([a, b], i) => a < b && (!i || a > beats[i - 1][1])), "слова двох сцен не стоять разом");
-  assert.match(css, /\.js \.film \{ height: 800svh/);
+  assert.match(css, /\.js \.film \{ height: calc\(800 \* var\(--vh\)\)/);
+  // Вбудований браузер (Telegram) міняє висоту вікна під час прокрутки: від живої svh сторінка стрибає під пальцем (js/boot.js).
+  assert.doesNotMatch([css, read("org.css"), read("home.css")].join("\n").replace(/^\.js \.set \{.*$/m, ""), /\d[sd]vh/);
+  assert.match(read("js/boot.js"), /setProperty\("--vh"/);
   // Вихід із кадру веде до справжнього розділу, а boot.js і film.js знають, яка це сторінка.
   for (const [html, name] of [[page, "home"], [read("organizatoram.html"), "org"]]) {
     const to = html.match(/href="#(\w+)" data-leap/)?.[1];

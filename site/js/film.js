@@ -2,9 +2,9 @@
 // (js/sky.js), камера, телефон, квитки й мітки стоять у спільному 3D-просторі `.world` і переходять зі сцени в сцену без
 // склейок. Пози — таблиці keys нижче: [момент, поза]; між ними інтерполяція, відсутнє поле лишається з попередньої пози.
 // Дрібні події всередині сцен (натиск, сповіщення) вмикає cue() класом, рух у них — у film.css.
-import { track } from "./poriad.js?v=48";
-import { $, $$, calm } from "./week.js?v=48";
-import { sky } from "./sky.js?v=48";
+import { track } from "./poriad.js?v=49";
+import { $, $$, calm } from "./week.js?v=49";
+import { sky } from "./sky.js?v=49";
 
 const film = $("[data-film]"), set = $("[data-set]"), world = $("[data-world]");
 /** Скільки часу `s` триває весь кадр. Скільки для цього гортати, каже висота .film у film.css. */
@@ -68,7 +68,7 @@ function apply(now, dt) {
 
 function layout() {
   tall = innerWidth < 760 || innerWidth / innerHeight < .8;
-  vh = set.clientHeight;
+  vh = parseFloat(document.documentElement.style.getPropertyValue("--vh")) * 100; // не висота вікна: див. js/boot.js
   u = tall ? Math.min(innerWidth / 390, vh / 780) : Math.min(innerWidth / 1360, vh / 860);
   set.style.setProperty("--u", u.toFixed(4));
   // Низький екран (телефон із панелями браузера): слова не стискаються, тож предмети відступають нижче.

@@ -1,6 +1,6 @@
 /* Лендинг, веб-афіша й сторінка події «Поряд» у світі «Корінець» (DESIGN.md). Токени — tokens.css, ті самі, що в застосунку.
    Головний предмет — квиток: основна частина на поверхні й корінець кольору жанру за перфорацією. */
-:root { --gutter: 40px; --max: 1360px; --ease: cubic-bezier(.2, .8, .2, 1); --spring: cubic-bezier(.3, 1.4, .5, 1);
+:root { --vh: 1svh; /* сталу висоту ставить js/boot.js */ --gutter: 40px; --max: 1360px; --ease: cubic-bezier(.2, .8, .2, 1); --spring: cubic-bezier(.3, 1.4, .5, 1);
   /* Текст категорії (`categoryInk`): удень відтінок на 20 % темніший, уночі — з 45 % білого; пастель уночі стає відтінком на 22 %. */
   --ink-to: #000; --ink-mix: 20%; --wash-mix: 100%; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink-to: #fff; --ink-mix: 45%; --wash-mix: 0%; } }
@@ -125,8 +125,8 @@ p { margin: 0; text-wrap: pretty; }
 .ticket.v > .stub .side { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; min-width: 0; }
 
 /* ---- Вертикальний квиток (PosterCard): обкладинка 4:5 і назва, місце притиснуте до перфорації. */
-.poster { --stub-h: 52px; cursor: pointer; transition: transform .28s var(--spring); }
-.poster:active { transform: scale(.98); }
+.ticket.poster { --stub-h: 52px; cursor: pointer; transition: transform .28s var(--spring); }
+.ticket.poster:active { transform: scale(.98); }
 .poster .face { padding-bottom: 12px; }
 .poster .cover { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--wash); }
 .poster .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease), opacity .4s; }
@@ -645,7 +645,7 @@ a.row:hover { background: var(--surface-muted); }
 .afisha-main h2 { font-size: 34px; line-height: 36px; letter-spacing: -.2px; margin-bottom: 20px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
 .afisha-main h2 small { font: 500 16px/20px var(--font); color: var(--ink-tertiary); letter-spacing: 0; }
 .load-more { display: flex; justify-content: center; margin-top: 48px; }
-.map-view { position: relative; height: calc(100svh - 72px - 190px); min-height: 520px; border-radius: var(--r-lg); overflow: hidden; background: var(--canvas-tint); }
+.map-view { position: relative; height: calc(100 * var(--vh) - 72px - 190px); min-height: 520px; border-radius: var(--r-lg); overflow: hidden; background: var(--canvas-tint); }
 .map-view > .empty { height: 100%; justify-content: center; }
 .map-view .maplibregl-ctrl-attrib { font: 400 11px/16px var(--font); }
 .map-view .hint { position: absolute; left: 16px; top: 16px; z-index: 2; max-width: calc(100% - 88px); min-height: 44px; padding: 0 18px; border-radius: 999px; font: 600 15px/18px var(--font);
@@ -764,7 +764,7 @@ a.row:hover { background: var(--surface-muted); }
   /* Мапа на телефоні — уся висота під панеллю фільтрів: заголовок сторінки ховається, сторінку гортають поза мапою. */
   .map-on .afisha-head { display: none; }
   .map-on .afisha-main { padding-top: 8px; }
-  .map-view { height: calc(100svh - 64px - 150px); min-height: 420px; margin: 0 calc(-1 * var(--gutter)); border-radius: 0; }
+  .map-view { height: calc(100 * var(--vh) - 64px - 150px); min-height: 420px; margin: 0 calc(-1 * var(--gutter)); border-radius: 0; }
   .app-bar { left: 12px; right: 12px; bottom: 12px; width: auto; }
 }
 @media (prefers-reduced-motion: reduce) {

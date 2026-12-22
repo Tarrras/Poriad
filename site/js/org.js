@@ -1,12 +1,12 @@
 // «Організаторам» (docs/design-live.md, «Одна подія»): подію можна створити на першому екрані (js/maker.js), а далі та сама подія
 // проходить увесь шлях у кадрі js/hall.js. Нижче — вона ж серед справжньої програми міста.
-import { cityOf, CATEGORIES, CITIES, displayTitle, esc, timeOf } from "./poriad.js?v=48";
-import { ensureCards, reveal } from "./ui.js?v=48";
-import { maker } from "./maker.js?v=48";
-import { tonight, programRows, weekOf } from "./program.js?v=48";
-import { ringOf, ticket } from "./evening.js?v=48";
-import { startHall, setCity, dress, onBuild } from "./hall.js?v=48";
-import { $, $$, slides, state, cityIndex, cityPicker, markCity } from "./week.js?v=48";
+import { cityOf, CATEGORIES, CITIES, displayTitle, esc, timeOf } from "./poriad.js?v=49";
+import { ensureCards, reveal } from "./ui.js?v=49";
+import { maker } from "./maker.js?v=49";
+import { tonight, programRows, weekOf } from "./program.js?v=49";
+import { ringOf, ticket } from "./evening.js?v=49";
+import { startHall, setCity, dress, onBuild } from "./hall.js?v=49";
+import { $, $$, slides, state, cityIndex, cityPicker, markCity } from "./week.js?v=49";
 
 reveal();
 slides();
@@ -18,7 +18,8 @@ const event = maker({ from: "org", city: () => state.city, seen(e) {
   // Місто з речення веде за собою мапу й програму.
   if (e.city !== state.city && CITIES.some((c) => c.name === e.city)) { state.city = e.city; load(); return; }
   dress(mine, state.city);
-  among();
+  // Приклад друкується сам: список, який уже на екрані, не перебудовуємо, бо рядки різної висоти зсувають сторінку під пальцем.
+  if ($("#mk-text").value || $("[data-among]").getBoundingClientRect().top > innerHeight) among();
 } });
 
 // «Створити подію» в шапці й унизу: до поля вгорі, одразу з курсором у ньому. Кадр сам відмотується назад. Клавіатура iPhone

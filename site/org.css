@@ -6,7 +6,7 @@ html:not(.js) :is(.flight, .mk-kinds, .strip) { display: none; }
 
 /* ---- Перше поле */
 .js .b-make > div { width: 50%; padding-top: 44px; }
-.b-make h1 { font-size: min(4.500vw, 8.600svh); }
+.b-make h1 { font-size: min(4.500vw, 8.600 * var(--vh)); }
 .beat h2 { font-size: clamp(42px, 5vw, 92px); }
 .beat .b-lead { max-width: 31em; margin-top: 18px; font-size: clamp(16px, 1.25vw, 20px); }
 .beat.on .maker { pointer-events: auto; }
@@ -128,12 +128,12 @@ html:not(.js) :is(.flight, .mk-kinds, .strip) { display: none; }
 .fin .cta:hover { background: #FFF; }
 
 /* ---- Вузький екран */
-.js .tall .b-make { padding-top: min(74px, 9.500svh); }
+.js .tall .b-make { padding-top: min(74px, 9.500 * var(--vh)); }
 .js .tall .b-make > div { width: auto; padding: 0; }
-.tall .b-make h1 { font-size: min(9.200vw, 5.700svh); }
-.tall .beat h2 { font-size: min(10.600vw, 5.400svh); }
-.tall .beat .b-lead { font-size: clamp(14px, 2.050svh, 16px); margin-top: min(10px, 1.200svh); }
-.tall .maker { gap: 10px; margin-top: min(14px, 1.600svh); }
+.tall .b-make h1 { font-size: min(9.200vw, 5.700 * var(--vh)); }
+.tall .beat h2 { font-size: min(10.600vw, 5.400 * var(--vh)); }
+.tall .beat .b-lead { font-size: clamp(14px, 2.050 * var(--vh), 16px); margin-top: min(10px, 1.200 * var(--vh)); }
+.tall .maker { gap: 10px; margin-top: min(14px, 1.600 * var(--vh)); }
 .tall .mk-box label { padding: 13px 18px 0; } .tall .mk-box textarea { min-height: 60px; padding: 4px 18px 8px; font-size: 18px; } .tall .mk-box .city { top: 3px; }
 .tall .mk-box .cta { min-height: 50px; font-size: 17px; margin: 0 8px 8px; }
 .tall .l-fine { display: none; }

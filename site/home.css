@@ -15,7 +15,7 @@
 .l-sec > * { grid-column: 1 / -1; min-width: 0; }
 .l-night { --focus: #F2C23A; margin-top: clamp(72px, 9vw, 136px); padding-bottom: clamp(64px, 7vw, 104px); background: var(--night); color: var(--cream); }
 /* Кольоровий розділ на всю ширину: тло жанру, папір і чорнило зверху. */
-.band { margin-top: clamp(72px, 9vw, 136px); padding-block: clamp(64px, 7vw, 112px); background: var(--g); color: var(--gf); overflow: hidden; }
+.band { margin-top: clamp(72px, 9vw, 136px); padding-block: clamp(64px, 7vw, 112px); background: var(--g); color: var(--gf); overflow: clip; }
 .band + .l-night { margin-top: 0; }
 .band :is(.l-fine, .mk-kinds span) { color: inherit; }
 /* Поле на темному й на кольорі — завжди папір, у темній темі теж. */
@@ -156,8 +156,8 @@ header.bar .get.quiet { background: var(--brand-container); color: var(--ink); }
 .flight .cta.quiet:hover { background: #3F382F; }
 .pick { display: flex; gap: 2px; margin-top: 28px; }
 .pick:empty { min-height: 76px; visibility: hidden; }
-.pick button { flex: 1 1 auto; display: grid; justify-items: center; align-content: center; gap: 7px; min-width: 0; min-height: min(76px, 10svh); padding: 6px 4px; border-radius: 13px; color: #F6F0E4; font: 600 14px/1 var(--font); transition: background .2s, color .2s; }
-.pick button b { font: 800 min(32px, 4.2svh)/.9 var(--cond); font-variant-numeric: tabular-nums; }
+.pick button { flex: 1 1 auto; display: grid; justify-items: center; align-content: center; gap: 7px; min-width: 0; min-height: min(76px, 10 * var(--vh)); padding: 6px 4px; border-radius: 13px; color: #F6F0E4; font: 600 14px/1 var(--font); transition: background .2s, color .2s; }
+.pick button b { font: 800 min(32px, 4.2 * var(--vh))/.9 var(--cond); font-variant-numeric: tabular-nums; }
 .pick button span { color: #AEA698; }
 .pick button:hover { background: #302B24; }
 .pick button[aria-pressed="true"] { background: #F6F0E4; color: #1B1712; }
