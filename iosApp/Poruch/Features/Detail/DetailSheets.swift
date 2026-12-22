@@ -221,9 +221,10 @@ func sourceURL(_ event: Event) -> URL? {
 /// Опис події: веб-адреси й `@нік` (Instagram) клікабельні. Правило спільне з Android — `DescriptionLinks`.
 struct DescriptionText: View {
     let text: String
+    var color = Palette.inkSecondary
 
     var body: some View {
-        Text(linked).font(PoruchFont.lead).foregroundStyle(Palette.inkSecondary).lineSpacing(5).tint(Palette.brand)
+        Text(linked).font(PoruchFont.lead).foregroundStyle(color).lineSpacing(5).tint(Palette.brand)
     }
 
     private var linked: AttributedString {

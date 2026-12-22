@@ -2456,6 +2456,45 @@ class PoruchAppTest {
         assertNull(app.state.value.detail.event,"the last screen frees the slot")
         app.close()
     }
+    @Test fun theSimilarRailOpensTheNextCardAndComesBackWithoutASecondView()=runTest {
+        val tracked=mutableListOf<Map<String,String>>()
+        PoruchAnalytics.sink={ name,params -> if (name=="event_view") tracked+=params }
+        try {
+            val events=Events()
+            val tonight=Clock.System.now().toLocalDateTime(TimeZone.of("Europe/Kyiv")).date.plus(2,DateTimeUnit.DAY)
+            fun at(hour:Int)=tonight.atTime(hour,0).toInstant(TimeZone.of("Europe/Kyiv")).toString()
+            val rest=(1..9).map { event("m$it",EventCategory.MUSIC,at(if (it<5) 20 else 12)) }
+            events.results=listOf(event("a",EventCategory.MUSIC,at(19)))+rest+event("art",EventCategory.ART,at(19))
+            // Повний опис лише в деталях: на картці його нема, і саме він тримає висоту сторінки.
+            events.detailsById=events.results.associate { it.id to it.copy(description="повний опис") }
+            val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(101); runCurrent()
+            fun screen(id:String,from:String?=null)=DetailPresenter(app,id,CoroutineScope(backgroundScope.coroutineContext+Job(backgroundScope.coroutineContext[Job])),StandardTestDispatcher(testScheduler),from=from)
+            app.selectEvent("a","map"); val first=screen("a"); runCurrent(); advanceTimeBy(500); runCurrent()
+            val rail=first.state.value.similar!!
+            assertEquals(SimilarKind.GENRE,rail.kind)
+            assertEquals(listOf("m1","m2","m3","m4"),rail.cards.take(4).map { it.event.id })
+            assertEquals(SimilarKind.EVENING,rail.cards.first().same)
+            assertEquals(SimilarRules.LIMIT,rail.cards.size); assertEquals(10,rail.all)
+
+            val next=screen("m1","similar"); runCurrent(); advanceTimeBy(500); runCurrent()
+            assertTrue("a" in next.state.value.similar!!.cards.map { it.event.id })
+            assertEquals(rail,first.state.value.similar,"рейка під верхнім екраном не міняється")
+            assertEquals("повний опис",first.state.value.event?.description,"накрита картка лишається цілою")
+            assertFalse(first.state.value.loading)
+            events.hangDetails=true
+            next.release(); runCurrent(); first.reopen(); runCurrent()
+            assertEquals("a",app.state.value.detail.event?.id)
+            assertEquals("повний опис",first.state.value.event?.description,"«назад» не чекає на мережу")
+            events.hangDetails=false; app.openEvent("a"); runCurrent(); advanceTimeBy(500); runCurrent()
+            assertEquals("a",first.state.value.event?.id)
+            assertEquals(listOf("map","similar"),tracked.map { it["from"] })
+
+            app.showGenreOnMap(EventCategory.MUSIC); runCurrent(); advanceTimeBy(500); runCurrent()
+            assertEquals(EventCategory.MUSIC,app.state.value.map.category)
+            assertEquals(rail.all,app.state.value.map.index.count { it.category==EventCategory.MUSIC },"«Усі N» — те саме число, що на мапі")
+            app.close()
+        } finally { PoruchAnalytics.sink=null }
+    }
     @Test fun aStaleScreenThatGrabsTheSlotHandsItBack()=runTest {
         val events=Events()
         val soon=(Clock.System.now()+1.hours).toString()

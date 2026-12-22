@@ -11,9 +11,9 @@ final class DetailScreenModel: ObservableObject {
     private let app: PoruchApp
     private var subscription: Subscription?
 
-    init(app: PoruchApp, eventID: String) {
+    init(app: PoruchApp, eventID: String, from: String?) {
         self.app = app
-        presenter = DetailPresenter(app: app, openedId: eventID)
+        presenter = DetailPresenter(app: app, openedId: eventID, from: from)
         // Перший кадр — уже з подією, інакше zoom-перехід розгортається в порожнє полотно, поки дійде колбек.
         state = presenter.state.value as? DetailScreenState ?? state
         subscription = presenter.observe { [weak self] state in self?.apply(state) }
@@ -87,7 +87,8 @@ extension DetailScreenState {
         if room.awaitingApproval { return room.payOnline ? Copy.pay_waiting_hint : Copy.request_pending_hint }
         if room.approvalRequired && !room.joined && !organizer { return Copy.approval_guest_hint }
         if room.isFull && !room.joined && !organizer { return Copy.waitlist_hint }
-        return Copy.seats("\(room.seatsLeft)")
+        // Платній у смузі досить «Оплата на зустрічі»: місця вже показує плитка «Хто йде».
+        return room.price == nil ? Copy.seats("\(room.seatsLeft)") : ""
     }
 }
 

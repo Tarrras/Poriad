@@ -67,9 +67,10 @@ import org.koin.core.parameter.parametersOf
 import java.util.Locale
 import kotlin.concurrent.thread
 
-private fun Navigator.openDetail(id: String, requests: Boolean = false) {
+private fun Navigator.openDetail(id: String, requests: Boolean = false, from: String? = null) {
     val ticket = Unfold.pending?.takeIf { it.id == id }
-    if (ticket != null) Unfold.open(ticket) { open(Detail(id, requests)) } else { Unfold.forget(id); open(Detail(id, requests)) }
+    val detail = Detail(id, requests, from)
+    if (ticket != null) Unfold.open(ticket) { open(detail) } else { Unfold.forget(id); open(detail) }
 }
 
 @Composable
@@ -251,7 +252,8 @@ fun DetailRoute(route: Detail, navigator: Navigator) {
             }
             is DetailEffect.OpenMap -> navigator.open(Explore(effect.id))
             is DetailEffect.OpenChat -> navigator.open(Chat(effect.id, effect.thread))
-            is DetailEffect.OpenEvent -> navigator.openDetail(effect.id)
+            is DetailEffect.OpenEvent -> navigator.openDetail(effect.id, from = effect.from)
+            DetailEffect.ShowMap -> navigator.open(Explore())
             is DetailEffect.OpenArtist -> navigator.open(ArtistPage(effect.id))
             is DetailEffect.ThreadsPost -> scope.launch { context.shareThreadsPost(effect.event.shareMedia, effect.text) }
         }

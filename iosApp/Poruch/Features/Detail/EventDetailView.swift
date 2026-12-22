@@ -8,6 +8,8 @@ struct EventRoute: Hashable, Identifiable {
     /// Id квитка-джерела zoom (`morphSource`); nil — звичайний перехід стосу.
     var morph: String? = nil
     var requests = false
+    /// Для `event_view`, коли картку відкриває значення, а не `selectEvent`.
+    var from: String? = nil
 }
 
 struct EventScreen: View {
@@ -15,7 +17,7 @@ struct EventScreen: View {
     @Environment(\.appModel) private var appModel
     @Environment(\.morphSpace) private var morphSpace
     var body: some View {
-        EventDetailView(app: appModel!.app, eventID: route.id, focusRequests: route.requests)
+        EventDetailView(app: appModel!.app, eventID: route.id, from: route.from, focusRequests: route.requests)
             .equatable().id(route.id)
             .morphDestination(route.morph, in: morphSpace)
     }
@@ -55,9 +57,13 @@ struct EventDetailView: View, Equatable {
     @State var showOthersHere = false
     @State var seekingCompany = false
     @State var companyAsked = false
-    @State var companyFocusTick = 0
-    @State var companyFocusTarget = companySectionID
-    @State var companyFlash: String?
+    @State var requestsFlash = false
+    @State var sheet: CardSheet?
+    /// Крок після закриття шторки (`leaveSheet`).
+    @State var afterSheet: (() -> Void)?
+    @State var openedArtist: ArtistRoute?
+    @State var followToast = 0
+    @State private var toastShown = false
     @State var loaderShown = false
     @State var matched: EventRoute?
     @State var writingTo: ChatRoute?
@@ -79,16 +85,16 @@ struct EventDetailView: View, Equatable {
     let focusRequests: Bool
     @State private var requestsFocused = false
 
-    init(app: PoruchApp, eventID: String, focusRequests: Bool = false) {
+    init(app: PoruchApp, eventID: String, from: String? = nil, focusRequests: Bool = false) {
         self.eventID = eventID
         self.focusRequests = focusRequests
         _actions = StateObject(wrappedValue: EventActionsModel(app: app))
-        _screen = StateObject(wrappedValue: DetailScreenModel(app: app, eventID: eventID))
+        _screen = StateObject(wrappedValue: DetailScreenModel(app: app, eventID: eventID, from: from))
     }
 
     var body: some View {
         let view = screen.state
-        Group {
+        withPerson(Group {
             if let event = view.event {
                 detail(event, view)
             } else if !view.loading {
@@ -112,7 +118,7 @@ struct EventDetailView: View, Equatable {
                 }
                 .task { try? await Task.sleep(for: .milliseconds(400)); loaderShown = true }
             }
-        }
+        }, view, inSheet: false)
         // Інший екран деталей міг перебрати єдиний слот відкритої події: просимо назад.
         .onAppear { screen.reopen() }
         .onChange(of: ageRequired) { _, required in
@@ -130,19 +136,6 @@ struct EventDetailView: View, Equatable {
         .toolbar(.hidden, for: .navigationBar)
         // Вхід чистить відкриту подію: після шторки просимо її знову, інакше лишався б лоадер.
         .sheet(item: $auth, onDismiss: { screen.reopen() }) { reason in NavigationStack { AuthView(reason: reason) } }
-        .personSheet(model, isPresented: $showingPerson, request: { userId in
-            guard let event = view.event, view.organizer, view.requests.contains(where: { $0.userId == userId }) else { return nil }
-            return PersonRequest(
-                approve: { model.app.approveMember(eventId: event.id, userId: userId) },
-                decline: { model.app.declineMember(eventId: event.id, userId: userId) },
-                approveTitle: view.payOnline ? Copy.approve_paid : Copy.approve
-            )
-        }, write: { userId in
-            guard let event = view.event, view.canWriteTo(userId: userId) else { return nil }
-            return { writingTo = ChatRoute(id: event.id, thread: userId) }
-        }, onBlocked: { userId in
-            if userId == view.event?.organizerId { dismiss() }
-        })
         .onDisappear { model.app.closePerson() }
         .onChange(of: view.createdCompanion) { _, created in
             guard let created, let event = view.event else { return }
@@ -153,9 +146,10 @@ struct EventDetailView: View, Equatable {
         .onChange(of: view.matchedCompanion) { _, id in
             guard let id else { return }
             model.app.clearMatchedCompanion()
-            matched = EventRoute(id: id)
+            leaveSheet { matched = EventRoute(id: id) }
         }
         .navigationDestination(item: $matched) { EventDetailView(app: model.app, eventID: $0.id).equatable().id($0.id) }
+        .navigationDestination(item: $openedArtist) { ArtistView(route: $0) }
         .navigationDestination(item: $writingTo) { ChatView(eventID: $0.id, thread: $0.thread, fromDetail: true) }
         .modifier(PayTermsFlow(target: $payTermsFor, writingTo: $writingTo, joinTapped: $joinTapped, requested: view.opensPaymentChat))
         .sheet(isPresented: $seekingCompany) { if let event = view.event { CompanionSheet(event: event) } }
@@ -186,9 +180,9 @@ struct EventDetailView: View, Equatable {
             ZStack(alignment: .bottom) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        hero(event, view).padding(.top, 54)
-                        sections(event, view).padding(.horizontal, Space.page).padding(.top, 30)
-                            .padding(.bottom, view.canSeekCompany ? 210 : 140)
+                        hero(event, view).padding(.top, orgView(view) ? 54 : 2)
+                        sections(event, view).padding(.horizontal, Space.page).padding(.top, orgView(view) ? 30 : Space.lg)
+                            .padding(.bottom, 140)
                             .motion(value: view.loading)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -201,10 +195,17 @@ struct EventDetailView: View, Equatable {
                     DetailTopBar(
                         scroll: scroll, title: event.displayTitle, saved: view.canSave && !orgView(view) ? view.saved : nil,
                         back: { dismiss() }, save: { actions.toggleSaved(event) },
-                        edit: orgView(view) && view.canEdit && screen.detailsLoaded ? { editing = true } : nil
+                        edit: orgView(view) && view.canEdit && screen.detailsLoaded ? { editing = true } : nil,
+                        share: orgView(view) ? nil : { share(event, view) }, sharing: inviting || threadsEvent != nil,
+                        invites: view.canInvite && view.signedIn
                     )
                 }
+                if !orgView(view) {
+                    LinearGradient(colors: [Palette.canvas.opacity(0), Palette.canvas], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 100).ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
+                }
                 VStack(spacing: Space.sm) {
+                    if toastShown { followedToast }
                     if boughtPrompt { boughtCard(event, view) }
                     stickyBar(event, view)
                 }
@@ -215,30 +216,34 @@ struct EventDetailView: View, Equatable {
                     withMotion(Motion.bounce(0.7).delay(0.26)) { barRisen = true }
                 }
             }
-            .onChange(of: companyFocusTick) { _, _ in
-                let target = companyFocusTarget
-                withMotion(Motion.spring) { proxy.scrollTo(target, anchor: UnitPoint(x: 0.5, y: 0.12)) }
-                withAnimation(.easeOut(duration: 0.2).delay(0.25)) { companyFlash = target }
-                Task {
-                    try? await Task.sleep(for: .milliseconds(1400))
-                    withAnimation(.easeOut(duration: 0.6)) { if companyFlash == target { companyFlash = nil } }
-                }
-            }
             // Запити приходять після події, тож чекаємо на них; пауза — щоб перехід стосу встиг лягти.
             .onChange(of: focusRequests && view.organizer && !view.requests.isEmpty, initial: true) { _, ready in
                 guard ready, !requestsFocused else { return }
                 requestsFocused = true
                 Task {
                     try? await Task.sleep(for: .milliseconds(350))
-                    companyFocusTarget = requestsSectionID
-                    companyFocusTick += 1
+                    withMotion(Motion.spring) { proxy.scrollTo(requestsSectionID, anchor: UnitPoint(x: 0.5, y: 0.12)) }
+                    withAnimation(.easeOut(duration: 0.2).delay(0.25)) { requestsFlash = true }
+                    try? await Task.sleep(for: .milliseconds(1400))
+                    withAnimation(.easeOut(duration: 0.6)) { requestsFlash = false }
                 }
             }
             .onChange(of: view.companyTeaser?.mine == true) { _, mine in
                 guard mine, companyAsked else { return }
                 companyAsked = false
-                focusCompany(people: false)
+                sheet = .people
             }
+        }
+        .sheet(item: $sheet, onDismiss: {
+            let next = afterSheet
+            afterSheet = nil
+            next?()
+        }) { cardSheet($0, event, view) }
+        .task(id: followToast) {
+            guard followToast > 0 else { return }
+            withMotion { toastShown = true }
+            try? await Task.sleep(for: .seconds(2.4))
+            withMotion { toastShown = false }
         }
         .background(Palette.canvas)
         // Тут, а не в корені: з мапи деталі відкриваються шторкою, і корінь лежав би під нею.
@@ -248,77 +253,31 @@ struct EventDetailView: View, Equatable {
         .modifier(DetailDialogs(event: event, view: view, openingContact: $openingContact, cancelling: $cancelling, declining: $declining, blocking: $blocking, reporting: $reporting, actions: actions))
     }
 
+    /// Картка людини — над шторкою картки події, якщо її відкрили звідти: два `.sheet` одного екрана не показуються разом.
+    func withPerson(_ content: some View, _ view: DetailScreenState, inSheet: Bool) -> some View {
+        content.personSheet(model, isPresented: Binding(
+            get: { showingPerson && (sheet != nil) == inSheet }, set: { if !$0 { showingPerson = false } }
+        ), request: { userId in
+            guard let event = view.event, view.organizer, view.requests.contains(where: { $0.userId == userId }) else { return nil }
+            return PersonRequest(
+                approve: { model.app.approveMember(eventId: event.id, userId: userId) },
+                decline: { model.app.declineMember(eventId: event.id, userId: userId) },
+                approveTitle: view.payOnline ? Copy.approve_paid : Copy.approve
+            )
+        }, write: { userId in
+            guard let event = view.event, view.canWriteTo(userId: userId) else { return nil }
+            return { leaveSheet { writingTo = ChatRoute(id: event.id, thread: userId) } }
+        }, onBlocked: { userId in
+            if userId == view.event?.organizerId { sheet = nil; dismiss() }
+        })
+    }
+
     /// Окремою функцією: в одному виразі компілятор не встигав вивести тип.
     @ViewBuilder
     func sections(_ event: Event, _ view: DetailScreenState) -> some View {
-        if orgView(view) { orgSections(event, view) } else { guestSections(event, view) }
+        if orgView(view) { orgSections(event, view) } else { cardSections(event, view) }
     }
 
-    @ViewBuilder
-    func guestSections(_ event: Event, _ view: DetailScreenState) -> some View {
-        VStack(alignment: .leading, spacing: Space.lg) {
-            if let pending = view.pendingMeet, let parent = view.companionOf { meetDecision(event, parent, pending, view) }
-            if let goal = view.gather, let room = view.room { gatherBlock(event, goal, room, view) }
-            if let room = view.room, room.hasAgeLimit || room.approvalRequired { restrictions(room) }
-            if let parent = view.companionOf {
-                NavigationLink(value: EventRoute(id: parent.id)) {
-                    HStack(spacing: Space.md) {
-                        PoruchIcon(glyph: PoruchIcons.social, size: 20).foregroundStyle(Palette.ink)
-                            .frame(width: 40, height: 40).background(Palette.surfaceMuted, in: RoundedRectangle(cornerRadius: Corner.xs, style: .continuous))
-                        Text(Copy.companion_parent("\(TitleRules.shared.display(title: parent.title))")).font(PoruchFont.cardName).kerning(-0.2).foregroundStyle(Palette.ink)
-                            .multilineTextAlignment(.leading).lineLimit(2)
-                        Spacer(minLength: Space.sm)
-                        PoruchIcon(glyph: PoruchIcons.chevronRight, size: 16).foregroundStyle(Palette.inkTertiary)
-                    }
-                    .padding(Space.lg).contentShape(Rectangle())
-                }
-                .buttonStyle(PressableStyle(pressedScale: 1)).cardSurface()
-                .accessibilityElement(children: .combine)
-            }
-            if let listing = view.listing, listing.needsAttention { ticketsBlock(event, listing, view) }
-            externalActions(event, view)
-            if view.sessions.count > 1 { sessionRail(event, view.sessions) }
-            if !event.artists.isEmpty {
-                lineup(event)
-                radarRow(view)
-            }
-            facts(event)
-            if let code = event.activePromo(now: nowInstant()) {
-                PromoTicket(event: event, code: code) { model.app.promoCopied(eventId: event.id) }.id(event.id)
-            }
-            if let listing = view.listing, !listing.needsAttention { ticketsBlock(event, listing, view) }
-            else if view.listing == nil, !view.myTickets.isEmpty { yourTickets(view.myTickets) }
-            if view.canWantCompany && !view.cancelled { companySection(view).id(companySectionID) }
-            else if !view.companions.isEmpty && !view.cancelled { companionsSection(view) }
-            if let room = view.room, !(view.organizer && view.attendees.isEmpty && room.attendeeCount == 0) { people(room, view) }
-            if view.canAsk { askOrganizer(view) }
-            if !event.addressLocked { venue(event, view) }
-            if !view.organizer && !view.cancelled && !view.ended { safety() }
-            description(event)
-            if !view.organizer && !view.othersHere.isEmpty { othersHereSection(view.othersHere, placeName: event.placeName) }
-            if view.hasChat || view.contactURL != nil { contact(view) }
-            if view.canRate { RateEventSection(event: event, mine: view.myRating) }
-            if view.organizer && !view.cancelled && !view.ended { organizerActions(view) }
-            if !view.organizer { safetyActions(view) }
-        }
-    }
-
-    @ViewBuilder
-    func description(_ event: Event) -> some View {
-        if !event.displayDescription.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            SectionHeader(title: Copy.description)
-            DescriptionText(text: event.displayDescription)
-        }
-        if let url = sourceURL(event) {
-            Link(Copy.listing_read_more, destination: url)
-                .font(PoruchFont.button).foregroundStyle(Palette.brand)
-        }
-        if event.listing?.fromInstagram == true, let mail = claimMail(event) {
-            Text(Copy.listing_claim).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
-            Link(Copy.listing_claim_action, destination: mail)
-                .font(PoruchFont.button).foregroundStyle(Palette.brand)
-        }
-    }
 }
 
 /// Винесено з `detail`, щоб вираз лишався компільованим.
@@ -399,9 +358,7 @@ struct DetailDialogs: ViewModifier {
 let rosterCollapsed = 3
 let detailScrollSpace = "detail"
 
-let companySectionID = "company-section"
 let requestsSectionID = "requests-section"
-let companyPeopleID = "company-people"
 
 /// Зміщення читають лише вигляди нижче, тож кадр прокрутки не перераховує секції й панель дії.
 @Observable final class DetailScroll {

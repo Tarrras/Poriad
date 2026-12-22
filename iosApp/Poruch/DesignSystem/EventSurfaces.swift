@@ -8,6 +8,8 @@ struct EventThumbnail: View {
     var maxDimension: CGFloat = 200
     /// Велика рамка `scaledToFill`: `maxDimension` — найкоротша сторона. Див. `CachedImage.fill`.
     var fill = false
+    /// Яка частина постера лишається у вузькій рамці.
+    var focus: VerticalAlignment = .center
     var body: some View {
         ZStack {
             categoryGradient(event.category)
@@ -15,7 +17,7 @@ struct EventThumbnail: View {
                 .foregroundStyle(categoryInk(event.category))
         }
         // Фото в накладці, а не в стосі: `scaledToFill` повідомляє розмір заповнення й розпирав сторінку ширше за екран.
-        .overlay {
+        .overlay(alignment: Alignment(horizontal: .center, vertical: focus)) {
             if let source = event.imageUrl, let url = URL(string: source), url.scheme == "https" {
                 CachedImage(url: url, maxDimension: maxDimension, fill: fill)
                     .overlay(
@@ -31,6 +33,14 @@ struct EventThumbnail: View {
         .clipped()
         .decorative()
     }
+}
+
+extension VerticalAlignment {
+    private enum Poster: AlignmentID {
+        static func defaultValue(in d: ViewDimensions) -> CGFloat { d.height * 0.3 }
+    }
+    /// Обличчя на вертикальному постері — у верхній третині, а не посередині.
+    static let poster = VerticalAlignment(Poster.self)
 }
 
 func eventState(_ event: Event, waitlisted: Bool = false) -> (String, BadgeTone, PoruchGlyph?)? {

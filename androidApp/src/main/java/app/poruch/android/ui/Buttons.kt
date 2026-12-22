@@ -23,11 +23,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.runtime.remember
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.poruch.android.R
 
@@ -155,63 +151,5 @@ fun SaveButton(saved: Boolean, onSave: () -> Unit, modifier: Modifier = Modifier
             stringResource(if (saved) R.string.unsave else R.string.save), Modifier.size(17.dp),
             tint = if (saved) colors.ink else colors.inkSecondary
         )
-    }
-}
-
-@Composable
-fun RoundAction(
-    icon: ImageVector,
-    title: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    /** Замість гліфа — індикатор, повторний тап нічого не робить. */
-    loading: Boolean = false
-) {
-    val colors = Poruch.colors
-    val ink = if (enabled) colors.ink else colors.inkTertiary
-    Column(
-        modifier
-            .clip(Radius.md)
-            .pressable(enabled = enabled && !loading, onClick = onClick)
-            .padding(Spacing.xs),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
-    ) {
-        Box(
-            Modifier
-                .size(56.dp)
-                .cardSurface(CircleShape), contentAlignment = Alignment.Center
-        ) {
-            if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = ink, strokeWidth = 2.dp)
-            else Icon(icon, null, Modifier.size(22.dp), tint = ink)
-        }
-        // На вузькому телефоні (360 dp) слово рвалось посередині («Календа/р»): шрифт менший, поки кожне слово не стане в
-        // рядок, але не менше [MIN_LABEL_SCALE].
-        BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            val measurer = rememberTextMeasurer()
-            val base = MaterialTheme.typography.labelMedium
-            val style = remember(title, constraints.maxWidth, base) {
-                val words = title.split(' ')
-                generateSequence(1f) { it - 0.05f }.takeWhile { it >= MIN_LABEL_SCALE }
-                    .map { base.copy(fontSize = base.fontSize * it) }
-                    .firstOrNull { candidate -> words.all { measurer.measure(it, candidate, maxLines = 1).size.width <= constraints.maxWidth } }
-                    ?: base.copy(fontSize = base.fontSize * MIN_LABEL_SCALE)
-            }
-            Text(title, style = style, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-        }
-    }
-}
-
-private const val MIN_LABEL_SCALE = 0.75f
-
-@Preview(widthDp = 360)
-@Composable
-private fun RoundActionsPreview() = PoruchTheme(dark = false) {
-    Row(Modifier.background(Poruch.colors.canvas).padding(Spacing.page), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        RoundAction(PoruchIcons.calendar, "Календар", {}, Modifier.weight(1f))
-        RoundAction(PoruchIcons.share, "Поширити анонс", {}, Modifier.weight(1f))
-        RoundAction(PoruchIcons.personAdd, "Поділитися з другом", {}, Modifier.weight(1f))
-        RoundAction(PoruchIcons.map, "На мапі", {}, Modifier.weight(1f))
     }
 }

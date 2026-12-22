@@ -181,7 +181,7 @@ private fun PoppingChip(countdown: app.poruch.domain.Countdown) {
 }
 
 @Composable
-private fun InviterLine(inviter: Inviter) {
+internal fun InviterLine(inviter: Inviter) {
     Row(
         Modifier.semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically
@@ -197,7 +197,7 @@ private fun InviterLine(inviter: Inviter) {
 
 /** Штамп на обличчі (`screen.heroStamp`): «Ви йдете» зеленим, черга, запит і мало місць — рожевим, скасування — червоним. */
 @Composable
-private fun heroStamp(state: DetailState): Pair<String, Color>? = when (state.screen.heroStamp) {
+internal fun heroStamp(state: DetailState): Pair<String, Color>? = when (state.screen.heroStamp) {
     HeroStamp.CANCELLED -> stringResource(R.string.cancelled_short) to Paper.danger
     HeroStamp.LISTING -> state.screen.listing?.let { listingStamp(it) }?.let { (text, tone) -> text to tone.onPaper() }
     HeroStamp.LINK_ONLY -> stringResource(R.string.link_only_stamp) to Paper.printSoft
@@ -241,7 +241,9 @@ internal fun DetailTopBar(event: Event, state: DetailState, scroll: ScrollState,
                 .drawBehind { drawLine(colors.hairline, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx()) }
         )
         Row(
-            Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = Spacing.lg, vertical = 10.dp),
+            Modifier.fillMaxWidth().statusBarsPadding()
+                // У гостя кнопки лежать на афіші, на рівному відступі від країв квитка.
+                .padding(horizontal = if (state.screen.organizer) Spacing.lg else 22.dp, vertical = if (state.screen.organizer) 10.dp else 12.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically
         ) {
             ChromeButton(PoruchIcons.arrowLeft, stringResource(R.string.back), { onIntent(DetailIntent.Back) })
@@ -252,7 +254,10 @@ internal fun DetailTopBar(event: Event, state: DetailState, scroll: ScrollState,
                     alpha = shown.value; translationY = 10.dp.toPx() * (1f - shown.value)
                 }
             )
-            if (!state.screen.organizer) ChromeButton(PoruchIcons.share, stringResource(R.string.share), { onIntent(DetailIntent.Share) })
+            if (!state.screen.organizer) ChromeButton(
+                PoruchIcons.share, stringResource(R.string.share), { onIntent(DetailIntent.Share) },
+                Modifier.coachTarget(CoachTip.INVITE.takeIf { state.screen.canInvite && state.screen.signedIn }), loading = state.inviting
+            )
             // Організатор править звідси, поки подія не почалась (макет OrgDetail); зберігати свою нема чого.
             if (state.screen.organizer) {
                 if (state.screen.canEdit) ChromeButton(

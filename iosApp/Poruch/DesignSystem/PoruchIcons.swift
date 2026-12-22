@@ -1243,6 +1243,32 @@ enum PoruchIcons {
         }
     )
 
+    /// Календар з плюсом: додати дату до свого.
+    static let calendarAdd = PoruchGlyph(
+        stroke: { path, s in
+            path.move(to: point(6, 5, s))
+            path.addLine(to: point(18, 5, s))
+            path.addCurve(to: point(20.5, 7.5, s), control1: point(19.381, 5, s), control2: point(20.5, 6.119, s))
+            path.addLine(to: point(20.5, 18, s))
+            path.addCurve(to: point(18, 20.5, s), control1: point(20.5, 19.381, s), control2: point(19.381, 20.5, s))
+            path.addLine(to: point(6, 20.5, s))
+            path.addCurve(to: point(3.5, 18, s), control1: point(4.619, 20.5, s), control2: point(3.5, 19.381, s))
+            path.addLine(to: point(3.5, 7.5, s))
+            path.addCurve(to: point(6, 5, s), control1: point(3.5, 6.119, s), control2: point(4.619, 5, s))
+            path.closeSubpath()
+            path.move(to: point(3.5, 9.5, s))
+            path.addLine(to: point(20.5, 9.5, s))
+            path.move(to: point(8, 3, s))
+            path.addLine(to: point(8, 6.5, s))
+            path.move(to: point(16, 3, s))
+            path.addLine(to: point(16, 6.5, s))
+            path.move(to: point(12, 12.2, s))
+            path.addLine(to: point(12, 17.8, s))
+            path.move(to: point(9.2, 15, s))
+            path.addLine(to: point(14.8, 15, s))
+        }
+    )
+
     /// Квиток з вирізами й перфорацією.
     static let ticket = PoruchGlyph(
         stroke: { path, s in

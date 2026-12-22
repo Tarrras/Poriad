@@ -34,6 +34,8 @@ fun PoruchSheet(
     modifier: Modifier = Modifier,
     /** null — `surface`; квитки з обличчям `surface` просять `canvas`, щоб їх було видно. */
     container: Color? = null,
+    /** Кольоровий корінець угорі: ручка лежить на ньому, а колір ручки — друк на корінці. */
+    band: Pair<Color, Color>? = null,
     content: @Composable ColumnScope.(PoruchSheetScope) -> Unit
 ) {
     val colors = Poruch.colors
@@ -49,7 +51,7 @@ fun PoruchSheet(
         containerColor = container ?: colors.surface,
         contentColor = colors.ink,
         scrimColor = (if (colors.dark) colors.canvas else colors.ink).copy(alpha = if (colors.dark) 0.62f else 0.32f),
-        dragHandle = { SheetHandle() }
+        dragHandle = { SheetHandle(band) }
     ) {
         CompositionLocalProvider(LocalFieldSurface provides colors.surfaceMuted) {
             content(PoruchSheetScope(state, scope, reducedMotion, onDismiss))
@@ -61,13 +63,14 @@ fun PoruchSheet(
 internal val LocalFieldSurface = staticCompositionLocalOf<Color?> { null }
 
 @Composable
-private fun SheetHandle() {
+private fun SheetHandle(band: Pair<Color, Color>?) {
     Box(
-        Modifier.fillMaxWidth().padding(top = Spacing.md, bottom = Spacing.sm),
+        Modifier.fillMaxWidth().then(if (band != null) Modifier.background(band.first) else Modifier)
+            .padding(top = Spacing.md, bottom = Spacing.sm),
         contentAlignment = Alignment.Center
     ) {
         // `inkTertiary`, а не волосина: на `surface` волосина давала ≈1,3:1, ручку не було видно. 36 — як на iOS.
-        Box(Modifier.width(36.dp).height(4.dp).background(Poruch.colors.inkTertiary, Radius.pill))
+        Box(Modifier.width(36.dp).height(4.dp).background(band?.second?.copy(alpha = 0.5f) ?: Poruch.colors.inkTertiary, Radius.pill))
     }
 }
 

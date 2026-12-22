@@ -7,7 +7,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.animation.core.snap
@@ -61,6 +60,14 @@ import app.poruch.domain.TitleRules
 import app.poruch.domain.ListingState
 import app.poruch.shared.DetailAction
 import app.poruch.shared.DetailBar
+import app.poruch.shared.LineupFollow
+import app.poruch.domain.Gathering
+import app.poruch.android.feature.wallet.ticketSeats
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import app.poruch.shared.opensPaymentChat
 import app.poruch.shared.questionsWithoutRequests
 import androidx.compose.animation.AnimatedVisibility
@@ -103,8 +110,6 @@ fun DetailScreen(state: DetailState, onIntent: (DetailIntent) -> Unit, focusRequ
     val scroll = rememberScrollState()
     var barHeight by remember { mutableStateOf(0.dp) }
     val density = LocalDensity.current
-    val companyMine = state.screen.companyTeaser?.mine == true
-    var companyTop by remember { mutableFloatStateOf(0f) }
     var requestsTop by remember { mutableFloatStateOf(0f) }
     val highlight = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
@@ -129,21 +134,25 @@ fun DetailScreen(state: DetailState, onIntent: (DetailIntent) -> Unit, focusRequ
         delay(350)
         focusAt(requestsTop)
     }
-    var wasMine by remember { mutableStateOf(companyMine) }
-    LaunchedEffect(companyMine) {
-        if (companyMine && !wasMine) focusAt(companyTop)
-        wasMine = companyMine
-    }
     var saves by remember { mutableStateOf(0) }
     var toast by remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(saves) { if (saves > 0) { delay(TOAST_MS); toast = null } }
+    LaunchedEffect(toast, saves) { if (toast != null) { delay(TOAST_MS); toast = null } }
+    val follow = { row: LineupFollow, from: String ->
+        if (!row.following) toast = R.string.radar_hint
+        onIntent(DetailIntent.FollowArtist(row.artist, !row.following, from))
+    }
     Box(Modifier.fillMaxSize().background(colors.canvas)) {
         PullToRefresh(state.refreshing, { onIntent(DetailIntent.Refresh) }, Modifier.fillMaxSize(), underStatusBar = true) {
             // Виміряна, а не стала висота панелі: з великим шрифтом і другим рядом вона росте й ховала б останню секцію.
             Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(bottom = barHeight + Spacing.md)) {
                 Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
-                Spacer(Modifier.height(TOP_BAR))
-                LiveHero(event, state, onIntent)
+                if (state.screen.organizer) {
+                    Spacer(Modifier.height(TOP_BAR))
+                    LiveHero(event, state, onIntent)
+                } else {
+                    CardTicket(event, state, onIntent, Modifier.padding(start = 12.dp, end = 12.dp, top = 2.dp))
+                    CardSections(event, state, onIntent, follow)
+                }
                 // Очима організатора (превʼю OrgDetail): зала, запити, питання, чат, відгуки, деталі, керування.
                 if (state.screen.organizer) Column(
                     Modifier.padding(horizontal = Spacing.page).padding(top = Spacing.section),
@@ -161,56 +170,11 @@ fun DetailScreen(state: DetailState, onIntent: (DetailIntent) -> Unit, focusRequ
                     )
                     if (state.screen.questionsWithoutRequests.isNotEmpty()) OrgQuestions(state, onIntent)
                     if (state.screen.hasChat) OrgChat(state, onIntent)
-                    if (event.gathering?.hasContact == true) ContactSection(state, event, onIntent)
+                    if (event.gathering?.hasContact == true) ContactSection(onIntent)
                     if (state.screen.ended && !state.screen.cancelled) OrgRatings(state)
                     event.gathering?.let { OrgFacts(event, it) }
                     event.activePromo(kotlin.time.Clock.System.now())?.let { PromoRow(event, it) { onIntent(DetailIntent.PromoCopied) } }
                     if (!state.screen.cancelled && !state.screen.ended) OrgManage(state, onIntent)
-                } else Column(
-                    Modifier.padding(horizontal = Spacing.page).padding(top = Spacing.section),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.section)
-                ) {
-                    // «Хто йде» одразу під квитком: місця — головна жива сцена зустрічі.
-                    event.gathering?.takeIf { !state.screen.organizer || it.attendeeCount > 0 || state.screen.attendees.isNotEmpty() }
-                        ?.let { People(state, it, onIntent) }
-                    state.screen.pendingMeet?.let { pending ->
-                        state.screen.companionOf?.let { parent -> MeetDecision(state, event, parent, pending, onIntent) }
-                    }
-                    GatherBlock(state, event, onIntent)
-                    Restrictions(state)
-                    state.screen.companionOf?.let { parent ->
-                        GroupedRows {
-                            LinkRow(PoruchIcons.social, stringResource(R.string.companion_parent, TitleRules.display(parent.title)), onClick = { onIntent(DetailIntent.OpenEvent(parent.id)) })
-                        }
-                    }
-                    state.screen.listing?.takeIf { it.needsAttention }?.let { TicketsBlock(state, it, onIntent, addTicket) }
-                    if (state.screen.canWantCompany && !state.screen.cancelled) CompanySection(
-                        state, onIntent, { highlight.value },
-                        Modifier.onGloballyPositioned { companyTop = it.positionInRoot().y }
-                    )
-                    else if (state.screen.companions.isNotEmpty() && !state.screen.cancelled) Companions(state, onIntent)
-                    ExternalActions(state, onIntent)
-                }
-                if (!state.screen.organizer && state.screen.sessions.size > 1) Sessions(state, onIntent, Modifier.padding(top = Spacing.section))
-                if (!state.screen.organizer) Column(
-                    Modifier.padding(horizontal = Spacing.page).padding(top = Spacing.section),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.section)
-                ) {
-                    if (event.artists.isNotEmpty()) Lineup(event, onIntent)
-                    RadarHint(state, onIntent)
-                    if (!event.addressLocked) Venue(event, state.screen.followingPlace, onIntent)
-                    Description(event, onIntent)
-                    Facts(event)
-                    event.activePromo(kotlin.time.Clock.System.now())?.let { PromoRow(event, it) { onIntent(DetailIntent.PromoCopied) } }
-                    val listing = state.screen.listing
-                    if (listing == null) { if (state.screen.myTickets.isNotEmpty()) YourTickets(state.screen.myTickets) }
-                    else if (!listing.needsAttention) TicketsBlock(state, listing, onIntent, addTicket)
-                    if (state.screen.canAsk) AskOrganizer(state, onIntent)
-                    if (!state.screen.organizer && !state.screen.cancelled && !state.screen.ended) Safety(state, onIntent)
-                    if (!state.screen.organizer && state.screen.othersHere.isNotEmpty()) OthersHere(state.screen.othersHere, event.placeName, onIntent)
-                    if (state.screen.hasChat || event.gathering?.hasContact == true) ContactSection(state, event, onIntent)
-                    if (state.screen.canRate) RateEvent(state, onIntent)
-                    SafetyActions(event, onIntent)
                 }
             }
         }
@@ -219,6 +183,11 @@ fun DetailScreen(state: DetailState, onIntent: (DetailIntent) -> Unit, focusRequ
             saves++
             onIntent(DetailIntent.ToggleSaved)
         }
+        if (!state.screen.organizer) Box(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                .windowInsetsBottomHeight(WindowInsets.navigationBars.add(WindowInsets(bottom = 100.dp)))
+                .background(Brush.verticalGradient(listOf(colors.canvas.copy(alpha = 0f), colors.canvas)))
+        )
         SaveToast(toast, Modifier.align(Alignment.BottomCenter).padding(bottom = barHeight + Spacing.sm))
         StickyAction(
             state, event,
@@ -236,6 +205,8 @@ fun DetailScreen(state: DetailState, onIntent: (DetailIntent) -> Unit, focusRequ
             enabled = state.screen.canSeekCompany || (state.screen.canInvite && state.screen.signedIn)
         )
     }
+    // До картки людини: вона відкривається над шторкою.
+    state.sheet?.let { CardSheets(it, event, state, onIntent, follow, addTicket) }
     if (state.confirmingBlock) PoruchConfirmSheet(
         title = stringResource(R.string.block_user_title),
         message = stringResource(R.string.block_user_body),
@@ -350,20 +321,14 @@ internal fun StickyAction(
             if (state.screen.organizer) Column(modifier, verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 state.screen.seats?.let { SeatDots(it, genrePaint(event.category), size = SeatSize.Tiny, free = colors.inkTertiary) }
                 Text(state.screen.orgBar.text(), style = heavy(20f, 22f), color = colors.ink)
-            } else Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                state.screen.guestBar?.let { Text(it.text(), style = PoruchType.brandTitle3.copy(fontSize = 22.sp, lineHeight = 24.sp, fontWeight = FontWeight.ExtraBold), color = colors.ink) }
-                Text(
-                    barSub(state), style = MaterialTheme.typography.bodySmall,
-                    color = if (event.isCalledOff) colors.danger else colors.inkSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis
-                )
-            }
+            } else BarSummary(event, state, onIntent, modifier)
         }
         val actions = @Composable { modifier: Modifier ->
             if (state.screen.organizer) Row(modifier) {
                 OrgAction(state, onIntent, if (stacked) Modifier.weight(1f) else Modifier.widthIn(min = 150.dp))
             } else Row(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (state.screen.hasChat && state.screen.room != null) ChatSquare { onIntent(DetailIntent.OpenChat) }
-                if (state.screen.action != DetailAction.NONE) PrimaryAction(state, onIntent, if (stacked) Modifier.weight(1f) else Modifier)
+                BarAction(state, onIntent, if (stacked) Modifier.weight(1f) else Modifier)
             }
         }
         if (stacked) Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -387,11 +352,80 @@ private fun ChatSquare(onClick: () -> Unit) {
     ) { Icon(PoruchIcons.chat, stringResource(R.string.detail_chat), Modifier.size(22.dp), tint = colors.ink) }
 }
 
+/** Велике слово й під ним — звідки квитки чи скільки місць. Афіша відкриває шторку продавців, ціна зустрічі — як платити. */
+@Composable
+private fun BarSummary(event: Event, state: DetailState, onIntent: (DetailIntent) -> Unit, modifier: Modifier) {
+    val colors = Poruch.colors
+    val screen = state.screen
+    val title = screen.guestBar?.text()
+    val sub = barSub(state)
+    val paid = screen.room?.price != null && !screen.ended && !screen.cancelled
+    val opens = screen.hasTicketsCard || screen.canAddTicket || screen.myTickets.isNotEmpty()
+    var payShown by remember { mutableStateOf(false) }
+    val hint = stringResource(if (paid) R.string.pay_info_a11y else R.string.listing_price_label)
+    Box(modifier) {
+        Column(
+            Modifier.fillMaxWidth().then(
+                if (paid || opens) Modifier.clickable(role = Role.Button, onClickLabel = hint, interactionSource = null, indication = null) {
+                    if (paid) payShown = true else onIntent(DetailIntent.ShowSheet(CardSheet.TICKETS))
+                } else Modifier
+            ).semantics(mergeDescendants = true) {}.heightIn(min = 44.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
+        ) {
+            title?.let { Text(it, style = heavy(24f, 26f), color = colors.ink) }
+            // «Подію скасовано» вже у великому слові — двічі не пишемо.
+            if (sub.isNotEmpty() && sub != title) Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                val ink = if (event.isCalledOff) colors.danger else colors.inkSecondary
+                Text(sub, Modifier.weight(1f, fill = false), style = PoruchType.caption, color = ink, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                if (paid) Icon(PoruchIcons.info, null, Modifier.size(15.dp), tint = ink)
+                else if (opens) Icon(PoruchIcons.chevronDown, null, Modifier.size(14.dp).rotate(180f), tint = ink)
+            }
+        }
+        // Якір без розміру вгорі: спливає над панеллю, а не поверх кнопки.
+        if (payShown) Box(Modifier.align(Alignment.TopStart)) {
+            Popup(
+                Alignment.BottomStart, IntOffset(0, -with(LocalDensity.current) { 28.dp.roundToPx() }),
+                onDismissRequest = { payShown = false }, properties = PopupProperties(focusable = true)
+            ) {
+                Text(
+                    screen.room?.let { payInfo(it) }.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = colors.ink,
+                    modifier = Modifier.widthIn(max = 280.dp).shadow(12.dp, RoundedCornerShape(14.dp))
+                        .background(colors.surface, RoundedCornerShape(14.dp)).padding(Spacing.lg)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun payInfo(room: Gathering): String = when {
+    room.payOnline -> listOfNotNull(stringResource(R.string.price_pay_online_hint), refundText(room.refundPolicy)).joinToString(" ")
+    room.prepay -> stringResource(R.string.price_prepay_hint)
+    else -> stringResource(R.string.price_pay_hint)
+}
+
+/** Одна дія на стан: повернути, показати свій, купити чи записатись. */
+@Composable
+private fun BarAction(state: DetailState, onIntent: (DetailIntent) -> Unit, modifier: Modifier) {
+    val screen = state.screen
+    val listing = screen.listing
+    when {
+        screen.refundable && listing != null -> TicketButton(stringResource(R.string.card_refund), {
+            onIntent(listing.sellers.singleOrNull()?.let { DetailIntent.OpenSeller(it, "refund") } ?: DetailIntent.ShowSheet(CardSheet.TICKETS))
+        }, modifier)
+        screen.guestBar == DetailBar.OwnTicket -> TicketButton(stringResource(R.string.wallet_show), {
+            screen.myTickets.singleOrNull()?.let { WalletUi.shown = it.id } ?: onIntent(DetailIntent.ShowSheet(CardSheet.TICKETS))
+        }, modifier)
+        screen.action != DetailAction.NONE && screen.action != DetailAction.CANCELLED -> PrimaryAction(state, onIntent, modifier)
+    }
+}
+
 /** Велике слово панелі: «Місце ваше», ціна чи «Безкоштовно». Null — лише пояснення. */
 @Composable
 private fun DetailBar.text(): String = when (this) {
     DetailBar.Cancelled -> stringResource(R.string.cancelled)
     DetailBar.Yours -> stringResource(R.string.detail_bar_yours)
+    DetailBar.OwnTicket -> stringResource(R.string.wallet_yours_one)
     DetailBar.Free -> stringResource(R.string.entry_free)
     is DetailBar.Price -> stringResource(R.string.price_value, EventRules.formatPrice(amount))
     is DetailBar.PriceFrom -> stringResource(R.string.listing_price_from, hryvnia(amount))
@@ -402,17 +436,22 @@ private fun DetailBar.text(): String = when (this) {
 private fun barSub(state: DetailState): String {
     val screen = state.screen
     val listing = screen.listing
-    if (listing != null) return if (screen.guestBar == null || screen.cancelled) stickyHint(state) else listing.badge()
+    if (listing != null) {
+        if (screen.guestBar == null || screen.cancelled || screen.ended || listing.isWithdrawn || screen.sessionStarted) return stickyHint(state)
+        if (screen.guestBar == DetailBar.OwnTicket) screen.myTickets.firstOrNull()?.let { ticketSeats(it) }?.let { return it }
+        val live = listing.sellers.count { it.live }
+        return if (live > 1) pluralStringResource(R.plurals.card_sellers, live, live)
+        else if (listing.fromInstagram || listing.byOrganizer) listing.badge() else listing.sourceName
+    }
     val room = screen.room ?: return stickyHint(state)
     return when {
         screen.cancelled || screen.ended || screen.organizer -> stickyHint(state)
         room.joined -> stringResource(R.string.detail_bar_reminder)
         room.awaitingApproval || (room.approvalRequired && !room.joined) -> stickyHint(state)
         room.isFull -> stringResource(R.string.detail_seats_queue_next).replaceFirstChar { it.uppercase() }
-        else -> listOfNotNull(
-            room.price?.let { payWhenText(room) },
-            pluralStringResource(R.plurals.detail_bar_free, room.seatsLeft, room.seatsLeft, room.capacity)
-        ).joinToString(" · ")
+        // Платній досить «Оплата на зустрічі»: місця вже показує плитка «Хто йде».
+        room.price != null -> payWhenText(room)
+        else -> pluralStringResource(R.plurals.detail_bar_free, room.seatsLeft, room.seatsLeft, room.capacity)
     }
 }
 

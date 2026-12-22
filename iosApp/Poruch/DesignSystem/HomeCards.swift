@@ -117,6 +117,7 @@ struct EventArt: View {
     var glyphDrop: CGFloat = 0
     /// Див. `EventThumbnail.fill`.
     var fill = false
+    var focus: VerticalAlignment = .center
     var body: some View {
         if event.imageUrl == nil {
             ZStack(alignment: .topTrailing) {
@@ -125,7 +126,7 @@ struct EventArt: View {
                     .foregroundStyle(.white.opacity(0.18)).offset(x: glyphSize * 0.25, y: glyphDrop - glyphSize * 0.04)
             }
         } else {
-            EventThumbnail(event: event, glyphSize: 72, maxDimension: maxDimension, fill: fill)
+            EventThumbnail(event: event, glyphSize: 72, maxDimension: maxDimension, fill: fill, focus: focus)
         }
     }
 }

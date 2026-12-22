@@ -17,9 +17,10 @@ import kotlinx.coroutines.launch
 class DetailViewModel(
     private val app: PoruchApp,
     private val notifications: NotificationPermission,
-    openedId: String
+    openedId: String,
+    from: String?
 ) : MviViewModel<DetailState, DetailIntent, DetailEffect>(DetailState()) {
-    private val presenter = DetailPresenter(app, openedId, viewModelScope)
+    private val presenter = DetailPresenter(app, openedId, viewModelScope, from = from)
 
     // Картка людини вже закрита, коли обирають причину скарги.
     private var reportedUser: String? = null
@@ -41,7 +42,7 @@ class DetailViewModel(
                 if (created != null && event != null) {
                     app.clearCreatedCompanion(); send(DetailEffect.ShareCompanion(event, created))
                 }
-                screen.matchedCompanion?.let { app.clearMatchedCompanion(); send(DetailEffect.OpenEvent(it)) }
+                screen.matchedCompanion?.let { app.clearMatchedCompanion(); closeSheet(); send(DetailEffect.OpenEvent(it)) }
                 if (screen.room?.joined == true || screen.room?.awaitingApproval == true || screen.waitlisted) join = null
                 if (chatAfterRequest && screen.opensPaymentChat) {
                     chatAfterRequest = false
@@ -50,6 +51,10 @@ class DetailViewModel(
                 val detail = app.state.value.detail
                 val detailed = !screen.loading && detail.failure == null && detail.event?.id == screen.event?.id
                 reduce { copy(screen = screen, detailed = detailed) }
+                if (companyAsked && screen.companyTeaser?.mine == true) {
+                    companyAsked = false
+                    reduce { copy(sheet = CardSheet.PEOPLE) }
+                }
             }
         }
         viewModelScope.launch {
@@ -75,6 +80,12 @@ class DetailViewModel(
 
     // Після згоди на умови оплати розмову відкриваємо, коли заявка справді з'явиться, а не одразу.
     private var chatAfterRequest = false
+
+    // Гість натиснув «Хочу піти з компанією» і пішов на вхід: коли намір з'явиться, повертаємо його до людей.
+    private var companyAsked = false
+
+    // Шторка — окреме вікно: лишалась би над екраном, на який переходимо.
+    private fun closeSheet() = reduce { copy(sheet = null) }
 
     private fun joining(action: () -> Unit) {
         join = action
@@ -178,6 +189,8 @@ class DetailViewModel(
             }
 
             is DetailIntent.OpenEvent -> send(DetailEffect.OpenEvent(intent.id))
+            is DetailIntent.OpenSimilar -> send(DetailEffect.OpenEvent(intent.id, "similar"))
+            DetailIntent.ShowAllSimilar -> event?.let { app.showGenreOnMap(it.category); send(DetailEffect.ShowMap) }
             is DetailIntent.OpenArtist -> {
                 app.openArtist(intent.artist.id, intent.artist.name, intent.artist.kind)
                 send(DetailEffect.OpenArtist(intent.artist.id))
@@ -200,7 +213,7 @@ class DetailViewModel(
 
             is DetailIntent.JoinCompanion -> authenticated(AuthReason.JOIN) { joining { app.joinEvent(intent.id) } }
             // Спершу wantCompany: гостю намір ставить спільний шар уже після входу.
-            DetailIntent.WantCompany -> { app.wantCompany(); authenticated(AuthReason.COMPANY) { offerReminders() } }
+            DetailIntent.WantCompany -> { companyAsked = !screen.signedIn; app.wantCompany(); authenticated(AuthReason.COMPANY) { offerReminders() } }
             DetailIntent.DropCompany -> app.dropCompany()
             is DetailIntent.SayCompanyYes -> authenticated { app.sayCompanyYes(intent.userId) }
             // ON_RESUME — і повернення з сайту продавця: тоді, можливо, «Купили?» (раз на подію).
@@ -210,9 +223,11 @@ class DetailViewModel(
             }
 
             is DetailIntent.FollowArtist -> intent.artist.let {
-                if (intent.following) app.followArtist(it.id, it.name, "hint")
+                if (intent.following) app.followArtist(it.id, it.name, intent.from)
                 else app.setFollowing(FollowKind.ARTIST, it.id, it.name, false)
             }
+
+            is DetailIntent.ShowSheet -> reduce { copy(sheet = intent.sheet) }
 
             DetailIntent.ToggleFollowPlace -> authenticated(AuthReason.FOLLOW) {
                 event?.let { e ->
@@ -286,8 +301,9 @@ class DetailViewModel(
                 event?.organizerId?.let { app.blockUser(it); send(DetailEffect.Back) }
             }
 
-            DetailIntent.OpenChat -> authenticated { send(DetailEffect.OpenChat(eventId)) }
+            DetailIntent.OpenChat -> authenticated { closeSheet(); send(DetailEffect.OpenChat(eventId)) }
             is DetailIntent.OpenQuestion -> authenticated {
+                closeSheet()
                 (intent.askerId ?: screen.userId)?.let { send(DetailEffect.OpenChat(eventId, it)) }
             }
             is DetailIntent.ConfirmContact -> reduce { copy(confirmingContact = intent.open) }
@@ -302,7 +318,7 @@ class DetailViewModel(
                 // Організатор — разом із подією, як BlockOrganizer; учасник зникає лише з ростеру.
                 val organizer = intent.userId == event?.organizerId
                 app.blockUser(intent.userId)
-                if (organizer) send(DetailEffect.Back)
+                if (organizer) { closeSheet(); send(DetailEffect.Back) }
             }
 
             is DetailIntent.ReportPerson -> {

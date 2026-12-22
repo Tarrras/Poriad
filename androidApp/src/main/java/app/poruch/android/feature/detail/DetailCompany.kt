@@ -18,22 +18,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.poruch.android.R
 import app.poruch.android.ui.*
-import androidx.compose.ui.text.font.FontWeight
 import app.poruch.domain.CompanionParent
 import app.poruch.domain.PendingMeet
 import app.poruch.domain.Event
@@ -131,147 +126,108 @@ internal fun MeetDecision(state: DetailState, event: Event, parent: CompanionPar
     }
 }
 
+/** Хто йде: місця, організатор і ростер. Гостю дія [act] веде на вхід, [go] спершу закриває шторку. */
 @Composable
-internal fun People(state: DetailState, room: Gathering, onIntent: (DetailIntent) -> Unit) {
+internal fun People(state: DetailState, room: Gathering, act: (DetailIntent) -> Unit, go: (DetailIntent) -> Unit) {
     val colors = Poruch.colors
     var expanded by rememberSaveable { mutableStateOf(false) }
     val shown = if (expanded) state.screen.attendees else state.screen.attendees.take(ROSTER_COLLAPSED)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        SectionHeader(stringResource(R.string.detail_who_goes))
         state.screen.seats?.let { layout ->
-            SeatDots(
-                layout, state.screen.event?.let { ticketStub(it) } ?: colors.ink, Modifier.padding(top = Spacing.xs),
-                size = SeatSize.Large, mine = room.joined && !state.screen.organizer
-            )
+            HallSeats(layout, state.screen.attendees, state.screen.event?.let { ticketStub(it) } ?: colors.ink)
             val free = room.seatsLeft
             Text(
-                "${room.attendeeCount.coerceAtMost(room.capacity)} " + stringResource(R.string.seats_of, room.capacity) + " · " +
+                stringResource(R.string.detail_seats_line, room.attendeeCount.coerceAtMost(room.capacity), room.capacity) + " · " +
                     if (free > 0) pluralStringResource(R.plurals.detail_seats_free, free, free) else stringResource(R.string.detail_seats_queue_next),
-                style = PoruchType.brandTitle3.copy(fontSize = 19.sp, lineHeight = 21.sp, fontWeight = FontWeight.ExtraBold), color = colors.ink,
-                modifier = Modifier.padding(bottom = if (room.outside > 0) 0.dp else Spacing.xs).decorative()
+                style = heavy(19f, 21f), color = colors.ink, modifier = Modifier.decorative()
             )
-            if (state.screen.organizer && room.outside > 0) Text(
-                pluralStringResource(R.plurals.detail_seats_outside, room.outside, room.outside),
-                style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary,
-                modifier = Modifier.padding(bottom = Spacing.xs)
+            // Імена й фото сервер дає лише тим, хто йде, й організатору.
+            if (!room.joined && !state.screen.organizer && room.attendeeCount > 0) Text(
+                stringResource(R.string.people_names_private), style = PoruchType.caption, color = colors.inkSecondary
             )
+            Spacer(Modifier.height(Spacing.xs))
         }
-        GroupedRows {
+        CardRows {
             PersonRow(
-                room.organizerName.ifBlank { stringResource(R.string.organizer_short) },
-                state.screen.organizerAvatar,
-                stringResource(R.string.organizer_short)
-            ) { onIntent(DetailIntent.OpenPerson(room.organizerId)) }
+                room.organizerName.ifBlank { stringResource(R.string.organizer_short) }, state.screen.organizerAvatar,
+                room.organizerId, stringResource(R.string.organizer_short), lined = true
+            ) { act(DetailIntent.OpenPerson(room.organizerId)) }
             shown.forEach { person ->
-                HairLine(Modifier.padding(start = Spacing.lg + 40.dp + Spacing.md))
-                PersonRow(person.name.ifBlank { stringResource(R.string.chat_member) }, person.avatarUrl) {
-                    onIntent(DetailIntent.OpenPerson(person.userId))
+                PersonRow(person.name.ifBlank { stringResource(R.string.chat_member) }, person.avatarUrl, person.userId, lined = true) {
+                    act(DetailIntent.OpenPerson(person.userId))
                 }
             }
-            if (!expanded && state.screen.attendees.size > ROSTER_COLLAPSED) {
-                HairLine(Modifier.padding(start = Spacing.lg))
-                Text(
-                    stringResource(R.string.attendees_show_all) + " · " + state.screen.attendees.size,
-                    style = MaterialTheme.typography.labelLarge, color = colors.ink,
-                    modifier = Modifier.fillMaxWidth().clickable { expanded = true }.padding(Spacing.lg)
-                )
-            }
+            if (!expanded && state.screen.attendees.size > ROSTER_COLLAPSED) CardRow(
+                null, stringResource(R.string.attendees_show_all) + " · " + state.screen.attendees.size, onClick = { expanded = true }
+            )
+            if (state.screen.hasChat) CardRow(
+                PoruchIcons.chat, stringResource(R.string.contact_label), stringResource(R.string.chat_open_hint), { go(DetailIntent.OpenChat) }
+            )
+            if (state.screen.contactUrl != null) CardRow(
+                PoruchIcons.link, stringResource(R.string.contact_open), stringResource(R.string.contact_members_hint), { go(DetailIntent.ConfirmContact(true)) }
+            )
         }
     }
 }
 
 @Composable
-internal fun PersonRow(name: String, avatarUrl: String?, caption: String? = null, onClick: () -> Unit) {
+internal fun PersonRow(name: String, avatarUrl: String?, userId: String, caption: String? = null, lined: Boolean = false, onClick: () -> Unit) {
     val colors = Poruch.colors
     val description = stringResource(R.string.person_open, name)
     Row(
-        Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = description }
-            .clickable(onClick = onClick).padding(horizontal = Spacing.lg, vertical = Spacing.md),
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = description }.clickable(onClick = onClick)
+            .then(if (lined) Modifier.dottedTop() else Modifier.padding(horizontal = Spacing.lg)).padding(vertical = Spacing.md),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)
     ) {
-        Avatar(name, avatarUrl, 40.dp)
+        LiveFace(name, avatarUrl, userId, 40.dp)
         Column(Modifier.weight(1f)) {
-            Text(name, style = MaterialTheme.typography.titleSmall, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(name, style = heavy(19f, 22f), color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             caption?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.inkTertiary) }
         }
         Icon(PoruchIcons.chevronRight, null, Modifier.size(20.dp), tint = colors.inkTertiary)
     }
 }
 
+/** «З ким піти»: хто шукає, своє «хочу» й зустрічі, які вже зібрали. */
 @Composable
-internal fun Companions(state: DetailState, onIntent: (DetailIntent) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        SectionHeader(stringResource(R.string.companions_title))
-        CompanionRows(state, onIntent)
-    }
-}
-
-@Composable
-internal fun CompanySection(
-    state: DetailState, onIntent: (DetailIntent) -> Unit,
-    // Читається в малюванні, а не в композиції; 0 — нема підсвітки.
-    highlight: () -> Float = { 0f },
-    modifier: Modifier = Modifier
-) {
+internal fun CompanySection(state: DetailState, onIntent: (DetailIntent) -> Unit, act: (DetailIntent) -> Unit, go: (DetailIntent) -> Unit) {
     val colors = Poruch.colors
     val screen = state.screen
     val teaser = screen.companyTeaser
     val mine = teaser?.mine == true
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        SectionHeader(stringResource(R.string.companions_title))
-        val ring = colors.success
-        Column(
-            Modifier.fillMaxWidth().cardSurface(Radius.md)
-                .drawWithContent {
-                    drawContent()
-                    val alpha = highlight()
-                    if (alpha > 0f) drawRoundRect(
-                        ring.copy(alpha = alpha), cornerRadius = CornerRadius(Corner.md.toPx()), style = Stroke(2.dp.toPx() * 2)
-                    )
+    if (screen.companyOffer) {
+        if (teaser != null && teaser.count > 0) CompanyTeaserLine(teaser)
+        else if (!mine) CompanyLine(stringResource(R.string.company_none), stringResource(R.string.company_none_note), lonely = screen.event?.category)
+        if (mine) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(stringResource(R.string.company_searching), style = heavy(19f, 22f), color = colors.ink)
+                    Text(stringResource(R.string.company_searching_note), style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary)
                 }
-                .padding(Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md)
-        ) {
-            if (teaser != null && teaser.count > 0) CompanyTeaserLine(teaser)
-            else if (!mine) CompanyLine(stringResource(R.string.company_none), stringResource(R.string.company_none_note), lonely = screen.event?.category)
-            if (mine) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(stringResource(R.string.company_searching), style = MaterialTheme.typography.titleSmall, color = colors.ink)
-                        Text(stringResource(R.string.company_searching_note), style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary)
-                    }
-                    // Що саме скасовуємо — у підписі дії для TalkBack.
-                    GhostButton(
-                        stringResource(R.string.cancel), { onIntent(DetailIntent.DropCompany) }, enabled = !screen.mutating,
-                        onClickLabel = stringResource(R.string.company_cancel_a11y)
-                    )
-                }
-                if (screen.companyPhotoHint && screen.companyPeople.isNotEmpty()) {
-                    Text(stringResource(R.string.company_photo_hint), style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary)
-                }
-            } else {
-                Text(stringResource(R.string.company_privacy), style = MaterialTheme.typography.bodySmall, color = colors.inkTertiary)
+                // Що саме скасовуємо — у підписі дії для TalkBack.
+                GhostButton(
+                    stringResource(R.string.cancel), { onIntent(DetailIntent.DropCompany) }, enabled = !screen.mutating,
+                    onClickLabel = stringResource(R.string.company_cancel_a11y)
+                )
             }
-        }
-        if (!mine && screen.canWantCompany) TicketButton(
-            stringResource(R.string.company_want), { onIntent(DetailIntent.WantCompany) },
-            Modifier.fillMaxWidth().coachTarget(CoachTip.COMPANION), outline = true, enabled = !screen.mutating
-        )
-        if (screen.companyPeople.isNotEmpty()) {
-            Column(Modifier.cardSurface(Radius.md)) {
-                screen.companyPeople.forEachIndexed { index, person ->
-                    if (index > 0) HairLine()
-                    CompanyPersonRow(person, state, onIntent)
-                }
+            if (screen.companyPhotoHint && screen.companyPeople.isNotEmpty()) {
+                Text(stringResource(R.string.company_photo_hint), style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary)
             }
-        }
-        if (screen.companions.isNotEmpty()) CompanionRows(state, onIntent)
-        if (screen.canSeekCompany) Box(Modifier.cardSurface(Radius.md)) {
-            LinkRow(
-                PoruchIcons.edit, stringResource(R.string.company_by_yourself), stringResource(R.string.company_by_yourself_note),
-                onClick = { onIntent(DetailIntent.SeekCompany(true)) }
+        } else Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            TicketButton(
+                stringResource(R.string.company_want), { act(DetailIntent.WantCompany) }, Modifier.fillMaxWidth(), enabled = !screen.mutating
             )
+            Text(stringResource(R.string.company_privacy), style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary)
         }
+    }
+    if (screen.companyPeople.isNotEmpty()) CardRows { screen.companyPeople.forEach { CompanyPersonRow(it, state, act, go) } }
+    if (screen.companions.isNotEmpty()) CompanionRows(state, act, go)
+    CardRows {
+        if (screen.canInvite) CardRow(PoruchIcons.personAdd, stringResource(R.string.share_friend), onClick = { go(DetailIntent.Share) })
+        if (screen.canSeekCompany) CardRow(
+            PoruchIcons.social, stringResource(R.string.company_by_yourself), stringResource(R.string.company_by_yourself_note),
+            { go(DetailIntent.SeekCompany(true)) }
+        )
     }
 }
 
@@ -293,32 +249,28 @@ private fun CompanyLine(
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.semantics(mergeDescendants = true) {}) {
         if (lonely != null) MiniTickets(MiniTicketsKind.Pair, listOf(lonely), side = 40.dp)
-        else Box(Modifier.size(40.dp).background(colors.surfaceMuted, RoundedCornerShape(Corner.xs)), contentAlignment = Alignment.Center) {
-            Icon(PoruchIcons.social, null, Modifier.size(20.dp), tint = colors.ink)
-        }
+        else SheetTile(PoruchIcons.social)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, color = colors.ink)
+            Text(title, style = heavy(19f, 22f), color = colors.ink)
             detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary) }
         }
     }
 }
 
 @Composable
-private fun CompanyPersonRow(person: CompanyPerson, state: DetailState, onIntent: (DetailIntent) -> Unit) {
-    val colors = Poruch.colors
+private fun CompanyPersonRow(person: CompanyPerson, state: DetailState, act: (DetailIntent) -> Unit, go: (DetailIntent) -> Unit) {
     val screen = state.screen
     val together = person.companionId?.let { id -> screen.companions.firstOrNull { it.id == id } }
     val joined = together != null && (together.mine || together.membership == Membership.APPROVED)
     val asked = person.theySaidYes && !joined
     val traits = sharedLine(person.shared).orEmpty()
-    val row = Modifier.fillMaxWidth().background(if (asked) colors.accentContainer else Color.Transparent)
-        .padding(horizontal = Spacing.lg, vertical = Spacing.md)
+    val row = Modifier.fillMaxWidth().dottedTop().padding(vertical = Spacing.md)
     if (LocalDensity.current.fontScale > STACK_FONT_SCALE) Column(row, verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        CompanyPersonInfo(person, asked, traits, Modifier.fillMaxWidth(), onIntent)
-        CompanyAction(person, together, joined, state, onIntent)
+        CompanyPersonInfo(person, asked, traits, Modifier.fillMaxWidth(), act)
+        CompanyAction(person, together, joined, state, act, go)
     } else Row(row, horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically) {
-        CompanyPersonInfo(person, asked, traits, Modifier.weight(1f), onIntent)
-        CompanyAction(person, together, joined, state, onIntent)
+        CompanyPersonInfo(person, asked, traits, Modifier.weight(1f), act)
+        CompanyAction(person, together, joined, state, act, go)
     }
 }
 
@@ -329,11 +281,10 @@ private fun CompanyPersonInfo(person: CompanyPerson, asked: Boolean, traits: Str
         modifier.pressable { onIntent(DetailIntent.OpenPerson(person.userId)) }.semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(Spacing.md)
     ) {
-        Avatar(person.name, person.avatarUrl, 44.dp)
+        LiveFace(person.name, person.avatarUrl, person.userId, 44.dp)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(person.name, style = MaterialTheme.typography.titleSmall, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            // `accentText` на `accentContainer` удень давав контраст 4,29:1.
-            if (asked) Text(stringResource(R.string.company_wants_you), style = MaterialTheme.typography.bodySmall, color = colors.onAccentContainer)
+            Text(person.name, style = heavy(19f, 22f), color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (asked) Text(stringResource(R.string.company_wants_you), style = MaterialTheme.typography.bodySmall, color = colors.accentText)
             if (traits.isNotEmpty()) Text(traits, style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary)
             person.bio?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.inkTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             person.instagram?.let { Text("@$it", style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary) }
@@ -344,13 +295,13 @@ private fun CompanyPersonInfo(person: CompanyPerson, asked: Boolean, traits: Str
 private const val STACK_FONT_SCALE = 1.3f
 
 @Composable
-private fun CompanyAction(person: CompanyPerson, together: CompanionCard?, joined: Boolean, state: DetailState, onIntent: (DetailIntent) -> Unit) {
+private fun CompanyAction(person: CompanyPerson, together: CompanionCard?, joined: Boolean, state: DetailState, act: (DetailIntent) -> Unit, go: (DetailIntent) -> Unit) {
     val companionId = person.companionId
     when {
         // Бейдж — і перехід до компанії: ціль 48 dp і підпис дії для TalkBack.
         joined && together != null -> Box(
             Modifier.minimumInteractiveComponentSize().clip(Radius.pill)
-                .clickable(onClickLabel = stringResource(R.string.company_open_a11y), role = Role.Button) { onIntent(DetailIntent.OpenEvent(together.id)) },
+                .clickable(onClickLabel = stringResource(R.string.company_open_a11y), role = Role.Button) { go(DetailIntent.OpenEvent(together.id)) },
             contentAlignment = Alignment.Center
         ) {
             StatusBadge(stringResource(R.string.company_together), BadgeTone.Success, PoruchIcons.check)
@@ -358,58 +309,70 @@ private fun CompanyAction(person: CompanyPerson, together: CompanionCard?, joine
         companionId != null && together?.membership == Membership.REQUESTED ->
             StatusBadge(stringResource(R.string.request_pending), BadgeTone.Accent, PoruchIcons.clock)
         companionId != null && together?.isFull == true -> StatusBadge(stringResource(R.string.companion_full))
-        companionId != null -> SecondaryButton(
-            stringResource(R.string.company_ask_in), { onIntent(DetailIntent.JoinCompanion(companionId)) },
-            enabled = !state.screen.mutating, compact = true
-        )
+        companionId != null -> InkAction(stringResource(R.string.company_ask_in), !state.screen.mutating) { act(DetailIntent.JoinCompanion(companionId)) }
         person.saidYes -> StatusBadge(stringResource(R.string.company_waiting))
-        else -> SecondaryButton(
-            stringResource(R.string.company_go_together), { onIntent(DetailIntent.SayCompanyYes(person.userId)) },
-            enabled = !state.screen.mutating, compact = true
-        )
+        else -> InkAction(stringResource(R.string.company_go_together), !state.screen.mutating) { act(DetailIntent.SayCompanyYes(person.userId)) }
     }
 }
 
+/** Дія в рядку людини чи на квитку зустрічі. */
 @Composable
-private fun CompanionRows(state: DetailState, onIntent: (DetailIntent) -> Unit) {
-    val colors = Poruch.colors
-    val words = dateWords()
-    run {
-        Column(Modifier.cardSurface(Radius.md)) {
-            state.screen.companions.forEachIndexed { index, card ->
-                if (index > 0) HairLine()
-                val (day, hour) = sessionLabel(EventSession(card.id, card.meetAt, card.timeZone), words)
-                UnfoldSource(card.id, "companion", { onIntent(DetailIntent.OpenEvent(card.id)) }, bare = true) { source, open -> Row(
-                    source.fillMaxWidth().pressable(onClick = open)
-                        .padding(horizontal = Spacing.lg, vertical = Spacing.md),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                        Text("$day · $hour", style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary)
+private fun InkAction(
+    text: String, enabled: Boolean, face: Color = Poruch.colors.ink, print: Color = Poruch.colors.canvas, onClick: () -> Unit
+) = Box(
+    Modifier.clip(RoundedCornerShape(Corner.sm)).background(face).clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+        .heightIn(min = 48.dp).padding(horizontal = 14.dp),
+    contentAlignment = Alignment.Center
+) { Text(text, style = heavy(17f, 19f), color = print) }
+
+/** Зустріч на цю подію — теж подія: час на корінці. */
+@Composable
+private fun CompanionRows(state: DetailState, act: (DetailIntent) -> Unit, go: (DetailIntent) -> Unit) =
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val words = dateWords()
+        val category = state.screen.event?.category ?: EventCategory.SOCIAL
+        val print = genrePrint(category)
+        state.screen.companions.forEach { card ->
+            val (day, hour) = sessionLabel(EventSession(card.id, card.meetAt, card.timeZone), words)
+            LiveTicket(
+                categoryStub(category), stubLength = 88.dp, radius = 18.dp, notch = 9.dp, modifier = Modifier.fillMaxWidth(),
+                stub = { StubClock(hour, day, print, Modifier.padding(horizontal = Spacing.xs, vertical = Spacing.md), timeSize = 34f, daySize = 12f) }
+            ) {
+                val info = @Composable { modifier: Modifier ->
+                    Column(
+                        modifier.pressable(pressedScale = 1f) { go(DetailIntent.OpenEvent(card.id)) },
+                        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+                    ) {
                         Text(
-                            card.meetNote ?: stringResource(R.string.venue), style = MaterialTheme.typography.titleSmall,
-                            color = colors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis
+                            card.meetNote ?: stringResource(R.string.venue), style = heavy(19f, 21f), color = Paper.print,
+                            maxLines = 2, overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             stringResource(R.string.attendees_short, card.attendeeCount, card.capacity),
-                            style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary
+                            style = PoruchType.caption, color = Paper.printSoft
                         )
                     }
+                }
+                val action = @Composable {
                     when {
                         card.mine -> StatusBadge(stringResource(R.string.companion_mine), BadgeTone.Brand)
                         card.membership == Membership.APPROVED -> StatusBadge(stringResource(R.string.going), BadgeTone.Success, PoruchIcons.check)
                         card.membership == Membership.REQUESTED -> StatusBadge(stringResource(R.string.request_pending), BadgeTone.Accent, PoruchIcons.clock)
                         card.isFull -> StatusBadge(stringResource(R.string.companion_full))
-                        else -> SecondaryButton(
-                            stringResource(R.string.companion_join), { onIntent(DetailIntent.JoinCompanion(card.id)) },
-                            enabled = !state.screen.mutating
-                        )
+                        else -> InkAction(stringResource(R.string.companion_join), !state.screen.mutating, Paper.print, Paper.face) {
+                            act(DetailIntent.JoinCompanion(card.id))
+                        }
                     }
-                } }
+                }
+                val inner = Modifier.fillMaxWidth().align(Alignment.Center).padding(start = 18.dp, end = Spacing.md, top = Spacing.md, bottom = Spacing.md)
+                if (LocalDensity.current.fontScale > STACK_FONT_SCALE) Column(inner, verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    info(Modifier.fillMaxWidth()); action()
+                } else Row(inner, horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically) {
+                    info(Modifier.weight(1f)); action()
+                }
             }
         }
     }
-}
 
 internal const val ROSTER_COLLAPSED = 3
 

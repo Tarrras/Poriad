@@ -165,7 +165,7 @@ data class HomeLocation(
         fun around(latitude: Double, longitude: Double): HomeLocation? =
             covered.map { it to it.kmTo(latitude, longitude) }.filter { it.second <= CITY_RADIUS_KM }.minByOrNull { it.second }?.first
 
-        private const val CITY_RADIUS_KM = 25.0
+        internal const val CITY_RADIUS_KM = 25.0
 
         /** «Нова дата в Одесі»: місто з [covered] з прийменником після голосного; інше місто — null, тоді текст без міста. */
         fun where(city: String): String? = WHERE[city]

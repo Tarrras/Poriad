@@ -132,36 +132,45 @@ enum class MiniTicketsKind { Deck, Pair }
 
 /** Ілюстрація з крихітних квитків; лише прикраса, для TalkBack її нема. */
 @Composable
-fun MiniTickets(kind: MiniTicketsKind, genres: List<EventCategory>, modifier: Modifier = Modifier, side: Dp = 52.dp) {
+fun MiniTickets(
+    kind: MiniTicketsKind, genres: List<EventCategory>, modifier: Modifier = Modifier, side: Dp = 52.dp,
+    /** На кольорі жанру: паперовий квиток із чорнильним корінцем, пунктир цим друком, без підкладки. */
+    print: Color? = null
+) {
     val colors = Poruch.colors
 
     @Composable
     fun Card(category: EventCategory?, width: Dp, height: Dp, vertical: Boolean, turn: Float, x: Dp, y: Dp) {
         val stub = (if (vertical) height else width) * 0.34f
         val shape = TicketShape(stub, vertical, radius = 3.dp, notch = 1.5.dp)
-        val print = category?.let { categoryStub(it) }
+        val fill = category?.let { if (print != null) Paper.print else categoryStub(it) }
         Canvas(
             Modifier.offset(x, y).rotate(turn).size(width, height)
-                .then(if (print != null) Modifier.shadow(1.dp, shape) else Modifier)
+                .then(if (fill != null) Modifier.shadow(1.dp, shape) else Modifier)
         ) {
             val outline = shape.createOutline(size, layoutDirection, this)
-            if (print == null) {
+            if (fill == null) {
                 drawOutline(
-                    outline, colors.inkTertiary.copy(alpha = 0.7f),
-                    style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(2.5.dp.toPx(), 2.dp.toPx())))
+                    outline, print ?: colors.inkTertiary.copy(alpha = 0.7f),
+                    style = Stroke(
+                        (if (print != null) 2.dp else 1.dp).toPx(),
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(side.toPx() / 16, side.toPx() / 20))
+                    )
                 )
             } else {
-                drawOutline(outline, colors.surface)
+                drawOutline(outline, if (print != null) Paper.face else colors.surface)
                 clipPath((outline as Outline.Generic).path) {
                     val length = stub.toPx()
-                    if (vertical) drawRect(print, Offset(0f, size.height - length), Size(size.width, length))
-                    else drawRect(print, Offset(size.width - length, 0f), Size(length, size.height))
+                    if (vertical) drawRect(fill, Offset(0f, size.height - length), Size(size.width, length))
+                    else drawRect(fill, Offset(size.width - length, 0f), Size(length, size.height))
                 }
             }
         }
     }
     Box(
-        modifier.size(side).background(colors.surfaceMuted, if (side > 44.dp) Radius.sm else RoundedCornerShape(Corner.xs)).decorative(),
+        modifier.size(side)
+            .then(if (print != null) Modifier else Modifier.background(colors.surfaceMuted, if (side > 44.dp) Radius.sm else RoundedCornerShape(Corner.xs)))
+            .decorative(),
         contentAlignment = Alignment.Center
     ) {
         when (kind) {

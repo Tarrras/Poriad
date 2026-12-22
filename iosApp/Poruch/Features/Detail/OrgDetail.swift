@@ -12,7 +12,7 @@ extension EventDetailView {
             if let goal = view.gather, let room = view.room { gatherBlock(event, goal, room, view) }
             if let room = view.room { hall(event, room, view) }
             if !view.requests.isEmpty && !view.cancelled {
-                requestTickets(event, view).id(requestsSectionID).overlay { companyFlashRing(requestsSectionID).padding(-Space.sm) }
+                requestTickets(event, view).id(requestsSectionID).overlay { requestsRing.padding(-Space.sm) }
             }
             if !view.questionsWithoutRequests.isEmpty { questions(event, view) }
             if view.hasChat { chatCard(event, view) }
@@ -74,6 +74,7 @@ extension EventDetailView {
                         ForEach(Array(view.attendees.enumerated()), id: \.element.userId) { index, person in
                             if index > 0 { Divider().overlay(Palette.hairline).padding(.leading, Space.lg + 40 + Space.md) }
                             personRow(person.name.isEmpty ? Copy.chat_member : person.name, avatar: person.avatarUrl, caption: nil, userId: person.userId, view)
+                                .padding(.horizontal, Space.lg)
                         }
                     }
                     .padding(.top, Space.md)

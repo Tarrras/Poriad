@@ -62,8 +62,10 @@
   <!-- Другий сеанс того самого вечора: «і о 19:30». -->
   <string name="series_also_at">і о %1$s</string>
   <string name="sessions_title">Дати</string>
-  <string name="others_here">Ще в цьому місці</string>
-  <string name="others_here_at">Ще в «%1$s»</string>
+  <string name="similar_title">Схоже цими днями</string>
+  <!-- Заголовок рейки й слово на корінці квитка: подія того самого вечора (дня), що й відкрита. -->
+  <string name="similar_evening">Того ж вечора</string>
+  <string name="similar_day">Того ж дня</string>
   <string name="session_started">Уже почався</string>
   <string name="session_started_hint">Сеанс уже почався, квитки на нього не продають. Оберіть іншу дату.</string>
   <!-- «У суботу о 18:00»: знахідний відмінок, бо називний тут читається як список, а не як речення. -->
@@ -309,8 +311,6 @@
   <string name="hosted_by">Збирає %1$s</string>
   <string name="when_label">Коли</string>
   <string name="where">Де</string>
-  <string name="capacity_label">Місткість</string>
-  <string name="description_title">Опис</string>
   <string name="create_banner_subtitle">Посилання для компанії — за хвилину</string>
   <string name="profile_guest_cta">Увійти</string>
   <string name="about_app">Про застосунок</string>
@@ -524,9 +524,6 @@
   <!-- «Запитати організатора» (1.4): розмова на двох біля події від людей. -->
   <string name="ask_organizer">Запитати організатора</string>
   <string name="ask_organizer_mine">Ваше питання організатору</string>
-  <string name="ask_organizer_hint">Побачить лише організатор, не учасники.</string>
-  <string name="ask_organizer_waiting">Чекаємо відповіді організатора</string>
-  <string name="ask_organizer_answered">Організатор відповів</string>
   <string name="questions_section">Питання до вас</string>
   <string name="questions_section_hint">Бачите лише ви й людина, яка питає.</string>
   <string name="question_subtitle">Бачите лише ви й організатор</string>
@@ -722,9 +719,7 @@
   <string name="invite_share_text">Ходімо зі мною? %1$s · %2$s · %3$s\n%4$s</string>
   <string name="invite_chooser">Покликати з собою</string>
   <string name="invite_from">%1$s кличе тебе</string>
-  <string name="safety_title">Безпека</string>
   <string name="companion_seek">Шукаю компанію</string>
-  <string name="companions_title">Шукають компанію</string>
   <string name="companion_join">Долучитися</string>
   <string name="companion_mine">Ваш пошук</string>
   <string name="companion_full">Місць немає</string>
@@ -852,7 +847,6 @@
   <string name="maps_unavailable">Не знайшли застосунок мап</string>
   <string name="venue">Місце зустрічі</string>
   <!-- На концерт не «зустрічаються»: у афіші це просто адреса залу. -->
-  <string name="venue_listing">Місце</string>
   <string name="join_waitlist">Стати в чергу</string>
   <string name="leave_waitlist">Ви в черзі · вийти</string>
   <string name="in_queue">У черзі</string>
@@ -964,8 +958,6 @@
   <string name="checked_date">Перевірено %1$s</string>
   <string name="sellers_refund_title">Якщо купили квиток</string>
   <!-- Обіцянка «Зберегти» (R9): зберегти = стежити за змінами, з квитком чи без. -->
-  <string name="save_promise">Повідомимо, якщо скасують чи перенесуть</string>
-  <string name="saved_short">Збережено</string>
   <string name="bought_prompt">Купили квиток?</string>
   <string name="bought_prompt_hint">Додайте PDF чи фото: покажемо на вході й стежитимемо за змінами</string>
   <string name="bought_prompt_save">Зберегти</string>
@@ -1147,7 +1139,6 @@
   <string name="unfollow">Не стежити</string>
   <string name="follow_artist_hint">Скажемо, коли зʼявиться нова подія</string>
   <string name="follows_artist_caption">%1$s</string>
-  <string name="lineup_title">Хто виступає</string>
   <string name="artist_line_host">ведучий %1$s</string>
   <string name="artist_line_more">%1$s та ще %2$d</string>
   <string name="artist_kind_group">Гурт</string>
@@ -1180,7 +1171,6 @@
   <string name="cancel_event_confirm">Скасувати цю подію? Учасники бачитимуть її скасованою.</string>
   <string name="contact_unknown_site">сторонній сайт</string>
   <string name="artist_host">Ведучий %1$s</string>
-  <string name="going_of">Ідуть %1$d з %2$d</string>
   <string name="my_score_change">Ваша оцінка ★ %1$d · змінити</string>
   <string name="seats_left_short">Лишилось %1$d</string>
   <!-- «Зберемо — проведемо» (docs/gathering.md, «Тексти інтерфейсу»): ті самі слова, що на сайті. -->
@@ -1234,7 +1224,6 @@
   <string name="a11y_unfollow_name">Не стежити: %1$s</string>
   <string name="a11y_follow_name">Стежити: %1$s</string>
   <string name="a11y_route_shelter">Маршрут до укриття</string>
-  <string name="a11y_events_count">Подій: %1$d</string>
   <string name="a11y_change_city">Змінити місто</string>
   <string name="a11y_sheet_full">Розгорнути список на весь екран</string>
   <string name="a11y_sheet_half">Зменшити список до половини</string>
@@ -1301,7 +1290,6 @@
   <string name="wallet_finding_code">Шукаємо код квитка…</string>
   <string name="company_cancel_a11y">Скасувати пошук компанії</string>
   <string name="company_open_a11y">Відкрити компанію</string>
-  <string name="company_bar_people">Подивитися, хто ще шукає</string>
 
   <!-- 1.5, хвиля 2 (docs/organizers-1.5.md). Вхід кодом з пошти: ті самі слова, що на сайті. -->
   <string name="auth_code_send">Надіслати код</string>
@@ -1835,4 +1823,27 @@
   <!-- Язички оголошення: відірвав — зберіг подію, на оголошенні штамп. -->
   <string name="post_tab">Хочу</string>
   <string name="post_stamp">Хочу!</string>
+  <!-- Картка події (docs/code/android-features.md, «Detail»). -->
+  <string name="card_follow">Стежити за артистом</string>
+  <string name="card_company_note">знайти чи покликати</string>
+  <string name="card_company_me_too">і ви теж</string>
+  <string name="people_names_private">Імена бачать лише ті, хто йде</string>
+  <string name="card_until">до %1$s</string>
+  <string name="card_shelter">Укриття за %1$d м</string>
+  <string name="card_metro">Метро за %1$d м</string>
+  <string name="card_curfew">Комендантська з %1$s</string>
+  <string name="card_instead">Натомість цими днями</string>
+  <string name="card_refund">Повернути квиток</string>
+  <plurals name="card_sellers">
+    <item quantity="one">%d продавець</item>
+    <item quantity="few">%d продавці</item>
+    <item quantity="many">%d продавців</item>
+    <item quantity="other">%d продавця</item>
+  </plurals>
+  <plurals name="card_others">
+    <item quantity="one">Ще %d подія тут</item>
+    <item quantity="few">Ще %d події тут</item>
+    <item quantity="many">Ще %d подій тут</item>
+    <item quantity="other">Ще %d події тут</item>
+  </plurals>
 </resources>

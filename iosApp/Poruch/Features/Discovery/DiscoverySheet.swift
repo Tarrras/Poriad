@@ -216,7 +216,7 @@ struct DiscoverySheet: View {
     }
 
     private func openEvent(_ id: String, from: String) {
-        model.app.selectEvent(id: id)
+        model.app.selectEvent(id: id, from: "map")
         openDetail(id, "\(from)/\(id)")
     }
 

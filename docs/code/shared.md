@@ -166,7 +166,9 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
 - **Detail slot.** There is one open event (`AppState.detail`). Several detail screens can be stacked;
   `PoruchApp.detailScreen` is the one that last claimed the slot and only it releases it. Screens are released late
   (after the next one already opened), so `release` hands the slot to the newest remaining screen. A screen whose slot
-  was taken shows "loading" and re-claims it in `reopen()`. An account change (sign-in, sign-out, or a session dropped
+  was taken keeps its last `DetailState` (`held`, dropped when the account changes) and puts it back into the slot in
+  `reopen()` while fresh details load: without it the covered card fell back to "loading", and Back lost the scroll
+  position. Coming back is not a new `event_view`. An account change (sign-in, sign-out, or a session dropped
   because its refresh token was refused) empties the slot and cancels its request, so the top screen re-claims it at
   once, even if it has shown nothing yet: otherwise a link opened just as the session dropped would read "unavailable".
 
@@ -177,6 +179,13 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
   for the process lifetime, notifiers/schedulers are simply off. `AppGraph` passes all of them.
 - **Analytics** events are tracked inside shared verbs (`share`, `link_open`, `event_view`, …); platforms do not track
   them again. Event ids are not sent to analytics, except `promo_copy` (public event, partner report).
+- **Event card**: what the card shows without a tap is decided in `DetailScreenState`: `lead` / `snippet` / `about` /
+  `street` / `sessionDays` (from `EventCardRules`), `companyCount` (intents or companions, whichever is more), `companyOffer`
+  and `companyOnCard` (kids' events offer company only in «Про подію» until somebody is looking), `tileSeats` (seats, or a meter above 14),
+  `mainArtist` (never a host), `nearestShelter`, `refundable`. `DetailBar.OwnTicket` puts "show the ticket" on the bar.
+- **Similar rail** (`DetailScreenState.similar`): `DetailPresenter` runs `SimilarRules` on the city or map index, asks for
+  missing cards with `fetchCards` and shows cards up to the first one still loading. «Усі N» is
+  `PoruchApp.showGenreOnMap`.
 - **Logging** goes through `PoruchLog` with lazy messages; ids are logged via `shortId()`.
 - **Privacy at the boundary:** photos, posters and payment proofs arrive from the platform already re-encoded without
   metadata; `contactUrl` is exposed only if it is `https://`; the geocoder `User-Agent` names the app and a contact

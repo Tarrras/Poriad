@@ -786,6 +786,38 @@ func ticketDay(_ event: Event) -> String {
     return formatter(event, "EEEE, d MMMM").string(from: date).uppercased(with: ukrainian)
 }
 
+/// Праворуч на корінці картки події: «вівторок» і «29 грудня». Подія триває — дати нема, день замінює «триває».
+func cardDay(_ event: Event) -> (day: String, date: String?, today: Bool) {
+    guard let date = parseEventDate(event.startsAt) else { return ("", nil, false) }
+    let now = nowInstant()
+    if event.isUnderway(now: now) { return (stubParts(event).small.lowercased(with: ukrainian), nil, false) }
+    let label = dayAndDate(zone: event.timeZone, date, ahead: !event.hasEnded(now: now))
+    return (label.day, label.date, label.today)
+}
+
+/// «пʼятниця» й «25 грудня»; попереду найближчі — «сьогодні» чи «завтра».
+private func dayAndDate(zone: String, _ date: Date, ahead: Bool = true) -> (day: String, date: String, today: Bool) {
+    let calendar = calendar(zone: zone)
+    let today = ahead && calendar.isDateInToday(date), near = today || ahead && calendar.isDateInTomorrow(date)
+    let sameYear = calendar.component(.year, from: date) == calendar.component(.year, from: Date())
+    return (near ? dayLabel(zone: zone, date, short: false).lowercased(with: ukrainian) : formatter(zone: zone, "EEEE").string(from: date),
+            formatter(zone: zone, sameYear ? "d MMMM" : "d MMMM yyyy").string(from: date), today)
+}
+
+/// Квиток у списку дат: «пʼятниця» і «25 грудня».
+func sessionDay(_ session: EventSession) -> (day: String, date: String) {
+    guard let date = parseEventDate(session.startsAt) else { return (session.startsAt, "") }
+    let label = dayAndDate(zone: session.timeZone, date)
+    return (label.day, label.date)
+}
+
+/// «до 18:30» — лише коли кінець справжній (`Event.endKnown`), а не вигаданий імпортом.
+func cardUntil(_ event: Event) -> String? {
+    guard event.endKnown, let end = parseEventDate(event.endsAt) else { return nil }
+    if event.isMultiDay { return event.isUnderway(now: nowInstant()) ? nil : Copy.card_until(formatter(event, "d MMMM").string(from: end)) }
+    return Copy.card_until(formatter(event, "HH:mm").string(from: end))
+}
+
 func draftStubParts(at date: Date, zone: String) -> (big: String, small: String) {
     let calendar = calendar(zone: zone)
     let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: Date()), to: calendar.startOfDay(for: date)).day ?? 0
@@ -900,11 +932,19 @@ func gatheringPrice(_ room: Gathering) -> String? {
     room.price.map { Copy.price_value(EventRules.shared.formatPrice(price: $0.int32Value)) }
 }
 
+/// Лише відома ціна: «Ціну вкаже джерело» на малому квитку — шум.
+func knownPrice(_ event: Event) -> String? {
+    if let room = event.gathering { return gatheringPrice(room) ?? Copy.listing_free }
+    guard let listing = event.listing, listing.isFree?.boolValue == true || listing.priceMin != nil else { return nil }
+    return listingPrice(listing)
+}
+
 /// Велике слово панелі гостя з ядра (`DetailScreenState.guestBar`).
 func detailBarText(_ bar: DetailBar) -> String {
     switch bar {
     case is DetailBarCancelled: Copy.cancelled
     case is DetailBarYours: Copy.detail_bar_yours
+    case is DetailBarOwnTicket: Copy.wallet_yours_one
     case is DetailBarFree: Copy.listing_free
     case let price as DetailBarPrice: Copy.price_value(EventRules.shared.formatPrice(price: price.amount))
     case let from as DetailBarPriceFrom: priceLabel(isFree: nil, price: KotlinDouble(value: from.amount))
@@ -914,9 +954,17 @@ func detailBarText(_ bar: DetailBar) -> String {
 
 func offerPrice(_ offer: Offer) -> String { priceLabel(isFree: offer.isFree, price: offer.priceMin) }
 
+/// Корінець продавця: «від» дрібно, «400 ₴» великим. nil — ціни продавець не сказав.
+func offerStub(_ offer: Offer) -> (big: String, small: String?)? {
+    if offer.isFree?.boolValue == true { return ("0 ₴", nil) }
+    guard let price = offer.priceMin?.doubleValue else { return nil }
+    return ("\(hryvnia(price)) ₴", Copy.listing_price_from("").split(separator: " ").first.map(String.init))
+}
+
+private func hryvnia(_ price: Double) -> String { price == price.rounded() ? String(Int(price)) : String(format: "%.2f", price) }
+
 private func priceLabel(isFree: KotlinBoolean?, price priceMin: KotlinDouble?) -> String {
     if isFree?.boolValue == true { return "Безкоштовно" }
     guard let price = priceMin?.doubleValue else { return "Ціну вкаже джерело" }
-    let amount = price == price.rounded() ? String(Int(price)) : String(format: "%.2f", price)
-    return "Від \(amount) ₴"
+    return "Від \(hryvnia(price)) ₴"
 }

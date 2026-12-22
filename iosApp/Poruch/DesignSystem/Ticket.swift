@@ -184,20 +184,24 @@ struct MiniTickets: View {
     let kind: Kind
     let genres: [EventCategory]
     var side: CGFloat = 52
+    /// На кольорі жанру: паперовий квиток із чорнильним корінцем, пунктир цим друком, без підкладки.
+    var print: Color?
 
     private func card(_ category: EventCategory?, width: CGFloat, height: CGFloat, vertical: Bool) -> some View {
         let stub = (vertical ? height : width) * 0.34
         let shape = TicketShape(vertical: vertical, stub: stub, radius: 3, notch: 1.5)
         return ZStack(alignment: vertical ? .bottom : .trailing) {
             if let category {
-                Palette.surface
-                categoryStub(category).frame(width: vertical ? nil : stub, height: vertical ? stub : nil)
+                print == nil ? Palette.surface : Palette.paper
+                (print == nil ? categoryStub(category) : Palette.paperInk).frame(width: vertical ? nil : stub, height: vertical ? stub : nil)
             }
         }
         .frame(width: width, height: height)
         .clipShape(shape)
         .overlay {
-            if category == nil { shape.stroke(Palette.inkTertiary.opacity(0.7), style: StrokeStyle(lineWidth: 1, dash: [2.5, 2])) }
+            if category == nil {
+                shape.stroke(print ?? Palette.inkTertiary.opacity(0.7), style: StrokeStyle(lineWidth: print == nil ? 1 : 2, dash: [side / 16, side / 20]))
+            }
         }
         .shadow(color: category == nil ? .clear : Palette.shadowSpot, radius: 1.5, y: 0.5)
     }
@@ -221,7 +225,7 @@ struct MiniTickets: View {
             }
         }
         .frame(width: side, height: side)
-        .background(Palette.surfaceMuted, in: RoundedRectangle(cornerRadius: side > 44 ? Corner.sm : Corner.xs, style: .continuous))
+        .background(print == nil ? Palette.surfaceMuted : .clear, in: RoundedRectangle(cornerRadius: side > 44 ? Corner.sm : Corner.xs, style: .continuous))
         .decorative()
     }
 }

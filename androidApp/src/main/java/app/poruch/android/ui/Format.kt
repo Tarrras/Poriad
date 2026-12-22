@@ -238,6 +238,38 @@ fun fullWhen(event: Event): String = zoned(event)?.format(pattern("EEEE, d MMMM,
 /** «пт» і «19:00» на корінці в шапці чату. */
 fun chatStub(event: Event): Pair<String, String>? = zoned(event)?.let { it.format(pattern("EEE")) to it.format(pattern(HOUR)) }
 
+/** Корінець картки події: день словом, дата й чи це сьогодні (тоді замість дати йде відлік). */
+data class CardDay(val day: String, val date: String?, val today: Boolean)
+
+fun cardDay(event: Event, words: DateWords, now: Instant = Instant.now()): CardDay {
+    val at = zoned(event) ?: return CardDay("", null, false)
+    val instant = now.toKotlin()
+    if (event.isUnderway(instant)) return CardDay(stubParts(event, words, now = now).second.lowercase(ukrainian), null, false)
+    val here = now.atZone(at.zone)
+    val ahead = if (event.hasEnded(instant)) -1L else ChronoUnit.DAYS.between(here.toLocalDate(), at.toLocalDate())
+    return dayAndDate(at, here, words, ahead)
+}
+
+/** «пʼятниця» й «25 грудня»; попереду найближчі — «сьогодні» чи «завтра». */
+private fun dayAndDate(at: ZonedDateTime, here: ZonedDateTime, words: DateWords, ahead: Long) = CardDay(
+    if (ahead in 0L..1L) dayLabel(at, here, words, short = false).lowercase(ukrainian) else at.format(pattern("EEEE")),
+    at.format(pattern(if (at.year == here.year) "d MMMM" else "d MMMM yyyy")), ahead == 0L
+)
+
+/** Квиток у списку дат: «пʼятниця» і «25 грудня». */
+fun sessionDay(session: EventSession, words: DateWords, now: Instant = Instant.now()): Pair<String, String> {
+    val at = zoned(session) ?: return session.startsAt to ""
+    val here = now.atZone(at.zone)
+    return dayAndDate(at, here, words, ChronoUnit.DAYS.between(here.toLocalDate(), at.toLocalDate())).run { day to date.orEmpty() }
+}
+
+/** «18:30» для «до 18:30» — лише коли кінець справжній ([Event.endKnown]), а не вигаданий імпортом. */
+fun cardUntil(event: Event, now: Instant = Instant.now()): String? {
+    val end = zonedEnd(event)?.takeIf { event.endKnown } ?: return null
+    if (event.isMultiDay) return if (event.isUnderway(now.toKotlin())) null else end.format(pattern("d MMMM"))
+    return end.format(pattern(HOUR))
+}
+
 /** «16 грудня» під словом дня на корінці панелі «Найближча». */
 fun stubDate(event: Event): String? = zoned(event)?.format(pattern("d MMMM"))
 
@@ -259,6 +291,13 @@ private fun Instant.toKotlin(): kotlin.time.Instant = kotlin.time.Instant.fromEp
 @Composable
 fun listingPrice(listing: Listing): String = priceLabel(listing.isFree, listing.priceMin)
 
+/** Лише відома ціна: «Ціну вкаже джерело» на малому квитку — шум. */
+@Composable
+fun knownPrice(event: Event): String? {
+    if (event.gathering != null) return peoplePrice(event) ?: stringResource(R.string.listing_free)
+    return event.listing?.takeIf { it.isFree == true || it.priceMin != null }?.let { listingPrice(it) }
+}
+
 /** Ціна зустрічі точна, без «від». Null — безкоштовна чи афіша. */
 @Composable
 fun peoplePrice(event: Event): String? =
@@ -266,6 +305,14 @@ fun peoplePrice(event: Event): String? =
 
 @Composable
 fun offerPrice(offer: Offer): String = priceLabel(offer.isFree, offer.priceMin)
+
+/** Корінець продавця: «400 ₴» великим і «від» дрібно. null — ціни продавець не сказав. */
+@Composable
+fun offerStub(offer: Offer): Pair<String, String?>? {
+    if (offer.isFree == true) return "0 ₴" to null
+    val price = offer.priceMin ?: return null
+    return "${hryvnia(price)} ₴" to stringResource(R.string.listing_price_from, "").substringBefore(' ')
+}
 
 @Composable
 private fun priceLabel(isFree: Boolean?, priceMin: Double?): String = when {

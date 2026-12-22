@@ -48,6 +48,7 @@ Rules
 | [Wallet.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Wallet.kt) | Phone tickets: `WalletTicket`, text parser `TicketReader`, `TicketMatch` to a listing session. |
 | [MyEvents.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/MyEvents.kt) | "My events" tabs and sections (`MyEventsRules.board`). |
 | [Live.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Live.kt) | Live scenes shared with the site: `Event.countdown` and `Event.isUnderway` / `EventIndexEntry.isUnderway` (one "on now" rule: start to end, two hours without an end), `Countdown.TICKET_DAYS` (the big ticket counts days a week ahead), `CatchWindow` (the map's «Встигнути з» bar: next 10 minutes to 23:30), seat dots `SeatLayout`, ticket readiness `DraftPart` (`ready` takes a `List`, so Swift sees `[DraftField]`). |
+| [Similar.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Similar.kt) | «Схоже цими днями» on an event card (`SimilarRules.pick`): up to 8 events of the same genre within 3 days and 25 km, same evening first; fewer than 2 gives all genres of that evening, fewer than 2 there gives no rail. `all` (for «Усі N») equals the genre's count on the city map, and is 0 when everything fits or the event is not in the home city. |
 | [Deck.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Deck.kt) | "Your week" swipe deck selection. |
 | [DuplicateEvents.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/DuplicateEvents.kt) | Merges the same concert sold by several ticket sellers into one card. |
 | [EventSeries.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/EventSeries.kt) | Folds runs of the same show at one venue into one card with sessions. |
@@ -59,6 +60,7 @@ Rules
 | [QuickEvent.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/QuickEvent.kt) | Quick meetup form: templates, day chips, default times, the genre guessed from the title (`guessCategory`, stems at a word start). |
 | [Announcement.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Announcement.kt) | "Paste announcement" result, fallback, hidden character cleaning. |
 | [Rating.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Rating.kt), [RefundPolicy.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/RefundPolicy.kt) | Ratings and tags per category; refund policy keys. |
+| [EventCard.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/EventCard.kt) | Words of the event card (`EventCardRules`): the one sentence (our `blurb`, else the first sentence of the description, unless the import only repeated the title), the split of a description into lead and body, sessions grouped by day, the street without the venue and city. |
 | [Safety.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Safety.kt) | Shelters and the curfew note on event details. |
 | [TitleRules.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/TitleRules.kt) | Display title: de-shouting caps, «» quotes, typographic apostrophe. |
 

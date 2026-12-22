@@ -38,6 +38,9 @@
 		09FD69866F17E9FBA6E7891F /* ArtistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8598B7A6AC9715403E146553 /* ArtistView.swift */; };
 		734E7ACCD286A0228A5F3D6A /* BellSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65DEE5FB261E4DF374A8846F /* BellSheet.swift */; };
 		6982DB34739DC4C23FB2FCF2 /* CollectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8108DEA39E2421192F781746 /* CollectionView.swift */; };
+		00904AE9AF64145996161803 /* CardSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CA4F5E396A8A7569611BD95 /* CardSections.swift */; };
+		0093F5C944CFAA4044FB1682 /* CardSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = F640885AE53EBD2877E338EE /* CardSheets.swift */; };
+		1AFD4B68E5182DC04401DE4B /* CardTicket.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1045143E143352AED3DD57 /* CardTicket.swift */; };
 		35C1B1E33A85AE545784A155 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 389BE804E97C692901E47112 /* ChatView.swift */; };
 		605DDC5DD3B05AF93B01F5FA /* DetailGuestSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1638AFC905C72E41B410FFA0 /* DetailGuestSections.swift */; };
 		7231FCC1B5FACB2B0E51068C /* DetailHero.swift in Sources */ = {isa = PBXBuildFile; fileRef = 223CDD514BB3F2A6354ED6F2 /* DetailHero.swift */; };
@@ -132,6 +135,9 @@
 		8598B7A6AC9715403E146553 /* ArtistView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArtistView.swift; path = Features/Artist/ArtistView.swift; sourceTree = "<group>"; };
 		65DEE5FB261E4DF374A8846F /* BellSheet.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = BellSheet.swift; path = Features/Collection/BellSheet.swift; sourceTree = "<group>"; };
 		8108DEA39E2421192F781746 /* CollectionView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CollectionView.swift; path = Features/Collection/CollectionView.swift; sourceTree = "<group>"; };
+		8CA4F5E396A8A7569611BD95 /* CardSections.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CardSections.swift; path = Features/Detail/CardSections.swift; sourceTree = "<group>"; };
+		F640885AE53EBD2877E338EE /* CardSheets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CardSheets.swift; path = Features/Detail/CardSheets.swift; sourceTree = "<group>"; };
+		AA1045143E143352AED3DD57 /* CardTicket.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CardTicket.swift; path = Features/Detail/CardTicket.swift; sourceTree = "<group>"; };
 		389BE804E97C692901E47112 /* ChatView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ChatView.swift; path = Features/Detail/ChatView.swift; sourceTree = "<group>"; };
 		1638AFC905C72E41B410FFA0 /* DetailGuestSections.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = DetailGuestSections.swift; path = Features/Detail/DetailGuestSections.swift; sourceTree = "<group>"; };
 		223CDD514BB3F2A6354ED6F2 /* DetailHero.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = DetailHero.swift; path = Features/Detail/DetailHero.swift; sourceTree = "<group>"; };
@@ -261,6 +267,9 @@
 				8598B7A6AC9715403E146553 /* ArtistView.swift */,
 				65DEE5FB261E4DF374A8846F /* BellSheet.swift */,
 				8108DEA39E2421192F781746 /* CollectionView.swift */,
+				8CA4F5E396A8A7569611BD95 /* CardSections.swift */,
+				F640885AE53EBD2877E338EE /* CardSheets.swift */,
+				AA1045143E143352AED3DD57 /* CardTicket.swift */,
 				389BE804E97C692901E47112 /* ChatView.swift */,
 				1638AFC905C72E41B410FFA0 /* DetailGuestSections.swift */,
 				223CDD514BB3F2A6354ED6F2 /* DetailHero.swift */,
@@ -518,6 +527,9 @@
 				09FD69866F17E9FBA6E7891F /* ArtistView.swift in Sources */,
 				734E7ACCD286A0228A5F3D6A /* BellSheet.swift in Sources */,
 				6982DB34739DC4C23FB2FCF2 /* CollectionView.swift in Sources */,
+				00904AE9AF64145996161803 /* CardSections.swift in Sources */,
+				0093F5C944CFAA4044FB1682 /* CardSheets.swift in Sources */,
+				1AFD4B68E5182DC04401DE4B /* CardTicket.swift in Sources */,
 				35C1B1E33A85AE545784A155 /* ChatView.swift in Sources */,
 				605DDC5DD3B05AF93B01F5FA /* DetailGuestSections.swift in Sources */,
 				7231FCC1B5FACB2B0E51068C /* DetailHero.swift in Sources */,

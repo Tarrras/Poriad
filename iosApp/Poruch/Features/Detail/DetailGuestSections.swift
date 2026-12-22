@@ -4,35 +4,36 @@ import Shared
 extension EventDetailView {
     /// Ростер сервер віддає лише своїм; решта бачить тільки організатора.
     func people(_ room: Gathering, _ view: DetailScreenState) -> some View {
-        let organizerAvatar = view.organizerAvatar
         let shown = showAllPeople ? view.attendees : Array(view.attendees.prefix(rosterCollapsed))
         return VStack(alignment: .leading, spacing: Space.sm) {
-            SectionHeader(title: Copy.detail_who_goes)
             if let layout = seatLayout(room) {
-                SeatDots(layout: layout, category: view.event?.category ?? .social, mine: room.joined ? (layout as? SeatLayoutDots).map { max(Int($0.viaPoriad) - 1, 0) } : nil)
-                    .padding(.top, Space.xs)
+                HallSeats(layout: layout, attendees: view.attendees, category: view.event?.category ?? .social)
                 Text(seatsLine(room)).font(PoruchFont.ticket(19, .headline)).foregroundStyle(Palette.ink)
                     .accessibilityHidden(true)
-                    .padding(.bottom, Space.sm)
+                // Імена й фото сервер дає лише тим, хто йде, й організатору.
+                if !room.joined, !view.organizer, room.attendeeCount > 0 {
+                    Text(Copy.people_names_private).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
+                }
+                Spacer().frame(height: Space.xs)
             }
-            GroupedRows {
+            CardRows {
                 personRow(room.organizerName.isEmpty ? Copy.organizer_short : room.organizerName,
-                          avatar: organizerAvatar, caption: Copy.organizer_short, userId: room.organizerId, view)
+                          avatar: view.organizerAvatar, caption: Copy.organizer_short, userId: room.organizerId, view)
                 ForEach(shown, id: \.userId) { person in
-                    Divider().overlay(Palette.hairline).padding(.leading, Space.lg + 40 + Space.md)
                     personRow(person.name.isEmpty ? Copy.chat_member : person.name, avatar: person.avatarUrl, caption: nil, userId: person.userId, view)
                 }
                 if !showAllPeople && view.attendees.count > rosterCollapsed {
-                    Divider().overlay(Palette.hairline).padding(.leading, Space.lg)
-                    Button { showAllPeople = true } label: {
-                        Text("\(Copy.attendees_show_all) · \(view.attendees.count)").font(PoruchFont.button).foregroundStyle(Palette.ink)
-                            .frame(maxWidth: .infinity, alignment: .leading).padding(Space.lg).contentShape(Rectangle())
-                    }.buttonStyle(.plain)
+                    CardRow(title: "\(Copy.attendees_show_all) · \(view.attendees.count)", action: { showAllPeople = true })
                 }
-            }
-            // Гість і сторонній бачать лише число: імена — межа RLS.
-            if view.attendees.isEmpty && room.attendeeCount > 0 {
-                Text(Copy.going_of("\(room.attendeeCount)", "\(room.capacity)")).font(PoruchFont.caption).foregroundStyle(Palette.inkTertiary)
+                if view.hasChat {
+                    CardRow(glyph: PoruchIcons.chat, title: Copy.contact_label, subtitle: Copy.chat_open_hint, action: {
+                        leaveSheet { writingTo = ChatRoute(id: view.event?.id ?? "", fromDetail: true) }
+                    })
+                }
+                if view.contactURL != nil {
+                    // Не в браузер, а на попередження: посилання чуже, ми його не перевіряли.
+                    CardRow(glyph: PoruchIcons.link, title: Copy.contact_open, subtitle: Copy.contact_members_hint, action: { leaveSheet { openingContact = true } })
+                }
             }
         }
     }
@@ -52,47 +53,18 @@ extension EventDetailView {
     func personRow(_ name: String, avatar: String?, caption: String?, userId: String, _ view: DetailScreenState) -> some View {
         Button { if view.signedIn { openPerson(userId) } else { auth = .general } } label: {
             HStack(spacing: Space.md) {
-                Avatar(name: name, url: avatar, size: 40)
+                Avatar(name: name, url: avatar, size: 40, paintId: userId)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(name).font(PoruchFont.cardName).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(name).font(PoruchFont.ticket(19, .headline)).foregroundStyle(Palette.ink).lineLimit(1)
                     if let caption { Text(caption).font(PoruchFont.caption).foregroundStyle(Palette.inkTertiary) }
                 }
                 Spacer(minLength: 0)
                 PoruchIcon(glyph: PoruchIcons.chevronRight, size: 16).foregroundStyle(Palette.inkTertiary)
             }
-            .padding(.horizontal, Space.lg).padding(.vertical, Space.md).contentShape(Rectangle())
+            .padding(.vertical, Space.md).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Copy.person_open("\(name)"))
-    }
-
-    func focusCompany(people: Bool) {
-        companyFocusTarget = people && !screen.state.companyPeople.isEmpty ? companyPeopleID : companySectionID
-        companyFocusTick += 1
-    }
-
-    func companySearchingRow(_ view: DetailScreenState) -> some View {
-        let large = typeSize.isAccessibilitySize
-        return Button { focusCompany(people: true) } label: {
-            HStack(spacing: Space.md) {
-                // На великому шрифті — без гліфа й шеврона: поруч із корінцем лишався стовпчик по складах.
-                if !large { PoruchIcon(glyph: PoruchIcons.social, size: 20).foregroundStyle(Palette.ink) }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(Copy.company_searching).font(PoruchFont.cardName).kerning(-0.2).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(Copy.company_bar_people).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-                if !large { PoruchIcon(glyph: PoruchIcons.chevronDown, size: 16).foregroundStyle(Palette.inkTertiary) }
-            }
-            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading).contentShape(Rectangle())
-        }
-        .buttonStyle(PressableStyle(pressedScale: 1))
-        // Панель плаває над сторінкою: на AX5 рядок займав увесь екран, тож росте лише до AX2.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
     }
 
     /// Поріг «Зберемо — проведемо» (docs/gathering.md). Ставить і міняє його лише кабінет; тут — стан і «Покликати друзів».
@@ -154,69 +126,56 @@ extension EventDetailView {
         .padding(Space.lg).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
     }
 
-    func companionsSection(_ view: DetailScreenState) -> some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
-            SectionHeader(title: Copy.companions_title)
-            companionRows(view)
-        }
-    }
-
-    func companySection(_ view: DetailScreenState) -> some View {
+    /// «З ким піти»: хто шукає, своє «хочу» й зустрічі, які вже зібрали.
+    @ViewBuilder func companySection(_ view: DetailScreenState) -> some View {
         let teaser = view.companyTeaser
         let mine = teaser?.mine == true
-        return VStack(alignment: .leading, spacing: Space.sm) {
-            SectionHeader(title: Copy.companions_title)
-            VStack(alignment: .leading, spacing: Space.md) {
-                if let teaser, teaser.count > 0 { companyTeaserLine(teaser) }
-                else if !mine { companyLine(Copy.company_none, Copy.company_none_note, lonely: view.event?.category) }
-                if mine {
-                    HStack(alignment: .center, spacing: Space.md) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(Copy.company_searching).font(PoruchFont.cardName).kerning(-0.2).foregroundStyle(Palette.ink)
-                            Text(Copy.company_searching_note).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
-                        }
-                        Spacer(minLength: Space.sm)
-                        Button { model.app.dropCompany() } label: {
-                            Text(Copy.cancel).font(PoruchFont.button).foregroundStyle(Palette.ink).tapTarget()
-                        }.buttonStyle(.plain).disabled(view.mutating)
+        if view.canWantCompany, !view.cancelled {
+            if let teaser, teaser.count > 0 { companyTeaserLine(teaser) }
+            else if !mine { companyLine(Copy.company_none, Copy.company_none_note, lonely: view.event?.category) }
+            if mine {
+                HStack(alignment: .center, spacing: Space.md) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(Copy.company_searching).font(PoruchFont.ticket(19, .headline)).foregroundStyle(Palette.ink)
+                        Text(Copy.company_searching_note).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
                     }
-                    if view.companyPhotoHint && !view.companyPeople.isEmpty {
-                        Text(Copy.company_photo_hint).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: Space.sm)
+                    Button { model.app.dropCompany() } label: {
+                        Text(Copy.cancel).font(PoruchFont.button).foregroundStyle(Palette.ink).tapTarget()
+                    }.buttonStyle(.plain).disabled(view.mutating)
+                }
+                if view.companyPhotoHint && !view.companyPeople.isEmpty {
+                    Text(Copy.company_photo_hint).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                VStack(alignment: .leading, spacing: Space.md) {
+                    InkButton(title: Copy.company_want, enabled: !view.mutating, wide: true) {
+                        // Гостя спільний шар веде на вхід і ставить намір після нього.
+                        model.app.wantCompany()
+                        guard !view.signedIn else { return }
+                        companyAsked = true
+                        leaveSheet { auth = .company }
                     }
-                } else {
-                    Text(Copy.company_privacy).font(PoruchFont.caption).foregroundStyle(Palette.inkTertiary)
+                    Text(Copy.company_privacy).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(Space.lg).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
-            .overlay { companyFlashRing(companySectionID) }
-            if !view.companyPeople.isEmpty {
-                VStack(spacing: 0) {
-                    ForEach(Array(view.companyPeople.enumerated()), id: \.element.userId) { index, person in
-                        if index > 0 { Divider().overlay(Palette.hairline) }
-                        companyPersonRow(person, view)
-                    }
-                }
-                .cardSurface()
-                .overlay { companyFlashRing(companyPeopleID) }
-                .id(companyPeopleID)
+        }
+        if !view.companyPeople.isEmpty {
+            CardRows { ForEach(view.companyPeople, id: \.userId) { companyPersonRow($0, view) } }
+        }
+        if !view.companions.isEmpty { companionRows(view) }
+        CardRows {
+            if view.canInvite, let event = view.event {
+                CardRow(glyph: PoruchIcons.personAdd, title: Copy.share_friend, action: { leaveSheet { invite(event) } })
             }
-            if !view.companions.isEmpty { companionRows(view) }
             if view.canSeekCompany {
-                LinkRow(glyph: PoruchIcons.edit, title: Copy.company_by_yourself, subtitle: Copy.company_by_yourself_note) {
-                    if view.signedIn { seekingCompany = true } else { auth = .company }
-                }
-                .cardSurface()
+                CardRow(glyph: PoruchIcons.social, title: Copy.company_by_yourself, subtitle: Copy.company_by_yourself_note, action: {
+                    leaveSheet { if view.signedIn { seekingCompany = true } else { auth = .company } }
+                })
             }
         }
-    }
-
-    func companyFlashRing(_ id: String) -> some View {
-        RoundedRectangle(cornerRadius: Corner.lg, style: .continuous)
-            .strokeBorder(Palette.ink, lineWidth: 2)
-            .opacity(companyFlash == id ? 1 : 0)
-            .allowsHitTesting(false)
     }
 
     private func companyTeaserLine(_ teaser: CompanyTeaser) -> some View {
@@ -230,11 +189,10 @@ extension EventDetailView {
             if let lonely {
                 MiniTickets(kind: .pair, genres: [lonely], side: 40)
             } else {
-                PoruchIcon(glyph: PoruchIcons.social, size: 20).foregroundStyle(Palette.ink)
-                    .frame(width: 40, height: 40).background(Palette.surfaceMuted, in: RoundedRectangle(cornerRadius: Corner.xs, style: .continuous))
+                SheetTile(glyph: PoruchIcons.social)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(PoruchFont.cardName).kerning(-0.2).foregroundStyle(Palette.ink)
+                Text(title).font(PoruchFont.ticket(19, .headline)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 if let detail {
                     Text(detail).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
@@ -257,9 +215,9 @@ extension EventDetailView {
         return layout {
             Button { openPerson(person.userId) } label: {
                 HStack(alignment: .top, spacing: Space.md) {
-                    Avatar(name: person.name, url: person.avatarUrl, size: 44)
+                    Avatar(name: person.name, url: person.avatarUrl, size: 44, paintId: person.userId)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(person.name).font(PoruchFont.cardName).kerning(-0.2).foregroundStyle(Palette.ink).lineLimit(1)
+                        Text(person.name).font(PoruchFont.ticket(19, .headline)).foregroundStyle(Palette.ink).lineLimit(1)
                         if asked { Text(Copy.company_wants_you).font(PoruchFont.caption).foregroundStyle(Palette.accentText) }
                         if !traits.isEmpty {
                             Text(traits.joined(separator: " · ")).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
@@ -274,15 +232,14 @@ extension EventDetailView {
             .accessibilityElement(children: .combine)
             companyAction(person, together, joined, view)
         }
-        .padding(.horizontal, Space.lg).padding(.vertical, Space.md)
-        .background(asked ? Palette.accentContainer : Color.clear)
+        .padding(.vertical, Space.md)
     }
 
     @ViewBuilder
     private func companyAction(_ person: CompanyPerson, _ together: CompanionCard?, _ joined: Bool, _ view: DetailScreenState) -> some View {
         if joined, let together {
             // Ціль дотику 44 pt, хоч бейдж і менший.
-            NavigationLink(value: EventRoute(id: together.id)) {
+            Button { leaveSheet { matched = EventRoute(id: together.id) } } label: {
                 StatusBadge(text: Copy.company_together, tone: .success, glyph: PoruchIcons.check).tapTarget()
             }
             .buttonStyle(.plain)
@@ -292,50 +249,69 @@ extension EventDetailView {
             if together?.membership == .requested { StatusBadge(text: Copy.request_pending, tone: .accent, glyph: PoruchIcons.queue) }
             else if together?.isFull == true { StatusBadge(text: Copy.full) }
             else {
-                SecondaryButton(title: Copy.company_ask_in, enabled: !view.mutating) {
-                    if !actions.joinCompanion(id: id, signedIn: view.signedIn) { auth = .join }
-                }.fixedSize()
+                inkAction(Copy.company_ask_in, view) { if !actions.joinCompanion(id: id, signedIn: view.signedIn) { auth = .join } }
             }
         } else if person.saidYes {
             StatusBadge(text: Copy.company_waiting)
         } else {
-            SecondaryButton(title: Copy.company_go_together, enabled: !view.mutating) {
-                model.app.sayCompanyYes(userId: person.userId)
-            }.fixedSize()
+            inkAction(Copy.company_go_together, view) { model.app.sayCompanyYes(userId: person.userId) }
         }
     }
 
+    /// Дія в рядку людини чи на квитку зустрічі.
+    private func inkAction(_ title: String, _ view: DetailScreenState, face: Color = Palette.ink, print: Color = Palette.canvas,
+                           action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(PoruchFont.ticket(17, .callout)).foregroundStyle(print)
+                .padding(.horizontal, 14).frame(minHeight: 44)
+                .background(face, in: RoundedRectangle(cornerRadius: Corner.sm, style: .continuous))
+        }
+        .buttonStyle(PressableStyle()).disabled(view.mutating).fixedSize()
+    }
+
+    /// Зустріч на цю подію — теж подія: час на корінці.
     func companionRows(_ view: DetailScreenState) -> some View {
-            VStack(spacing: 0) {
-                ForEach(Array(view.companions.enumerated()), id: \.element.id) { index, card in
-                    if index > 0 { Divider().overlay(Palette.hairline) }
-                    let label = sessionLabel(EventSession(id: card.id, startsAt: card.meetAt, timeZone: card.timeZone, cancelled: false))
-                    HStack(spacing: Space.md) {
-                        NavigationLink(value: EventRoute(id: card.id, morph: "companion/\(card.id)")) {
+        VStack(spacing: 10) {
+            ForEach(view.companions, id: \.id) { card in
+                let label = sessionLabel(EventSession(id: card.id, startsAt: card.meetAt, timeZone: card.timeZone, cancelled: false))
+                let category = view.event?.category ?? .social
+                StubTicket(paint: categoryStub(category), stub: 88, radius: 18) {
+                    VStack(spacing: 4) {
+                        Text(label.hour).font(PoruchFont.figure(34, .title)).monospacedDigit().lineLimit(1)
+                        Text(label.day.uppercased()).font(PoruchFont.ticket(12, .caption)).kerning(0.5).lineLimit(2).multilineTextAlignment(.center)
+                    }
+                    .foregroundStyle(paintInk(category)).minimumScaleFactor(0.6).padding(.horizontal, Space.xs)
+                    .accessibilityHidden(true)
+                } content: {
+                    let layout = typeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.sm)) : AnyLayout(HStackLayout(spacing: Space.md))
+                    layout {
+                        Button { leaveSheet { matched = EventRoute(id: card.id) } } label: {
                             VStack(alignment: .leading, spacing: Space.xs) {
-                                Text("\(label.day) · \(label.hour)").font(PoruchFont.overline).kerning(1.0).foregroundStyle(Palette.inkTertiary)
-                                Text(card.meetNote ?? Copy.venue).font(PoruchFont.cardName).kerning(-0.2).foregroundStyle(Palette.ink)
+                                Text(card.meetNote ?? Copy.venue).font(PoruchFont.ticket(19, .headline)).foregroundStyle(Palette.paperInk)
                                     .multilineTextAlignment(.leading).lineLimit(2)
-                                Text(Copy.attendees_short("\(card.attendeeCount)", "\(card.capacity)")).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
+                                Text(Copy.attendees_short("\(card.attendeeCount)", "\(card.capacity)")).font(PoruchFont.caption)
+                                    .foregroundStyle(Palette.paperInkSoft)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                         }
                         .buttonStyle(PressableStyle(pressedScale: 1))
-                        .accessibilityElement(children: .combine)
-                        .morphSource("companion/\(card.id)")
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(label.day), \(label.hour), \(card.meetNote ?? Copy.venue), " + Copy.attendees_short("\(card.attendeeCount)", "\(card.capacity)"))
                         if card.mine { StatusBadge(text: Copy.companion_mine, tone: .brand) }
                         else if card.membership == .approved { StatusBadge(text: Copy.going, tone: .success, glyph: PoruchIcons.check) }
                         else if card.membership == .requested { StatusBadge(text: Copy.request_pending, tone: .accent, glyph: PoruchIcons.queue) }
                         else if card.isFull { StatusBadge(text: Copy.full) }
                         else {
-                            SecondaryButton(title: Copy.companion_join, enabled: !view.mutating) {
+                            inkAction(Copy.companion_join, view, face: Palette.paperInk, print: Palette.paper) {
                                 if !actions.joinCompanion(id: card.id, signedIn: view.signedIn) { auth = .join }
-                            }.fixedSize()
+                            }
                         }
                     }
-                    .padding(.horizontal, Space.lg).padding(.vertical, Space.md)
+                    .padding(.leading, 18).padding(.trailing, Space.md).padding(.vertical, Space.md)
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
-            .cardSurface()
+        }
     }
 }

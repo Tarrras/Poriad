@@ -455,7 +455,9 @@ fun SeatMeter(fraction: Float, paint: Color, track: Color, seen: Boolean, modifi
  * нього штамп просто стоїть. Ключ [key] перезапускає удар.
  */
 @Composable
-fun PaperStamp(text: String, key: Any?, play: Boolean, modifier: Modifier = Modifier, color: Color = Paper.going) {
+fun PaperStamp(
+    text: String, key: Any?, play: Boolean, modifier: Modifier = Modifier, color: Color = Paper.going, fill: Color = Color.Transparent
+) {
     val view = LocalView.current
     val hits = play && !Poruch.reducedMotion
     val scale = remember(key) { Animatable(if (hits) 2.4f else 1f) }
@@ -476,6 +478,7 @@ fun PaperStamp(text: String, key: Any?, play: Boolean, modifier: Modifier = Modi
         text.uppercase(), style = stubWord(19f * shrink, color).copy(letterSpacing = (19f * shrink * 0.07f).sp), maxLines = 1,
         modifier = modifier
             .graphicsLayer { rotationZ = -10f; scaleX = scale.value; scaleY = scale.value; alpha = shown.value }
+            .background(fill, RoundedCornerShape(8.dp))
             .border(1.5.dp, color, RoundedCornerShape(8.dp))
             .padding(3.5.dp)
             .border(3.dp, color, shape)
@@ -492,7 +495,7 @@ const val GOING_STAMP_MS = 280
  * пружині, як закладку «Зберегти».
  */
 @Composable
-fun ChromeButton(icon: ImageVector, description: String, onClick: () -> Unit, modifier: Modifier = Modifier, bump: Int = 0) {
+fun ChromeButton(icon: ImageVector, description: String, onClick: () -> Unit, modifier: Modifier = Modifier, bump: Int = 0, loading: Boolean = false) {
     val colors = Poruch.colors
     val reduced = Poruch.reducedMotion
     val kick = remember { Animatable(0f) }
@@ -510,10 +513,11 @@ fun ChromeButton(icon: ImageVector, description: String, onClick: () -> Unit, mo
             .shadow(6.dp, CircleShape, clip = false, ambientColor = Paper.drop, spotColor = Paper.drop)
             .background(colors.surface, CircleShape)
             .clip(CircleShape)
-            .clickable(role = Role.Button, onClick = onClick),
+            .clickable(enabled = !loading, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Icon(
+        if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = colors.ink, strokeWidth = 2.dp)
+        else Icon(
             icon, description, tint = colors.ink,
             modifier = Modifier.size(20.dp).graphicsLayer {
                 val k = kick.value

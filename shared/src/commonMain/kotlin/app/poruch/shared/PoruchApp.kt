@@ -214,6 +214,12 @@ class PoruchApp internal constructor(
             }
         )
     }
+
+    /** «Усі N» з рейки «Схоже»: мапа міста з тим самим жанром. */
+    fun showGenreOnMap(category: EventCategory) {
+        showEverythingOnMap()
+        setCategory(category)
+    }
     fun searchCity(query: String) = discovery.searchCity(query)
     fun selectCity(city: CityResult) = discovery.selectCity(city, manual = true)
     fun locatedCity(city: CityResult) = discovery.locatedCity(city)
@@ -244,6 +250,9 @@ class PoruchApp internal constructor(
 
     fun selectEvent(id: String, from: String) = library.select(id, from = from)
 
+    /** Для екрана, що сам відкриває свою подію ([DetailPresenter]): назвати джерело, не чіпаючи відкритої. */
+    internal fun openingFrom(id: String, from: String) = library.openingFrom(id, from)
+
     fun createStarted(from: String) = PoruchAnalytics.track("create_start", "from" to from, "guest" to !state.value.signedIn)
 
     fun createStep(step: String, draft: Boolean, mediaCount: Int) = PoruchAnalytics.track(
@@ -260,8 +269,10 @@ class PoruchApp internal constructor(
     fun createBlocked(step: String, field: DraftField) =
         PoruchAnalytics.track("create_blocked", "step" to step, "field" to field.name.lowercase())
 
-    fun openEvent(id: String) {
-        library.select(id, full = true)
+    fun openEvent(id: String) = openEvent(id, view = true)
+
+    internal fun openEvent(id: String, view: Boolean, held: DetailState? = null) {
+        library.select(id, full = true, view = view, held = held)
         discovery.prefetch(state.value.sessionsOf(id).map { it.id }.filter { it != id })
     }
 

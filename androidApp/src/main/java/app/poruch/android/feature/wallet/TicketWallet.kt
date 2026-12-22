@@ -166,7 +166,7 @@ private fun ticketSeat(seat: TicketSeat): String =
     seat.row?.let { stringResource(R.string.wallet_seat, it, seat.seat) } ?: stringResource(R.string.wallet_seat_only, seat.seat)
 
 @Composable
-private fun ticketSeats(ticket: WalletTicket): String? =
+internal fun ticketSeats(ticket: WalletTicket): String? =
     ticket.seats.takeIf { it.isNotEmpty() }?.map { ticketSeat(it) }?.joinToString(" · ")
 
 // Лише коли сторінок стільки ж, скільки місць (Multiplex: сторінка — квиток).

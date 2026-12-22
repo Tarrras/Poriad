@@ -126,31 +126,7 @@ internal fun OrgPeople(state: DetailState, room: Gathering, onIntent: (DetailInt
                 style = heavy(34f), color = colors.ink, modifier = Modifier.clearAndSetSemantics { }
             )
         }
-        val sentence = layout?.let { seatsSentence(it) }.orEmpty()
-        when (layout) {
-            is SeatLayout.Dots -> {
-                val reduced = Poruch.reducedMotion
-                var seen by remember { mutableStateOf(reduced) }
-                FlowRow(
-                    Modifier.padding(top = 14.dp).onVisibilityChanged(minFractionVisible = Motion.SCENE_VISIBLE) { if (it) seen = true }
-                        .graphicsLayer { alpha = if (state.screen.cancelled) 0.45f else 1f }
-                        .clearAndSetSemantics { contentDescription = sentence },
-                    horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp),
-                    itemVerticalAlignment = Alignment.CenterVertically
-                ) {
-                    val kinds = List(layout.viaPoriad) { Hall.VIA } + List(layout.outside) { Hall.OUTSIDE } + List(layout.free) { Hall.FREE }
-                    kinds.forEachIndexed { index, kind ->
-                        HallSeat(index, kind, seen, people.getOrNull(index)?.takeIf { kind == Hall.VIA })
-                    }
-                    if (layout.queue > 0) {
-                        Box(Modifier.padding(horizontal = 3.dp).size(12.dp, 3.dp).background(colors.inkTertiary, RoundedCornerShape(2.dp)))
-                        repeat(layout.queue) { HallSeat(kinds.size + it, Hall.QUEUE, seen, null) }
-                    }
-                }
-            }
-            is SeatLayout.Meter -> SeatDots(layout, paint, Modifier.padding(top = 14.dp), size = SeatSize.Large)
-            null -> Unit
-        }
+        layout?.let { HallSeats(it, people, paint, Modifier.padding(top = 14.dp).graphicsLayer { alpha = if (state.screen.cancelled) 0.45f else 1f }) }
         Text(line, style = heavy(19f, 21f), color = colors.ink, modifier = Modifier.padding(top = 12.dp).clearAndSetSemantics { })
         if (room.outside > 0) Text(
             pluralStringResource(R.plurals.detail_seats_outside, room.outside, room.outside),
@@ -177,10 +153,39 @@ internal fun OrgPeople(state: DetailState, room: Gathering, onIntent: (DetailInt
             else GroupedRows(Modifier.padding(top = 14.dp)) {
                 people.forEachIndexed { index, person ->
                     if (index > 0) HairLine(Modifier.padding(start = Spacing.lg + 40.dp + Spacing.md))
-                    PersonRow(person.name.ifBlank { stringResource(R.string.chat_member) }, person.avatarUrl) { onIntent(DetailIntent.OpenPerson(person.userId)) }
+                    PersonRow(person.name.ifBlank { stringResource(R.string.chat_member) }, person.avatarUrl, person.userId) { onIntent(DetailIntent.OpenPerson(person.userId)) }
                 }
             }
         }
+    }
+}
+
+/** Місця квитками. Імена є лише в того, кому їх дає сервер: решті зайняте місце — гліф людини. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun HallSeats(layout: SeatLayout, people: List<Attendee>, paint: Color, modifier: Modifier = Modifier) {
+    val sentence = seatsSentence(layout)
+    when (layout) {
+        is SeatLayout.Dots -> {
+            val reduced = Poruch.reducedMotion
+            var seen by remember { mutableStateOf(reduced) }
+            FlowRow(
+                modifier.onVisibilityChanged(minFractionVisible = Motion.SCENE_VISIBLE) { if (it) seen = true }
+                    .clearAndSetSemantics { contentDescription = sentence },
+                horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp),
+                itemVerticalAlignment = Alignment.CenterVertically
+            ) {
+                val kinds = List(layout.viaPoriad) { Hall.VIA } + List(layout.outside) { Hall.OUTSIDE } + List(layout.free) { Hall.FREE }
+                kinds.forEachIndexed { index, kind ->
+                    HallSeat(index, kind, seen, people.getOrNull(index)?.takeIf { kind == Hall.VIA })
+                }
+                if (layout.queue > 0) {
+                    Box(Modifier.padding(horizontal = 3.dp).size(12.dp, 3.dp).background(Poruch.colors.inkTertiary, RoundedCornerShape(2.dp)))
+                    repeat(layout.queue) { HallSeat(kinds.size + it, Hall.QUEUE, seen, null) }
+                }
+            }
+        }
+        is SeatLayout.Meter -> SeatDots(layout, paint, modifier, size = SeatSize.Large)
     }
 }
 

@@ -114,7 +114,7 @@ class ExploreViewModel(private val app: PoruchApp) :
             ExploreIntent.ClearStack -> presenter.clearStack()
             ExploreIntent.ToggleFollowStack -> if (!presenter.toggleFollowStack()) send(ExploreEffect.SignIn)
             is ExploreIntent.OpenEvent -> {
-                app.selectEvent(intent.id)
+                app.selectEvent(intent.id, "map")
                 send(ExploreEffect.OpenDetail(intent.id))
             }
             // Довантажуємо голову звуженого списку: `loadMore` по індексу під фільтром її не дістає.

@@ -41,8 +41,9 @@ enum Copy {
     static func underway_until(_ a0: String) -> String { "до \(a0)" }
     static func series_also_at(_ a0: String) -> String { "і о \(a0)" }
     static let sessions_title = "Дати"
-    static let others_here = "Ще в цьому місці"
-    static func others_here_at(_ a0: String) -> String { "Ще в «\(a0)»" }
+    static let similar_title = "Схоже цими днями"
+    static let similar_evening = "Того ж вечора"
+    static let similar_day = "Того ж дня"
     static let session_started = "Уже почався"
     static let session_started_hint = "Сеанс уже почався, квитки на нього не продають. Оберіть іншу дату."
     static let weekend = "Вихідні"
@@ -246,8 +247,6 @@ enum Copy {
     static func hosted_by(_ a0: String) -> String { "Збирає \(a0)" }
     static let when_label = "Коли"
     static let `where` = "Де"
-    static let capacity_label = "Місткість"
-    static let description_title = "Опис"
     static let create_banner_subtitle = "Посилання для компанії — за хвилину"
     static let profile_guest_cta = "Увійти"
     static let about_app = "Про застосунок"
@@ -436,9 +435,6 @@ enum Copy {
     static let chat_open_hint = "Пишуть лише організатор і підтверджені учасники."
     static let ask_organizer = "Запитати організатора"
     static let ask_organizer_mine = "Ваше питання організатору"
-    static let ask_organizer_hint = "Побачить лише організатор, не учасники."
-    static let ask_organizer_waiting = "Чекаємо відповіді організатора"
-    static let ask_organizer_answered = "Організатор відповів"
     static let questions_section = "Питання до вас"
     static let questions_section_hint = "Бачите лише ви й людина, яка питає."
     static let question_subtitle = "Бачите лише ви й організатор"
@@ -581,9 +577,7 @@ enum Copy {
     static func invite_share_text(_ a0: String, _ a1: String, _ a2: String, _ a3: String) -> String { "Ходімо зі мною? \(a0) · \(a1) · \(a2)\n\(a3)" }
     static let invite_chooser = "Покликати з собою"
     static func invite_from(_ a0: String) -> String { "\(a0) кличе тебе" }
-    static let safety_title = "Безпека"
     static let companion_seek = "Шукаю компанію"
-    static let companions_title = "Шукають компанію"
     static let companion_join = "Долучитися"
     static let companion_mine = "Ваш пошук"
     static let companion_full = "Місць немає"
@@ -680,7 +674,6 @@ enum Copy {
     static let open_in_maps = "Маршрут"
     static let maps_unavailable = "Не знайшли застосунок мап"
     static let venue = "Місце зустрічі"
-    static let venue_listing = "Місце"
     static let join_waitlist = "Стати в чергу"
     static let leave_waitlist = "Ви в черзі · вийти"
     static let in_queue = "У черзі"
@@ -766,8 +759,6 @@ enum Copy {
     static func checked_yesterday(_ a0: String) -> String { "Перевірено вчора о \(a0)" }
     static func checked_date(_ a0: String) -> String { "Перевірено \(a0)" }
     static let sellers_refund_title = "Якщо купили квиток"
-    static let save_promise = "Повідомимо, якщо скасують чи перенесуть"
-    static let saved_short = "Збережено"
     static let bought_prompt = "Купили квиток?"
     static let bought_prompt_hint = "Додайте PDF чи фото: покажемо на вході й стежитимемо за змінами"
     static let bought_prompt_save = "Зберегти"
@@ -882,7 +873,6 @@ enum Copy {
     static let unfollow = "Не стежити"
     static let follow_artist_hint = "Скажемо, коли зʼявиться нова подія"
     static func follows_artist_caption(_ a0: String) -> String { "\(a0)" }
-    static let lineup_title = "Хто виступає"
     static func artist_line_host(_ a0: String) -> String { "ведучий \(a0)" }
     static func artist_line_more(_ a0: String, _ a1: String) -> String { "\(a0) та ще \(a1)" }
     static let artist_kind_group = "Гурт"
@@ -913,7 +903,6 @@ enum Copy {
     static let cancel_event_confirm = "Скасувати цю подію? Учасники бачитимуть її скасованою."
     static let contact_unknown_site = "сторонній сайт"
     static func artist_host(_ a0: String) -> String { "Ведучий \(a0)" }
-    static func going_of(_ a0: String, _ a1: String) -> String { "Ідуть \(a0) з \(a1)" }
     static func my_score_change(_ a0: String) -> String { "Ваша оцінка ★ \(a0) · змінити" }
     static func seats_left_short(_ a0: String) -> String { "Лишилось \(a0)" }
     static func gather_goal(_ a0: String) -> String { "Відбудеться, якщо збереться \(a0)" }
@@ -966,7 +955,6 @@ enum Copy {
     static func a11y_unfollow_name(_ a0: String) -> String { "Не стежити: \(a0)" }
     static func a11y_follow_name(_ a0: String) -> String { "Стежити: \(a0)" }
     static let a11y_route_shelter = "Маршрут до укриття"
-    static func a11y_events_count(_ a0: String) -> String { "Подій: \(a0)" }
     static let a11y_change_city = "Змінити місто"
     static let a11y_sheet_full = "Розгорнути список на весь екран"
     static let a11y_sheet_half = "Зменшити список до половини"
@@ -1007,7 +995,6 @@ enum Copy {
     static let wallet_finding_code = "Шукаємо код квитка…"
     static let company_cancel_a11y = "Скасувати пошук компанії"
     static let company_open_a11y = "Відкрити компанію"
-    static let company_bar_people = "Подивитися, хто ще шукає"
     static let auth_code_send = "Надіслати код"
     static func auth_code_sent(_ a0: String) -> String { "Надіслали код на \(a0)." }
     static let auth_code_field = "Код з листа"
@@ -1361,6 +1348,16 @@ enum Copy {
     static func post_mood_nearest(_ a0: String, _ a1: String) -> String { "найближче \(a0), \(a1)" }
     static let post_tab = "Хочу"
     static let post_stamp = "Хочу!"
+    static let card_follow = "Стежити за артистом"
+    static let card_company_note = "знайти чи покликати"
+    static let card_company_me_too = "і ви теж"
+    static let people_names_private = "Імена бачать лише ті, хто йде"
+    static func card_until(_ a0: String) -> String { "до \(a0)" }
+    static func card_shelter(_ a0: String) -> String { "Укриття за \(a0) м" }
+    static func card_metro(_ a0: String) -> String { "Метро за \(a0) м" }
+    static func card_curfew(_ a0: String) -> String { "Комендантська з \(a0)" }
+    static let card_instead = "Натомість цими днями"
+    static let card_refund = "Повернути квиток"
 
     // ---- Множини: `one` / `few` / `many` за українським правилом, число підставляється замість %d.
     static func media_failed(_ n: Int) -> String { ukrainianPlural(n, "Не вдалося додати \(n) файл. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файли. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файлів. Спробуйте ще раз у редагуванні.") }
@@ -1418,4 +1415,6 @@ enum Copy {
     static func settings_blocked_count(_ n: Int) -> String { ukrainianPlural(n, "\(n) людина", "\(n) людини", "\(n) людей") }
     static func home_posts_count(_ n: Int) -> String { ukrainianPlural(n, "анонс\nвід закладів і людей", "анонси\nвід закладів і людей", "анонсів\nвід закладів і людей") }
     static func post_mood_count(_ n: Int) -> String { ukrainianPlural(n, "\(n) анонс", "\(n) анонси", "\(n) анонсів") }
+    static func card_sellers(_ n: Int) -> String { ukrainianPlural(n, "\(n) продавець", "\(n) продавці", "\(n) продавців") }
+    static func card_others(_ n: Int) -> String { ukrainianPlural(n, "Ще \(n) подія тут", "Ще \(n) події тут", "Ще \(n) подій тут") }
 }

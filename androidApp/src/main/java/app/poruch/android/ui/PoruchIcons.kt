@@ -1359,6 +1359,34 @@ object PoruchIcons {
             .build()
     }
 
+    /** Календар з плюсом: додати дату до свого. */
+    val calendarAdd: ImageVector by lazy {
+        builder("calendarAdd")
+            .stroke {
+                moveTo(6f, 5f)
+                lineTo(18f, 5f)
+                curveTo(19.381f, 5f, 20.5f, 6.119f, 20.5f, 7.5f)
+                lineTo(20.5f, 18f)
+                curveTo(20.5f, 19.381f, 19.381f, 20.5f, 18f, 20.5f)
+                lineTo(6f, 20.5f)
+                curveTo(4.619f, 20.5f, 3.5f, 19.381f, 3.5f, 18f)
+                lineTo(3.5f, 7.5f)
+                curveTo(3.5f, 6.119f, 4.619f, 5f, 6f, 5f)
+                close()
+                moveTo(3.5f, 9.5f)
+                lineTo(20.5f, 9.5f)
+                moveTo(8f, 3f)
+                lineTo(8f, 6.5f)
+                moveTo(16f, 3f)
+                lineTo(16f, 6.5f)
+                moveTo(12f, 12.2f)
+                lineTo(12f, 17.8f)
+                moveTo(9.2f, 15f)
+                lineTo(14.8f, 15f)
+            }
+            .build()
+    }
+
     /** Квиток з вирізами й перфорацією. */
     val ticket: ImageVector by lazy {
         builder("ticket")

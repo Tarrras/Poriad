@@ -123,7 +123,8 @@ fun EventArt(
     event: Event,
     modifier: Modifier = Modifier,
     glyph: Dp = 220.dp,
-    glyphDrop: Dp = 0.dp
+    glyphDrop: Dp = 0.dp,
+    focus: Alignment = Alignment.Center
 ) {
     if (event.imageUrl == null) Box(modifier.background(categoryHeroGradient(event.category))) {
         Icon(
@@ -134,5 +135,5 @@ fun EventArt(
                 .size(glyph),
             tint = Color.White.copy(alpha = 0.18f)
         )
-    } else EventImage(event, modifier, glyphSize = 72.dp)
+    } else EventImage(event, modifier, glyphSize = 72.dp, focus = focus)
 }

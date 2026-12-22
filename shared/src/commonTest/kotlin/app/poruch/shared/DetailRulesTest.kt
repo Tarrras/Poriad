@@ -25,4 +25,25 @@ class DetailRulesTest {
         assertFalse(DetailScreenState(event = meet.copy(status = EventStatus.CANCELLED), organizer = true).canEdit)
         assertFalse(DetailScreenState(event = meet).canEdit, "not the organizer")
     }
+
+    private val show = meet.copy(gathering = null, listing = Listing("Concert.ua", "https://concert.ua/e", priceMin = 300.0))
+
+    @Test fun companyStandsOnTheCardExceptForQuietKidsEvents() {
+        val quiet = DetailScreenState(event = show, canWantCompany = true, companyTeaser = CompanyTeaser.Empty)
+        val two = CompanyTeaser(2, emptyList(), false)
+        assertTrue(quiet.companyOnCard)
+        assertEquals(2, quiet.copy(companyTeaser = two).companyCount)
+        val kids = quiet.copy(event = show.copy(category = EventCategory.KIDS))
+        assertFalse(kids.companyOnCard)
+        assertTrue(kids.companyOffer, "лишилось у «Про подію»")
+        assertTrue(kids.copy(companyTeaser = two).companyOnCard, "на дитячій уже шукають")
+        assertFalse(quiet.copy(event = show.copy(status = EventStatus.CANCELLED), companyTeaser = two).companyOnCard)
+    }
+
+    @Test fun anOwnTicketReplacesThePrice() {
+        val ticket = WalletTicket("t", "t.pdf", TicketKind.entries.first(), "Стендап", startsAt = show.startsAt, timeZone = show.timeZone, addedAt = "2026-12-22T09:00:00Z")
+        assertEquals(DetailBar.PriceFrom(300.0), DetailScreenState(event = show).guestBar)
+        assertEquals(DetailBar.OwnTicket, DetailScreenState(event = show, myTickets = listOf(ticket)).guestBar)
+        assertNull(DetailScreenState(event = show, lineup = listOf(LineupFollow(Artist("h", "Ведучий", role = ArtistRole.HOST), false))).mainArtist)
+    }
 }

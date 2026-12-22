@@ -113,6 +113,9 @@ data class Event(
         return end - start > RUN_FROM
     }
 
+    /** Кінець справжній. Одноденній афіші його здебільшого домальовує імпорт (`DEFAULT_HOURS`), і показувати його не можна. */
+    val endKnown: Boolean get() = gathering != null || listing?.byOrganizer == true || isMultiDay
+
     fun hasStarted(now: Instant): Boolean = startInstant?.let { it <= now } ?: false
 
     fun hasEnded(now: Instant): Boolean = endInstant?.let { it <= now } ?: false
@@ -247,6 +250,9 @@ data class Listing(
     val sellerReport: Offer? get() = if (isWithdrawn) null else offers.firstOrNull { it.reported != null }
 
     val needsAttention get() = isWithdrawn || isMoved || sellerReport != null
+
+    /** Джерело самим іменем, без «Афіша ·»: на малому квитку поруч із ціною. */
+    val sourceLabel: String get() = if (byOrganizer) sourceName else sellerNames
 
     val sellerNames: String
         get() = offers.filter { it.live }.map { it.sourceName }.distinct().ifEmpty { listOf(sourceName) }.joinToString(", ")

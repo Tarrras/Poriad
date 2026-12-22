@@ -319,6 +319,8 @@ struct GoingStamp: View {
     let hit: Int
     var text = Copy.going
     var color = Palette.stampGreen
+    /// На афіші штампу потрібне тло паперу: без нього його з'їдає фото.
+    var fill: Color = .clear
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var impact = 0
 
@@ -330,6 +332,7 @@ struct GoingStamp: View {
             .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(color, lineWidth: 3))
             .padding(3.5)
             .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(color, lineWidth: 1.5))
+            .background(fill, in: RoundedRectangle(cornerRadius: 7))
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .rotationEffect(.degrees(-10))
             .scaleEffect(shown || reduceMotion ? 1 : 2.4)

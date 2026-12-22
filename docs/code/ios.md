@@ -175,10 +175,14 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
   appears), `GenreTag`, `StubTicket` (paint stub with the time + cream
   face), `FlowRow`. VoiceOver reads the countdown and the seats as one sentence each
   (`countdownText`, `seatsSentence`); tickets combine into one element via `ticketAccessibility`.
-- **Detail** (`DetailHero.swift`; sections split by area: `DetailGuestSections`, `DetailStickyBar`, `DetailListing`,
-  `DetailSafety`, the rest in `EventDetailView+Sections`): the big ticket with perforation, live countdown, seats and the going stamp.
+- **Detail**: a guest sees the calm card, the same structure as on Android ([android-features.md](android-features.md),
+  `detail`): `CardTicket` (cover, title, stub), `CardSections` (sentence, one quiet button, `CompanyPanel`, place; two tiles for meetups) and
+  `CardSheets` (about, place, people, sellers, dates; genre band with the perforated edge). The parts inside the sheets are
+  in `DetailGuestSections`, `DetailListing`, `DetailSafety`; `HallSeats` is shared with the organizer view.
   The sticky bar's big word is `DetailScreenState.guestBar` from the core (`detailBarText`); under it a listing with a
   price shows where tickets come from (`badge`), otherwise the state hint (`seatsSummary`), as on Android.
+  `similarRail` («Схоже цими днями») draws `GridTicketFace`, shared with the city grid, with price and source. Each
+  ticket's zoom id includes the opened event, since one event can be in the rails of several stacked cards.
 - **Home** (`HomeWorlds.swift`): two worlds. Both big counts are `BigCount`: the number shares its baseline with the
   caption's last line, and each caption line is its own `Text` in a frame one line high (0.98 / 1.02 of the size, as in
   the preview), since iOS 17 cannot set line height below the font's own. «Афіша» is the day panel (`dayChips`, `day`, `dayCount` from the core)

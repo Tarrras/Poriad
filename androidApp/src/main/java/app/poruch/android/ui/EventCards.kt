@@ -32,7 +32,7 @@ import coil3.compose.AsyncImage
 
 /** Затемнення поверх фото — під білі бейджі. */
 @Composable
-fun EventImage(event: Event, modifier: Modifier, glyphSize: Dp = 26.dp) {
+fun EventImage(event: Event, modifier: Modifier, glyphSize: Dp = 26.dp, focus: Alignment = Alignment.Center) {
     Box(
         modifier.background(categoryGradient(event.category)),
         contentAlignment = Alignment.Center
@@ -48,6 +48,7 @@ fun EventImage(event: Event, modifier: Modifier, glyphSize: Dp = 26.dp) {
                 model = it,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
+                alignment = focus,
                 modifier = Modifier.fillMaxSize()
             )
             Box(

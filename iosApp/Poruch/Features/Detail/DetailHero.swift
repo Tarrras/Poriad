@@ -1,7 +1,7 @@
 import SwiftUI
 import Shared
 
-/// Великий квиток угорі деталей (превʼю v3): кремове обличчя з жанром і назвою, корінець 118 у фарбі жанру з часом і
+/// Великий квиток організатора (превʼю v3): кремове обличчя з жанром і назвою, корінець 118 у фарбі жанру з часом і
 /// відліком. Штамп «Ви йдете» падає на квиток лише від власного дотику людини.
 struct DetailTicket: View {
     let event: Event
@@ -108,12 +108,13 @@ struct PaperPerforation: View {
     var color: Color = Palette.paper
     /// Проміжок між крапками; крок = 0,1 + gap.
     var gap: CGFloat = 6
+    var dot: CGFloat = 3
     var body: some View {
         Group {
             if vertical {
-                Line(vertical: true).stroke(color, style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [0.1, gap])).frame(width: 3)
+                Line(vertical: true).stroke(color, style: StrokeStyle(lineWidth: dot, lineCap: .round, dash: [0.1, gap])).frame(width: dot)
             } else {
-                Line(vertical: false).stroke(color, style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [0.1, gap])).frame(height: 3)
+                Line(vertical: false).stroke(color, style: StrokeStyle(lineWidth: dot, lineCap: .round, dash: [0.1, gap])).frame(height: dot)
             }
         }
         .accessibilityHidden(true)
@@ -139,6 +140,10 @@ struct DetailTopBar: View {
     let save: () -> Void
     /// Організатору замість закладки — «Редагувати».
     var edit: (() -> Void)?
+    /// Гостю кнопки лежать на афіші квитка (`CardTicket`), тож відступають від його країв.
+    var share: (() -> Void)?
+    var sharing = false
+    var invites = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var bumps = 0
 
@@ -147,6 +152,14 @@ struct DetailTopBar: View {
         HStack(spacing: 10) {
             circle(PoruchIcons.chevronLeft, label: Copy.back, action: back)
             Spacer(minLength: 0)
+            if let share {
+                Button(action: share) {
+                    Group { if sharing { ProgressView() } else { PoruchIcon(glyph: PoruchIcons.share, size: 20) } }.modifier(TopCircle())
+                }
+                .buttonStyle(.plain).disabled(sharing)
+                .accessibilityLabel(invites ? Copy.share_friend : Copy.share)
+                .coachTarget(invites ? .invite : nil)
+            }
             if let edit {
                 circle(PoruchIcons.edit, label: Copy.edit, action: edit)
             } else if let saved {
@@ -171,11 +184,11 @@ struct DetailTopBar: View {
         }
         .overlay {
             Text(title).font(PoruchFont.ticket(19, .headline)).foregroundStyle(Palette.ink).lineLimit(1)
-                .padding(.horizontal, 56)
+                .padding(.horizontal, share == nil ? 56 : 110)
                 .opacity(compact ? 1 : 0).offset(y: compact || reduceMotion ? 0 : 10)
                 .accessibilityHidden(true)
         }
-        .padding(.horizontal, Space.page).padding(.bottom, 10)
+        .padding(.horizontal, share == nil ? Space.page : 22).padding(.top, share == nil ? 0 : 12).padding(.bottom, 10)
         .background(alignment: .bottom) {
             Palette.canvas.overlay(alignment: .bottom) { Palette.hairline.frame(height: 1) }
                 .ignoresSafeArea(edges: .top)

@@ -107,7 +107,7 @@ publishes by itself.
 ### Analytics `from` values
 
 Intents that open events carry a source used by `event_view`: `home_day`, `home_poster`, `home_your`, `home_people`,
-`home_company`, `home_post`, `home_search`, `collection`, `radar`, `artist`, `map_card`, `map_list`, `mine`, `others`. Creation funnels use
+`home_company`, `home_post`, `home_search`, `collection`, `radar`, `artist`, `map`, `similar` (passed in the `Detail` route). Creation funnels use
 `createStarted(from)` and `createStep`. See [analytics.md](../analytics.md).
 
 ## Packages
@@ -238,12 +238,27 @@ district picked on FOLLOW (the first one if none was picked), or says «пору
   while the event gathers, then "gathered" or "not enough people". A joined guest gets "call friends", which is the
   same `DetailIntent.Share` invite link. Cards stamp "Збираємо M/N" ahead of "you're going". Only the web cabinet
   sets or changes the threshold.
-- Screen: hero (media carousel or art, title fades in `graphicsLayer`, listing source attribution is mandatory), a sheet
-  overlapping the hero, sections in `DetailSections.kt` (facts, lineup, sessions, description), `DetailTickets.kt`, `DetailCompany.kt`
-  (gathering, people, company) and `DetailVenue.kt` (venue, safety, others here), a floating sticky action ticket whose measured height pads the
-  content, "Bought a ticket?" card after returning from a seller (auto-hides after 10 s). Safety (shelters, curfew) is
-  required by Ministry of Culture rules; shelter data needs CC BY attribution. The roster is visible only to the organizer
-  and participants (RLS); others see a count.
+- Guest screen, the calm card (chosen 22.12, board `CardF*`, [virtual panel](../card-ab-virtual-2026-12-22.md)): everything
+  visible at once is one ticket, the company panel and the place, the rest is one tap away.
+  - `CardTicket.kt`: cover, title, place, and a stub with the time and date. Long titles take height from the cover, not
+    from the tiles below. The stub opens «Дати» when there are several sessions, otherwise the calendar. Cancelled and
+    postponed get a grey cover, a stamp and a struck time.
+  - `CardSections.kt`: one sentence about the event (`lead`, `snippet`), «Детальніше», one quiet button (ask the organizer
+    or follow the main artist), then people, then the place. Finding company matters more than the address (owner, 22.12),
+    so on listings `CompanyPanel` is a genre-painted panel with the biggest title below the ticket, and the place under it
+    is a lower, quieter row with a map strip. The panel says «З ким піти», or how many are looking with their faces
+    (blank circles for those who are not looking themselves). Meetups (`room`) keep two tiles, "where" and "who".
+  - `CardSheets.kt` (`ui/Sheets.kt` draws the genre band with the perforated edge): «Про подію», place, «Хто йде» /
+    «З ким піти», sellers, dates. In «Про подію» the same `CompanyPanel` stands above the source link. On kids' events it
+    is the only place that offers company until somebody is looking (`companyOnCard`). In «Дати» a day is a ticket with
+    the date and weekday, its sessions are buttons.
+  - The parts inside the sheets stay in `DetailTickets.kt`, `DetailCompany.kt`, `DetailVenue.kt`, `DetailSections.kt`.
+    `DetailSimilar.kt` is the «Схоже цими днями» rail: fixed-height ticket faces so places and prices line up, previews
+    included. The sticky ticket's measured height pads the content. "Bought a ticket?" appears after returning from a
+    seller (auto-hides after 10 s). Source attribution is mandatory for listings; safety (shelters, curfew) is required
+    by Ministry of Culture rules, and shelter data needs CC BY attribution.
+  - The roster is visible only to the organizer and participants (RLS and the privacy policy). Others see the taken seats
+    in genre paint (`HallSeats`, shared with the organizer view) and «Імена бачать лише ті, хто йде».
 - Organizer view (`OrgDetail.kt`, approved preview OrgDetail, 16.12): when `screen.organizer`, the body below the hero is
   its own column: the hall (`OrgPeople`: seats as tickets; via «Поряд» in the person's colour with the initial, or the
   person glyph when the name is unknown (attendees not loaded yet, or past the list); outside «Поряд» a solid muted fill

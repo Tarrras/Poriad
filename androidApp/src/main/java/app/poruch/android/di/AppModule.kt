@@ -67,7 +67,7 @@ val appModule = module {
     viewModelOf(::OnboardingViewModel)
     viewModelOf(::PublishedViewModel)
     viewModel { (route: Auth) -> AuthViewModel(get(), route.reason) }
-    viewModel { (route: Detail) -> DetailViewModel(get(), get(), route.eventId) }
+    viewModel { (route: Detail) -> DetailViewModel(get(), get(), route.eventId, route.from) }
     viewModel { (route: Editor) -> EditorViewModel(get(), get(), get(), get(), route.editingId, route.repeatOf) }
     viewModel { (route: Chat) -> ChatViewModel(get(), route.eventId, route.thread) }
     viewModel { (route: ArtistPage) -> ArtistViewModel(get(), route.artistId) }

@@ -7,23 +7,11 @@ extension EventDetailView {
         VStack(alignment: .leading, spacing: Space.md) {
             if orgView(view) {
                 orgBar(event, view)
-            } else if view.canWantCompany || view.canSeekCompany {
-                // На великому шрифті — одне під одним: кнопка з fixedSize розпирала панель ширше за екран.
-                if typeSize.isAccessibilitySize {
-                    summary(view)
-                    if view.action != .none { secondaryAction(event, view) }
-                } else {
-                    HStack(spacing: Space.md) {
-                        summary(view)
-                        Spacer(minLength: 0)
-                        if view.action != .none { secondaryAction(event, view).fixedSize(horizontal: true, vertical: false) }
-                    }
-                }
             } else {
                 let layout = typeSize.isAccessibilitySize
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.md)) : AnyLayout(HStackLayout(spacing: Space.md))
                 layout {
-                    summary(view).frame(maxWidth: .infinity, alignment: .leading)
+                    summary(event, view).frame(maxWidth: .infinity, alignment: .leading)
                     HStack(spacing: Space.md) {
                         if view.hasChat, view.action == .leave || view.action == .organizer {
                             NavigationLink(value: ChatRoute(id: event.id, fromDetail: true)) {
@@ -35,21 +23,9 @@ extension EventDetailView {
                             .buttonStyle(PressableStyle())
                             .accessibilityLabel(Copy.contact_label)
                         }
-                        if view.action != .none { primaryAction(event, view) }
+                        cardMainAction(event, view)
                     }
                 }
-            }
-            if view.canWantCompany && view.companyTeaser?.mine == true {
-                companySearchingRow(view)
-            } else if view.canWantCompany {
-                // На великому шрифті без гліфа: поруч із корінцем напис обрізався.
-                OutlineButton(title: Copy.company_want, glyph: typeSize.isAccessibilitySize ? nil : PoruchIcons.social, enabled: !view.mutating) {
-                    // Гостя спільний шар веде на вхід і ставить намір після нього.
-                    model.app.wantCompany()
-                    companyAsked = true
-                    if !view.signedIn { auth = .company }
-                }
-                .coachTarget(.companion)
             }
         }
         // Б'є лише щойно зроблений запис, а не стан, з яким екран відкрили.
@@ -69,6 +45,28 @@ extension EventDetailView {
         .confirmationDialog(Copy.leave, isPresented: $confirmingLeave, titleVisibility: .hidden) {
             Button(Copy.leave, role: .destructive) { _ = actions.perform(.leave, on: event, signedIn: view.signedIn) }
         }
+    }
+
+    /// Одна дія на стан: повернути, показати свій, купити чи записатись.
+    @ViewBuilder private func cardMainAction(_ event: Event, _ view: DetailScreenState) -> some View {
+        if view.refundable, let listing = view.listing {
+            barButton(Copy.card_refund) {
+                if listing.sellers.count == 1 { actions.openSeller(listing.sellers[0], of: event, from: "refund") } else { sheet = .tickets }
+            }
+        } else if view.guestBar is DetailBarOwnTicket {
+            barButton(Copy.wallet_show) {
+                if view.myTickets.count == 1 { model.root.shownTicket = TicketRoute(id: view.myTickets[0].id) } else { sheet = .tickets }
+            }
+        } else if view.action == .tickets {
+            barButton(view.actionTitle) { _ = actions.perform(.tickets, on: event, signedIn: view.signedIn) }
+        } else if view.action != .none, view.action != .cancelled {
+            primaryAction(event, view)
+        }
+    }
+
+    private func barButton(_ title: String, _ action: @escaping () -> Void) -> some View {
+        InkButton(title: title, enabled: !screen.state.mutating, action: action)
+            .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: false)
     }
 
     @ViewBuilder func primaryAction(_ event: Event, _ view: DetailScreenState) -> some View {
@@ -125,33 +123,55 @@ extension EventDetailView {
         }
     }
 
-    private func summary(_ view: DetailScreenState) -> some View {
+    /// Велике слово й під ним — звідки квитки чи скільки місць. Афіша відкриває шторку продавців, ціна зустрічі — як платити.
+    private func summary(_ event: Event, _ view: DetailScreenState) -> some View {
         let title = view.guestBar.map(detailBarText)
         let sub = barSub(view, titled: title != nil)
-        return VStack(alignment: .leading, spacing: 5) {
+        let paid = view.room.map { $0.price != nil && !view.ended && !view.cancelled } ?? false
+        let opens = view.hasTicketsCard || view.canAddTicket || !view.myTickets.isEmpty
+        let label = VStack(alignment: .leading, spacing: 4) {
             if let title {
-                Text(title).font(PoruchFont.ticket(22, .title3)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                Text(title).font(PoruchFont.ticket(24, .title3)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
             }
             // «Подію скасовано» вже у великому слові — двічі не пишемо.
             if !sub.isEmpty, sub != title {
-                Text(sub).font(PoruchFont.subhead)
-                    .foregroundStyle(view.event?.isCalledOff == true ? Palette.danger : Palette.inkSecondary)
-                    .lineLimit(3)
+                HStack(spacing: 4) {
+                    Text(sub).lineLimit(3).multilineTextAlignment(.leading)
+                    if paid { PoruchIcon(glyph: PoruchIcons.info, size: 15) }
+                    else if opens { PoruchIcon(glyph: PoruchIcons.chevronDown, size: 14).rotationEffect(.degrees(180)) }
+                }
+                .font(PoruchFont.caption).foregroundStyle(event.isCalledOff ? Palette.danger : Palette.inkSecondary)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-    }
-
-    /// Афіша з ціною — звідки квитки, як на Android; без великого слова — підказка стану.
-    private func barSub(_ view: DetailScreenState, titled: Bool) -> String {
-        if let listing = view.listing { return titled && !view.cancelled ? listing.badge : view.seatsSummary }
-        return [view.room.flatMap { $0.price != nil && !view.ended && !view.cancelled ? payWhenText($0) : nil }, view.seatsSummary]
-            .compactMap { $0 }.joined(separator: " · ")
-    }
-
-    func secondaryAction(_ event: Event, _ view: DetailScreenState) -> some View {
-        InkButton(title: view.actionTitle, enabled: view.action.isEnabled && !view.mutating) {
-            if !actions.perform(view.action, on: event, signedIn: view.signedIn) { auth = .join }
+        .frame(minHeight: 44, alignment: .leading).contentShape(Rectangle())
+        return Group {
+            if paid || opens {
+                Button { if paid { payInfoShown = true } else { sheet = .tickets } } label: { label }
+                    .buttonStyle(PressableStyle())
+                    .accessibilityElement(children: .combine)
+                    .accessibilityHint(paid ? Copy.pay_info_a11y : Copy.listing_price_label)
+            } else { label }
         }
+        .popover(isPresented: $payInfoShown, arrowEdge: .bottom) {
+            Text(event.gathering?.payOnline == true ? [Copy.price_pay_online_hint, refundText(event.gathering?.refundPolicy)].compactMap { $0 }.joined(separator: " ")
+                : event.gathering?.prepay == true ? Copy.price_prepay_hint : Copy.price_pay_hint)
+                .font(PoruchFont.subhead).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 280, alignment: .leading)
+                .padding(Space.lg)
+                .presentationCompactAdaptation(.popover)
+        }
+    }
+
+    private func barSub(_ view: DetailScreenState, titled: Bool) -> String {
+        if let listing = view.listing {
+            guard titled, !view.cancelled, !view.ended, !listing.isWithdrawn, !view.sessionStarted else { return view.seatsSummary }
+            if view.guestBar is DetailBarOwnTicket, let seats = view.myTickets.first.flatMap(ticketSeats) { return seats }
+            let live = listing.sellers.filter { $0.live }.count
+            return live > 1 ? Copy.card_sellers(live) : listing.fromInstagram || listing.byOrganizer ? listing.badge : listing.sourceName
+        }
+        return [view.room.flatMap { $0.price != nil && !view.ended && !view.cancelled ? payWhenText($0) : nil }, view.seatsSummary]
+            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }

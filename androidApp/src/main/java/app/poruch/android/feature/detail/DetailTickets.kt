@@ -2,114 +2,100 @@ package app.poruch.android.feature.detail
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.ui.unit.sp
-import app.poruch.android.platform.copyText
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.poruch.android.R
-import app.poruch.android.ui.*
+import app.poruch.android.feature.home.capped
 import app.poruch.android.feature.wallet.WalletTicketCard
 import app.poruch.android.feature.wallet.WalletUi
-import app.poruch.domain.WalletTicket
+import app.poruch.android.platform.copyText
+import app.poruch.android.ui.*
 import app.poruch.domain.CheckedDay
 import app.poruch.domain.CheckedLabel
 import app.poruch.domain.Event
+import app.poruch.domain.EventCategory
 import app.poruch.domain.Listing
 import app.poruch.domain.ListingState
-import app.poruch.domain.EventCategory
-import androidx.compose.ui.platform.LocalContext
+import app.poruch.domain.Offer
+import app.poruch.domain.WalletTicket
 
+/** Продавці з цінами; скасованій чи знятій — де повертають квиток. */
 @Composable
-internal fun Tickets(state: DetailState, listing: Listing, onIntent: (DetailIntent) -> Unit) {
+internal fun Sellers(state: DetailState, listing: Listing, onIntent: (DetailIntent) -> Unit) {
     val colors = Poruch.colors
-    val event = state.screen.event ?: return
-    val refund = listing.isWithdrawn
+    val refund = state.screen.refundable || listing.isWithdrawn
     val sellers = if (refund) listing.sellers else listing.sellers.filter { it.live }
-    val stamp = if (state.screen.cancelled) stringResource(R.string.cancelled_short) to BadgeTone.Danger else listingStamp(listing)
-    Column(
-        Modifier.fillMaxWidth().cardSurface().padding(Spacing.lg),
-        verticalArrangement = Arrangement.spacedBy(Spacing.md)
-    ) {
-        stamp?.let { (text, tone) ->
-            TicketStamp(text, tone)
-            stateHint(event, listing)?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = colors.ink) }
-        }
-        listing.sellerReport?.let { report ->
-            Text(
-                stringResource(
-                    if (report.reported == ListingState.POSTPONED) R.string.seller_reported_postponed else R.string.seller_reported_cancelled,
-                    report.sourceName
-                ),
-                style = MaterialTheme.typography.bodyLarge, color = colors.ink
-            )
-        }
-        if (sellers.isNotEmpty()) {
-            Text(
-                stringResource(if (refund) R.string.sellers_refund_title else R.string.listing_price_label).uppercase(),
-                style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary
-            )
-            Column {
-                sellers.forEachIndexed { index, offer ->
-                    if (index > 0) HairLine()
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                            .pressable(pressedScale = 1f) { onIntent(DetailIntent.OpenSeller(offer, if (refund) "refund" else "sellers")) }
-                            .semantics(mergeDescendants = true) {},
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.md)
-                    ) {
-                        Text(offer.sourceName, style = MaterialTheme.typography.titleMedium, color = colors.ink, modifier = Modifier.weight(1f))
-                        if (!refund) Text(offerPrice(offer), style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary)
-                        Icon(PoruchIcons.chevronRight, null, Modifier.size(18.dp), tint = colors.inkTertiary)
+    if (sellers.isNotEmpty()) {
+        if (refund) {
+            Text(stringResource(R.string.sellers_refund_title), Modifier.padding(horizontal = Spacing.xs), style = MaterialTheme.typography.bodyLarge, color = colors.ink)
+            CardRows {
+                sellers.forEach { offer ->
+                    CardRow(PoruchIcons.ticket, offer.sourceName, onClick = { onIntent(DetailIntent.OpenSeller(offer, "refund")) }) {
+                        Icon(PoruchIcons.chevronRight, null, Modifier.size(15.dp), tint = colors.inkTertiary)
                     }
                 }
             }
-        }
-        state.screen.checked?.let {
-            Text(checkedText(it), style = MaterialTheme.typography.bodySmall, color = colors.inkTertiary)
-        }
-        if (!refund && !state.screen.ended) {
-            HairLine()
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                    .pressable(pressedScale = 1f) { onIntent(DetailIntent.ToggleSaved) }
-                    .semantics(mergeDescendants = true) {},
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Spacing.md)
-            ) {
-                Icon(if (state.screen.saved) PoruchIcons.bookmarkFilled else PoruchIcons.bookmark, null, Modifier.size(22.dp), tint = colors.ink)
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        stringResource(if (state.screen.saved) R.string.saved_short else R.string.save),
-                        style = MaterialTheme.typography.titleMedium, color = colors.ink
-                    )
-                    Text(stringResource(R.string.save_promise), style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary)
-                }
+        } else state.screen.event?.let { event ->
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                sellers.forEach { offer -> SellerTicket(offer, event) { onIntent(DetailIntent.OpenSeller(offer, "sellers")) } }
             }
+        }
+    }
+    state.screen.checked?.let { Text(checkedText(it), style = PoruchType.caption, color = colors.inkTertiary) }
+}
+
+/** Продавець у шторці «Квитки»: ціна на корінці. */
+@Composable
+private fun SellerTicket(offer: Offer, event: Event, onClick: () -> Unit) {
+    val print = ticketPrint(event)
+    val label = "${offer.sourceName}, ${offerPrice(offer)}"
+    LiveTicket(
+        ticketStub(event), stubLength = 104.dp, radius = 18.dp, notch = 9.dp,
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = label }
+            .pressable(shape = RoundedCornerShape(18.dp), onClick = onClick),
+        stub = {
+            val price = offerStub(offer)
+            if (price == null) Icon(PoruchIcons.ticket, null, Modifier.size(30.dp), tint = print)
+            else Column(Modifier.padding(horizontal = Spacing.sm).decorative(), horizontalAlignment = Alignment.CenterHorizontally) {
+                price.second?.let { Text(it, style = heavy(capped(14f, 1.4f), capped(15f, 1.4f)), color = print) }
+                val big = PoruchType.numeral.copy(color = print, fontSize = capped(34f, 1.4f).sp, lineHeight = capped(34f, 1.4f).sp)
+                BasicText(price.first, style = big, maxLines = 1, autoSize = TextAutoSize.StepBased(big.fontSize * 0.5f, big.fontSize))
+            }
+        }
+    ) {
+        Row(
+            Modifier.fillMaxWidth().align(Alignment.Center).heightIn(min = 72.dp).padding(start = 18.dp, end = 14.dp, top = Spacing.md, bottom = Spacing.md),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(offer.sourceName, Modifier.weight(1f).decorative(), style = heavy(21f, 23f), color = Paper.print)
+            Icon(PoruchIcons.chevronRight, null, Modifier.size(18.dp), tint = Paper.print)
         }
     }
 }
 
 @Composable
-private fun stateHint(event: Event, listing: Listing): String? = when {
+internal fun stateHint(event: Event, listing: Listing): String? = when {
     event.isCancelled -> stringResource(R.string.state_cancelled_hint)
     listing.state == ListingState.POSTPONED -> stringResource(R.string.state_postponed_hint)
     listing.state == ListingState.UNKNOWN -> stringResource(R.string.state_unknown_hint)
@@ -118,17 +104,10 @@ private fun stateHint(event: Event, listing: Listing): String? = when {
 }
 
 @Composable
-private fun checkedText(checked: CheckedLabel): String = when (checked.day) {
+internal fun checkedText(checked: CheckedLabel): String = when (checked.day) {
     CheckedDay.TODAY -> stringResource(R.string.checked_today, checked.time)
     CheckedDay.YESTERDAY -> stringResource(R.string.checked_yesterday, checked.time)
     CheckedDay.EARLIER -> stringResource(R.string.checked_date, checked.date)
-}
-
-@Composable
-internal fun TicketsBlock(state: DetailState, listing: Listing, onIntent: (DetailIntent) -> Unit, addTicket: (String) -> Unit) {
-    if (state.screen.myTickets.isNotEmpty()) YourTickets(state.screen.myTickets)
-    if (state.screen.hasTicketsCard) Tickets(state, listing, onIntent)
-    if (state.screen.canAddTicket) HaveTicket { addTicket("detail") }
 }
 
 @Composable
@@ -136,13 +115,6 @@ internal fun YourTickets(tickets: List<WalletTicket>) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         SectionHeader(stringResource(if (tickets.size == 1) R.string.wallet_yours_one else R.string.wallet_yours))
         tickets.forEach { ticket -> WalletTicketCard(ticket) { WalletUi.shown = ticket.id } }
-    }
-}
-
-@Composable
-internal fun HaveTicket(onAdd: () -> Unit) {
-    Box(Modifier.cardSurface(Radius.md)) {
-        LinkRow(PoruchIcons.ticket, stringResource(R.string.wallet_have), stringResource(R.string.wallet_have_hint), onClick = onAdd)
     }
 }
 

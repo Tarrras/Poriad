@@ -2,87 +2,40 @@ import SwiftUI
 import Shared
 
 extension EventDetailView {
-    func tickets(_ event: Event, _ listing: Listing, _ view: DetailScreenState) -> some View {
-        let refund = listing.isWithdrawn
+    /// Продавці з цінами; скасованій чи знятій — де повертають квиток.
+    @ViewBuilder func sellers(_ event: Event, _ listing: Listing, _ view: DetailScreenState) -> some View {
+        let refund = view.refundable || listing.isWithdrawn
         let sellers = refund ? listing.sellers : listing.sellers.filter { $0.live }
-        let stamp = view.cancelled ? (Copy.cancelled_short, BadgeTone.danger, nil) : listingStamp(listing)
-        return VStack(alignment: .leading, spacing: Space.md) {
-            if let stamp {
-                TicketStamp(text: stamp.0, tone: stamp.1)
-                if let hint = listing.stateHint(event) {
-                    Text(hint).font(PoruchFont.bodyText).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            if let report = listing.sellerReport {
-                Text(report.reported == .postponed ? Copy.seller_reported_postponed(report.sourceName) : Copy.seller_reported_cancelled(report.sourceName))
-                    .font(PoruchFont.bodyText).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-            }
-            if !sellers.isEmpty {
-                Text((refund ? Copy.sellers_refund_title : Copy.listing_price_label).uppercased())
-                    .font(PoruchFont.overline).kerning(1.0).foregroundStyle(Palette.inkTertiary)
-                VStack(spacing: 0) {
-                    ForEach(Array(sellers.enumerated()), id: \.offset) { index, offer in
-                        if index > 0 { Divider().overlay(Palette.hairline) }
-                        Button { actions.openSeller(offer, of: event, from: refund ? "refund" : "sellers") } label: {
-                            HStack(spacing: Space.md) {
-                                Text(offer.sourceName).font(PoruchFont.cardName).foregroundStyle(Palette.ink)
-                                Spacer(minLength: Space.sm)
-                                if !refund { Text(offerPrice(offer)).font(PoruchFont.subhead).foregroundStyle(Palette.inkSecondary) }
-                                PoruchIcon(glyph: PoruchIcons.chevronRight, size: 15).foregroundStyle(Palette.inkTertiary)
-                            }
-                            .frame(minHeight: 48).contentShape(Rectangle())
-                        }
-                        .buttonStyle(PressableStyle(pressedScale: 1))
-                        .accessibilityElement(children: .combine)
+        if refund, !sellers.isEmpty {
+            Text(Copy.sellers_refund_title).font(PoruchFont.bodyText).foregroundStyle(Palette.ink).padding(.horizontal, Space.xs)
+            CardRows {
+                ForEach(Array(sellers.enumerated()), id: \.offset) { _, offer in
+                    CardRow(glyph: PoruchIcons.ticket, title: offer.sourceName, action: { actions.openSeller(offer, of: event, from: "refund") }) {
+                        PoruchIcon(glyph: PoruchIcons.chevronRight, size: 15).foregroundStyle(Palette.inkTertiary)
                     }
                 }
             }
-            if let checked = view.checked {
-                Text(checkedText(checked)).font(PoruchFont.caption).foregroundStyle(Palette.inkTertiary)
-            }
-            if !refund && !view.ended {
-                Divider().overlay(Palette.hairline)
-                Button { actions.toggleSaved(event) } label: {
-                    HStack(spacing: Space.md) {
-                        PoruchIcon(glyph: view.saved ? PoruchIcons.bookmarkFilled : PoruchIcons.bookmark, size: 20).foregroundStyle(Palette.ink)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(view.saved ? Copy.saved_short : Copy.save).font(PoruchFont.cardName).foregroundStyle(Palette.ink)
-                            Text(Copy.save_promise).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .frame(minHeight: 48).contentShape(Rectangle())
+        } else if !sellers.isEmpty {
+            VStack(spacing: 10) {
+                ForEach(Array(sellers.enumerated()), id: \.offset) { _, offer in
+                    Button { actions.openSeller(offer, of: event, from: "sellers") } label: { SellerTicket(offer: offer, event: event) }
+                        .buttonStyle(PressableStyle())
                 }
-                .buttonStyle(PressableStyle(pressedScale: 1))
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(view.saved ? .isSelected : [])
             }
         }
-        .padding(Space.lg).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
-    }
-
-    @ViewBuilder func ticketsBlock(_ event: Event, _ listing: Listing, _ view: DetailScreenState) -> some View {
-        if !view.myTickets.isEmpty { yourTickets(view.myTickets) }
-        if view.hasTicketsCard { tickets(event, listing, view) }
-        if view.canAddTicket { haveTicket() }
+        if let checked = view.checked {
+            Text(checkedText(checked)).font(PoruchFont.caption).foregroundStyle(Palette.inkTertiary)
+        }
     }
 
     func yourTickets(_ tickets: [WalletTicket]) -> some View {
         VStack(alignment: .leading, spacing: Space.md) {
             SectionHeader(title: tickets.count == 1 ? Copy.wallet_yours_one : Copy.wallet_yours)
             ForEach(tickets, id: \.id) { ticket in
-                Button { model.root.shownTicket = TicketRoute(id: ticket.id) } label: { WalletTicketCard(ticket: ticket) }
+                Button { leaveSheet { model.root.shownTicket = TicketRoute(id: ticket.id) } } label: { WalletTicketCard(ticket: ticket) }
                     .buttonStyle(PressableStyle())
             }
         }
-    }
-
-    func haveTicket() -> some View {
-        LinkRow(glyph: PoruchIcons.ticket, title: Copy.wallet_have, subtitle: Copy.wallet_have_hint) {
-            ticketSource = "detail"
-            addingTicket = true
-        }
-        .cardSurface()
     }
 
     func boughtCard(_ event: Event, _ view: DetailScreenState) -> some View {
@@ -178,5 +131,35 @@ struct PromoTicket: View {
         copied = true
         onCopy()
         AccessibilityNotification.Announcement(Copy.promo_copied).post()
+    }
+}
+
+/// Продавець у шторці «Квитки»: ціна на корінці.
+private struct SellerTicket: View {
+    let offer: Offer
+    let event: Event
+    var body: some View {
+        StubTicket(paint: ticketStub(event), stub: 104, radius: 18) {
+            Group {
+                if let price = offerStub(offer) {
+                    VStack(spacing: 0) {
+                        if let small = price.small { Text(small).font(PoruchFont.ticket(14, .caption)) }
+                        Text(price.big).font(PoruchFont.figure(34, .title)).monospacedDigit()
+                    }
+                } else { PoruchIcon(glyph: PoruchIcons.ticket, size: 30) }
+            }
+            .foregroundStyle(ticketStubInk(event)).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, Space.sm)
+        } content: {
+            HStack(spacing: Space.md) {
+                Text(offer.sourceName).font(PoruchFont.ticket(21, .headline)).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                PoruchIcon(glyph: PoruchIcons.chevronRight, size: 18)
+            }
+            .foregroundStyle(Palette.paperInk)
+            .padding(.leading, 18).padding(.trailing, 14).padding(.vertical, Space.md).frame(minHeight: 72)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(offer.sourceName), \(offerPrice(offer))")
     }
 }

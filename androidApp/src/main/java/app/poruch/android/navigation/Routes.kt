@@ -12,8 +12,8 @@ sealed interface Tab : NavKey
 @Serializable data object Mine : Tab
 @Serializable data object Profile : Tab
 
-/** [requests] — деталі одразу прокручуються до запитів на участь. */
-@Serializable data class Detail(val eventId: String, val requests: Boolean = false) : NavKey
+/** [requests] — деталі одразу прокручуються до запитів на участь. [from] — для `event_view`, коли відкрито не з `selectEvent`. */
+@Serializable data class Detail(val eventId: String, val requests: Boolean = false, val from: String? = null) : NavKey
 /** Що показувати, тримає [app.poruch.shared.AppState.artist]: хто відкриває, кличе `openArtist` перед переходом. */
 @Serializable data class ArtistPage(val artistId: String) : NavKey
 /** «Підбірка» дайджесту: [kind] — `DigestPeriod.key`, [from] — для `collection_view` (`push`, `for_you`). */

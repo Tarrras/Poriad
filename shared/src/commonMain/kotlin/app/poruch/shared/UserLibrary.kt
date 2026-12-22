@@ -72,7 +72,10 @@ internal class UserLibrary(
         return EventLinks.url(eventId, token)
     }
 
-    fun select(id: String, full: Boolean = false, from: String? = null) {
+    fun openingFrom(id: String, from: String) { openedFrom = id to from }
+
+    /** [held] — деталі, з якими екран повертається в слот: їх видно, поки читаються свіжі. */
+    fun select(id: String, full: Boolean = false, from: String? = null, view: Boolean = true, held: DetailState? = null) {
         if (!full) openedFrom = from?.let { id to it }
         openEventId = id; openFull = full
         detailJob?.cancel()
@@ -81,7 +84,7 @@ internal class UserLibrary(
                 ?: sequenceOf(it.home.events, it.home.suggested, it.home.found, it.library.followEvents, it.artist?.events.orEmpty())
                     .flatten().firstOrNull { event -> event.id == id }
         }
-        if (full && viewedId != id) {
+        if (full && view && viewedId != id) {
             val entry = store.value.home.index.firstOrNull { it.id == id }
             PoruchAnalytics.track(
                 "event_view", "from" to openedFrom?.takeIf { it.first == id }?.second,
@@ -99,6 +102,7 @@ internal class UserLibrary(
         }
         val willLoad = full || known == null
         store.update {
+            if (held != null) return@update it.copy(detail = held.copy(loading = willLoad, failure = null))
             val shown = known ?: it.detail.event?.takeIf { open -> open.id == id || stay }
             val atPlace = it.detail.placeEvents?.takeIf { place -> shown?.placeId == place.placeId }
             val same = it.detail.event?.id == id

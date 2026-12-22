@@ -25,7 +25,8 @@ data class DetailState(
     // До повних деталей на екрані картка без медіа, і «Редагувати» з неї затерла б фото й відео події.
     val detailed: Boolean = false,
     // Штамп запису падає лише після тапу, а не коли картка з кешу змінюється повною подією. Гасить [DetailIntent.StampShown].
-    val stampPending: Boolean = false
+    val stampPending: Boolean = false,
+    val sheet: CardSheet? = null
 )
 
 enum class ReportTarget { EVENT, ORGANIZER, PERSON }
@@ -38,6 +39,8 @@ sealed interface DetailIntent {
     data object Refresh : DetailIntent
     data class PickSession(val id: String) : DetailIntent
     data class OpenEvent(val id: String) : DetailIntent
+    data class OpenSimilar(val id: String) : DetailIntent
+    data object ShowAllSimilar : DetailIntent
     data class OpenArtist(val artist: Artist) : DetailIntent
     data class OpenShelter(val shelter: Shelter) : DetailIntent
     data class SeekCompany(val open: Boolean) : DetailIntent
@@ -48,7 +51,9 @@ sealed interface DetailIntent {
     data class SayCompanyYes(val userId: String) : DetailIntent
     data object Reopen : DetailIntent
     data object ToggleFollowPlace : DetailIntent
-    data class FollowArtist(val artist: Artist, val following: Boolean) : DetailIntent
+    /** [from] — звідки стежать, для аналітики: "card" чи "lineup". */
+    data class FollowArtist(val artist: Artist, val following: Boolean, val from: String) : DetailIntent
+    data class ShowSheet(val sheet: CardSheet?) : DetailIntent
     data class ToggleFollowPerson(val userId: String, val name: String) : DetailIntent
     data object PrimaryAction : DetailIntent
     data object ToggleSaved : DetailIntent
@@ -103,7 +108,8 @@ sealed interface DetailEffect {
     data class Claim(val id: String) : DetailEffect
     data class OpenMap(val id: String) : DetailEffect
     data class OpenChat(val id: String, val thread: String? = null) : DetailEffect
-    data class OpenEvent(val id: String) : DetailEffect
+    data class OpenEvent(val id: String, val from: String? = null) : DetailEffect
+    data object ShowMap : DetailEffect
     data class OpenArtist(val id: String) : DetailEffect
     data class ThreadsPost(val event: Event, val text: String) : DetailEffect
 }

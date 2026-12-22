@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
@@ -49,6 +49,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -202,23 +203,7 @@ internal fun CityTicket(
     val paint = ticketStub(event)
     LiveTicket(
         paint,
-        stub = {
-            Row(
-                Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 14.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                val big = PoruchType.numeral.copy(color = print, fontSize = capped(34f, 1.5f).sp, lineHeight = capped(34f, 1.5f).sp)
-                BasicText(
-                    time, Modifier.weight(1f, fill = false), style = big, maxLines = 1,
-                    autoSize = TextAutoSize.StepBased(big.fontSize * 0.5f, big.fontSize)
-                )
-                Spacer(Modifier.weight(0.01f))
-                BasicText(day.uppercase(), style = stubWord(capped(12f, 1.5f), print), maxLines = 2)
-            }
-        },
+        stub = { CityStub(time, day, print) },
         modifier
             .heightIn(min = 220.dp)
             .ticketSemantics(ticketA11yLabel(event, event.listing?.let { placeAndSource(event) }), onClick, saved, onSave)
@@ -257,4 +242,19 @@ internal fun CityTicket(
             }
         }
     }
+}
+
+/** Нижній корінець 62: година ліворуч, день (чи «того ж вечора») праворуч. */
+@Composable
+internal fun CityStub(time: String, day: String, print: Color) = Row(
+    Modifier.fillMaxSize().padding(horizontal = 14.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    val big = PoruchType.numeral.copy(color = print, fontSize = capped(34f, 1.5f).sp, lineHeight = capped(34f, 1.5f).sp)
+    BasicText(
+        time, Modifier.weight(1f), style = big, maxLines = 1,
+        autoSize = TextAutoSize.StepBased(big.fontSize * 0.5f, big.fontSize)
+    )
+    BasicText(day.uppercase(), style = stubWord(capped(12f, 1.5f), print).copy(textAlign = TextAlign.End), maxLines = 2)
 }
