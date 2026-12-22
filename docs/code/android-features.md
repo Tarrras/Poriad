@@ -107,7 +107,7 @@ publishes by itself.
 ### Analytics `from` values
 
 Intents that open events carry a source used by `event_view`: `home_day`, `home_poster`, `home_your`, `home_people`,
-`home_company`, `home_search`, `radar`, `artist`, `map_card`, `map_list`, `mine`, `others`. Creation funnels use
+`home_company`, `home_post`, `home_search`, `collection`, `radar`, `artist`, `map_card`, `map_list`, `mine`, `others`. Creation funnels use
 `createStarted(from)` and `createStep`. See [analytics.md](../analytics.md).
 
 ## Packages
@@ -126,7 +126,8 @@ canFollow, askPush)` gives — FIND: INTERESTS → TIMES → FOLLOW → PUSH; FI
 HOST: KIND (several) → OFTEN → PUSH; ORGANIZE: TOOLS → PUSH. «Крок i з N» counts from PURPOSE. A role tap calls `choosePurpose` and
 moves on 380 ms later, when the stub has filled (at once with reduced motion). Leaving a step reports
 `onboardingStep(step, detail)`. PUSH exists only on API 33+ without the permission (`OnboardingRoute` sends `AskPush`); the
-system answer goes to `digestPromptAnswered(granted, "onboarding")`, «Не зараз» finishes without it. The end is one
+system answer goes to `digestPromptAnswered(granted, "onboarding")`, «Не зараз» to `digestPromptLater("onboarding")`. The first
+note on that step is the real digest of the city just chosen (`digestNote`), when there is one. The end is one
 `finishOnboarding(interests, times, crowd, start)`: FIND also follows the picked artists and districts; the other roles add
 `interestsOf(templates)` and pass a `CreateStart`. `MainActivity` sees `createStart`, opens the editor and counts
 `createStarted("onboarding")`; the editor takes it (`createStartTaken`). Scenes (`OnboardingWelcome.kt`,
@@ -155,7 +156,7 @@ district picked on FOLLOW (the first one if none was picked), or says «пору
 
 ### `home`
 
-- Files: `HomeScreen.kt` (screen, city row, the two worlds), `HomeWorlds.kt` (`WorldTabs`), `HomeDay.kt` (day chips,
+- Files: `HomeScreen.kt` (screen, city row, the two worlds), `HomeWorlds.kt` (`WorldTabs`), `HomeGenres.kt` (genre tiles), `HomeDay.kt` (day chips,
   `DayPanel`, `CityTicket`), `HomeCity.kt` (the «У місті» grid), `HomePeople.kt` (`PeoplePanel`, `MeetupFan`,
   `PeopleTicket`), `HomeYours.kt` («Ваше», `NextPlanCard`), `HomeSearch.kt` (search mode).
 - **HomeScreen** — pull-to-refresh over two "worlds" (preview v3, `.impeccable/mocks/live-app/Main`): a fixed city row
@@ -164,17 +165,26 @@ district picked on FOLLOW (the first one if none was picked), or says «пору
   `Motion.nav` (500 ms); a swipe drags the bar with the finger; reduced motion switches at once. The fan runs only on the
   settled «Від людей» page and only while the fan itself is at least 35 % on screen (`Motion.SCENE_VISIBLE`): it sits
   under the meetups, so its entrance waits until it is scrolled into view.
-  - **Афіша**: today's wallet tickets, a single loader until `screen.ready`, day chips (Today/Tomorrow/Weekend from
+  - **Афіша**: today's wallet tickets, a single loader until `screen.ready`, the way into «Підбірка»
+    ([digest-screen.md](../digest-screen.md) В5: `CollectionEntries`, one compact ticket per open collection, always the
+    first block → `OpenCollection`, same count and wording as the push), day chips (Today/Tomorrow/Weekend from
     `timeChips`, no "All"), the deep `DayPanel` (rolling count, rail of `DayTicket`s with countdown chips dealt in from
     the right 55 ms apart on a chip change, "All of the day" → `ShowDayOnMap` with the matching `DateFilter`), "Yours",
-    then «У місті» as a grid of `CityTicket`s (poster on top for listings with a cover, printed with a genre tag for
+    genre tiles while the taste is small (`GenreSection` from `screen.genres`, tap → `ToggleInterest`: the collections turn
+    «для вас» and the grid below reorders), then «У місті» as a grid of `CityTicket`s (poster on top for listings with a cover, printed with a genre tag for
     people's meetups; listing source always shown), "Show more". The day comes from the presenter (`dayChips`,
     `daySelected`, `day`, `dayCount` from the whole index; `SelectDay` → `selectDay`, which does not narrow «У місті»).
     Top item keys stay even when empty, otherwise the late day panel lands above the anchored "Yours".
   - **Від людей** (owner, 16.12: meetups first, the animation below): the `openRooms` count, `PeopleTicket`s (host ·
     place, seat dots, "N more seats · countdown", pink when one is left; company rows show how many look for company),
     «Усі N» (or «Знайти на мапі» when no card is listed) → `ShowPeopleOnMap` when the index has more rooms than cards, then
-    the orange `PeoplePanel`. With no meetups (and nothing loading) the panel is alone at the top. The panel: template
+    `PostMoods`: «N анонсів від закладів і людей» and mood tiles (`HomeScreenState.postMoods`, two per row, one at font
+    scale above 1.3): a fan of the three soonest flyers, the verb, «N анонсів · від N ₴» and «найближче …». A tile sends
+    `SelectPostMood`; the open one unfolds `PostsRail` right under its row: a `LazyRow` of `PostFlyer`s, each a paper
+    notice tilted ±1.5° under a strip of tape, place, title, time and day, and six «Хочу» tabs in the genre colour.
+    Tearing one off sends `ToggleSaved` and stamps «Хочу!» (`PaperStamp`); tearing again puts it back. The section and
+    the rail's last flyer send `ShowMorePosts`, which loads `nextPosts`. Then the orange `PeoplePanel`. The tab badge counts
+    rooms and announcements (`openRooms + postCount`). With no meetups (and nothing loading) the panel is alone at the top. The panel: template
     chips, `MeetupFan` of five «Ваша зустріч» tickets at the time `QuickEvent.defaultStart` would propose, the front one
     fills seat by seat then two in the queue, a new one comes forward every 5.6 s, «Зібрати своїх» →
     `CreateEvent("home_people")`. `FanSession` is per process: the entrance (fan opening, first fill) plays once per app
@@ -190,7 +200,7 @@ district picked on FOLLOW (the first one if none was picked), or says «пору
   `SwitchCity` clears the search text before switching (otherwise the old city name stays a filter).
 - **DeckScreen** — "Your week" ([return-hooks.md](../return-hooks.md)): yes/no over upcoming "For you" events, swipe is
   only an accelerator, index and kept ids are saveable, `flying` blocks double taps. At the end it may ask for
-  notifications (sets `DIGEST_ASKED`; "Not now" also counts as an answer).
+  notifications when `digestAskDue` allows it; "Not now" is `digestPromptLater("deck")`.
 - **HomeRadar.kt** — `radarLine` (artist caption: next date in the city, tour elsewhere, or quiet), `RadarPickerSheet`
   and `PopularArtistChips` ([artist-radar.md](../artist-radar.md)).
 
@@ -327,6 +337,23 @@ renders only the visited page, keeps codes on white even at night and scales cod
 `TicketsSection` (My events) stacks wallet cards (14 dp apart, 5 % smaller, three visible) until a tap spreads them
 with a spring; one ticket is a plain button, and TalkBack sees the folded stack as one «Квитки» button. Cards are paper
 tickets in the genre paint of the linked event («other» without one). `TodayTickets` (Home) lists the same cards.
+
+### `collection`
+
+- «Підбірка» (`CollectionPage(kind, from, digest)`, `digest` is the server set's id, [digest-screen.md](../digest-screen.md)): `CollectionViewModel` wraps
+  `CollectionPresenter`. Header number + «для вас / ще встигнете / N подій», city, period; genre bar with a wrapping
+  legend; the lead `WantTicket` (cream, «Хочу» tab in the genre paint, reasons line); the day strip (full tiles up to four
+  days, weekday letters beyond, empty days «—» and disabled); the selected day's rows; «Усе місто …» → map. A
+  `WantTicket` row is a `Row(height(IntrinsicSize.Min))`, so the tab is as tall as the ticket. Screen readers hear the
+  row's own session time, not the card's start.
+- `BellPill` is always there: «Сповіщати» (ink) when nothing comes, «Чт о 18:00» or «Нд і чт» (surface) when it does. It
+  opens `BellSheet` ([digest-bell.md](../digest-bell.md)); so does the same pill under «Що поруч цього тижня» in Settings.
+  `BellRoute` (`feature/Routes.kt`) gives every opening its own `BellViewModel` key, because the model store outlives the
+  sheet. «Надсилати …» without permission asks the system and keeps the sheet open on a refusal. The ribbon is one
+  `Canvas`; the drag is a hand-written horizontal gesture, so vertical swipes still move the sheet, and
+  `systemGestureExclusion` keeps the Sunday stop away from the back gesture.
+- `MainActivity`: a digest tap resets to Home and pushes `CollectionPage(period key, "push")`; win-back opens the weekend one,
+  a server digest passes its set id as `digest`.
 
 ### `artist`
 

@@ -2,6 +2,9 @@
 
 package app.poruch.android
 
+import app.poruch.android.platform.rememberNotificationAsk
+import app.poruch.android.feature.onboarding.digestNote
+import app.poruch.android.feature.onboarding.PushCard
 import androidx.compose.runtime.mutableLongStateOf
 import android.os.SystemClock
 import androidx.compose.runtime.rememberUpdatedState
@@ -69,7 +72,8 @@ import app.poruch.android.feature.wallet.WalletUi
 import app.poruch.android.platform.TicketFiles
 import app.poruch.domain.ReminderRules
 import app.poruch.domain.DeckRules
-import app.poruch.domain.DigestRules
+import app.poruch.domain.DigestPeriod
+import app.poruch.domain.WeekendDigest
 import app.poruch.domain.Event
 import app.poruch.domain.EventLinks
 import app.poruch.domain.PoruchLog
@@ -151,10 +155,25 @@ class MainActivity : ComponentActivity(), AndroidScopeComponent {
         // Extras читаємо лише з наших сповіщень: Activity експортована, і чужа апка інакше підкинула б
         // причину в метрики чи змусила перехід. Посилання нижче публічні й так.
         val ours = intent.takeIf { it.getStringExtra(EXTRA_KEY) == launchKey(this) }
+        // Дайджест і `winback` відкривають «Підбірку» поверх головної: «Назад» веде туди.
         if (ours?.action == ACTION_DIGEST) {
-            scope.get<Navigator>().reset(Home)
-            if (intent.hasExtra(EXTRA_STEP)) app.winbackOpened(intent.getIntExtra(EXTRA_STEP, 1))
-            else app.digestOpened(intent.getIntExtra(EXTRA_WEEK, 1))
+            val navigator = scope.get<Navigator>()
+            navigator.reset(Home)
+            val digest = intent.getStringExtra(EXTRA_DIGEST)
+            if (digest != null) {
+                val kind = intent.getStringExtra(EXTRA_PERIOD).orEmpty()
+                app.digestPushOpened(kind, intent.getStringExtra(EXTRA_ANGLE).orEmpty())
+                navigator.open(CollectionPage(kind, "push", digest))
+                return
+            }
+            val period = if (intent.hasExtra(EXTRA_STEP)) {
+                app.winbackOpened(intent.getIntExtra(EXTRA_STEP, 1))
+                DigestPeriod.WEEKEND.key
+            } else {
+                val id = intent.getIntExtra(EXTRA_WEEK, 1)
+                (intent.getStringExtra(EXTRA_PERIOD) ?: WeekendDigest.periodOf(id).key).also { app.digestOpened(id, it) }
+            }
+            navigator.open(CollectionPage(period, "push"))
             return
         }
         ours?.getStringExtra(EXTRA_REASON)?.let(app::pushOpened)
@@ -198,6 +217,9 @@ class MainActivity : ComponentActivity(), AndroidScopeComponent {
         private const val EXTRA_TARGET = "target"
         private const val EXTRA_WEEK = "week"
         private const val EXTRA_STEP = "step"
+        private const val EXTRA_DIGEST = "digest"
+        private const val EXTRA_PERIOD = "period"
+        private const val EXTRA_ANGLE = "angle"
         private const val EXTRA_KEY = "key"
         private const val TARGET_CHAT = "chat"
         private const val EXTRA_THREAD = "thread"
@@ -242,14 +264,20 @@ class MainActivity : ComponentActivity(), AndroidScopeComponent {
                 .putExtra(EXTRA_REASON, reason)
 
         /** Своя дія: PendingIntent не порівнює extras і інакше сплутав би дайджест з intent-ом події. */
-        fun openDigest(context: Context, week: Int): Intent =
-            Intent(context, MainActivity::class.java).setAction(ACTION_DIGEST).putExtra(EXTRA_WEEK, week)
+        fun openDigest(context: Context, week: Int, period: String): Intent =
+            Intent(context, MainActivity::class.java).setAction(ACTION_DIGEST).putExtra(EXTRA_WEEK, week).putExtra(EXTRA_PERIOD, period)
                 .putExtra(EXTRA_KEY, launchKey(context))
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
         /** Та сама дія, що в дайджесту; [step] замість тижня. */
         fun openWinback(context: Context, step: Int): Intent =
             Intent(context, MainActivity::class.java).setAction(ACTION_DIGEST).putExtra(EXTRA_STEP, step)
+                .putExtra(EXTRA_KEY, launchKey(context))
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
+        fun openServerDigest(context: Context, digest: String, period: String, angle: String): Intent =
+            Intent(context, MainActivity::class.java).setAction(ACTION_DIGEST)
+                .putExtra(EXTRA_DIGEST, digest).putExtra(EXTRA_PERIOD, period).putExtra(EXTRA_ANGLE, angle)
                 .putExtra(EXTRA_KEY, launchKey(context))
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
@@ -275,7 +303,7 @@ fun PoruchRoot(navigator: Navigator, entryProvider: EntryProvider<NavKey>) {
     var answeredAt by rememberSaveable { mutableLongStateOf(0L) }
     var located by rememberSaveable { mutableStateOf(false) }
     LocationPrompt(app, appState, onAnswered = { if (answeredAt == 0L) answeredAt = SystemClock.elapsedRealtime() }) { located = true }
-    var digestAsk by remember { mutableStateOf(false) }
+    var digestAsk by remember { mutableStateOf<WeekendDigest?>(null) }
     DigestPrompt(app, appState, navigator, digestAsk) { digestAsk = it }
     NotificationPromptAfter(appState, FOLLOW_ASKED) { it.library.followsMade }
     NotificationPromptAfter(appState, SAVE_ASKED) { if (it.remindersEnabled) it.library.savesMade else 0 }
@@ -321,7 +349,7 @@ fun PoruchRoot(navigator: Navigator, entryProvider: EntryProvider<NavKey>) {
             // Під квитком на весь екран застосунок для TalkBack мовчить, як було під окремим вікном.
             val covered = WalletUi.shown != null
             Box(Modifier.fillMaxSize().then(if (covered) Modifier.clearAndSetSemantics { } else Modifier)) {
-                RootLayout(navigator, entryProvider, app, appState, tourAllowed = newcomer && deckDecided && !digestAsk && deck == null && !covered)
+                RootLayout(navigator, entryProvider, app, appState, tourAllowed = newcomer && deckDecided && digestAsk == null && deck == null && !covered)
             }
             // Окреме вікно: шаром у Box TalkBack гортав головну під стосом.
             deck?.let { cards ->
@@ -372,18 +400,21 @@ private fun LocationPrompt(app: PoruchApp, appState: State<AppState>, onAnswered
     }
 }
 
-/** Дозвіл на дайджест питаємо раз, своїми словами: після першої закритої картки події або на другому запуску. */
-@SuppressLint("InlinedApi") // POST_NOTIFICATIONS питаємо лише коли NotificationPermission.required (API 33+).
+/**
+ * Питання про дайджест — зі справжнім найближчим сповіщенням: після першої закритої картки події або з другого запуску.
+ * Скільки разів і як часто — [app.poruch.domain.DigestAsks].
+ */
 @Composable
-private fun DigestPrompt(app: PoruchApp, appState: State<AppState>, navigator: Navigator, digestAsk: Boolean, onDigestAsk: (Boolean) -> Unit) {
+private fun DigestPrompt(app: PoruchApp, appState: State<AppState>, navigator: Navigator, digest: WeekendDigest?, onDigest: (WeekendDigest?) -> Unit) {
     val context = LocalContext.current
     val state by appState
-    val digestPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission(), app::digestPromptAnswered)
+    val allow = rememberNotificationAsk { app.digestPromptAnswered(it) }
     val prompts = remember { context.getSharedPreferences(PROMPTS, Context.MODE_PRIVATE) }
-    fun ask() {
-        if (prompts.getBoolean(DIGEST_ASKED, false) || !appState.value.digestEnabled || NotificationPermission(context).granted()) return
-        prompts.edit { putBoolean(DIGEST_ASKED, true) }
-        onDigestAsk(true)
+    suspend fun ask() {
+        if (NotificationPermission(context).granted()) return
+        val next = app.digestAsk() ?: return
+        // Видачу могли чекати кілька секунд: поверх іншого екрана чи стосу не питаємо, спитає наступний запуск.
+        if (navigator.stack.size == 1 && FirstDeck.cards == null) onDigest(next)
     }
     var counted by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.needsOnboarding) {
@@ -400,29 +431,21 @@ private fun DigestPrompt(app: PoruchApp, appState: State<AppState>, navigator: N
         delay(400)
         ask()
     }
-    if (digestAsk) PoruchSheet({ onDigestAsk(false) }) { sheet ->
+    if (digest == null) return
+    var yes by remember { mutableStateOf(false) }
+    PoruchSheet({ if (!yes) app.digestPromptLater(); onDigest(null) }) { sheet ->
         Column(
             Modifier.padding(horizontal = Spacing.page).padding(bottom = Spacing.section),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
-            val weekdays = DigestRules.weekdaysOnly(appState.value.taste.times)
+            Text(stringResource(R.string.digest_prompt_title), style = PoruchType.brandTitle2, color = Poruch.colors.ink)
+            PushCard(digestNote(context, digest, timed = true), 0, Modifier.padding(vertical = Spacing.sm))
             Text(
-                stringResource(if (weekdays) R.string.digest_prompt_weekdays_title else R.string.digest_prompt_title),
-                style = PoruchType.brandTitle2, color = Poruch.colors.ink
-            )
-            Text(
-                stringResource(if (weekdays) R.string.digest_prompt_weekdays_body else R.string.digest_prompt_body),
-                style = MaterialTheme.typography.bodyLarge,
+                stringResource(R.string.digest_prompt_body), style = MaterialTheme.typography.bodyLarge,
                 color = Poruch.colors.inkSecondary, modifier = Modifier.padding(bottom = Spacing.sm)
             )
-            PrimaryButton(
-                stringResource(R.string.digest_prompt_yes),
-                { sheet.close { digestPermission.launch(Manifest.permission.POST_NOTIFICATIONS) } }, Modifier.fillMaxWidth()
-            )
-            SecondaryButton(
-                stringResource(R.string.digest_prompt_no),
-                { sheet.close { app.digestPromptAnswered(false) } }, Modifier.fillMaxWidth()
-            )
+            PrimaryButton(stringResource(R.string.digest_prompt_yes), { yes = true; sheet.close(allow) }, Modifier.fillMaxWidth())
+            SecondaryButton(stringResource(R.string.digest_prompt_no), { sheet.close() }, Modifier.fillMaxWidth())
         }
     }
 }
@@ -696,7 +719,6 @@ private fun Splash(state: StateFlow<AppState>) {
 internal const val PROMPTS = "prompts"
 private const val LOCATION_ASKED = "location_asked"
 private const val LAUNCHES = "launches"
-internal const val DIGEST_ASKED = "digest_asked"
 private const val FOLLOW_ASKED = "follow_asked"
 internal const val SAVE_ASKED = "save_asked"
 internal const val TICKET_ASKED = "ticket_asked"

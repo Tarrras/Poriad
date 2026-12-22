@@ -23,6 +23,10 @@ data class AppState(
     val taste: Taste = Taste(),
     val remindersEnabled: Boolean = false,
     val digestEnabled: Boolean = true,
+    /** Куди людина поставила дзвоники; null — ще не рухала. Для показу й розсилки — [digestBells]. */
+    val chosenBells: List<DigestBell>? = null,
+    /** Дайджест шле сервер ([DeviceTouch.served]): локального не плануємо, інакше їх було б два. */
+    val digestServed: Boolean = false,
     val analyticsEnabled: Boolean = true,
     val mutating: Boolean = false,
     val mediaUpload: MediaUpload? = null,
@@ -63,6 +67,9 @@ data class AppState(
     fun myScore(eventId: String): Int? = library.myRatings[eventId]
 
     val interests: List<EventCategory> get() = taste.interests
+
+    /** Дайджести, які йдуть: вибір людини, а доти — здогад із вільного часу. Порожньо — вимкнено. */
+    val digestBells: List<DigestBell> get() = if (digestEnabled) chosenBells ?: DigestRules.bells(taste.times) else emptyList()
 
     val needsOnboarding get() = !taste.answered
 

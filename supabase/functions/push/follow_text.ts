@@ -110,3 +110,55 @@ export function winbackText(step: 1 | 2, city: string, total: number, titles: st
     body: clip(titles.join(", ") + (rest > 0 ? ` та ще ${rest}` : "")),
   };
 }
+
+export type DigestAngle = "rare" | "near" | "fresh" | "genre" | "city";
+export const DIGEST_ANGLES: readonly string[] = ["rare", "near", "fresh", "genre", "city"];
+
+const IN_CITY: Record<string, string> = { "Київ": "в Києві", "Харків": "в Харкові", "Одеса": "в Одесі", "Дніпро": "в Дніпрі", "Львів": "у Львові" };
+// «Музика в Києві», але «Спорт у Києві»: як у шапці «Підбірки» (`CollectionScreenState.placed`).
+function placed(name: string, city: string): string {
+  const place = IN_CITY[city] ?? "", vowel = "аеєиіїоуюя";
+  return !vowel.includes(name.slice(-1)) && place.startsWith("в ") && !vowel.includes(place[2].toLowerCase()) ? `${name} у${place.slice(1)}` : `${name} ${place}`;
+}
+// Назви — як у фільтрах застосунку (strings.xml).
+const GENRES: Record<string, string> = {
+  music: "Музика", sport: "Спорт", art: "Мистецтво", food: "Їжа", games: "Ігри", outdoors: "На природі", social: "Зустрічі",
+  comedy: "Стендап", kids: "Дітям", tours: "Екскурсії", conference: "Конференції", cinema: "Кіно",
+};
+export const DIGEST_GENRES: readonly string[] = Object.keys(GENRES);
+
+// `DigestPeriod.key` (core/domain): два слова старших версій або зупинка дзвоника й, через «-», наступного.
+export const DIGEST_PERIOD = /^(weekend|weekdays|(\d|1[0-3])(-(\d|1[0-3]))?)$/;
+const UNTIL_DAY = ["понеділка", "вівторка", "середи", "четверга", "пʼятниці", "суботи", "неділі"];
+// Про що каже дзвоник у мить, коли дзвонить: ті самі слова, що в `DigestPeriod.words` і strings.xml.
+export function periodText(kind: string): string {
+  if (kind === "weekend") return "на вихідних";
+  if (kind === "weekdays") return "у будні";
+  const [bell, until] = kind.split("-").map(Number);
+  if (until !== undefined) return `до ${UNTIL_DAY[until >> 1]}`;
+  return bell === 0 ? "на тиждень" : bell < 8 ? "цього тижня" : bell < 11 ? "на вихідних" : ["сьогодні й завтра", "завтра", "сьогодні"][bell - 11];
+}
+
+/**
+ * Дайджест (docs/digest-angles.md): заголовок — привід, з яким база обрала цей набір, текст — справжня подія з нього й
+ * скільки ще. [total] — рівно стільки, скільки покаже «Підбірка».
+ */
+export function digestText(
+  d: { angle: DigestAngle; kind: string; genre?: string; city: string; total: number }, eventTitle: string, when: string,
+): { title: string; body: string } {
+  const count = `${d.total} ${plural(d.total, "подія", "події", "подій")}`;
+  // «Одеса в будні», але «Київ у будні».
+  const span = (before: string) => `${before} ${"аеєиіїоуюя".includes(before.slice(-1)) ? periodText(d.kind).replace(/^у /, "в ") : periodText(d.kind)}`;
+  const genre = placed(GENRES[d.genre ?? ""] ?? "", d.city);
+  const more = d.total > 1 ? ` · і ще ${d.total - 1}` : "";
+  // Рідкісне цінне саме собою: заголовком стає подія. «Рідко в місті» не кажемо — рідко лише в нашій афіші.
+  if (d.angle === "rare") return { title: eventTitle, body: `${genre} · ${when}${more}` };
+  const title = d.angle === "near" ? `${span("Біля вас")}: ${count}`
+    : d.angle === "fresh" ? `${d.city}: ${d.total} ${plural(d.total, "нова подія", "нові події", "нових подій")} для вас`
+    : d.angle === "genre" ? `${span(genre)}: ${count}`
+    : `${span(d.city)}: ${count}`;
+  // Обрізаємо назву, а не хвіст: «коли» і «скільки ще» мають лишитись.
+  const room = BODY_MAX - when.length - more.length - 3;
+  const name = eventTitle.length <= room ? eventTitle : `${eventTitle.slice(0, room - 1).trimEnd()}…`;
+  return { title, body: `${name} — ${when}${more}` };
+}

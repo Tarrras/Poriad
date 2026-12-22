@@ -14,6 +14,7 @@ import app.poruch.domain.OrganizerKind
 import app.poruch.domain.PopularArtist
 import app.poruch.domain.Purpose
 import app.poruch.domain.TimeSlot
+import app.poruch.domain.WeekendDigest
 
 data class OnboardingState(
     val step: OnboardingStep = OnboardingStep.WELCOME,
@@ -36,7 +37,9 @@ data class OnboardingState(
     val approve: Boolean = OnboardingAnswers.Initial.approve,
     val often: Frequency = OnboardingAnswers.Initial.often,
     val organizer: OrganizerKind = OnboardingAnswers.Initial.organizer,
-    val city: CityStep = CityStep()
+    val city: CityStep = CityStep(),
+    /** Найближчий дайджест обраного міста — перше сповіщення на кроці «Сповіщення». */
+    val digest: WeekendDigest? = null
 ) {
     // null — артисти ще їдуть (індикатор); порожньо чи збій — секції нема.
     val hasArtists get() = artists?.isEmpty() != true

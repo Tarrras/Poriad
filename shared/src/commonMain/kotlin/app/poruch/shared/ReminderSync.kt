@@ -1,10 +1,15 @@
 package app.poruch.shared
 
+import app.poruch.domain.DigestPool
 import app.poruch.domain.DigestRules
+import app.poruch.domain.EventIndexEntry
 import app.poruch.domain.FollowRules
 import app.poruch.domain.PoruchLog
 import app.poruch.domain.ReminderRules
 import app.poruch.domain.ReminderScheduler
+import app.poruch.domain.Taste
+import app.poruch.domain.TasteRanking
+import app.poruch.domain.WeekendDigest
 import app.poruch.domain.ZoneRules
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
@@ -51,26 +56,11 @@ internal class ReminderSync(
         // Індекс міняється рідко, а стан — на кожен кадр: рахуємо лише на нові входи (порівняння за посиланням).
         scope.launch {
             state.distinctUntilChanged { a, b ->
-                a.home.index === b.home.index && a.digestEnabled == b.digestEnabled && a.taste === b.taste &&
+                a.home.index === b.home.index && a.digestBells == b.digestBells && a.digestServed == b.digestServed && a.taste === b.taste &&
+                    a.library.myEvents === b.library.myEvents && a.library.savedIds === b.library.savedIds &&
                     a.library.followEvents === b.library.followEvents && a.zones == b.zones && a.city.districts === b.city.districts
             }
-                .map {
-                    val followed = it.library.followEvents.mapNotNull { event ->
-                        FollowRules.via(event, it.library.follows)?.let { follow -> event.id to follow.name }
-                    }.toMap()
-                    val near = if (it.zones.isEmpty()) emptySet() else
-                        it.home.index.filter { e -> e.located { latitude, longitude -> ZoneRules.covers(it.zones, it.city.districts, latitude, longitude) } == true }.map { e -> e.id }.toSet()
-                    DigestRules.plan(
-                        it.home.index,
-                        if (it.city.custom) null else it.city.name,
-                        it.digestEnabled,
-                        Clock.System.now(),
-                        TimeZone.currentSystemDefault(),
-                        it.taste,
-                        followed,
-                        near
-                    )
-                }
+                .map { if (it.digestServed) emptyList() else it.digests() }
                 .flowOn(compute)
                 .distinctUntilChanged()
                 .collect { digests ->
@@ -80,3 +70,28 @@ internal class ReminderSync(
         }
     }
 }
+
+/** Смак дайджесту, «Підбірки» й входу в неї з «Афіші»: обрані інтереси й жанри закладок та «Іду» ([TasteRanking.felt]). */
+internal fun AppState.feltTaste(): Taste {
+    val saved = library.savedIds.toSet()
+    val acted = library.myEvents.filter { event ->
+        event.id in saved || event.gathering?.let { it.joined && it.organizerId != session.userId } == true
+    }
+    return taste.with(TasteRanking.felt(acted.map { it.category }))
+}
+
+/** Подія → імʼя того, за ким стежу: причина «від …» у дайджесті й «Підбірці». */
+internal fun AppState.digestFollowed(): Map<String, String> =
+    library.followEvents.mapNotNull { event -> FollowRules.via(event, library.follows)?.let { event.id to it.name } }.toMap()
+
+/** Подія в «Моїх місцях» пристрою. */
+internal fun AppState.isNear(entry: EventIndexEntry): Boolean =
+    zones.isNotEmpty() && entry.located { latitude, longitude -> ZoneRules.covers(zones, city.districts, latitude, longitude) } == true
+
+internal fun AppState.digests(): List<WeekendDigest> =
+    DigestRules.plan(digestPool(), digestBells, Clock.System.now(), TimeZone.currentSystemDefault())
+
+internal fun AppState.digestPool(): DigestPool = DigestPool(
+    home.index, if (city.custom) null else city.name, feltTaste(), digestFollowed(),
+    if (zones.isEmpty()) emptySet() else home.index.filter(::isNear).mapTo(HashSet()) { it.id }
+)

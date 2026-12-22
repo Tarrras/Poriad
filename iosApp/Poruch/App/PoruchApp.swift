@@ -136,7 +136,8 @@ struct RootView: View {
     /// Мапа закриває свої шторки на кожну зміну.
     @State private var mapToken = 0
     @StateObject private var location = LocationFinder()
-    @State private var digestAsk = false
+    @State private var digest: WeekendDigest?
+    @State private var digestAsking = false
     @AppStorage("poruch.deckDone") private var deckDone = false
     @State private var deck: DeckCards?
     @State private var digestAnswered = false
@@ -155,7 +156,11 @@ struct RootView: View {
                 app
                     // Одразу після онбордингу: стос чекає на місто. Обране в онбордингу руками — без системного питання.
                     .onAppear { if model.app.cityChosen() { location.skip() } else { location.request() } }
-                    .task { digestAsk = await DigestPrompt.due(digestEnabled: root.digestEnabled) }
+                    .task {
+                        digest = await DigestPrompt.due(model.app)
+                        // Видачу могли чекати кілька секунд: поверх іншого екрана чи стосу не питаємо, спитає наступний запуск.
+                        digestAsking = digest != nil && tab == 0 && homePath.isEmpty && !creating && deck == nil && root.shownTicket == nil
+                    }
                     .task { await openFirstDeck() }
                     .fullScreenCover(item: $deck) { DeckView(cards: $0.events) { deck = nil } }
                     .onChange(of: root.followsMade) { _, made in if made > 0 { FollowPrompt.ask() } }
@@ -169,21 +174,20 @@ struct RootView: View {
                         if due { Task { try? await Task.sleep(for: .seconds(1)); requestReview() } }
                     }
                     // Не `alert`: усі питання в застосунку — нижнім листом.
-                    .sheet(isPresented: $digestAsk, onDismiss: { if !digestAnswered { model.app.digestPromptAnswered(granted: false, from: nil) } }) {
-                        let weekdays = model.state.map { DigestRules.shared.weekdaysOnly(times: $0.taste.times) } ?? false
-                        PromptSheet(
-                            title: weekdays ? Copy.digest_prompt_weekdays_title : Copy.digest_prompt_title,
-                            message: weekdays ? Copy.digest_prompt_weekdays_body : Copy.digest_prompt_body,
-                            primary: Copy.digest_prompt_yes, secondary: Copy.digest_prompt_no,
-                            onPrimary: {
-                                digestAnswered = true
-                                NotificationPermission.request { granted in
-                                    model.app.digestPromptAnswered(granted: granted, from: nil)
-                                    if granted { PushDelegate.registerIfAllowed() }
+                    .sheet(isPresented: $digestAsking, onDismiss: { if !digestAnswered { model.app.digestPromptLater(from: nil) } }) {
+                        if let digest {
+                            PromptSheet(
+                                title: Copy.digest_prompt_title, message: Copy.digest_prompt_body, note: PushNote(digest, timed: true),
+                                primary: Copy.digest_prompt_yes, secondary: Copy.digest_prompt_no,
+                                onPrimary: {
+                                    digestAnswered = true
+                                    NotificationPermission.request { granted in
+                                        model.app.digestPromptAnswered(granted: granted, from: nil)
+                                        if granted { PushDelegate.registerIfAllowed() }
+                                    }
                                 }
-                            },
-                            onSecondary: { digestAnswered = true; model.app.digestPromptAnswered(granted: false, from: nil) }
-                        )
+                            )
+                        }
                     }
                     .onReceive(location.$city) { city in
                         if let city { model.app.locatedCity(city: city) }
@@ -249,10 +253,11 @@ struct RootView: View {
                         createEvent: { startCreating(from: $0) },
                         openEvent: { homePath.append(EventRoute(id: $0, morph: $1, requests: $2)) },
                         openChat: { homePath.append(ChatRoute(id: $0.id)) },
-                        openFollows: { homePath.append(FollowsRoute()) }
+                        openFollows: { homePath.append(FollowsRoute()) },
+                        openCollection: { homePath.append(CollectionRoute(kind: $0.key, from: "home")) }
                     )
                     .equatable()
-                    .environment(\.homeCovered, deck != nil || (newcomer && !deckDone) || digestAsk || creating || choosingCreate
+                    .environment(\.homeCovered, deck != nil || (newcomer && !deckDone) || digestAsking || creating || choosingCreate
                         || !homePath.isEmpty || tab != 0 || root.shownTicket != nil)
                     .safeAreaPadding(.bottom, 92)
                     .toolbar(.hidden, for: .tabBar)
@@ -261,6 +266,9 @@ struct RootView: View {
                     .navigationDestination(for: ChatRoute.self) { ChatView(eventID: $0.id, thread: $0.thread, fromDetail: $0.fromDetail).id($0) }
                     .navigationDestination(for: FollowsRoute.self) { _ in FollowsView() }
                     .navigationDestination(for: ArtistRoute.self) { ArtistView(route: $0) }
+                    .navigationDestination(for: CollectionRoute.self) {
+                        CollectionView(route: $0, app: model.app, open: { homePath.append(EventRoute(id: $0)) }, openMap: showMap)
+                    }
                 }.tag(0)
                 NavigationStack(path: $mapPath) {
                     DiscoveryView(
@@ -314,7 +322,7 @@ struct RootView: View {
         .motion(value: tabBarHidden)
         .coachMarks(
             [.create],
-            enabled: newcomer && tab == 0 && homePath.isEmpty && !tabBarHidden && !digestAsk && deck == nil && !creating
+            enabled: newcomer && tab == 0 && homePath.isEmpty && !tabBarHidden && !digestAsking && deck == nil && !creating
                 && !location.undecided && deckDone
         )
         .onAppear {
@@ -328,6 +336,13 @@ struct RootView: View {
                 mapPath = NavigationPath()
                 mapToken += 1
                 if id == nil, let placeId { showMap(); model.app.openPlace(placeId: placeId); return }
+                if let id, id.hasPrefix(collectionPrefix) {
+                    var path = NavigationPath()
+                    let parts = id.dropFirst(collectionPrefix.count).split(separator: ":").map(String.init)
+                    path.append(CollectionRoute(kind: parts.first ?? "", from: "push", digest: parts.dropFirst().first))
+                    homePath = path
+                    return
+                }
                 if let id, id.hasPrefix(ReminderRules.shared.TICKET_PREFIX) {
                     root.shownTicket = TicketRoute(id: String(id.dropFirst(ReminderRules.shared.TICKET_PREFIX.count)))
                     return

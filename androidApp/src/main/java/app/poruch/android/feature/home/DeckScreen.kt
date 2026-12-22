@@ -31,8 +31,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import android.content.Context
-import app.poruch.android.DIGEST_ASKED
-import app.poruch.android.PROMPTS
 import app.poruch.android.R
 import app.poruch.android.platform.NotificationPermission
 import app.poruch.android.platform.openLink
@@ -196,14 +194,9 @@ fun DeckScreen(app: PoruchApp, cards: List<Event>, onDone: () -> Unit) {
                 }
             }
             if (kept.isNotEmpty() && askable) {
-                fun asked() = context.getSharedPreferences(PROMPTS, Context.MODE_PRIVATE).edit().putBoolean(DIGEST_ASKED, true).apply()
-                PrimaryButton(stringResource(R.string.deck_remind), {
-                    asked()
-                    permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                }, Modifier.fillMaxWidth(), icon = PoruchIcons.bell)
-                // «Не зараз» — теж відповідь: без позначки наступний запуск питав про дайджест удруге.
+                PrimaryButton(stringResource(R.string.deck_remind), { permission.launch(Manifest.permission.POST_NOTIFICATIONS) }, Modifier.fillMaxWidth(), icon = PoruchIcons.bell)
                 GhostButton(
-                    stringResource(R.string.digest_prompt_no), { asked(); app.digestPromptAnswered(false, "deck"); close(skipped = false) },
+                    stringResource(R.string.digest_prompt_no), { app.digestPromptLater("deck"); close(skipped = false) },
                     Modifier.align(Alignment.CenterHorizontally), tone = colors.inkSecondary
                 )
             } else {

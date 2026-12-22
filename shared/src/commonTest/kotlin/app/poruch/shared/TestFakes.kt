@@ -272,6 +272,12 @@ internal class Reminders(var on: Boolean = false, var digest: Boolean = true): R
     override fun setEnabled(enabled: Boolean) { on = enabled }
     override fun digestEnabled() = digest
     override fun setDigestEnabled(enabled: Boolean) { digest = enabled }
+    var bells: List<DigestBell>? = null
+    override fun digestBells() = bells
+    override fun setDigestBells(bells: List<DigestBell>) { this.bells = bells }
+    var asks = DigestAsks()
+    override fun digestAsks() = asks
+    override fun setDigestAsks(asks: DigestAsks) { this.asks = asks }
 }
 
 internal class GuestSaves(var stored:List<String> = emptyList()): GuestSavedStore {
@@ -298,10 +304,10 @@ internal fun testApp(
     events:Events, scope:CoroutineScope, auth:Auth=Auth(), creationIdentity:CreationIdentityStore?=null,
     safety:SafetyRepository?=Safety(), profiles:ProfileRepository?=Profiles(), taste:TasteStore?=Answers(), reminders:ReminderPreferenceStore?=Reminders(),
     cities:CityStore?=null, follows:Follows?=null, bought:SeenRequestStore?=null, guestSaves:GuestSavedStore?=null, goodDays:SeenRequestStore?=null,
-    tickets:TicketStore?=null, guestArtists:GuestArtistStore?=null, zones:ZoneStore?=null
+    tickets:TicketStore?=null, guestArtists:GuestArtistStore?=null, zones:ZoneStore?=null, push:PushTokens?=null, reminder:ReminderScheduler?=null, devices:DeviceTouchStore?=null
 )=PoruchApp(
     events=events, saved=events, authoring=events, participation=events, requests=events, chat=events,
-    auth=auth, cityStore=cities, follows=follows, boughtAsked=bought, guestSaves=guestSaves, goodDays=goodDays, tickets=tickets, guestArtists=guestArtists, zoneStore=zones,
+    auth=auth, cityStore=cities, follows=follows, boughtAsked=bought, guestSaves=guestSaves, goodDays=goodDays, tickets=tickets, guestArtists=guestArtists, zoneStore=zones, push=push, reminders=reminder, deviceTouch=devices,
     geo=object:GeoSearchRepository { override suspend fun search(query:String)=emptyList<CityResult>() },
     eventActions=EventActions(events,events,auth), accountActions=AccountActions(auth),
     safety=safety, profiles=profiles, tasteStore=taste, reminderStore=reminders, creationIdentity=creationIdentity, scope=scope

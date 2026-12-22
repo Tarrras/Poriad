@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.poruch.android.R
 import app.poruch.android.ui.Poruch
@@ -60,7 +61,7 @@ internal fun InkButton(text: String, onClick: () -> Unit, modifier: Modifier = M
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically
     ) {
         icon?.let { Icon(it, null, Modifier.size(20.dp), tint = colors.canvas) }
-        Text(text, style = heavy(21f), color = colors.canvas, maxLines = 1, modifier = Modifier.padding(horizontal = if (icon == null) 12.dp else 0.dp))
+        Text(text, style = heavy(21f), color = colors.canvas, maxLines = 2, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = if (icon == null) 12.dp else 0.dp))
     }
 }
 

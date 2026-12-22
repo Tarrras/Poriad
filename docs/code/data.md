@@ -183,7 +183,7 @@ with two tables that have different promises:
   not written if the account changed while it was in flight. A row that no longer decodes counts as a miss.
 - `device_store` is never evicted. Keys starting with `device:` belong to the phone and survive sign-out
   (`clearPrivateDevice` deletes every other key):
-  `device:taste`, `device:city`, `device:reminders`, `device:digest`, `device:analytics`, `device:winback`,
+  `device:taste`, `device:city`, `device:reminders`, `device:digest`, `device:digest_asks`, `device:analytics`, `device:winback`,
   `device:saved` and `device:artists` (guest data, moved to the account after sign-in), `device:zones`,
   `device:tickets`, `device:push-unregister`.
   Account-scoped keys have no prefix and disappear on sign-out: `mine:events|saved|queued` (`MineCache`, offline

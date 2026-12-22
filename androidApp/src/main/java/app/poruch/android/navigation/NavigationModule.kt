@@ -39,6 +39,7 @@ val navigationModule = module {
         navigation<Editor> { route -> ContentColumn { EditorRoute(route, get()) } }
         navigation<Chat> { route -> ContentColumn { ChatRoute(route, get()) } }
         navigation<ArtistPage> { route -> ContentColumn { ArtistRoute(route, get()) } }
+        navigation<CollectionPage> { route -> ContentColumn { CollectionRoute(route, get()) } }
         navigation<Follows> { ContentColumn { FollowsRoute(get()) } }
         navigation<MyPlaces> { ContentColumn { MyPlacesRoute(get()) } }
         navigation<Auth> { route -> ContentColumn { AuthRoute(route, get()) } }

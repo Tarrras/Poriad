@@ -88,14 +88,14 @@ enum Copy {
     static let analytics = "Аналітика"
     static let analytics_note = "Псевдонімна статистика використання й звіти про збої. Без реклами."
     static let digest = "Що поруч цього тижня"
-    static let digest_note = "У четвер увечері — про вихідні, а якщо ви вільні в будні, то й у понеділок. Одна подія, варта уваги, і скільки ще поруч."
+    static let digest_note = "Раз чи двічі на тиждень, коли вам зручно. Одна подія, варта уваги, і скільки ще поруч."
     static func digest_title(_ a0: String, _ a1: String) -> String { "\(a0): \(a1) на вихідних" }
     static func digest_title_2(_ a0: String, _ a1: String) -> String { "Що робити на вихідних? \(a0): \(a1)" }
     static func digest_title_3(_ a0: String, _ a1: String) -> String { "Є куди на вихідних. \(a0): \(a1)" }
     static func digest_title_4(_ a0: String, _ a1: String) -> String { "\(a0), субота й неділя: \(a1)" }
     static let digest_nearby = "Поруч"
     static func digest_more(_ a0: String, _ a1: String) -> String { "\(a0) та ще \(a1)" }
-    static func digest_weekdays_title(_ a0: String, _ a1: String) -> String { "\(a0) цього тижня: \(a1)" }
+    static func digest_title_period(_ a0: String, _ a1: String, _ a2: String) -> String { "\(a0) \(a1): \(a2)" }
     static func digest_lead(_ a0: String, _ a1: String) -> String { "\(a0) — \(a1)" }
     static func digest_lead_more(_ a0: String, _ a1: String, _ a2: String) -> String { "\(a0) — \(a1) · і ще \(a2)" }
     static func digest_reason_followed(_ a0: String) -> String { "від \(a0)" }
@@ -103,6 +103,23 @@ enum Copy {
     static let digest_reason_one_night = "один вечір у місті"
     static let digest_reason_for_you = "під ваші інтереси"
     static let digest_reason_near = "біля вас"
+    static let collection_for_you = "для вас"
+    static let collection_later = "ще встигнете"
+    static let collection_week = "на тиждень"
+    static let collection_this_week = "цього тижня"
+    static let collection_weekend = "на вихідних"
+    static let collection_weekdays = "у будні"
+    static let collection_two_days = "сьогодні й завтра"
+    static let collection_until_1 = "до понеділка"
+    static let collection_until_2 = "до вівторка"
+    static let collection_until_3 = "до середи"
+    static let collection_until_4 = "до четверга"
+    static let collection_until_5 = "до пʼятниці"
+    static let collection_until_6 = "до суботи"
+    static let collection_until_7 = "до неділі"
+    static let collection_saved = "збережено"
+    static func collection_all(_ a0: String) -> String { "Усе місто \(a0)" }
+    static func collection_more(_ a0: String) -> String { "ще \(a0)" }
     static let deck_title = "Ваш тиждень"
     static let deck_subtitle = "«Так» — збережемо й нагадаємо ввечері напередодні"
     static func deck_progress(_ a0: String, _ a1: String) -> String { "\(a0) з \(a1)" }
@@ -117,11 +134,31 @@ enum Copy {
     static let deck_finish = "Готово"
     static let deck_more = "Детальніше"
     static let deck_row_subtitle = "Кілька подій під вас: «так» чи «ні»"
-    static let digest_prompt_title = "Що поруч на вихідних?"
-    static let digest_prompt_body = "Перед вихідними коротко скажемо, що варте уваги у вашому місті. Одне-два сповіщення на тиждень, вимкнути можна в профілі."
-    static let digest_prompt_weekdays_title = "Що поруч у будні?"
-    static let digest_prompt_weekdays_body = "У понеділок коротко скажемо, що варте уваги у вашому місті цього тижня. Одне сповіщення на тиждень, вимкнути можна в профілі."
-    static let digest_prompt_yes = "Так, нагадувати"
+    static let digest_prompt_title = "Надсилати вам таке?"
+    static let digest_prompt_body = "Одне-два сповіщення на тиждень, вимкнути можна в профілі."
+    static let digest_prompt_yes = "Так, надсилати"
+    static let digest_every_none = "Сповіщати"
+    static func digest_every_at(_ a0: String, _ a1: String) -> String { "\(a0) о \(a1)" }
+    static func digest_every_two(_ a0: String, _ a1: String) -> String { "\(a0) і \(a1)" }
+    static let digest_every_a11y = "Коли надсилати підбірку"
+    static let digest_every_1 = "щопонеділка"
+    static let digest_every_2 = "щовівторка"
+    static let digest_every_3 = "щосереди"
+    static let digest_every_4 = "щочетверга"
+    static let digest_every_5 = "щопʼятниці"
+    static let digest_every_6 = "щосуботи"
+    static let digest_every_7 = "щонеділі"
+    static func digest_every_morning(_ a0: String) -> String { "\(a0) зранку" }
+    static func digest_every_evening(_ a0: String) -> String { "\(a0) ввечері" }
+    static let digest_bell_first = "Перший дзвоник"
+    static let digest_bell_second = "Другий дзвоник"
+    static func digest_bell_send(_ a0: String) -> String { "Надсилати \(a0)" }
+    static let digest_bell_send_two = "Надсилати двічі на тиждень"
+    static let digest_bell_add = "Ще один дзвоник"
+    static let digest_bell_remove = "Прибрати цей дзвоник"
+    static let digest_bell_off = "Не надсилати"
+    static let digest_bell_empty = "Тут поки менше трьох подій"
+    static let digest_bell_empty_body = "Тоді промовчимо: порожніх сповіщень не надсилаємо."
     static let digest_prompt_no = "Не зараз"
     static let reminder_exact = "Зараз нагадування може спізнитися до години. Щоб воно приходило рівно за годину, дозвольте «Будильники й нагадування»."
     static let reminder_exact_allow = "Дозволити"
@@ -710,6 +747,10 @@ enum Copy {
     static let listing_free = "Безкоштовно"
     static let listing_price_unknown = "Ціну вкаже джерело"
     static let listing_hint_no_link = "Подія з афіші. Ми лише показуємо її."
+    static let listing_claim = "Це ваша подія? Напишіть нам: перенесемо її у ваш кабінет або приберемо того ж дня."
+    static let listing_claim_action = "Написати"
+    static let listing_announcement = "Анонс в Instagram"
+    static func listing_claim_subject(_ a0: String) -> String { "Моя подія в «Поряд»: \(a0)" }
     static let listing_open_entry = "Вільний вхід, без запису"
     static let state_postponed = "Відкладено"
     static let state_moved = "Перенесено"
@@ -1185,7 +1226,7 @@ enum Copy {
     static let onboarding_demo_artist_when = "сб 24.01 · Львів"
     static let onboarding_demo_artist_place = "Арт-простір «Дзиґа»"
     static let onboarding_push_title = "Застосунок пише першим"
-    static let onboarding_push_find = "За годину до початку, коли подію перенесли, коли ваш артист приїде в місто."
+    static let onboarding_push_find = "Щотижня — куди піти. А ще за годину до початку, коли подію перенесли, коли ваш артист приїде в місто."
     static let onboarding_push_host = "Хтось записався, хтось просить прийти, хтось написав у чат зустрічі."
     static let onboarding_push_organize = "Нові записи й заявки, повідомлення в чаті події — щойно вони зʼявляються."
     static let onboarding_push_enable = "Увімкнути сповіщення"
@@ -1304,11 +1345,29 @@ enum Copy {
     static func org_in_queue(_ a0: String) -> String { "у черзі \(a0)" }
     static let org_details = "Деталі"
     static let profile_edit_instagram_placeholder = "@нік"
+    static let post_mood_hands = "Зробити руками"
+    static let post_mood_laugh = "Посміятись"
+    static let post_mood_listen = "Послухати"
+    static let post_mood_talk = "Поговорити"
+    static let post_mood_play = "Пограти"
+    static let post_mood_taste = "Скуштувати"
+    static let post_mood_party = "Потусити"
+    static let post_mood_move = "Порухатись"
+    static let post_mood_walk = "Прогулятись"
+    static let post_mood_learn = "Дізнатись нове"
+    static let post_mood_see = "Подивитись"
+    static let post_mood_kids = "З дітьми"
+    static let post_mood_free = "є безкоштовні"
+    static func post_mood_nearest(_ a0: String, _ a1: String) -> String { "найближче \(a0), \(a1)" }
+    static let post_tab = "Хочу"
+    static let post_stamp = "Хочу!"
 
     // ---- Множини: `one` / `few` / `many` за українським правилом, число підставляється замість %d.
     static func media_failed(_ n: Int) -> String { ukrainianPlural(n, "Не вдалося додати \(n) файл. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файли. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файлів. Спробуйте ще раз у редагуванні.") }
     static func series_more_dates(_ n: Int) -> String { ukrainianPlural(n, "ще \(n) дата", "ще \(n) дати", "ще \(n) дат") }
     static func series_more_showings(_ n: Int) -> String { ukrainianPlural(n, "ще \(n) сеанс", "ще \(n) сеанси", "ще \(n) сеансів") }
+    static func collection_events(_ n: Int) -> String { ukrainianPlural(n, "подія", "події", "подій") }
+    static func collection_fresh(_ n: Int) -> String { ukrainianPlural(n, "нова подія", "нові події", "нових подій") }
     static func place_upcoming(_ n: Int) -> String { ukrainianPlural(n, "\(n) подія", "\(n) події", "\(n) подій") }
     static func seats_short(_ n: Int) -> String { ukrainianPlural(n, "\(n) місце", "\(n) місця", "\(n) місць") }
     static func home_follows_more_artists(_ n: Int) -> String { ukrainianPlural(n, "та ще \(n) артист", "та ще \(n) артисти", "та ще \(n) артистів") }
@@ -1357,4 +1416,6 @@ enum Copy {
     static func pass_org_held(_ n: Int) -> String { ukrainianPlural(n, "зустріч", "зустрічі", "зустрічей") }
     static func pass_org_followers(_ n: Int) -> String { ukrainianPlural(n, "стежить за вами", "стежать за вами", "стежать за вами") }
     static func settings_blocked_count(_ n: Int) -> String { ukrainianPlural(n, "\(n) людина", "\(n) людини", "\(n) людей") }
+    static func home_posts_count(_ n: Int) -> String { ukrainianPlural(n, "анонс\nвід закладів і людей", "анонси\nвід закладів і людей", "анонсів\nвід закладів і людей") }
+    static func post_mood_count(_ n: Int) -> String { ukrainianPlural(n, "\(n) анонс", "\(n) анонси", "\(n) анонсів") }
 }

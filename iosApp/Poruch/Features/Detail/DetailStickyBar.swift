@@ -93,14 +93,14 @@ extension EventDetailView {
                 if actions.perform(view.action, on: event, signedIn: view.signedIn) { joinTapped = true } else { auth = .join }
             }
         } else if participationStamp(view) != nil {
-            SecondaryButton(title: view.action.title, enabled: view.action.isEnabled && !view.mutating, lines: 3) {
+            SecondaryButton(title: view.actionTitle, enabled: view.action.isEnabled && !view.mutating, lines: 3) {
                 if !actions.perform(view.action, on: event, signedIn: view.signedIn) { auth = .join }
             }
             .frame(maxWidth: .infinity)
             // На AX3 напис поруч із корінцем обрізався; до AX1 вміщається в три рядки.
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         } else {
-            PrimaryButton(title: view.action.title, loading: view.mutating, enabled: view.action.isEnabled && !view.mutating) {
+            PrimaryButton(title: view.actionTitle, loading: view.mutating, enabled: view.action.isEnabled && !view.mutating) {
                 let joining = view.action == .join || view.action == .request || view.action == .joinWaitlist
                 // Прапорець — лише коли запит справді пішов: штамп після входу гостя — не його дотик.
                 if view.payOnline && view.action == .request && view.signedIn { payTermsFor = PayTermsTarget(event: event); return }
@@ -150,7 +150,7 @@ extension EventDetailView {
     }
 
     func secondaryAction(_ event: Event, _ view: DetailScreenState) -> some View {
-        InkButton(title: view.action.title, enabled: view.action.isEnabled && !view.mutating) {
+        InkButton(title: view.actionTitle, enabled: view.action.isEnabled && !view.mutating) {
             if !actions.perform(view.action, on: event, signedIn: view.signedIn) { auth = .join }
         }
     }

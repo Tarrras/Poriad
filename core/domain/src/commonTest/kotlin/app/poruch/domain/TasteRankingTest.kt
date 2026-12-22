@@ -121,9 +121,19 @@ class TasteRankingTest {
     @Test fun onlyAnAnsweredQuestionMakesASuggestion() {
         val taste = Taste(interests = listOf(EventCategory.ART), times = listOf(TimeSlot.WEEKEND_EVENING), answered = true)
         assertTrue(TasteRanking.matches(event("a", category = EventCategory.ART), taste))
-        assertTrue(TasteRanking.matches(event("b", category = EventCategory.FOOD, startsAt = saturdayEvening), taste))
         assertFalse(TasteRanking.matches(event("c", category = EventCategory.FOOD, startsAt = fridayMorning), taste))
         assertFalse(TasteRanking.matches(event("d", category = EventCategory.ART, status = EventStatus.CANCELLED), taste))
+    }
+
+    @Test fun chosenSubjectsFilterAndTimeOnlyRanks() {
+        val taste = Taste(interests = listOf(EventCategory.FOOD), times = listOf(TimeSlot.WEEKEND_EVENING), answered = true)
+        // Вистава в обраний вечір — не «для вас», якщо обрано інші жанри: інакше стос добиває театром.
+        assertFalse(TasteRanking.matches(event("play", category = EventCategory.ART, startsAt = saturdayEvening), taste))
+        assertTrue(TasteRanking.matches(event("dinner", category = EventCategory.FOOD, startsAt = fridayMorning), taste))
+        // Жанрів не обрано — підбираємо за часом.
+        val evenings = taste.copy(interests = emptyList())
+        assertTrue(TasteRanking.matches(event("play", category = EventCategory.ART, startsAt = saturdayEvening), evenings))
+        assertFalse(TasteRanking.matches(event("play", category = EventCategory.ART, startsAt = fridayMorning), evenings))
     }
 
     @Test fun aListingNeverOutranksACommunityEventItTies() {
@@ -189,5 +199,14 @@ class TasteRankingTest {
         val ranked = TasteRanking.rank(listOf(broken, event("fine")), Taste(interests = listOf(EventCategory.MUSIC), answered = true), now)
         assertEquals(2, ranked.size)
         assertNull(TasteRanking.slotOf(broken))
+    }
+
+    @Test fun twoSavesOfOneGenreCountAsAnInterest() {
+        val acted = listOf(EventCategory.ART, EventCategory.MUSIC, EventCategory.ART, EventCategory.UNKNOWN, EventCategory.UNKNOWN,
+            EventCategory.FOOD, EventCategory.FOOD, EventCategory.FOOD)
+        assertEquals(listOf(EventCategory.FOOD, EventCategory.ART), TasteRanking.felt(acted), "one save is not yet a taste")
+        val chosen = Taste(interests = listOf(EventCategory.ART))
+        assertEquals(listOf(EventCategory.ART, EventCategory.FOOD), chosen.with(TasteRanking.felt(acted)).interests)
+        assertSame(chosen, chosen.with(listOf(EventCategory.ART)), "nothing new keeps the same taste for reference checks")
     }
 }

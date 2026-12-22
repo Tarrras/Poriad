@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.poruch.android.R
+import app.poruch.android.feature.collection.CollectionEntries
 import app.poruch.android.feature.explore.CitySearchSheet
 import app.poruch.android.feature.wallet.TodayTickets
 import app.poruch.android.ui.*
@@ -64,7 +65,7 @@ private fun Worlds(state: HomeState, onIntent: (HomeIntent) -> Unit) {
     LaunchedEffect(pager) { HomeScrollToTop.requests.collect { lists[pager.currentPage].animateScrollToItem(0) } }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         CityRow(state, onIntent)
-        WorldTabs(pager, state.screen.openRooms)
+        WorldTabs(pager, state.screen.openRooms + state.screen.postCount)
         HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.Top, key = { it }) { page ->
             if (page == AFISHA) AfishaWorld(state, onIntent, lists[AFISHA])
             else PeopleWorld(state, onIntent, lists[PEOPLE], active = pager.settledPage == PEOPLE)
@@ -124,6 +125,12 @@ private fun AfishaWorld(state: HomeState, onIntent: (HomeIntent) -> Unit, list: 
         if (!screen.ready) item(key = "first-load") {
             Box(Modifier.fillMaxWidth().padding(Spacing.section), contentAlignment = Alignment.Center) { PoruchLoader() }
         } else {
+            // Вхід у «Підбірку» — завжди перший: пуш бачить не кожен (docs/digest-screen.md, В5).
+            item(key = "collections") {
+                if (screen.collections.isNotEmpty()) CollectionEntries(
+                    screen.collections, stackedHome(), Modifier.padding(horizontal = Spacing.page).padding(top = 6.dp, bottom = 14.dp)
+                ) { onIntent(HomeIntent.OpenCollection(it)) }
+            }
             item(key = "day-chips") {
                 if (day != null && screen.dayChips.isNotEmpty()) DayChips(
                     screen.dayChips, day, { onIntent(HomeIntent.SelectDay(it)) }, Modifier.padding(top = 2.dp)
@@ -136,6 +143,10 @@ private fun AfishaWorld(state: HomeState, onIntent: (HomeIntent) -> Unit, list: 
                 )
             }
             item(key = "yours") { PersonalSection(state, onIntent) }
+            // Одразу над «У місті»: тап по жанру тут-таки міняє порядок карток під плитками.
+            if (screen.genres.isNotEmpty()) item(key = "genres") {
+                GenreSection(screen.genres, screen.genresPicked, { onIntent(HomeIntent.ToggleInterest(it)) }, Modifier.padding(top = 30.dp))
+            }
             cityFeed(state, onIntent, columns)
         }
     }
@@ -175,10 +186,22 @@ private fun PeopleWorld(state: HomeState, onIntent: (HomeIntent) -> Unit, list: 
                 Modifier.padding(horizontal = Spacing.page).padding(top = Spacing.sm).fillMaxWidth()
             )
         }
+        if (screen.postMoods.isNotEmpty()) item(key = "posts") {
+            // Решта карток анонсів — щоб плитки знали ціни.
+            LaunchedEffect(Unit) { onIntent(HomeIntent.ShowMorePosts) }
+            PostMoods(
+                screen.postMoods, screen.postMood, screen.postCount, Modifier.padding(top = if (meetups) 34.dp else 14.dp),
+                onSelect = { onIntent(HomeIntent.SelectPostMood(it)) }
+            ) {
+                PostsRail(
+                    screen.posts, screen.savedIds, { onIntent(HomeIntent.ShowMorePosts) }, { onIntent(HomeIntent.ToggleSaved(it)) }
+                ) { id -> onIntent(HomeIntent.OpenEvent(id, "home_post")) }
+            }
+        }
         item(key = "people-panel") {
             PeoplePanel(
                 active, { onIntent(HomeIntent.CreateEvent("home_people")) },
-                Modifier.padding(top = if (meetups) 30.dp else 2.dp)
+                Modifier.padding(top = if (meetups || screen.postMoods.isNotEmpty()) 30.dp else 2.dp)
             )
         }
         if (!screen.signedIn) item(key = "guest") { GuestLoginRow(onIntent) }

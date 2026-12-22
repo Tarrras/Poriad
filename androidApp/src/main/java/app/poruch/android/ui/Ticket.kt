@@ -279,9 +279,11 @@ fun HostLine(event: Event, modifier: Modifier = Modifier) {
  * не озвучується. Те саме, що `ticketA11yLabel` на iOS.
  */
 @Composable
-fun ticketA11yLabel(event: Event, state: String? = null): String {
+/** [at] — час, який показує сам квиток, коли це не початок картки (рядок «Підбірки» — свій сеанс). */
+fun ticketA11yLabel(event: Event, state: String? = null, at: String? = null): String {
     val words = dateWords()
-    val time = remember(event, words) { eventTime(event, words) }
+    val own = remember(event, words) { eventTime(event, words) }
+    val time = at ?: own
     val category = stringResource(categoryLabel(event.category))
     val seats = event.gathering?.takeIf { !event.hasEnded(kotlin.time.Clock.System.now()) }
         ?.let { stringResource(R.string.attendees, it.attendeeCount, it.capacity) }

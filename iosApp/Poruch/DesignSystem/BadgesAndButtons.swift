@@ -43,6 +43,8 @@ struct StatusBadge: View {
 struct PromptSheet: View {
     let title: String
     let message: String
+    /// Зразок сповіщення, про яке питаємо.
+    var note: PushNote?
     let primary: String
     var secondary: String?
     let onPrimary: () -> Void
@@ -50,15 +52,20 @@ struct PromptSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var height: CGFloat = 320
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.md) {
-            Text(title).font(PoruchFont.brandTitle2).kerning(-0.2).foregroundStyle(Palette.ink)
-            Text(message).font(PoruchFont.bodyText).foregroundStyle(Palette.inkSecondary).padding(.bottom, Space.sm)
-            PrimaryButton(title: primary) { dismiss(); onPrimary() }
-            if let secondary { SecondaryButton(title: secondary) { dismiss(); onSecondary() } }
+        // Прокрутка дає вмісту повну висоту: без неї тексти стискались до стартових 320, і замір лишався малим.
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.md) {
+                Text(title).font(PoruchFont.brandTitle2).kerning(-0.2).foregroundStyle(Palette.ink)
+                if let note { PushCard(note: note).padding(.top, Space.sm).padding(.bottom, Space.lg) }
+                Text(message).font(PoruchFont.bodyText).foregroundStyle(Palette.inkSecondary).padding(.bottom, Space.sm)
+                PrimaryButton(title: primary) { dismiss(); onPrimary() }
+                if let secondary { SecondaryButton(title: secondary) { dismiss(); onSecondary() } }
+            }
+            .padding(.horizontal, Space.page).padding(.top, Space.xl).padding(.bottom, Space.section)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         }
-        .padding(.horizontal, Space.page).padding(.top, Space.xl).padding(.bottom, Space.section)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        .scrollBounceBehavior(.basedOnSize)
         .presentationDetents([.height(height)])
         .presentationDragIndicator(.visible)
         .presentationBackground(Palette.canvas)

@@ -1,6 +1,6 @@
 // Перевірка текстів пушів про підписки без Deno: node supabase/functions/push/follow_text.test.mjs
 import assert from "node:assert/strict";
-import { artistText, companionText, organizerText, placeText, plural, winbackText, zoneText } from "./follow_text.ts";
+import { artistText, companionText, organizerText, placeText, plural, winbackText, zoneText, digestText, periodText, DIGEST_PERIOD } from "./follow_text.ts";
 
 const forms = (n) => plural(n, "подія", "події", "подій");
 assert.deepEqual([1, 2, 4, 5, 11, 12, 14, 21, 22, 25, 101, 111].map(forms),
@@ -75,5 +75,24 @@ assert.deepEqual(zoneText("Настолки", "Тарас", "пт, 31 жовтн
   { title: "Настолки", body: "Біля вас · пт, 31 жовтня о 19:00 · збирає Тарас" });
 assert.equal(zoneText("Настолки", "", "пт", 3).body, "Біля вас · пт · і ще 2 нові");
 assert.equal(zoneText("Настолки", "Оля", "пт", 6).body, "Біля вас · пт · збирає Оля · і ще 5 нових");
+
+// Дайджест: заголовок каже привід, текст — справжню подію, «ще» лише коли є решта.
+const digest = (angle, total, extra = {}) => digestText({ angle, kind: "weekend", city: "Одеса", total, ...extra }, "Дегустація", "сб, 26 грудня о 12:00");
+assert.deepEqual(digest("rare", 1, { genre: "food" }), { title: "Дегустація", body: "Їжа в Одесі · сб, 26 грудня о 12:00" });
+assert.equal(digest("rare", 3, { genre: "games", city: "Львів" }).body, "Ігри у Львові · сб, 26 грудня о 12:00 · і ще 2");
+assert.deepEqual(digest("fresh", 9), { title: "Одеса: 9 нових подій для вас", body: "Дегустація — сб, 26 грудня о 12:00 · і ще 8" });
+assert.equal(digest("near", 3).title, "Біля вас на вихідних: 3 події");
+assert.equal(digest("genre", 5, { genre: "comedy", city: "Київ" }).title, "Стендап у Києві на вихідних: 5 подій");
+assert.equal(digest("genre", 21, { genre: "music", city: "Львів", kind: "weekdays" }).title, "Музика у Львові в будні: 21 подія");
+assert.equal(digest("city", 83, { city: "Київ" }).title, "Київ на вихідних: 83 події");
+// Слова — дзеркало `DigestRulesTest`: зупинка дзвоника, а через «-» — наступного.
+assert.deepEqual(["0", "1", "7", "weekend", "10", "11", "12", "13", "weekdays", "0-11", "4-8", "3-6"].map(periodText),
+  ["на тиждень", "цього тижня", "цього тижня", "на вихідних", "на вихідних", "сьогодні й завтра", "завтра", "сьогодні", "у будні", "до суботи", "до пʼятниці", "до четверга"]);
+assert.equal(digest("city", 56, { city: "Київ", kind: "0" }).title, "Київ на тиждень: 56 подій");
+assert.equal(digest("city", 5, { city: "Київ", kind: "weekdays" }).title, "Київ у будні: 5 подій");
+assert.deepEqual(["weekend", "0", "13", "4-11", "14", "", "friday", "1-", "1-2-3"].map((k) => DIGEST_PERIOD.test(k)), [true, true, true, true, false, false, false, false, false]);
+const long = digestText({ angle: "city", kind: "weekend", city: "Київ", total: 4 }, "Я".repeat(400), "сб, 26 грудня о 12:00").body;
+assert.equal(long.length, 180);
+assert.equal(long.endsWith("… — сб, 26 грудня о 12:00 · і ще 3"), true, "довга назва не зʼїдає час і число");
 
 console.log("follow_text: ok");

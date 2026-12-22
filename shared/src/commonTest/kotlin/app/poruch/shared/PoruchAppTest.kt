@@ -441,6 +441,27 @@ class PoruchAppTest {
         assertFalse(app.state.value.remindersEnabled); assertFalse(reminders.on)
         app.close()
     }
+    @Test fun theDigestIsOfferedWithTheRealNextOneAndLaterIsNotNever()=runTest {
+        reminders=Reminders()
+        val events=Events()
+        // Кожного вечора два тижні: у найближчому вікні подій досить, хоч коли тест запустять.
+        val today=Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+        events.results=(1..14).map { day ->
+            event("d$day",EventCategory.MUSIC,today.plus(day,DateTimeUnit.DAY).atTime(19,0).toInstant(TimeZone.currentSystemDefault()).toString())
+        }
+        val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(101); runCurrent()
+        val offered=app.digestAsk()
+        assertNotNull(offered); assertTrue(offered.count>=DigestRules.MIN_EVENTS)
+        app.digestPromptLater()
+        assertNull(app.digestAsk(),"щойно сказали «не зараз»")
+        assertEquals(1,reminders.asks.count)
+        reminders.asks=reminders.asks.copy(lastAtEpochMillis=(Clock.System.now()-15.days).toEpochMilliseconds())
+        assertNotNull(app.digestAsk(),"за два тижні питаємо знову")
+        app.digestPromptAnswered(false)
+        reminders.asks=reminders.asks.copy(lastAtEpochMillis=0)
+        assertNull(app.digestAsk(),"відмова системі — остання")
+        app.close()
+    }
     @Test fun digestPromptConsentEnablesDigestAndReminders()=runTest {
         reminders=Reminders(digest=false)
         val app=app(Events(),backgroundScope)
@@ -450,6 +471,34 @@ class PoruchAppTest {
         app.digestPromptAnswered(true)
         assertTrue(app.state.value.digestEnabled); assertTrue(reminders.digest)
         assertTrue(app.state.value.remindersEnabled); assertTrue(reminders.on)
+        app.close()
+    }
+    @Test fun theBellsAreChosenNotGuessed()=runTest {
+        fun bells(vararg stops:Int)=stops.map(::DigestBell)
+        reminders=Reminders()
+        val events=Events()
+        val app=app(events,backgroundScope)
+        assertEquals(bells(8),app.state.value.digestBells,"доки не рухала — здогад із вільного часу")
+        val first=BellPresenter(app,DigestPeriod.WEEKDAYS,allowed=false,scope=backgroundScope)
+        assertFalse(first.state.value.on,"дозволу ще нема — здогад не «діє»")
+        assertEquals(bells(0),first.state.value.bells,"дзвоник стоїть на тій «Підбірці», з якої відкрили")
+        first.move(3); first.answered(false)
+        assertEquals(bells(8),app.state.value.digestBells,"відмова системи нічого не міняє")
+        first.answered(true)
+        assertEquals(bells(3),app.state.value.digestBells); assertEquals(bells(3),reminders.bells)
+
+        val sheet=BellPresenter(app,null,allowed=true,scope=backgroundScope)
+        assertTrue(sheet.state.value.on); assertFalse(sheet.state.value.changed)
+        sheet.add(); assertEquals(bells(3,8) to 1,sheet.state.value.let { it.bells to it.active })
+        sheet.move(3); assertEquals(bells(3,8),sheet.state.value.bells,"зайнята зупинка")
+        sheet.move(1); assertTrue(sheet.state.value.changed)
+        assertEquals(bells(3),app.state.value.digestBells,"до «Надсилати» нічого не збережено")
+        sheet.save(); assertEquals(bells(1,3),app.state.value.digestBells)
+        sheet.remove(); assertEquals(bells(3) to 0,sheet.state.value.let { it.bells to it.active })
+        sheet.off()
+        assertTrue(app.state.value.digestBells.isEmpty()); assertFalse(reminders.digest)
+        app.setDigestEnabled(true)
+        assertEquals(bells(1,3),app.state.value.digestBells,"перемикач повертає дзвоники на місце")
         app.close()
     }
     @Test fun signingOutForgetsTheRecoveryStep()=runTest {
@@ -2088,6 +2137,101 @@ class PoruchAppTest {
         } finally { PoruchAnalytics.sink=null }
     }
 
+    @Test fun aCollectionLoadsItsDayCardsAndTellsWhereItWasOpenedAndSavedFrom()=runTest {
+        val tracked=mutableListOf<Pair<String,Map<String,String>>>()
+        PoruchAnalytics.sink={ name,params -> tracked+=name to params }
+        try {
+            val events=Events()
+            // 2090-03-04 — субота. Кожна у своєму місці: схожі назви поруч індекс зливає в сеанси.
+            val saturday=(1..2).map { listed("sat$it","2090-03-04T1${it}:00:00Z",placeId="p$it").copy(latitude=50.0+it*0.01) }
+            events.results=saturday+listed("sun","2090-03-05T12:00:00Z",placeId="p9").copy(latitude=50.2)
+            events.inlineCards=0
+            val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(1000); runCurrent()
+            val wednesday=object:Clock { override fun now()=Instant.parse("2090-03-01T12:00:00Z") }
+            val presenter=CollectionPresenter(app,DigestPeriod.WEEKEND,"push",backgroundScope,StandardTestDispatcher(testScheduler),wednesday)
+            runCurrent(); advanceTimeBy(1000); runCurrent()
+            val view=presenter.state.value
+            assertEquals(3,view.count)
+            assertEquals(listOf(2,1),view.days.map { it.count })
+            assertEquals(listOf("sat1","sat2"),view.rows.map { it.event.id },"картки вибраного дня їдуть самі")
+            presenter.selectDay(view.days[1].start); runCurrent(); advanceTimeBy(1000); runCurrent()
+            assertEquals(listOf("sun"),presenter.state.value.rows.map { it.event.id })
+            presenter.toggleSaved("sun"); runCurrent()
+            assertEquals(1,presenter.state.value.saved)
+            assertEquals(listOf(mapOf("kind" to "weekend","from" to "push","count" to "3","personal" to "false")),
+                tracked.filter { it.first=="collection_view" }.map { it.second })
+            assertEquals("collection",tracked.single { it.first=="save" }.second["from"])
+            app.close()
+        } finally { PoruchAnalytics.sink=null }
+    }
+
+    /** Набір сервера: [set] — відповідь, [gate] — доки вона в дорозі. */
+    private class Sets(val set:DigestSet?,val gate:CompletableDeferred<Unit>?=null): PushTokens {
+        override suspend fun register(token:String,platform:PushPlatform) {}
+        override suspend fun unregister(token:String,accessToken:String?) {}
+        override suspend fun release(token:String,userId:String) {}
+        override suspend fun touchDevice(token:String,platform:PushPlatform,city:String?,interests:List<String>,slots:List<String>,bells:List<Int>,quiet:Boolean)=true
+        override suspend fun forgetDevice(token:String) {}
+        override suspend fun digestSet(id:String):DigestSet? { gate?.await(); return set }
+    }
+
+    @Test fun aServerDigestOpensItsOwnSetAndWaitsForIt()=runTest {
+        val events=Events()
+        events.results=(1..4).map { listed("sat$it","2090-03-04T1${it}:00:00Z",placeId="p$it").copy(latitude=50.0+it*0.01) }
+        val gate=CompletableDeferred<Unit>()
+        val app=testApp(events,backgroundScope,push=Sets(DigestSet(DigestPeriod.WEEKEND,DigestAngle.RARE,EventCategory.MUSIC,"sat3",listOf("sat2","sat3")),gate))
+        runCurrent(); advanceTimeBy(1000); runCurrent()
+        val wednesday=object:Clock { override fun now()=Instant.parse("2090-03-01T12:00:00Z") }
+        fun open(app:PoruchApp)=CollectionPresenter(app,DigestPeriod.WEEKEND,"push",backgroundScope,StandardTestDispatcher(testScheduler),wednesday,"set")
+        val presenter=open(app)
+        runCurrent(); advanceTimeBy(1000); runCurrent()
+        assertFalse(presenter.state.value.ready,"доки набір у дорозі, число було б не те, що в пуші")
+        gate.complete(Unit); runCurrent(); advanceTimeBy(1000); runCurrent()
+        val view=presenter.state.value
+        assertTrue(view.ready)
+        assertEquals(2,view.count)
+        assertEquals(DigestAngle.RARE to EventCategory.MUSIC,view.angle to view.genre)
+        assertEquals("Музика в Києві",view.placed("Музика"))
+        assertEquals("Спорт у Києві",view.placed("Спорт"),"після приголосного — «у», як у пуші")
+        assertEquals("Спорт в Одесі",view.copy(where="в Одесі").placed("Спорт"))
+        assertTrue(view.dated,"дві події стрічки днів не варті")
+        assertEquals("sat3",view.lead?.event?.id)
+        assertEquals(listOf("sat2"),view.rows.map { it.event.id })
+
+        val gone=testApp(events,backgroundScope,push=Sets(null)); runCurrent(); advanceTimeBy(1000); runCurrent()
+        val usual=open(gone); runCurrent(); advanceTimeBy(1000); runCurrent()
+        assertTrue(usual.state.value.ready)
+        assertNull(usual.state.value.angle)
+        assertEquals(4,usual.state.value.count,"набору нема — звичайна «Підбірка»")
+        assertEquals(3,usual.state.value.rows.size,"день один, стрічки нема: головна — лише вгорі")
+        app.close()
+    }
+
+    @Test fun thePhoneDropsItsDigestOnceTheServerTookOver()=runTest {
+        val plans=mutableListOf<List<WeekendDigest>>()
+        val scheduler=object:ReminderScheduler {
+            override fun replace(reminders:List<EventReminder>) {}
+            override fun replaceDigests(digests:List<WeekendDigest>) { plans+=digests }
+        }
+        val events=Events()
+        val now=Clock.System.now()
+        events.results=(1..60).map { listed("e$it",(now+(it*12).hours).toString(),placeId="p$it").copy(latitude=50.0+it*0.01) }
+        val devices=object:DeviceTouchStore {
+            var value:DeviceTouch?=null
+            override fun last()=value
+            override fun save(touch:DeviceTouch?) { value=touch }
+        }
+        val app=testApp(events,backgroundScope,push=Sets(null),reminder=scheduler,devices=devices)
+        runCurrent(); advanceTimeBy(2000); runCurrent()
+        assertTrue(plans.last().isNotEmpty(),"доти планує телефон")
+        app.pushTokenChanged("t",PushPlatform.IOS); app.notificationsAllowed(true); runCurrent(); advanceTimeBy(2000); runCurrent()
+        assertTrue(app.state.value.digestServed)
+        assertTrue(plans.last().isEmpty(),"два дайджести поспіль не приходять")
+        val again=testApp(events,backgroundScope,push=Sets(null),reminder=scheduler,devices=devices)
+        assertTrue(again.state.value.digestServed,"після перезапуску — одразу, без зайвого плану")
+        app.close()
+    }
+
     @Test fun homePresenterDerivesFeedOncePerInputChange()=runTest {
         val events=Events()
         val soon=(Clock.System.now()+1.hours).toString()
@@ -2125,6 +2269,66 @@ class PoruchAppTest {
         val view=presenter.state.value
         assertEquals(setOf("games","sport"),view.people.map { it.event.id }.toSet(),"rooms outside the interests are still the city's rooms")
         assertTrue(view.openRooms>=view.people.size)
+        app.close()
+    }
+
+    @Test fun aMoodOpensItsRailWhichGrowsFromItsEdgeUntilEveryPostIsShown()=runTest {
+        val events=Events()
+        // Кожен у своєму місці: схожі назви поруч індекс зливає в сеанси однієї події.
+        val posts=(1..60).map {
+            listed("post$it",(Instant.parse("2090-03-01T10:00:00Z")+it.hours).toString(),placeId="p$it").copy(latitude=50.0+it*0.01)
+        }
+        events.results=posts
+        events.inlineCards=0
+        events.indexed={ it.copy(source=EventIndexEntry.ORGANIZER_SOURCE) }
+        val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(1000); runCurrent()
+        val presenter=HomePresenter(app,backgroundScope,StandardTestDispatcher(testScheduler))
+        runCurrent()
+        val soonest=posts.map { it.id }
+        val first=presenter.state.value
+        assertEquals(60,first.postCount)
+        assertTrue(first.posts.isEmpty(),"no rail until a mood is open")
+        val tile=first.postMoods.single()
+        assertEquals(PostMood.LISTEN,tile.mood)
+        assertEquals(60,tile.count)
+        assertEquals(soonest.take(3),tile.fan.map { it.id })
+        assertEquals(soonest.drop(HomeRules.POSTS_PAGE),first.nextPosts,"the tiles ask for the rest of the city's cards")
+        presenter.selectPostMood(PostMood.LISTEN); runCurrent()
+        val open=presenter.state.value
+        assertTrue(open.posts.size in HomeRules.POSTS_PAGE until 60,"the first load brings a page, not the whole city: ${open.posts.size}")
+        assertEquals(soonest.take(open.posts.size),open.posts.map { it.id })
+        assertEquals(soonest.drop(open.posts.size).take(HomeRules.POSTS_PAGE),open.nextPosts)
+        repeat(3) { presenter.state.value.nextPosts.takeIf { it.isNotEmpty() }?.let { app.loadCards(it); runCurrent(); advanceTimeBy(1000); runCurrent() } }
+        assertEquals(soonest,presenter.state.value.posts.map { it.id })
+        assertTrue(presenter.state.value.nextPosts.isEmpty())
+        app.close()
+    }
+
+    @Test fun moodTilesShowTheirFanAndPricesAndOpenTheirOwnRail()=runTest {
+        val events=Events()
+        val posts=(1..30).map {
+            val post=listed("post$it",(Instant.parse("2090-03-01T10:00:00Z")+it.hours).toString(),placeId="p$it")
+                .copy(latitude=50.0+it*0.01,category=if(it==30) EventCategory.FOOD else EventCategory.MUSIC)
+            post.copy(listing=post.listing?.copy(priceMin=if(it==30) null else 100.0+it,isFree=it==30))
+        }
+        events.results=posts
+        events.inlineCards=0
+        events.indexed={ it.copy(source=EventIndexEntry.ORGANIZER_SOURCE) }
+        val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(1000); runCurrent()
+        val presenter=HomePresenter(app,backgroundScope,StandardTestDispatcher(testScheduler))
+        runCurrent()
+        val all=presenter.state.value
+        assertEquals(listOf(PostMood.LISTEN,PostMood.TASTE),all.postMoods.map { it.mood },"the bigger mood first")
+        assertEquals(29,all.postMoods[0].count)
+        assertEquals(101.0,all.postMoods[0].priceFrom)
+        assertFalse(all.postMoods[0].free)
+        assertTrue(all.postMoods[1].free)
+        presenter.selectPostMood(PostMood.TASTE); runCurrent()
+        assertEquals(listOf("post30"),presenter.state.value.posts.map { it.id })
+        assertEquals(30,presenter.state.value.postCount)
+        presenter.selectPostMood(PostMood.TASTE); runCurrent()
+        assertEquals(null,presenter.state.value.postMood)
+        assertTrue(presenter.state.value.posts.isEmpty())
         app.close()
     }
 

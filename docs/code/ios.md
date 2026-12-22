@@ -56,6 +56,10 @@ Every `observe(onChange)` returns a Kotlin `Subscription`; whoever stores it mus
   `RootScreenModel.launchReady`, and leaves after 3.5 s whatever the state.
 - **Home / Explore / MyEvents / Profile screen models** have no `deinit`: they live as long as `AppModel`, and a
   `@MainActor` class cannot close the subscription from its nonisolated `deinit`. Do not create them per view.
+- **First frame from the core, not `Empty`.** A presenter whose `StateFlow` starts from `derive(app.state.value)`
+  (Detail, MyEvents, Profile) gives its model that value in `init` (`presenter.state.value as? …ScreenState`); the
+  `observe` callback lands a main-loop tick later. «Мої події» used to draw `Empty` first (a guest with nothing saved):
+  that empty state was swapped out under an animation before it was ever placed and flew in from the top-left corner.
 - **`DetailScreenModel`**: one per event screen, created in `EventDetailView.init` via
   `StateObject(wrappedValue:)` (evaluated once per view identity). Teardown is its `deinit` —
   `subscription.close()` then `presenter.release(keepSlot:)` — **not** `onDisappear`, which also fires when
@@ -107,6 +111,11 @@ Each store emission is a new `AppState`, and every read of a Kotlin list crosses
   `dismiss()` in the same transaction, which SwiftUI dropped.
 - Push and deep links reuse the same stack slot, so destinations carry `.id(route)` — otherwise SwiftUI keeps
   the previous event's state.
+- «Підбірка» is `CollectionRoute(kind, from, digest)` on the home stack (`Features/Collection/CollectionView.swift`;
+  `CollectionScreenModel` closes its subscription and presenter in `deinit`). Digest and win-back taps reach it through
+  `PushDelegate.open(eventId: collectionPrefix + period key)`, the same prefix trick as wallet tickets; a server digest adds
+  `:<set id>`. Without
+  a push it opens from `CollectionEntries`, the first block of «Афіша».
 - A screen hides the tab bar with `.hidesTabBar()` (preference `HidesTabBarKey`).
 - `UINavigationController` is extended to re-enable the edge-swipe back gesture when the bar is hidden, and on
   iOS 26 the full-screen content swipe; it yields to horizontal scroll views, sliders, switches and the map.
@@ -173,8 +182,9 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
 - **Home** (`HomeWorlds.swift`): two worlds. Both big counts are `BigCount`: the number shares its baseline with the
   caption's last line, and each caption line is its own `Text` in a frame one line high (0.98 / 1.02 of the size, as in
   the preview), since iOS 17 cannot set line height below the font's own. «Афіша» is the day panel (`dayChips`, `day`, `dayCount` from the core)
-  with a rail of tickets; «Від людей» puts the city's open meetups first (count, tickets, «Усі N»), then the orange
-  panel with the fan of example meetups; with no meetups the fan stands alone on top. The fan deals once per app
+  with a rail of tickets; «Від людей» puts the city's open meetups first (count, tickets, «Усі N»), then the Instagram
+  announcements of venues and people as mood tiles (`PostMoodGrid`, two per row, one at accessibility sizes: a fan of the three soonest flyers, the verb, «N анонсів · від N ₴», «найближче …»); the open tile unfolds a rail of `PostFlyer`s right under its row (as on Android). Tearing a «Хочу» tab off a flyer calls `toggleSaved` and stamps «Хочу!» (`GoingStamp`); tearing again puts the tab back. The grid's and the rail's `onAppear` load `nextPosts`; the tab badge adds `postCount`. Then the orange
+  panel with the fan of example meetups; with no meetups the announcements come first, and with neither the fan stands alone on top. The fan deals once per app
   launch and only when on screen; seat filling and the tour also run only on screen. Each fan ticket is one
   `drawingGroup` layer with a paper drop (`StubTicket(drop:)`, an offset silhouette, no blur), its content does not
   animate on a regroup and it does not shrink on press: a blurred shadow or animated content on a rotating ticket was
@@ -266,8 +276,9 @@ references. It is also the centre's delegate (set in `didFinishLaunching`, other
 delegate iOS shows no foreground banners). Identifiers: `poruch.event.<id>`, `poruch.chat.<id>`,
 `poruch.request.<id>`, `poruch.digest.<id>` (bare `poruch.digest` from old versions is cleared by prefix). The
 last plan is cached and re-applied by `reschedule()` when permission appears, because iOS drops requests
-without permission. First launch asks for *provisional* permission (no prompt); the real prompt comes on the
-second launch, first follow or first save. Follows made in onboarding do not count as the first follow: the onboarding
+without permission. First launch asks for *provisional* permission (no prompt); the real prompt comes from the
+second launch (`DigestPrompt.due`: the sheet shows the next real digest, `DigestAsks` in the core decides how often), on the
+first follow or first save. Provisional permission does not count as consent for the «Підбірка» pill (`BellPill`; it and the one in `DigestPreference` open `BellSheet`, [digest-bell.md](../digest-bell.md): knobs are moved with `.offset`, so the ribbon needs its explicit frame to receive touches below itself, and «Надсилати …» reads the permission again because it may have been granted in Settings meanwhile). Follows made in onboarding do not count as the first follow: the onboarding
 push step already asked.
 `PushDelegate` (the `UIApplicationDelegate`) is created before `AppModel`: the APNs token and a cold-start tap
 are buffered in statics until `PushDelegate.app` / `PushDelegate.openEvent` are set by the root. Tokens are

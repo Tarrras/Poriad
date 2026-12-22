@@ -2,7 +2,9 @@ package app.poruch.data.local
 
 import app.poruch.data.cache.PoruchDatabase
 import app.poruch.data.platformDatabaseDriver
+import app.poruch.domain.DigestAsks
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -16,5 +18,12 @@ class LocalReminderPreferenceTest {
         assertFalse(LocalReminderPreference(database).enabled())
         LocalReminderPreference(database).setEnabled(true)
         assertTrue(LocalReminderPreference(database).enabled())
+    }
+
+    @Test
+    fun digestAsksSurviveRestart() {
+        assertEquals(DigestAsks(), LocalReminderPreference(database).digestAsks())
+        LocalReminderPreference(database).setDigestAsks(DigestAsks(2, 1_700_000_000_000))
+        assertEquals(DigestAsks(2, 1_700_000_000_000), LocalReminderPreference(database).digestAsks())
     }
 }

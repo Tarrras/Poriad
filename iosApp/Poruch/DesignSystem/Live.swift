@@ -318,17 +318,18 @@ struct GoingStamp: View {
     let shown: Bool
     let hit: Int
     var text = Copy.going
+    var color = Palette.stampGreen
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var impact = 0
 
     var body: some View {
         Text(text.uppercased())
             .font(PoruchFont.ticket(19, .headline)).kerning(1.3)
-            .foregroundStyle(Palette.stampGreen)
+            .foregroundStyle(color)
             .padding(.horizontal, 10).padding(.top, 7).padding(.bottom, 5)
-            .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Palette.stampGreen, lineWidth: 3))
+            .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(color, lineWidth: 3))
             .padding(3.5)
-            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(Palette.stampGreen, lineWidth: 1.5))
+            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(color, lineWidth: 1.5))
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .rotationEffect(.degrees(-10))
             .scaleEffect(shown || reduceMotion ? 1 : 2.4)

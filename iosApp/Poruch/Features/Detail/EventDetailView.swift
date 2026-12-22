@@ -313,6 +313,11 @@ struct EventDetailView: View, Equatable {
             Link(Copy.listing_read_more, destination: url)
                 .font(PoruchFont.button).foregroundStyle(Palette.brand)
         }
+        if event.listing?.fromInstagram == true, let mail = claimMail(event) {
+            Text(Copy.listing_claim).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
+            Link(Copy.listing_claim_action, destination: mail)
+                .font(PoruchFont.button).foregroundStyle(Palette.brand)
+        }
     }
 }
 

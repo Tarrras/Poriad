@@ -17,9 +17,11 @@ struct HomeView: View, Equatable {
     var openEvent: (String, String?, Bool) -> Void
     var openChat: (Event) -> Void
     var openFollows: () -> Void
+    var openCollection: (DigestPeriod) -> Void
 
     private var view: HomeScreenState { model.homeScreen.state }
     @FocusState private var searchFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Вимикає лише «Скасувати»: стертий текст лишає режим пошуку, а не повертає стрічку.
     @State private var searchMode = false
     /// Нове поле після «Скасувати»: інакше набране, але ще не віддане нагору, повернулося б за паузу.
@@ -38,7 +40,7 @@ struct HomeView: View, Equatable {
                 page { search(view) }
             } else {
                 // Поле й вкладки поза ScrollView: `refreshable` діставався б горизонтальним рядам чипів.
-                WorldTabs(world: $world, peopleCount: Int(view.openRooms))
+                WorldTabs(world: $world, peopleCount: Int(view.openRooms + view.postCount))
                     .padding(.horizontal, Space.page).padding(.top, 6)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 TabView(selection: $world) {
@@ -110,6 +112,11 @@ struct HomeView: View, Equatable {
     }
 
     @ViewBuilder private func afisha(_ view: HomeScreenState) -> some View {
+        // Вхід у «Підбірку» — завжди перший: пуш бачить не кожен (docs/digest-screen.md, В5).
+        if !view.collections.isEmpty {
+            CollectionEntries(tickets: view.collections, open: openCollection)
+                .padding(.horizontal, Space.page).padding(.top, 6).padding(.bottom, 14)
+        }
         if !view.dayChips.isEmpty {
             FeedChipsRow(chips: view.dayChips, selected: view.daySelected) { chip in
                 if chip != view.daySelected { withMotion { model.homeScreen.selectDay(chip) } }
@@ -131,6 +138,11 @@ struct HomeView: View, Equatable {
                     deck = DeckCards(events: view.deck)
                 }
             ).padding(.top, 30)
+            // Одразу над «У місті»: тап по жанру тут-таки міняє порядок карток під плитками.
+            if !view.genres.isEmpty {
+                GenreSection(genres: view.genres, picked: view.genresPicked) { model.app.toggleInterest(category: $0) }
+                    .padding(.horizontal, Space.page).padding(.top, 30)
+            }
             CityGrid(view: view, open: open, showCity: showCity).padding(.top, 30)
             if view.feed.isEmpty { feedState(view).padding(.top, Space.section) }
         } else {
@@ -169,11 +181,46 @@ struct HomeView: View, Equatable {
                 if !view.signedIn { guestLogin }
             }
             .padding(.horizontal, Space.page).padding(.top, 14)
+            posts(view).padding(.top, 34)
             PeoplePanel(world: $world) { createEvent("home_people") }.padding(.top, 30)
         } else {
-            PeoplePanel(world: $world) { createEvent("home_people") }.padding(.top, 2)
+            posts(view).padding(.top, 6)
+            PeoplePanel(world: $world) { createEvent("home_people") }.padding(.top, view.postMoods.isEmpty ? 2 : 30)
             if !view.signedIn { guestLogin.padding(.horizontal, Space.page).padding(.top, 14) }
         }
+    }
+
+    @ViewBuilder private func posts(_ view: HomeScreenState) -> some View {
+        if !view.postMoods.isEmpty {
+            VStack(alignment: .leading, spacing: 18) {
+                PeopleCount(count: Int(view.postCount), text: Copy.home_posts_count).padding(.horizontal, Space.page)
+                PostMoodGrid(tiles: view.postMoods, open: view.postMood, select: { model.homeScreen.selectPostMood($0) }) {
+                    postRail(view)
+                }
+                .animation(reduceMotion ? nil : .snappy, value: view.postMood)
+            }
+            .onAppear(perform: { morePosts(view) })
+        }
+    }
+
+    private func postRail(_ view: HomeScreenState) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(alignment: .top, spacing: 14) {
+                ForEach(Array(view.posts.enumerated()), id: \.element.id) { index, event in
+                    PostFlyer(event: event, tilt: index.isMultiple(of: 2) ? -1.6 : 1.3, saved: view.isSaved(event),
+                              save: { model.app.toggleSaved(id: event.id) }) { open(event.id, from: "home_post") }
+                        .onAppear { if event.id == view.posts.last?.id { morePosts(view) } }
+                }
+            }
+            .padding(.vertical, 14)
+        }
+        .railContentPadding(spread: 20)
+        .onAppear(perform: { morePosts(view) })
+        .transition(.opacity)
+    }
+
+    private func morePosts(_ view: HomeScreenState) {
+        if !view.nextPosts.isEmpty { model.app.loadCards(ids: view.nextPosts) }
     }
 
     private var guestLogin: some View {

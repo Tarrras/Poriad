@@ -559,12 +559,203 @@ struct BigCount: View {
 /// «12 зустрічей у місті збирають зараз» — число з індексу, поруч справжній список.
 struct PeopleCount: View {
     let count: Int
+    var text: (Int) -> String = Copy.home_people_count
     var body: some View {
-        BigCount(count: count, lines: Copy.home_people_count(count).components(separatedBy: "\n"), figure: 66, caption: 23, leading: 1.02, gap: 10)
+        BigCount(count: count, lines: text(count).components(separatedBy: "\n"), figure: 66, caption: 23, leading: 1.02, gap: 10)
         .foregroundStyle(Palette.ink)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(count) " + Copy.home_people_count(count).replacingOccurrences(of: "\n", with: " "))
+        .accessibilityLabel("\(count) " + text(count).replacingOccurrences(of: "\n", with: " "))
         .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Анонс закладу чи людей з Instagram: оголошення з дошки з відривними язичками фарби жанру.
+/// Відірвав язичок «Хочу» — подія збережена, на оголошенні штамп; ще раз — язичок на місці.
+struct PostFlyer: View {
+    let event: Event
+    /// Нахил у градусах: сусідні оголошення висять по-різному.
+    let tilt: Double
+    let saved: Bool
+    let save: () -> Void
+    let open: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Росте з назвою: чотири рядки на xxxLarge не вміщались би.
+    @ScaledMetric(relativeTo: .headline) private var height: CGFloat = 268
+    /// Язичок, який людина відірвала сама; збережене раніше — свій для кожної події.
+    @State private var tornTab: Int?
+    @State private var hits = 0
+
+    private static let tabs = 6
+
+    var body: some View {
+        let parts = stubParts(event, medium: true)
+        let large = typeSize.isAccessibilitySize
+        VStack(spacing: 0) {
+            Button(action: open) {
+                VStack(alignment: .leading, spacing: 8) {
+                    GenreTag(category: event.category, size: 12)
+                    Text(event.cardTitle)
+                        .font(PoruchFont.ticket(21, .headline)).foregroundStyle(Palette.paperInk)
+                        .lineLimit(large ? 8 : 3).multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                    Text(eventPlace(event, withCity: false).uppercased())
+                        .font(PoruchFont.ticket(12, .caption)).kerning(0.7).foregroundStyle(Palette.paperInkSoft)
+                        .lineLimit(large ? 3 : 1)
+                    HStack(alignment: .lastTextBaseline, spacing: 8) {
+                        Text(parts.big).font(PoruchFont.figure(30, .title)).monospacedDigit()
+                        Text(parts.small).font(PoruchFont.ticket(12, .caption)).kerning(0.7)
+                    }
+                    .foregroundStyle(Palette.paperInk).lineLimit(1).minimumScaleFactor(0.6)
+                }
+                .padding(.horizontal, 14).padding(.top, 16).padding(.bottom, 14)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .background(Palette.paper, in: UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4, style: .continuous))
+                .overlay(alignment: .bottom) { TearLine(across: true) }
+                .overlay(alignment: .topTrailing) { GoingStamp(shown: saved, hit: hits, text: Copy.post_stamp).padding(8) }
+            }
+            .buttonStyle(PressableStyle())
+            .ticketAccessibility(event, state: countdownLine(event))
+            tearOffs
+        }
+        .frame(width: large ? 280 : 216, height: height)
+        .overlay(alignment: .top) { tape }
+        .rotationEffect(.degrees(tilt))
+    }
+
+    private var ownTab: Int { event.id.unicodeScalars.reduce(0) { $0 &+ Int($1.value) } % Self.tabs }
+
+    /// Язички під перфорацією; відірваний падає донизу.
+    private var tearOffs: some View {
+        let gone = saved ? tornTab ?? ownTab : nil
+        return HStack(spacing: 3) {
+            ForEach(0..<Self.tabs, id: \.self) { index in
+                let off = index == gone
+                UnevenRoundedRectangle(bottomLeadingRadius: 4, bottomTrailingRadius: 4, style: .continuous)
+                    .fill(ticketStub(event))
+                    .overlay {
+                        Text(Copy.post_tab.uppercased()).font(PoruchFont.ticket(11, .caption2)).kerning(0.6)
+                            .foregroundStyle(ticketStubInk(event)).lineLimit(1).fixedSize().rotationEffect(.degrees(-90))
+                    }
+                    .rotationEffect(.degrees(off ? 16 : 0), anchor: .top)
+                    .offset(y: off ? 40 : 0)
+                    .opacity(off ? 0 : 1)
+                    .contentShape(Rectangle())
+                    .onTapGesture { tear(index) }
+            }
+        }
+        .frame(height: 52)
+        .animation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.72), value: gone)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(saved ? Copy.unsave : Copy.save)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { tear(tornTab ?? ownTab) }
+    }
+
+    private func tear(_ index: Int) {
+        if !saved {
+            tornTab = index
+            hits += 1
+        }
+        save()
+    }
+
+    private var tape: some View {
+        Rectangle().fill(Palette.tape)
+            .frame(width: 58, height: 20)
+            .rotationEffect(.degrees(-tilt * 2.5))
+            .offset(y: -10)
+            .decorative()
+    }
+}
+
+/// Плитки настроїв «Від людей»: віяло трьох найближчих оголошень, дієслово, скільки, від якої ціни й коли найближче.
+/// Відкрита плитка розгортає рейку [rail] одразу під своїм рядком, щоб її не довелось шукати вгорі.
+struct PostMoodGrid<Rail: View>: View {
+    let tiles: [PostMoodTile]
+    let open: PostMood?
+    let select: (PostMood) -> Void
+    @ViewBuilder let rail: () -> Rail
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let perRow = typeSize.isAccessibilitySize ? 1 : 2
+        let rows = stride(from: 0, to: tiles.count, by: perRow).map { Array(tiles[$0..<min($0 + perRow, tiles.count)]) }
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(row, id: \.mood) { tile in
+                        PostMoodTileView(tile: tile, open: tile.mood == open) { select(tile.mood) }
+                    }
+                    if row.count < perRow { Color.clear.frame(maxWidth: .infinity) }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Space.page)
+                if let open, row.contains(where: { $0.mood == open }) { rail() }
+            }
+        }
+    }
+}
+
+private struct PostMoodTileView: View {
+    let tile: PostMoodTile
+    let open: Bool
+    let select: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Button(action: select) {
+            VStack(alignment: .leading, spacing: 5) {
+                fan.frame(maxWidth: .infinity).frame(height: 112)
+                Text(tile.mood.title).font(PoruchFont.ticket(22, .title3)).foregroundStyle(Palette.ink)
+                    .lineLimit(2).minimumScaleFactor(0.8)
+                Text(meta).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, 14).padding(.top, 18).padding(.bottom, 14)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(open ? Palette.ink : Palette.edge, lineWidth: open ? 2 : 1))
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(tile.mood.title + ", " + meta.replacingOccurrences(of: "\n", with: ", "))
+        .accessibilityAddTraits(open ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private var meta: String {
+        let price = tile.free ? Copy.post_mood_free : tile.priceFrom.map { Copy.listing_price_from(String(Int($0.doubleValue))) }
+        let first = [Copy.post_mood_count(Int(tile.count)), price].compactMap { $0 }.joined(separator: " · ")
+        guard let soonest = tile.fan.first else { return first }
+        let parts = stubParts(soonest, medium: true)
+        return first + "\n" + Copy.post_mood_nearest(parts.small.lowercased(), parts.big)
+    }
+
+    /// Віяло: найближче оголошення спереду з назвою, наступні за ним розходяться ширше, коли плитка відкрита.
+    private var fan: some View {
+        let cards = Array(tile.fan.prefix(3))
+        let front = 0
+        let angles: [Double] = cards.count == 1 ? [0] : cards.count == 2 ? [-6, 10] : [0, -12, 12]
+        return ZStack {
+            ForEach(Array(cards.enumerated()), id: \.element.id) { index, event in
+                VStack(alignment: .leading, spacing: 0) {
+                    Rectangle().fill(ticketStub(event)).frame(height: 24)
+                    if index == front {
+                        Text(event.cardTitle).font(PoruchFont.ticket(10, .caption2)).foregroundStyle(Palette.paperInk)
+                            .lineLimit(4).padding(.horizontal, 6).padding(.top, 5)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .frame(width: 72, height: 96)
+                .background(Palette.paper)
+                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                .shadow(color: Palette.paperInk.opacity(0.14), radius: 3, y: 1.5)
+                .rotationEffect(.degrees(angles[index] * (open ? 1.5 : 1)), anchor: UnitPoint(x: 0.5, y: 1.2))
+                .zIndex(index == front ? 1 : 0)
+            }
+        }
+        .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.6), value: open)
+        .decorative()
     }
 }
 

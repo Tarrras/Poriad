@@ -15,9 +15,10 @@ import android.content.res.Configuration
 import android.os.Build
 import app.poruch.android.MainActivity
 import app.poruch.android.R
-import app.poruch.domain.DigestKind
+import app.poruch.android.ui.periodWords
+import app.poruch.domain.DigestPeriod
 import app.poruch.domain.DigestReason
-import app.poruch.domain.DigestRules
+import app.poruch.domain.DigestWords
 import app.poruch.domain.EventReminder
 import app.poruch.domain.ReminderScheduler
 import app.poruch.domain.ChatAlert
@@ -35,6 +36,47 @@ import java.util.Locale
  */
 internal fun Context.inAppLanguage(): Context =
     createConfigurationContext(Configuration(resources.configuration).apply { setLocale(Locale.forLanguageTag("uk")) })
+
+/** Заголовок і текст дайджесту: сповіщення й питання про нього мають бути однакові. */
+internal fun digestText(context: Context, digest: WeekendDigest): Pair<String, String> {
+    val plural = if (digest.personal) R.plurals.digest_count_for_you else R.plurals.digest_count
+    val count = context.resources.getQuantityString(plural, digest.count, digest.count)
+    val place = digest.city ?: context.getString(R.string.digest_nearby)
+    if (digest.period.words != DigestWords.WEEKEND) {
+        val period = context.resources.periodWords(digest.period.words, digest.period.untilDay)
+        return context.getString(R.string.digest_title_period, place, period, count) to digestBody(context, digest)
+    }
+    val title = when {
+        digest.week == 2 -> R.string.digest_title_2
+        digest.week == 3 -> R.string.digest_title_3
+        digest.week == 4 -> R.string.digest_title_4
+        else -> R.string.digest_title
+    }
+    return context.getString(title, place, count) to digestBody(context, digest)
+}
+
+private fun digestBody(context: Context, digest: WeekendDigest): String {
+    val lead = digest.lead
+    val more = digest.count - if (lead == null) digest.titles.size else 1
+    if (lead == null) {
+        val titles = digest.titles.joinToString(", ")
+        return if (more > 0) context.getString(R.string.digest_more, titles, more) else titles
+    }
+    val reasons = digest.reasons.mapNotNull {
+        when (it) {
+            DigestReason.FOLLOWED -> digest.followName?.let { name -> context.getString(R.string.digest_reason_followed, name) }
+            DigestReason.COMPANY -> context.getString(R.string.digest_reason_company)
+            DigestReason.NEAR -> context.getString(R.string.digest_reason_near)
+            DigestReason.ONE_NIGHT -> context.getString(R.string.digest_reason_one_night)
+            DigestReason.FOR_YOU -> context.getString(R.string.digest_reason_for_you)
+        }
+    }.joinToString(" · ")
+    return when {
+        reasons.isEmpty() -> if (more > 0) context.getString(R.string.digest_more, lead, more) else lead
+        more > 0 -> context.getString(R.string.digest_lead_more, lead, reasons, more)
+        else -> context.getString(R.string.digest_lead, lead, reasons)
+    }
+}
 
 class NotificationPermission(private val context: Context) {
     val required get() = Build.VERSION.SDK_INT >= 33
@@ -61,7 +103,7 @@ class AlarmReminderScheduler(private val context: Context) : ReminderScheduler {
 
     override fun replaceDigests(digests: List<WeekendDigest>) {
         val alarms = context.getSystemService(AlarmManager::class.java)
-        (1..DigestRules.WEEKS).flatMap { listOf(it, it + WeekendDigest.WEEKDAYS_OFFSET) }.forEach { alarms.cancel(digestPending(context, it)) }
+        WeekendDigest.ids.forEach { alarms.cancel(digestPending(context, it)) }
         storeDigests(context, digests)
         digests.forEach { alarms.wake(it.fireAtEpochMillis, digestPending(context, it.id)) }
     }
@@ -104,49 +146,20 @@ class AlarmReminderScheduler(private val context: Context) : ReminderScheduler {
         fun showDigest(system: Context, id: Int) {
             val context = system.inAppLanguage()
             val digest = storedDigests(context).firstOrNull { it.id == id } ?: return
-            val plural = if (digest.personal) R.plurals.digest_count_for_you else R.plurals.digest_count
-            val count = context.resources.getQuantityString(plural, digest.count, digest.count)
-            val title = when {
-                digest.kind == DigestKind.WEEKDAYS -> R.string.digest_weekdays_title
-                digest.week == 2 -> R.string.digest_title_2
-                digest.week == 3 -> R.string.digest_title_3
-                digest.week == 4 -> R.string.digest_title_4
-                else -> R.string.digest_title
-            }
-            notifyDigest(
-                context, MainActivity.openDigest(context, id),
-                context.getString(title, digest.city ?: context.getString(R.string.digest_nearby), count),
-                digestBody(context, digest)
-            )
-        }
-
-        private fun digestBody(context: Context, digest: WeekendDigest): String {
-            val lead = digest.lead
-            val more = digest.count - if (lead == null) digest.titles.size else 1
-            if (lead == null) {
-                val titles = digest.titles.joinToString(", ")
-                return if (more > 0) context.getString(R.string.digest_more, titles, more) else titles
-            }
-            val reasons = digest.reasons.mapNotNull {
-                when (it) {
-                    DigestReason.FOLLOWED -> digest.followName?.let { name -> context.getString(R.string.digest_reason_followed, name) }
-                    DigestReason.COMPANY -> context.getString(R.string.digest_reason_company)
-                    DigestReason.NEAR -> context.getString(R.string.digest_reason_near)
-                    DigestReason.ONE_NIGHT -> context.getString(R.string.digest_reason_one_night)
-                    DigestReason.FOR_YOU -> context.getString(R.string.digest_reason_for_you)
-                }
-            }.joinToString(" · ")
-            return when {
-                reasons.isEmpty() -> if (more > 0) context.getString(R.string.digest_more, lead, more) else lead
-                more > 0 -> context.getString(R.string.digest_lead_more, lead, reasons, more)
-                else -> context.getString(R.string.digest_lead, lead, reasons)
-            }
+            val (title, body) = digestText(context, digest)
+            notifyDigest(context, MainActivity.openDigest(context, id, digest.period.key), title, body)
         }
 
         /** Пуш повернення: той самий канал і місце в шторці, що в дайджесту. */
         fun showWinback(system: Context, title: String, body: String, step: Int) {
             val context = system.inAppLanguage()
             notifyDigest(context, MainActivity.openWinback(context, step), title, body)
+        }
+
+        /** Дайджест сервера: на місці локального, набір — за [digest]. */
+        fun showServerDigest(system: Context, title: String, body: String, digest: String, period: String, angle: String) {
+            val context = system.inAppLanguage()
+            notifyDigest(context, MainActivity.openServerDigest(context, digest, period, angle), title, body)
         }
 
         private fun notifyDigest(context: Context, intent: Intent, title: String, body: String) {
@@ -183,11 +196,12 @@ class AlarmReminderScheduler(private val context: Context) : ReminderScheduler {
                 WeekendDigest(
                     if (it.isNull("city")) null else it.getString("city"), it.getInt("count"),
                     (0 until titles.length()).map(titles::getString), it.getLong("time"), it.getInt("week"),
-                    DigestKind.entries.firstOrNull { k -> k.key == it.optString("kind") } ?: DigestKind.WEEKEND,
+                    DigestPeriod.parse(it.optString("kind")) ?: DigestPeriod.WEEKEND,
                     it.optString("lead").ifEmpty { null },
                     (0 until reasons.length()).mapNotNull { r -> DigestReason.entries.firstOrNull { e -> e.name == reasons.getString(r) } },
                     it.optString("follow").ifEmpty { null },
-                    it.optBoolean("personal")
+                    it.optBoolean("personal"),
+                    it.optInt("slot")
                 )
             }
         }.getOrDefault(emptyList())
@@ -198,7 +212,7 @@ class AlarmReminderScheduler(private val context: Context) : ReminderScheduler {
                 array.put(
                     JSONObject().put("city", it.city ?: JSONObject.NULL).put("count", it.count)
                         .put("titles", JSONArray(it.titles)).put("time", it.fireAtEpochMillis).put("week", it.week)
-                        .put("kind", it.kind.key).put("lead", it.lead.orEmpty()).put("follow", it.followName.orEmpty())
+                        .put("kind", it.period.key).put("slot", it.slot).put("lead", it.lead.orEmpty()).put("follow", it.followName.orEmpty())
                         .put("reasons", JSONArray(it.reasons.map { r -> r.name })).put("personal", it.personal)
                 )
             }

@@ -38,6 +38,10 @@ class PushService : FirebaseMessagingService() {
             AlarmReminderScheduler.showWinback(this, data["title"].orEmpty(), data["body"].orEmpty(), data["step"]?.toIntOrNull() ?: 1)
             return
         }
+        if (kind == "digest") {
+            AlarmReminderScheduler.showServerDigest(this, data["title"].orEmpty(), data["body"].orEmpty(), data["digestId"] ?: return, data["period"].orEmpty(), data["angle"].orEmpty())
+            return
+        }
         val eventId = data["eventId"]
         val placeId = data["placeId"]
         val artistId = data["artistId"]

@@ -470,7 +470,13 @@ internal fun PrimaryAction(state: DetailState, onIntent: (DetailIntent) -> Unit,
             enabled = action.isEnabled && !busy
         )
         else -> TicketButton(
-            stringResource(if (action == DetailAction.JOIN) R.string.detail_go else action.label), { onIntent(DetailIntent.PrimaryAction) },
+            stringResource(
+                when {
+                    action == DetailAction.JOIN -> R.string.detail_go
+                    action == DetailAction.TICKETS && state.screen.event?.listing?.fromInstagram == true -> R.string.listing_announcement
+                    else -> action.label
+                }
+            ), { onIntent(DetailIntent.PrimaryAction) },
             modifier, enabled = action.isEnabled && !busy, loading = busy
         )
     }

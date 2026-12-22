@@ -4,6 +4,8 @@ import app.poruch.android.BuildConfig
 import app.poruch.android.SessionStore
 import app.poruch.android.feature.account.AuthViewModel
 import app.poruch.android.feature.artist.ArtistViewModel
+import app.poruch.android.feature.collection.BellViewModel
+import app.poruch.android.feature.collection.CollectionViewModel
 import app.poruch.android.feature.account.FollowsViewModel
 import app.poruch.android.feature.account.MyPlacesViewModel
 import app.poruch.android.feature.account.ProfileViewModel
@@ -20,6 +22,8 @@ import app.poruch.android.feature.chat.ChatViewModel
 import app.poruch.android.navigation.ArtistPage
 import app.poruch.android.navigation.Auth
 import app.poruch.android.navigation.Chat
+import app.poruch.android.navigation.CollectionPage
+import app.poruch.domain.DigestPeriod
 import app.poruch.android.navigation.Detail
 import app.poruch.android.navigation.Editor
 import app.poruch.android.platform.AlarmReminderScheduler
@@ -67,6 +71,10 @@ val appModule = module {
     viewModel { (route: Editor) -> EditorViewModel(get(), get(), get(), get(), route.editingId, route.repeatOf) }
     viewModel { (route: Chat) -> ChatViewModel(get(), route.eventId, route.thread) }
     viewModel { (route: ArtistPage) -> ArtistViewModel(get(), route.artistId) }
+    viewModel { (route: CollectionPage) ->
+        CollectionViewModel(get(), DigestPeriod.parse(route.kind) ?: DigestPeriod.WEEKEND, route.from, route.digest)
+    }
+    viewModel { (period: DigestPeriod?, allowed: Boolean) -> BellViewModel(get(), period, allowed) }
 }
 
 private fun appConfig() = AppConfig(

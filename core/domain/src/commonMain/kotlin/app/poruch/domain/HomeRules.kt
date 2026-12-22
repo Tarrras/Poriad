@@ -6,6 +6,7 @@ import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
 enum class FeedSource { FOR_YOU, FOLLOWING, CITY }
@@ -32,6 +33,26 @@ data class DayPanel(
 
 object HomeRules {
     const val PERSONAL_LIMIT = 3
+
+    const val GENRE_DAYS = 7
+    const val GENRES = 6
+    /** Плитки жанрів в «Афіші» стоять, поки інтересів менше за стільки. */
+    const val GENRES_UNTIL = 3
+
+    /**
+     * Жанри міста на найближчі [GENRE_DAYS] днів за кількістю подій — плитки «Афіші», якими людина з малим смаком
+     * одним тапом каже, що їй цікаво. Обрані лишаються серед плиток, навіть коли поза першими [GENRES]: щоб їх зняти.
+     */
+    fun genres(index: List<EventIndexEntry>, taste: Taste, now: Instant): List<Pair<EventCategory, Int>> {
+        if (taste.interests.size >= GENRES_UNTIL) return emptyList()
+        val until = now + GENRE_DAYS.days
+        val counts = index.filter { entry ->
+            !entry.isCancelled && taste.curates(entry.category) &&
+                entry.sessions.mapNotNull { it.startInstant }.ifEmpty { listOfNotNull(entry.startInstant) }.any { it >= now && it < until }
+        }.groupingBy { it.category }.eachCount().entries.sortedByDescending { it.value }.map { it.key to it.value }
+        val top = counts.take(GENRES)
+        return top + counts.drop(GENRES).filter { it.first in taste.interests }
+    }
 
     const val YOURS_ROWS = 4
 
@@ -73,6 +94,31 @@ object HomeRules {
 
     fun company(index: List<EventIndexEntry>): List<EventIndexEntry> =
         index.filter { it.companyCount > 0 }.sortedByDescending { it.companyCount }.take(COMPANY_MAX)
+
+    /** Скільки карток анонсів везе перше завантаження головної і кожен наступний шматок: з ними плитки настроїв знають ціни. */
+    const val POSTS_PAGE = 48
+
+    /**
+     * «Від людей» під зустрічами: усі анонси з Instagram закладів і клубів міста (радар, [EventIndexEntry.firsthand]).
+     * Спершу жанри з [interests], далі решта; усередині — по черзі з кожного жанру, найближчі першими, щоб перші картки
+     * показали, що в місті різне, а не дев'ять вистав поспіль. Без тих, що вже стоять у рейці компанії ([skip]).
+     * В «Афіші» вони лишаються.
+     */
+    fun posts(
+        index: List<EventIndexEntry>, interests: List<EventCategory> = emptyList(), skip: Set<String> = emptySet()
+    ): List<EventIndexEntry> {
+        val (mine, rest) = index.filter { it.firsthand && it.id !in skip }.sortedWith(compareBy(nullsLast()) { it.startInstant })
+            .groupBy { it.category }.values.partition { it.first().category in interests }
+        return interleave(mine) + interleave(rest)
+    }
+
+    /** Плитки настроїв: спершу ті, де є жанри з [interests], далі більші. Усередині плитки — найближчі першими. */
+    fun postMoods(posts: List<EventIndexEntry>, interests: List<EventCategory> = emptyList()): List<PostMoodGroup> =
+        posts.groupBy(PostMood::of).map { (mood, entries) -> PostMoodGroup(mood, entries.sortedWith(compareBy(nullsLast()) { it.startInstant })) }
+            .sortedWith(compareBy<PostMoodGroup> { group -> group.entries.none { it.category in interests } }.thenByDescending { it.entries.size })
+
+    private fun <T> interleave(groups: List<List<T>>): List<T> =
+        (0 until (groups.maxOfOrNull { it.size } ?: 0)).flatMap { round -> groups.mapNotNull { it.getOrNull(round) } }
 
     private fun sourceOf(event: Event, picked: Set<String>, followed: Set<String>) = when (event.id) {
         in followed -> FeedSource.FOLLOWING

@@ -1,9 +1,13 @@
 package app.poruch.android.ui
 
+import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.poruch.android.R
+import app.poruch.domain.DigestBell
+import app.poruch.domain.DigestWords
+import app.poruch.domain.PostMood
 import app.poruch.domain.AppError
 import app.poruch.domain.DraftField
 import app.poruch.domain.EventRules
@@ -125,5 +129,52 @@ val reportReasons = listOf(
 )
 
 @Composable
-fun Listing.badge(): String =
-    if (byOrganizer) stringResource(R.string.organizer_badge, sourceName) else stringResource(R.string.listing_badge, sellerNames)
+fun Listing.badge(): String = when {
+    fromInstagram -> stringResource(R.string.from_people)
+    byOrganizer -> stringResource(R.string.organizer_badge, sourceName)
+    else -> stringResource(R.string.listing_badge, sellerNames)
+}
+
+/** «на вихідних», «до пʼятниці»: [untilDay] — [app.poruch.domain.DigestPeriod.untilDay]. */
+fun Resources.periodWords(words: DigestWords, untilDay: Int): String = when (words) {
+    DigestWords.WEEK -> getString(R.string.collection_week)
+    DigestWords.THIS_WEEK -> getString(R.string.collection_this_week)
+    DigestWords.WEEKDAYS -> getString(R.string.collection_weekdays)
+    DigestWords.WEEKEND -> getString(R.string.collection_weekend)
+    DigestWords.TWO_DAYS -> getString(R.string.collection_two_days)
+    DigestWords.TOMORROW -> getString(R.string.tomorrow).lowercase()
+    DigestWords.TODAY -> getString(R.string.today).lowercase()
+    DigestWords.UNTIL -> getString(UNTIL[untilDay - 1])
+}
+
+private val UNTIL = listOf(
+    R.string.collection_until_1, R.string.collection_until_2, R.string.collection_until_3, R.string.collection_until_4,
+    R.string.collection_until_5, R.string.collection_until_6, R.string.collection_until_7
+)
+
+/** «щочетверга ввечері». */
+fun Resources.everyWords(bell: DigestBell): String =
+    getString(if (bell.evening) R.string.digest_every_evening else R.string.digest_every_morning, getString(EVERY[bell.day - 1]))
+
+private val EVERY = listOf(
+    R.string.digest_every_1, R.string.digest_every_2, R.string.digest_every_3, R.string.digest_every_4,
+    R.string.digest_every_5, R.string.digest_every_6, R.string.digest_every_7
+)
+
+@Composable
+fun PostMood.title(): String = stringResource(
+    when (this) {
+        PostMood.HANDS -> R.string.post_mood_hands
+        PostMood.LAUGH -> R.string.post_mood_laugh
+        PostMood.LISTEN -> R.string.post_mood_listen
+        PostMood.TALK -> R.string.post_mood_talk
+        PostMood.PLAY -> R.string.post_mood_play
+        PostMood.TASTE -> R.string.post_mood_taste
+        PostMood.PARTY -> R.string.post_mood_party
+        PostMood.MOVE -> R.string.post_mood_move
+        PostMood.WALK -> R.string.post_mood_walk
+        PostMood.LEARN -> R.string.post_mood_learn
+        PostMood.SEE -> R.string.post_mood_see
+        PostMood.KIDS -> R.string.post_mood_kids
+    }
+)

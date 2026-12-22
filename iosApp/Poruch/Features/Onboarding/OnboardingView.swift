@@ -10,6 +10,8 @@ struct OnboardingView: View {
     /// Локально, а не зі стану: дорога має змінитись у той самий кадр, що й дотик.
     @State private var purpose: Purpose?
     @State private var askPush = false
+    /// Найближчий дайджест обраного міста — перше сповіщення на кроці «Сповіщення».
+    @State private var digest: WeekendDigest?
     @State private var templates = OnboardingAnswers.companion.Initial.templates
     @State private var seats = Int(OnboardingAnswers.companion.Initial.seats)
     @State private var addressHidden = OnboardingAnswers.companion.Initial.addressHidden
@@ -143,11 +145,13 @@ struct OnboardingView: View {
                     NotificationPermission.request { granted in
                         if granted { PushDelegate.registerIfAllowed() }
                         model.app.onboardingStep(step: .push, detail: granted ? "on" : "off")
+                        model.app.digestPromptAnswered(granted: granted, from: "onboarding")
                         finish()
                     }
                 }
                 Button(Copy.onboarding_push_later) {
                     model.app.onboardingStep(step: .push, detail: "later")
+                    model.app.digestPromptLater(from: "onboarding")
                     finish()
                 }
                 .font(PoruchFont.ticket(18)).foregroundStyle(Palette.inkSecondary)
@@ -566,6 +570,7 @@ struct OnboardingView: View {
             Text(text).font(PoruchFont.ticket(19)).fixedSize(horizontal: false, vertical: true).padding(.top, 14)
             PushStack(notes: pushNotes(role)).padding(.horizontal, -4).padding(.top, 24)
         }
+        .task { digest = try? await model.app.nextDigest() }
         .foregroundStyle(PanelTone.yellow.text)
         .padding(.horizontal, 20).padding(.top, 26)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -578,7 +583,7 @@ struct OnboardingView: View {
         if role == .find {
             let artist = artists.values.first?.name ?? model.root.popularArtists?.first?.name
             let inCity = HomeLocation.companion.where(city: model.root.cityName)
-            return [
+            return (digest.map { [PushNote($0)] } ?? []) + [
                 PushNote(category: .comedy, tag: Copy.onboarding_push_tag_soon, title: categoryName(.comedy), body: Copy.onboarding_push_soon),
                 PushNote(category: .art, tag: Copy.onboarding_push_tag_change, title: Copy.onboarding_push_moved_title, body: Copy.onboarding_push_moved)
             ] + (artist.map { name in

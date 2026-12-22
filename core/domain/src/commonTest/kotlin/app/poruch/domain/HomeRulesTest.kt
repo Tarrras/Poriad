@@ -287,4 +287,61 @@ class HomeRulesTest {
         assertTrue(HomeRules.company(listOf(entry("a", 0))).isEmpty(), "nobody — no rail")
         assertEquals(HomeRules.COMPANY_MAX, HomeRules.company((1..20).map { entry("e$it", 1) }).size)
     }
+
+    @Test fun postsAreRadarAnnouncementsSoonestFirst() {
+        fun entry(id: String, at: String, source: String? = EventIndexEntry.ORGANIZER_SOURCE) =
+            EventIndexEntry(id, 0.0, 0.0, EventCategory.FOOD, at, zone, id, EventOrigin.IMPORT, source = source)
+        val index = listOf(entry("late", "2026-12-27T16:00:00Z"), entry("afisha", "2026-12-22T16:00:00Z", source = "concert_ua"),
+            entry("soon", "2026-12-22T16:00:00Z"), entry("company", "2026-12-23T16:00:00Z"))
+        assertEquals(listOf("soon", "late"), HomeRules.posts(index, skip = setOf("company")).map { it.id })
+        assertEquals(20, HomeRules.posts((1..20).map { entry("e$it", "2026-12-22T10:00:00Z") }).size)
+    }
+
+    @Test fun postsLeadWithTheVisitorsGenresThenTakeOneOfEachGenreInTurn() {
+        fun entry(id: String, category: EventCategory, day: Int) = EventIndexEntry(id, 0.0, 0.0, category,
+            "2026-12-${day}T16:00:00Z", zone, id, EventOrigin.IMPORT, source = EventIndexEntry.ORGANIZER_SOURCE)
+        val index = listOf(entry("art1", EventCategory.ART, 22), entry("art2", EventCategory.ART, 23), entry("art3", EventCategory.ART, 24),
+            entry("games1", EventCategory.GAMES, 25), entry("games2", EventCategory.GAMES, 26), entry("food1", EventCategory.FOOD, 27))
+        assertEquals(listOf("art1", "games1", "food1", "art2", "games2", "art3"), HomeRules.posts(index).map { it.id },
+            "without interests the first cards show every genre")
+        assertEquals(listOf("food1", "art1", "games1", "art2", "games2", "art3"), HomeRules.posts(index, listOf(EventCategory.FOOD)).map { it.id },
+            "the one tasting comes first for someone who chose food")
+    }
+
+    @Test fun postMoodsGroupByWhatYouWouldDoThereWithYourTastesFirst() {
+        fun entry(id: String, category: EventCategory, title: String, day: Int) = EventIndexEntry(id, 0.0, 0.0, category,
+            "2026-12-${day}T16:00:00Z", zone, title, EventOrigin.IMPORT, source = EventIndexEntry.ORGANIZER_SOURCE)
+        val index = listOf(
+            entry("clay", EventCategory.ART, "Кіновечір з ліпкою з глини: «Клаус»", 29),
+            entry("collage", EventCategory.ART, "Колажування карти бажань", 27),
+            entry("class", EventCategory.ART, "Арт-майстер-клас «Картина бажання»", 28),
+            entry("lecture", EventCategory.ART, "Лекція «Жінка і таємниця каменю»", 26),
+            entry("burlesque", EventCategory.ART, "Burlesque Show", 26),
+            entry("after", EventCategory.SOCIAL, "Afterparty «Новий рік»", 31),
+            entry("club", EventCategory.SOCIAL, "Письменницький клуб Odesa Unmuted: Ugly Sweater Party", 23),
+            entry("football", EventCategory.SPORT, "Футбольний вечір: Англійська Премʼєр-ліга", 27),
+            entry("kutia", EventCategory.FOOD, "«Від Дунаю до Бога»: кутя з істориком", 25),
+            entry("kids", EventCategory.KIDS, "Майстер-клас для малюків", 24),
+            entry("standup", EventCategory.COMEDY, "Вюсал Талибов: сольна перевірка", 26))
+        val moods = HomeRules.postMoods(index)
+        assertEquals(listOf("collage", "class", "clay"), moods.first().entries.map { it.id }, "the biggest mood leads, soonest first")
+        assertEquals(PostMood.HANDS, moods.first().mood)
+        assertEquals(
+            mapOf("lecture" to PostMood.LEARN, "burlesque" to PostMood.PARTY, "after" to PostMood.PARTY, "club" to PostMood.TALK,
+                "football" to PostMood.SEE, "kutia" to PostMood.TASTE, "kids" to PostMood.KIDS, "standup" to PostMood.LAUGH),
+            index.drop(3).associate { it.id to PostMood.of(it) })
+        assertEquals(PostMood.TASTE, HomeRules.postMoods(index, listOf(EventCategory.FOOD)).first().mood, "a food lover sees the tasting first")
+    }
+
+    @Test fun genreTilesCountTheWeekAheadAndGoAwayOnceTasteIsKnown() {
+        fun entry(id: String, category: EventCategory, day: Int) = EventIndexEntry(id, 0.0, 0.0, category,
+            "2026-12-${day}T16:00:00Z", zone, id, EventOrigin.IMPORT)
+        val now = Instant.parse("2026-12-21T12:00:00Z")
+        val index = listOf(entry("m1", EventCategory.MUSIC, 22), entry("m2", EventCategory.MUSIC, 23), entry("a1", EventCategory.ART, 24),
+            entry("later", EventCategory.COMEDY, 29), entry("kids", EventCategory.KIDS, 22), entry("past", EventCategory.SPORT, 20))
+        assertEquals(listOf(EventCategory.MUSIC to 2, EventCategory.ART to 1), HomeRules.genres(index, Taste(), now),
+            "a week ahead, without kids nobody chose and without what has passed")
+        val many = Taste(interests = listOf(EventCategory.MUSIC, EventCategory.ART, EventCategory.COMEDY))
+        assertEquals(emptyList(), HomeRules.genres(index, many, now), "three interests are enough")
+    }
 }

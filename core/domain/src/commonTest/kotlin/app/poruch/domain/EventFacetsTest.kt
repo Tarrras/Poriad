@@ -81,6 +81,14 @@ class EventFacetsTest {
         assertFalse(afisha.copy(canonicalUrl = " ").hasSource)
     }
 
+    @Test fun onlyAnInstagramPostIsAVenueAnnouncement() {
+        assertTrue(Listing("Instagram", "https://www.instagram.com/p/DgNyJogoX53/").fromInstagram)
+        assertTrue(Listing("Instagram", "https://instagram.com/p/1/").fromInstagram)
+        assertFalse(afisha.fromInstagram)
+        assertFalse(Listing("X", "https://evil.example/?u=https://www.instagram.com/p/1/").fromInstagram)
+        assertFalse(Listing("Instagram", null).fromInstagram)
+    }
+
     @Test fun listingStatesDriveTheStubAndTheTicketButton() {
         val cancelled = base(listing = afisha.copy(state = ListingState.CANCELLED))
         val postponed = base(listing = afisha.copy(state = ListingState.POSTPONED))

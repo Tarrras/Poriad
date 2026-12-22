@@ -271,6 +271,11 @@ internal class DiscoveryEngine(
         load(ids)?.let(cardsJob::set)
     }
 
+    /** Без скасування чужих: «Підбірка» довантажує свої картки поруч із мапою. */
+    fun fetchCards(ids: List<String>) {
+        load(ids)
+    }
+
     /** Запит за тими самими id не скасовуємо: безумовний `cancel()` губив повільну відповідь саме при перемиканні дати. */
     fun prefetch(ids: List<String>) {
         if (sessionsJob?.isActive == true && sessionsWanted.containsAll(ids)) return

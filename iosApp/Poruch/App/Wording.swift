@@ -110,6 +110,27 @@ extension AppMessage {
 }
 
 extension Listing {
-    /// Подія з кабінету без запису — «Організатор», а не «Афіша».
-    var badge: String { byOrganizer ? Copy.organizer_badge(sourceName) : Copy.listing_badge(sellerNames) }
+    /// Подія з кабінету без запису — «Організатор», а не «Афіша»; анонс з Instagram — «Від людей».
+    var badge: String {
+        fromInstagram ? Copy.from_people : byOrganizer ? Copy.organizer_badge(sourceName) : Copy.listing_badge(sellerNames)
+    }
+}
+
+extension PostMood {
+    var title: String {
+        switch self {
+        case .hands: Copy.post_mood_hands
+        case .laugh: Copy.post_mood_laugh
+        case .listen: Copy.post_mood_listen
+        case .talk: Copy.post_mood_talk
+        case .play: Copy.post_mood_play
+        case .taste: Copy.post_mood_taste
+        case .party: Copy.post_mood_party
+        case .move: Copy.post_mood_move
+        case .walk: Copy.post_mood_walk
+        case .learn: Copy.post_mood_learn
+        case .kids: Copy.post_mood_kids
+        default: Copy.post_mood_see
+        }
+    }
 }

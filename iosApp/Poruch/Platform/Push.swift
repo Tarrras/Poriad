@@ -2,6 +2,10 @@ import UIKit
 import UserNotifications
 import Shared
 
+/// Дайджест і `winback` ведуть на «Підбірку»: її `DigestPeriod.key` їде шляхом події з цим префіксом, як квиток гаманця;
+/// у дайджесту сервера за ним через «:» — id набору.
+let collectionPrefix = "collection:"
+
 /// Симулятор на Apple silicon отримує справжні APNs-токени.
 final class PushDelegate: NSObject, UIApplicationDelegate {
     /// Делегат створюється раніше за `AppModel`, а токен APNs може прийти ще раніше: тримаємо його до появи стору.
@@ -34,7 +38,9 @@ final class PushDelegate: NSObject, UIApplicationDelegate {
 
     static func opened(reason: String) { metric { $0.pushOpened(reason: reason) } }
 
-    static func digestOpened(week: Int32) { metric { $0.digestOpened(id: week) } }
+    static func digestOpened(id: Int32, period: String) { metric { $0.digestOpened(id: id, period: period) } }
+
+    static func digestPushOpened(kind: String, angle: String) { metric { $0.digestPushOpened(kind: kind, angle: angle) } }
 
     static func winbackOpened(step: Int32) { metric { $0.winbackOpened(step: step) } }
 
@@ -53,7 +59,8 @@ final class PushDelegate: NSObject, UIApplicationDelegate {
     static func reportPermission() {
         UNUserNotificationCenter.current().getNotificationSettings { settings in
             let allowed = settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
-            DispatchQueue.main.async { PushDelegate.app?.notificationsAllowed(allowed: allowed) }
+            let quiet = settings.authorizationStatus == .provisional
+            DispatchQueue.main.async { PushDelegate.app?.notificationsAllowed(allowed: allowed, quiet: quiet) }
         }
     }
 

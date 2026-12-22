@@ -376,6 +376,7 @@ struct DigestPreference: View {
     @EnvironmentObject var model: AppModel
     @State private var allowed = false
     @State private var denied = false
+    @State private var belling = false
 
     private var enabled: Binding<Bool> {
         Binding(
@@ -398,9 +399,13 @@ struct DigestPreference: View {
                 SettingLabel(title: Copy.digest, note: denied ? nil : Copy.digest_note)
             }
             .tint(Palette.settingsOn)
+            if enabled.wrappedValue {
+                BellPill(bells: model.state?.digestBells ?? [], fill: Palette.surfaceMuted) { belling = true }
+            }
             if denied { NotificationsDenied() }
         }
         .settingRow()
+        .sheet(isPresented: $belling) { BellSheet(app: model.app, period: nil, allowed: true) }
         .notificationsDenied($denied, allowed: $allowed)
     }
 }

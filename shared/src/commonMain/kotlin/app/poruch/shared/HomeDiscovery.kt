@@ -232,8 +232,12 @@ internal class HomeDiscovery(
         val rooms = index.filter { it.isCommunity && it.roomHasSeats }.take(DiscoveryRules.HOME_ROOM_CARDS)
         val city = curated(index)
         return (suggested.take(DiscoveryRules.FIRST_CARDS) + city.take(DiscoveryRules.FIRST_CARDS) + rooms + timed(city) + onDay(city) +
-                HomeRules.company(index) + results.take(DiscoveryRules.FIRST_CARDS)).map { it.id }.distinct()
+                HomeRules.company(index) + posts(index) + results.take(DiscoveryRules.FIRST_CARDS)).map { it.id }.distinct()
     }
+
+    /** Анонси для плиток настроїв і перша картка кожного настрою: за межею шматка плитка все одно має віяло. */
+    private fun posts(index: List<EventIndexEntry>) =
+        HomeRules.posts(index, store.value.taste.interests).let { it.take(HomeRules.POSTS_PAGE) + it.distinctBy(PostMood::of) }
 
     fun reset() { cardsJob.cancel(); timeJob.cancel(); dayJob.cancel() }
 

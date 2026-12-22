@@ -13,7 +13,11 @@ class LocalDeviceTouch(private val database: PoruchDatabase) : DeviceTouchStore 
             json["token"]?.jsonPrimitive?.contentOrNull ?: return null,
             json["city"]?.jsonPrimitive?.contentOrNull,
             json["interests"]?.jsonArray?.map { it.jsonPrimitive.content } ?: return null,
-            json["at"]?.jsonPrimitive?.longOrNull ?: return null
+            json["at"]?.jsonPrimitive?.longOrNull ?: return null,
+            json["slots"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty(),
+            json["quiet"]?.jsonPrimitive?.booleanOrNull == true,
+            json["served"]?.jsonPrimitive?.booleanOrNull == true,
+            json["bells"]?.jsonArray?.mapNotNull { it.jsonPrimitive.intOrNull }.orEmpty()
         )
     }
 
@@ -21,7 +25,10 @@ class LocalDeviceTouch(private val database: PoruchDatabase) : DeviceTouchStore 
         val payload = touch?.let {
             buildJsonObject {
                 put("token", it.token); put("city", it.city); put("at", it.at)
+                put("quiet", it.quiet); put("served", it.served)
                 putJsonArray("interests") { it.interests.forEach { key -> add(key) } }
+                putJsonArray("slots") { it.slots.forEach { key -> add(key) } }
+                putJsonArray("bells") { it.bells.forEach { stop -> add(stop) } }
             }.toString()
         } ?: "{}"
         database.cacheQueries.writeDevice(KEY, payload)

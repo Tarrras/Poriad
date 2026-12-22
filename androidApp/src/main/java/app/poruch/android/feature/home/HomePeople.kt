@@ -10,6 +10,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -61,11 +71,20 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import app.poruch.android.R
+import app.poruch.shared.PostMoodTile
+import app.poruch.domain.PostMood
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.animateContentSize
 import app.poruch.android.feature.editor.label
 import app.poruch.android.ui.*
 import app.poruch.domain.Countdown
@@ -347,11 +366,11 @@ private fun FanDot(on: Boolean, paint: Color) {
     )
 }
 
-/** «N зустрічі збирають зараз»: число з індексу міста, те саме, що на мапі з «Від людей». */
+/** «N зустрічі збирають зараз»: число з індексу міста, те саме, що на мапі з «Від людей». [plural] — інший підпис до числа. */
 @Composable
-internal fun PeopleCount(rooms: Int, modifier: Modifier = Modifier) {
+internal fun PeopleCount(rooms: Int, modifier: Modifier = Modifier, plural: Int = R.plurals.home_people_count) {
     val colors = Poruch.colors
-    val text = pluralStringResource(R.plurals.home_people_count, rooms, rooms)
+    val text = pluralStringResource(plural, rooms, rooms)
     Row(
         modifier.clearAndSetSemantics { contentDescription = "$rooms " + text.replace('\n', ' '); heading() },
         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -432,3 +451,258 @@ internal fun PeopleTicket(event: Event, company: Int?, modifier: Modifier = Modi
         }
     }
 }
+
+
+/**
+ * «N анонсів від закладів і людей» і плитки настроїв ([HomeScreenState.postMoods]): віяло трьох найближчих оголошень,
+ * дієслово, скільки, від якої ціни й коли найближче. Відкрита плитка розгортає [rail] одразу під своїм рядком.
+ */
+@Composable
+internal fun PostMoods(
+    tiles: List<PostMoodTile>, open: PostMood?, count: Int, modifier: Modifier = Modifier,
+    onSelect: (PostMood) -> Unit, rail: @Composable () -> Unit
+) {
+    val perRow = if (LocalDensity.current.fontScale > 1.3f) 1 else 2
+    Column(
+        modifier.then(if (Poruch.reducedMotion) Modifier else Modifier.animateContentSize()),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        PeopleCount(count, Modifier.padding(horizontal = Spacing.page).padding(bottom = 6.dp), plural = R.plurals.home_posts_count)
+        tiles.chunked(perRow).forEach { row ->
+            Row(Modifier.padding(horizontal = Spacing.page).height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                row.forEach { tile -> PostMoodCard(tile, tile.mood == open, Modifier.weight(1f).fillMaxHeight()) { onSelect(tile.mood) } }
+                repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+            if (row.any { it.mood == open }) rail()
+        }
+    }
+}
+
+@Composable
+private fun PostMoodCard(tile: PostMoodTile, open: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val colors = Poruch.colors
+    val words = dateWords()
+    val name = tile.mood.title()
+    val price = if (tile.free) stringResource(R.string.post_mood_free)
+        else tile.priceFrom?.let { stringResource(R.string.listing_price_from, it.toInt().toString()) }
+    val first = listOfNotNull(pluralStringResource(R.plurals.post_mood_count, tile.count, tile.count), price).joinToString(" · ")
+    val nearest = tile.fan.firstOrNull()?.let { stubParts(it, words, medium = true) }
+        ?.let { (time, day) -> stringResource(R.string.post_mood_nearest, day.lowercase(), time) }
+    val meta = listOfNotNull(first, nearest).joinToString("\n")
+    val spread by animateFloatAsState(
+        if (open) 1.5f else 1f, if (Poruch.reducedMotion) snap() else spring(dampingRatio = 0.6f, stiffness = 380f), label = "fan"
+    )
+    val shape = RoundedCornerShape(22.dp)
+    Column(
+        modifier
+            .clip(shape)
+            .background(colors.surface)
+            .border(if (open) 2.dp else 1.dp, if (open) colors.ink else colors.hairline, shape)
+            .pressable(shape = shape, onClick = onClick)
+            .clearAndSetSemantics {
+                contentDescription = "$name, ${meta.replace("\n", ", ")}"
+                role = Role.Button
+                selected = open
+                onClick { onClick(); true }
+            }
+            .padding(start = 14.dp, end = 14.dp, top = 18.dp, bottom = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        MoodFan(tile.fan.take(3), spread, Modifier.fillMaxWidth().height(112.dp))
+        Text(name, style = heavy(22f), color = colors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(meta, style = PoruchType.caption, color = colors.inkSecondary)
+    }
+}
+
+/** Віяло: найближче оголошення спереду з назвою, наступні за ним розходяться ширше, коли плитка відкрита. */
+@Composable
+private fun MoodFan(cards: List<Event>, spread: Float, modifier: Modifier) {
+    val angles = when (cards.size) { 1 -> listOf(0f); 2 -> listOf(-6f, 10f); else -> listOf(0f, -12f, 12f) }
+    val flyer = RoundedCornerShape(4.dp)
+    Box(modifier, contentAlignment = Alignment.Center) {
+        cards.forEachIndexed { index, event ->
+            val paint = ticketStub(event)
+            Column(
+                Modifier
+                    .zIndex(if (index == 0) 1f else 0f)
+                    .size(72.dp, 96.dp)
+                    .graphicsLayer { transformOrigin = TransformOrigin(0.5f, 1.2f); rotationZ = angles[index] * spread }
+                    .shadow(2.dp, flyer)
+                    .background(Paper.face, flyer)
+            ) {
+                Box(Modifier.fillMaxWidth().height(24.dp).background(paint))
+                if (index == 0) {
+                    Text(
+                        event.cardTitle, Modifier.padding(start = 6.dp, end = 6.dp, top = 5.dp), style = heavy(10f, 11f), color = Paper.print,
+                        maxLines = 4, overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Рейка оголошень відкритого настрою ([HomeScreenState.posts]); дійшовши до краю, просить наступні картки. */
+@Composable
+internal fun PostsRail(
+    posts: List<Event>, saved: List<String>, onMore: () -> Unit, onSave: (String) -> Unit, onOpen: (String) -> Unit
+) {
+    LaunchedEffect(Unit) { onMore() }
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = Spacing.page, vertical = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        itemsIndexed(posts, key = { _, event -> event.id }) { index, event ->
+            if (index == posts.lastIndex) LaunchedEffect(posts.size) { onMore() }
+            PostFlyer(event, if (index % 2 == 0) -1.6f else 1.3f, event.id in saved, { onSave(event.id) }) { onOpen(event.id) }
+        }
+    }
+}
+
+private const val FLYER_TABS = 6
+
+/**
+ * Анонс закладу чи людей з Instagram: оголошення з дошки з відривними язичками фарби жанру.
+ * Відірвав язичок «Хочу» — подія збережена, на оголошенні штамп; ще раз — язичок на місці.
+ */
+@Composable
+internal fun PostFlyer(
+    event: Event, tilt: Float, saved: Boolean, onSave: () -> Unit, modifier: Modifier = Modifier, onClick: () -> Unit
+) {
+    val words = dateWords()
+    val (time, day) = remember(event, words) { stubParts(event, words, medium = true) }
+    val paint = ticketStub(event)
+    val print = ticketPrint(event)
+    val canvas = Poruch.colors.canvas
+    val tape = Paper.tape
+    val reduced = Poruch.reducedMotion
+    val own = remember(event.id) { event.id.sumOf { it.code } % FLYER_TABS }
+    // Язичок, який людина відірвала сама; збережене раніше — свій для кожної події.
+    var torn by remember(event.id) { mutableStateOf<Int?>(null) }
+    var hits by remember(event.id) { mutableIntStateOf(0) }
+    val gone = if (saved) torn ?: own else null
+    val tear = { index: Int ->
+        if (!saved) { torn = index; hits++ }
+        onSave()
+    }
+    val label = ticketA11yLabel(event)
+    val genre = stringResource(categoryLabel(event.category))
+    val saveLabel = stringResource(if (saved) R.string.unsave else R.string.save)
+    val tab = stringResource(R.string.post_tab).uppercase()
+    val stamp = stringResource(R.string.post_stamp)
+    // Росте з шрифтом: на великому назва не вміщалась би.
+    val scale = LocalDensity.current.fontScale.coerceIn(1f, 1.6f)
+    Column(
+        modifier
+            .width(if (scale > 1.3f) 280.dp else 216.dp)
+            .height((268 * scale).dp)
+            .graphicsLayer { rotationZ = tilt }
+            .drawWithContent {
+                drawContent()
+                rotate(-tilt * 2.5f, pivot = Offset(size.width / 2, 0f)) {
+                    drawRect(tape, Offset(size.width / 2 - 29.dp.toPx(), -10.dp.toPx()), Size(58.dp.toPx(), 20.dp.toPx()))
+                }
+            }
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .ticketSemantics({ label }, onClick)
+                .pressable(role = null, onClick = onClick)
+        ) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .background(Paper.face, RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
+                    .perforation(canvas, at = 0.dp, across = false, fromEnd = true, inset = 11.dp)
+                    .padding(start = 14.dp, end = 14.dp, top = 16.dp, bottom = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                GenreTag(genre, genrePaint(event.category), genrePrint(event.category), size = 12f)
+                Text(event.cardTitle, style = heavy(21f, 21.8f), color = Paper.print, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.weight(1f))
+                Text(event.placeLabel.uppercase(), style = stubWord(12f, Paper.printSoft), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BasicText(
+                        time, Modifier.alignBy(LastBaseline), maxLines = 1,
+                        style = PoruchType.numeral.copy(color = Paper.print, fontSize = 30.sp, lineHeight = 26.sp)
+                    )
+                    Text(day, Modifier.alignBy(LastBaseline), style = stubWord(12f, Paper.print), maxLines = 1)
+                }
+            }
+            if (saved) PaperStamp(stamp, key = hits, play = hits > 0, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp))
+        }
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(52.dp)
+                .clearAndSetSemantics {
+                    contentDescription = saveLabel
+                    role = Role.Button
+                    onClick { tear(torn ?: own); true }
+                },
+            horizontalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            repeat(FLYER_TABS) { index ->
+                val off by animateFloatAsState(
+                    if (index == gone) 1f else 0f, if (reduced) snap() else spring(dampingRatio = 0.72f, stiffness = 300f), label = "tab"
+                )
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .graphicsLayer {
+                            transformOrigin = TransformOrigin(0.5f, 0f)
+                            rotationZ = 16f * off
+                            translationY = 40.dp.toPx() * off
+                            alpha = 1f - off
+                        }
+                        .background(paint, RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp))
+                        .pressable(role = null, pressedScale = 1f) { tear(index) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(tab, Modifier.graphicsLayer { rotationZ = -90f }, style = stubWord(11f, print), maxLines = 1, softWrap = false)
+                }
+            }
+        }
+    }
+}
+
+@Preview(widthDp = 360)
+@Composable
+private fun PostsRailPreview() = PoruchTheme(dark = false) {
+    Box(Modifier.background(Poruch.colors.canvas).padding(vertical = Spacing.page)) {
+        PostsRail(
+            listOf(
+                PREVIEW_POST,
+                PREVIEW_POST.copy(id = "b", title = "Кіновечір з ліпкою з глини: «Клаус»", category = app.poruch.domain.EventCategory.ART)
+            ),
+            listOf("b"), {}, {}
+        ) {}
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 720)
+@Composable
+private fun PostMoodsDarkPreview() = PoruchTheme(dark = true) {
+    val clay = PREVIEW_POST.copy(id = "b", title = "Кіновечір з ліпкою з глини: «Клаус»", category = app.poruch.domain.EventCategory.ART)
+    Box(Modifier.background(Poruch.colors.canvas).padding(vertical = Spacing.page)) {
+        PostMoods(
+            listOf(
+                PostMoodTile(PostMood.HANDS, 7, listOf(clay, clay.copy(id = "c"), clay.copy(id = "d")), 300.0, false),
+                PostMoodTile(PostMood.PLAY, 3, listOf(PREVIEW_POST), 250.0, false),
+                PostMoodTile(PostMood.TALK, 4, listOf(PREVIEW_POST.copy(id = "t", category = app.poruch.domain.EventCategory.SOCIAL)), null, true)
+            ),
+            PostMood.PLAY, 26, onSelect = {}
+        ) { PostsRail(listOf(PREVIEW_POST), emptyList(), {}, {}) {} }
+    }
+}
+
+private val PREVIEW_POST = Event(
+    id = "preview", title = "«Святкова Наша гра» — квіз The Quiz", description = "", category = app.poruch.domain.EventCategory.GAMES,
+    city = "Одеса", address = "Ресторан Black Sea, Дерибасівська, 1", startsAt = "2026-12-21T17:00:00Z", endsAt = "2026-12-21T19:00:00Z",
+    timeZone = "Europe/Kyiv", status = app.poruch.domain.EventStatus.PUBLISHED, latitude = 46.48, longitude = 30.73
+)
+

@@ -44,7 +44,7 @@ Rules
 | [Time.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Time.kt) | `zoneOf(id)`: the time zone with a one-entry cache (all events share one zone) and a fallback to the device zone. Use it instead of `TimeZone.of` in rules that run per event. |
 | [Taste.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Taste.kt) | Onboarding answers (`Taste`, `TimeSlot`, `Crowd`, `Taste.purpose`) and `TasteRanking`. `Taste.ranksLike` says whether two answers give the same order (interests, times, crowd): only then is the city re-ranked. |
 | [Onboarding.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Onboarding.kt) | «Що вас сюди привело?»: `Purpose` (find, first meetup, host, organize; only `FIND` ends on the home screen), `OnboardingStep`, `Frequency` (only weekly offers the cabinet series; `previewDates` / `previewEveryDays` are the dates drawn under the choice: 12 weekly, 3 every 28 days, 1), `OrganizerKind`, `CreateStart` (template, seats, address hidden, approval for the editor after onboarding; no recurrence — the series lives only in the site cabinet; `applyTo(capacity, addressHidden, approvalRequired)` gives the new draft's `DraftStart`: the editor picks the template at once, as a tap would, then sets the answer's seats over the template's, and the answers only switch the hidden address and approval on, never off), `CityChoice` (how «Де шукаємо?» was answered: located, picked a city with events, searched another, kept the default; only for analytics), and `OnboardingFlow`: the steps of each road (the seeker's road until a purpose is picked; every road asks for the city right after the purpose, so districts and artists on the follow step are that city's; follow only with artists or districts; push only if not yet allowed), first-meetup seats 3/4/6/8 with 4 by default, and `interestsOf(templates)` — what a host gathers becomes their interests; `toggle` (one template for a first meetup, several for a host); `firstStep(taste)` (someone who already answered starts at the purpose); `districts(all)` (the follow step lists districts with borders, by name). `OnboardingAnswers.from(taste)` starts a retake from the saved taste without cinema while its tile is hidden. `OnboardingAnswers` holds the raw answers; its `allInterests`, `start` and `detail(step)` (analytics) are the only place these are decided. Why the roads differ: [docs/audience-2026-12.md](../audience-2026-12.md). |
-| [Reminders.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Reminders.kt) | Local reminders (`ReminderRules`) and the weekday/weekend digest ladder (`DigestRules`). |
+| [Reminders.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Reminders.kt) | Local reminders (`ReminderRules`) and the digest ladder (`DigestRules`); the bells themselves are in [DigestBell.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/DigestBell.kt). |
 | [Wallet.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Wallet.kt) | Phone tickets: `WalletTicket`, text parser `TicketReader`, `TicketMatch` to a listing session. |
 | [MyEvents.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/MyEvents.kt) | "My events" tabs and sections (`MyEventsRules.board`). |
 | [Live.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Live.kt) | Live scenes shared with the site: `Event.countdown` and `Event.isUnderway` / `EventIndexEntry.isUnderway` (one "on now" rule: start to end, two hours without an end), `Countdown.TICKET_DAYS` (the big ticket counts days a week ahead), `CatchWindow` (the map's «Встигнути з» bar: next 10 minutes to 23:30), seat dots `SeatLayout`, ticket readiness `DraftPart` (`ready` takes a `List`, so Swift sees `[DraftField]`). |
@@ -107,12 +107,24 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
   gives it the badge "Організатор · name" instead of "Афіша · sellers" (`Listing.badge()` / `Listing.badge` in each app's
   `Wording`).
 - On an equal score the organizer's own announcement (`firsthand`: index source `instagram`, imported from the
-  organizer's Instagram with consent) goes before a listing, then time decides. Taste still wins: a higher-scored
+  venue's or club's Instagram, with or without consent) goes before a listing, then time decides. Taste still wins: a higher-scored
   listing stays above it.
   Weights: interest 40, free time slot 25, crowd size 15, room with free seats 10, someone looking for company 10,
   soon (fades over 72 h) up to 10. The time key of an event already underway is "now", matching the server's
   `greatest(starts_at, now())`. Sorting is stable; do not add a secondary `startsAt` key (a long run would jump to
   the top again).
+- "For you" (`TasteRanking.matches`, which feeds `suggestedIndex`, the deck and the digest lead): chosen subjects are a
+  filter and the time slot only adds points. Without subjects the time slot decides. Until 20.12 a time match alone
+  was enough, so an evening play counted as "for you" for someone who picked food and evenings, and the deck filled
+  up with theatre. The deck has no "whole city" fallback: fewer than `DeckRules.MIN` matches means no deck.
+- Felt taste (`TasteRanking.felt`, `Taste.with`): a genre with `FELT_MIN` = 2 or more saves or "going" counts as an
+  interest for the digest push, «Підбірка» and its entry on Home (`AppState.feltTaste` in shared), so the push and the screen
+  give the same number. It is never stored or sent to the server, and the city ranking, deck and map ignore it.
+- `Listing.fromInstagram`: the listing's canonical URL is an Instagram post (source `instagram`, often placed without
+  the venue's consent). Detail shows "Це ваша подія?" with a mail to `hello@poriad.app`, and the main button reads
+  "Анонс в Instagram" instead of "Купити квиток". The site page does the same (`INSTAGRAM` in `worker/index.mjs`).
+  Its badge (`Listing.badge` in both apps' `Wording`, `sourceNote` on the site) reads "Від людей", not
+  "Афіша · Instagram": the radar picks up events that people and small venues post themselves.
 - Cinema and kids categories are curated only for people who chose them (hundreds of sessions a day would flood
   every list); map, category filter and search still show them (`Taste.curates`).
 - Imported listings never get room points (no capacity), which keeps imports as background behind people's events.
@@ -123,7 +135,19 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
   (`HomePresenter`) holds the people rail: every open room of the city, a pinned one first, then interests, your own
   included, so the list matches `openRooms` (which is never smaller than the list: the map does not count rooms
   without a seat limit). Rooms past `PEOPLE_SECTION_MAX` are reached through "Усі N" on the map, not the feed. A
-  listing in the company rail leaves the feed, unless it is pinned.
+  listing in the company rail leaves the feed, unless it is pinned. Under the rooms the same world shows the radar's
+  Instagram announcements (`HomeRules.posts`: index entries with source `instagram`, all of them, soonest first,
+  minus the company rail; owner 21.12: «привернути увагу до подій від людей та закладів», «усі анонси в рейці»). They
+  stay in «Афіша» too. Owner 21.12: a visitor who does not know what they want gets bored after five dull titles, so
+  the posts come as mood tiles, not one long rail. `PostMood.of` picks a verb from title words first (ліпка, майстер-клас
+  → HANDS; лекція → LEARN; вечірка, бурлеск → PARTY; трансляція, ліга → SEE), then from the genre; KIDS stays KIDS.
+  `HomeRules.postMoods` groups the posts: moods with the visitor's interests first, then bigger ones, soonest first
+  inside. `HomePresenter` turns each group into a `PostMoodTile` (the three soonest listed cards for the fan, the count,
+  `priceFrom` only when every card of the mood is loaded, `free` when one of them is free); a mood with no listed card
+  yet has no tile. `selectPostMood` opens one mood (the same one again closes it); only then `posts` holds its listed
+  cards, up to the first card not yet loaded. `HomeDiscovery` preloads `POSTS_PAGE` (48) posts plus the first of each
+  mood. `nextPosts` is the next `POSTS_PAGE` ids without cards: of the open mood, or of all posts while none is open, so
+  the tiles learn their prices; the apps pass it to `loadCards`. `postCount` counts every post, loaded or not.
   The "Yours" block has a budget of four rows shared by plans, waiting, deck, artist dates and
   "following".
 - Duplicates: only listings at the same point and the same minute, different sources, title similarity ≥ 0.55
@@ -163,11 +187,30 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
   One reminder per event, "going" wins over "saved". Guests get only saved reminders. At most 52 are scheduled
   because iOS keeps 64 local notifications per app and up to 8 go to digests.
 - Ticket reminders use ids prefixed `ticket:` and show the start time instead of "in an hour" (inexact Android alarms).
-- Digest: weekend digest on Thursday 18:00 about Friday 17:00 to Monday 00:00; weekday digest on Monday 17:00 about
-  Monday 17:00 to Friday 17:00, only if the person picked weekday slots. An event counts if any of its sessions falls
+- Digest ([digest-bell.md](../digest-bell.md)): one or two bells (`DigestBell`, 14 stops from Sunday evening to Sunday
+  morning, 10:00 or 18:00). A bell tells about everything after it up to the next bell or the end of Sunday
+  (`DigestPeriod.window`): an evening bell starts tomorrow, a morning one at 13:00 the same day. The person drags the bells
+  (`AppState.chosenBells`, stored as `device:digest_bells`); until then `DigestRules.bells` guesses from the free slots: Sunday
+  evening with weekday slots, Thursday evening otherwise. `private.bell_from` and `bell_period` mirror this on the server.
+  An event counts if any of its sessions falls
   in the window and in one of the person's free slots (Friday evening counts as weekend). Up to four weeks ahead, rewritten on every
-  open. Fewer than three events in a window means silence. Notification ids: weekend 1–4, weekdays 11–14 (old
-  builds knew only 1–4).
+  open. Fewer than three events in a window means silence. Notification ids: first bell 1–4, second 11–14
+  (`WeekendDigest.slot`); the period key travels in the notification, `periodOf(id)` is only for ones set by old builds.
+- Asking for the digest: `DigestAsks` allows three asks at least 14 days apart (`due`, `later`); an answer in the system
+  dialog is final (`settled`). One counter for the sheet, onboarding and the deck, stored as `device:digest_asks`.
+- Collection ([digest-screen.md](../digest-screen.md)): `DigestRules.collection(period, …)` is the push's set for the
+  window that is not over yet (`window`): same filters (`curates`, slots), so the screen never disagrees with the push.
+  Sessions that already started are dropped, rows group by local day, empty edge days are trimmed, middle ones stay.
+  The lead is recomputed with `lead()`; nothing left in this window opens the next one. Weekdays without chosen weekday
+  slots count weekday evenings. `DigestCollection.compact` (more than `FULL_DAYS` = 4 days) switches the day strip to
+  weekday letters.
+- Server digest set ([digest-angles.md](../digest-angles.md)): `DigestRules.picked(set, …)` shows exactly the sessions the
+  push counted (`DigestSet.ids`) that are still ahead, matched through merged duplicates and session ids, even beyond the
+  window (`rare`, `fresh`). Fewer than `SET_DAYS_FROM` = 6 events or more than a week: no `days`. Nothing left: the
+  ordinary `collection` for the set's kind.
+- Genre tiles in «Афіша»: `HomeRules.genres` gives the city's
+  genres for the next seven days by count while the person has fewer than `GENRES_UNTIL` = 3 interests (chosen ones
+  stay among the tiles so they can be undone).
 - Deck: next seven days, no cinema, at most three of one category in a row, fewer than four events means no deck.
 
 ### Safety, legal, money

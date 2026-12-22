@@ -1,5 +1,6 @@
 package app.poruch.android.feature.onboarding
 
+import androidx.compose.ui.platform.LocalContext
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -612,7 +613,9 @@ private fun pushNotes(state: OnboardingState, role: Purpose): List<PushNote> {
         val where = state.city.chosen?.name?.let(HomeLocation::where)
         // Район, який людина обрала на «Стежити»; перший за абеткою — лише якщо не обрала жодного.
         val district = (state.districts.firstOrNull { it.id in state.pickedDistricts || it.id in state.followedDistricts } ?: state.districts.firstOrNull())?.shortName
+        val context = LocalContext.current
         return listOfNotNull(
+            state.digest?.let { digestNote(context, it) },
             PushNote(EventCategory.COMEDY, stringResource(R.string.onboarding_push_tag_soon), stringResource(R.string.comedy), stringResource(R.string.onboarding_push_soon)),
             PushNote(EventCategory.ART, stringResource(R.string.onboarding_push_tag_change), stringResource(R.string.onboarding_push_moved_title), stringResource(R.string.onboarding_push_moved)),
             artist?.let {

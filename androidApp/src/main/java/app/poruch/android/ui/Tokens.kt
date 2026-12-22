@@ -219,6 +219,8 @@ object Paper {
     val face = Color(0xFFFFF8EE)
     val print = Color(PRINT_DARK)
     val printSoft = Color(0xFF5A5248)
+    /** Малярний скотч на оголошенні «Від людей»: напівпрозорий крафт. */
+    val tape = Color(0xD1DED0B4)
     /** Остання година відліку й «почалось» на папері (рішення 4 плану). */
     val hot = Color(0xFFD41E6B)
     /** Черга за рискою. */

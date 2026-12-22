@@ -22,6 +22,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.poruch.android.R
+import app.poruch.android.feature.collection.BellPill
 import app.poruch.android.feature.onboarding.InkButton
 import app.poruch.android.feature.onboarding.QuietButton
 import app.poruch.android.ui.*
@@ -30,7 +31,7 @@ import app.poruch.domain.LegalLinks
 // Налаштування за шестірнею профілю (превʼю Settings): ті самі перемикачі, вихід тепер питає.
 
 @Composable
-fun SettingsScreen(state: ProfileState, onIntent: (ProfileIntent) -> Unit, onBack: () -> Unit) {
+fun SettingsScreen(state: ProfileState, onIntent: (ProfileIntent) -> Unit, onBell: () -> Unit, onBack: () -> Unit) {
     val colors = Poruch.colors
     Box(Modifier.fillMaxSize().background(colors.canvas)) {
         Column(
@@ -48,6 +49,7 @@ fun SettingsScreen(state: ProfileState, onIntent: (ProfileIntent) -> Unit, onBac
             Column(Modifier.padding(horizontal = Spacing.page).liveGroup()) {
                 Toggle(stringResource(R.string.digest), state.digest, { onIntent(ProfileIntent.SetDigest(it)) }) {
                     if (state.digestDenied) NotificationsDenied(onIntent) else Note(stringResource(R.string.digest_note))
+                    if (state.digest) BellPill(state.bells, onBell, Modifier.padding(top = Spacing.sm), colors.surfaceMuted)
                 }
                 if (state.signedIn) {
                     HairLine()

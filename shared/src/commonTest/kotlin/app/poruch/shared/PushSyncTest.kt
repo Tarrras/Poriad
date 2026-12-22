@@ -24,7 +24,13 @@ class PushSyncTest {
         override suspend fun release(token: String, userId: String) { failUnregister?.let { fail(it) }; released += token to userId }
         val touched = mutableListOf<Triple<String, String?, List<String>>>()
         val forgotten = mutableListOf<String>()
-        override suspend fun touchDevice(token: String, platform: PushPlatform, city: String?, interests: List<String>) { touched += Triple(token, city, interests) }
+        /** (слоти, тихий дозвіл) кожного дотику. */
+        val told = mutableListOf<Pair<List<String>, Boolean>>()
+        val bells = mutableListOf<List<Int>>()
+        var stores = true
+        override suspend fun touchDevice(
+            token: String, platform: PushPlatform, city: String?, interests: List<String>, slots: List<String>, bells: List<Int>, quiet: Boolean
+        ): Boolean { if (fail) fail(AppError.Network); this.bells += bells; touched += Triple(token, city, interests); told += slots to quiet; return stores }
         override suspend fun forgetDevice(token: String) { forgotten += token }
         val zoned = mutableListOf<List<String>>()
         val forgottenRadar = mutableListOf<String>()
@@ -97,6 +103,37 @@ class PushSyncTest {
         assertNull(devices.value)
         again.notificationsAllowed(false); runCurrent()
         assertEquals(2, tokens.forgotten.size, "забувати вже нічого")
+    }
+
+    @Test fun theServerTakesTheDigestOnlyWhenItStoredTheDevice() = runTest {
+        val tokens = Tokens().apply { stores = false }; val store = AppStore(AppState(), backgroundScope); val devices = Devices()
+        val sync = device(tokens, store, devices).also { it.start() }
+        sync.tokenChanged("t1", PushPlatform.IOS); sync.notificationsAllowed(true, quiet = true); runCurrent()
+        assertEquals(listOf(emptyList<String>() to true), tokens.told)
+        assertFalse(store.value.digestServed, "старий сервер чи відмова — дайджест лишається за телефоном")
+
+        tokens.stores = true
+        store.update { it.copy(taste = Taste(times = listOf(TimeSlot.WEEKEND_DAY, TimeSlot.WEEKDAY_EVENING))) }; runCurrent()
+        assertEquals(listOf("weekday_evening", "weekend_day") to true, tokens.told.last(), "вільний час — одразу")
+        assertTrue(store.value.digestServed)
+        assertTrue(devices.value!!.served)
+        sync.notificationsAllowed(true, quiet = false); runCurrent()
+        assertFalse(tokens.told.last().second, "згода замість тихого дозволу — теж одразу")
+        assertEquals(3, tokens.touched.size)
+
+        tokens.fail = true
+        store.update { it.copy(city = CityState("Біла Церква", 49.8, 30.1)) }; runCurrent()
+        assertTrue(store.value.digestServed, "збій мережі нічого не міняє: сервер і далі шле")
+        tokens.fail = false
+        sync.touch(); runCurrent()
+        assertFalse(store.value.digestServed, "для міста поза п'ятьма сервер набору не складе")
+
+        store.update { it.copy(city = CityState()) }; runCurrent()
+        assertTrue(store.value.digestServed)
+        store.update { it.copy(chosenBells = listOf(DigestBell(4))) }; runCurrent()
+        assertEquals(listOf(4), tokens.bells.last(), "пересунутий дзвоник — одразу")
+        store.update { it.copy(digestEnabled = false) }; runCurrent()
+        assertFalse(store.value.digestServed)
     }
 
     @Test fun aBackgroundProcessDoesNotTouch() = runTest {

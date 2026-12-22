@@ -1,6 +1,7 @@
 package app.poruch.domain
 
 import kotlin.time.Instant
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.toLocalDateTime
 
@@ -23,6 +24,12 @@ data class Taste(
     /** Кіно й дитяче — лише тим, хто їх обрав: інакше вони заливають добірки. Мапа, фільтр і пошук показують їх усім. */
     fun curates(category: EventCategory) =
         (category != EventCategory.CINEMA && category != EventCategory.KIDS) || category in interests
+
+    /** Обрані інтереси плюс жанри з дій ([TasteRanking.felt]); той самий об'єкт, коли нового нема. */
+    fun with(felt: List<EventCategory>): Taste {
+        val extra = felt.filterNot { it in interests }
+        return if (extra.isEmpty()) this else copy(interests = interests + extra)
+    }
 }
 
 /** Вільний час у місцевому часі події. [key] — у сховищі пристрою. */
@@ -110,10 +117,26 @@ object TasteRanking {
 
     fun <T : Rankable> matching(events: List<T>, taste: Taste): List<T> = events.filter { matches(it, taste) }
 
+    const val FELT_MIN = 2
+
+    /**
+     * Жанри, які людина показала ділом: [FELT_MIN] і більше закладок чи «Іду» одного жанру, найчастіші першими.
+     * Дайджест, «Підбірка» й вхід у неї рахують з ними, тож пуш і екран не розходяться. Порядок афіші й сервер їх не
+     * бачать.
+     */
+    fun felt(acted: List<EventCategory>): List<EventCategory> =
+        acted.filter { it != EventCategory.UNKNOWN }.groupingBy { it }.eachCount().filterValues { it >= FELT_MIN }
+            .entries.sortedByDescending { it.value }.map { it.key }
+
+    /** Обрані жанри — фільтр, час — лише бал. Інакше «вашою» ставала будь-яка вечірня вистава для того, хто обрав
+     *  вечори, і стос добивав театром (docs/flow-2026-12.md). Без жанрів — за часом. */
     fun matches(event: Rankable, taste: Taste): Boolean =
-        !event.isCancelled && taste.curates(event.category) && (event.category in taste.interests || slotOf(event) in taste.times)
+        !event.isCancelled && taste.curates(event.category) &&
+            if (taste.interests.isNotEmpty()) event.category in taste.interests else slotOf(event) in taste.times
 
     fun slotAt(at: Instant, zoneId: String): TimeSlot = slotOf(at.toLocalDateTime(zoneOf(zoneId)))
+
+    fun dayAt(at: Instant, zoneId: String): DayOfWeek = at.toLocalDateTime(zoneOf(zoneId)).dayOfWeek
 
     fun slotOf(event: Rankable): TimeSlot? {
         val local = event.startInstant?.toLocalDateTime(zoneOf(event.timeZone)) ?: return null

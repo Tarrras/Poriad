@@ -64,6 +64,8 @@ enum Palette {
     static let surfaceMuted = Color(light: 0xEEE8DC, dark: 0x302B24)
     static let canvas = Color(light: 0xF3EEE4, dark: 0x14110D)
     static let canvasTint = Color(light: 0xE9E3D6, dark: 0x1B1712)
+    /// Аркуш із квитками й дзвоником: уночі полотно злилося б із полотном екрана під ним.
+    static let sheet = Color(light: 0xF3EEE4, dark: 0x1B1712)
 
     static let shadowSpot = Color(light: 0x000000, dark: 0x000000, lightAlpha: 0.10, darkAlpha: 0.40)
     static let shadowAmbient = Color(light: 0x000000, dark: 0x000000, lightAlpha: 0.06, darkAlpha: 0.30)
@@ -94,8 +96,12 @@ enum Palette {
     static let paperInk = Color(light: 0x140F1F, dark: 0x140F1F)
     /// Другорядний друк на кремовому обличчі (місце, «Ваша зустріч»).
     static let paperInkSoft = Color(light: 0x5A5248, dark: 0x5A5248)
+    /// Малярний скотч на оголошенні «Від людей»: напівпрозорий крафт, однаковий в обох темах.
+    static let tape = Color(light: 0xDED0B4, dark: 0xDED0B4, lightAlpha: 0.82, darkAlpha: 0.82)
     /// Тиха кнопка на кремовому обличчі («Відхилити»).
     static let paperMuted = Color(light: 0xEFE6D6, dark: 0xEFE6D6)
+    /// Папір під неактивним дзвоником.
+    static let paperDim = Color(light: 0xF9F3E8, dark: 0x4A4238)
     /// Лінія-заглушка тексту на кремовому обличчі.
     static let paperRule = Color(light: 0xE6DDCB, dark: 0xE6DDCB)
     /// Чорнила зароблених штампів по черзі (`Stamp.inks` на Android).

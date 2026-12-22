@@ -57,6 +57,7 @@ sealed interface DetailIntent {
     data object OpenInMaps : DetailIntent
     data object OpenMap : DetailIntent
     data object OpenSource : DetailIntent
+    data object Claim : DetailIntent
     data class OpenSeller(val offer: Offer, val from: String) : DetailIntent
     data object PromoCopied : DetailIntent
     data class BoughtPromptAnswered(val saved: Boolean, val ticket: Boolean = false) : DetailIntent
@@ -99,6 +100,7 @@ sealed interface DetailEffect {
     data class OpenShelter(val shelter: Shelter) : DetailEffect
     data class ShareCompanion(val parent: Event, val companionId: String) : DetailEffect
     data class OpenLink(val url: String) : DetailEffect
+    data class Claim(val id: String) : DetailEffect
     data class OpenMap(val id: String) : DetailEffect
     data class OpenChat(val id: String, val thread: String? = null) : DetailEffect
     data class OpenEvent(val id: String) : DetailEffect

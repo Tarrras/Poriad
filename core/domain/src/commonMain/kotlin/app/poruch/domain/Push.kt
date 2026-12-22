@@ -9,8 +9,14 @@ interface PushTokens {
     /** Без сесії (роль anon): ключа доступу для повтору зберігати не треба. Токен уже в іншого акаунта — сервер нічого не чіпає. */
     suspend fun release(token: String, userId: String)
 
-    suspend fun touchDevice(token: String, platform: PushPlatform, city: String?, interests: List<String>)
+    /** True — сервер записав пристрій і сам шле йому дайджест; старий сервер чи відмова — false, і планує застосунок. */
+    suspend fun touchDevice(
+        token: String, platform: PushPlatform, city: String?, interests: List<String>, slots: List<String>, bells: List<Int>, quiet: Boolean
+    ): Boolean
     suspend fun forgetDevice(token: String)
+
+    /** Набір із пуша `digest`; null — такого нема. */
+    suspend fun digestSet(id: String): DigestSet? = null
 
     suspend fun setRadar(token: String, platform: PushPlatform, city: String?, artists: List<String>) {}
     suspend fun forgetRadar(token: String) {}
@@ -19,8 +25,11 @@ interface PushTokens {
     suspend fun setZones(token: String, platform: PushPlatform, city: String?, zones: List<Zone>) {}
 }
 
-/** [at] — epoch-секунди. */
-data class DeviceTouch(val token: String, val city: String?, val interests: List<String>, val at: Long)
+/** [at] — epoch-секунди. [served] — дайджест цьому пристрою шле сервер ([PushTokens.touchDevice]), локального не плануємо. */
+data class DeviceTouch(
+    val token: String, val city: String?, val interests: List<String>, val at: Long,
+    val slots: List<String> = emptyList(), val quiet: Boolean = false, val served: Boolean = false, val bells: List<Int> = emptyList()
+)
 
 /** Назви методів не `read`/`write`: Kotlin/Native інакше перейменував би `write(value:)` у протоколах, які вже реалізує iOS. */
 interface DeviceTouchStore {

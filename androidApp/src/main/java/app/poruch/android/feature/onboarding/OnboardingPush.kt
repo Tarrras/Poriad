@@ -1,5 +1,6 @@
 package app.poruch.android.feature.onboarding
 
+import android.content.Context
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -45,13 +46,24 @@ import app.poruch.android.ui.GenreTag
 import app.poruch.android.ui.Motion
 import app.poruch.android.ui.Paper
 import app.poruch.android.ui.Poruch
+import app.poruch.android.ui.everyWords
 import app.poruch.android.ui.genrePaint
 import app.poruch.android.ui.genrePrint
 import app.poruch.android.ui.pressable
+import app.poruch.android.platform.digestText
 import app.poruch.domain.EventCategory
+import app.poruch.domain.WeekendDigest
 import kotlinx.coroutines.delay
 
-internal data class PushNote(val category: EventCategory, val tag: String, val title: String, val body: String)
+/** [time] — коли прийде; null — «зараз» і «N хв тому» за місцем у стосі. */
+internal data class PushNote(val category: EventCategory, val tag: String, val title: String, val body: String, val time: String? = null)
+
+internal fun digestNote(context: Context, digest: WeekendDigest, timed: Boolean = false): PushNote {
+    val (title, body) = digestText(context, digest)
+    return PushNote(
+        EventCategory.TOURS, context.resources.everyWords(digest.period.bell), title, body, if (timed) "${digest.period.bell.hour}:00" else null
+    )
+}
 
 /** Сповіщення падають згори в стос щодві з гаком секунди; дотик зупиняє назавжди, поза екраном стоять. */
 @Composable
@@ -99,7 +111,7 @@ private data class Spot(val y: Float, val scale: Float, val alpha: Float)
 private val SPOTS = listOf(Spot(-36f, 0.94f, 0f), Spot(0f, 1f, 1f), Spot(112f, 0.95f, 0.92f), Spot(208f, 0.9f, 0.6f), Spot(270f, 0.86f, 0f))
 
 @Composable
-private fun PushCard(note: PushNote, position: Int, modifier: Modifier) {
+internal fun PushCard(note: PushNote, position: Int, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(22.dp)
     Row(
         // Тінь лише передній: у напівпрозорих задніх вона лишає темну смугу на краю.
@@ -113,7 +125,7 @@ private fun PushCard(note: PushNote, position: Int, modifier: Modifier) {
                 GenreTag(note.tag, genrePaint(note.category), genrePrint(note.category), size = 11f)
                 Spacer(Modifier.weight(1f))
                 Text(
-                    if (position == 0) stringResource(R.string.onboarding_push_now)
+                    note.time ?: if (position == 0) stringResource(R.string.onboarding_push_now)
                     else (if (position == 1) 3 else 20).let { pluralStringResource(R.plurals.onboarding_minutes_ago, it, it) },
                     fontSize = 12.sp, fontWeight = FontWeight.Medium, color = Paper.printSoft
                 )

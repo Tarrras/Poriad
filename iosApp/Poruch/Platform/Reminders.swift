@@ -76,16 +76,15 @@ enum ReviewPrompt {
 enum DigestPrompt {
     private static var counted = false
 
-    static func due(digestEnabled: Bool) async -> Bool {
-        guard !counted else { return false }
+    /// Справжнє найближче сповіщення, з яким питаємо. Скільки разів і як часто — `DigestAsks`.
+    @MainActor static func due(_ app: PoruchApp) async -> WeekendDigest? {
+        guard !counted else { return nil }
         counted = true
         let defaults = UserDefaults.standard
         let launches = defaults.integer(forKey: "poruch.launches") + 1
         defaults.set(launches, forKey: "poruch.launches")
-        guard launches >= 2, digestEnabled, !defaults.bool(forKey: "poruch.digestAsked"),
-              await NotificationPermission.askable() else { return false }
-        defaults.set(true, forKey: "poruch.digestAsked")
-        return true
+        guard launches >= 2, await NotificationPermission.askable() else { return nil }
+        return try? await app.digestAsk()
     }
 }
 
@@ -152,20 +151,11 @@ final class LocalReminderScheduler: NSObject, ReminderScheduler, RequestNotifier
                 let interval = Double(digest.fireAtEpochMillis) / 1000 - Date().timeIntervalSince1970
                 guard interval > 0 else { continue }
                 let content = UNMutableNotificationContent()
-                let city = digest.city ?? Copy.brand_name
-                let count = digest.personal ? Copy.digest_count_for_you(Int(digest.count)) : Copy.digest_count(Int(digest.count))
-                content.title = if digest.kind == .weekdays { Copy.digest_weekdays_title(city, count) } else {
-                    switch digest.week {
-                    case 2: Copy.digest_title_2(city, count)
-                    case 3: Copy.digest_title_3(city, count)
-                    case 4: Copy.digest_title_4(city, count)
-                    default: Copy.digest_title(city, count)
-                    }
-                }
+                content.title = digestTitle(digest)
                 content.body = digestBody(digest)
                 content.sound = .default
-                // Під ключем `week` — id дайджесту: старі запити (1–4) так і читаються як вихідні.
-                content.userInfo = ["week": Int(digest.id)]
+                // Під ключем `week` — id дайджесту; без `period` — запит, поставлений старішим застосунком.
+                content.userInfo = ["week": Int(digest.id), "period": digest.period.key]
                 center.add(UNNotificationRequest(
                     identifier: "\(digestID).\(digest.id)", content: content,
                     trigger: UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
@@ -223,15 +213,22 @@ final class LocalReminderScheduler: NSObject, ReminderScheduler, RequestNotifier
         let info = request.content.userInfo
         if request.identifier.hasPrefix(digestID) {
             let week = info["week"] as? Int ?? 1
+            let period = info["period"] as? String ?? WeekendDigest.companion.periodOf(id: Int32(week)).key
             DispatchQueue.main.async {
-                PushDelegate.digestOpened(week: Int32(week))
-                PushDelegate.open(eventId: nil, chat: false)
+                PushDelegate.digestOpened(id: Int32(week), period: period)
+                PushDelegate.open(eventId: collectionPrefix + period, chat: false)
+            }
+        } else if info["kind"] as? String == "digest", let digest = info["digestId"] as? String {
+            let kind = info["period"] as? String ?? DigestPeriod.companion.WEEKEND.key, angle = info["angle"] as? String ?? ""
+            DispatchQueue.main.async {
+                PushDelegate.digestPushOpened(kind: kind, angle: angle)
+                PushDelegate.open(eventId: collectionPrefix + kind + ":" + digest, chat: false)
             }
         } else if info["kind"] as? String == "winback" {
             let step = info["step"] as? Int ?? 1
             DispatchQueue.main.async {
                 PushDelegate.winbackOpened(step: Int32(step))
-                PushDelegate.open(eventId: nil, chat: false)
+                PushDelegate.open(eventId: collectionPrefix + DigestPeriod.companion.WEEKEND.key, chat: false)
             }
         } else {
             // Пуш з сервера каже, що він, у `kind`; локальне сповіщення — префіксом ідентифікатора.
@@ -253,7 +250,20 @@ final class LocalReminderScheduler: NSObject, ReminderScheduler, RequestNotifier
     }
 }
 
-private func digestBody(_ digest: WeekendDigest) -> String {
+func digestTitle(_ digest: WeekendDigest) -> String {
+    let city = digest.city ?? Copy.brand_name
+    let count = digest.personal ? Copy.digest_count_for_you(Int(digest.count)) : Copy.digest_count(Int(digest.count))
+    let words = digest.period.words
+    if words != .weekend { return Copy.digest_title_period(city, periodWords(words, digest.period.untilDay), count) }
+    return switch digest.week {
+    case 2: Copy.digest_title_2(city, count)
+    case 3: Copy.digest_title_3(city, count)
+    case 4: Copy.digest_title_4(city, count)
+    default: Copy.digest_title(city, count)
+    }
+}
+
+func digestBody(_ digest: WeekendDigest) -> String {
     let more = Int(digest.count) - (digest.lead == nil ? digest.titles.count : 1)
     guard let lead = digest.lead else {
         let titles = digest.titles.joined(separator: ", ")

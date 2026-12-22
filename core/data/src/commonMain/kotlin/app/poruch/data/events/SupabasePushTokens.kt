@@ -1,12 +1,23 @@
 package app.poruch.data.events
 
 import app.poruch.domain.AppFailure
+import app.poruch.domain.DigestAngle
+import app.poruch.domain.DigestPeriod
+import app.poruch.domain.DigestSet
+import app.poruch.domain.EventCategory
 import app.poruch.domain.PushPlatform
 import app.poruch.domain.PushTokens
 import app.poruch.domain.Zone
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.add
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
@@ -33,11 +44,42 @@ internal class SupabasePushTokens(private val rpc: EventRpc) : PushTokens {
         rpc.anonymous("release_push_token", buildJsonObject { put("p_token", token); put("p_user_id", userId) })
     }
 
-    override suspend fun touchDevice(token: String, platform: PushPlatform, city: String?, interests: List<String>) = quiet {
-        rpc.call("touch_device", buildJsonObject {
+    /** Сервер до `20261222180000_digest_bells` дзвоників не знає: пристрій записуємо по-старому, дайджест лишається локальним. */
+    override suspend fun touchDevice(
+        token: String, platform: PushPlatform, city: String?, interests: List<String>, slots: List<String>, bells: List<Int>, quiet: Boolean
+    ): Boolean {
+        suspend fun touch(extra: JsonObjectBuilder.() -> Unit) = rpc.call("touch_device", buildJsonObject {
             put("p_token", token); put("p_platform", platform.key); put("p_city", city)
             putJsonArray("p_interests") { interests.forEach { add(it) } }
+            extra()
         })
+        try {
+            val stored = touch {
+                putJsonArray("p_slots") { slots.forEach { add(it) } }
+                putJsonArray("p_bells") { bells.forEach { add(it) } }
+                put("p_quiet", quiet)
+            }
+            return (stored as? JsonPrimitive)?.booleanOrNull == true
+        } catch (e: AppFailure) {
+            if (!e.isMissingFunction()) throw e
+        }
+        quiet { touch {} }
+        return false
+    }
+
+    override suspend fun digestSet(id: String): DigestSet? {
+        val json = try {
+            rpc.anonymous("digest_set", buildJsonObject { put("p_id", id) }) as? JsonObject ?: return null
+        } catch (e: AppFailure) {
+            if (e.isMissingFunction()) return null else throw e
+        }
+        fun text(key: String) = (json[key] as? JsonPrimitive)?.contentOrNull
+        return DigestSet(
+            text("kind")?.let(DigestPeriod::parse) ?: return null,
+            DigestAngle.entries.firstOrNull { it.key == text("angle") } ?: return null,
+            text("genre")?.let(EventCategory::fromKey), text("lead"),
+            (json["event_ids"] as? JsonArray)?.map { it.jsonPrimitive.content } ?: return null
+        )
     }
 
     override suspend fun forgetDevice(token: String) = quiet {

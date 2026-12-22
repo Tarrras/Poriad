@@ -61,6 +61,7 @@ class ProfileViewModel(private val app: PoruchApp, private val notifications: No
     private fun ProfileState.permissions(shared: AppState) = copy(
         reminders = shared.remindersEnabled && notifications.granted(),
         digest = shared.digestEnabled && notifications.granted(),
+        bells = shared.digestBells,
         remindersExact = notifications.exactAlarms()
     )
 

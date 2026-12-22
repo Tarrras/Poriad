@@ -458,3 +458,11 @@ R6–R7).
   (anon), `my_scenes`, `save_nights`, `delete_night`, `request_night` (підтверджена пошта, 1 на вечір і 5 за добу),
   `decide_night_request`, `night_request_mail` (лише service_role); тригер → пуш `night_request` / `night_decision`.
   `tests/scenes.sql` — PASS на dev 2026-12-09.
+- `20261222120000_digest_angles.sql` — дайджест із сервера (docs/digest-angles.md): `private.devices.slots/days/quiet`,
+  `touch_device` з трьома новими необовʼязковими параметрами й відповіддю «записано чи ні», `private.digest_sends`, `digest_due` (вибір без запису),
+  `send_digests` (крон `14 * * * 1,4`), `digest_set` (anon); `winback_due` пропускає пристрої зі `slots`. Спершу функція
+  `push`, потім міграція. `tests/digest.sql` — PASS на dev 2026-12-22, як і `winback`, `artist_radar`, `my_places`,
+  `push`, `follows`, `discovery`, `account_deletion`. `push` із `digest` розгорнуто на dev 2026-12-22 (версія 38), перевірено пушем на Android. Токен симулятора iOS (60 байтів) `touch_device` не приймає: iOS перевіряти на справжньому iPhone.
+- `20261222180000_digest_bells.sql` — «Дзвоник на тижні» (docs/digest-bell.md): `private.devices.days` → `bells`, `bell_from` / `bell_period`
+  (дзеркало `DigestPeriod`), `digest_due(дзвоник, коли)`, крон `send-digests` о 10:14 і 18:14 за Києвом. Спершу функція `push`, потім
+  міграція. На dev 2026-12-22: `tests/digest.sql`, `winback`, `artist_radar`, `my_places` — PASS; пуш на обраний дзвоник дійшов на Android.

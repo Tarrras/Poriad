@@ -5,6 +5,7 @@ import app.poruch.domain.*
 import app.poruch.events.EventActions
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.time.Clock
@@ -52,7 +53,7 @@ class PoruchApp internal constructor(
     config: AppConfig = AppConfig("", ""),
     /** Стан живе на головному потоці: його читають і Compose, і SwiftUI. */
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main),
-    compute: CoroutineContext = EmptyCoroutineContext
+    private val compute: CoroutineContext = EmptyCoroutineContext
 ) {
     private val startCity = cityStore?.read()?.let { HomeLocation(it.name, it.latitude, it.longitude) } ?: config.home
 
@@ -66,6 +67,8 @@ class PoruchApp internal constructor(
             taste = tasteStore?.read() ?: Taste(),
             remindersEnabled = reminderStore?.enabled() ?: false,
             digestEnabled = reminderStore?.digestEnabled() ?: true,
+            chosenBells = reminderStore?.digestBells(),
+            digestServed = deviceTouch?.last()?.served == true,
             analyticsEnabled = analyticsStore?.enabled() ?: true,
             city = CityState(startCity.city, startCity.latitude, startCity.longitude),
             library = if (auth.session.value == null) LibraryState(
@@ -133,8 +136,8 @@ class PoruchApp internal constructor(
     }
 
     /** Кличеться на кожне відкриття: так сервер знає, коли пристрій відкривали (канал повернення). */
-    fun notificationsAllowed(allowed: Boolean) {
-        scope.launch { pushSync.notificationsAllowed(allowed) }
+    fun notificationsAllowed(allowed: Boolean, quiet: Boolean = false) {
+        scope.launch { pushSync.notificationsAllowed(allowed, quiet) }
     }
 
     /**
@@ -168,6 +171,9 @@ class PoruchApp internal constructor(
     fun loadMore(upTo: Int) = discovery.materialize(upTo)
 
     fun loadCards(ids: List<String>) = discovery.loadCards(ids)
+
+    /** Як [loadCards], але не скасовує картки, що ще їдуть. */
+    fun fetchCards(ids: List<String>) = discovery.fetchCards(ids)
 
     fun cardIdOf(id: String): String = state.value.cardIdOf(id)
 
@@ -315,6 +321,9 @@ class PoruchApp internal constructor(
     ) = eventUseCases.rate(id, score, comment, tags, followOrganizer)
 
     fun toggleSaved(id: String) = eventUseCases.toggleSaved(id)
+
+    /** [from] — для `save`: звідки зберегли («collection»). */
+    fun toggleSaved(id: String, from: String) = eventUseCases.toggleSaved(id, from)
     fun createEvent(draft: EventDraft) = eventUseCases.create(draft)
 
     fun cancelPendingPublish() = eventUseCases.cancelPendingPublish()
@@ -432,18 +441,30 @@ class PoruchApp internal constructor(
 
     fun setDigestEnabled(enabled: Boolean) = tasteUseCases.setDigestEnabled(enabled)
 
-    /** Дозвіл дано — вмикаємо й нагадування: інакше Android більше б про них не спитав. */
-    fun digestPromptAnswered(granted: Boolean, from: String? = null) {
-        PoruchAnalytics.track("digest_prompt", "granted" to granted, "from" to from)
-        if (!granted) return
-        tasteUseCases.setDigestEnabled(true)
-        tasteUseCases.setRemindersEnabled(true)
+    /** Порожньо — не надсилати. */
+    fun setDigestBells(bells: List<DigestBell>) = tasteUseCases.setDigestBells(bells)
+
+    /** Афіша для стрічки під дзвоником ([BellPresenter]); чекає першої видачі. */
+    internal suspend fun digestPool(): DigestPool {
+        val ready = state.first { it.home.loaded }
+        return withContext(compute) { ready.digestPool() }
     }
 
-    fun deckCards(): List<Event> = store.value.let { state ->
-        val home = state.home.suggested.ifEmpty { state.home.events }.filter { state.taste.curates(it.category) }
-        DeckRules.pick(home, Clock.System.now(), DeckRules.FIRST)
+    /** Найближчий дайджест, коли видача вибраного міста вже прийшла; null — слати нема про що. */
+    suspend fun nextDigest(): WeekendDigest? {
+        val ready = withTimeoutOrNull(NEXT_DIGEST_MS) { state.first { it.home.loaded && !it.home.loading } } ?: return null
+        return withContext(compute) { ready.digests().minByOrNull { it.fireAtEpochMillis } }
     }
+
+    /** Сповіщення, з яким питаємо про дайджест; null — питати не час ([DigestAsks]) або нема про що. */
+    suspend fun digestAsk(): WeekendDigest? = if (tasteUseCases.digestAskDue(Clock.System.now())) nextDigest() else null
+
+    fun digestPromptAnswered(granted: Boolean, from: String? = null) = tasteUseCases.digestPromptAnswered(granted, from, Clock.System.now())
+
+    /** «Не зараз» чи змахнули: спитаємо ще. */
+    fun digestPromptLater(from: String? = null) = tasteUseCases.digestPromptAnswered(null, from, Clock.System.now())
+
+    fun deckCards(): List<Event> = DeckRules.pick(store.value.home.suggested, Clock.System.now(), DeckRules.FIRST)
 
     fun deckWeek(): String = DeckRules.week(Clock.System.now(), TimeZone.currentSystemDefault())
 
@@ -458,8 +479,25 @@ class PoruchApp internal constructor(
 
     fun tipAnswered(tip: String, action: String) = PoruchAnalytics.track("tip", "tip" to tip, "action" to action)
 
-    fun digestOpened(id: Int) =
-        PoruchAnalytics.track("digest_open", "week" to WeekendDigest.weekOf(id), "kind" to WeekendDigest.kindOf(id).key)
+    fun digestOpened(id: Int, period: String) =
+        PoruchAnalytics.track("digest_open", "week" to WeekendDigest.weekOf(id), "kind" to period)
+
+    /** Тап по дайджесту сервера; [kind] — `DigestPeriod.key`, [angle] — `DigestAngle.key` з пуша. */
+    fun digestPushOpened(kind: String, angle: String) =
+        PoruchAnalytics.track("digest_open", "kind" to kind, "source" to "server", "angle" to angle)
+
+    internal suspend fun digestSet(id: String): DigestSet? = pushSync.digestSet(id)
+
+    /** «Усе місто» з «Підбірки»: мапа з днями вікна; у будніх фільтра дати нема. */
+    fun collectionMore(period: DigestPeriod, words: DigestWords) {
+        PoruchAnalytics.track("collection_more", "kind" to period.key)
+        showDayOnMap(FeedFilter(when (words) {
+            DigestWords.WEEKEND, DigestWords.TWO_DAYS -> FeedFilterKind.WEEKEND
+            DigestWords.TOMORROW -> FeedFilterKind.TOMORROW
+            DigestWords.TODAY -> FeedFilterKind.TODAY
+            else -> FeedFilterKind.ALL
+        }))
+    }
 
     fun eventShared() = PoruchAnalytics.track("share", "kind" to "event")
 
@@ -653,6 +691,8 @@ class PoruchApp internal constructor(
         scope.cancel()
     }
 }
+
+private const val NEXT_DIGEST_MS = 10_000L
 
 /** `kind` пушів про зміну події; точна зміна — окремим полем `change` (supabase/functions/push). */
 private val EVENT_CHANGE_KINDS = setOf("moved", "cancelled")

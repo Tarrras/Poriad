@@ -267,8 +267,9 @@ struct EventMapCard: View {
 }
 
 /// VoiceOver: одне речення в незмінному порядку; жанр словом, бо колір корінця не озвучується.
-func ticketA11yLabel(_ event: Event, state: String? = nil) -> String {
-    var parts = [event.displayTitle, hostLine(event) ?? "", categoryName(event.category), eventPlace(event, withCity: false), eventDate(event)]
+/// `at` — час, який показує сам квиток, коли це не початок картки (рядок «Підбірки» — свій сеанс).
+func ticketA11yLabel(_ event: Event, state: String? = nil, at: String? = nil) -> String {
+    var parts = [event.displayTitle, hostLine(event) ?? "", categoryName(event.category), eventPlace(event, withCity: false), at ?? eventDate(event)]
     if let room = event.gathering, !event.hasEnded(now: nowInstant()) {
         parts.append(Copy.attendees("\(room.attendeeCount)", "\(room.capacity)"))
     }
@@ -278,9 +279,11 @@ func ticketA11yLabel(_ event: Event, state: String? = nil) -> String {
 
 extension View {
     /// Для VoiceOver — одна кнопка; «Зберегти» — дія ротора, а не окрема зупинка.
-    func ticketAccessibility(_ event: Event, state: String? = nil, saved: Bool = false, onSave: (() -> Void)? = nil) -> some View {
+    func ticketAccessibility(
+        _ event: Event, state: String? = nil, at: String? = nil, saved: Bool = false, onSave: (() -> Void)? = nil
+    ) -> some View {
         accessibilityElement(children: .ignore)
-            .accessibilityLabel(ticketA11yLabel(event, state: state))
+            .accessibilityLabel(ticketA11yLabel(event, state: state, at: at))
             .accessibilityAddTraits(.isButton)
             .accessibilityActions {
                 if let onSave { Button(saved ? Copy.unsave : Copy.save, action: onSave) }

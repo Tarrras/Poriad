@@ -306,3 +306,50 @@ fun previousDate(event: Event): String? {
 internal fun hryvnia(amount: Double): String =
     if (amount == amount.toLong().toDouble()) amount.toLong().toString()
     else "%.2f".format(ukrainian, amount)
+
+// «Підбірка»: моменти приходять мс зі спільного коду, пишемо їх у поясі пристрою, як і вікно дайджесту.
+
+private fun local(ms: Long): ZonedDateTime = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault())
+
+private fun String.capital() = replaceFirstChar { it.titlecase(ukrainian) }
+
+/** «18:00» сеансу. */
+fun collectionTime(ms: Long): String = local(ms).format(pattern(HOUR))
+
+/** Решта сеансів події: того ж дня — година, інакше день тижня: «сб, нд», «18:00». */
+fun collectionMore(at: Long, more: List<Long>): String {
+    val day = local(at).toLocalDate()
+    return more.map { local(it) }.map { if (it.toLocalDate() == day) it.format(pattern(HOUR)) else it.format(pattern("EEE")) }
+        .distinct().joinToString(", ")
+}
+
+/** Плитка стрічки: стисла — «Пн», повна — «Сьогодні», «Завтра», «Сб 26». */
+fun collectionDayLabel(start: Long, offset: Int, compact: Boolean, words: DateWords): String = when {
+    compact -> local(start).format(pattern("EEE")).capital()
+    offset == 0 -> words.today
+    offset == 1 -> words.tomorrow
+    else -> local(start).format(pattern("EEE d")).capital()
+}
+
+/** Заголовок дня «Пʼятниця» і підпис «завтра, 25 грудня». */
+fun collectionDayTitle(start: Long): String = local(start).format(pattern("EEEE")).capital()
+
+fun collectionDaySub(start: Long, offset: Int, words: DateWords): String {
+    val date = local(start).format(pattern("d MMMM"))
+    val near = when (offset) { 0 -> words.today; 1 -> words.tomorrow; else -> null }
+    return listOfNotNull(near?.lowercase(ukrainian), date).joinToString(", ")
+}
+
+/** Корінець головної події: «завтра», «нд 27.12». */
+fun collectionStubDay(at: Long, words: DateWords): String {
+    val days = ChronoUnit.DAYS.between(java.time.LocalDate.now(), local(at).toLocalDate())
+    return when (days) { 0L -> words.today; 1L -> words.tomorrow; else -> local(at).format(pattern("EEE dd.MM")) }
+}
+
+/** Дати вікна: «25–27 грудня», через місяць — «30 грудня – 2 січня». [to] — кінець, не включно. */
+fun collectionRange(from: Long, to: Long): String {
+    val start = local(from)
+    val end = local(to - 1)
+    return if (start.month == end.month) "${start.dayOfMonth}–${end.format(pattern("d MMMM"))}"
+    else "${start.format(pattern("d MMMM"))} – ${end.format(pattern("d MMMM"))}"
+}

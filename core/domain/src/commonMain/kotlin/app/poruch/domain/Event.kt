@@ -234,6 +234,10 @@ data class Listing(
 
     val hasSource get() = !canonicalUrl.isNullOrBlank()
 
+    /** Анонс з Instagram закладу чи клубу (джерело `instagram`, tools/ingest/radar.py), часто без їхньої згоди:
+     *  власнику показуємо, як забрати подію в кабінет або прибрати. */
+    val fromInstagram get() = canonicalUrl?.let { INSTAGRAM.containsMatchIn(it) } == true
+
     val isOpenEntry get() = !hasSource && isFree == true
 
     val sellers: List<Offer>
@@ -247,6 +251,8 @@ data class Listing(
     val sellerNames: String
         get() = offers.filter { it.live }.map { it.sourceName }.distinct().ifEmpty { listOf(sourceName) }.joinToString(", ")
 }
+
+private val INSTAGRAM = Regex("^https://(www\\.)?instagram\\.com/")
 
 data class Offer(
     val sourceName: String,

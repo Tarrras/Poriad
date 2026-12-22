@@ -105,12 +105,12 @@ internal class EventUseCases(
         actions.cancel(id); reloader.changed(id, index = true)
     }
 
-    fun toggleSaved(id: String) {
+    fun toggleSaved(id: String, from: String? = null) {
         val wasSaved = store.value.isSaved(id)
         val guest = !store.value.signedIn
         PoruchLog.i("action") { "toggleSaved ${id.shortId()} saved=${!wasSaved} guest=$guest" }
         if (!wasSaved) {
-            PoruchAnalytics.track("save", "guest" to guest)
+            PoruchAnalytics.track("save", "guest" to guest, "from" to from)
             library.saveMade()
             goodMoment()
         }

@@ -216,7 +216,8 @@ state (taste, city, tickets, places) survives sign-in and sign-out.
 on sign-out. When a push arrives, `PoruchApp.pushReceived` re-reads what it is about; an event change (`moved` /
 `cancelled`, including the threshold's `gathered` / `unmet` / `gather_short` in the `change` field) also reloads that
 event's card in the feed and on the map. `touch_device` records that the
-app was opened, for win-back pushes.
+app was opened, the city, interests and free time. If it answers true, the server also picks and sends this device's
+digest, and the phone plans none itself ([digest-angles.md](../digest-angles.md)).
 
 **Sharing a link.**
 

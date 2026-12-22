@@ -319,6 +319,10 @@ internal fun Description(event: Event, onIntent: (DetailIntent) -> Unit) {
             stringResource(R.string.listing_read_more), { onIntent(DetailIntent.OpenSource) },
             tone = Poruch.colors.brand
         )
+        if (event.listing?.fromInstagram == true) {
+            Text(stringResource(R.string.listing_claim), style = PoruchType.caption, color = Poruch.colors.inkSecondary)
+            GhostButton(stringResource(R.string.listing_claim_action), { onIntent(DetailIntent.Claim) }, tone = Poruch.colors.brand)
+        }
     }
 }
 

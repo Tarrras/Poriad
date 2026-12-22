@@ -126,7 +126,7 @@ class OnboardingViewModel(private val app: PoruchApp) :
             }
             is OnboardingIntent.PushAnswered -> {
                 app.onboardingStep(OnboardingStep.PUSH, when (intent.granted) { true -> "on"; false -> "off"; null -> "later" })
-                if (intent.granted != null) app.digestPromptAnswered(intent.granted, "onboarding")
+                if (intent.granted != null) app.digestPromptAnswered(intent.granted, "onboarding") else app.digestPromptLater("onboarding")
                 finish(state.value)
             }
         }
@@ -152,7 +152,12 @@ class OnboardingViewModel(private val app: PoruchApp) :
         val current = state.value
         app.onboardingStep(current.step, current.answers().detail(current.step))
         val next = current.next
-        if (next == null) finish(current) else reduce { copy(step = next) }
+        if (next == null) return finish(current)
+        reduce { copy(step = next) }
+        if (next == OnboardingStep.PUSH) viewModelScope.launch {
+            val digest = app.nextDigest()
+            reduce { copy(digest = digest) }
+        }
     }
 
     private fun finish(current: OnboardingState) = app.finishOnboarding(current.answers())

@@ -1,11 +1,12 @@
 package app.poruch.domain
 
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.atTime
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
@@ -38,9 +39,37 @@ interface ReminderPreferenceStore {
 
     fun digestEnabled(): Boolean
     fun setDigestEnabled(enabled: Boolean)
+
+    /** Null — людина моментів не обирала: діє здогад із вільного часу ([DigestRules.bells]). */
+    fun digestBells(): List<DigestBell>? = null
+    fun setDigestBells(bells: List<DigestBell>) {}
+
+    fun digestAsks(): DigestAsks = DigestAsks()
+    fun setDigestAsks(asks: DigestAsks) {}
 }
 
-enum class DigestKind(val key: String) { WEEKDAYS("weekdays"), WEEKEND("weekend") }
+/** «Не зараз» про дайджест — не «ніколи»: питаємо до [MAX] разів, не частіше ніж раз на [PAUSE]. Відповідь системі — остання. */
+data class DigestAsks(val count: Int = 0, val lastAtEpochMillis: Long = 0) {
+    fun due(now: Instant): Boolean =
+        count < MAX && now.toEpochMilliseconds() - lastAtEpochMillis >= PAUSE.inWholeMilliseconds
+
+    fun later(now: Instant) = DigestAsks(count + 1, now.toEpochMilliseconds())
+
+    fun settled(now: Instant) = DigestAsks(MAX, now.toEpochMilliseconds())
+
+    companion object {
+        const val MAX = 3
+        val PAUSE = 14.days
+    }
+}
+
+/** Привід, з яким сервер обрав набір (docs/digest-angles.md). */
+enum class DigestAngle(val key: String) { RARE("rare"), NEAR("near"), FRESH("fresh"), GENRE("genre"), CITY("city") }
+
+/** Набір із пуша `digest`: [ids] — сеанси, які порахував сервер, [lead] — той, що названо. */
+data class DigestSet(
+    val period: DigestPeriod, val angle: DigestAngle, val genre: EventCategory?, val lead: String?, val ids: List<String>
+)
 
 /** Порядок — сила причини. */
 enum class DigestReason { FOLLOWED, COMPANY, NEAR, ONE_NIGHT, FOR_YOU }
@@ -51,26 +80,68 @@ data class WeekendDigest(
     val titles: List<String>,
     val fireAtEpochMillis: Long,
     val week: Int,
-    val kind: DigestKind = DigestKind.WEEKEND,
+    val period: DigestPeriod = DigestPeriod.WEEKEND,
     val lead: String? = null,
     val reasons: List<DigestReason> = emptyList(),
     val followName: String? = null,
-    val personal: Boolean = false
+    val personal: Boolean = false,
+    /** Котрий із дзвоників, від 0. */
+    val slot: Int = 0
 ) {
-    /** Вихідні — 1–4, будні — 11–14. Старі версії знали лише 1–4, тож ті — вихідні. */
-    val id: Int get() = week + if (kind == DigestKind.WEEKDAYS) WEEKDAYS_OFFSET else 0
+    /** Перший дзвоник — 1–4, другий — 11–14. */
+    val id: Int get() = week + slot * SLOT_OFFSET
 
     companion object {
-        const val WEEKDAYS_OFFSET = 10
-        fun kindOf(id: Int) = if (id > WEEKDAYS_OFFSET) DigestKind.WEEKDAYS else DigestKind.WEEKEND
-        fun weekOf(id: Int) = id % WEEKDAYS_OFFSET
+        const val SLOT_OFFSET = 10
+
+        /** Сповіщення випущених версій періоду не несуть: у них 1–4 — вихідні, 11–14 — будні. */
+        fun periodOf(id: Int) = if (id > SLOT_OFFSET) DigestPeriod.WEEKDAYS else DigestPeriod.WEEKEND
+        fun weekOf(id: Int) = id % SLOT_OFFSET
+        val ids: List<Int> get() = (0 until DigestBell.MAX).flatMap { slot -> (1..DigestRules.WEEKS).map { it + slot * SLOT_OFFSET } }
+    }
+}
+
+/** Подія «Підбірки»: [at] — сеанс, за яким вона стоїть у своєму дні, [more] — решта її сеансів у вікні після нього. */
+data class CollectionEntry(val entry: EventIndexEntry, val at: Instant, val more: List<Instant> = emptyList())
+
+/** День стрічки «Підбірки»; порожній усередині вікна лишається, з країв — ні. */
+data class CollectionDay(val date: LocalDate, val entries: List<CollectionEntry>)
+
+/**
+ * Набір дайджесту на момент відкриття ([DigestRules.collection]). [entries] — за часом; [lead] — та, яку назвав би пуш.
+ * [later] — частина набору вже минула («ще встигнете»). [city] — події вікна без смаку, що ще не почались.
+ * [set] — набір із пуша сервера ([DigestRules.picked]). [words] — як назвати період зараз.
+ */
+data class DigestCollection(
+    val period: DigestPeriod,
+    val from: Instant,
+    val to: Instant,
+    val entries: List<CollectionEntry>,
+    val days: List<CollectionDay>,
+    val lead: CollectionEntry?,
+    val reasons: List<DigestReason>,
+    val followName: String?,
+    val personal: Boolean,
+    val later: Boolean,
+    val city: Int,
+    val words: DigestWords,
+    val set: DigestSet? = null
+) {
+    val count get() = entries.size
+
+    /** Більше [FULL_DAYS] днів — стислі плитки з днем тижня. */
+    val compact get() = days.size > FULL_DAYS
+
+    /** Жанри набору, від найбільшого. */
+    val mix: List<Pair<EventCategory, Int>>
+        get() = entries.groupingBy { it.entry.category }.eachCount().entries.sortedByDescending { it.value }.map { it.key to it.value }
+
+    companion object {
+        const val FULL_DAYS = 4
     }
 }
 
 object DigestRules {
-    const val WEEKEND_HOUR = 18
-    const val WEEKDAYS_HOUR = 17
-
     const val MIN_EVENTS = 3
 
     const val TITLES = 2
@@ -79,73 +150,165 @@ object DigestRules {
 
     const val WEEKS = 4
 
-    fun kinds(times: List<TimeSlot>): List<DigestKind> {
+    private const val WEEK_DAYS = 7
+    private const val SET_DAYS_FROM = 6
+
+    /** Доки людина не рухала дзвоника: про вихідні — у четвер, а кому вільно в будні — ще й у неділю ввечері. */
+    fun bells(times: List<TimeSlot>): List<DigestBell> {
         val weekdays = TimeSlot.WEEKDAY_DAY in times || TimeSlot.WEEKDAY_EVENING in times
         val weekend = TimeSlot.WEEKEND_DAY in times || TimeSlot.WEEKEND_EVENING in times
         return buildList {
-            if (weekend || !weekdays) add(DigestKind.WEEKEND)
-            if (weekdays) add(DigestKind.WEEKDAYS)
+            if (weekdays) add(DigestPeriod.WEEKDAYS.bell)
+            if (weekend || !weekdays) add(DigestPeriod.WEEKEND.bell)
         }
     }
-
-    fun weekdaysOnly(times: List<TimeSlot>) = DigestKind.WEEKEND !in kinds(times)
 
     /**
-     * Вихідні — четвер о [WEEKEND_HOUR] про пт 17:00 – пн 00:00; будні — понеділок о [WEEKDAYS_HOUR] про пн 17:00 – пт 17:00.
-     * Подія рахується, якщо хоч один її сеанс у вікні й у вільному слоті. [index] уже склеєний і ранжований за смаком.
+     * Сповіщення кожного дзвоника на [WEEKS] тижнів уперед. Подія рахується, якщо хоч один її сеанс у вікні
+     * ([DigestPeriod.window]) й у вільному слоті.
      */
-    fun plan(
-        index: List<EventIndexEntry>, city: String?, enabled: Boolean, now: Instant, zone: TimeZone,
-        taste: Taste = Taste(), followed: Map<String, String> = emptyMap(), near: Set<String> = emptySet()
-    ): List<WeekendDigest> {
-        if (!enabled) return emptyList()
-        val starts = index.filter { taste.curates(it.category) }.map { entry ->
-            entry to entry.sessions.map { it.startsAt }.ifEmpty { listOf(entry.startsAt) }
-                .mapNotNull { runCatching { Instant.parse(it) }.getOrNull() }
+    fun plan(pool: DigestPool, bells: List<DigestBell>, now: Instant, zone: TimeZone): List<WeekendDigest> =
+        DigestPeriod.of(bells).flatMapIndexed { slot, period ->
+            val first = period.bell.next(now, zone)
+            (1..WEEKS).mapNotNull { week -> pool.digest(period, first.plus(WEEK_DAYS * (week - 1), DateTimeUnit.DAY), zone, week, slot) }
         }
-        return kinds(taste.times).flatMap { plan(it, starts, city, now, zone, taste, followed, near) }
+
+    /**
+     * Стрічка під [bells] у тому порядку, як їх поставлено: половини доби, про які дзвоник скаже, — з першого ж його
+     * сповіщення, решта — найближчі сім днів.
+     */
+    fun week(pool: DigestPool, bells: List<DigestBell>, now: Instant, zone: TimeZone): DigestWeek {
+        val owner = IntArray(CELLS) { -1 }
+        val mix = List(CELLS) { mutableMapOf<EventCategory, Int>() }
+        fun put(cell: Int, category: EventCategory) { mix[cell][category] = (mix[cell][category] ?: 0) + 1 }
+        val digests = arrayOfNulls<WeekendDigest>(bells.size)
+        val periods = DigestPeriod.of(bells)
+        periods.forEachIndexed { slot, period ->
+            val place = bells.indexOf(period.bell)
+            val monday = period.bell.next(now, zone)
+            val (from, to) = period.window(monday, zone)
+            for (cell in firstCell(period.bell) until (period.until?.let(::firstCell) ?: CELLS)) owner[cell] = place
+            pool.told(from, to).first.forEach { (entry, at) -> put(cell(at, zone), entry.category) }
+            digests[place] = pool.digest(period, monday, zone, week = 1, slot = slot)
+        }
+        val lit = periods.firstOrNull()?.let { firstCell(it.bell) } ?: CELLS
+        pool.told(now, now + WEEK_DAYS.days).first.forEach { (entry, at) -> cell(at, zone).let { if (it < lit) put(it, entry.category) } }
+        return DigestWeek(List(CELLS) { DigestCell(owner[it], mix[it].entries.sortedBy { e -> e.key.ordinal }.map { e -> e.key to e.value }) }, digests.toList())
     }
 
-    private fun plan(
-        kind: DigestKind, starts: List<Pair<EventIndexEntry, List<Instant>>>, city: String?, now: Instant, zone: TimeZone,
-        taste: Taste, followed: Map<String, String>, near: Set<String>
-    ): List<WeekendDigest> {
-        val (day, hour) = if (kind == DigestKind.WEEKEND) DayOfWeek.THURSDAY to WEEKEND_HOUR else DayOfWeek.MONDAY to WEEKDAYS_HOUR
-        val today = now.toLocalDateTime(zone).date
-        var first = today.plus((day.isoDayNumber - today.dayOfWeek.isoDayNumber + 7) % 7, DateTimeUnit.DAY)
-        if (first.atTime(hour, 0).toInstant(zone) <= now) first = first.plus(7, DateTimeUnit.DAY)
-        val chosen = taste.times.toSet()
-        val weekendChosen = TimeSlot.WEEKEND_DAY in chosen || TimeSlot.WEEKEND_EVENING in chosen
-        return (1..WEEKS).mapNotNull { week ->
-            val fireDay = first.plus(7 * (week - 1), DateTimeUnit.DAY)
-            val fireAt = fireDay.atTime(hour, 0).toInstant(zone)
-            val (from, to) = if (kind == DigestKind.WEEKEND) {
-                val friday = fireDay.plus(1, DateTimeUnit.DAY)
-                friday.atTime(TimeSlot.EVENING_FROM_HOUR, 0).toInstant(zone) to friday.plus(3, DateTimeUnit.DAY).atStartOfDayIn(zone)
-            } else {
-                fireAt to fireDay.plus(4, DateTimeUnit.DAY).atTime(TimeSlot.EVENING_FROM_HOUR, 0).toInstant(zone)
-            }
-            val window = starts.filter { (entry, times) ->
-                times.any { at ->
-                    if (at < from || at >= to) return@any false
-                    val slot = TasteRanking.slotAt(at, entry.timeZone)
-                    when (kind) {
-                        // Пʼятничний вечір — уже вихідні, хоч слот і будній.
-                        DigestKind.WEEKEND -> !weekendChosen || slot == TimeSlot.WEEKDAY_EVENING || slot in chosen
-                        DigestKind.WEEKDAYS -> slot in chosen
-                    }
-                }
-            }.map { it.first }
-            if (window.size < MIN_EVENTS) return@mapNotNull null
-            val mine = mine(window, taste, followed)
-            val personal = mine.size >= MIN_EVENTS
-            val shown = if (personal) mine else window
-            val lead = lead(shown, taste, followed, near)
-            WeekendDigest(
-                city, shown.size, shown.take(TITLES).map { it.title }, fireAt.toEpochMilliseconds(), week, kind,
-                lead?.first?.title, lead?.second.orEmpty(), lead?.first?.let { followed[it.id] }, personal
-            )
+    private const val CELLS = DigestBell.STOPS + 1
+
+    private fun firstCell(bell: DigestBell) = if (bell.evening) bell.stop + 1 else bell.stop
+
+    /** 1 — понеділок удень, 2 — ввечері … 14 — неділя ввечері; нульова, вечір перед тижнем, завжди порожня. */
+    private fun cell(at: Instant, zone: TimeZone): Int {
+        val local = at.toLocalDateTime(zone)
+        return local.dayOfWeek.isoDayNumber * 2 - if (local.hour >= TimeSlot.EVENING_FROM_HOUR) 0 else 1
+    }
+
+    /**
+     * Вільний час звужує лише ту частину тижня, про яку людина казала: без будніх слотів у будні лишаються вечори, без
+     * вихідних — вихідні цілком. Пʼятничний вечір — уже вихідні, хоч слот і будній. Дзеркало — `digest_due`.
+     */
+    internal fun fits(entry: EventIndexEntry, at: Instant, chosen: Set<TimeSlot>): Boolean {
+        val slot = TasteRanking.slotAt(at, entry.timeZone)
+        if (slot in chosen) return true
+        return when (slot) {
+            TimeSlot.WEEKEND_DAY, TimeSlot.WEEKEND_EVENING -> TimeSlot.WEEKEND_DAY !in chosen && TimeSlot.WEEKEND_EVENING !in chosen
+            TimeSlot.WEEKDAY_EVENING -> TimeSlot.WEEKDAY_DAY !in chosen || TasteRanking.dayAt(at, entry.timeZone) == DayOfWeek.FRIDAY
+            else -> false
         }
+    }
+
+    /** Вікно [period], що ще не скінчилось; щойно дзвоник озвався про наступний тиждень — той тиждень. */
+    fun window(period: DigestPeriod, now: Instant, zone: TimeZone): Pair<Instant, Instant> {
+        val monday = DigestBell.mondayOf(now, zone)
+        val next = monday.plus(WEEK_DAYS, DateTimeUnit.DAY)
+        val current = period.window(monday, zone)
+        return if (now >= current.second || now >= period.bell.rings(next, zone)) period.window(next, zone) else current
+    }
+
+    /**
+     * «Підбірка»: той самий набір, що рахує пуш ([plan]), на момент відкриття й лише з сеансів, що ще не почались. Нічого
+     * не лишилось — наступне вікно. Подія стоїть у дні першого такого сеансу. [near] питаємо лише про події набору.
+     */
+    fun collection(
+        period: DigestPeriod, index: List<EventIndexEntry>, now: Instant, zone: TimeZone, taste: Taste = Taste(),
+        followed: Map<String, String> = emptyMap(), near: (EventIndexEntry) -> Boolean = { false }
+    ): DigestCollection {
+        val window = window(period, now, zone)
+        val current = collection(period, window, index, now, zone, taste, followed, near)
+        if (current.entries.isNotEmpty()) return current
+        return collection(period, window(period, window.second, zone), index, now, zone, taste, followed, near)
+    }
+
+    private fun collection(
+        period: DigestPeriod, bounds: Pair<Instant, Instant>, index: List<EventIndexEntry>, now: Instant, zone: TimeZone, taste: Taste,
+        followed: Map<String, String>, near: (EventIndexEntry) -> Boolean
+    ): DigestCollection {
+        val (from, to) = bounds
+        val chosen = taste.times.toSet()
+        val inWindow = index.mapNotNull { entry ->
+            entry.sessions.mapNotNull { it.startInstant }.ifEmpty { listOfNotNull(entry.startInstant) }
+                .filter { it >= from && it < to }.sorted().takeIf { it.isNotEmpty() }?.let { entry to it }
+        }
+        val city = inWindow.count { (_, times) -> times.last() >= now }
+        val window = inWindow.mapNotNull { (entry, times) ->
+            if (!taste.curates(entry.category)) return@mapNotNull null
+            times.filter { fits(entry, it, chosen) }.takeIf { it.isNotEmpty() }?.let { entry to it }
+        }
+        val live = window.mapNotNull { (entry, times) ->
+            val ahead = times.filter { it >= now }
+            if (ahead.isEmpty()) null else CollectionEntry(entry, ahead.first(), ahead.drop(1))
+        }
+        val mine = mine(live.map { it.entry }, taste, followed).mapTo(HashSet()) { it.id }
+        val personal = mine.size >= MIN_EVENTS
+        val shown = (if (personal) live.filter { it.entry.id in mine } else live).sortedBy { it.at }
+        val whole = if (personal) mine(window.map { it.first }, taste, followed).size else window.size
+        val nearIds = shown.filter { near(it.entry) }.mapTo(HashSet()) { it.entry.id }
+        val lead = lead(shown.map { it.entry }, taste, followed, nearIds)
+        return DigestCollection(
+            period, from, to, shown, days(shown, zone),
+            lead?.let { (entry, _) -> shown.first { it.entry.id == entry.id } }, lead?.second.orEmpty(),
+            lead?.first?.let { followed[it.id] }, personal, later = whole > shown.size, city = city,
+            words = period.wordsAt(now, bounds, zone)
+        )
+    }
+
+    /**
+     * «Підбірка» з пуша сервера: саме ті події, які він порахував, що ще не почались і досі в афіші [index]. Жодної —
+     * звичайна [collection]. Менше [SET_DAYS_FROM] подій чи понад тиждень — без днів: короткий набір видно одним списком.
+     */
+    fun picked(
+        set: DigestSet, index: List<EventIndexEntry>, now: Instant, zone: TimeZone, taste: Taste = Taste(),
+        followed: Map<String, String> = emptyMap(), near: (EventIndexEntry) -> Boolean = { false }
+    ): DigestCollection {
+        val base = collection(set.period, index, now, zone, taste, followed, near)
+        val ids = set.ids.toHashSet()
+        val shown = index.mapNotNull { entry ->
+            val sessions = entry.sessions.map { it.id to it.startInstant }.ifEmpty { listOf(entry.id to entry.startInstant) }
+            if (entry.representedIds.none { it in ids } && sessions.none { it.first in ids }) return@mapNotNull null
+            val ahead = sessions.mapNotNull { (id, at) -> at?.takeIf { it >= now }?.let { id to it } }.sortedBy { it.second }
+            val at = (ahead.firstOrNull { it.first in ids } ?: ahead.firstOrNull())?.second ?: return@mapNotNull null
+            CollectionEntry(entry, at, ahead.map { it.second }.filter { it > at && it < base.to })
+        }.sortedBy { it.at }
+        if (shown.isEmpty()) return base
+        val lead = shown.firstOrNull { (entry) -> set.lead in entry.representedIds || entry.sessions.any { it.id == set.lead } } ?: shown.first()
+        val reasons = reasons(lead.entry, followed, if (near(lead.entry)) setOf(lead.entry.id) else emptySet()).take(REASONS)
+        val days = days(shown, zone).takeIf { shown.size >= SET_DAYS_FROM && it.size <= WEEK_DAYS }.orEmpty()
+        return base.copy(
+            entries = shown, days = days, lead = lead,
+            reasons = reasons.ifEmpty { listOf(DigestReason.FOR_YOU).filter { TasteRanking.matches(lead.entry, taste) } },
+            followName = followed[lead.entry.id], personal = false, later = false, set = set
+        )
+    }
+
+    /** Від першого дня з подією до останнього; порожній усередині лишається. */
+    private fun days(entries: List<CollectionEntry>, zone: TimeZone): List<CollectionDay> {
+        val byDay = entries.groupBy { it.at.toLocalDateTime(zone).date }
+        val last = byDay.keys.maxOrNull() ?: return emptyList()
+        return generateSequence(byDay.keys.min()) { it.plus(1, DateTimeUnit.DAY) }.takeWhile { it <= last }
+            .map { CollectionDay(it, byDay[it].orEmpty()) }.toList()
     }
 
     fun mine(window: List<EventIndexEntry>, taste: Taste, followed: Map<String, String>): List<EventIndexEntry> =
@@ -166,6 +329,38 @@ object DigestRules {
         if (entry.companyCount > 0) add(DigestReason.COMPANY)
         if (entry.id in near) add(DigestReason.NEAR)
         if (entry.origin == EventOrigin.IMPORT && entry.sessions.size <= 1) add(DigestReason.ONE_NIGHT)
+    }
+}
+
+/** Афіша, з якої кажуть дзвоники; індекс уже склеєний і ранжований за смаком. Сеанси розібрано й просіяно вільним часом один раз, тож під пальцем рахується миттю. */
+class DigestPool(
+    index: List<EventIndexEntry>, private val city: String?, private val taste: Taste = Taste(),
+    private val followed: Map<String, String> = emptyMap(), private val near: Set<String> = emptySet()
+) {
+    private val entries = taste.times.toSet().let { chosen ->
+        index.filter { taste.curates(it.category) }.mapNotNull { entry ->
+            entry.sessions.mapNotNull { it.startInstant }.ifEmpty { listOfNotNull(entry.startInstant) }
+                .filter { DigestRules.fits(entry, it, chosen) }.sorted().takeIf { it.isNotEmpty() }?.let { entry to it }
+        }
+    }
+
+    /** Події вікна з першим їхнім сеансом у ньому; true — самі «для вас». */
+    internal fun told(from: Instant, to: Instant): Pair<List<Pair<EventIndexEntry, Instant>>, Boolean> {
+        val window = entries.mapNotNull { (entry, times) -> times.firstOrNull { it >= from && it < to }?.let { entry to it } }
+        val mine = DigestRules.mine(window.map { it.first }, taste, followed).mapTo(HashSet()) { it.id }
+        return if (mine.size >= DigestRules.MIN_EVENTS) window.filter { it.first.id in mine } to true else window to false
+    }
+
+    internal fun digest(period: DigestPeriod, monday: LocalDate, zone: TimeZone, week: Int, slot: Int): WeekendDigest? {
+        val (from, to) = period.window(monday, zone)
+        val (told, personal) = told(from, to)
+        if (told.size < DigestRules.MIN_EVENTS) return null
+        val shown = told.map { it.first }
+        val lead = DigestRules.lead(shown, taste, followed, near)
+        return WeekendDigest(
+            city, shown.size, shown.take(DigestRules.TITLES).map { it.title }, period.bell.rings(monday, zone).toEpochMilliseconds(), week, period,
+            lead?.first?.title, lead?.second.orEmpty(), lead?.first?.let { followed[it.id] }, personal, slot
+        )
     }
 }
 

@@ -6,8 +6,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 internal class PushSync(
@@ -26,11 +28,12 @@ internal class PushSync(
     private var retrying: Job? = null
     /** Null — платформа ще не казала (фоновий процес): `last_seen` від нього зсуватись не має. */
     private var allowed: Boolean? = null
+    private var quiet = false
     private var touching: Job? = null
 
     fun start() {
         store.scope.launch {
-            store.state.map { listOf(it.city.name, it.city.custom, it.taste.interests, it.digestEnabled) }.distinctUntilChanged().collect { touch() }
+            store.state.map { listOf(it.city.name, it.city.custom, it.taste.interests, it.taste.times, it.digestBells) }.distinctUntilChanged().collect { touch() }
         }
         store.scope.launch { store.state.map { Triple(radarCity(it), radarArtists(it), it.zones) }.distinctUntilChanged().collect { radar() } }
     }
@@ -71,8 +74,10 @@ internal class PushSync(
         }
     }
 
-    fun notificationsAllowed(allowed: Boolean) {
+    /** [quiet] — тихий дозвіл iOS: сповіщення лягає в Центр без банера. */
+    fun notificationsAllowed(allowed: Boolean, quiet: Boolean = false) {
         this.allowed = allowed
+        this.quiet = quiet
         touch()
         radar()
     }
@@ -87,7 +92,7 @@ internal class PushSync(
         if (!allowed || !state.digestEnabled) {
             last ?: return
             touching = store.scope.launch {
-                attempt("forget") { tokens.forgetDevice(last.token); devices.save(null) }
+                attempt("forget") { tokens.forgetDevice(last.token); save(devices, null) }
             }
             return
         }
@@ -95,19 +100,35 @@ internal class PushSync(
         val (token, platform) = this.token ?: return
         val city = state.city.name.takeIf { name -> !state.city.custom && HomeLocation.covered.any { it.city == name } }
         val interests = state.taste.interests.filter { it != EventCategory.UNKNOWN }.map { it.key }.distinct().sorted()
-        val at = now().epochSeconds
-        if (last != null && last.token == token && last.city == city && last.interests == interests &&
-            at - last.at < TOUCH_EVERY.inWholeSeconds) return
+        val slots = state.taste.times.map { it.key }.distinct().sorted()
+        val bells = state.digestBells.map { it.stop }
+        val next = DeviceTouch(token, city, interests, now().epochSeconds, slots, quiet, bells = bells)
+        if (last != null && last.copy(at = next.at, served = false) == next && next.at - last.at < TOUCH_EVERY.inWholeSeconds) return
         touching = store.scope.launch {
             val done = attempt("touch") {
                 // Новий токен (перевстановлення, ротація FCM): інакше старий рядок отримав би ще й свій пуш.
                 if (last != null && last.token != token) tokens.forgetDevice(last.token)
-                tokens.touchDevice(token, platform, city, interests)
-                devices.save(DeviceTouch(token, city, interests, at))
+                val stored = tokens.touchDevice(token, platform, city, interests, slots, bells, next.quiet)
+                // Без міста з п'яти сервер набору не складе.
+                save(devices, next.copy(served = stored && city != null))
             }
             touching = null
             if (done) touch()
         }
+    }
+
+    private fun save(devices: DeviceTouchStore, touch: DeviceTouch?) {
+        devices.save(touch)
+        store.update { it.copy(digestServed = touch?.served == true) }
+    }
+
+    /** Null — набору нема чи не дочекались: «Підбірка» відкриється звичайною. */
+    suspend fun digestSet(id: String): DigestSet? = try {
+        withTimeoutOrNull(DIGEST_SET) { push?.digestSet(id) }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        PoruchLog.w("push") { "digest set failed: ${e.asAppError()}" }; null
     }
 
     private suspend inline fun attempt(what: String, block: () -> Unit): Boolean = try {
@@ -222,5 +243,6 @@ internal class PushSync(
 
     companion object {
         val TOUCH_EVERY = 12.hours
+        val DIGEST_SET = 6.seconds
     }
 }

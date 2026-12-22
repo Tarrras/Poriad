@@ -282,6 +282,18 @@ struct PushNote {
     let tag: String
     let title: String
     let body: String
+    /// Коли прийде; nil — «зараз» і «N хв тому» за місцем у стосі.
+    var time: String?
+}
+
+extension PushNote {
+    init(_ digest: WeekendDigest, timed: Bool = false) {
+        self.init(
+            category: .tours, tag: everyWords(digest.period.bell),
+            title: digestTitle(digest), body: digestBody(digest),
+            time: timed ? digest.period.bell.time : nil
+        )
+    }
 }
 
 /// Сповіщення падають згори в стос; дотик зупиняє назавжди.
@@ -298,7 +310,7 @@ struct PushStack: View {
             ForEach(Array(notes.enumerated()), id: \.offset) { offset, note in
                 let count = notes.count
                 let position = ((index - offset) % count + count) % count
-                card(note, position: position)
+                PushCard(note: note, position: position)
                     .modifier(StackSpot(position: position, entering: prep && position == count - 1))
                     .zIndex(Double(count - position) + (prep && position == count - 1 ? 10 : 0))
                     .accessibilityHidden(position != 0)
@@ -325,7 +337,12 @@ struct PushStack: View {
         }
     }
 
-    private func card(_ note: PushNote, position: Int) -> some View {
+}
+
+struct PushCard: View {
+    let note: PushNote
+    var position = 0
+    var body: some View {
         HStack(alignment: .top, spacing: 12) {
             BrandMark(size: 40)
             VStack(alignment: .leading, spacing: 0) {
@@ -334,7 +351,7 @@ struct PushStack: View {
                         .padding(.horizontal, 7).padding(.top, 4).padding(.bottom, 3)
                         .background(paint(note.category), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                     Spacer(minLength: 0)
-                    Text(position == 0 ? Copy.onboarding_push_now : Copy.onboarding_minutes_ago(position == 1 ? 3 : 20))
+                    Text(note.time ?? (position == 0 ? Copy.onboarding_push_now : Copy.onboarding_minutes_ago(position == 1 ? 3 : 20)))
                         .textFont(12, .medium).foregroundStyle(Palette.paperInkSoft)
                 }
                 Text(note.title).textFont(15, .semibold).foregroundStyle(Palette.paperInk).padding(.top, 7)

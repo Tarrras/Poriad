@@ -9,6 +9,8 @@ import Shared
 
     init(app: PoruchApp) {
         presenter = ProfilePresenter(app: app)
+        // Перший кадр — уже згорнутий стан ядра, а не `Empty`, як у «Моїх подіях».
+        state = presenter.state.value as? ProfileScreenState ?? state
         subscription = presenter.observe { [weak self] state in self?.state = state }
     }
     // Без `deinit`: модель живе стільки, скільки `AppModel`.

@@ -1,5 +1,15 @@
 package app.poruch.android.platform
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.Composable
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
+import android.os.SystemClock
+import android.Manifest
 import android.annotation.SuppressLint
 import android.provider.Settings
 import android.content.Context
@@ -193,3 +203,19 @@ fun Context.copyText(text: String) {
 }
 
 private const val DEFAULT_DURATION_MS = 3_600_000L
+
+/**
+ * Системне питання про сповіщення. Після двох відмов система вікна вже не показує і відповідає миттєво: тоді — налаштування.
+ */
+@SuppressLint("InlinedApi") // До Android 13 дозвіл уже даний, і сюди не доходить.
+@Composable
+fun rememberNotificationAsk(onAnswer: (Boolean) -> Unit): () -> Unit {
+    val context = LocalContext.current
+    var askedAt by remember { mutableLongStateOf(0L) }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        // ponytail: миттєвість — за годинником; людина швидше за 500 мс не відповідає.
+        if (!granted && SystemClock.elapsedRealtime() - askedAt < 500) context.openNotificationSettings()
+        onAnswer(granted)
+    }
+    return { askedAt = SystemClock.elapsedRealtime(); permission.launch(Manifest.permission.POST_NOTIFICATIONS) }
+}

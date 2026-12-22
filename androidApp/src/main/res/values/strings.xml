@@ -122,7 +122,7 @@
   <string name="analytics">Аналітика</string>
   <string name="analytics_note">Псевдонімна статистика використання й звіти про збої. Без реклами.</string>
   <string name="digest">Що поруч цього тижня</string>
-  <string name="digest_note">У четвер увечері&#160;— про вихідні, а якщо ви вільні в будні, то й у понеділок. Одна подія, варта уваги, і скільки ще поруч.</string>
+  <string name="digest_note">Раз чи двічі на тиждень, коли вам зручно. Одна подія, варта уваги, і скільки ще поруч.</string>
   <string name="digest_title">%1$s: %2$s на вихідних</string>
   <!-- Драбина: 2–4-та пʼятниця після останнього відкриття. Той самий факт іншими словами, без «ми сумуємо». -->
   <string name="digest_title_2">Що робити на вихідних? %1$s: %2$s</string>
@@ -131,7 +131,7 @@
   <string name="digest_nearby">Поруч</string>
   <string name="digest_more">%1$s та ще %2$d</string>
   <!-- Дайджест у вільний час (docs/return-hooks.md, хвиля 2): про будні й одна вирізнена подія з причинами. -->
-  <string name="digest_weekdays_title">%1$s цього тижня: %2$s</string>
+  <string name="digest_title_period">%1$s %2$s: %3$s</string>
   <string name="digest_lead">%1$s — %2$s</string>
   <string name="digest_lead_more">%1$s — %2$s · і ще %3$d</string>
   <string name="digest_reason_followed">від %1$s</string>
@@ -139,6 +139,42 @@
   <string name="digest_reason_one_night">один вечір у місті</string>
   <string name="digest_reason_for_you">під ваші інтереси</string>
   <string name="digest_reason_near">біля вас</string>
+  <!-- «Підбірка» з дайджесту (docs/digest-screen.md): шапка — одне речення «16 / для вас / в Одесі / на вихідних».
+       Набір не особистий — «подій» замість «для вас»; частина вже минула — «ще встигнете». -->
+  <string name="collection_for_you">для вас</string>
+  <string name="collection_later">ще встигнете</string>
+  <plurals name="collection_events">
+    <item quantity="one">подія</item>
+    <item quantity="few">події</item>
+    <item quantity="many">подій</item>
+    <item quantity="other">події</item>
+  </plurals>
+  <!-- Набір «нове для вас» із пуша сервера (docs/digest-angles.md): «12 / нових подій / для вас / в Одесі». -->
+  <plurals name="collection_fresh">
+    <item quantity="one">нова подія</item>
+    <item quantity="few">нові події</item>
+    <item quantity="many">нових подій</item>
+    <item quantity="other">нової події</item>
+  </plurals>
+  <!-- Період дзвоника (DigestWords): у шапці, пуші й «Усе місто …». Ті самі слова — у функції push (periodText). -->
+  <string name="collection_week">на тиждень</string>
+  <string name="collection_this_week">цього тижня</string>
+  <string name="collection_weekend">на вихідних</string>
+  <string name="collection_weekdays">у будні</string>
+  <string name="collection_two_days">сьогодні й завтра</string>
+  <string name="collection_until_1">до понеділка</string>
+  <string name="collection_until_2">до вівторка</string>
+  <string name="collection_until_3">до середи</string>
+  <string name="collection_until_4">до четверга</string>
+  <string name="collection_until_5">до пʼятниці</string>
+  <string name="collection_until_6">до суботи</string>
+  <string name="collection_until_7">до неділі</string>
+  <!-- Пігулка вгорі: «2 збережено». -->
+  <string name="collection_saved">збережено</string>
+  <!-- %1$s — період: «Усе місто на вихідних». -->
+  <string name="collection_all">Усе місто %1$s</string>
+  <!-- Решта сеансів події у вікні: «ще сб, нд», «ще 18:00». -->
+  <string name="collection_more">ще %1$s</string>
   <!-- Стос «Ваш тиждень» (docs/return-hooks.md, хвиля 2): після онбордингу й раз на тиждень з головної. -->
   <string name="deck_title">Ваш тиждень</string>
   <string name="deck_subtitle">«Так»&#160;— збережемо й нагадаємо ввечері напередодні</string>
@@ -156,11 +192,34 @@
   <!-- Під описом картки стосу: шторка з повним описом, а стос лишається на тій самій картці. -->
   <string name="deck_more">Детальніше</string>
   <string name="deck_row_subtitle">Кілька подій під вас: «так» чи «ні»</string>
-  <string name="digest_prompt_title">Що поруч на вихідних?</string>
-  <string name="digest_prompt_body">Перед вихідними коротко скажемо, що варте уваги у вашому місті. Одне-два сповіщення на тиждень, вимкнути можна в профілі.</string>
-  <string name="digest_prompt_weekdays_title">Що поруч у будні?</string>
-  <string name="digest_prompt_weekdays_body">У понеділок коротко скажемо, що варте уваги у вашому місті цього тижня. Одне сповіщення на тиждень, вимкнути можна в профілі.</string>
-  <string name="digest_prompt_yes">Так, нагадувати</string>
+  <!-- Під заголовком — справжнє найближче сповіщення з позначкою digest_every_*. -->
+  <string name="digest_prompt_title">Надсилати вам таке?</string>
+  <string name="digest_prompt_body">Одне-два сповіщення на тиждень, вимкнути можна в профілі.</string>
+  <string name="digest_prompt_yes">Так, надсилати</string>
+  <!-- «Дзвоник на тижні» (docs/digest-bell.md): пігулка «Чт о 18:00» чи «Нд і чт» і аркуш під нею. -->
+  <string name="digest_every_none">Сповіщати</string>
+  <string name="digest_every_at">%1$s о %2$s</string>
+  <string name="digest_every_two">%1$s і %2$s</string>
+  <string name="digest_every_a11y">Коли надсилати підбірку</string>
+  <string name="digest_every_1">щопонеділка</string>
+  <string name="digest_every_2">щовівторка</string>
+  <string name="digest_every_3">щосереди</string>
+  <string name="digest_every_4">щочетверга</string>
+  <string name="digest_every_5">щопʼятниці</string>
+  <string name="digest_every_6">щосуботи</string>
+  <string name="digest_every_7">щонеділі</string>
+  <!-- %1$s — digest_every_1…7: «щочетверга ввечері». -->
+  <string name="digest_every_morning">%1$s зранку</string>
+  <string name="digest_every_evening">%1$s ввечері</string>
+  <string name="digest_bell_first">Перший дзвоник</string>
+  <string name="digest_bell_second">Другий дзвоник</string>
+  <string name="digest_bell_send">Надсилати %1$s</string>
+  <string name="digest_bell_send_two">Надсилати двічі на тиждень</string>
+  <string name="digest_bell_add">Ще один дзвоник</string>
+  <string name="digest_bell_remove">Прибрати цей дзвоник</string>
+  <string name="digest_bell_off">Не надсилати</string>
+  <string name="digest_bell_empty">Тут поки менше трьох подій</string>
+  <string name="digest_bell_empty_body">Тоді промовчимо: порожніх сповіщень не надсилаємо.</string>
   <string name="digest_prompt_no">Не зараз</string>
   <string name="reminder_exact">Зараз нагадування може спізнитися до години. Щоб воно приходило рівно за годину, дозвольте «Будильники й нагадування».</string>
   <string name="reminder_exact_allow">Дозволити</string>
@@ -881,6 +940,12 @@
   <string name="listing_free">Безкоштовно</string>
   <string name="listing_price_unknown">Ціну вкаже джерело</string>
   <string name="listing_hint_no_link">Подія з афіші. Ми лише показуємо її.</string>
+  <!-- Подія з Instagram закладу, поставлена без його згоди (docs/event-ingestion.md §8, п. 9): власник забирає чи прибирає листом. -->
+  <string name="listing_claim">Це ваша подія? Напишіть нам: перенесемо її у ваш кабінет або приберемо того ж дня.</string>
+  <string name="listing_claim_action">Написати</string>
+  <!-- Головна кнопка події з Instagram: веде на пост, а не до продажу квитків. -->
+  <string name="listing_announcement">Анонс в Instagram</string>
+  <string name="listing_claim_subject">Моя подія в «Поряд»: %1$s</string>
   <string name="listing_open_entry">Вільний вхід, без запису</string>
   <!-- Стан афіші з усіх продавців (docs/event-offers.md R8). «Скасовано» — cancelled_short. -->
   <string name="state_postponed">Відкладено</string>
@@ -1534,7 +1599,7 @@
   <string name="onboarding_demo_artist_when">сб 24.01 · Львів</string>
   <string name="onboarding_demo_artist_place">Арт-простір «Дзиґа»</string>
   <string name="onboarding_push_title">Застосунок пише першим</string>
-  <string name="onboarding_push_find">За годину до початку, коли подію перенесли, коли ваш артист приїде в місто.</string>
+  <string name="onboarding_push_find">Щотижня — куди піти. А ще за годину до початку, коли подію перенесли, коли ваш артист приїде в місто.</string>
   <string name="onboarding_push_host">Хтось записався, хтось просить прийти, хтось написав у чат зустрічі.</string>
   <string name="onboarding_push_organize">Нові записи й заявки, повідомлення в чаті події — щойно вони зʼявляються.</string>
   <string name="onboarding_push_enable">Увімкнути сповіщення</string>
@@ -1739,4 +1804,35 @@
     <item quantity="other">%d людини</item>
   </plurals>
   <string name="profile_edit_instagram_placeholder">@нік</string>
+  <!-- «Від людей» під зустрічами: анонси з Instagram закладів і клубів (HomeRules.posts). Число — великим, поруч два рядки. -->
+  <plurals name="home_posts_count">
+    <item quantity="one">анонс\nвід закладів і людей</item>
+    <item quantity="few">анонси\nвід закладів і людей</item>
+    <item quantity="many">анонсів\nвід закладів і людей</item>
+    <item quantity="other">анонсу\nвід закладів і людей</item>
+  </plurals>
+  <!-- Плитки настроїв «Від людей» (PostMood): людина, що не знає, чого хоче, обирає дієсловом. -->
+  <string name="post_mood_hands">Зробити руками</string>
+  <string name="post_mood_laugh">Посміятись</string>
+  <string name="post_mood_listen">Послухати</string>
+  <string name="post_mood_talk">Поговорити</string>
+  <string name="post_mood_play">Пограти</string>
+  <string name="post_mood_taste">Скуштувати</string>
+  <string name="post_mood_party">Потусити</string>
+  <string name="post_mood_move">Порухатись</string>
+  <string name="post_mood_walk">Прогулятись</string>
+  <string name="post_mood_learn">Дізнатись нове</string>
+  <string name="post_mood_see">Подивитись</string>
+  <string name="post_mood_kids">З дітьми</string>
+  <plurals name="post_mood_count">
+    <item quantity="one">%d анонс</item>
+    <item quantity="few">%d анонси</item>
+    <item quantity="many">%d анонсів</item>
+    <item quantity="other">%d анонсу</item>
+  </plurals>
+  <string name="post_mood_free">є безкоштовні</string>
+  <string name="post_mood_nearest">найближче %1$s, %2$s</string>
+  <!-- Язички оголошення: відірвав — зберіг подію, на оголошенні штамп. -->
+  <string name="post_tab">Хочу</string>
+  <string name="post_stamp">Хочу!</string>
 </resources>

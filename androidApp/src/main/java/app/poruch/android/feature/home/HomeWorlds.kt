@@ -37,7 +37,6 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -79,7 +78,7 @@ internal fun capped(size: Float, cap: Float = WORLD_FONT_CAP): Float = with(Loca
  * мс, а сторінки — кривою `nav`. «Зменшити рух» перемикає одразу.
  */
 @Composable
-internal fun WorldTabs(pager: PagerState, rooms: Int, modifier: Modifier = Modifier) {
+internal fun WorldTabs(pager: PagerState, count: Int, modifier: Modifier = Modifier) {
     val colors = Poruch.colors
     val reduced = Poruch.reducedMotion
     val scope = rememberCoroutineScope()
@@ -110,16 +109,15 @@ internal fun WorldTabs(pager: PagerState, rooms: Int, modifier: Modifier = Modif
         }
     }
     val people = stringResource(R.string.from_people)
-    val peopleLabel = if (rooms > 0) "$people, $rooms " + pluralStringResource(R.plurals.home_people_count, rooms, rooms).replace('\n', ' ')
-    else people
+    // Число — зустрічі й анонси разом, тож без «зустрічі збирають»; так само читає VoiceOver.
+    val peopleLabel = if (count > 0) "$people, $count" else people
+    val afisha = stringResource(R.string.home_world_afisha)
     Box(modifier.fillMaxWidth().padding(horizontal = Spacing.page).padding(top = 6.dp).selectableGroup()) {
         Row(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(26.dp)) {
+            WorldTab(afisha, afisha, pager.targetPage == AFISHA, null, { if (xs[AFISHA] != it) xs[AFISHA] = it },
+                { if (widths[AFISHA] != it) widths[AFISHA] = it }) { select(AFISHA) }
             WorldTab(
-                stringResource(R.string.home_world_afisha), stringResource(R.string.home_world_afisha), pager.targetPage == AFISHA,
-                null, { if (xs[AFISHA] != it) xs[AFISHA] = it }, { if (widths[AFISHA] != it) widths[AFISHA] = it }
-            ) { select(AFISHA) }
-            WorldTab(
-                people, peopleLabel, pager.targetPage == PEOPLE, rooms.takeIf { it > 0 }, { if (xs[PEOPLE] != it) xs[PEOPLE] = it },
+                people, peopleLabel, pager.targetPage == PEOPLE, count.takeIf { it > 0 }, { if (xs[PEOPLE] != it) xs[PEOPLE] = it },
                 { if (widths[PEOPLE] != it) widths[PEOPLE] = it }
             ) { select(PEOPLE) }
         }

@@ -170,17 +170,14 @@ struct DeckView: View {
             .opacity(kept.isEmpty ? 0 : 1)
             if !kept.isEmpty && askable {
                 PrimaryButton(title: Copy.deck_remind, glyph: PoruchIcons.bell) {
-                    UserDefaults.standard.set(true, forKey: "poruch.digestAsked")
                     NotificationPermission.request { granted in
                         model.app.digestPromptAnswered(granted: granted, from: "deck")
                         if granted { PushDelegate.registerIfAllowed() }
                         close(skipped: false)
                     }
                 }
-                // «Не зараз» теж ставить позначку, інакше наступний запуск питає про дайджест удруге.
                 Button {
-                    UserDefaults.standard.set(true, forKey: "poruch.digestAsked")
-                    model.app.digestPromptAnswered(granted: false, from: "deck"); close(skipped: false)
+                    model.app.digestPromptLater(from: "deck"); close(skipped: false)
                 } label: {
                     Text(Copy.digest_prompt_no).font(PoruchFont.button).foregroundStyle(Palette.inkSecondary).tapTarget()
                 }.buttonStyle(.plain).frame(maxWidth: .infinity)

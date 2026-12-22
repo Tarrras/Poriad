@@ -131,6 +131,8 @@ class DetailViewModel(
                 }
             }
 
+            DetailIntent.Claim -> event?.let { send(DetailEffect.Claim(it.id)) }
+
             DetailIntent.OpenSource -> event?.listing?.canonicalUrl?.let {
                 send(
                     DetailEffect.OpenLink(

@@ -18,6 +18,8 @@ class HomeViewModel(private val app: PoruchApp) : MviViewModel<HomeState, HomeIn
             app.selectEvent(intent.id, intent.from)
             send(HomeEffect.Navigate(HomeDestination.DETAIL, intent.id))
         }
+        is HomeIntent.OpenCollection -> send(HomeEffect.Navigate(HomeDestination.COLLECTION, intent.period.key))
+        is HomeIntent.ToggleInterest -> app.toggleInterest(intent.category)
         is HomeIntent.OpenPlace -> {
             app.focusPlace(intent.place)
             send(HomeEffect.Navigate(HomeDestination.MAP))
@@ -53,6 +55,8 @@ class HomeViewModel(private val app: PoruchApp) : MviViewModel<HomeState, HomeIn
             // Спільний код везе картки лише початку видачі; решту просимо шматками (відомі він пропустить).
             app.loadCards(state.value.screen.resultIds.take(limit))
         }
+        // Порожній список не шлемо: loadCards скасовує картки мапи, що ще їдуть.
+        HomeIntent.ShowMorePosts -> state.value.screen.nextPosts.let { if (it.isNotEmpty()) app.loadCards(it) }
         is HomeIntent.SwitchCity -> {
             // Спершу текст: інакше назва міста лишилася б фільтром і в новому місті.
             app.setHomeSearchText("")
@@ -71,6 +75,7 @@ class HomeViewModel(private val app: PoruchApp) : MviViewModel<HomeState, HomeIn
         HomeIntent.ShowPeopleOnMap -> { app.showPeopleOnMap(); send(HomeEffect.Navigate(HomeDestination.MAP)) }
         HomeIntent.ShowEverythingOnMap -> { app.showEverythingOnMap(); send(HomeEffect.Navigate(HomeDestination.MAP)) }
         is HomeIntent.SelectDay -> presenter.selectDay(intent.day)
+        is HomeIntent.SelectPostMood -> presenter.selectPostMood(intent.mood)
         is HomeIntent.ShowDayOnMap -> { app.showDayOnMap(intent.day); send(HomeEffect.Navigate(HomeDestination.MAP)) }
         HomeIntent.ShowResultsOnMap -> {
             app.setSearchText(state.value.screen.searchText)

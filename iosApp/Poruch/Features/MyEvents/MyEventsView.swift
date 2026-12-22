@@ -539,6 +539,9 @@ private struct OrganizerPanel: View {
 
     init(app: PoruchApp) {
         presenter = MyEventsPresenter(app: app)
+        // Перший кадр — уже згорнутий стан ядра: з `Empty` вкладка мить показувала гостя без збереженого, і цей стан
+        // анімовано «відходив» з лівого верхнього кута.
+        state = presenter.state.value as? MyEventsScreenState ?? state
         subscription = presenter.observe { [weak self] state in self?.state = state }
     }
     // Без `deinit`: модель живе стільки, скільки `AppModel`.

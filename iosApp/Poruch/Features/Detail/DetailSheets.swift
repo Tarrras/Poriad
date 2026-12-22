@@ -205,6 +205,14 @@ struct CompanionSheet: View {
 }
 
 /// Сторінка джерела афіші. Лише https: інші схеми з чужого рядка не мають ставати посиланням.
+func claimMail(_ event: Event) -> URL? {
+    var mail = URLComponents()
+    mail.scheme = "mailto"
+    mail.path = LegalLinks.shared.SUPPORT_EMAIL
+    mail.queryItems = [URLQueryItem(name: "subject", value: Copy.listing_claim_subject(EventLinks.shared.url(eventId: event.id)))]
+    return mail.url
+}
+
 func sourceURL(_ event: Event) -> URL? {
     guard let raw = event.listing?.canonicalUrl, let url = URL(string: raw), url.scheme == "https" else { return nil }
     return url

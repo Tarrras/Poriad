@@ -1,6 +1,7 @@
 package app.poruch.shared
 
 import app.poruch.domain.*
+import kotlin.time.Instant
 
 internal class TasteUseCases(
     private val tasteStore: TasteStore?,
@@ -60,6 +61,28 @@ internal class TasteUseCases(
         PoruchLog.i("digest") { if (enabled) "enabled" else "disabled" }
         reminderStore?.setDigestEnabled(enabled)
         store.update { it.copy(digestEnabled = enabled) }
+    }
+
+    /** Порожньо — вимкнено; вибір лишається, тож перемикач у профілі поверне дзвоники на місце. */
+    fun setDigestBells(bells: List<DigestBell>) {
+        val sorted = bells.distinct().sortedBy { it.stop }.take(DigestBell.MAX)
+        PoruchAnalytics.track("digest_bells", "bells" to sorted.joinToString("-") { it.stop.toString() })
+        if (sorted.isEmpty()) return setDigestEnabled(false)
+        reminderStore?.setDigestBells(sorted)
+        store.update { it.copy(chosenBells = sorted) }
+        setDigestEnabled(true)
+    }
+
+    fun digestAskDue(now: Instant): Boolean = store.value.digestEnabled && reminderStore?.digestAsks()?.due(now) == true
+
+    /** [granted] null — «Не зараз» чи змахнули. Дозвіл дано — вмикаємо й нагадування: інакше Android більше б про них не спитав. */
+    fun digestPromptAnswered(granted: Boolean?, from: String?, now: Instant) {
+        val asks = reminderStore?.digestAsks() ?: DigestAsks()
+        PoruchAnalytics.track("digest_prompt", "granted" to (granted == true), "from" to from, "later" to (granted == null), "ask" to asks.count + 1)
+        reminderStore?.setDigestAsks(if (granted == null) asks.later(now) else asks.settled(now))
+        if (granted != true) return
+        setDigestEnabled(true)
+        setRemindersEnabled(true)
     }
 
     fun setAnalyticsEnabled(enabled: Boolean) {

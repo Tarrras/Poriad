@@ -1,5 +1,6 @@
 package app.poruch.android.feature.account
 
+import app.poruch.domain.DigestBell
 import app.poruch.domain.EventCategory
 import app.poruch.domain.AccountRules
 import app.poruch.domain.AppError
@@ -25,6 +26,7 @@ data class ProfileState(
     val remindersDenied: Boolean = false,
     val remindersExact: Boolean = true,
     val digest: Boolean = true,
+    val bells: List<DigestBell> = emptyList(),
     val digestDenied: Boolean = false,
     val analytics: Boolean = true,
     val deleting: Boolean = false,

@@ -1,5 +1,6 @@
 package app.poruch.android.feature
 
+import android.os.SystemClock
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -31,6 +32,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.poruch.android.R
 import app.poruch.android.feature.account.*
 import app.poruch.android.feature.artist.*
+import app.poruch.android.feature.collection.BellIntent
+import app.poruch.android.feature.collection.BellSheet
+import app.poruch.android.feature.collection.BellViewModel
+import app.poruch.android.feature.collection.*
 import app.poruch.android.feature.chat.*
 import app.poruch.android.feature.detail.*
 import app.poruch.android.feature.editor.*
@@ -42,7 +47,11 @@ import app.poruch.android.feature.onboarding.*
 import app.poruch.android.mvi.activityStoreOwner
 import app.poruch.android.navigation.*
 import app.poruch.android.platform.*
+import android.net.Uri
+import app.poruch.domain.DigestPeriod
 import app.poruch.domain.CityResult
+import app.poruch.domain.EventLinks
+import app.poruch.domain.LegalLinks
 import app.poruch.domain.HomeLocation
 import app.poruch.domain.MyEventsTab
 import kotlinx.coroutines.flow.Flow
@@ -116,6 +125,7 @@ fun HomeRoute(navigator: Navigator) {
                 HomeDestination.ARTIST -> navigator.open(ArtistPage(effect.id))
                 HomeDestination.MINE -> navigator.open(Mine)
                 HomeDestination.EDITOR -> navigator.createEvent()
+                HomeDestination.COLLECTION -> navigator.open(CollectionPage(effect.id, "home"))
             }
         }
     }
@@ -235,6 +245,10 @@ fun DetailRoute(route: Detail, navigator: Navigator) {
                 if (!context.openInMaps(latitude, longitude, address)) context.toast(R.string.maps_unavailable)
             }
             is DetailEffect.OpenLink -> if (!context.openLink(effect.url)) context.toast(R.string.link_unavailable)
+            is DetailEffect.Claim -> {
+                val subject = context.getString(R.string.listing_claim_subject, EventLinks.url(effect.id))
+                if (!context.writeEmail("${LegalLinks.SUPPORT_EMAIL}?subject=${Uri.encode(subject)}")) context.toast(R.string.link_unavailable)
+            }
             is DetailEffect.OpenMap -> navigator.open(Explore(effect.id))
             is DetailEffect.OpenChat -> navigator.open(Chat(effect.id, effect.thread))
             is DetailEffect.OpenEvent -> navigator.openDetail(effect.id)
@@ -260,6 +274,39 @@ fun ArtistRoute(route: ArtistPage, navigator: Navigator) {
     // На ON_RESUME, як у деталях.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.dispatch(ArtistIntent.Reopen) }
     ArtistScreen(model.state.collectAsStateWithLifecycle().value, model::dispatch)
+}
+
+@Composable
+fun CollectionRoute(route: CollectionPage, navigator: Navigator) {
+    val model = koinViewModel<CollectionViewModel> { parametersOf(route) }
+    model.effects.handle { effect ->
+        when (effect) {
+            CollectionEffect.Back -> navigator.back()
+            is CollectionEffect.OpenDetail -> navigator.openDetail(effect.id)
+            CollectionEffect.OpenMap -> navigator.open(Explore())
+        }
+    }
+    val context = LocalContext.current
+    var allowed by remember { mutableStateOf(NotificationPermission(context).granted()) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = NotificationPermission(context).granted() }
+    var bell by rememberSaveable { mutableStateOf(false) }
+    val state = model.state.collectAsStateWithLifecycle().value
+    CollectionScreen(state, allowed, { bell = true }, model::dispatch)
+    if (bell) BellRoute(state.period) { bell = false }
+}
+
+/** Аркуш «Дзвоник на тижні»: [period] — «Підбірка», з якої відкрили; null — налаштування. */
+@Composable
+private fun BellRoute(period: DigestPeriod?, onClose: () -> Unit) {
+    val context = LocalContext.current
+    // Модель живе в записі навігації довше за аркуш: свій ключ на кожне відкриття, той самий після повороту.
+    val key = rememberSaveable { "bell-${SystemClock.elapsedRealtime()}" }
+    val model = koinViewModel<BellViewModel>(key = key) { parametersOf(period, NotificationPermission(context).granted()) }
+    var close by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val allow = rememberNotificationAsk { model.dispatch(BellIntent.Answered(it)); if (it) close?.invoke() ?: onClose() }
+    BellSheet(model.state.collectAsStateWithLifecycle().value, model::dispatch, { done ->
+        if (NotificationPermission(context).granted()) { model.dispatch(BellIntent.Save); done() } else { close = done; allow() }
+    }, onClose)
 }
 
 @Composable
@@ -366,7 +413,9 @@ fun ProfileRoute(navigator: Navigator) {
 @Composable
 fun SettingsRoute(navigator: Navigator) {
     val model = profileModel(navigator)
-    SettingsScreen(model.state.collectAsStateWithLifecycle().value, model::dispatch, navigator::back)
+    var bell by rememberSaveable { mutableStateOf(false) }
+    SettingsScreen(model.state.collectAsStateWithLifecycle().value, model::dispatch, { bell = true }, navigator::back)
+    if (bell) BellRoute(null) { bell = false }
 }
 
 /** Сегмент «Моїх подій», який відкрити наступним переходом на вкладку. */

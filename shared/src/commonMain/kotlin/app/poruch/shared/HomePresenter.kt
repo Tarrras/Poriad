@@ -16,9 +16,12 @@ import app.poruch.domain.FeedFilter
 import app.poruch.domain.FeedFilterKind
 import app.poruch.domain.FeedSource
 import app.poruch.domain.DeckRules
+import app.poruch.domain.DigestPeriod
+import app.poruch.domain.DigestRules
 import app.poruch.domain.FollowRules
 import app.poruch.domain.HomeLocation
 import app.poruch.domain.HomeRules
+import app.poruch.domain.PostMood
 import app.poruch.domain.Place
 import app.poruch.domain.RequestRules
 import app.poruch.domain.YoursSlots
@@ -37,6 +40,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -46,6 +50,10 @@ import kotlinx.datetime.toLocalDateTime
 data class PersonalRow(val event: Event, val chat: ChatUnread?, val requests: Int, val organizing: Boolean)
 
 data class CompanyEntry(val event: Event, val count: Int)
+
+/** Плитка настрою «Від людей»: [fan] — до трьох найближчих карток віялом, [count] — усі анонси настрою в місті.
+ *  [priceFrom] — найменша з відомих цін, лише коли картки настрою вже всі тут; [free] — серед них є безкоштовні. */
+data class PostMoodTile(val mood: PostMood, val count: Int, val fan: List<Event>, val priceFrom: Double?, val free: Boolean)
 
 data class HomeScreenState(
     val signedIn: Boolean = false,
@@ -65,6 +73,14 @@ data class HomeScreenState(
     val deck: List<Event> = emptyList(),
     val deckWeek: String = "",
     val company: List<CompanyEntry> = emptyList(),
+    /** Анонси закладів і людей з Instagram під зустрічами «Від людей» ([HomeRules.posts]); [postCount] — усі в місті.
+     *  [postMoods] — плитки настроїв, [postMood] — відкрита: [posts] лише з неї, без неї рейки нема.
+     *  [nextPosts] — наступні id без карток (відкритого настрою чи всіх); застосунок просить їх через `loadCards`. */
+    val posts: List<Event> = emptyList(),
+    val postCount: Int = 0,
+    val postMoods: List<PostMoodTile> = emptyList(),
+    val postMood: PostMood? = null,
+    val nextPosts: List<String> = emptyList(),
     val feed: List<FeedEntry> = emptyList(),
     /** «У місті» під панеллю дня: [feed] без того, що вже на панелі, до [HomeRules.CITY_CARDS]. */
     val city: List<FeedEntry> = emptyList(),
@@ -92,7 +108,14 @@ data class HomeScreenState(
     val searchEverywhere: Boolean = false,
     val searchCategory: EventCategory? = null,
     val searchDate: DateFilter = DateFilter.ANY,
-    val cityMatch: HomeLocation? = null
+    val cityMatch: HomeLocation? = null,
+    /**
+     * Вхід у «Підбірку» вгорі «Афіші» (docs/digest-screen.md, В5): набори з ≥ [DigestRules.MIN_EVENTS], від найближчого.
+     * [genres] — плитки жанрів, поки смак малий ([HomeRules.genres]); [genresPicked] — обрані з них руками.
+     */
+    val collections: List<CollectionTicket> = emptyList(),
+    val genres: List<GenreShare> = emptyList(),
+    val genresPicked: List<EventCategory> = emptyList()
 ) {
     val searching: Boolean get() = searchText.isNotBlank()
     val resultsIndexed: Int get() = resultIds.size
@@ -136,12 +159,15 @@ class HomePresenter(
     private val time = MutableStateFlow(FeedFilter())
     private val filter = MutableStateFlow(FeedFilter())
     private val day = MutableStateFlow(FeedFilter(FeedFilterKind.TODAY))
+    private val postMood = MutableStateFlow<PostMood?>(null)
     private val districtSearch = DistrictSearch()
     private val minutes = flow { while (true) { emit(Unit); delay(MINUTE_MS) } }
 
+    private val choice = combine(time, filter, day, postMood, ::Choice)
+
     val state: StateFlow<HomeScreenState> = combine(
-        app.state.distinctUntilChanged { old, new -> sameInputs(old, new) }, time, filter, day, minutes
-    ) { shared, time, filter, day, _ -> derive(shared, filter, clock.now(), TimeZone.currentSystemDefault(), time, day) }
+        app.state.distinctUntilChanged { old, new -> sameInputs(old, new) }, choice, minutes
+    ) { shared, c, _ -> derive(shared, c.filter, clock.now(), TimeZone.currentSystemDefault(), c.time, c.day, c.postMood) }
         .flowOn(compute)
         .stateIn(scope, SharingStarted.Eagerly, HomeScreenState())
 
@@ -149,6 +175,11 @@ class HomePresenter(
         val chosen = if (filter.isTime) time else this.filter
         chosen.value = if (chosen.value == filter) FeedFilter() else filter
         if (filter.isTime) app.setHomeTime(time.value)
+    }
+
+    /** Той самий настрій удруге закриває рейку. Перша картка настрою вже є ([HomeDiscovery]), решту довантажить застосунок. */
+    fun selectPostMood(mood: PostMood?) {
+        postMood.value = mood.takeIf { it != postMood.value }
     }
 
     fun selectDay(filter: FeedFilter) {
@@ -165,7 +196,8 @@ class HomePresenter(
 
     private fun sameInputs(old: AppState, new: AppState): Boolean =
         old.home === new.home && old.cards === new.cards && old.cardsMissing === new.cardsMissing && old.library === new.library && old.chatUnread === new.chatUnread &&
-            old.city === new.city && old.session === new.session && old.tickets === new.tickets && old.radar === new.radar
+            old.city === new.city && old.session === new.session && old.tickets === new.tickets && old.radar === new.radar &&
+            old.taste === new.taste && old.zones == new.zones
 
     /** Радар із сервера може відставати від щойно знятої підписки. */
     private fun radarDates(shared: AppState): List<RadarDate> {
@@ -175,7 +207,7 @@ class HomePresenter(
 
     internal fun derive(
         shared: AppState, feedFilter: FeedFilter, now: Instant, zone: TimeZone, feedTime: FeedFilter = FeedFilter(),
-        day: FeedFilter = FeedFilter(FeedFilterKind.TODAY)
+        day: FeedFilter = FeedFilter(FeedFilterKind.TODAY), postMood: PostMood? = null
     ): HomeScreenState {
         val zoneId = zone.id
         val today = now.toLocalDateTime(zone).date
@@ -210,6 +242,20 @@ class HomePresenter(
         val cards = home.events.associateBy { it.id }
         val company = HomeRules.company(home.index)
             .mapNotNull { entry -> cards[entry.id]?.takeIf { it.isListed(now) }?.let { CompanyEntry(it, entry.companyCount) } }
+        val allPosts = HomeRules.posts(home.index, shared.taste.interests, skip = company.mapTo(HashSet()) { it.event.id })
+            .filterNot { it.id in shared.cardsMissing }
+        val moodGroups = HomeRules.postMoods(allPosts, shared.taste.interests)
+        val postMoods = moodGroups.mapNotNull { group ->
+            val known = group.entries.map { shared.cards[it.id] }
+            val listed = known.filterNotNull().filter { it.isListed(now) }.ifEmpty { return@mapNotNull null }
+            val priceFrom = listed.mapNotNull { it.listing?.priceMin }.minOrNull()?.takeIf { null !in known }
+            PostMoodTile(group.mood, group.entries.size, listed.take(3), priceFrom, listed.any { it.isFreeToAttend })
+        }
+        val mood = postMood?.takeIf { picked -> postMoods.any { it.mood == picked } }
+        val postEntries = moodGroups.firstOrNull { it.mood == mood }?.entries.orEmpty()
+        // До першої відсутньої картки, як панель дня: рейка не стрибає, коли довантажується наступний шматок.
+        val postCards = postEntries.asSequence().map { shared.cards[it.id] }.takeWhile { it != null }.filterNotNull().toList()
+        val posts = postCards.filter { it.isListed(now) }
         // Кімнат «Афіша» не бере сама (HomeRules.feed). Афішу, де шукають компанію, забирає рейка, а закріплену — ні.
         val inCompany = company.map { it.event.id }.filterNot { it in pinned }
         val all = HomeRules.feed(suggested, city, followedHere, mineIds + inCompany,
@@ -227,6 +273,10 @@ class HomePresenter(
             .map { FeedEntry(it, FeedSource.CITY) }.toList()
         val feed = timed.take(HomeRules.HERO_COUNT) + HomeRules.apply(rest, filter, now, zoneId)
         val onPanel = dayEvents.mapTo(HashSet()) { it.event.id }
+        val felt = shared.feltTaste()
+        val sets = listOf(DigestPeriod.WEEKDAYS, DigestPeriod.WEEKEND)
+            .map { DigestRules.collection(it, home.index, now, zone, felt, shared.digestFollowed(), shared::isNear) }
+            .filter { it.count >= DigestRules.MIN_EVENTS }.sortedBy { it.from }
         return HomeScreenState(
             signedIn = shared.signedIn,
             cityName = shared.city.name,
@@ -241,9 +291,16 @@ class HomePresenter(
             moreWaiting = waiting.mapTo(HashSet()) { it.id }.count { it !in shown },
             people = people,
             company = company,
+            posts = posts,
+            postCount = allPosts.size,
+            postMoods = postMoods,
+            postMood = mood,
+            nextPosts = (if (mood == null) allPosts.filterNot { it.id in shared.cards } else postEntries.drop(postCards.size))
+                .take(HomeRules.POSTS_PAGE).map { it.id },
             todayTickets = shared.tickets.filter { it.isToday(now, zone) },
             radarDates = radarDates(shared),
-            deck = DeckRules.pick(home.suggested.ifEmpty { home.events }, now),
+            // Лише «для вас»: мало збігів — стосу нема, а не стос з усього міста.
+            deck = DeckRules.pick(home.suggested, now),
             deckWeek = DeckRules.week(now, zone),
             feed = feed,
             city = feed.filter { it.event.id !in onPanel }.take(HomeRules.CITY_CARDS),
@@ -272,7 +329,14 @@ class HomePresenter(
             searchEverywhere = home.searchEverywhere,
             searchCategory = home.searchCategory,
             searchDate = home.searchDate,
-            cityMatch = if (home.searching && !home.searchEverywhere) HomeLocation.mentioned(home.searchText, shared.city.name) else null
+            cityMatch = if (home.searching && !home.searchEverywhere) HomeLocation.mentioned(home.searchText, shared.city.name) else null,
+            collections = sets.mapIndexed { i, set ->
+                CollectionTicket(
+                    set.period, set.from.toEpochMilliseconds(), set.to.toEpochMilliseconds(), set.count, set.personal, set.shares(), first = i == 0
+                )
+            },
+            genres = HomeRules.genres(home.index, felt, now).map { (category, count) -> GenreShare(category, count) },
+            genresPicked = shared.taste.interests
         )
     }
 
@@ -292,3 +356,5 @@ class HomePresenter(
         const val MINUTE_MS = 60_000L
     }
 }
+
+private data class Choice(val time: FeedFilter, val filter: FeedFilter, val day: FeedFilter, val postMood: PostMood?)

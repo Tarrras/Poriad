@@ -71,6 +71,9 @@ keeps it for the next start.
 `PoruchRoot` collects `app.state` with `collectAsStateWithLifecycle`, owns the shared map view, and runs the one-off
 prompts: location, weekly digest, notification permission after the first follow/save/ticket, Play review, password
 recovery. Follows made in onboarding are not a first follow: its push step already asked, and «Не зараз» is an answer.
+The digest question (`DigestPrompt`) shows the next real notification from `app.digestAsk()`, comes after the first closed
+event card or from the second launch, only at a stack root, and counts a swipe as "later"; how often it may ask is
+`DigestAsks` in the core, not a flag here.
 "Asked once" flags live in the `prompts` SharedPreferences file (`PROMPTS`), shared with `CoachMarks`. The
 location prompt is the fallback for people who skipped onboarding: when the city was chosen by hand (`app.cityChosen()`,
 the onboarding step «Де шукаємо?» or the map), it asks nothing and reports answered and settled at once, so the
@@ -228,7 +231,8 @@ own request code because `PendingIntent` ignores extras when matching.
 messages only). Each kind has its own tag and request code so a request, a chat and a reminder for the same event are
 separate notifications with separate tap targets. Contexts are wrapped with `inAppLanguage()` because services and
 receivers run in the system locale, which would break Ukrainian plurals. Channels: reminders, digest, join requests,
-event changes (high importance), follows, companions, company, chat.
+event changes (high importance), follows, companions, company, chat. The local digest, win-back and the server's
+`digest` push share one tag and id (`notifyDigest`), so a newer one replaces the older.
 
 **Push** — [`Push.kt`](../../androidApp/src/main/java/app/poruch/android/platform/Push.kt). `Push.start` fetches
 the FCM token; `PushService` maps `data["kind"]` to a notifier and skips chat/question alerts for the conversation

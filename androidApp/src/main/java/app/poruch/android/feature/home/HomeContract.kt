@@ -1,8 +1,10 @@
 package app.poruch.android.feature.home
 
+import app.poruch.domain.PostMood
 import app.poruch.domain.ArtistHit
 import app.poruch.domain.EventCategory
 import app.poruch.domain.CityResult
+import app.poruch.domain.DigestPeriod
 import app.poruch.domain.DistrictHit
 import app.poruch.domain.FeedFilter
 import app.poruch.domain.Place
@@ -31,8 +33,12 @@ sealed interface HomeIntent {
     data class ShowCitySheet(val show: Boolean) : HomeIntent
     data class SearchCity(val query: String) : HomeIntent
     data object ShowMoreResults : HomeIntent
+    data object ShowMorePosts : HomeIntent
+    data class SelectPostMood(val mood: PostMood?) : HomeIntent
     data object ShowResultsOnMap : HomeIntent
     data class OpenEvent(val id: String, val from: String) : HomeIntent
+    data class OpenCollection(val period: DigestPeriod) : HomeIntent
+    data class ToggleInterest(val category: EventCategory) : HomeIntent
     data class OpenRequests(val id: String) : HomeIntent
     data class OpenPlace(val place: Place) : HomeIntent
     data class OpenDistrict(val hit: DistrictHit) : HomeIntent
@@ -56,4 +62,4 @@ sealed interface HomeEffect {
     data class Navigate(val destination: HomeDestination, val id: String = "") : HomeEffect
 }
 
-enum class HomeDestination { DETAIL, REQUESTS, CHAT, MAP, PROFILE, MINE, FOLLOWS, EDITOR, ARTIST }
+enum class HomeDestination { DETAIL, REQUESTS, CHAT, MAP, PROFILE, MINE, FOLLOWS, EDITOR, ARTIST, COLLECTION }

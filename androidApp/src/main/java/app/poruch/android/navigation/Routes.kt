@@ -16,6 +16,8 @@ sealed interface Tab : NavKey
 @Serializable data class Detail(val eventId: String, val requests: Boolean = false) : NavKey
 /** Що показувати, тримає [app.poruch.shared.AppState.artist]: хто відкриває, кличе `openArtist` перед переходом. */
 @Serializable data class ArtistPage(val artistId: String) : NavKey
+/** «Підбірка» дайджесту: [kind] — `DigestPeriod.key`, [from] — для `collection_view` (`push`, `for_you`). */
+@Serializable data class CollectionPage(val kind: String, val from: String, val digest: String? = null) : NavKey
 /** Без [editingId] — нова подія; [repeatOf] — нова з полями, фото й відео власної події. */
 @Serializable data class Editor(val editingId: String? = null, val repeatOf: String? = null) : NavKey
 /** З [thread] (хто питає) — розмова «Запитати організатора». */
