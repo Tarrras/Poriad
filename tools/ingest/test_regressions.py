@@ -1471,5 +1471,99 @@ class Offers(unittest.TestCase):
         self.assertEqual(emit.unwritable(copy, self.RUN), "canonical_url")
 
 
+
+class FarMergeTest(unittest.TestCase):
+    """Пари з обходу 2026-12-22: далека пара зливається лише за змістовною назвою, і копія йде до найближчої."""
+
+    def pair(self, a, b, venues, km):
+        x, y = _item("karabas", a), _item("concert_ua", b, lat=50.45 + km / 111.2)
+        x.venue_name, y.venue_name = venues
+        return pipeline.same_event(x, y)
+
+    def test_different_shows_stay_apart(self):
+        for a, b, venues, km in [
+            ("Новорічні пригоди Маленького Принца", "Новорічні пригоди Сніговика", ("Дзеркало", "Театр на Троєщині"), 9.3),
+            ("Казка про музичну ялинку", "Казка про сніг", ("Театр ляльок", "Театр на Михайлівській"), 7.5),
+            ("Триб`ют Metallica - гурт SO WHAT & ROCK YOU!", "Гаряча Суміш - Verona Voice - гурт ROCK YOU!",
+             ("Docker Pub", "Docker-G pub"), 8.0),
+            ("Бал «Новорічний»", "Новорічний бал", ("Театр на Троєщині", "Театр на Михайлівській"), 8.9),
+            ("PubQuiz - інтелектуально-розважальна гра", "Інтелектуально-розважальна гра PubQuiz",
+             ("This is Пивбар", "Urban Grill"), 5.0),
+            ("СТЕЖЕЧКА СВЯТОГО МИКОЛАЯ", "Шоу-вистава «Різдвяний бал Святого Миколая»", ("МЦКМ", "Будинок архітектора"), 0.5),
+            ("Музична казка «Красуня та чудовисько»", "Новорічна казка «Таємниця Снігової Королеви»",
+             ("Сцена-укриття", "Театрально-концертний центр"), 0.46),
+        ]:
+            self.assertFalse(self.pair(a, b, venues, km), f"{a} / {b}")
+
+    def test_same_show_with_a_bad_point_still_merges(self):
+        for a, b, venues, km in [
+            ("Гдє ві сохнітє бєльйо?", "Гдє ві сохнітє бєльйо?", ("МКЦ ім. І. Козловського",) * 2, 4.7),
+            ("CHRISTMAS – Kyiv Mozart Orchestra", "Christmas", ("Fairmont Grand Hotel", "Fairmont Grand Hotel Kyiv"), 0.034),
+            ("Матінка Хурделиця", "Вистава «Матінка Хурделиця»", ("Театр для дітей та юнацтва", "вул. Коцарська, 2/4"), 0.3),
+        ]:
+            self.assertTrue(self.pair(a, b, venues, km), f"{a} / {b}")
+
+    def test_copy_goes_to_the_nearest_winner(self):
+        far, near = _item("concert_ua", "ДахаБраха", lat=50.4635), _item("concert_ua", "ДахаБраха")
+        far.source_uid, near.source_uid, far.quality = "far", "near", 0.99
+        copy = _item("karabas", "ДахаБраха")
+        pipeline.drop_cross_source_duplicates([far, near, copy], {"concert_ua": 0.8, "karabas": 0.7})
+        self.assertEqual(copy.duplicate_of, ("concert_ua", "near"))
+
+
+class InternetBiletPriceTest(unittest.TestCase):
+    def test_zero_price_is_a_stub_not_free(self):
+        offer = {"@type": "AggregateOffer", "price": 0, "lowPrice": 0, "highPrice": 0, "priceCurrency": "UAH",
+                 "url": "https://kharkiv.internet-bilet.ua/uk/event-scheme/103761/psihi"}
+        self.assertEqual(normalize.parse_price({"offers": offer}), (None, None))
+        self.assertEqual(normalize.parse_price({"offers": {**offer, "price": "250", "lowPrice": "250"}}), (250.0, False))
+
+
+class PagedListingTest(unittest.TestCase):
+    """Internet-Bilet: той самий запит віддає то всю афішу, то 36 карток із `?page=N`."""
+
+    @staticmethod
+    def page(names, last=1):
+        blocks = "".join('<script type="application/ld+json">' + json.dumps(
+            {"@type": "Event", "name": n, "url": f"https://x.ua/{n}", "startDate": "2027-01-01T19:00:00+02:00"})
+            + "</script>" for n in names)
+        return blocks + "".join(f'<a href="/uk?page={n}">{n}</a>' for n in range(2, last + 1))
+
+    def read(self, pages):
+        source = types.SimpleNamespace(crawl_delay=0)
+        first, counters = pages[1], {"fetched": 1}
+        events = extract.events_from_html(first)
+
+        def get(url, delay=0):
+            body = pages.get(int(url.rsplit("=", 1)[1]))
+            return types.SimpleNamespace(status=200 if body else 500, body=body)
+
+        with patch.object(pipeline, "get", get):
+            pipeline._read_pages(source, "https://x.ua/uk", first, events, counters)
+        return [e["name"] for e in events], counters
+
+    def test_reads_every_page_and_survives_repeats(self):
+        # Сторінка 2 — повтор першої: за нею все одно є третя.
+        names, counters = self.read({1: self.page("ab", 3), 2: self.page("ab", 3), 3: self.page("bc", 3)})
+        self.assertEqual((names, counters["pages"], counters.get("error")), (["a", "b", "c"], 3, None))
+
+    def test_full_listing_needs_no_more_requests(self):
+        names, counters = self.read({1: self.page("abc")})
+        self.assertEqual((names, counters["pages"]), (["a", "b", "c"], 1))
+
+    def test_full_listing_hides_sessions_so_it_never_retires(self):
+        from .__main__ import _may_retire
+        source, full = by_slug("internet_bilet"), [f"n{i}" for i in range(40)]
+        for pages, may in [({1: self.page(full)}, False),
+                           ({1: self.page(full[:36], 2), 2: self.page(full)}, False),
+                           ({1: self.page(full[:36], 2), 2: self.page(full[36:], 2)}, True)]:
+            names, counters = self.read(pages)
+            self.assertEqual((sorted(names), _may_retire(source, names, counters)[0]), (sorted(full), may))
+
+    def test_unread_page_is_partial_coverage(self):
+        names, counters = self.read({1: self.page("a", 3), 3: self.page("c", 3)})
+        self.assertEqual((names, counters["error"]), (["a", "c"], "PARTIAL_DETAILS"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -35,6 +35,8 @@ class Source:
     enabled: bool = True
     note: str = ""
     detail_path: str | None = None
+    # true — список буває розбитий на `?page=N` (pipeline._read_pages).
+    paged: bool = False
     max_details: int = 100
     # Каталог карток за sitemap: сторінка-список віддає лише 20 посилань, повний перелік — у sitemap.
     # Беруться URL міста `<city_slugs[місто]>/…-РРРР-ММ-ДД` з датою від сьогодні до horizon_days.
@@ -214,7 +216,7 @@ SOURCES: list[Source] = [
                       "Дніпро": "https://dnipro.internet-bilet.ua/uk"},
         # Вище за karabas, нижче за concert.ua: вага вирішує канонічну копію при дедуплікації,
         # і прихована вада має проявитись дублем, а не тихою заміною.
-        weight=0.75, performer_details=True,    # виконавці лише в тексті картки (`descr-unified`)
+        weight=0.75, paged=True, performer_details=True,    # виконавці лише в тексті картки (`descr-unified`)
         crawl_delay=2.0,                     # robots.txt без Crawl-delay; беремо стриманий власний
         # Явно, а не дефолтом: час звірено зі сторінкою, це виміряно.
         tz_policy="source",

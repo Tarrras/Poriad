@@ -351,7 +351,10 @@ def parse_price(event: dict) -> tuple[float | None, bool | None]:
         # 0 UAH InStock (ГАРТ 13.11, ДК Енергетик у Харкові), а всі 19 його нулів на prod були платними.
         stub_zero = (offer.get("priceCurrency") == ""
                      or str(offer.get("availability") or "").endswith(("OutOfStock", "SoldOut"))
-                     or "concert.ua" in str(offer.get("seller") or "").lower())
+                     or "concert.ua" in str(offer.get("seller") or "").lower()
+                     # Internet-Bilet: 0/0/0 InStock — квитків у продажу нема (2026-12-22: 12 сеансів на prod
+                     # стали безкоштовними, а в інших продавців ті самі коштують 150–600 грн).
+                     or ".internet-bilet.ua/" in str(offer.get("url") or ""))
         for key in ("price", "lowPrice", "minPrice"):
             raw = offer.get(key)
             if raw in (None, ""):
