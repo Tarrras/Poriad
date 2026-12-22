@@ -56,6 +56,8 @@ ds-bundle/
 
 # Скріни до звітів /impeccable і знімки taste-skill: звіти (md) у репозиторії, скріни — лише локально
 .impeccable/review/**/*.png
+# Журнал сеансу /impeccable live: токен і локальні шляхи
+.impeccable/live/
 .taste-skill/
 
 # Маркетингові нотатки з чужими акаунтами Threads, ID рекламного кабінету й планами — лише локально: репозиторій публічний
@@ -71,6 +73,7 @@ marketing/paid-test-*.md
 marketing/meta-ads/check-*.md
 marketing/zero-budget-*.md
 marketing/weekly-ideas/
+docs/open-clubs-week-*.md
 # Маркетингові нотатки й важкі креативи — лише локально (публічний репо; власник 12.11)
 marketing/threads-formats-*.md
 marketing/ads-optimization-*.md
