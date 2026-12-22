@@ -91,7 +91,8 @@ extension EventDetailView {
             SectionHeader(
                 title: instead ? Copy.card_instead : mixed ? similarWord(rail.kind) : Copy.similar_title,
                 actionLabel: rail.all > 0 ? Copy.home_all_count("\(rail.all)") : nil,
-                action: rail.all > 0 ? { model.app.showGenreOnMap(category: genre); openMap() } : nil
+                action: rail.all > 0 ? { model.app.showGenreOnMap(category: genre); openMap() } : nil,
+                size: 22
             )
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: Space.md) {

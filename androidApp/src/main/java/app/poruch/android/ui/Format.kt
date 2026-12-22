@@ -238,29 +238,37 @@ fun fullWhen(event: Event): String = zoned(event)?.format(pattern("EEEE, d MMMM,
 /** «пт» і «19:00» на корінці в шапці чату. */
 fun chatStub(event: Event): Pair<String, String>? = zoned(event)?.let { it.format(pattern("EEE")) to it.format(pattern(HOUR)) }
 
-/** Корінець картки події: день словом, дата й чи це сьогодні (тоді замість дати йде відлік). */
-data class CardDay(val day: String, val date: String?, val today: Boolean)
+/** [text] — рядок корінця, [spoken] — те саме для TalkBack з повним днем тижня. */
+data class CardWhen(val text: String, val spoken: String, val today: Boolean)
 
-fun cardDay(event: Event, words: DateWords, now: Instant = Instant.now()): CardDay {
-    val at = zoned(event) ?: return CardDay("", null, false)
+/** Коли — одним рядком на корінці картки події: «Сьогодні, 19:00», «Сб, 26 грудня, 19:00»; що вже йде — «До 30 листопада». */
+fun cardWhen(event: Event, words: DateWords, now: Instant = Instant.now()): CardWhen {
+    val at = zoned(event) ?: return CardWhen("", "", false)
     val instant = now.toKotlin()
-    if (event.isUnderway(instant)) return CardDay(stubParts(event, words, now = now).second.lowercase(ukrainian), null, false)
     val here = now.atZone(at.zone)
+    if (event.isUnderway(instant)) {
+        val end = if (event.isMultiDay) zonedEnd(event) else null
+        val text = end?.let { words.until.format(plainDate(it, it.year != here.year)).replaceFirstChar(Char::uppercase) } ?: words.underway
+        return CardWhen(text, text, false)
+    }
     val ahead = if (event.hasEnded(instant)) -1L else ChronoUnit.DAYS.between(here.toLocalDate(), at.toLocalDate())
-    return dayAndDate(at, here, words, ahead)
+    val hour = at.format(pattern(HOUR))
+    if (ahead in 0L..1L) return "${dayLabel(at, here, words, short = false)}, $hour".let { CardWhen(it, it, ahead == 0L) }
+    val date = plainDate(at, at.year != here.year)
+    return CardWhen("${at.format(pattern("EE")).replaceFirstChar(Char::uppercase)}, $date, $hour", "${at.format(pattern("EEEE"))}, $date, $hour", false)
 }
 
 /** «пʼятниця» й «25 грудня»; попереду найближчі — «сьогодні» чи «завтра». */
-private fun dayAndDate(at: ZonedDateTime, here: ZonedDateTime, words: DateWords, ahead: Long) = CardDay(
+private fun dayAndDate(at: ZonedDateTime, here: ZonedDateTime, words: DateWords, ahead: Long) = Pair(
     if (ahead in 0L..1L) dayLabel(at, here, words, short = false).lowercase(ukrainian) else at.format(pattern("EEEE")),
-    at.format(pattern(if (at.year == here.year) "d MMMM" else "d MMMM yyyy")), ahead == 0L
+    plainDate(at, at.year != here.year)
 )
 
 /** Квиток у списку дат: «пʼятниця» і «25 грудня». */
 fun sessionDay(session: EventSession, words: DateWords, now: Instant = Instant.now()): Pair<String, String> {
     val at = zoned(session) ?: return session.startsAt to ""
     val here = now.atZone(at.zone)
-    return dayAndDate(at, here, words, ChronoUnit.DAYS.between(here.toLocalDate(), at.toLocalDate())).run { day to date.orEmpty() }
+    return dayAndDate(at, here, words, ChronoUnit.DAYS.between(here.toLocalDate(), at.toLocalDate()))
 }
 
 /** «18:30» для «до 18:30» — лише коли кінець справжній ([Event.endKnown]), а не вигаданий імпортом. */

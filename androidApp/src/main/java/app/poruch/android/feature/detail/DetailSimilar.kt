@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -15,15 +16,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.poruch.android.R
-import app.poruch.android.feature.home.CityStub
 import app.poruch.android.feature.home.capped
 import app.poruch.android.ui.*
 import app.poruch.domain.Event
@@ -47,7 +51,7 @@ internal fun SimilarRail(
             if (instead) stringResource(R.string.card_instead) else if (mixed) similarWord(rail.kind) else stringResource(R.string.similar_title),
             Modifier.padding(horizontal = Spacing.page),
             actionLabel = rail.all.takeIf { it > 0 }?.let { stringResource(R.string.home_all_count, it) },
-            onAction = { onIntent(DetailIntent.ShowAllSimilar) }
+            onAction = { onIntent(DetailIntent.ShowAllSimilar) }, style = heavy(22f, 24f)
         )
         LazyRow(contentPadding = PaddingValues(horizontal = Spacing.page), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
             items(rail.cards, key = { it.event.id }) { card ->
@@ -76,22 +80,22 @@ private fun SimilarTicket(card: SimilarCard, mixed: Boolean, modifier: Modifier,
     val price = knownPrice(event)
     val grow = LocalDensity.current.fontScale.coerceIn(1f, 1.5f)
     LiveTicket(
-        paint,
+        softPaint(paint, colors.surface, 0.2f),
         // У два рядки: в один слова забирають місце в часу, і цифри сусідніх квитків різного розміру.
-        stub = { CityStub(time, card.same?.takeIf { !mixed }?.let { similarWord(it).replace("ж ", "ж\n") } ?: day, print) },
+        stub = { SimilarStub(time, card.same?.takeIf { !mixed }?.let { similarWord(it).replace("ж ", "ж\n") } ?: day) },
         modifier.width(172.dp * grow)
             .ticketSemantics(ticketA11yLabel(event, listOfNotNull(event.placeLabel.ifBlank { null }, price).joinToString(", ")), onClick)
             .pressable(role = null, shape = RoundedCornerShape(Corner.ticket), onClick = onClick),
-        vertical = true, stubLength = 62.dp, notch = 9.dp, face = colors.surface
+        vertical = true, stubLength = 50.dp, notch = 9.dp, face = colors.surface
     ) {
         Column(
-            Modifier.height(172.dp * grow).padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 12.dp),
+            Modifier.height(152.dp * grow).padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             if (mixed) GenreTag(stringResource(categoryLabel(event.category)), paint, print, size = capped(12f, 1.5f))
             Text(
-                event.cardTitle, style = heavy(capped(21f, 1.5f), capped(21.8f, 1.5f)), color = colors.ink,
-                maxLines = if (mixed) 3 else 4, overflow = TextOverflow.Ellipsis
+                event.cardTitle, style = heavy(capped(18f, 1.5f), capped(20f, 1.5f)), color = colors.ink,
+                maxLines = 3, overflow = TextOverflow.Ellipsis
             )
             Spacer(Modifier.weight(1f))
             Text(
@@ -99,7 +103,8 @@ private fun SimilarTicket(card: SimilarCard, mixed: Boolean, modifier: Modifier,
                 style = PoruchType.descriptor.copy(fontSize = capped(13f, 1.5f).sp, lineHeight = capped(17f, 1.5f).sp)
             )
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (price != null) Text(price, Modifier.alignByBaseline(), style = heavy(capped(17f, 1.5f), capped(18f, 1.5f)), color = colors.ink, maxLines = 1)
+                if (price != null) Text(price, Modifier.alignByBaseline(), color = colors.ink, maxLines = 1,
+                    style = TextStyle(fontSize = capped(14f, 1.5f).sp, lineHeight = capped(18f, 1.5f).sp, fontWeight = FontWeight.SemiBold))
                 // Джерело на кожній події обіцяють Умови (розділ 7).
                 event.listing?.let {
                     Text(
@@ -110,6 +115,18 @@ private fun SimilarTicket(card: SimilarCard, mixed: Boolean, modifier: Modifier,
             }
         }
     }
+}
+
+@Composable
+private fun SimilarStub(time: String, day: String) = Row(
+    Modifier.fillMaxSize().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
+) {
+    val ink = Poruch.colors.ink
+    Text(time, style = heavy(capped(20f, 1.5f), capped(22f, 1.5f)), color = ink, maxLines = 1)
+    Text(
+        day.lowercase(), color = ink, maxLines = 2, textAlign = TextAlign.End,
+        style = TextStyle(fontSize = capped(12f, 1.5f).sp, lineHeight = capped(15f, 1.5f).sp, fontWeight = FontWeight.Medium)
+    )
 }
 
 private fun previewCard(id: String, title: String, category: EventCategory, day: Int, hour: Int, price: Double?, place: String, same: SimilarKind? = null) =

@@ -52,11 +52,12 @@ import app.poruch.android.ui.*
 import app.poruch.domain.Event
 import kotlinx.coroutines.delay
 
-/** Квиток картки події: афіша, назва й корінець з часом. Висота стала: що коротша назва, то більше місця афіші. */
+/** Квиток картки події: афіша, назва — найбільше слово екрана — і тихий корінець з датою. */
 @Composable
 internal fun CardTicket(event: Event, state: DetailState, onIntent: (DetailIntent) -> Unit, modifier: Modifier = Modifier) {
     val paint = ticketStub(event)
     val print = ticketPrint(event)
+    val paper = cardPaper()
     val play = state.stampPending && state.screen.action in STAMPED
     LaunchedEffect(state.screen.action) { if (play) onIntent(DetailIntent.StampShown) }
     val reduced = Poruch.reducedMotion
@@ -67,30 +68,23 @@ internal fun CardTicket(event: Event, state: DetailState, onIntent: (DetailInten
         thud.animateTo(0f, keyframes { durationMillis = 340; 1f at 120 })
     }
     LiveTicket(
-        paint,
-        stub = { CardStub(event, state, print, onIntent) },
+        softPaint(paint, paper),
+        stub = { CardStub(event, state, onIntent) },
         modifier = modifier.fillMaxWidth().graphicsLayer {
             translationY = 4.dp.toPx() * thud.value
             scaleX = 1f - 0.008f * thud.value; scaleY = scaleX
         },
-        vertical = true, stubLength = STUB, radius = 26.dp, notch = 11.dp
+        vertical = true, stubLength = STUB, radius = 26.dp, notch = 9.dp, face = paper
     ) {
-        Layout({
-            CardPoster(event, state, paint, print, play)
+        Column {
+            CardPoster(event, state, paint, print, play, Modifier.fillMaxWidth().height(POSTER))
             CardFace(event, state)
-        }) { (poster, face), constraints ->
-            val width = constraints.maxWidth
-            val text = face.measure(Constraints.fixedWidth(width))
-            val art = poster.measure(
-                Constraints.fixed(width, maxOf((TICKET - STUB).roundToPx() - text.height, POSTER.roundToPx()))
-            )
-            layout(width, art.height + text.height) { art.place(0, 0); text.place(0, art.height) }
         }
     }
 }
 
 @Composable
-private fun CardPoster(event: Event, state: DetailState, paint: Color, print: Color, play: Boolean) = Box {
+private fun CardPoster(event: Event, state: DetailState, paint: Color, print: Color, play: Boolean, modifier: Modifier) = Box(modifier) {
     val media = event.media
     Box(Modifier.fillMaxSize().clipToBounds().then(if (event.isCalledOff) Modifier.greyed() else Modifier)) {
         if (media.isEmpty()) EventArt(event, Modifier.fillMaxSize(), glyph = 170.dp, glyphDrop = 24.dp, focus = POSTER_FOCUS)
@@ -105,11 +99,11 @@ private fun CardPoster(event: Event, state: DetailState, paint: Color, print: Co
     if (genre.isNotBlank()) GenreTag(
         genre, paint, print,
         Modifier.align(Alignment.BottomStart).padding(start = 18.dp, bottom = 12.dp)
-            .border(2.dp, Paper.face, RoundedCornerShape(8.dp)).padding(2.dp)
+            .border(2.dp, cardPaper(), RoundedCornerShape(8.dp)).padding(2.dp)
     )
     heroStamp(state)?.let { (text, color) ->
         PaperStamp(
-            text, key = state.screen.action, play = play, color = color, fill = Paper.face,
+            text, key = state.screen.action, play = play, color = color, fill = cardPaper(),
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 18.dp)
         )
     }
@@ -118,36 +112,34 @@ private fun CardPoster(event: Event, state: DetailState, paint: Color, print: Co
 @Composable
 private fun CardFace(event: Event, state: DetailState) {
     Column(
-        Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(9.dp)
+        Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
         state.screen.inviter?.let { InviterLine(it) }
         val title = event.displayTitle
-        val size = if (title.length > LONG_TITLE) 36f else 44f
+        val size = if (title.length > LONG_TITLE) 30f else 36f
         Text(
             title, color = Paper.print, modifier = Modifier.semantics { heading() },
             style = PoruchType.brandDisplay.copy(
-                fontSize = capped(size, 1.6f).sp, lineHeight = capped(size * 0.95f, 1.6f).sp, letterSpacing = (-0.8).sp
+                fontSize = capped(size, 1.6f).sp, lineHeight = capped(size * 1.02f, 1.6f).sp, letterSpacing = (-0.6).sp
             )
         )
         (hostLine(event) ?: event.placeName?.takeIf { it.isNotBlank() })?.let {
-            Text(it, color = Paper.note, style = TextStyle(fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold))
+            Text(it, color = Paper.note, style = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium))
         }
     }
 }
 
-/** Час, день і третій рядок: скільки ще дат чи до котрої. Тап — усі дати, а коли дата одна — свій календар. */
+/** Коли — одним рядком, праворуч тихо: відлік, скільки ще дат чи до котрої. Тап — усі дати, а коли дата одна — свій календар. */
 @Composable
-private fun CardStub(event: Event, state: DetailState, print: Color, onIntent: (DetailIntent) -> Unit) {
+private fun CardStub(event: Event, state: DetailState, onIntent: (DetailIntent) -> Unit) {
     val words = dateWords()
     val several = state.screen.sessions.size > 1
-    val time = remember(event, words) { stubParts(event, words, medium = true).first }
-    val day = remember(event, words) { cardDay(event, words) }
+    val at = remember(event, words) { cardWhen(event, words) }
     val more = if (several) state.screen.series?.let { seriesNote(it, words) } else cardUntil(event)?.let { stringResource(R.string.card_until, it) }
     var seen by remember { mutableStateOf(false) }
-    val countdown = rememberCountdown(event, visible = seen && day.today)
+    val countdown = rememberCountdown(event, visible = seen && at.today)
     val res = LocalResources.current
-    val struck = if (event.isCalledOff) TextDecoration.LineThrough else null
     Row(
         Modifier.fillMaxSize().onVisibilityChanged(minFractionVisible = 0f) { seen = it }
             .clickable(
@@ -155,29 +147,26 @@ private fun CardStub(event: Event, state: DetailState, print: Color, onIntent: (
                 onClickLabel = stringResource(if (several) R.string.sessions_title else R.string.calendar_short)
             ) { onIntent(if (several) DetailIntent.ShowSheet(CardSheet.DATES) else DetailIntent.AddToCalendar) }
             .clearAndSetSemantics {
-                val until = countdown.value?.takeIf { day.today }?.let { countdownText(res, it) }
-                contentDescription = listOfNotNull(time, day.day, day.date, until, more).filter { it.isNotBlank() }.joinToString(", ")
+                val until = countdown.value?.takeIf { at.today }?.let { countdownText(res, it) }
+                contentDescription = listOfNotNull(at.spoken, until, more).filter { it.isNotBlank() }.joinToString(", ")
             }
             .padding(start = 20.dp, end = 18.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically
     ) {
-        val big = PoruchType.numeral.copy(color = print, fontSize = capped(72f, 1.4f).sp, lineHeight = capped(72f, 1.4f).sp, textDecoration = struck)
-        BasicText(time, Modifier.weight(1f), style = big, maxLines = 1, autoSize = TextAutoSize.StepBased(big.fontSize * 0.5f, big.fontSize))
-        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            val line = heavy(capped(19f, 1.4f), capped(21f, 1.4f))
-            Text(day.day, style = line, color = print, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Ticking(countdown) { left ->
-                (left?.takeIf { day.today }?.let { countdownText(it) } ?: day.date)?.let { Text(it, style = line, color = print, maxLines = 1) }
-            }
-            more?.let {
+        val line = heavy(capped(20f, 1.4f), capped(22f, 1.4f)).copy(
+            color = Paper.print, textDecoration = if (event.isCalledOff) TextDecoration.LineThrough else null
+        )
+        BasicText(at.text, Modifier.weight(1f), style = line, maxLines = 1, autoSize = TextAutoSize.StepBased(line.fontSize * 0.6f, line.fontSize))
+        Ticking(countdown) { left ->
+            (left?.takeIf { at.today }?.let { countdownText(it) } ?: more)?.let {
                 Text(
-                    it, color = print, maxLines = 1,
-                    style = TextStyle(fontSize = capped(15f, 1.4f).sp, lineHeight = capped(18f, 1.4f).sp, fontWeight = FontWeight.SemiBold)
+                    it, color = Paper.print, maxLines = 1,
+                    style = TextStyle(fontSize = capped(14f, 1.4f).sp, lineHeight = capped(18f, 1.4f).sp, fontWeight = FontWeight.Medium)
                 )
             }
         }
-        if (several) Icon(PoruchIcons.chevronDown, null, Modifier.size(22.dp), tint = print)
-        else if (!event.isCancelled) Icon(PoruchIcons.calendarAdd, null, Modifier.size(26.dp), tint = print)
+        if (several) Icon(PoruchIcons.chevronDown, null, Modifier.size(20.dp), tint = Paper.print)
+        else if (!event.isCancelled) Icon(PoruchIcons.calendarAdd, null, Modifier.size(22.dp), tint = Paper.print)
     }
 }
 
@@ -193,9 +182,8 @@ private fun Modifier.greyed(): Modifier = drawWithCache {
     }
 }
 
-private val TICKET = 376.dp
-private val STUB = 104.dp
-private val POSTER = 120.dp
+private val STUB = 60.dp
+private val POSTER = 172.dp
 private const val LONG_TITLE = 26
 /** Обличчя на вертикальному постері — у верхній третині, а не посередині. */
 private val POSTER_FOCUS = BiasAlignment(0f, -0.4f)

@@ -181,8 +181,6 @@ data class DetailScreenState(
     val companyOnCard: Boolean get() = !cancelled &&
         (companyCount > 0 || canWantCompany && (event?.category != EventCategory.KIDS || companyTeaser?.mine == true))
     val seats: SeatLayout? get() = room?.let { SeatLayout.of(it.attendeeCount, it.outside, it.capacity, queue) }
-    /** На плитці «Хто» — два ряди місць; більший зал — смужкою. */
-    val tileSeats: SeatLayout? get() = room?.let { if (it.capacity > TILE_SEATS) SeatLayout.Meter(it.attendeeCount.coerceIn(0, it.capacity), it.capacity) else seats }
     val canRepeat: Boolean get() = organizer && ended
     /** Організатор правит лише свою зустріч до початку: супутник і почату подію сервер правити не дає. */
     val canEdit: Boolean get() = organizer && companionOf == null && !started && !ended && !cancelled
@@ -286,7 +284,6 @@ data class DetailScreenState(
 
     companion object {
         val Empty = DetailScreenState()
-        private const val TILE_SEATS = 14
     }
 }
 

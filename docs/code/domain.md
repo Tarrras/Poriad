@@ -60,7 +60,7 @@ Rules
 | [QuickEvent.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/QuickEvent.kt) | Quick meetup form: templates, day chips, default times, the genre guessed from the title (`guessCategory`, stems at a word start). |
 | [Announcement.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Announcement.kt) | "Paste announcement" result, fallback, hidden character cleaning. |
 | [Rating.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Rating.kt), [RefundPolicy.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/RefundPolicy.kt) | Ratings and tags per category; refund policy keys. |
-| [EventCard.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/EventCard.kt) | Words of the event card (`EventCardRules`): the one sentence (our `blurb`, else the first sentence of the description, unless the import only repeated the title), the split of a description into lead and body, sessions grouped by day, the street without the venue and city. |
+| [EventCard.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/EventCard.kt) | Words of the event card (`EventCardRules`): the one sentence (our `blurb`, else the first sentence of the description if it is short), the start of the description under it (for every genre, also when the import only repeated the title), the split of a description into lead and body, sessions grouped by day, the street without the venue and city. |
 | [Safety.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Safety.kt) | Shelters and the curfew note on event details. |
 | [TitleRules.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/TitleRules.kt) | Display title: de-shouting caps, «» quotes, typographic apostrophe. |
 

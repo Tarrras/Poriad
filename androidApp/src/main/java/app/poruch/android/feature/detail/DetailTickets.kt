@@ -68,10 +68,11 @@ internal fun Sellers(state: DetailState, listing: Listing, onIntent: (DetailInte
 /** Продавець у шторці «Квитки»: ціна на корінці. */
 @Composable
 private fun SellerTicket(offer: Offer, event: Event, onClick: () -> Unit) {
-    val print = ticketPrint(event)
+    val print = Paper.print
+    val paper = cardPaper()
     val label = "${offer.sourceName}, ${offerPrice(offer)}"
     LiveTicket(
-        ticketStub(event), stubLength = 104.dp, radius = 18.dp, notch = 9.dp,
+        softPaint(ticketStub(event), paper), face = paper, stubLength = 104.dp, radius = 18.dp, notch = 9.dp,
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = label }
             .pressable(shape = RoundedCornerShape(18.dp), onClick = onClick),
         stub = {
@@ -79,7 +80,7 @@ private fun SellerTicket(offer: Offer, event: Event, onClick: () -> Unit) {
             if (price == null) Icon(PoruchIcons.ticket, null, Modifier.size(30.dp), tint = print)
             else Column(Modifier.padding(horizontal = Spacing.sm).decorative(), horizontalAlignment = Alignment.CenterHorizontally) {
                 price.second?.let { Text(it, style = heavy(capped(14f, 1.4f), capped(15f, 1.4f)), color = print) }
-                val big = PoruchType.numeral.copy(color = print, fontSize = capped(34f, 1.4f).sp, lineHeight = capped(34f, 1.4f).sp)
+                val big = PoruchType.numeral.copy(color = print, fontSize = capped(28f, 1.4f).sp, lineHeight = capped(28f, 1.4f).sp)
                 BasicText(price.first, style = big, maxLines = 1, autoSize = TextAutoSize.StepBased(big.fontSize * 0.5f, big.fontSize))
             }
         }
@@ -88,7 +89,7 @@ private fun SellerTicket(offer: Offer, event: Event, onClick: () -> Unit) {
             Modifier.fillMaxWidth().align(Alignment.Center).heightIn(min = 72.dp).padding(start = 18.dp, end = 14.dp, top = Spacing.md, bottom = Spacing.md),
             horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(offer.sourceName, Modifier.weight(1f).decorative(), style = heavy(21f, 23f), color = Paper.print)
+            Text(offer.sourceName, Modifier.weight(1f).decorative(), style = rowTitle, color = Paper.print)
             Icon(PoruchIcons.chevronRight, null, Modifier.size(18.dp), tint = Paper.print)
         }
     }

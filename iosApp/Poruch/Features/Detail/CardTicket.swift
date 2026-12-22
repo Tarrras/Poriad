@@ -1,7 +1,7 @@
 import SwiftUI
 import Shared
 
-/// Квиток картки події: афіша, назва й корінець з часом. Висота стала: що коротша назва, то більше місця афіші.
+/// Квиток картки події: афіша, назва — найбільше слово екрана — і тихий корінець з датою.
 struct CardTicket: View {
     let event: Event
     let view: DetailScreenState
@@ -13,13 +13,13 @@ struct CardTicket: View {
     let when: () -> Void
     @ScaledMetric(relativeTo: .title) private var textScale: CGFloat = 1
 
-    private var stub: CGFloat { 104 * min(max(textScale, 1), 1.4) }
+    private var stub: CGFloat { 60 * min(max(textScale, 1), 1.4) }
     private var going: Bool { view.room?.joined == true && !view.ended && !view.cancelled }
     private var several: Bool { view.sessions.count > 1 }
 
     var body: some View {
         VStack(spacing: 0) {
-            poster.frame(minHeight: 120, maxHeight: .infinity)
+            poster.frame(height: 172)
             face
             Button(action: when) { stubRow }
                 .buttonStyle(PressableStyle(pressedScale: 1))
@@ -27,9 +27,8 @@ struct CardTicket: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityHint(several ? Copy.sessions_title : Copy.calendar_short)
         }
-        .frame(minHeight: 376)
-        .background(Palette.paper)
-        .clipShape(TicketShape(vertical: true, stub: stub, radius: Corner.hero, notch: 11))
+        .background(Palette.cardPaper)
+        .clipShape(TicketShape(vertical: true, stub: stub, radius: Corner.hero, notch: 9))
         .modifier(Thud(trigger: stampHit))
     }
 
@@ -58,29 +57,29 @@ struct CardTicket: View {
 
     @ViewBuilder private var stamp: some View {
         if going || stampHit > 0 {
-            GoingStamp(shown: going, hit: stampHit, fill: Palette.paper)
+            GoingStamp(shown: going, hit: stampHit, fill: Palette.cardPaper)
         } else if let state {
-            GoingStamp(shown: true, hit: 0, text: state.0, color: state.1 == .danger ? Palette.dangerFill : Palette.paperInk, fill: Palette.paper)
+            GoingStamp(shown: true, hit: 0, text: state.0, color: state.1 == .danger ? Palette.dangerFill : Palette.paperInk, fill: Palette.cardPaper)
         }
     }
 
     private var face: some View {
         let title = event.displayTitle
-        return VStack(alignment: .leading, spacing: 9) {
+        return VStack(alignment: .leading, spacing: 7) {
             if let inviter = view.inviter {
                 Text(Copy.invite_from(inviter.name)).font(PoruchFont.label).foregroundStyle(Palette.paperInkSoft)
             }
             Text(title)
-                .font(PoruchFont.ticket(title.count > 26 ? 36 : 44, .largeTitle)).kerning(-0.8).lineSpacing(-5)
+                .font(PoruchFont.ticket(title.count > 26 ? 30 : 36, .largeTitle)).kerning(-0.6).lineSpacing(-3)
                 .foregroundStyle(Palette.paperInk)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             if let byline {
-                Text(byline).font(.system(.callout, weight: .semibold)).foregroundStyle(Palette.paperInkSoft)
+                Text(byline).font(.system(.subheadline, weight: .medium)).foregroundStyle(Palette.paperInkSoft)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 20)
+        .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
@@ -90,31 +89,30 @@ struct CardTicket: View {
         return event.placeName?.isEmpty == false ? event.placeName : nil
     }
 
+    /// Коли — одним рядком, праворуч тихо: відлік, скільки ще дат чи до котрої.
     private var stubRow: some View {
-        let when = cardDay(event)
+        let when = cardWhen(event)
         let live = when.today && event.countdown(now: nowInstant(), withinDays: 1) != nil
-        return HStack(spacing: 14) {
-            Text(stubParts(event).big).font(PoruchFont.figure(72)).monospacedDigit()
-                .strikethrough(event.isCalledOff, color: ticketStubInk(event))
-                .lineLimit(1).minimumScaleFactor(0.5)
+        return HStack(spacing: Space.md) {
+            Text(when.text).font(PoruchFont.ticket(20, .headline)).monospacedDigit()
+                .strikethrough(event.isCalledOff, color: Palette.paperInk)
+                .minimumScaleFactor(0.6)
+                .accessibilityLabel(when.spoken)
             Spacer(minLength: 0)
-            VStack(alignment: .trailing, spacing: 3) {
-                Text(when.day)
+            Group {
                 if live { CountdownChip(event: event, withinDays: 1, plain: true) }
-                else if let date = when.date { Text(date) }
-                if let more = several ? view.series.flatMap(seriesNote) : cardUntil(event) {
-                    Text(more).font(.system(.subheadline, weight: .semibold))
-                }
+                else if let more = several ? view.series.flatMap(seriesNote) : cardUntil(event) { Text(more) }
             }
-            .font(PoruchFont.ticket(19, .headline)).lineLimit(1).minimumScaleFactor(0.7)
-            if several { PoruchIcon(glyph: PoruchIcons.chevronDown, size: 22) }
-            else if !event.isCancelled { PoruchIcon(glyph: PoruchIcons.calendarAdd, size: 26) }
+            .font(.system(.footnote, weight: .medium)).layoutPriority(1)
+            if several { PoruchIcon(glyph: PoruchIcons.chevronDown, size: 20) }
+            else if !event.isCancelled { PoruchIcon(glyph: PoruchIcons.calendarAdd, size: 22) }
         }
-        .foregroundStyle(ticketStubInk(event))
+        .lineLimit(1)
+        .foregroundStyle(Palette.paperInk)
         .padding(.leading, 20).padding(.trailing, 18)
         .frame(maxWidth: .infinity).frame(height: stub)
-        .background(ticketStub(event))
-        .overlay(alignment: .top) { PaperPerforation().padding(.horizontal, 14) }
+        .background(softPaint(ticketStub(event), Palette.cardPaper))
+        .overlay(alignment: .top) { PaperPerforation(color: Palette.canvas).padding(.horizontal, 14) }
         .contentShape(Rectangle())
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }

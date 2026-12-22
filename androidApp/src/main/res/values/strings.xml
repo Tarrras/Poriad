@@ -1824,6 +1824,7 @@
   <string name="post_tab">Хочу</string>
   <string name="post_stamp">Хочу!</string>
   <!-- Картка події (docs/code/android-features.md, «Detail»). -->
+  <string name="card_no_about">Опису поки немає</string>
   <string name="card_follow">Стежити за артистом</string>
   <string name="card_company_note">знайти чи покликати</string>
   <string name="card_company_me_too">і ви теж</string>

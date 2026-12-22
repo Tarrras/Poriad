@@ -21,8 +21,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -63,14 +64,13 @@ internal fun CardSheets(
 ) = key(sheet) {
     val screen = state.screen
     val colors = Poruch.colors
-    val paint = ticketStub(event)
-    val print = ticketPrint(event)
-    PoruchSheet({ onIntent(DetailIntent.ShowSheet(null)) }, container = colors.canvas, band = paint to print) { scope ->
+    val paint = softPaint(ticketStub(event), colors.canvas, 0.2f)
+    PoruchSheet({ onIntent(DetailIntent.ShowSheet(null)) }, container = colors.canvas, band = paint to colors.ink) { scope ->
         // Перехід — після закриття шторки: інакше вона лишалась би над новим екраном.
         val go: (DetailIntent) -> Unit = { scope.close { onIntent(it) } }
         // Гостя така дія веде на вхід.
         val act: (DetailIntent) -> Unit = { if (screen.signedIn) onIntent(it) else go(it) }
-        CompositionLocalProvider(LocalSheetCategory provides event.category) {
+        CompositionLocalProvider(LocalCardCategory provides event.category) {
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 SheetStub(
                     when (sheet) {
@@ -80,7 +80,7 @@ internal fun CardSheets(
                         CardSheet.DATES -> stringResource(R.string.sessions_title)
                         CardSheet.TICKETS -> stringResource(R.string.listing_price_label)
                     },
-                    if (sheet == CardSheet.PLACE) placeAddress(event) else null, paint, print, categoryIcon(event.category)
+                    if (sheet == CardSheet.PLACE) placeAddress(event) else null, paint
                 )
                 if (sheet == CardSheet.PLACE && !event.addressLocked)
                     MiniMap(event, { go(DetailIntent.OpenMap) }, Modifier.fillMaxWidth().height(164.dp))
@@ -98,24 +98,19 @@ internal fun CardSheets(
     }
 }
 
-/** Жанр події, з картки якої відкрито шторку: ним пофарбовано гліфи рядків. */
-private val LocalSheetCategory = staticCompositionLocalOf { EventCategory.SOCIAL }
+/** Жанр події картки й її шторок: ним підтоновано гліфи рядків. */
+internal val LocalCardCategory = staticCompositionLocalOf { EventCategory.SOCIAL }
 
-/** Верх шторки — корінець кольору жанру з назвою; перфорація відділяє його від вмісту. */
+/** Верх шторки — корінець у відтінку жанру з назвою; перфорація відділяє його від вмісту. */
 @Composable
-private fun SheetStub(title: String, note: String?, paint: Color, print: Color, glyph: ImageVector) = Box(
-    Modifier.fillMaxWidth().perforation(Poruch.colors.canvas, at = 0.dp, across = false, fromEnd = true, inset = Spacing.sm).background(paint).clipToBounds()
+private fun SheetStub(title: String, note: String?, paint: Color) = Column(
+    Modifier.fillMaxWidth().perforation(Poruch.colors.canvas, at = 0.dp, across = false, fromEnd = true, inset = Spacing.sm).background(paint)
+        .padding(start = 20.dp, end = 20.dp, bottom = 18.dp),
+    verticalArrangement = Arrangement.spacedBy(5.dp)
 ) {
-    // Без власної висоти: інакше гліф розтягував би корінець.
-    Icon(
-        glyph, null, Modifier.matchParentSize().wrapContentSize(Alignment.BottomEnd, unbounded = true).offset(4.dp, 24.dp).size(84.dp).rotate(-10f),
-        tint = print.copy(alpha = 0.18f)
-    )
-    Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Text(title, style = heavy(capped(36f, 1.5f), capped(36f, 1.5f), -0.6f), color = print, modifier = Modifier.semantics { heading() })
-        note?.takeIf { it.isNotBlank() }?.let {
-            Text(it, style = TextStyle(fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold), color = print)
-        }
+    Text(title, style = heavy(capped(26f, 1.5f), capped(28f, 1.5f), -0.3f), color = Poruch.colors.ink, modifier = Modifier.semantics { heading() })
+    note?.takeIf { it.isNotBlank() }?.let {
+        Text(it, style = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium), color = Poruch.colors.inkSecondary)
     }
 }
 
@@ -133,11 +128,11 @@ private fun AboutSheet(
     val screen = state.screen
     screen.about?.takeIf { it.lead != null || it.body.isNotEmpty() }?.let { about ->
         Column(Modifier.padding(horizontal = Spacing.xs), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            about.lead?.let { Text(it, style = PoruchType.brandTitle2, color = Poruch.colors.ink) }
-            if (about.body.isNotEmpty()) DescriptionText(about.body, style = PoruchType.lead, color = Poruch.colors.ink)
+            about.lead?.let { Text(it, style = TextStyle(fontSize = 18.sp, lineHeight = 25.sp, fontWeight = FontWeight.SemiBold), color = Poruch.colors.ink) }
+            if (about.body.isNotEmpty()) DescriptionText(about.body, style = TextStyle(fontSize = 16.sp, lineHeight = 24.sp), color = Poruch.colors.ink)
         }
     }
-    if (screen.companyOffer) CompanyPanel(event, state) { go(DetailIntent.ShowSheet(CardSheet.PEOPLE)) }
+    if (screen.companyOffer) CardRows { CompanyRow(state) { go(DetailIntent.ShowSheet(CardSheet.PEOPLE)) } }
     CardRows {
         screen.lineup.forEach { row ->
             val artist = row.artist
@@ -228,12 +223,13 @@ private fun TicketsSheet(event: Event, state: DetailState, onIntent: (DetailInte
 private fun SessionTicket(sessions: List<EventSession>, event: Event, pick: (String) -> Unit) {
     val words = dateWords()
     val (day, date) = sessionDay(sessions.first(), words)
-    val print = genrePrint(event.category)
+    val print = Paper.print
+    val paper = cardPaper()
     LiveTicket(
-        categoryStub(event.category), stubLength = 88.dp, radius = 18.dp, notch = 9.dp, modifier = Modifier.fillMaxWidth(),
+        softPaint(categoryStub(event.category), paper), face = paper, stubLength = 88.dp, radius = 18.dp, notch = 9.dp, modifier = Modifier.fillMaxWidth(),
         stub = {
             Column(Modifier.padding(vertical = Spacing.md).decorative(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(date.substringBefore(' '), style = PoruchType.numeral.copy(fontSize = capped(44f, 1.4f).sp, lineHeight = capped(42f, 1.4f).sp), color = print)
+                Text(date.substringBefore(' '), style = PoruchType.numeral.copy(fontSize = capped(32f, 1.4f).sp, lineHeight = capped(32f, 1.4f).sp), color = print)
                 Text(date.substringAfter(' ', "").uppercase(), style = stubWord(capped(13f, 1.3f), print), maxLines = 1)
             }
         }
@@ -243,7 +239,7 @@ private fun SessionTicket(sessions: List<EventSession>, event: Event, pick: (Str
             horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             itemVerticalAlignment = Alignment.CenterVertically
         ) {
-            Text(day, Modifier.padding(end = Spacing.sm).decorative(), style = heavy(21f, 23f), color = Paper.print)
+            Text(day, Modifier.padding(end = Spacing.sm).decorative(), style = rowTitle, color = Paper.print)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 sessions.forEach { SessionHour(it, it.id == event.id, "$day, $date") { pick(it.id) } }
             }
@@ -274,21 +270,30 @@ private fun SessionHour(session: EventSession, chosen: Boolean, day: String, onC
         contentAlignment = Alignment.Center
     ) {
         Text(
-            hour, style = PoruchType.numeral.copy(fontSize = capped(27f, 1.5f).sp, lineHeight = capped(30f, 1.5f).sp),
+            hour, style = heavy(capped(20f, 1.5f), capped(22f, 1.5f)),
             color = if (chosen) Paper.face else if (session.cancelled || started) Paper.printSoft else Paper.print,
             textDecoration = if (session.cancelled) TextDecoration.LineThrough else null
         )
     }
 }
 
-/** Рядки шторки: папір-картка, між рядками — пунктир. */
+/** Рядки шторки: папір-картка, між рядками — волосина. */
 @Composable
 internal fun CardRows(content: @Composable ColumnScope.() -> Unit) =
     Column(Modifier.fillMaxWidth().background(Poruch.colors.surface, RoundedCornerShape(Corner.xl)).clip(RoundedCornerShape(Corner.xl)), content = content)
 
-/** Пунктир над рядком [CardRows]; над першим його ховає край картки. */
+/** Волосина над рядком [CardRows]; над першим її ховає край картки. */
 @Composable
-internal fun Modifier.dottedTop(): Modifier = perforation(Poruch.colors.hairline, at = (-1.5).dp, across = false, inset = 14.dp).padding(horizontal = 14.dp)
+internal fun Modifier.ruleTop(): Modifier {
+    val color = Poruch.colors.hairline
+    return drawBehind {
+        val inset = 14.dp.toPx()
+        val y = -0.5.dp.toPx()
+        drawLine(color, Offset(inset, y), Offset(size.width - inset, y), 1.dp.toPx())
+    }.padding(horizontal = 14.dp)
+}
+
+internal val rowTitle = TextStyle(fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold)
 
 /** «Стежити» в рядку шторки. */
 @Composable
@@ -297,35 +302,37 @@ private fun FollowToggle(on: Boolean, onClick: () -> Unit) = CardChip(
     Modifier.semantics { selected = on }, on = on, onClick = onClick
 )
 
-/** Рядок шторки. Дія праворуч ([FollowToggle]) — окрема кнопка, тож рядок не загортає її у свою. */
 @Composable
 internal fun SheetTile(icon: ImageVector) {
-    val category = LocalSheetCategory.current
-    Box(Modifier.size(42.dp).background(categoryStub(category), RoundedCornerShape(Corner.sm)), contentAlignment = Alignment.Center) {
-        Icon(icon, null, Modifier.size(21.dp), tint = genrePrint(category))
+    val colors = Poruch.colors
+    val face = softPaint(categoryStub(LocalCardCategory.current), colors.surface, 0.18f)
+    Box(Modifier.size(40.dp).background(face, RoundedCornerShape(Corner.sm)), contentAlignment = Alignment.Center) {
+        Icon(icon, null, Modifier.size(20.dp), tint = colors.ink)
     }
 }
 
+/** Рядок картки й шторки. [trailing] ([FollowToggle]) — окрема кнопка поза дотиком рядка, [end] — частина самого рядка. */
 @Composable
 internal fun CardRow(
     icon: ImageVector?, title: String, subtitle: String? = null, onClick: (() -> Unit)? = null, modifier: Modifier = Modifier,
-    trailing: (@Composable () -> Unit)? = null
+    end: (@Composable () -> Unit)? = null, trailing: (@Composable () -> Unit)? = null
 ) {
     val colors = Poruch.colors
     Row(
-        Modifier.fillMaxWidth().dottedTop().heightIn(min = 58.dp),
+        Modifier.fillMaxWidth().ruleTop().heightIn(min = 62.dp),
         horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically
     ) {
         Row(
             modifier.weight(1f).then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-                .semantics(mergeDescendants = true) {}.heightIn(min = 58.dp).padding(vertical = Spacing.sm),
-            horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically
+                .semantics(mergeDescendants = true) {}.heightIn(min = 62.dp).padding(vertical = Spacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically
         ) {
             icon?.let { SheetTile(it) }
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(title, style = heavy(19f, 21f), color = colors.ink)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, style = rowTitle, color = colors.ink)
                 subtitle?.takeIf { it.isNotBlank() }?.let { Text(it, style = PoruchType.caption, color = colors.inkSecondary) }
             }
+            end?.invoke()
         }
         trailing?.invoke()
     }

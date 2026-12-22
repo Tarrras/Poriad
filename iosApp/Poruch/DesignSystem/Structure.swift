@@ -7,6 +7,7 @@ struct SectionHeader: View {
     let title: String
     var actionLabel: String?
     var action: (() -> Void)?
+    var size: CGFloat = 26
     var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack {
@@ -22,7 +23,7 @@ struct SectionHeader: View {
     }
 
     private var heading: some View {
-        Text(title).font(PoruchFont.ticket(26, .title2)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+        Text(title).font(PoruchFont.ticket(size, .title2)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
     }
 
     @ViewBuilder private func actionButton(stacked: Bool) -> some View {

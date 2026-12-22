@@ -218,23 +218,23 @@ struct GridTicketFace: View {
     /// На корінці замість дня: «ТОГО Ж ВЕЧОРА».
     var word: String? = nil
     var tagged = true
-    /// Унизу ціна й джерело: у рейці «Схоже» обирають і за ними.
+    /// Рейка «Схоже» на картці події: унизу ціна й джерело, а квиток тихіший за сітку — корінець лише у відтінку жанру.
     var priced = false
     var body: some View {
         let parts = stubParts(event, medium: true)
-        Ticket(vertical: true, stubColor: ticketStub(event), stubLength: 62, radius: 16) {
+        Ticket(vertical: true, stubColor: priced ? softPaint(ticketStub(event), Palette.surface, 0.2) : ticketStub(event), stubLength: priced ? 50 : 62, radius: 16) {
             VStack(alignment: .leading, spacing: 8) {
                 if tagged { GenreTag(category: event.category, size: 12) }
                 Text(event.cardTitle)
-                    .font(PoruchFont.ticket(21, .headline)).foregroundStyle(Palette.ink)
-                    .lineLimit(tagged && priced ? 3 : 4).multilineTextAlignment(.leading)
+                    .font(PoruchFont.ticket(priced ? 18 : 21, .headline)).foregroundStyle(Palette.ink)
+                    .lineLimit(priced ? 3 : 4).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 Text(eventPlace(event, withCity: false))
                     .font(PoruchFont.caption.weight(.medium)).foregroundStyle(Palette.inkSecondary).lineLimit(1)
                 if priced {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         if let price = knownPrice(event) {
-                            Text(price).font(PoruchFont.ticket(17, .subheadline)).foregroundStyle(Palette.ink).layoutPriority(1)
+                            Text(price).font(.system(.footnote, weight: .semibold)).foregroundStyle(Palette.ink).layoutPriority(1)
                         }
                         // Джерело на кожній події обіцяють Умови (розділ 7).
                         if let listing = event.listing {
@@ -248,15 +248,19 @@ struct GridTicketFace: View {
             .padding(.horizontal, 14).padding(.top, 14).padding(.bottom, 12)
         } stub: {
             HStack(alignment: .center, spacing: 8) {
-                Text(parts.big).font(PoruchFont.figure(34, .title)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+                Text(parts.big).font(priced ? PoruchFont.ticket(20, .headline) : PoruchFont.figure(34, .title)).monospacedDigit()
+                    .lineLimit(1).minimumScaleFactor(0.6)
                 Spacer(minLength: 0)
-                Text(word?.uppercased() ?? parts.small).font(PoruchFont.ticket(12, .caption)).kerning(0.6)
-                    .multilineTextAlignment(.trailing).lineLimit(2).minimumScaleFactor(0.7)
+                Group {
+                    if priced { Text(word?.lowercased() ?? parts.small.lowercased()).font(.system(.caption, weight: .medium)) }
+                    else { Text(parts.small).font(PoruchFont.ticket(12, .caption)).kerning(0.6) }
+                }
+                .multilineTextAlignment(.trailing).lineLimit(2).minimumScaleFactor(0.7)
             }
-            .foregroundStyle(ticketStubInk(event))
+            .foregroundStyle(priced ? Palette.ink : ticketStubInk(event))
             .padding(.horizontal, 14)
         }
-        .frame(minHeight: 220)
+        .frame(minHeight: priced ? 190 : 220)
     }
 }
 

@@ -1348,6 +1348,7 @@ enum Copy {
     static func post_mood_nearest(_ a0: String, _ a1: String) -> String { "найближче \(a0), \(a1)" }
     static let post_tab = "Хочу"
     static let post_stamp = "Хочу!"
+    static let card_no_about = "Опису поки немає"
     static let card_follow = "Стежити за артистом"
     static let card_company_note = "знайти чи покликати"
     static let card_company_me_too = "і ви теж"
