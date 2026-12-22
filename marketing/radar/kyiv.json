@@ -1,6 +1,6 @@
 {
  "city": "Київ",
- "updated": "2026-12-21",
+ "updated": "2026-12-22",
  "threads_match": "київ|киев|kyiv|kiev",
  "media_query": "site:suspilne.media/kyiv куди піти",
  "demand": {
@@ -95,7 +95,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DhAVhO3oDC7",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-22"
   },
   "q4u_kyiv": {
    "net": "ig",
@@ -114,7 +114,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
    "last_event_post": "Dg7DCbKoTSq",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-22"
   },
   "quiztime.kyiv": {
    "net": "ig",
@@ -133,7 +133,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
    "last_event_post": "DhAbgNPhq8g",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-22"
   },
   "geekach_center": {
    "net": "ig",
@@ -151,8 +151,8 @@
    "source": "google: \"Київ\" \"настільні ігри\": Клуб настільних ігор Geekach",
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
-   "last_event_post": "DhIkmVLowEV",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhOAc3QoXCU",
+   "events_checked": "2026-12-22"
   },
   "cbgames_kyiv": {
    "net": "ig",
@@ -172,7 +172,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DgneOq7uLpY",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-22"
   },
   "book_gossips": {
    "net": "ig",
@@ -191,7 +191,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
    "last_event_post": "DhGS1WljYNp",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-22"
   },
   "thekyivhills": {
    "net": "ig",
@@ -209,8 +209,8 @@
    "source": "google: \"Київ\" \"щочетверга\" OR \"щоп'ятниці\": «налаштували проєктор, щоп'ятниці о 19:00»",
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
-   "last_event_post": "DgQbnNCoTJ7",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhGQ1SpCK8B",
+   "events_checked": "2026-12-22"
   },
   "mafclub_kiev": {
    "net": "ig",
@@ -229,7 +229,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DhAdW_og1Tf",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-22"
   },
   "lysytsia.bg": {
    "net": "ig",
@@ -249,7 +249,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DhI4TehoDnw",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-22"
   },
   "igromag_club": {
    "net": "ig",
@@ -268,7 +268,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
    "last_event_post": "DhBCUlfoBie",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-22"
   },
   "kyivbookclub": {
    "net": "ig",
@@ -344,8 +344,8 @@
    "source": "google: \"Київ\" \"винна вечеря\" OR дегустація: «Дегустація вина в KULDIM! Ідеальний вечір п'ятниці»",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-21",
-   "last_event_post": "DhMw_ERo8Rr"
+   "events_checked": "2026-12-22",
+   "last_event_post": "DhNxbtVAbYA"
   },
   "wekyivcafe": {
    "net": "ig",
@@ -363,8 +363,8 @@
    "source": "google: \"Київ\" \"винна вечеря\" OR дегустація: «Винна дегустація «Ігристе як мистецтво»»",
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
-   "last_event_post": "DhGT5fUNKOT",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhNu70eIuuj",
+   "events_checked": "2026-12-22"
   },
   "secret.quiz": {
    "net": "ig",
@@ -460,7 +460,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DhC1OuLOedk",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-22"
   },
   "speed_dating_kiev_tetatet": {
    "net": "ig",
@@ -478,8 +478,8 @@
    "source": "google: \"Київ\" \"вечір знайомств\" OR \"speed dating\"",
    "first_seen": "2026-12-20",
    "checked": "2026-12-21",
-   "last_event_post": "DhIODSMNE3S",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhNweegjeVJ",
+   "events_checked": "2026-12-22"
   },
   "cult.motive": {
    "net": "ig",
@@ -499,8 +499,8 @@
    "source": "google: site:instagram.com Київ «події тижня»: «Події тижня. Квитки на події за посиланням в шапці»",
    "first_seen": "2026-12-20",
    "checked": "2026-12-20",
-   "last_event_post": "DhNF_WkhY2K",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhOSOmZPr7p",
+   "events_checked": "2026-12-22"
   },
   "guanyin_cha": {
    "net": "ig",
@@ -519,7 +519,7 @@
    "first_seen": "2026-12-20",
    "checked": "2026-12-21",
    "last_event_post": "DhItv4ZINCj",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-22"
   },
   "underwu.vinyl": {
    "net": "ig",
@@ -576,8 +576,8 @@
    "source": "google: \"Київ\" дегустація: Faino Wine, Гусовського 11/11, «місце винних подій», постер дегустації щонеділі",
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
-   "last_event_post": "Dgrl8-NO7fM",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhOE55-AGDR",
+   "events_checked": "2026-12-22"
   },
   "fainoquiz": {
    "net": "ig",
@@ -596,7 +596,7 @@
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
    "last_event_post": "DhLKtEvIQ4V",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-22"
   },
   "gamenights.kyiv": {
    "net": "ig",
@@ -617,7 +617,7 @@
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
    "last_event_post": "DgmkFfbRlDk",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-22"
   },
   "kyivcode": {
    "net": "ig",
@@ -673,7 +673,7 @@
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
    "last_event_post": "DgxlgutNjIm",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-22"
   },
   "badboyliquorstore": {
    "net": "ig",
@@ -1086,19 +1086,19 @@
   },
   "geekach_center/DgKcVokR0Y1#7": {
    "account": "geekach_center",
-   "post": "https://www.instagram.com/p/DgKcVokR0Y1/",
-   "title": "Рольова гра «Поклик Ктулху»",
+   "post": "https://www.instagram.com/p/DhNim_poUOa/",
+   "title": "Рольова гра «Поклик Ктулху»: «Край мороку»",
    "day": "2026-12-26",
    "starts_at": "2026-12-26T11:30",
-   "ends_at": null,
+   "ends_at": "2026-12-26T15:30",
    "place": "Geekach, вул. Січових Стрільців, 77",
-   "price": null,
+   "price": "700 грн",
    "category": "games",
-   "description": "Сесія настільної рольової гри з грудневого розкладу Geekach, 18+; записатися можна вже зараз, опис гри клуб викладе згодом.",
+   "description": "Моторошна пригода за Call of Cthulhu 7E: друг при смерті просить завершити ритуал, поки жах не вирвався. 18+, 3–5 гравців, майстер Олесь «Drow», запис у директ.",
    "recurring": null,
    "contact_url": null,
    "on_prod": false,
-   "extracted": "2026-11-29",
+   "extracted": "2026-12-22",
    "review": null
   },
   "thekyivhills/DgQbnNCoTJ7": {
@@ -1217,7 +1217,7 @@
    "recurring": null,
    "contact_url": null,
    "on_prod": false,
-   "extracted": "2026-12-20",
+   "extracted": "2026-12-22",
    "review": null
   },
   "cult.motive/DhHvuiwtPlM": {
@@ -1320,6 +1320,91 @@
    "contact_url": null,
    "on_prod": false,
    "extracted": "2026-12-21",
+   "review": null
+  },
+  "quiztime.kyiv/bio": {
+   "account": "quiztime.kyiv",
+   "post": "https://www.instagram.com/quiztime.kyiv/",
+   "title": "Квіз Quiz Time: Christmas Game",
+   "day": "2026-12-27",
+   "starts_at": "2026-12-27T16:00",
+   "ends_at": null,
+   "place": "ШELTER Stand-Up Club, вул. Петра Сагайдачного, 41",
+   "price": null,
+   "category": "games",
+   "description": "Різдвяна гра мультимедійного квізу для компаній друзів у стендап-клубі на Подолі. Реєстрація команди в директ або за посиланням у профілі.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-22",
+   "review": null
+  },
+  "fainoquiz/DhLKtEvIQ4V": {
+   "account": "fainoquiz",
+   "post": "https://www.instagram.com/p/DhLKtEvIQ4V/",
+   "title": "ФайноQuiz: Hello 2027",
+   "day": "2026-12-22",
+   "starts_at": "2026-12-22T19:00",
+   "ends_at": null,
+   "place": "Brussel, вул. Рогніденська, 6/16",
+   "price": null,
+   "category": "games",
+   "description": "Святкова гра квізу наприкінці року: питання про новорічні фільми, музичні хіти, конкурси й сюрпризи. Приходьте командою, реєстрація в директ.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-22",
+   "review": null
+  },
+  "geekach_center/DhOAc3QoXCU": {
+   "account": "geekach_center",
+   "post": "https://www.instagram.com/p/DhOAc3QoXCU/",
+   "title": "Мафія за спрощеними правилами: останній вечір у Geekach",
+   "day": "2026-12-25",
+   "starts_at": "2026-12-25T18:00",
+   "ends_at": null,
+   "place": "Клуб настільних ігор Geekach, вул. Січових Стрільців, 77",
+   "price": "300 грн",
+   "category": "games",
+   "description": "Прощальна гра в мафію перед закриттям клубу: правила прості, новачкам усе пояснять, веде Анна Коршун. Запис у директ або в підтримці центру в Telegram.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-22",
+   "review": null
+  },
+  "fainowine.kyiv/DhOE55-AGDR": {
+   "account": "fainowine.kyiv",
+   "post": "https://www.instagram.com/p/DhOE55-AGDR/",
+   "title": "Дегустація «Новорічні бульбашки по-іспанськи»",
+   "day": "2026-12-26",
+   "starts_at": "2026-12-26T16:00",
+   "ends_at": null,
+   "place": "Faino Wine, вул. Гусовського, 11/11",
+   "price": "2600 грн",
+   "category": "food",
+   "description": "Дванадцять іспанських ігристих кава, від легких до витриманих, з винним експертом Араіком Манукяном. Проходить на −1 поверсі, квитки у профілі бару.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-22",
+   "review": null
+  },
+  "cult.motive/DhOSOmZPr7p": {
+   "account": "cult.motive",
+   "post": "https://www.instagram.com/p/DhOSOmZPr7p/",
+   "title": "Малан(-ко-)за: щедрівки, водіння кози й танці",
+   "day": "2027-01-09",
+   "starts_at": "2027-01-09T17:00",
+   "ends_at": null,
+   "place": "КультМотив, вул. Спаська, 36/31",
+   "price": null,
+   "category": "social",
+   "description": "Етновечір на Подолі: вчимо щедрівки, водимо козу, слухаємо гутірку про традицію й танцюємо під капелу. Маски вітаються, квитки в профілі простору.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-22",
    "review": null
   }
  }

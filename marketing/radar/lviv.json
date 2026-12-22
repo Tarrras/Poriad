@@ -1,6 +1,6 @@
 {
  "city": "Львів",
- "updated": "2026-12-21",
+ "updated": "2026-12-22",
  "threads_match": "львів|львов|lviv",
  "media_query": "site:suspilne.media/lviv куди піти",
  "demand": {
@@ -247,7 +247,9 @@
    "evidence": "https://www.instagram.com/p/DgN3xPCNiZm/ — 26.11 переможці 4-ї гри 7-го сезону, тег @stargorodlviv; біо «Реєстрація на гру скоро»",
    "source": "google: \"Львів\" квіз: Найатмосферніший квіз Львова",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "events_checked": "2026-12-22",
+   "last_event_post": "DhBMdG_tvcQ"
   },
   "playlist_lviv": {
    "net": "ig",
@@ -264,7 +266,9 @@
    "evidence": "https://www.instagram.com/p/DfXmhESI-Gv/ — 13.11 19:00 Український музичний квіз у «Старгороді», вул. Римлянина 1, 300 грн з гравця, команди до 8",
    "source": "google: \"Львів\" квіз: Квіз | Львів",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "events_checked": "2026-12-22",
+   "last_event_post": "DgkffwWCLuw"
   },
   "smarttime_quiz": {
    "net": "ig",
@@ -281,7 +285,9 @@
    "evidence": "https://www.instagram.com/p/Dfjp5rqjBUF/ — 10.11 підсумки останньої гри сезону «Квізи не знають осені» у «Старгороді», 20 команд; новий сезон не анонсовано",
    "source": "google: \"Львів\" квіз: SmartTime (pub_quiz) Lviv",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "events_checked": "2026-12-22",
+   "last_event_post": "DhDro2aNbAo"
   },
   "svitovaseriia_lviv": {
    "net": "ig",
@@ -317,7 +323,9 @@
    "evidence": "біо: «Ігри проходять по суботах. Запис в дірект»; threads DfmKQgCDFj4 11.11 — «мафія-зустрічі по суботах»; у стрічці переважно приватні ігри",
    "source": "google: \"Львів\" мафія: Мафія Львів | Пограти в Мафію",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "events_checked": "2026-12-22",
+   "last_event_post": "DhNwhwmBie4"
   },
   "blackberrymafia": {
    "net": "ig",
@@ -355,7 +363,9 @@
    "evidence": "https://www.instagram.com/p/DfkL4QXkQcH/ — 10.11: сольфеджіо в @homin.center щонеділі о 14:00, запис «+» у коментарях; настолки — лише зі слів @pandoroom_games",
    "source": "threads: відповіді (anastasiia_yaneva 03.11, olena_makarenko78 11.11)",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "events_checked": "2026-12-22",
+   "last_event_post": "DgK14zaNRTs"
   },
   "kabanos_lviv": {
    "net": "ig",
@@ -548,7 +558,9 @@
    "net": "ig",
    "source": "google: \"Львів\" мафія: «МАФІЯ ЛЬВІВ»; схожий нік на @mafia_lviv — перевірити, чи не дубль",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "events_checked": "2026-12-22",
+   "last_event_post": "Dehzdh7N7ex"
   },
   "nisenitnytsya.club": {
    "kind": "club",
@@ -565,7 +577,9 @@
    "net": "ig",
    "source": "google: \"Львів\" \"книжковий клуб\": Книжковий клуб «Нісенітниці»",
    "first_seen": "2026-11-29",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "events_checked": "2026-12-22",
+   "last_event_post": "Df49EMeIqgC"
   },
   "iryna_hubarenko": {
    "kind": "person",
@@ -856,7 +870,9 @@
    "evidence": "біо: «Балаган: щочетверга та суботи, Класика: середа»; https://www.instagram.com/p/DfpGlN7qnbp/ — 12.11 звіт про хелловінську гру",
    "source": "google: \"Львів\" мафія: MadMafia Lviv",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-22",
+   "last_event_post": "DhBRiZrCKV-"
   },
   "miracline_bookclub": {
    "net": "ig",
@@ -873,7 +889,9 @@
    "evidence": "https://www.instagram.com/p/Deend2EAS0d/ — 24.10 15:30 «Усе на кону» в @walnuthouse.lviv і 18:30 «Обранка» в @depo.loungebar",
    "source": "google: \"Львів\" \"книжковий клуб\": «затишний книжковий клуб, Львів | Вінниця»",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-22",
+   "last_event_post": "Dgu-u1wRkce"
   },
   "mediateka_lviv": {
    "net": "ig",
@@ -951,7 +969,9 @@
    "evidence": "https://www.instagram.com/p/DehbrkWAOD5/ — 22.10 «Ніч на Погулянці» перед «Вечірніми побігеньками» @leoteam_o, реєстрація на runstyle",
    "source": "google: \"Львів\" \"біговий клуб\": Біговий клуб Ultra",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-22",
+   "last_event_post": "DgiG3UUAFWp"
   },
   "svitlo.standup": {
    "net": "ig",
@@ -987,7 +1007,9 @@
    "evidence": "https://www.instagram.com/p/DgK6emoEZ8i/ — 29.11 16:30 обговорення ранобе з @molfarpublisher у Книгарні «Є» (Свободи 7), вхід вільний за реєстрацією; постери 23–31.10 — челендж «#Чітобер», не події",
    "source": "@knyharnia_ye.lviv 25.11: «Перший український манґа клуб», зустріч у книгарні «Є»",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-22",
+   "last_event_post": "Dg9w5aLEcIT"
   },
   "english.ruslana": {
    "net": "ig",
@@ -1004,7 +1026,9 @@
    "evidence": "https://www.instagram.com/p/DfR4EACK3yf/ — 03.11 запис на розмовні клуби: сб 13:00–14:30 у Львові, чт 18:00 онлайн; адреси не названо",
    "source": "google: \"Львів\" \"speaking club\": «Розмовні клуби у Львові тепер за регулярним розкладом» (07.10)",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-22",
+   "last_event_post": "DgupTkjCPJ1"
   },
   "liha_dobroho_bihu": {
    "net": "ig",
@@ -1060,7 +1084,9 @@
    "source": "google: \"Львів\" мафія: «закрите ком'юніті, якісні знайомства»",
    "note": "сумнів: «закрите ком'юніті» — відкритої гри з датою не видно, лише біо й замовні ігри",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-22",
+   "last_event_post": "Df1_aUOIaNA"
   },
   "quizstop_lviv": {
    "net": "ig",
@@ -1077,7 +1103,9 @@
    "evidence": "https://www.instagram.com/p/DfuUCJcN8SY/ — сб 12.12 15:00 спортивний квіз у «Старгороді» (Римлянина 1), 300 грн з учасника, команди 2–10, реєстрація в шапці",
    "source": "google: \"Львів\" квіз: Quiz Stop. 29.11: 82 підписники, 5 постів, «квіз, який змінює назву»; наступна — спортивний квіз, 14.11 пост з @footballquiz_lviv; дати нема",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-22",
+   "last_event_post": "DhM6EFrDGUA"
   },
   "footballquiz_lviv": {
    "net": "ig",
@@ -1094,7 +1122,9 @@
    "evidence": "https://www.instagram.com/p/DfuUCJcN8SY/ — колаб із @quizstop_lviv: сб 12.12 15:00 спортивний квіз у «Старгороді», 300 грн з учасника",
    "source": "google: \"Львів\" квіз: Футбольний паб-квіз; 14.11 у постері @quizstop_lviv",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-22",
+   "last_event_post": "DhM6EFrDGUA"
   },
   "knyzhkovyy.labirynt": {
    "net": "ig",
@@ -1111,7 +1141,9 @@
    "evidence": "https://www.instagram.com/p/DfhsvjUkbiE/ — обговорення «Машини» 28.11 17:30 у Віллі Стецьковичів (Замарстинівська 213); DfZfSTfxdGf — 06.11 звіт з тематичного вечора до Хелловіна",
    "source": "google: \"Львів\" \"книжковий клуб\": Книжковий клуб || Львів",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-22",
+   "last_event_post": "DhKxJtXxPZe"
   },
   "bookgang_club": {
    "net": "ig",
@@ -1128,7 +1160,9 @@
    "evidence": "https://www.instagram.com/p/DgLBhjojo2k/ — 25.11 звіт про обговорення; постери 04.10 і 27.10 з @tochkazoru_lviv",
    "source": "threads ay.lonaaa 24.09 (efweas): «комфортні книжкові клуби офлайн і онлайн»",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-22",
+   "last_event_post": "DgLBhjojo2k"
   },
   "dice.con": {
    "net": "ig",
@@ -1146,7 +1180,9 @@
    "evidence": "https://www.instagram.com/p/DfK3lI1opS3/ — 31.10 звіт: фестиваль 2–4.10, Майстер День 2.10; DgUoM77txsy — 29.11 підсумок збору 735 930 грн",
    "source": "threads anastasiia_yaneva 04.11: «найбільший фестиваль настільних ігор». 29.11: 6K, щорічний фестиваль 2–4.10 (DfK3lI1opS3), 29.11 «Дайс Кон завершився, зібрали 735 930 грн»; міста в біо не видно",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-22",
+   "last_event_post": "DhJ3DwpiwG7"
   },
   "bookclubafterword": {
    "net": "ig",
@@ -1163,7 +1199,9 @@
    "evidence": "https://www.instagram.com/p/Dfh09O1iKLi/ — розклад клубів Книгарні «Є» на листопад: 22.11 15:30 «Післямова»; DfkIrRtKhmV — 10.11 з @stary_lev",
    "source": "мітки @knyharnia_ye.lviv 09.11: книжковий клуб у книгарні «Є»",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-22",
+   "last_event_post": "DgueCVFpU3b"
   },
   "walnuthouse.lviv": {
    "net": "ig",
@@ -1181,7 +1219,9 @@
    "evidence": "https://www.instagram.com/p/DgNqoQMRp5O/ — 28.11 «Літературник» @mosaica_official тут; постер 25.11 — 3.12 17:00 власна «Точка опертя: #літред» з Мартою Кузій, разом з @walnut.house.fund",
    "source": "@miracline_bookclub 14.10: обговорення 24.10 у Горіховому домі",
    "first_seen": "2026-11-30",
-   "checked": "2026-11-30"
+   "checked": "2026-11-30",
+   "events_checked": "2026-12-22",
+   "last_event_post": "DhDLVnvDKnt"
   },
   "sdating.ua": {
    "net": "ig",
@@ -1200,7 +1240,8 @@
    "first_seen": "2026-12-20",
    "checked": "2026-12-20",
    "last_event_post": "DhBY_z2o-va",
-   "note": "сумнів: особистий бренд свахи Тетяни (Svaha, публічна оферта й сайт svaha.in.ua); події лише в публічних закладах, тому kind club"
+   "note": "сумнів: особистий бренд свахи Тетяни (Svaha, публічна оферта й сайт svaha.in.ua); події лише в публічних закладах, тому kind club",
+   "events_checked": "2026-12-22"
   },
   "mindgame_lviv": {
    "net": "ig",
@@ -2223,6 +2264,108 @@
    "contact_url": null,
    "on_prod": false,
    "extracted": "2026-12-21",
+   "review": null
+  },
+  "liga_lviv/DhBMdG_tvcQ": {
+   "account": "liga_lviv",
+   "post": "https://www.instagram.com/p/DhBMdG_tvcQ/",
+   "title": "Квіз LIGA Family: фінальна гра сезону",
+   "day": "2026-12-22",
+   "starts_at": "2026-12-22T19:00",
+   "ends_at": null,
+   "place": "Броварня-ресторан «Старгород», вул. Римлянина, 1",
+   "price": "300 грн",
+   "category": "games",
+   "description": "Фінал сьомого сезону квізу: вісім різних турів, подарунки від партнерів і нагородження призерів. Приходьте командою, реєстрація за посиланням у профілі.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-22",
+   "review": null
+  },
+  "madmafiia/DgratyuhmE_": {
+   "account": "madmafiia",
+   "post": "https://www.instagram.com/p/DgratyuhmE_/",
+   "title": "Мафія в MadMafia: класична гра",
+   "day": "2026-12-23",
+   "starts_at": "2026-12-23T18:30",
+   "ends_at": null,
+   "place": null,
+   "price": null,
+   "category": "games",
+   "description": "Регулярна гра в мафію у спільноті MadMafia, куди беруть і новачків, і досвідчених. Місце бронюють у директ клубу, там же підкажуть адресу.",
+   "recurring": "щосереди 18:30",
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-22",
+   "review": "помилка: нема адреси"
+  },
+  "madmafiia/DgratyuhmE_#2": {
+   "account": "madmafiia",
+   "post": "https://www.instagram.com/p/DgratyuhmE_/",
+   "title": "Мафія в MadMafia: «Балаган»",
+   "day": "2026-12-24",
+   "starts_at": "2026-12-24T18:30",
+   "ends_at": null,
+   "place": null,
+   "price": null,
+   "category": "games",
+   "description": "Регулярна гра в мафію у спільноті MadMafia, куди беруть і новачків, і досвідчених. Місце бронюють у директ клубу, там же підкажуть адресу.",
+   "recurring": "щочетверга 18:30",
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-22",
+   "review": "помилка: нема адреси"
+  },
+  "madmafiia/DgratyuhmE_#3": {
+   "account": "madmafiia",
+   "post": "https://www.instagram.com/p/DgratyuhmE_/",
+   "title": "Мафія в MadMafia: «Балаган»",
+   "day": "2026-12-26",
+   "starts_at": "2026-12-26T16:00",
+   "ends_at": null,
+   "place": null,
+   "price": null,
+   "category": "games",
+   "description": "Регулярна гра в мафію у спільноті MadMafia, куди беруть і новачків, і досвідчених. Місце бронюють у директ клубу, там же підкажуть адресу.",
+   "recurring": "щосуботи 16:00",
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-22",
+   "review": "помилка: нема адреси"
+  },
+  "club_ultra/DgiG3UUAFWp": {
+   "account": "club_ultra",
+   "post": "https://www.instagram.com/p/DgiG3UUAFWp/",
+   "title": "Забіг «Ніч на Погулянці»: 3 км",
+   "day": "2026-12-30",
+   "starts_at": "2026-12-30T20:00",
+   "ends_at": null,
+   "place": "Парк Погулянка (початок центральної алеї)",
+   "price": null,
+   "category": "sport",
+   "description": "Останній нічний забіг року на 3 км: номери видають з 18:45, нагородження о 20:30. Старт на початку центральної алеї, реєстрація на runstyle.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-22",
+   "review": null
+  },
+  "bookclubafterword/DgueCVFpU3b": {
+   "account": "bookclubafterword",
+   "post": "https://www.instagram.com/p/DgueCVFpU3b/",
+   "title": "Зустріч Першого українського манґа-клубу",
+   "day": "2026-12-27",
+   "starts_at": "2026-12-27T15:30",
+   "ends_at": null,
+   "place": "Книгарня «Є», просп. Свободи, 7",
+   "price": null,
+   "category": "social",
+   "description": "Грудневе обговорення манґа-клубу в книгарні «Є» з розкладу книжкових клубів книгарні. Для всіх, хто читає манґу українською або хоче почати.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-22",
    "review": null
   }
  }
