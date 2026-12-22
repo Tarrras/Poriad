@@ -1,6 +1,6 @@
 // Програма міста для головної: чисті рядки HTML з живої афіші. Один код на два місця: воркер вставляє Київ у готову
 // сторінку для пошуковиків (worker/index.mjs, homeRoute), браузер перемальовує його для вибраного міста (js/home.js).
-import { CATEGORIES, dayLabel, displayTitle, esc, inWhen, plural, price, timeOf, EVENTS } from "./poriad.js?v=49";
+import { CATEGORIES, dayLabel, displayTitle, esc, inWhen, plural, price, timeOf, EVENTS } from "./poriad.js?v=50";
 
 const DAY = 864e5;
 const ahead = (e, now) => Date.parse(e.startsAt) > +now;
