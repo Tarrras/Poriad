@@ -48,7 +48,7 @@ Cloudflare каже браузерам тримати файли 4 години.
 змінили CSS чи JS — підніміть номер усюди однаково, інакше людина побачить новий HTML зі старими стилями. Одним рядком:
 
 ```bash
-sed -i '' -E 's/\?v=47"/?v=50"/g' site/*.html site/js/*.js worker/index.mjs worker/*.test.mjs
+sed -i '' -E 's/\?v=47"/?v=51"/g' site/*.html site/js/*.js worker/index.mjs worker/*.test.mjs
 ```
 
 Новий номер не можна відкривати, доки Pages не виклав сайт: Cloudflare на 4 години закешує під ним старий файл. Тому

@@ -3,13 +3,14 @@
 // організатора. Вхід (Google або пошта з паролем, docs/web-auth.md) — auth.js, дані —
 // ті самі функції бази, що в застосунку; сторінка перевіряє лише очевидне, решту каже сервер. Чисті правила вгорі (дати,
 // тривалість, медіа, текст для Threads) перевіряє `node tools/kabinet_test.mjs`; DOM — нижче, лише в браузері.
-import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track, offerFacts, offerPeople, nightDay, nightTime, nightTerms } from "./poriad.js?v=50";
-import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=50";
-import { alive, roll, still } from "./live.js?v=50";
-import { seedDraft } from "./announce.js?v=50";
-import { loadLibre } from "./city.js?v=50";
+import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track, offerFacts, offerPeople, nightDay, nightTime, nightTerms } from "./poriad.js?v=51";
+import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=51";
+import { alive, roll, still } from "./live.js?v=51";
+import { seedDraft } from "./announce.js?v=51";
+import { loadLibre } from "./city.js?v=51";
+import { addressAt, findAddress } from "./geo.js?v=51";
 import { session, verifyCode, google, completeRedirect, rpc, upload, signOut, inAppBrowser, browserLink, signInWithPassword, signUp, resendSignup,
-  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=50";
+  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=51";
 
 // ---- Дати. Усі п'ять міст в одному поясі; подія з іншим поясом (з застосунку) редагується у своєму.
 export const TZ = "Europe/Kyiv";
@@ -164,7 +165,7 @@ export function priceProblem(price) {
 export const priceParam = (price) => String(price ?? "").trim() ? Math.round(Number(price)) : 0;
 
 // ---- «Пост для Threads» (1.5) — у poriad.js: той самий текст ділить і сторінка події (1.6).
-export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=50";
+export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=51";
 
 // ---- Анімації публікації (1.6, design/lottie/LICENSES.md): корінець запечений кольором музики — фарбуємо в жанр.
 const MUSIC_STUB = [0x60, 0x41, 0xb1].map((v) => v / 255);
@@ -894,7 +895,7 @@ export function claimRows(c) {
 /** Назва для порівняння: «Кафе „Атлас"» і «кафе атлас» — одна. */
 const nameKey = (name) => name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 /**
- * Знайдене → підказки. Наш каталог (лише місця, де вже були події) першим, далі заклади з мапи (`/api/geocode?kind=venue`),
+ * Знайдене → підказки. Наш каталог (лише місця, де вже були події) першим, далі заклади з мапи (geo.js),
  * яких у каталозі нема; останнім — «немає в списку», якщо такої назви нема ніде.
  */
 export function claimChoices(kind, found, text, map = []) {
@@ -966,7 +967,7 @@ function setupClaims() {
       const [found, map] = await Promise.all([
         rpc(kind === "place" ? "find_places" : "find_artists", kind === "place" ? { p_text: text, p_city: city.value } : { p_text: text }).catch(() => []),
         kind === "place" && text.length >= 3
-          ? fetch(`/api/geocode?${new URLSearchParams({ q: text, city: city.value, kind: "venue" })}`).then((r) => (r.ok ? r.json() : [])).catch(() => [])
+          ? findAddress(text, city.value, true)
           : [],
       ]);
       if (turn !== claimSearch || input.value.trim() !== text) return;
@@ -977,8 +978,7 @@ function setupClaims() {
   newPlace.address.addEventListener("input", () => later(async () => {
     const text = newPlace.address.value.trim(), turn = ++claimSearch;
     if (text.length < 3) return closeClaimOptions();
-    let found = [];
-    try { const r = await fetch(`/api/geocode?${new URLSearchParams({ q: text, city: city.value })}`); found = r.ok ? await r.json() : []; } catch { /* без мережі — без підказок */ }
+    const found = await findAddress(text, city.value);
     if (turn !== claimSearch || newPlace.address.value.trim() !== text) return;
     showClaimOptions("address", found.map((p) => ({ kind: "address", label: p.label, detail: p.detail, lat: p.lat, lon: p.lon })), newPlace.address);
   }));
@@ -2944,9 +2944,9 @@ function setupMedia() {
   list.addEventListener("drop", (event) => { event.preventDefault(); list.classList.remove("drop"); addFiles([...event.dataTransfer.files]); });
 }
 
-// ---- Місце: підказки адрес (/api/geocode) і мапа MapLibre з site/vendor. Крапку ставить організатор — кліком,
+// ---- Місце: підказки адрес (geo.js) і мапа MapLibre з site/vendor. Крапку ставить організатор — кліком,
 // перетягуванням чи вибором підказки; без неї «Опублікувати» не пускає (`placed`, як у застосунку). Крапку з мапи
-// описує /api/reverse: адреса й місто в полях слідом за нею.
+// описує addressAt: адреса й місто в полях слідом за нею.
 
 let suggestTimer, suggestions = [], active = -1, lastQuery = "", pointTurn = 0;
 
@@ -2955,11 +2955,9 @@ async function suggest(query) {
   const text = query.trim();
   if (text.length < 3 || text === lastQuery) { if (text.length < 3) closePlaces(); return; }
   lastQuery = text;
-  try {
-    const response = await fetch(`/api/geocode?${new URLSearchParams({ q: text, city: form().city.value })}`);
-    suggestions = response.ok ? await response.json() : [];
-  } catch { suggestions = []; }
+  const found = await findAddress(text, form().city.value);
   if (input.value.trim() !== text) return; // поки йшла відповідь, людина друкувала далі
+  suggestions = found;
   active = -1;
   list.innerHTML = suggestions.map((p, i) => `<li role="option" id="kab-place-${i}" data-place="${i}"><b>${esc(p.label)}</b><small>${esc(p.detail)}</small></li>`).join("");
   list.hidden = !suggestions.length;
@@ -2996,14 +2994,10 @@ function placeFromMap(lat, lon) {
   describePoint(lat, lon);
 }
 async function describePoint(lat, lon) {
-  const turn = pointTurn;
-  let found = null;
-  try {
-    const response = await fetch(`/api/reverse?${new URLSearchParams({ lat: lat.toFixed(5), lon: lon.toFixed(5) })}`);
-    found = response.ok ? await response.json() : null;
-  } catch { /* без мережі — адреса лишається, як була */ }
+  const turn = pointTurn, found = await addressAt(lat, lon);
   // Поки йшла відповідь, крапку посунули, обрали підказку чи почали друкувати — їхнє важливіше.
-  if (turn !== pointTurn || !found?.label) return;
+  if (turn !== pointTurn) return;
+  if (!found) { $("[data-map-hint]").textContent = "Точку поставлено, але адресу не знайдено. Впишіть її в поле вгорі."; return; }
   const f = form();
   f.address.value = found.label;
   lastQuery = found.label;
@@ -3879,7 +3873,7 @@ function setupScenes() {
 }
 
 async function start() {
-  ui = await import("./ui.js?v=50");
+  ui = await import("./ui.js?v=51");
   window.poriadReady = true;
   setupAuth();
   setupAccount();

@@ -65,7 +65,7 @@ def call(method: str, url: str, key: str, token: str | None = None, body=None, c
 
 
 def photon(address: str, city: str) -> tuple[float, float]:
-    """Точка адреси через Photon у межах міста, як `/api/geocode` воркера (до самого воркера Cloudflare скрипт не пускає)."""
+    """Точка адреси через Photon у межах міста, як site/js/geo.js."""
     src = (ROOT / "site/js/poriad.js").read_text("utf-8")
     m = re.search(rf'name: "{city}", lat: ([\d.]+), lng: ([\d.]+)', src)
     if not m:

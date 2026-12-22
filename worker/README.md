@@ -42,26 +42,17 @@
 
 `poriad.app/kabinet` (`site/kabinet.html`, `site/js/kabinet.js`) воркер бере з Pages, як решту сайту, але зі своєю
 політикою `CSP.kabinet`: там лежить токен організатора, тож картинки — лише свої й зі сховища Supabase (а не будь-який
-https), плюс мапа й `blob:` для прев'ю фото й перевірки відео; заголовок `x-robots-tag: noindex`. Підказки адрес
-редактора — `/api/geocode?q=&city=` (`worker/kabinet.mjs`): Photon зі своїм User-Agent `PoriadKabinet` (не імпорту:
-блок кабінету не зачепить геокодинг імпорту) і центром міста форми, кеш
-на краю на добу, запит від 3 до 100 символів і лише п'ять міст сайту. Крапку, яку організатор поставив кліком чи
-перетягнув, описує `/api/reverse?lat=&lon=` (Photon `/reverse`, як `placeAt` у застосунку: будинок, потім вулиця,
-потім назва; кеш за крапкою з точністю ~1 м), і кабінет підставляє адресу й місто в поля. Тести — `worker/kabinet.test.mjs`.
+https), плюс мапа й `blob:` для прев'ю фото й перевірки відео; заголовок `x-robots-tag: noindex`. Тест — `worker/kabinet.test.mjs`.
+
+Адреси в редакторі події (підказки й адреса крапки на мапі) — `site/js/geo.js`: браузер питає публічний Photon напряму, як
+застосунок, тому `https://photon.komoot.io` є в `connect-src` кабінету (і в meta-CSP `kabinet.html`). До 23.12.2026 це робив
+воркер (`/api/geocode`, `/api/reverse`), але Photon відхиляє запити з Cloudflare Workers (521), і адреси мовчки зникли.
+Не повертайте посередника у воркер. Тест — `tools/geo_test.mjs`.
 
 Кроки воронки кабінету — `POST /api/t` (`worker/track.mjs`): воркер пересилає їх в Amplitude HTTP API з ключем
 `AMPLITUDE_KEY` (лише prod; у dev подій не шле). Приймає лише події зі свого словника й лише з нашого origin, до 60 за
 хвилину з адреси (`TRACK_LIMIT`). Словник і параметри — [docs/analytics.md](../docs/analytics.md), «Кабінет на сайті»;
 тест — `worker/track.test.mjs`.
-
-Запити повз кеш (підказки й адреса крапки разом) обмежені: 30 на хвилину з однієї адреси, IPv6 — з мережі /64 (`GEOCODE_LIMIT`), і 120 на всіх разом
-(`GEOCODE_GLOBAL`; обидва — Workers Rate Limiting у `wrangler.toml`, у dev — свої `namespace_id`). Понад ліміт — 429, і
-кабінет просто не показує підказок. Інакше кожен новий рядок іде в
-komoot, а той за зловживання блокує наш User-Agent для всіх. Ліміт рахується окремо в кожній локації Cloudflare і
-приблизний. Документація binding-а не каже, чи він є на безкоштовному плані: якщо `npx wrangler deploy` відмовить через
-`ratelimits`, приберіть блоки `[[ratelimits]]` (код без binding-ів працює без ліміту) і додайте правило в панелі —
-Security → WAF → Rate limiting rules: `URI Path equals /api/geocode`, рахувати за IP, 30 запитів за 1 хвилину, дія Block
-на 1 хвилину.
 
 ## Сторінки закладу й артиста
 

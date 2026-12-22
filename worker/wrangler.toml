@@ -18,23 +18,6 @@ SUPABASE_KEY = "sb_publishable_RoY0wFzTOcXlmOIYC0UE-w_fOt5rXPq"
 # Лише prod: у dev ключа нема, тож /api/t (worker/track.mjs) подій не шле — як dev-збірки застосунків.
 AMPLITUDE_KEY = "2783f40823e30dad1fb9ffc4807cdc04"
 
-# Підказки адрес кабінету (/api/geocode, worker/kabinet.mjs): повз кеш — 30 запитів за хвилину з однієї адреси (IPv6 —
-# з мережі /64) і 120 на всіх разом. Ліміти — у межах локації Cloudflare й приблизні; namespace_id — свій лічильник
-# (у dev — інші, щоб не ділити з prod).
-[[ratelimits]]
-name = "GEOCODE_LIMIT"
-namespace_id = "1501"
-  [ratelimits.simple]
-  limit = 30
-  period = 60
-
-[[ratelimits]]
-name = "GEOCODE_GLOBAL"
-namespace_id = "1503"
-  [ratelimits.simple]
-  limit = 120
-  period = 60
-
 # Аналітика кабінету (/api/t, worker/track.mjs): 60 подій за хвилину з однієї адреси.
 [[ratelimits]]
 name = "TRACK_LIMIT"
@@ -48,20 +31,6 @@ namespace_id = "1505"
 [env.dev]
 routes = []
 assets = { directory = "../site", binding = "ASSETS", run_worker_first = true }
-
-[[env.dev.ratelimits]]
-name = "GEOCODE_LIMIT"
-namespace_id = "1502"
-  [env.dev.ratelimits.simple]
-  limit = 30
-  period = 60
-
-[[env.dev.ratelimits]]
-name = "GEOCODE_GLOBAL"
-namespace_id = "1504"
-  [env.dev.ratelimits.simple]
-  limit = 120
-  period = 60
 
 [[env.dev.ratelimits]]
 name = "TRACK_LIMIT"

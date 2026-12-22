@@ -1,11 +1,11 @@
 // Сцени «Організаторам» (docs/design-live.md, «Одна подія»), рушій — js/film.js. Подія, яку людина описує в полі, стоїть посеред
 // кола місць і проходить увесь свій шлях: посилання в чаті, запис, повне коло, черга, лист про зміну, мапа міста, наступні дати.
 // Гості вигадані, і підпис про це стоїть у кадрі. Мапа й мітки на ній — справжня афіша міста.
-import { CATEGORIES, displayTitle, plural } from "./poriad.js?v=50";
-import { icon } from "./ui.js?v=50";
-import { $, $$, calm } from "./week.js?v=50";
-import { start, pose, cue, each, clearFilm, css, tall } from "./film.js?v=50";
-import { el, shell, lerp, clamp, ringPose, stacks, pin, card } from "./evening.js?v=50";
+import { CATEGORIES, displayTitle, plural } from "./poriad.js?v=51";
+import { icon } from "./ui.js?v=51";
+import { $, $$, calm } from "./week.js?v=51";
+import { start, pose, cue, each, clearFilm, css, tall } from "./film.js?v=51";
+import { el, shell, lerp, clamp, ringPose, stacks, pin, card } from "./evening.js?v=51";
 
 // ---- Небо: доба подій — світанок, день, вечір зустрічі, ніч над містом і знову світанок. [момент, зеніт, верх, обрій, світло]
 const SKY = [

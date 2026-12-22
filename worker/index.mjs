@@ -7,7 +7,7 @@
 // wrangler збирає цей імпорт у воркер; той самий файл сайт віддає браузеру.
 import { displayTitle, overline, stubParts, price, httpsOrNull, ticketHref, esc, linkify, CATEGORIES, playUrl, discover, cardsByIds, toEntry, fold, soonFirst, tierFirst, inWhen, dayLabel, timeOf, cityOf, plural, EVENTS, icsFile, payNote, payWhen, payWay, PAY_ONLINE_FINE, refundText, addressLocked, lockedAddressText, offerPeople, nightDay, nightTime, nightStub, nightGroups, CITIES, discoverArgs, HOLIDAY, holidayEnd } from "../site/js/poriad.js";
 import { tonight, weekOf, programRows, genreLinks, allText } from "../site/js/program.js";
-import { kabinetPage, geocode, reverse } from "./kabinet.mjs";
+import { kabinetPage } from "./kabinet.mjs";
 import { track } from "./track.mjs";
 export { esc };
 
@@ -43,6 +43,8 @@ const BASE = {
 const SHARE = { "script-src": `'${SHARE_SCRIPT_HASH}'` };
 // MapLibre (site/vendor): тайли й шрифти — OpenFreeMap, воркери й картинки іконок — з blob:.
 const MAP = { "connect-src": "https://tiles.openfreemap.org", "worker-src": "blob:", "child-src": "blob:", "img-src": "blob:" };
+// Адреси в редакторі події (site/js/geo.js) — у Photon напряму: запити з Workers він відхиляє.
+const GEO = { "connect-src": "https://photon.komoot.io" };
 // Вхід, запис і RPC зі сторінки — у Supabase напряму; фото й відео подій — з його сховища.
 const supabase = (env) => ({ "connect-src": env.SUPABASE_URL });
 const storage = (env) => ({ "media-src": env.SUPABASE_URL && `${env.SUPABASE_URL}/storage/v1/object/public/` });
@@ -64,7 +66,7 @@ const CSP = {
   profile: (env) => csp(BASE, SHARE, supabase(env)),
   pages: (env) => csp(BASE, MAP, supabase(env), storage(env), LOCAL_MEDIA),
   // Кабінет (worker/kabinet.mjs) тримає токен організатора: картинки — лише свої, сховище й прев'ю з blob:, а не будь-який https.
-  kabinet: (env) => csp({ ...BASE, "img-src": "'self' data:" }, MAP, supabase(env), storage(env), LOCAL_MEDIA,
+  kabinet: (env) => csp({ ...BASE, "img-src": "'self' data:" }, MAP, GEO, supabase(env), storage(env), LOCAL_MEDIA,
     { "img-src": env.SUPABASE_URL && `${env.SUPABASE_URL}/storage/v1/object/public/` }),
 };
 
@@ -89,8 +91,6 @@ const ROUTES = [
   [/^\/e\/([^/]+)\/?$/, readOnly(eventRoute)],
   [/^\/(p|a)\/([^/]+)\/?$/, readOnly(profileRoute)],
   [/^\/kabinet(?:\.html)?$/, readOnly(async (request, env) => kabinetPage(await pages(request, env, CSP.kabinet(env))))],
-  [/^\/api\/geocode$/, readOnly(geocode)],
-  [/^\/api\/reverse$/, readOnly(reverse)],
   [/^\/api\/week$/, readOnly(weekRoute)],
   [/^\/api\/t$/, track],
 ];
@@ -455,9 +455,9 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
       <div class="stores">${storeButtons(ct)}</div></div>
   </div>
 </article>
-${listed ? (live ? `<script type="module" src="/js/event.js?v=50"></script>` : "") : `${joinSheet(e, ct, now)}
-<script type="module" src="/js/join.js?v=50"></script>`}${promo ? `
-<script type="module" src="/js/promo.js?v=50"></script>` : ""}`,
+${listed ? (live ? `<script type="module" src="/js/event.js?v=51"></script>` : "") : `${joinSheet(e, ct, now)}
+<script type="module" src="/js/join.js?v=51"></script>`}${promo ? `
+<script type="module" src="/js/promo.js?v=51"></script>` : ""}`,
   });
 }
 
@@ -1059,8 +1059,8 @@ export function profilePage(kind, who, cards, now, services = [], nights = []) {
       : "«Стежити» за закладами й артистами: про нову подію прийде сповіщення"}</li><li>${icon("people")}«Шукаю компанію», якщо нема з ким піти</li><li>${icon("map")}Що ще відбувається поряд — на мапі</li></ul>
     <div class="stores">${storeButtons(ct)}</div></div>
 </div></article>
-<script type="module" src="/js/live.js?v=50"></script>${services.length ? `${orderSheet(name)}
-<script type="module" src="/js/order.js?v=50"></script>` : ""}`,
+<script type="module" src="/js/live.js?v=51"></script>${services.length ? `${orderSheet(name)}
+<script type="module" src="/js/order.js?v=51"></script>` : ""}`,
   });
 }
 
@@ -1164,8 +1164,8 @@ function layout({ title, description, image, url, head, body, from = "event", we
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 ${head}
 <link rel="preload" href="/fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/tokens.css?v=50">
-<link rel="stylesheet" href="/web.css?v=50">${week ? '\n<link rel="stylesheet" href="/home.css?v=50">' : ""}
+<link rel="stylesheet" href="/tokens.css?v=51">
+<link rel="stylesheet" href="/web.css?v=51">${week ? '\n<link rel="stylesheet" href="/home.css?v=51">' : ""}
 <link rel="icon" href="/icon.png">
 </head>
 <body class="${week ? "week-page city-page" : "event-page"}">
