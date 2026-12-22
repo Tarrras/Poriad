@@ -12,6 +12,8 @@ const WORD = /^[A-Za-z0-9_-]{1,40}$/; // дефіс — для промокод�
 export const TRACKED = {
   // Подія, розпочата на головній чи «Організаторам» (site/js/maker.js): лише дія, без тексту.
   org_maker: ["action", "from", "long", "draft", "mobile"],
+  // Кадр із прокруткою на головній і «Організаторам» (site/js/film.js): до якої сцени догортали, чи перестрибнули.
+  web_film: ["from", "scene", "below", "skip", "again", "mobile"],
   kab_open: ["guest", "from", "mobile"],
   kab_editor: ["mode", "draft", "mobile"],
   kab_submit: ["mode", "guest", "blocked", "mobile"],

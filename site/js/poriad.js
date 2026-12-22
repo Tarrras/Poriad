@@ -651,13 +651,14 @@ export function qrPath(text) {
 // квитків; уночі — графітове полотно й тихі дороги, як у застосунку.
 
 export function mapStyle(dark = false) {
+  // Кольори мапи застосунку (shared/…/MapStyle.kt, mapColors): папір світу «Корінець», не сірий.
   const c = dark
-    ? { land: "#0F0F13", landTint: "#16161B", green: "#18211A", water: "#131C21", waterLine: "#1D272C", building: "#16161B",
-      buildingLine: "#2E2D35", road: "#2A2930", minor: "#1C1B21", casing: "#16161B", rail: "#2E2D35", boundary: "#96959E",
-      label: "#F3F3F0", muted: "#A6A5AD", faint: "#96959E", halo: "#0F0F13", waterLabel: "#6E8794" }
-    : { land: "#F2F2F4", landTint: "#E8E8EC", green: "#E3EBDD", water: "#CBD9DE", waterLine: "#B5C7CE", building: "#E8E8EC",
-      buildingLine: "#E0E0E5", road: "#FFFFFF", minor: "#FFFFFF", casing: "#E0E0E5", rail: "#DCD7C9", boundary: "#6A6A73",
-      label: "#141417", muted: "#5E5E66", faint: "#6A6A73", halo: "#F2F2F4", waterLabel: "#6E858F" };
+    ? { land: "#14110D", landTint: "#1B1712", green: "#18211A", water: "#131C21", waterLine: "#1D272C", building: "#1B1712",
+      buildingLine: "#363029", road: "#302B24", minor: "#221E19", casing: "#1B1712", rail: "#363029", boundary: "#9E9688",
+      label: "#F6F0E4", muted: "#AEA698", faint: "#9E9688", halo: "#14110D", waterLabel: "#6E8794" }
+    : { land: "#F3EEE4", landTint: "#E9E3D6", green: "#E3EBDD", water: "#CBD9DE", waterLine: "#B5C7CE", building: "#E9E3D6",
+      buildingLine: "#E2DACB", road: "#FFFDF8", minor: "#FFFDF8", casing: "#E2DACB", rail: "#DCD7C9", boundary: "#6B6458",
+      label: "#1B1712", muted: "#625B50", faint: "#6B6458", halo: "#F3EEE4", waterLabel: "#6E858F" };
   const zoom = (stops, base = 1) => ["interpolate", ["exponential", base], ["zoom"], ...stops.flat()];
   const NAME = ["coalesce", ["get", "name:uk"], ["get", "name"]];
   const POLY = ["match", ["geometry-type"], ["Polygon", "MultiPolygon"], true, false];

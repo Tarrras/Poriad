@@ -71,9 +71,9 @@ assert.equal(sent.length, 0, "лише перегляд, лише відомий
 await post({ name: "web_event_view", device, props: { event_id, from: "direct" } }, { extra: keyed });
 assert.deepEqual(sent.map((s) => s.url).sort(), ["https://api2.amplitude.com/2/httpapi", "https://db.invalid/rest/v1/rpc/note_event_view"]);
 
-// Сайт шле лише події зі словника: назви в kabinet.js, promo.js, join.js, maker.js і тут не розходяться.
+// Сайт шле лише події зі словника: назви в kabinet.js, promo.js, join.js, maker.js, film.js і тут не розходяться.
 const { readFileSync } = await import("node:fs");
-const used = ["kabinet.js", "promo.js", "join.js", "maker.js"].flatMap((file) =>
+const used = ["kabinet.js", "promo.js", "join.js", "maker.js", "film.js"].flatMap((file) =>
   [...readFileSync(new URL(`../site/js/${file}`, import.meta.url), "utf8").matchAll(/\btrack\("(\w+)"/g)].map((m) => m[1]));
 assert.ok(used.length > 0, "сайт нічого не шле");
 for (const name of used) assert.ok(TRACKED[name], `${name} нема в словнику воркера`);

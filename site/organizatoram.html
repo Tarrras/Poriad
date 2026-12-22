@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk">
+<html lang="uk" data-theme="dark" data-page="org">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,29 +10,31 @@
 <meta property="og:locale" content="uk_UA">
 <meta property="og:title" content="Одне посилання, і гості записуються самі">
 <meta property="og:description" content="Опишіть подію реченням і отримайте сторінку із записом, списком гостей і чергою. Безкоштовно, без комісії.">
-<meta property="og:image" content="https://poriad.app/img/og-org.png?v=47">
+<meta property="og:image" content="https://poriad.app/img/og-org.png?v=48">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Запис на вашу подію за одним посиланням. Сторінка події, список гостей і черга.">
 <meta property="og:url" content="https://poriad.app/organizatoram">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0A0A0E">
+<meta name="theme-color" content="#1B2350">
 <link rel="canonical" href="https://poriad.app/organizatoram">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Поряд: кабінет організатора","url":"https://poriad.app/organizatoram","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"uk","description":"Сторінка події із записом за посиланням, списком гостей, чергою й листами про зміни.","offers":{"@type":"Offer","price":"0","priceCurrency":"UAH"},"publisher":{"@id":"https://poriad.app/#org"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Поряд","item":"https://poriad.app/"},{"@type":"ListItem","position":2,"name":"Організаторам","item":"https://poriad.app/organizatoram"}]}]}</script>
 <link rel="preconnect" href="https://tzdogzdvctlumsqlqskr.supabase.co" crossorigin>
 <link rel="preload" href="fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=47">
-<link rel="stylesheet" href="web.css?v=47">
-<link rel="stylesheet" href="home.css?v=47">
-<link rel="stylesheet" href="org.css?v=47">
+<link rel="preload" href="fonts/source-serif-4-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tokens.css?v=48">
+<link rel="stylesheet" href="web.css?v=48">
+<link rel="stylesheet" href="home.css?v=48">
+<link rel="stylesheet" href="film.css?v=48">
+<link rel="stylesheet" href="org.css?v=48">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script src="js/boot.js?v=47"></script>
-<script type="module" src="js/org.js?v=47"></script>
+<script src="js/boot.js?v=48"></script>
+<script type="module" src="js/org.js?v=48"></script>
 </head>
-<body class="week-page skyline org-page">
+<body class="week-page skyline org-page dusk">
 <!-- «Організаторам» (DESIGN.md, «Сайт»): створити подію можна з першого екрана. Лише те, що вже працює на prod. -->
-<header class="bar over">
+<header class="bar">
   <a class="brand" href="./"><img src="icon.png" alt="">Поряд</a>
   <nav aria-label="Розділи">
     <a href="afisha.html">Афіша</a>
@@ -42,14 +44,27 @@
   <a class="get" href="#start" data-start>Створити подію</a>
 </header>
 <main>
-<!-- Одна сцена на весь шлях: подію створюють на першому екрані, її промінь загоряється в нічному місті (js/city.js), і камера
-     обертається довкола нього, доки йдуть чотири кроки. На широкому екрані праворуч стоїть одне місце під сцени (js/org.js). -->
-<section class="flight org-top" id="start" data-city="kyiv">
-  <div class="sky-rail"><div class="sky"><div class="sky-map" data-sky></div><small class="osm">© OpenStreetMap, OpenMapTiles</small></div></div>
-  <div class="org-hero">
-  <div class="org-say">
-    <h1 class="l-h1">Одне посилання, і&nbsp;гості записуються самі</h1>
-    <p class="l-text">Опишіть гру, майстер-клас чи&nbsp;концерт реченням і&nbsp;надішліть своїм сторінку події. Список, чергу й&nbsp;листи про зміни веде «Поряд».</p>
+<!-- «Одна подія» (docs/design-live.md): безперервний кадр, прокрутка рухає час. Подія з поля вгорі стоїть посеред кола місць і
+     проходить чат, запис, чергу, лист про зміну, мапу міста й наступні дати (js/hall.js). Слова сцен — звичайний текст. -->
+<section class="film" data-film id="start" aria-label="Шлях вашої події в «Поряд»">
+<div class="set" data-set>
+  <canvas class="sky" data-sky aria-hidden="true"></canvas>
+  <div class="world" data-world>
+    <div class="slab" data-slab><i class="ph-sh"></i><i class="sl-e"></i><i class="sl-e"></i><i class="sl-e"></i><div class="sl-b g-games" data-my-g><b data-my="time">19:00</b></div>
+      <div class="pv poster" data-pv role="group" aria-label="Сторінка події, яку побачить гість">
+        <p class="pv-url"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-lock"/></svg>poriad.app/e/…</p>
+        <div class="pv-tk g-games">
+          <div class="pv-face"><span class="pv-tag" data-pv-tag>Ігри</span><b class="pv-title" data-pv-title>Мафія</b><span class="pv-by" data-pv-by>Приклад сторінки</span></div>
+          <div class="pv-stub"><p><b data-pv-time>19:00</b><b class="pv-late" data-my="later" aria-hidden="true">19:30</b><small data-pv-day>п’ятниця</small></p><em data-pv-weekly hidden>Щотижня</em></div>
+        </div>
+        <dl class="pv-facts"><div><dt>Коли</dt><dd data-pv-when>П’ятниця, 19:00</dd></div><div><dt>Де</dt><dd data-pv-where>Київ</dd></div></dl>
+        <div class="pv-bar"><p><b data-pv-price>Безкоштовно</b><small data-pv-seats>10 місць</small></p><p class="pv-live" aria-hidden="true"><b data-live>0 з 10</b><small>зайнято</small></p><i>Йду</i></div>
+      </div>
+    </div>
+  </div>
+  <div class="beat b-make" data-beat="-1,.55"><div>
+    <h1><span class="nw">Одне посилання, і&nbsp;гості</span> <span class="nw">записуються самі</span></h1>
+    <p class="b-lead">Опишіть гру, майстер-клас чи&nbsp;концерт реченням і&nbsp;надішліть своїм сторінку події. Список, чергу й&nbsp;листи про зміни веде «Поряд».</p>
     <form class="maker" data-maker novalidate>
       <div class="mk-box">
         <label for="mk-text">Що, коли й&nbsp;де</label><button class="city" type="button" popovertarget="cities" aria-haspopup="true" data-city-name>Київ</button>
@@ -61,110 +76,79 @@
       <div class="mk-kinds" role="group" aria-label="Приклади" data-mk-kinds><span>Приклади:</span></div>
       <p class="l-fine">Безкоштовно й&nbsp;без комісії. Увійти попросимо лише перед публікацією.</p>
     </form>
-  </div>
-    <div class="pv" data-pv role="group" aria-label="Сторінка події, яку побачить гість">
-      <p class="pv-url"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-lock"/></svg>poriad.app/e/…</p>
-      <div class="pv-tk g-games">
-        <div class="pv-face"><span class="pv-tag" data-pv-tag>Ігри</span><b class="pv-title" data-pv-title>Мафія</b><span class="pv-by" data-pv-by>Приклад сторінки</span></div>
-        <div class="pv-stub"><p><b data-pv-time>19:00</b><small data-pv-day>п’ятниця</small></p><em data-pv-weekly hidden>Щотижня</em></div>
-      </div>
-      <dl class="pv-facts"><div><dt>Коли</dt><dd data-pv-when>П’ятниця, 19:00</dd></div><div><dt>Де</dt><dd data-pv-where>Київ</dd></div></dl>
-      <div class="pv-bar"><p><b data-pv-price>Безкоштовно</b><small data-pv-seats>10 місць</small></p><i>Йду</i></div>
-    </div>
-  </div>
-  <div class="steps" id="yak" data-steps>
-    <div class="step on" data-step>
-      <div><h2>Надсилаєте гравцям, гостям, клієнтам</h2>
-      <p class="l-text">Кидаєте посилання у&nbsp;свій чат, ставите в&nbsp;біо чи&nbsp;сторіз. Воно відкривається в&nbsp;браузері, застосунок не&nbsp;потрібен. Картинку для сторіз кабінет зробить із&nbsp;вашої події.</p></div>
-      <figure class="scr" data-scr role="img" aria-label="Приклад: посилання на подію в чаті гравців">
-        <div class="chat" aria-hidden="true">
-          <p class="chat-top"><i class="g-games">М</i><b>Мафія на&nbsp;Подолі</b></p>
-          <p class="msg">Ця&nbsp;п’ятниця, 19:00. Записуйтесь тут, місць десять</p>
-          <div class="msg card"><span class="st g-games"><b>19:00</b><small>пт</small></span><span class="fc"><b>Мафія в&nbsp;п’ятницю</b><small>8&nbsp;з&nbsp;10 місць зайнято</small><small>poriad.app/e/…</small></span></div>
-          <p class="msg in">я&nbsp;вже записалась</p>
-          <p class="msg in">беру +1</p>
-        </div>
-      </figure>
-    </div>
-    <div class="step" data-step>
-      <div><h2>Гість натискає «Йду»</h2>
-      <p class="l-text">Вхід через Google або&nbsp;кодом із&nbsp;пошти. Йому приходить лист із&nbsp;записом, а&nbsp;ви бачите ім’я у&nbsp;списку.</p></div>
-      <figure class="scr" data-scr role="img" aria-label="Приклад: сторінка події, де гість уже записався">
-        <div class="ok" aria-hidden="true">
-          <div class="ok-tk g-games"><p><b>19:00</b><span>п’ятниця</span></p><strong>Мафія в&nbsp;п’ятницю</strong><small>9&nbsp;з&nbsp;10 місць</small></div>
-          <p class="ok-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>Ви&nbsp;йдете</p>
-          <p class="ok-mail"><b>Лист від «Поряд»</b><span>Мафія в&nbsp;п’ятницю. Ви&nbsp;в&nbsp;списку, 19:00. Про&nbsp;зміни напишемо сюди.</span></p>
-        </div>
-      </figure>
-    </div>
-    <div class="step" data-step>
-      <div><h2>Список ведеться без вас</h2>
-      <p class="l-text">Місця скінчились&nbsp;— відкривається черга. Хтось відмовився&nbsp;— місце дістається наступному, і&nbsp;він одразу отримує лист. Перенесли час&nbsp;— лист отримали всі.</p></div>
-      <figure class="scr" data-scr>
-  <div class="roster" role="group" aria-label="Приклад списку учасників" data-roster>
-    <p class="r-name"><b>Мафія в&nbsp;п’ятницю</b><span>Приклад списку</span></p>
-    <p class="r-count"><b data-count>8</b><span>з&nbsp;10 місць</span></p>
-    <ol data-list>
-      <li><i class="g-art">ОК</i><span>Оля К.</span></li>
-      <li><i class="g-music">М</i><span>Макс</span></li>
-      <li><i class="g-comedy">ІР</i><span>Ірина</span><small>+1</small></li>
-      <li><i class="g-social">Д</i><span>Дмитро</span></li>
-      <li><i class="g-sport">А</i><span>Аня</span></li>
-      <li><i class="g-games">ТС</i><span>Тарас С.</span></li>
-      <li><i class="g-kids">Л</i><span>Лєна</span><small>додано вами</small></li>
-    </ol>
-    <p class="r-queue" data-queue>Ще двоє в&nbsp;черзі</p>
-  </div>
-      </figure>
-    </div>
-    <div class="step" data-step>
-      <div><h2>Про наступну дату дізнаються самі</h2>
-      <p class="l-text">Хто при записі лишив «Повідомляти про нові події», отримає лист, щойно ви опублікуєте наступну. Щотижневу гру заводите наперед, до&nbsp;12&nbsp;дат одразу.</p></div>
-      <figure class="scr" data-scr role="img" aria-label="Приклад: щотижнева подія на кілька дат, у кожної свій список">
-        <div class="weeks" aria-hidden="true">
-          <p class="r-name"><b>Мафія щоп’ятниці</b><span>Приклад</span></p>
-          <ol data-weeks></ol>
-        </div>
-      </figure>
-    </div>
-    <div class="device" data-device aria-hidden="true"></div>
-  </div>
-</section>
-
-<section class="l-sec kit" id="kabinet" data-slide>
-  <h2 class="l-h2">Що ще робить кабінет</h2>
-  <dl class="kit-list">
-    <div><dt>Пускає лише своїх</dt><dd>Увімкніть «За підтвердженням» і&nbsp;вирішуйте, кого записати.</dd></div>
-    <div><dt>Ховає адресу</dt><dd>Точне місце побачать тільки підтверджені гості.</dd></div>
-    <div><dt>Рахує всіх разом</dt><dd>Хтось записався по&nbsp;телефону? Додайте кнопкою +, і&nbsp;місце зайняте.</dd></div>
-    <div><dt>Скасовує вчасно</dt><dd>Не&nbsp;набралось гравців до&nbsp;дедлайну&nbsp;— попередимо кожного.</dd></div>
-    <div><dt>Показує, звідки прийшли</dt><dd>Instagram, Telegram, Threads чи&nbsp;пряме посилання. Щопонеділка&nbsp;— лист із&nbsp;підсумком тижня.</dd></div>
-    <div><dt>Збирає ваші дати</dt><dd>У&nbsp;закладу й&nbsp;артиста є&nbsp;своя сторінка з&nbsp;усіма подіями. Одна адреса в&nbsp;біо назавжди.</dd></div>
-    <div><dt>Не&nbsp;чіпає продаж</dt><dd>Продаєте квитки деінде? Кнопка «Квитки» поведе туди.</dd></div>
-    <div><dt>Повторює без копіювання</dt><dd>Наступна подія стартує з&nbsp;вашими містом, чатом і&nbsp;правилами.</dd></div>
-  </dl>
+  </div></div>
+  <div class="beat" data-beat="1,1.98"><div>
+    <h2>Надсилаєте гравцям, гостям, клієнтам</h2>
+    <p>Кидаєте посилання у&nbsp;свій чат, ставите в&nbsp;біо чи&nbsp;сторіз. Воно відкривається в&nbsp;браузері, застосунок гостям не&nbsp;потрібен.</p>
+  </div></div>
+  <div class="beat right" data-beat="2.3,3.38"><div>
+    <h2>Гість натискає «Йду»</h2>
+    <p>Вхід через Google або&nbsp;кодом із&nbsp;пошти. Йому приходить лист із&nbsp;записом, а&nbsp;ви бачите ім’я у&nbsp;списку.</p>
+  </div></div>
+  <div class="beat" data-beat="3.72,4.8"><div>
+    <h2><span class="nw"><span class="num" data-filled>10</span> з&nbsp;<span data-cap>10</span></span> <span data-cap-of>місць</span> уже&nbsp;зайнято</h2>
+    <p>Список росте, поки ви зайняті своїм. Хтось записався телефоном? Додайте кнопкою +, і&nbsp;місце за&nbsp;ним. Імена тут для&nbsp;прикладу.</p>
+  </div></div>
+  <div class="beat right" data-beat="4.98,5.92"><div>
+    <h2>Хтось відмовився? Прийде наступний</h2>
+    <p>Коли місця скінчились, відкривається черга. Звільнилося місце&nbsp;— воно дістається першому в&nbsp;ній, і&nbsp;він одразу отримує лист.</p>
+  </div></div>
+  <div class="beat" data-beat="6.12,6.9"><div>
+    <h2>Перенесли час? Знають усі</h2>
+    <p>Змінюєте годину в&nbsp;кабінеті, і&nbsp;лист отримує кожен, хто записався.</p>
+  </div></div>
+  <div class="beat b-map" data-beat="7.2,8.15"><div>
+    <h2>Прийдуть і&nbsp;нові люди</h2>
+    <p>Відкрита подія стає в&nbsp;афішу міста, на&nbsp;мапу застосунку й&nbsp;у&nbsp;пошук Google. Не&nbsp;хочете сторонніх? Залиште її лише за&nbsp;посиланням.</p>
+  </div></div>
+  <div class="beat" data-beat="8.4,9.36"><div>
+    <h2>Далі вона повторюється сама</h2>
+    <p>Щотижневу гру заводите наперед, до&nbsp;12&nbsp;дат одразу. Хто при записі лишив «Повідомляти про нові події», отримає лист, щойно ви опублікуєте наступну.</p>
+  </div></div>
+  <div class="beat b-all" data-beat="9.6,99"><div>
+    <h2>Що ще робить кабінет</h2>
+    <div class="acts"><a class="cta" href="#start" data-start>Створити подію</a></div>
+    <ul class="cans">
+      <li data-can="approve" data-g="games"><h3>Лише свої</h3><p>Записати чи&nbsp;ні, вирішуєте ви</p></li>
+      <li data-can="address" data-g="comedy"><h3>Адреса своїм</h3><p>Точне місце бачать лише підтверджені</p></li>
+      <li data-can="plus" data-g="art"><h3>Рахує всіх</h3><p>Записались телефоном? Додайте самі</p></li>
+      <li data-can="min" data-g="outdoors"><h3>Мінімум людей</h3><p>Не&nbsp;набралось вчасно&nbsp;— напишемо кожному</p></li>
+      <li data-can="sources" data-g="music"><h3>Звідки прийшли</h3><p>Видно, яке посилання привело гостей</p></li>
+      <li data-can="page" data-g="kids"><h3>Сторінка закладу</h3><p>Усі ваші дати за&nbsp;однією адресою</p></li>
+      <li data-can="tickets" data-g="social"><h3>Ваш продаж</h3><p>Кнопка «Квитки» веде туди, де&nbsp;продаєте</p></li>
+      <li data-can="repeat" data-g="conference"><h3>Без копіювання</h3><p>Нова подія вже знає місто, чат і&nbsp;правила</p></li>
+      <li data-can="story" data-g="tours"><h3>Картинка для сторіз</h3><p>Готова з&nbsp;вашої події</p></li>
+      <li data-can="paste" data-g="sport"><h3>Готовий анонс</h3><p>Вставили текст, і&nbsp;подія заповнилася</p></li>
+      <li data-can="talk" data-g="food"><h3>Розмова з&nbsp;гостем</h3><p>Запитання й&nbsp;відповідь поруч зі&nbsp;списком</p></li>
+      <li data-can="weekly" data-g="none"><h3>Підсумок тижня</h3><p>Щопонеділка приходить листом</p></li>
+    </ul>
+  </div></div>
+  <a class="leap" href="#faq" data-leap=".55">Одразу до питань</a>
+  <button class="leap" type="button" data-replay>Показати, як це працює</button>
+</div>
 </section>
 
 <!-- Справжня програма міста, а серед неї — подія, яку людина щойно описала (js/org.js). -->
-<section class="l-sec among" id="map" data-slide>
-  <h2 class="l-h2">Прийдуть і&nbsp;нові люди</h2>
-  <p class="l-text">Відкрита подія стає в&nbsp;афішу міста, на&nbsp;мапу застосунку й&nbsp;у&nbsp;пошук Google, поруч із&nbsp;концертами й&nbsp;театром. Не&nbsp;хочете сторонніх&nbsp;— залиште її лише за&nbsp;посиланням.</p>
+<div class="flight">
+<section class="l-sec among" id="map">
+  <h2 class="l-h2">Поруч із&nbsp;концертами й&nbsp;театром</h2>
+  <p class="l-text">Так ваша подія стоятиме в&nbsp;програмі міста. Решта рядків&nbsp;— справжні події з&nbsp;афіші.</p>
   <ol class="pg" data-among></ol>
 </section>
+</div>
 
-<section class="l-sec try" id="sproba" data-slide>
+<section class="l-sec org band cost g-comedy" id="sproba" data-slide>
   <div class="l-side">
-    <h2 class="l-h2">Проведіть через «Поряд» одну зустріч</h2>
-    <p class="l-text">Найближчу. Надішліть посилання тим, хто й&nbsp;так приходить, і&nbsp;подивіться, скільки роботи лишилось вам.</p>
-    <div class="acts"><a class="cta" href="#start" data-start>Створити подію</a></div>
+    <h2 class="l-h2">Скільки це коштує</h2>
+    <p class="zero">0&nbsp;грн</p>
+    <p class="l-text">Без комісії й&nbsp;картки. Гроші за&nbsp;вхід гості платять вам напряму.</p>
   </div>
-  <div class="receipt">
+  <div class="l-stage">
     <ul><li>Сторінка події із&nbsp;записом</li><li>Список гостей і&nbsp;черга</li><li>Листи гостям про зміни</li><li>Щотижневі дати наперед</li><li>Місце в&nbsp;афіші міста</li></ul>
-    <p class="total"><span>Разом</span><b>0&nbsp;грн</b><small>без комісії й&nbsp;картки</small></p>
   </div>
 </section>
 
-<section class="l-sec qs" id="faq" data-slide>
+<section class="l-sec qs" id="faq" tabindex="-1" data-slide>
   <h2 class="l-h2">Питання організаторів</h2>
   <dl class="qa">
     <div><dt>Чи потрібен гостям застосунок?</dt><dd>Ні. Гість відкриває посилання, натискає «Йду» й&nbsp;входить через Google або кодом з&nbsp;пошти. У&nbsp;застосунку він ще отримає нагадування перед початком.</dd></div>
@@ -174,6 +158,15 @@
     <div><dt>У&nbsp;мене вже продаються квитки. Що робити?</dt><dd>Залиште свій продаж. У&nbsp;події буде кнопка «Квитки» з&nbsp;вашим посиланням.</dd></div>
     <div><dt>Хто допоможе, якщо щось не&nbsp;вийде?</dt><dd>Напишіть на&nbsp;<a href="mailto:hello@poriad.app">hello@poriad.app</a>. Відповідаємо протягом 24&nbsp;годин.</dd></div>
   </dl>
+</section>
+
+<section class="fin" data-fin aria-label="Створити подію">
+  <div class="fin-say">
+    <h2 class="l-h2">Проведіть через «Поряд» одну зустріч</h2>
+    <p class="l-text">Найближчу. Надішліть посилання тим, хто й&nbsp;так приходить, і&nbsp;подивіться, скільки роботи лишилось вам.</p>
+    <div class="acts"><a class="cta" href="#start" data-start>Створити подію</a></div>
+  </div>
+  <div class="strip" data-strip aria-hidden="true"></div>
 </section>
 </main>
 <div class="cities-pop" id="cities" popover data-cities></div>
@@ -188,6 +181,7 @@
     <a class="mail" href="mailto:hello@poriad.app">hello@poriad.app</a>
     <div class="meta">
       <nav aria-label="Документи"><a href="afisha.html">Афіша</a><a href="privacy.html">Конфіденційність</a><a href="terms.html">Умови</a><a href="delete-account.html">Видалити акаунт</a><a href="privacy-en.html">English</a></nav>
+      <span>Мапа: © OpenStreetMap, OpenFreeMap</span>
       <span><a href="afisha/kyiv">Київ</a> · <a href="afisha/lviv">Львів</a> · <a href="afisha/odesa">Одеса</a> · <a href="afisha/dnipro">Дніпро</a> · <a href="afisha/kharkiv">Харків</a></span>
     </div>
   </div>

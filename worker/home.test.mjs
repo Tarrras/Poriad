@@ -9,11 +9,14 @@ const store = new Map();
 globalThis.caches = { default: { match: async (r) => store.get(r.url)?.clone(), put: async (r, response) => { store.set(r.url, response.clone()); } } };
 const pending = [], ctx = { waitUntil: (p) => pending.push(p) };
 let db = 200, own = 200;
+const soon = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+const week = ["music", "comedy", "music", "music"].map((genre, i) => [`00000000-0000-4000-8000-00000000000${i}`, 50.45, 30.52 + i / 50, genre, `${soon}T1${6 + i}:00:00Z`, "Europe/Kyiv", `Вечір ${i}`, "import", "", 0, 0]);
 globalThis.fetch = async (request) => {
   const url = String(request.url ?? request);
   if (url === "https://poriad.app/") return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", etag: '"x"' } });
   if (url.endsWith("/indexed_event_ids")) return new Response(JSON.stringify([base.id, "<script>"]), { status: own });
-  return new Response(JSON.stringify({ index: [], cards: [] }), { status: db });
+  if (url.endsWith("/event_cards_by_ids")) return new Response("[]");
+  return new Response(JSON.stringify({ index: week, cards: [] }), { status: db });
 };
 const get = async (path) => { const r = await worker.fetch(new Request(`https://poriad.app${path}`), env, ctx); const text = await r.text(); await Promise.all(pending); return [r, text]; };
 
@@ -33,6 +36,10 @@ db = 200;
 assert.equal(r.status, 200);
 assert.ok(store.has("https://poriad.app/?ssr"), "вдала сторінка — в кеш, один на всі мітки реклами");
 assert.ok(!/<!--ssr:head-->/.test(text), "заголовок програми вставлено");
+// Перший кадр ішов першому відвідувачу, не чекаючи бази; число в ньому — уже в сторінці з кешу.
+[, text] = await get("/");
+assert.ok(/data-count>\d/.test(text), "число подій тижня вже в готовій сторінці");
+assert.ok(/data-pg>[\s\S]*?\/e\/00000000/.test(text), "програма вечора — посиланнями на сторінки подій");
 
 // Карта сайту: міста, лише справжні id подій; святкові розділи — лише в сезон; неповну не кешуємо.
 own = 500;

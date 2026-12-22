@@ -114,7 +114,7 @@ Security → WAF → Rate limiting rules: `URI Path equals /api/geocode`, рах
 
 ## Головна готовим HTML
 
-`GET /` бере `index.html` з Pages і вставляє в мітки `<!--ssr:…-->` програму вечора Києва, жанри, екран телефону й
+`GET /` бере `index.html` з Pages і вставляє в мітки `<!--ssr:…-->` число подій тижня, програму вечора Києва, жанри й
 schema.org (`homeRoute`, `fillPage`; рядки малює той самий `site/js/program.js`, що й браузер). Кеш — 5 хвилин. Збій бази чи
 Pages без міток віддає сторінку як є. Тест: `node worker/home.test.mjs`.
 

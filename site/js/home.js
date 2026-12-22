@@ -1,29 +1,25 @@
-// Головна (DESIGN.md, «Сайт»): політ над нічним містом (js/flight.js), програма вечора, подія організатора одним реченням
+// Головна (DESIGN.md, «Сайт»): «Один вечір» (js/evening.js), програма вечора, подія організатора одним реченням
 // (js/maker.js) і святковий сезон. Кожна цифра й кожен рядок — з живої афіші; Київ у готовій сторінці вже вставив воркер.
-import { cityOf, displayTitle, stubParts, esc, plural, EVENTS, HOLIDAY, holidayEnd } from "./poriad.js?v=47";
-import { ensureCards, openEvent, applyStores, qr, reveal } from "./ui.js?v=47";
-import { tonight, weekOf, programRows, phoneRows, phoneHead, genreLinks, allText, unit, OFF_BRAND } from "./program.js?v=47";
-import { maker } from "./maker.js?v=47";
-import { $, $$, calm, slides, entries, ahead, cityIndex, state, cityPicker, markCity } from "./week.js?v=47";
-import { boot, setCity, setWeek } from "./flight.js?v=47";
+import { cityOf, displayTitle, stubParts, esc, plural, EVENTS, HOLIDAY, holidayEnd } from "./poriad.js?v=48";
+import { ensureCards, openEvent, applyStores, qr, reveal } from "./ui.js?v=48";
+import { tonight, weekOf, dayProgram, programRows, genreLinks, allText, unit, OFF_BRAND } from "./program.js?v=48";
+import { maker } from "./maker.js?v=48";
+import { $, $$, calm, slides, entries, ahead, cityIndex, state, cityPicker, markCity, inCity, days, dayKey, weekday } from "./week.js?v=48";
+import { startEvening, setEvening } from "./evening.js?v=48";
 
 applyStores();
 reveal();
-const inCity = (city) => `${/^[АЕЄИІЇОУЮЯ]/.test(city.name) ? "в" : "у"} ${city.in}`;
 const seasonEnd = holidayEnd(new Date());
 $("#svyata").hidden = !seasonEnd;
 slides();
+startEvening();
 const event = maker({ from: "home", city: () => state.city });
 
 $$("[data-start]").forEach((a) => a.addEventListener("click", (click) => {
   click.preventDefault();
-  $("#podiia").scrollIntoView({ behavior: "auto" });
+  $("#podiia").scrollIntoView({ behavior: "instant" });
   $("#mk-text").focus({ preventScroll: true });
 }));
-// Шапка прозора, поки під нею місто.
-const bar = $("header.bar"), header = () => { bar.classList.toggle("over", $("[data-flight]").getBoundingClientRect().bottom > bar.offsetHeight); bar.classList.toggle("deep", scrollY > 24); };
-addEventListener("scroll", header, { passive: true });
-header();
 // Рядок програми — справжнє посилання на /e/{id}; звичайний клік відкриває картку поверх сторінки.
 document.addEventListener("click", (click) => {
   const a = click.target.closest("[data-open]"), entry = entries.get(a?.dataset.open);
@@ -32,17 +28,32 @@ document.addEventListener("click", (click) => {
   openEvent(entry.id, entry);
 });
 
-async function paintProgram(folded, city) {
-  const { label, page, all, events } = tonight(folded);
+let shown = null;
+async function paintProgram(program, city) {
+  shown = program;
+  const { label, page, all, events } = program;
   const cards = await ensureCards(events.map((e) => e.id)).catch(() => []);
-  if (city.name !== state.city) return;
+  if (shown !== program) return;
   $("[data-pg-head]").textContent = `${label} ${inCity(city)}`;
   $("[data-pg-all]").firstElementChild.textContent = allText(page, all);
   $("[data-pg-all]").href = `/afisha/${city.slug}${page ? `/${page}` : ""}`;
   $("[data-pg]").innerHTML = programRows(events, cards) || `<li class="oops">На найближчі дні в афіші міста поки порожньо.</li>`;
-  $("[data-ph-head]").innerHTML = phoneHead(all, label);
-  $("[data-ph]").innerHTML = phoneRows(events, cards);
 }
+
+// ---- День програми: сім кнопок із числом подій. Пізно ввечері на сьогодні вже порожньо, тож вибрано той день, що в програмі.
+const picker = $("[data-pick]");
+let byDay = [];
+function paintDays(week, first) {
+  byDay = days(week).map((d) => ({ ...d, list: week.filter((e) => dayKey(Date.parse(e.startsAt), e.tz) === d.key) }));
+  const on = first && dayKey(Date.parse(first.startsAt), first.tz);
+  picker.innerHTML = byDay.map((d, i) => `<button type="button" data-d="${i}" aria-pressed="${d.key === on}"${d.n ? "" : " disabled"}><span>${i === 0 ? "сьогодні" : esc(weekday(d.at, "short"))}</span><b>${d.n.toLocaleString("uk-UA")}</b></button>`).join("");
+}
+picker.addEventListener("click", (click) => {
+  const b = click.target.closest("[data-d]");
+  if (!b) return;
+  for (const other of picker.children) other.setAttribute("aria-pressed", String(other === b));
+  paintProgram(dayProgram(byDay[b.dataset.d].list), cityOf(state.city));
+});
 
 // ---- Святковий сезон: гірлянда з квитків справжніх святкових подій міста на прищіпках і табло «До Нового року».
 // Вогники запалюються по черзі, коли гірлянда вперше на екрані; поза екраном і зі «зменшити рух» усе стоїть.
@@ -180,7 +191,6 @@ if (seasonEnd) {
 }
 
 cityPicker(() => load());
-$("[data-clock]").textContent = new Date().toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
 // QR — лише там, де його є чим сканувати.
 if (matchMedia("(min-width: 901px)").matches) $("[data-qr]").outerHTML = qr("Наведіть камеру телефона");
 
@@ -195,19 +205,19 @@ async function load() {
   markCity(city);
   event.repaint();
   $("[data-city-at]").textContent = inCity(city).split(" ")[0];
-  $("[data-city-word]").textContent = city.name;
   $$("[data-city-in]").forEach((el) => { el.textContent = inCity(city); });
-  $$("[data-page]").forEach((a) => { a.href = `/afisha/${city.slug}/${a.dataset.page}`; });
   $$("[data-all]").forEach((a) => { a.href = `afisha.html${city.name === "Київ" ? "" : `?city=${encodeURIComponent(city.name)}`}`; });
-  setCity(city);
+  $("[data-city-all]").href = `/afisha/${city.slug}`;
   let folded;
   // Запит афіші на prod іде ~3 с і зрідка падає за таймаутом (500) — одна тиха повторна спроба.
   try { folded = await cityIndex(city.name).catch(() => cityIndex(city.name)); } catch { failed(); return; }
   if (city.name !== state.city) return;
   const week = weekOf(folded);
   $("[data-gn]").innerHTML = genreLinks(week, city);
-  setWeek(week, tonight(folded).events);
-  await Promise.all([paintProgram(folded, city), seasonEnd && paintHoliday(folded, city)]);
+  const first = tonight(folded);
+  $("[data-count]").textContent = plural(week.length, EVENTS);
+  setEvening(week, first, city);
+  paintDays(week, first.events[0]);
+  await Promise.all([paintProgram(first, city), seasonEnd && paintHoliday(folded, city)]);
 }
-boot();
 load();

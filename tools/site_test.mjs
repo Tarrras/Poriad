@@ -154,3 +154,64 @@ assert.equal(sourceNote({ origin: "partner", organizer_name: "Клуб" }), "О�
 assert.equal(sourceNote({ origin: "import", source_name: "Concert.ua", organizer_name: "Concert.ua" }), "Афіша · Concert.ua");
 assert.equal(sourceNote({ origin: "community" }), "Від людей");
 assert.equal(sourceNote({ origin: "import", source_name: "Instagram", canonical_url: "https://www.instagram.com/p/X/" }), "Від людей");
+
+// ---- «Один вечір» (js/evening.js): слова й картки лежать у розмітці, а предмети під них — у коді; одне без одного — порожній кадр.
+{
+  const { moodDay, weekOf } = await import("../site/js/program.js");
+  const { CITIES } = await import("../site/js/poriad.js");
+  const { existsSync, readFileSync } = await import("node:fs");
+  const read = (path) => readFileSync(new URL(`../site/${path}`, import.meta.url), "utf8");
+  const page = read("index.html"), code = read("js/evening.js"), css = read("film.css");
+  const cans = [...page.matchAll(/data-can="(\w+)" data-g="(\w+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(cans).size, 12);
+  const art = code.slice(code.indexOf("const ART"), code.indexOf("const card ="));
+  for (const can of cans) assert.ok(art.includes(`  ${can}: (`), `нема малюнка для «${can}»`);
+  const beats = [...page.matchAll(/data-beat="([-\d.]+),([\d.]+)"/g)].map((m) => [Number(m[1]), Number(m[2])]);
+  assert.ok(beats.length === 7 && beats.every(([a, b], i) => a < b && (!i || a > beats[i - 1][1])), "слова двох сцен не стоять разом");
+  assert.match(css, /\.js \.film \{ height: 800svh/);
+  // Вихід із кадру веде до справжнього розділу, а boot.js і film.js знають, яка це сторінка.
+  for (const [html, name] of [[page, "home"], [read("organizatoram.html"), "org"]]) {
+    const to = html.match(/href="#(\w+)" data-leap/)?.[1];
+    assert.ok(to && html.includes(`id="${to}" tabindex="-1"`) && html.includes("data-replay") && html.includes(`data-page="${name}"`), name);
+  }
+  for (const { slug } of CITIES) for (const size of ["", "-560"]) assert.ok(existsSync(new URL(`../site/img/night/${slug}${size}.webp`, import.meta.url)), slug + size);
+  const now = new Date("2026-12-22T21:30:00+02:00"), at = (id, startsAt, tz) => ({ id, startsAt, tz, category: "social", title: id });
+  const week = [at("la", "2026-12-23T05:00:00+02:00", "America/Los_Angeles"), at("к", "2026-12-23T19:00:00+02:00", "Europe/Kiev"), at("л", "2026-12-24T19:00:00+02:00", "Europe/Kyiv")];
+  assert.deepEqual(weekOf(week, now).map((e) => [e.id, moodDay(e, now)]), [["к", "завтра"], ["л", "четвер"]], "чужий годинник тижня не показуємо");
+}
+
+// ---- «Одна подія» (js/hall.js): слова сцен у розмітці, предмети в коді; коло місць рахується з місткості події.
+{
+  const { readFileSync } = await import("node:fs");
+  const page = readFileSync(new URL("../site/organizatoram.html", import.meta.url), "utf8");
+  const none = { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, documentElement: { dataset: {}, classList: { contains: () => false } } };
+  const kept = [globalThis.document, globalThis.matchMedia];
+  globalThis.document = none; globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
+  const { ART, seatsOf, seatAt, filling, later, ahead } = await import("../site/js/hall.js");
+  [globalThis.document, globalThis.matchMedia] = kept;
+  const cans = [...page.matchAll(/data-can="(\w+)" data-g="\w+"/g)].map((m) => m[1]);
+  assert.deepEqual(cans.toSorted(), Object.keys(ART).toSorted(), "картка кабінету без малюнка або навпаки");
+  const beats = [...page.matchAll(/data-beat="([-\d.]+),([\d.]+)"/g)].map((m) => [Number(m[1]), Number(m[2])]);
+  assert.ok(beats.length === 9 && beats.every(([a, b], i) => a < b && (!i || a > beats[i - 1][1])), "слова двох сцен не стоять разом");
+  assert.deepEqual([seatsOf("8"), seatsOf(""), seatsOf(1), seatsOf(500)], [8, 10, 4, 40]);
+  for (let n = 4; n <= 40; n++) {
+    assert.equal(new Set(filling(n)).size, n, `${n} місць: гості сідають по одному`);
+    assert.equal(new Set(filling(n).map((i) => seatAt(i, n).map((x) => x.toFixed(4)).join())).size, n, `${n} місць: двоє на одному`);
+  }
+  assert.deepEqual([later("19:00"), later("23:45")], ["19:30", "00:15"]);
+  assert.ok(ahead(10).length === 12 && ahead(10)[0] === 10 && ahead(7).every((x, i, all) => !i || x <= all[i - 1]));
+  const ids = [...page.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(ids).size, ids.length, "двічі той самий id");
+}
+
+// ---- День на головній: заголовок називає той день, чиї події під ним (js/program.js).
+{
+  const { tonight, dayProgram, dayWord } = await import("../site/js/program.js");
+  const now = new Date("2026-12-22T21:30:00+02:00"), tz = "Europe/Kyiv"; // вівторок, пізній вечір
+  const at = (id, startsAt, category = "music") => ({ id, startsAt, tz, category, title: id, origin: "import", count: 0 });
+  const late = at("а", "2026-12-22T22:00:00+02:00"), wed = [at("б", "2026-12-23T18:00:00+02:00"), at("в", "2026-12-23T19:00:00+02:00", "comedy"), at("г", "2026-12-23T11:00:00+02:00")];
+  const first = tonight([late, ...wed, at("ґ", "2026-12-23T19:30:00+02:00"), at("д", "2026-12-23T20:00:00+02:00")], now);
+  assert.deepEqual([first.label, dayWord(first.events[0], now)], ["Завтра ввечері", "завтра"], "на сьогодні вже порожньо — програма про завтра");
+  assert.deepEqual(["24", "25", "26", "29"].map((d) => dayWord(at("д", `2026-12-${d}T18:00:00+02:00`), d === "29" ? new Date("2026-12-23T12:00:00+02:00") : now)), ["в четвер", "в п’ятницю", "в суботу", "у вівторок"]);
+  assert.deepEqual([dayProgram(wed, now).label, dayProgram(wed, now).all, dayProgram(wed.slice(1), now).label], ["Завтра ввечері", 2, "Завтра"], "одна вечірня подія — показуємо весь день");
+}

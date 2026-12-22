@@ -3,6 +3,18 @@
 document.documentElement.classList.add("js");
 setTimeout(function () { if (!window.poriadReady) document.documentElement.classList.remove("js"); }, 3000);
 
+// Кадр із прокруткою (js/film.js), який людина вже бачила, вдруге не розгортаємо. Тут, а не в модулі: висоту сторінки треба
+// знати до першого кадру. «Назад» і перезавантаження лишають те, що було, інакше браузер відновив би прокрутку не туди.
+(function () {
+  var page = document.documentElement.dataset.page, key = "poriad.film." + page;
+  if (!page) return;
+  try {
+    var nav = performance.getEntriesByType("navigation")[0];
+    if (!nav || !/^(reload|back_forward)$/.test(nav.type)) sessionStorage.setItem(key, localStorage.getItem(key) || "");
+    if (sessionStorage.getItem(key)) document.documentElement.classList.add("brief");
+  } catch (e) { /* приватне вікно без сховища: кадр повний */ }
+})();
+
 // Меню шапки на вузькому екрані (details.nav-more) розкривається й без скрипта; тут лише закриваємо його: тапом повз,
 // вибором пункту (якір на цій же сторінці лишив би аркуш відкритим поверх розділу) і Esc — з фокусом назад на кнопку.
 document.addEventListener("click", function (e) {

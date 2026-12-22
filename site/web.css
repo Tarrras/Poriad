@@ -837,7 +837,6 @@ a.row:hover { background: var(--surface-muted); }
 .pay-bar.done { background: var(--surface-muted); }
 /* Умови оплати онлайн перед заявкою: три короткі пункти, без тривоги. */
 .pay-terms { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 8px; color: var(--ink-secondary); font: 400 15px/21px var(--font); }
-.kab-pay-online:not([hidden]) { display: grid; gap: 12px; }
 /* Записаний (design-wow-1.5): над числом місць — штамп стану, «Ви в списку» — тоном, бо головну дію вже зроблено. */
 .bar .meta .stamp { align-self: flex-start; margin: 0 0 5px 1px; }
 .bar .meta:has(.stamp:not([hidden])) small { display: none; }
@@ -872,187 +871,6 @@ a.row:hover { background: var(--surface-muted); }
   .join-sheet .install-box { max-height: 92svh; border-radius: var(--r-xl) var(--r-xl) 0 0; padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
 }
 
-/* ================= Кабінет організатора (kabinet.html) ================= */
-/* Форма на поверхні квитка: поля — тоном полотна, без рамок удень; заголовки розділів — вузьким голосом квитка. */
-.kab-main { padding-top: 24px; min-height: 60vh; }
-.kab-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; margin: 8px 0 28px; }
-.kab-head h1 { font-size: clamp(36px, 4vw, 52px); line-height: 1; letter-spacing: -.02em; }
-.kab-head.small { margin: 0 0 14px; align-items: center; }
-.kab-head.small h2 { font-size: 28px; line-height: 32px; }
-.kab-sub { font-size: 28px; line-height: 32px; margin: 40px 0 14px; }
-.kab-back { display: inline-block; margin-top: 4px; font: 500 15px/20px var(--font); color: var(--ink-secondary); }
-.kab-back:hover { color: var(--ink); }
-.kab-place { margin-top: 8px; font: 400 17px/24px var(--font); color: var(--ink-secondary); }
-.kab-hint, .kab-note { font: 400 14px/20px var(--font); color: var(--ink-secondary); }
-.kab-note:empty, .kab-error:empty { display: none; }
-.kab-error { font: 500 15px/21px var(--font); color: var(--danger); }
-.kab-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-/* Червоне на кнопці (brand-container) — на 15 % ближче до чорнила: чистий --danger давав 4.18:1 удень. */
-.kab-danger { color: color-mix(in srgb, var(--danger), var(--ink-to) 15%); }
-.btn.kab-danger:hover { background: var(--danger-container); }
-.kab-wide { width: 100%; }
-
-/* Мої події: рядок — малий корінець і назва, лічильники під нею. */
-[data-upcoming], [data-past] { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 12px; }
-.kab-event { --stub-w: 96px; --r: var(--r-lg); min-height: 104px; transition: transform .28s var(--spring); }
-.kab-event:hover { transform: translateY(-2px); }
-.kab-event:active { transform: scale(.99); }
-.kab-event > .face { justify-content: center; gap: 2px; padding: 14px 18px; }
-.kab-event h3 { font-size: 22px; line-height: 25px; }
-.kab-event p { font: 400 15px/21px var(--font); color: var(--ink-secondary); margin-top: 2px; }
-.kab-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
-.kab-stats span:not(.stamp) { color: var(--ink); }
-.kab-stats .kab-waiting { color: var(--accent-text); font-weight: 600; }
-/* Тиждень числами: великі цифри рахуються від нуля, підпис — дрібно під ними. */
-.kab-week { display: flex; flex-wrap: wrap; gap: 8px 40px; margin: -8px 0 24px; }
-.kab-week[hidden] { display: none; }
-.kab-week p { display: flex; flex-direction: column; margin: 0; }
-.kab-week b { font: 800 52px/1 var(--xcond); font-variant-numeric: tabular-nums; letter-spacing: -.01em; color: var(--ink); }
-.kab-week span { font: 500 14px/20px var(--font); color: var(--ink-secondary); }
-/* Найближча подія — великим квитком над рядками: відлік, місця крапками, черга, заявки й «Скопіювати посилання». */
-.kab-next { --stub-w: 132px; --r: var(--r-lg); margin-bottom: 16px; }
-.kab-next > .face { gap: 10px; padding: 24px 28px; }
-.kab-next h2 { font: 800 clamp(30px, 3vw, 40px)/1.02 var(--cond); letter-spacing: -.015em; }
-.kab-next h2 a { color: inherit; text-decoration: none; }
-.kab-next h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.kab-next-when { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font: 400 16px/22px var(--font); color: var(--ink-secondary); }
-.kab-next-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 4px 0 0; }
-.kab-next-count b { font: 800 34px/1 var(--xcond); font-variant-numeric: tabular-nums; color: var(--ink); }
-.kab-next-count span { font: 600 15px/20px var(--font); color: var(--ink); }
-.kab-next .kab-row { margin-top: 6px; }
-.kab-next .stub .t { font-size: 44px; line-height: 46px; }
-/* Вузько квиток найближчої стає вертикальним: корінець з часом — смугою знизу (ті самі правила, що .ticket.v). */
-@media (max-width: 640px) {
-  .kab-next { --stub-h: 60px; --at: calc(100% - var(--stub-h)); flex-direction: column;
-    -webkit-mask: radial-gradient(circle var(--hole) at 0 var(--at), #0000 calc(var(--hole) - .5px), #000 var(--hole)) left / 51% 100% no-repeat,
-      radial-gradient(circle var(--hole) at 100% var(--at), #0000 calc(var(--hole) - .5px), #000 var(--hole)) right / 51% 100% no-repeat;
-    mask: radial-gradient(circle var(--hole) at 0 var(--at), #0000 calc(var(--hole) - .5px), #000 var(--hole)) left / 51% 100% no-repeat,
-      radial-gradient(circle var(--hole) at 100% var(--at), #0000 calc(var(--hole) - .5px), #000 var(--hole)) right / 51% 100% no-repeat; }
-  .kab-next > .face { padding: 20px 18px 18px; }
-  .kab-next > .stub { width: auto; height: var(--stub-h); flex-direction: row; justify-content: space-between; padding: 0 16px; border-left: 0; border-top: 3px dotted var(--ground); }
-  .kab-next .stub .t { font-size: 30px; line-height: 32px; }
-  .kab-week { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .kab-week b { font-size: 40px; }
-  .kab-week span { font-size: 13px; line-height: 17px; }
-}
-/* Місця крапками (seatsHtml): зайняті кольором жанру, записані не через «Поряд» — обведені, вільні — пунктиром. */
-.kab-main .seats { display: flex; flex-wrap: wrap; gap: 5px; max-width: 520px; }
-.kab-main .seats i { width: 14px; height: 20px; border-radius: 4px; border: 1.5px dashed color-mix(in srgb, var(--ink-tertiary) 70%, transparent); }
-.kab-main .seats i.on { border: 0; background: var(--hue, var(--ink)); }
-.kab-main .seats i.off { border: 2px solid var(--hue, var(--ink)); background: transparent; }
-.kab-main .seats b { width: 2px; margin: 0 4px; border-radius: 1px; background: var(--ink-secondary); }
-.kab-main .seats i.q { border: 0; background: #F2C23A; }
-.kab-next .seats { gap: 6px; max-width: 640px; }
-.kab-next .seats i { width: 17px; height: 25px; border-radius: 5px; }
-/* Смужка заповнення: рядок події й понад 40 місць. Довжину ставить kabinet.js (--p). */
-.kab-meter { display: block; height: 6px; margin-top: 8px; border-radius: 3px; background: color-mix(in srgb, var(--ink-tertiary) 22%, transparent); overflow: hidden; }
-.kab-meter i { display: block; height: 100%; border-radius: inherit; background: var(--hue, var(--ink)); transform-origin: left; transform: scaleX(var(--p, 0)); }
-/* Відлік у кабінеті — інверсією теми (темний чип на світлому, світлий на темному); остання година — рожева. */
-.kab-main .until { height: 22px; padding: 0 8px; border-radius: 999px; background: var(--ink); color: var(--canvas); }
-.kab-next-when .until { height: 28px; padding: 0 12px; font-size: 15px; }
-.kab-main .until.soon { background: #D41E6B; color: #FFF8EE; }
-a.kab-waiting { text-decoration: underline; text-underline-offset: 3px; }
-.kab-reach { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 24px; }
-/* Джерела переглядів смужками: найбільше — на всю ширину, решта — пропорційно. */
-.kab-sources { display: flex; flex-direction: column; gap: 10px; margin: 4px 0; padding: 0; list-style: none; color: var(--ink-secondary); font: 400 15px/20px var(--font); }
-.kab-sources li { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; }
-.kab-sources b { color: var(--ink); font-variant-numeric: tabular-nums; }
-.kab-sources .kab-meter { grid-column: 1 / -1; height: 4px; margin-top: 5px; --hue: var(--ink-secondary); }
-/* Місця події крапками над таблицею учасників; черга — під ними. */
-.kab-seats { display: flex; flex-direction: column; gap: 10px; margin: 0 0 16px; }
-.kab-seats[hidden], .kab-seats [hidden] { display: none; }
-.kab-seats .kab-next-count { margin: 0; }
-.kab-seats .kab-hint { margin: 0; }
-.kab-seats .kab-hint a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
-.kab-event-top .until { margin-top: 10px; }
-.kab-gather .kab-meter { max-width: 320px; --hue: var(--ink); }
-.kab-gather .kab-meter[hidden] { display: none; }
-/* Що вже заповнено: кружечок стає жовтою галочкою, коли розділ готовий; клік — до розділу. */
-.kab-ready { display: flex; flex-direction: column; gap: 2px; margin: 18px 0 0; padding: 0; list-style: none; }
-.kab-ready button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 8px; border: 0; border-radius: 10px;
-  background: none; color: var(--ink-secondary); font: 500 15px/20px var(--font); text-align: left; cursor: pointer; }
-.kab-ready button:hover { background: var(--surface-muted); color: var(--ink); }
-.kab-ready button::before { content: ""; flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
-  border: 1.5px dashed var(--ink-tertiary); font: 800 13px/1 var(--font); color: #14110D; }
-.kab-ready li.done button { color: var(--ink); }
-.kab-ready li.done button::before { content: "✓"; border: 0; background: #F2C23A; }
-/* Минула пробита: кругле пробиття 10 у корінці кольору полотна; скасована — погашений сірий корінець і штамп. */
-.kab-event.past > .stub::after { content: ""; position: absolute; top: 10px; right: 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--ground); }
-.kab-event.void > .stub { background: var(--void-stub); }
-
-/* Подія: дії, «опубліковано», учасники таблицею. */
-.kab-done { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 16px 0 0; padding: 14px 18px; border-radius: var(--r-md); background: var(--success-container); color: var(--on-success-container); font: 400 15px/21px var(--font); }
-.kab-done b { font: 700 20px/24px var(--cond); }
-.kab-tools { display: flex; flex-wrap: wrap; gap: 10px; }
-/* «Сторінка події» — текстовим посиланням під місцем: це перевірка, а не дія, що змагається з «Поширити». */
-.kab-open { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; font: 600 15px/20px var(--font); color: var(--ink-secondary); text-decoration: underline; text-underline-offset: 3px; }
-.kab-open:hover { color: var(--ink); }
-.kab-open .ico { width: 16px; height: 16px; }
-/* Скасування — внизу екрана, окремо від дій. */
-.kab-end { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--hairline); }
-.kab-people { margin-top: 44px; }
-/* position — щоб прихований підпис колонки «Дії» (.sr, absolute) лишався в обгортці, а не розширював сторінку. */
-.kab-table-wrap { position: relative; overflow-x: auto; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--edge); }
-.kab-table { width: 100%; border-collapse: collapse; font: 400 15px/21px var(--font); }
-.kab-table th, .kab-table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--hairline); white-space: nowrap; }
-.kab-table thead th { font: 600 11px/14px var(--font); letter-spacing: 1px; text-transform: uppercase; color: var(--ink-tertiary); }
-.kab-table tbody tr:last-child > * { border-bottom: 0; }
-.kab-table tbody th { font-weight: 600; }
-.kab-table .kab-act { text-align: right; }
-.kab-act .btn + .btn { margin-left: 8px; }
-.kab-expected { font: 600 14px/20px var(--font); color: var(--ink); font-variant-numeric: tabular-nums; }
-.kab-expected:empty { display: none; }
-/* Телефон: рядок таблиці — картка. Імʼя й стан, під ними коли й звідки, дії — на всю ширину. */
-@media (max-width: 560px) {
-  .kab-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .kab-table, .kab-table tbody { display: block; }
-  .kab-table tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--hairline); }
-  .kab-table tbody tr:last-child { border-bottom: 0; }
-  .kab-table th, .kab-table td { padding: 0; border: 0; white-space: normal; }
-  .kab-table td:nth-child(3), .kab-table td:nth-child(4) { font-size: 13px; line-height: 18px; color: var(--ink-secondary); }
-  .kab-table td:nth-child(4) { text-align: right; }
-  .kab-table .kab-act { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; text-align: left; }
-  .kab-act .btn + .btn { margin-left: 0; }
-}
-.kab-people .kab-hint { margin-top: 12px; }
-/* «Записались не через «Поряд»»: число з − / + над таблицею, кожен дотик одразу зберігається. */
-/* Поріг «Зберемо — проведемо»: рядок під назвою події; зібралась — тон успіху, не набралось — тон скасування. */
-.kab-gather { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin: 18px 0 0; padding: 14px 16px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--edge); }
-.kab-gather p { display: flex; flex-direction: column; gap: 2px; margin: 0; flex: 1 1 240px; font: 400 14px/20px var(--font); color: var(--ink-secondary); }
-.kab-gather b { font: 800 22px/26px var(--cond); color: var(--ink); }
-.kab-gather[data-state="gathered"] b { color: var(--success); }
-.kab-gather[data-state="unmet"] b { color: var(--danger); }
-.kab-offline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin: 0 0 14px; padding: 12px 16px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--edge); }
-.kab-offline p { display: flex; flex-direction: column; gap: 2px; flex: 1 1 260px; font: 400 14px/20px var(--font); color: var(--ink-secondary); }
-.kab-offline b { font: 600 15px/21px var(--font); color: var(--ink); }
-.kab-step { display: flex; align-items: center; gap: 10px; }
-.kab-step .btn { min-width: 44px; font-size: 20px; }
-.kab-step output { min-width: 3ch; text-align: center; font: 700 20px/24px var(--font); font-variant-numeric: tabular-nums; color: var(--ink); }
-
-/* Редактор: форма зліва, квиток-чернетка справа (на телефоні — лише форма). */
-.kab-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: start; }
-.kab-form { display: flex; flex-direction: column; container: kab-form / inline-size; }
-/* Секції форм — пласкі, як у редакторі застосунку: заголовок і поля на полотні, між секціями волосина. Від 720 px
-   форми заголовок з підказкою стоїть колонкою ліворуч, поля — праворуч (див. «Кабінет на компʼютері»). */
-.kab-card { margin: 0; padding: 28px 0; border: 0; border-top: 1px solid var(--hairline); display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.kab-card-head { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.kab-card-body { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.kab-card-title { font: 800 24px/28px var(--cond); letter-spacing: -.01em; }
-.kab-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.kab-field > span:first-child, .kab-field > label { font: 600 14px/18px var(--font); color: var(--ink-secondary); }
-.kab-field small { font-weight: 400; color: var(--ink-tertiary); }
-.kab input:not([type=checkbox]):not([type=radio]):not([type=file]), .kab textarea, .kab select { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--field-edge); border-radius: var(--r-sm);
-  background: var(--surface); color: var(--ink); font: 400 16px/22px var(--font); transition: box-shadow .2s; }
-.kab textarea { padding: 12px 14px; resize: vertical; }
-/* Safari на iPhone: дата, час і список з рідним виглядом не тягнуться на ширину й не тримають висоту поля. */
-.kab input[type=date], .kab input[type=time], .kab select { -webkit-appearance: none; appearance: none; }
-.kab input::-webkit-date-and-time-value { text-align: left; min-height: 22px; }
-.kab select { padding-right: 40px; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat; }
-.kab input:focus, .kab textarea:focus, .kab select:focus { outline: none; box-shadow: 0 0 0 2px var(--ink); }
-.kab input::placeholder, .kab textarea::placeholder { color: var(--ink-tertiary); }
-.kab-when { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-.kab-chips { flex-wrap: wrap; overflow: visible; align-items: center; }
 .kab-check { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
 /* Свої radio й прапорець: нативні браузер малює різного розміру (прапорець здавався зсунутим), а глобальний
    :focus-visible давав radio квадратну рамку. Обидва — 22 px у рядок із заголовком; рамка фокусу йде за формою. */
@@ -1073,216 +891,7 @@ a.kab-waiting { text-decoration: underline; text-underline-offset: 3px; }
 .kab-check input:disabled { opacity: .5; cursor: default; }
 .kab-check span { display: flex; flex-direction: column; font: 400 16px/22px var(--font); }
 .kab-check small { font: 400 14px/20px var(--font); color: var(--ink-secondary); }
-/* Перемикач-пігулка, як SegmentedPill у застосунку: «Вхід — безкоштовно чи платно». */
-.kab-seg { display: flex; padding: 4px; border-radius: 999px; background: var(--brand-container); }
-.kab-seg label { flex: 1; position: relative; cursor: pointer; }
-.kab-seg input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.kab-seg span { display: grid; place-items: center; min-height: 40px; padding: 0 12px; border-radius: 999px; font: 600 15px/20px var(--font); color: var(--ink-secondary); }
-.kab-seg input:checked + span { background: var(--surface); color: var(--ink); }
-.kab-seg input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
-.kab-or { text-align: center; font: 400 14px/20px var(--font); color: var(--ink-tertiary); }
-.kab-preview { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 12px; }
-.kab-preview .poster { width: 100%; }
-
-/* Фото й відео: плитки 4:5, перша — обкладинка. */
-.kab-media { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; border-radius: var(--r-md); }
-.kab-media.drop { outline: 2px dashed var(--ink); outline-offset: 4px; }
-.kab-tile { position: relative; aspect-ratio: 4 / 5; border-radius: var(--r-sm); overflow: hidden; background: var(--canvas-tint); }
-.kab-tile img { width: 100%; height: 100%; object-fit: cover; }
-.kab-tile .stamp { position: absolute; left: 8px; bottom: 8px; }
-.kab-play { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 26px; text-shadow: 0 1px 6px rgba(0,0,0,.5); pointer-events: none; }
-.kab-x { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.5); color: #fff; }
-.kab-x .ico { width: 16px; height: 16px; }
-/* Цілі 44 на плитці медіа: «×» і «Першим» візуально менші. */
-.kab-x::after, .kab-chip-btn::after { content: ""; position: absolute; inset: -7px; }
-.kab-chip-btn { position: absolute; left: 6px; bottom: 6px; height: 28px; padding: 0 10px; border-radius: 999px; background: rgba(0,0,0,.6); color: #fff; font: 600 13px/16px var(--font); }
-.kab-add { width: 100%; aspect-ratio: 4 / 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px; border: 1.5px dashed var(--ink-tertiary); border-radius: var(--r-sm);
-  color: var(--ink); font: 600 14px/18px var(--font); text-align: center; transition: background .2s; }
-.kab-add:hover { background: var(--surface-muted); }
-.kab-add small { font: 400 12px/16px var(--font); color: var(--ink-tertiary); }
-
-/* Адреса з підказками й мапа з крапкою. */
-.kab-suggest { position: relative; }
-.kab-places { position: absolute; z-index: 10; top: 100%; left: 0; right: 0; margin: 6px 0 0; padding: 6px; list-style: none; border-radius: var(--r-md); background: var(--surface-raised); box-shadow: var(--shadow-overlay); }
-.kab-places li { display: flex; flex-direction: column; padding: 10px 12px; border-radius: var(--r-xs); cursor: pointer; }
-.kab-places li:hover, .kab-places li[aria-selected="true"] { background: var(--surface-muted); }
-.kab-places b { font: 600 15px/20px var(--font); }
-.kab-places small { font: 400 13px/18px var(--font); color: var(--ink-secondary); }
-.kab-map { height: 340px; border-radius: var(--r-md); overflow: hidden; background: var(--canvas-tint); }
-.kab-map .maplibregl-ctrl-attrib { font: 400 11px/16px var(--font); }
-/* Ціна (1.7) — коротке поле під «Хто»; на /e/ п'ятий факт («Ціна» поруч з «Учасники») не лишає порожньої клітинки. */
-.kab-price { max-width: 240px; }
 .event-shell .cover-big .facts > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
-
-/* Вхід довший за екран телефона (пошта, пароль, реєстрація) — гортається всередині, як шторка запису. */
-.kab-auth { max-height: calc(100svh - 32px); overflow-y: auto; overscroll-behavior: contain; }
-.kab-auth > div { display: flex; flex-direction: column; gap: 14px; }
-.kab-auth .kab-row .btn { flex: 1; }
-.kab-auth .btn .ico { width: 20px; height: 20px; }
-.kab-auth .kab-hint b, .kab-auth .lead b { overflow-wrap: anywhere; }
-
-/* Карусель для Instagram: слайди 4:5 гортаються вбік із защіпкою, як у стрічці; висота — щоб кнопки лишались на екрані. */
-.kab-slides { align-self: center; width: min(100%, calc((100svh - 312px) * .8)); aspect-ratio: 4 / 5; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; border-radius: var(--r-md); cursor: pointer; scrollbar-width: none; }
-.kab-slides::-webkit-scrollbar { display: none; } /* смуга забирала б висоту, і слайд 4:5 стискався */
-.kab-slides img { flex: 0 0 100%; width: 100%; height: 100%; scroll-snap-align: start; }
-.kab-carousel .kab-row .btn { flex: 1; }
-
-/* Вхід і акаунт організатора: пароль з «Показати», текстові дії, аватар — фото або літера, як Avatar у застосунку. */
-.kab-secret { position: relative; }
-.kab .kab-secret input:not([type=checkbox]):not([type=radio]):not([type=file]) { padding-right: 96px; }
-.kab-reveal { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); height: 36px; padding: 0 12px; border-radius: var(--r-xs);
-  font: 600 14px/18px var(--font); color: var(--ink-secondary); }
-.kab-reveal:hover { color: var(--ink); background: var(--surface-muted); }
-.kab-link { font: 600 15px/20px var(--font); color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; }
-.kab-link:hover { text-decoration-thickness: 2px; }
-.kab-link:disabled { color: var(--ink-tertiary); cursor: default; text-decoration: none; }
-.kab-links { justify-content: space-between; }
-.kab-avatar { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: var(--canvas-tint);
-  color: var(--ink); font: 600 17px/1 var(--font); }
-.kab-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.kab-avatar.big { width: 72px; height: 72px; font-size: 28px; }
-/* Картка організатора, як її бачать учасники (акаунт): живе прев'ю полів профілю. */
-.kab-me-card { display: flex; gap: 16px; align-items: flex-start; padding: 18px 20px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--edge); }
-.kab-me-card p { display: flex; flex-direction: column; gap: 3px; min-width: 0; margin: 0; }
-.kab-me-card b { font: 800 24px/1.1 var(--cond); overflow-wrap: anywhere; }
-.kab-me-card small { font: 500 14px/19px var(--font); color: var(--ink-secondary); }
-.kab-me-card span:last-child { margin-top: 4px; font: 400 15px/21px var(--font); color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
-.kab-me-card span:last-child:empty { display: none; }
-.kab-avatar.tiny { width: 24px; height: 24px; font-size: 12px; background: var(--surface); }
-.kab-me-link { padding-left: 8px; }
-.kab-me-link[aria-current] { box-shadow: inset 0 0 0 1.5px var(--ink); }
-.kab-head.kab-me { justify-content: flex-start; align-items: center; }
-.kab-settings { display: flex; flex-direction: column; max-width: 920px; container: kab-form / inline-size; }
-.kab-photo { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
-.kab-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 20px; margin: 0; font: 400 16px/22px var(--font); }
-.kab-facts > div { display: contents; }
-.kab-facts dt { color: var(--ink-secondary); }
-.kab-facts dd { margin: 0; overflow-wrap: anywhere; }
-.kab-delete { margin-top: 8px; }
-/* Розмови з учасниками (docs/organizer-events.md): рядок — імʼя, останнє повідомлення, непрочитані. */
-.kab-talk-list { margin: 0 0 4px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
-.kab-talk-row { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 12px 16px; border-radius: var(--r-md);
-  background: var(--surface); border: 1px solid var(--edge); text-align: left; transition: background .2s; }
-.kab-talk-row:hover { background: var(--surface-muted); }
-.kab-talk-row b { font: 600 16px/22px var(--font); }
-.kab-talk-row span { grid-column: 1; font: 400 14px/20px var(--font); color: var(--ink-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.kab-unread { grid-column: 2; grid-row: 1 / span 2; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: var(--accent-text); color: var(--on-brand);
-  font: 600 13px/24px var(--font); font-style: normal; text-align: center; }
-.kab-talk .thread { max-height: min(50svh, 440px); }
-/* Хто в розмові: фото, стан на події, профіль і звідки записався — організатор має знати, з ким говорить. */
-.kab-person { display: flex; gap: 14px; align-items: flex-start; padding: 12px; border-radius: var(--r-md); background: var(--canvas); }
-.kab-person:empty { display: none; }
-.kab-person > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.kab-person small { font: 400 13px/18px var(--font); color: var(--ink-secondary); }
-.kab-person-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.kab-person-bio { font: 400 15px/21px var(--font); overflow-wrap: anywhere; }
-.kab-people + .kab-people { margin-top: 32px; }
-.kab-delete a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-
-/* Публікація й «Подію створено» (1.6): квиток Lottie 240×160 (3:2) друкується, потім на нього падає штамп. */
-.kab-anim { width: 240px; max-width: 100%; aspect-ratio: 3 / 2; margin: 0 auto; }
-.kab-publishing { margin: auto; width: min(380px, calc(100vw - 32px)); padding: 28px 24px 24px; border-radius: var(--r-xl); background: var(--surface-raised);
-  box-shadow: var(--shadow-overlay); text-align: center; }
-.kab-publishing-title { margin-top: 14px; font: 800 26px/30px var(--cond); letter-spacing: -.01em; }
-.kab-publishing .kab-note { margin-top: 6px; min-height: 20px; font-variant-numeric: tabular-nums; }
-.kab-publishing .kab-note:empty { display: block; }
-.kab-created { max-width: 640px; margin: 0 auto; padding-top: 8px; text-align: center; }
-.kab-created h1 { margin-top: 4px; font-size: clamp(44px, 6vw, 64px); line-height: .98; letter-spacing: -.02em; }
-/* Квиток створеної події (design-wow-1.5): обкладинка, назва display, місце й корінець жанру з часом, днем і місцями. */
-/* Проріз, з якого виїжджає квиток: обгортка обрізає, поле 6 — для підйому під курсором і кільця фокуса. */
-.kab-done-ticket { display: flex; justify-content: center; margin-top: 18px; padding: 6px; overflow: hidden; }
-.kab-ticket { --stub-h: 64px; --r: var(--r-lg); width: min(400px, 100%); text-align: left; transition: transform .28s var(--spring); }
-.kab-ticket:hover { transform: translateY(-2px); }
-.kab-ticket > img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--wash); }
-.kab-ticket > .face { padding: 16px 18px 18px; gap: 4px; }
-.kab-ticket > .face b { font: 800 28px/30px var(--cond); letter-spacing: -.01em; overflow-wrap: anywhere; }
-.kab-ticket > .face small { font: 400 15px/21px var(--font); color: var(--ink-secondary); }
-.kab-ticket > .stub { padding: 0 16px; }
-.kab-ticket > .stub .t { font-size: 34px; line-height: 36px; }
-.kab-created .kab-note { margin-top: 10px; color: var(--danger); }
-.kab-created-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 28px 0 14px; }
-.kab-created-actions .btn.primary, .kab-created-actions [data-done-ready] { grid-column: 1 / -1; }
-
-@media (max-width: 900px) {
-  .kab-grid { grid-template-columns: minmax(0, 1fr); }
-  .kab-preview { display: none; }
-}
-@media (max-width: 640px) {
-  .kab-created-actions { grid-template-columns: minmax(0, 1fr); }
-  .kab-event { --stub-w: 84px; min-height: 96px; }
-  .kab-event > .face { padding: 12px 14px; }
-  .kab-event h3 { font-size: 19px; line-height: 22px; }
-  .kab-tools .btn { flex: 1 1 auto; }
-  .kab-map { height: 300px; }
-  .kab-auth { max-height: 92svh; }
-  .kab-facts { grid-template-columns: minmax(0, 1fr); gap: 2px; }
-  .kab-facts > div + div dt { margin-top: 10px; }
-  .kab-settings .kab-row .btn { flex: 1 1 auto; }
-}
-
-/* ================= Кабінет на компʼютері ================= */
-/* Робочий інструмент, а не сторінка сайту: від 1024 px шапка стає бічною панеллю (створити, мої події, акаунт, внизу
-   сайт), вміст — по центру решти вікна. Вужче лишається звичайна шапка; її «Створити подію» й гліфи пунктів не потрібні. */
-.kab-nav .kab-nav-new, .kab-nav .kab-nav-site, .kab-nav .links .ico { display: none; }
-@media (min-width: 1024px) {
-  html:has(body.kab) { scroll-padding-top: 24px; }
-  body.kab { display: grid; grid-template-columns: 248px minmax(0, 1fr); grid-template-rows: 1fr auto; min-height: 100svh; }
-  .kab .nav.kab-nav { grid-row: 1 / -1; position: sticky; top: 0; height: 100svh; background: var(--canvas-tint); border-right: 1px solid var(--edge); box-shadow: none; }
-  .kab-nav .wrap { height: 100%; max-width: none; padding: 20px 14px 16px; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 2px; }
-  .kab-nav .brand { padding: 2px 10px 20px; font-size: 22px; line-height: 26px; }
-  .kab-nav .brand img { width: 30px; height: 30px; }
-  .kab-nav .kab-nav-new { display: flex; height: 44px; margin-bottom: 18px; padding: 0 16px; font-size: 15px; }
-  .kab-nav .links, .kab-nav .kab-nav-site { display: flex; flex-direction: column; align-items: stretch; gap: 2px; }
-  .kab-nav .links > a, .kab-nav .links > a.btn { display: flex; justify-content: flex-start; gap: 12px; height: 40px; padding: 0 12px; border-radius: var(--r-sm);
-    background: none; color: var(--ink-secondary); font: 600 15px/20px var(--font); box-shadow: none; transform: none; }
-  .kab-nav .links > a:hover { background: var(--surface-muted); color: var(--ink); }
-  .kab-nav .links > a[aria-current] { background: var(--surface); color: var(--ink); }
-  .kab-nav .links .ico { display: block; width: 20px; height: 20px; }
-  .kab-nav .links .kab-avatar.tiny { width: 22px; height: 22px; margin: 0 -1px; background: var(--brand-container); }
-  .kab-nav .kab-nav-site { margin-top: auto; padding-top: 16px; }
-  .kab-nav .kab-nav-site a { display: flex; align-items: center; height: 34px; padding: 0 12px; border-radius: var(--r-sm); font: 500 14px/18px var(--font); color: var(--ink-secondary); }
-  .kab-nav .kab-nav-site a:hover { background: var(--surface-muted); color: var(--ink); }
-  .kab .kab-main { grid-column: 2; width: 100%; max-width: 1240px; margin: 0 auto; padding: 36px 48px 0; container: kab / inline-size; }
-  .kab footer.site { grid-column: 2; margin-top: 72px; background: none; }
-  .kab footer.site .wrap { max-width: 1240px; padding: 20px 48px 28px; border-top: 1px solid var(--hairline); }
-  .kab-head-new { display: none; }
-  .kab-main .empty { max-width: 640px; padding: 32px; align-items: flex-start; text-align: left; }
-  [data-view="account"] .kab-back { display: none; }
-  .kab-head { margin: 4px 0 28px; }
-  .kab-head h1 { font-size: 44px; line-height: 46px; }
-  .kab-preview { top: 32px; }
-  /* Довга форма: «Опублікувати» тримається внизу вікна, поки її гортають. */
-  .kab-form > .kab-row:last-child { position: sticky; bottom: 0; z-index: 5; padding: 14px 0 18px; background: var(--canvas); border-top: 1px solid var(--hairline); }
-}
-/* Секція форми — дві колонки: заголовок з підказкою ліворуч, поля праворуч. Рядки після секцій (помилка, «Від
-   імені», «Опублікувати», видалення акаунта) стають під полями. */
-@container kab-form (min-width: 720px) {
-  .kab-card { display: grid; grid-template-columns: 188px minmax(0, 1fr); gap: 0 44px; padding: 32px 0; }
-  .kab-card-title { font-size: 22px; line-height: 26px; }
-  .kab-card-body { max-width: 600px; }
-  .kab-form > :not(.kab-card), .kab-settings > :not(.kab-card) { margin-left: 232px; }
-  .kab-form > .kab-error, .kab-form > [data-byline] { margin-top: 16px; }
-  .kab-form > .kab-row:last-child { margin-left: 0; padding-left: 232px; }
-}
-/* Вузький вміст поруч із панеллю (1024–1180 px): прев'ю квитка забирало б у форми половину ширини. */
-@container kab (max-width: 860px) {
-  .kab-grid { grid-template-columns: minmax(0, 1fr); }
-  .kab-preview { display: none; }
-}
-/* Подія: від 880 px вмісту — подія, учасники й розмови ліворуч, дії й перегляди в липкій колонці праворуч. */
-@container kab (min-width: 880px) {
-  .kab-event-view { display: grid; grid-template-columns: minmax(0, 1fr) 288px; grid-template-rows: auto auto auto 1fr; gap: 0 56px; }
-  .kab-event-view > :not(.kab-aside) { grid-column: 1; }
-  .kab-aside { grid-column: 2; grid-row: 1 / -1; position: sticky; top: 32px; align-self: start; display: flex; flex-direction: column; gap: 12px; padding-top: 34px; }
-  .kab-aside .kab-tools { flex-direction: column; gap: 8px; }
-  .kab-aside .kab-tools .btn { justify-content: flex-start; height: 44px; padding: 0 14px; font-size: 15px; }
-  .kab-aside .kab-tools .btn.primary { justify-content: center; height: 48px; margin-bottom: 4px; }
-  .kab-aside .kab-reach { margin: 16px 0 0; padding-top: 20px; border-top: 1px solid var(--hairline); }
-  .kab-aside .kab-sub { margin: 0 0 4px; font-size: 22px; line-height: 26px; }
-  .kab-aside .kab-sources { flex-direction: column; gap: 4px; }
-  .kab-event-view .kab-head { margin-bottom: 8px; }
-  .kab-event-view .kab-people { margin-top: 36px; }
-}
 
 /* ================= Рух «Друк і штамп» (design-wow-1.5, docs/design-wow-1.5.md) ================= */
 /* Один язик руху на сайті й у застосунках: квиток друкується, корінець відривається, штамп падає з розмаху. Кінцевий
@@ -1296,8 +905,6 @@ a.kab-waiting { text-decoration: underline; text-underline-offset: 3px; }
   /* Штамп стану падає з розмаху: ×2,4 → 1, з −16° на −4°; квиток під ним просідає від удару. */
   .sheet-ticket .stamp:not([hidden]), .bar[data-fresh] .meta .stamp { animation: slam .52s linear .12s backwards; }
   .sheet-ticket:has(.stamp:not([hidden])) { animation: thud .3s var(--ease) .23s; }
-  /* «Подію створено»: квиток події виїжджає з прорізу під заголовком, першим — корінець із часом. */
-  .kab-ticket { animation: feed 1s cubic-bezier(.25, .1, .25, 1) .35s backwards; }
 }
 @keyframes flood { from { clip-path: inset(0 0 100% 0); } }
 @keyframes print-in { from { opacity: 0; transform: translateY(-6px); } }
@@ -1310,8 +917,6 @@ a.kab-waiting { text-decoration: underline; text-underline-offset: 3px; }
   100% { opacity: 1; transform: rotate(-4deg) scale(1); }
 }
 @keyframes thud { 40% { transform: translateY(2px) scale(.985); } }
-/* Квиток стартує повністю над прорізом (обгортка .kab-done-ticket обрізає), видно лише те, що вже «вийшло». */
-@keyframes feed { from { transform: translateY(calc(-100% - 6px)); } }
 
 /* ================= «Організаторам» (site/organizatoram.html) ================= */
 /* Ті самі квитки, що на головній: героїня з чорнильним корінцем, квитанція, прейскурант. Свого — що бере на себе кабінет
@@ -1357,36 +962,6 @@ a.kab-waiting { text-decoration: underline; text-underline-offset: 3px; }
 /* Найвужчі телефони: заголовок корінця й підписи функцій переносяться — корінець вищий, щоб вирізи лишились на лінії відриву. */
 @media (max-width: 374px) { .org-hero { --stub-h: 596px; } }
 
-/* ---- Кабінет, «Заклад і артист»: рядки свого й пошук з підказками (ті самі .kab-places, що в адреси редактора). */
-.kab-claims { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.kab-claims:empty { display: none; }
-.kab-claims li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px 10px 16px; border-radius: var(--r-md); background: var(--surface-muted); }
-.kab-claims li > span { display: flex; flex-direction: column; min-width: 0; flex: 1 1 160px; }
-.kab-claims b { font: 700 18px/22px var(--cond); }
-.kab-claims small { font: 400 14px/20px var(--font); color: var(--ink-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.kab-claims li { flex-wrap: wrap; }
-.kab-slug { display: flex; align-items: center; gap: 8px; }
-.kab-slug > span { font: 400 15px/20px var(--font); color: var(--ink-secondary); white-space: nowrap; }
-.kab-slug input { flex: 1; min-width: 0; }
-/* Склад події: чипи з хрестиком; свій артист — без нього. */
-.kab-lineup { list-style: none; margin: 0; }
-.kab-lineup:empty { display: none; }
-.kab-lineup .chip { cursor: default; padding-right: 8px; }
-.kab-lineup .chip small { color: var(--ink-tertiary); padding-right: 8px; }
-.kab-lineup .chip button { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 400 18px/1 var(--font); color: var(--ink-secondary); }
-.kab-lineup .chip button:hover { background: var(--surface-muted); color: var(--ink); }
-.kab-repeat { display: flex; flex-direction: column; gap: 12px; }
-/* Серія на екрані події: дати — посилання на свої екрани; ця — без посилання, скасована — закреслена. */
-.kab-series { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 8px; font: 400 15px/22px var(--font); color: var(--ink-secondary); }
-.kab-series b, .kab-series [aria-current] { font-weight: 600; color: var(--ink); }
-.kab-series a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-.kab-series .void { text-decoration: line-through; }
-.kab-claim-find { display: grid; grid-template-columns: minmax(0, 132px) minmax(0, 1fr); gap: 8px; }
-.kab-claim-new { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: var(--r-md); background: var(--surface-muted); }
-.kab-places li[aria-disabled="true"] { opacity: .55; cursor: default; }
-.kab-places li.add b { font-weight: 600; }
-@media (max-width: 480px) { .kab-claim-find { grid-template-columns: minmax(0, 1fr); } .kab-claims li { justify-content: flex-start; } .kab-claims li > span { flex-basis: 100%; } }
-
 /* ================= Залишок колишньої головної: ці правила досі зачіпають «Організаторам» (.hero, .people), кабінет (.tiles, .night, .found) і .org-acts головної ================= */
 .hero { position: relative; padding: 8px 0 0; }
 .hero > .wrap { position: relative; }
@@ -1431,82 +1006,10 @@ a.kab-waiting { text-decoration: underline; text-underline-offset: 3px; }
   .offer h3 { font-size: 22px; line-height: 24px; }
   .offer > .stub .t { font-size: 20px; line-height: 22px; }
 }
-
-/* ---- Кабінет, «Замовлення» (docs/orders.md): запити гостей — картки з листом і діями; пропозиції — рядки, як «своє» в акаунті. */
-.kab-count { margin-left: auto; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; background: var(--accent); color: #fff; font: 700 12px/22px var(--font); text-align: center; font-variant-numeric: tabular-nums; }
-.kab-requests { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.kab-requests:empty { display: none; }
-.kab-request { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; border-radius: var(--r-md); background: var(--surface-muted); }
-.kab-request.new { background: var(--surface); box-shadow: inset 3px 0 0 var(--accent), 0 0 0 1px var(--edge); }
-.kab-request-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
-.kab-request-head b { font: 700 20px/24px var(--cond); }
-.kab-request-head small, .kab-request-contact { font: 400 14px/20px var(--font); color: var(--ink-secondary); overflow-wrap: anywhere; }
-.kab-request-facts { font: 600 15px/20px var(--font); font-variant-numeric: tabular-nums; }
-.kab-request-text { font: 400 16px/24px var(--font); white-space: pre-line; overflow-wrap: anywhere; }
-.kab-request-contact a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-.kab-request .kab-row { margin-top: 4px; }
-.kab-archive summary { cursor: pointer; font: 600 15px/20px var(--font); color: var(--ink-secondary); }
-.kab-archive[open] summary { margin-bottom: 10px; }
-.kab-service-form { display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: var(--r-md); background: var(--surface-muted); }
-.kab-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.kab-service-add { align-self: flex-start; }
-@media (max-width: 520px) { .kab-three { grid-template-columns: 1fr 1fr; } .kab-three > :last-child { grid-column: 1 / -1; } }
-.kab-hint a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-.kab-scenes-city { max-width: 280px; }
-.kab-request-head b a { color: inherit; text-decoration: none; }
-.kab-request-head b a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.kab-request .kab-service-form { margin-top: 4px; background: var(--surface-muted); }
-.kab-request:not(.new) .kab-service-form { background: var(--surface); }
-.kab-request:has(> .kab-service-form:not([hidden])) [data-night-apply] { display: none; }
 /* «Сцени» на сторінці закладу: дати вечорів кнопками під умовами. */
 .night-days { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Вужче за бічну панель «Замовлення» і «Сцени» в шапці — кругла кнопка з гліфом і лічильником, щоб поруч уміщалось «Акаунт». */
-@media (max-width: 1023px) {
-  .kab-nav :is([data-orders-link], [data-scenes-link]) { position: relative; width: 40px; padding: 0; justify-content: center; }
-  .kab-nav :is([data-orders-link], [data-scenes-link]) .ico { display: block; width: 20px; height: 20px; }
-  .kab-nav :is([data-orders-link], [data-scenes-link]) .kab-nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .kab-nav :is([data-orders-link], [data-scenes-link]) .kab-count { position: absolute; top: -4px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; line-height: 18px; font-size: 11px; }
-}
 
-/* ---- Вхід у кабінет — квиток, як «Організаторам» і головна: синій корінець з назвою кроку, перфорація, паперова частина
-   з формою. Синій — колір організаторів. На вузькому екрані корінець — смуга згори. */
-.kab-auth h2 { font: 800 clamp(30px, 3vw, 38px)/.98 var(--cond); letter-spacing: -.015em; }
-@media (min-width: 721px) {
-  .install:has(.kab-auth) { width: min(800px, calc(100vw - 32px)); }
-  /* Назва кроку — на корінці, решта кроку — на паперовій частині; лінія відриву малюється фоном на всю висоту. */
-  .kab-auth { --stub: 250px; padding: 0;
-    background: radial-gradient(circle, rgb(255 248 238 / .75) 1.5px, #0000 2px) calc(var(--stub) - 4px) 0 / 8px 9px repeat-y,
-      linear-gradient(90deg, #3A60D6 var(--stub), var(--surface-raised) 0);
-    -webkit-mask: radial-gradient(circle 14px at var(--stub) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 14px at var(--stub) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
-    mask: radial-gradient(circle 14px at var(--stub) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 14px at var(--stub) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
-  .kab-auth > div { min-height: 420px; padding: 40px 32px 32px calc(var(--stub) + 32px); }
-  .kab-auth > div > h2 { position: absolute; top: 0; left: 0; width: var(--stub); padding: 40px 28px; color: #FFF8EE; }
-  .kab-auth > div > h2 + .lead { margin-top: 0; padding-right: 40px; }
-}
-@media (max-width: 720px) {
-  .kab-auth > div > h2 { margin: -32px -28px 0; padding: 32px 64px 10px 28px; background: #3A60D6; color: #FFF8EE; }
-  .kab-auth > div > h2 + .lead { margin: -14px -28px 0; padding: 4px 28px 20px; background: #3A60D6; color: rgb(255 248 238 / .86); border-bottom: 3px dotted var(--surface-raised); }
-}
-
-/* Порожній кабінет гостя — синій квиток: текст на основній частині, «Увійти» на корінці. */
-.empty[data-guest]:not([hidden]) { --stub: 220px; --cut: calc(100% - var(--stub)); display: grid; grid-template-columns: minmax(0, 1fr) var(--stub); align-items: center;
-  padding: 0; text-align: left; background: #3A60D6; color: rgb(255 248 238 / .86); border-radius: 28px;
-  -webkit-mask: radial-gradient(circle 13px at var(--cut) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 13px at var(--cut) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
-  mask: radial-gradient(circle 13px at var(--cut) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 13px at var(--cut) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
-.empty[data-guest] b { grid-column: 1; padding: 30px 36px 0; font: 800 clamp(28px, 2.6vw, 38px)/1 var(--cond); color: #FFF8EE; letter-spacing: -.015em; }
-.empty[data-guest] p { grid-column: 1; margin: 0; padding: 10px 36px 30px; max-width: 46ch; font: 600 18px/1.35 var(--cond); }
-.empty[data-guest] .btn { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; height: auto; margin: 0; border-radius: 0; background: none; color: #FFF8EE;
-  border-left: 3px dotted rgb(255 248 238 / .6); font: 800 24px/1 var(--cond); }
-.empty[data-guest] .btn:hover { background: rgb(255 248 238 / .1); }
-.empty[data-guest] .btn:focus-visible { outline: 3px solid #FFF8EE; outline-offset: -8px; }
-@media (max-width: 640px) {
-  .empty[data-guest]:not([hidden]) { --stub-h: 72px; grid-template-columns: minmax(0, 1fr);
-    -webkit-mask: radial-gradient(circle 12px at 0 calc(100% - var(--stub-h)), #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 12px at 100% calc(100% - var(--stub-h)), #0000 98%, #000) right / 51% 100% no-repeat;
-    mask: radial-gradient(circle 12px at 0 calc(100% - var(--stub-h)), #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 12px at 100% calc(100% - var(--stub-h)), #0000 98%, #000) right / 51% 100% no-repeat; }
-  .empty[data-guest] b { padding: 24px 22px 0; }
-  .empty[data-guest] p { padding: 8px 22px 22px; }
-  .empty[data-guest] .btn { grid-column: 1; grid-row: auto; height: var(--stub-h); border-left: 0; border-top: 3px dotted rgb(255 248 238 / .6); }
-}
 
 /* ---- Афіша в мові головної: шапка й підвал спільні, підписи — вузьким гротеском, «Не пропустіть» — нічна смуга на всю
    ширину, як «Сьогодні ввечері» на головній. Смугу малює border-image: вона виходить за .wrap, не додаючи прокрутки. */
@@ -1625,21 +1128,10 @@ a.kab-waiting { text-decoration: underline; text-underline-offset: 3px; }
   [data-alive] .block:nth-of-type(n+5) .row { animation-delay: .35s; }
   /* Місця збору займаються по одному, коли сторінка відкрилась. */
   .gather .seats i.on { animation: seat-pop .45s var(--spring) calc(var(--i, 0) * 60ms + .35s) backwards; }
-  .kab-main .seats i.on, .kab-main .seats i.q { animation: seat-pop .45s var(--spring) calc(var(--i, 0) * 40ms + .2s) backwards; }
-  .kab-meter i { animation: meter-grow .9s var(--ease) .15s backwards; }
-  .kab-main .seats.quiet i, .kab-main .quiet .seats i { animation: none; }
-  /* Щойно підтверджений учасник: рядок коротко світиться. */
-  .kab-table tr.kab-new > * { animation: row-glow 1.6s var(--ease); }
-  /* «Подію опубліковано»: штамп падає на сторінку. */
-  .kab-done:not([hidden]) .ico { animation: stamp-in .5s var(--spring) .1s backwards; }
-  /* Квиток-чернетка трохи нахиляється за курсором; готовий розділ відмічається з «клацанням». */
-  .kab-tilt[data-tilt] > [data-preview] { transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .3s ease-out; }
-  .kab-ready li.done button::before { animation: check-pop .4s var(--spring); }
   /* Обкладинка-квиток трохи нахиляється за курсором, як квиток у руці (лише миша). */
   .event-shell .cover-big[data-tilt] { transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .3s ease-out; }
 }
 @keyframes seat-pop { from { transform: scale(.2); opacity: 0; } 60% { transform: scale(1.25); } }
 @keyframes meter-grow { from { transform: scaleX(0); } }
-@keyframes check-pop { from { transform: scale(.3); } 60% { transform: scale(1.25); } }
 @keyframes row-glow { from { background: color-mix(in srgb, #F2C23A 45%, transparent); } }
 @keyframes stamp-in { from { transform: scale(2.2) rotate(-14deg); opacity: 0; } 70% { transform: scale(.9); } }

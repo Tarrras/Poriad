@@ -1,9 +1,9 @@
 // Створити подію на сторінці (головна й «Організаторам»): людина описує подію реченням і одразу бачить сторінку, яку
 // відкриє гість. Нічого не шлемо: речення лишається в браузері, поля розбирає js/announce.js. «Перевірити й
 // опублікувати» кладе чернетку туди, де її чекає редактор кабінету, і веде в нього; входити там треба лише на публікації.
-import { CATEGORIES, plural, track } from "./poriad.js?v=47";
-import { parseEvent, seedDraft, isLong } from "./announce.js?v=47";
-import { scene, still } from "./live.js?v=47";
+import { CATEGORIES, plural, track } from "./poriad.js?v=48";
+import { parseEvent, seedDraft, isLong } from "./announce.js?v=48";
+import { scene, still } from "./live.js?v=48";
 
 // Чернетка й файли — ключі kabinet.js (`DRAFT`, `FILES`); текст довгого анонсу кабінет забирає звідси сам.
 const DRAFT = "poriad.kabinet.draft", FILES = "poriad.kabinet", ANNOUNCE = "poriad.kabinet.announce", TEXT = "poriad.maker";
@@ -36,8 +36,10 @@ export function maker({ from, city, seen = () => {} }) {
     $("tag").textContent = CATEGORIES[genre] ?? "Жанр";
     $("title").textContent = e.title || "Назва події";
     $("title").classList.toggle("long", e.title.length > 42);
+    $("title").classList.toggle("mid", e.title.length > 16 || /\S{10}/.test(e.title));
     $("by").textContent = by;
     $("time").textContent = e.time || "––:––";
+    $("time").classList.toggle("empty", !e.time);
     $("day").textContent = e.date ? longDay(e.date, { weekday: "long", day: "numeric", month: "long" }) : "Дата";
     $("weekly").hidden = !e.weekly;
     $("when").textContent = e.date ? `${longDay(e.date, { day: "numeric", month: "long" })}${e.time ? `, ${e.time}` : ""}` : "Допишіть день і час";
@@ -101,7 +103,8 @@ export function maker({ from, city, seen = () => {} }) {
     print();
     changed();
   });
-  field.addEventListener("focus", hold);
+  // Приклад міг друкуватись: повертаємо афішу до цілого речення.
+  field.addEventListener("focus", () => { hold(); changed(); });
   field.addEventListener("input", () => { hold(); start("type"); changed(); });
   field.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" || event.shiftKey || event.isComposing || !field.value.trim() || field.value.includes("\n")) return;

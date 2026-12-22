@@ -6,7 +6,7 @@
 // Назви, дати й ціна — ті самі правила, що на сайті (site/js/poriad.js, порт TitleRules і формату застосунку).
 // wrangler збирає цей імпорт у воркер; той самий файл сайт віддає браузеру.
 import { displayTitle, overline, stubParts, price, httpsOrNull, ticketHref, esc, linkify, CATEGORIES, playUrl, discover, cardsByIds, toEntry, fold, soonFirst, tierFirst, inWhen, dayLabel, timeOf, cityOf, plural, EVENTS, icsFile, payNote, payWhen, payWay, PAY_ONLINE_FINE, refundText, addressLocked, lockedAddressText, offerPeople, nightDay, nightTime, nightStub, nightGroups, CITIES, discoverArgs, HOLIDAY, holidayEnd } from "../site/js/poriad.js";
-import { tonight, weekOf, programRows, phoneRows, phoneHead, genreLinks, allText } from "../site/js/program.js";
+import { tonight, weekOf, programRows, genreLinks, allText } from "../site/js/program.js";
 import { kabinetPage, geocode, reverse } from "./kabinet.mjs";
 import { track } from "./track.mjs";
 export { esc };
@@ -181,7 +181,8 @@ async function homeRoute(request, env, ctx) {
   // Без If-None-Match: 304 від Pages не мав би тіла, куди вставляти.
   const page = await pages(new Request(`${origin}/`), env);
   const source = page.status === 200 ? await page.clone().text() : "";
-  const cut = source.indexOf("<!--ssr:");
+  // Перший кадр іде одразу, не чекаючи бази: число подій йому допише js/home.js, а в кеш лягає вже живе.
+  const cut = source.indexOf("<!--ssr:", source.indexOf('id="tonight"'));
   if (cut < 0) return page;
   const headers = new Headers(page.headers);
   for (const name of ["etag", "last-modified", "content-length"]) headers.delete(name);
@@ -194,7 +195,7 @@ async function homeRoute(request, env, ctx) {
     const rest = parts ? fillPage(source.slice(cut), parts) : source.slice(cut);
     await out.write(text.encode(rest));
     await out.close();
-    if (parts) await caches.default.put(key, new Response(source.slice(0, cut) + rest, { headers }));
+    if (parts) await caches.default.put(key, new Response(fillPage(source, parts), { headers }));
   };
   ctx.waitUntil(send().catch(() => {}));
   return new Response(readable, { headers });
@@ -214,8 +215,8 @@ async function homeParts(env, ctx, origin, now = new Date()) {
   const shown = events.map((e) => known.find((c) => c.id === e.id)).filter(Boolean);
   const ld = { "@context": "https://schema.org", "@type": "ItemList", name: `${label} у Києві`, numberOfItems: shown.length,
     itemListElement: shown.map((card, i) => ({ "@type": "ListItem", position: i + 1, item: eventLd(card) })) };
-  return { head: `${label} у Києві`, all: allText(page, all), program: programRows(events, known, now), genres: genreLinks(weekOf(folded, now), cityOf("Київ")),
-    "phone-head": phoneHead(all, label), phone: phoneRows(events, known, now),
+  const week = weekOf(folded, now), kyiv = cityOf("Київ");
+  return { count: week.length ? plural(week.length, EVENTS) : "", head: `${label} у Києві`, all: allText(page, all), program: programRows(events, known, now), genres: genreLinks(week, kyiv),
     ld: shown.length ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : "" };
 }
 
@@ -454,9 +455,9 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
       <div class="stores">${storeButtons(ct)}</div></div>
   </div>
 </article>
-${listed ? (live ? `<script type="module" src="/js/event.js?v=47"></script>` : "") : `${joinSheet(e, ct, now)}
-<script type="module" src="/js/join.js?v=47"></script>`}${promo ? `
-<script type="module" src="/js/promo.js?v=47"></script>` : ""}`,
+${listed ? (live ? `<script type="module" src="/js/event.js?v=48"></script>` : "") : `${joinSheet(e, ct, now)}
+<script type="module" src="/js/join.js?v=48"></script>`}${promo ? `
+<script type="module" src="/js/promo.js?v=48"></script>` : ""}`,
   });
 }
 
@@ -845,7 +846,7 @@ export function cityPage(slug, key, cards, total, now) {
 <link rel="canonical" href="${url}">
 <meta name="apple-itunes-app" content="app-id=6813543772, affiliate-data=ct=city&amp;pt=129478154">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`,
-    night: true,
+    week: true,
     body: `${end && !facet.match && cards.some((c) => HOLIDAY.test(c.title ?? "")) ? postmark(end) : ""}<section class="ctop" data-city="${slug}">
   <h1>${esc(tie(h1))}</h1>
   <p class="l-text">${total ? `<b>${esc(plural(total, EVENTS))}</b> ${esc(facet.lead)}. Час, місце й ціна кожної, оновлюємо щодня.` : `Афіша ${esc(city.of)}: концерти, театр, стендап і події для дітей.`}</p>
@@ -1058,8 +1059,8 @@ export function profilePage(kind, who, cards, now, services = [], nights = []) {
       : "«Стежити» за закладами й артистами: про нову подію прийде сповіщення"}</li><li>${icon("people")}«Шукаю компанію», якщо нема з ким піти</li><li>${icon("map")}Що ще відбувається поряд — на мапі</li></ul>
     <div class="stores">${storeButtons(ct)}</div></div>
 </div></article>
-<script type="module" src="/js/live.js?v=47"></script>${services.length ? `${orderSheet(name)}
-<script type="module" src="/js/order.js?v=47"></script>` : ""}`,
+<script type="module" src="/js/live.js?v=48"></script>${services.length ? `${orderSheet(name)}
+<script type="module" src="/js/order.js?v=48"></script>` : ""}`,
   });
 }
 
@@ -1144,7 +1145,7 @@ function storeButtons(ct = "event") {
 
 const icon = (name, cls = "ico") => `<svg class="${cls}" aria-hidden="true"><use href="/img/icons.svg#i-${name}"/></svg>`;
 
-function layout({ title, description, image, url, head, body, from = "event", night = false }) {
+function layout({ title, description, image, url, head, body, from = "event", week = false }) {
   return `<!doctype html>
 <html lang="uk">
 <head>
@@ -1159,19 +1160,19 @@ function layout({ title, description, image, url, head, body, from = "event", ni
 <meta property="og:image" content="${esc(image)}">
 <meta property="og:url" content="${esc(url)}">
 <meta name="twitter:card" content="summary_large_image">
-${night ? '<meta name="theme-color" content="#0A0A0E">' : `<meta name="theme-color" content="#F3EEE4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">`}
+<meta name="theme-color" content="#F3EEE4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 ${head}
 <link rel="preload" href="/fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/tokens.css?v=47">
-<link rel="stylesheet" href="/web.css?v=47">${night ? '\n<link rel="stylesheet" href="/home.css?v=47">' : ""}
+<link rel="stylesheet" href="/tokens.css?v=48">
+<link rel="stylesheet" href="/web.css?v=48">${week ? '\n<link rel="stylesheet" href="/home.css?v=48">' : ""}
 <link rel="icon" href="/icon.png">
 </head>
-<body class="${night ? "week-page city-page" : "event-page"}">
+<body class="${week ? "week-page city-page" : "event-page"}">
 <header class="bar"><a class="brand" href="/"><img src="/icon.png" alt="">Поряд</a>
   <nav aria-label="Розділи"><a href="/afisha.html">Афіша</a><a href="/organizatoram">Організаторам</a></nav>
   <a class="get" href="/app?from=${from}">Завантажити</a></header>
-<main${night ? "" : ' class="event-shell"'}>${body}</main>
+<main${week ? "" : ' class="event-shell"'}>${body}</main>
 <footer class="tear"><div class="wrap">
   <div class="top"><p>Поряд&nbsp;— афіша міста й зустрічі від людей. Питання, скарги й запити правовласників пишіть на пошту, відповідаємо протягом 24 годин.</p><a href="#">Нагору ↑</a></div>
   <a class="mail" href="mailto:hello@poriad.app">hello@poriad.app</a>

@@ -1,6 +1,6 @@
 // Спільне для головної й «Організаторам» (DESIGN.md, «Сайт»): поява розділів, афіша тижня міста й вибір міста.
-import { discoverWeek, fold, soonFirst, CITIES, CATEGORIES } from "./poriad.js?v=47";
-import { remember, savedCity } from "./ui.js?v=47";
+import { discoverWeek, fold, soonFirst, CITIES, CATEGORIES } from "./poriad.js?v=48";
+import { remember, savedCity } from "./ui.js?v=48";
 
 export const $ = (selector) => document.querySelector(selector);
 export const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -55,6 +55,8 @@ export function cityPicker(onChange) {
     pop.addEventListener("click", () => { pop.hidden = true; });
   }
 }
+/** «у Києві», «в Одесі». */
+export const inCity = (city) => `${/^[АЕЄИІЇОУЮЯ]/.test(city.name) ? "в" : "у"} ${city.in}`;
 export function markCity(city) {
   $$("[data-city-name]").forEach((el) => { el.textContent = el.dataset.cityName === "in" ? city.in : city.name; });
   $$("[data-city]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.city === city.name));

@@ -3,11 +3,13 @@
 // організатора. Вхід (Google або пошта з паролем, docs/web-auth.md) — auth.js, дані —
 // ті самі функції бази, що в застосунку; сторінка перевіряє лише очевидне, решту каже сервер. Чисті правила вгорі (дати,
 // тривалість, медіа, текст для Threads) перевіряє `node tools/kabinet_test.mjs`; DOM — нижче, лише в браузері.
-import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track, offerFacts, offerPeople, nightDay, nightTime, nightTerms } from "./poriad.js?v=47";
-import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=47";
-import { alive, roll, still } from "./live.js?v=47";
+import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track, offerFacts, offerPeople, nightDay, nightTime, nightTerms } from "./poriad.js?v=48";
+import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=48";
+import { alive, roll, still } from "./live.js?v=48";
+import { seedDraft } from "./announce.js?v=48";
+import { loadLibre } from "./city.js?v=48";
 import { session, verifyCode, google, completeRedirect, rpc, upload, signOut, inAppBrowser, browserLink, signInWithPassword, signUp, resendSignup,
-  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=47";
+  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=48";
 
 // ---- Дати. Усі п'ять міст в одному поясі; подія з іншим поясом (з застосунку) редагується у своєму.
 export const TZ = "Europe/Kyiv";
@@ -162,7 +164,7 @@ export function priceProblem(price) {
 export const priceParam = (price) => String(price ?? "").trim() ? Math.round(Number(price)) : 0;
 
 // ---- «Пост для Threads» (1.5) — у poriad.js: той самий текст ділить і сторінка події (1.6).
-export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=47";
+export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=48";
 
 // ---- Анімації публікації (1.6, design/lottie/LICENSES.md): корінець запечений кольором музики — фарбуємо в жанр.
 const MUSIC_STUB = [0x60, 0x41, 0xb1].map((v) => v / 255);
@@ -781,6 +783,8 @@ async function leave({ everywhere = false } = {}) {
 
 function view(name) {
   for (const el of $$("[data-view]")) el.hidden = el.dataset.view !== name;
+  document.body.dataset.at = name;
+  peek(false);
   const section = ["account", "orders", "scenes"].includes(name) ? name : "list";
   for (const link of $$("[data-nav]")) {
     if (link.dataset.nav === section) link.setAttribute("aria-current", "page");
@@ -1260,34 +1264,48 @@ const loadStats = () => rpc("organizer_stats").catch(() => null);
 
 const ended = (e) => Date.parse(e.ends_at ?? e.starts_at) < Date.now();
 
+/** Зразок поруч із «Створити подію»: що саме збирає кабінет. Імена вигадані, тож підписано «Приклад». */
+const SAMPLE = `<div class="kab-seats-card cat-games" role="img" aria-label="Приклад: на мафію записалось 9 з 12, двоє в черзі">
+  <p class="kab-seats-top"><span>Приклад</span><span>Мафія, пт, 19:00</span></p>
+  <p class="kab-next-count"><b>9 з 12</b><span>вільно 3</span></p>
+  ${seatsHtml(9, 2, 12, 2)}
+  <ul class="kab-faces">${[["Оля К.", "за посиланням"], ["Макс", "за посиланням"], ["Ірина", "написала вам"], ["Дмитро", "додали ви"]].map(([name, how]) =>
+    `<li><i>${name[0]}</i><b>${name}</b><small>${how}</small></li>`).join("")}</ul></div>`;
+
 async function showList() {
   view("list");
-  const note = $("[data-list-note]");
+  const note = $("[data-list-note]"), lead = $("[data-guest]"), paper = $("[data-list-paper]");
   const guest = !(await signedIn());
-  $("[data-guest]").hidden = !guest;
-  $("[data-upcoming]").innerHTML = $("[data-past]").innerHTML = "";
-  $("[data-past-title]").hidden = true;
+  for (const name of ["next", "upcoming", "past"]) $(`[data-${name}]`).innerHTML = "";
+  paper.hidden = true;
   note.textContent = "";
+  $("[data-signin]").hidden = $("[data-signin-hint]").hidden = !guest;
+  $("[data-sample]").innerHTML = SAMPLE;
+  lead.hidden = !guest;
   if (guest) return;
   note.textContent = "Завантажуємо…";
   const [events, requests, stats] = await Promise.all([rpc("my_events"), rpc("my_join_requests", { p_limit: 200 }).catch(() => []), loadStats()]);
   const seen = new Map((stats?.events ?? []).map((x) => [x.id, x]));
   const waiting = new Map();
   for (const r of requests ?? []) waiting.set(r.event_id, (waiting.get(r.event_id) ?? 0) + 1);
-  const mine = (events ?? []).filter((e) => isOwn(e, me.id));
-  const upcoming = mine.filter((e) => !ended(e));
-  const past = mine.filter(ended).reverse();
-  note.textContent = mine.length ? "" : "Тут будуть ваші події. Створіть першу — з готового анонсу це хвилина.";
-  const week = mine.length ? weekNumbers(stats) : null;
+  const own = (events ?? []).filter((e) => isOwn(e, me.id));
+  const upcoming = own.filter((e) => !ended(e));
+  const past = own.filter(ended).reverse();
+  note.textContent = "";
+  lead.hidden = paper.hidden = own.length > 0;
+  paper.hidden = !own.length;
+  const week = own.length ? weekNumbers(stats) : null;
   $("[data-week]").hidden = !week;
   for (const x of week ?? []) {
     roll($(`[data-week-n="${x.key}"]`), x.n);
     $(`[data-week-w="${x.key}"]`).textContent = x.text;
   }
-  // Найближча жива подія — нагорі великим квитком, решта — рядками.
-  const next = upcoming.find((e) => e.status === "published");
-  $("[data-next]").innerHTML = next ? nextCard(next, waiting.get(next.id), seen.get(next.id)) : "";
-  $("[data-upcoming]").innerHTML = upcoming.filter((e) => e !== next).map((e) => row(e, waiting.get(e.id), seen.get(e.id))).join("");
+  // Найближча жива подія — великим квитком. Попереду нічого нема — остання проведена з пропозицією повторити.
+  const next = upcoming.find((e) => e.status === "published"), last = next ? null : past.find((e) => e.status === "published");
+  const rest = upcoming.filter((e) => e !== next);
+  $("[data-next]").innerHTML = next ? nextCard(next, waiting.get(next.id), seen.get(next.id)) : last ? againCard(last) : own.length ? NEW_LEAD : "";
+  $("[data-upcoming]").innerHTML = rest.map((e) => row(e, waiting.get(e.id), seen.get(e.id))).join("");
+  $("[data-upcoming-title]").hidden = !rest.length;
   $("[data-past]").innerHTML = past.map((e) => row(e, 0, seen.get(e.id))).join("");
   $("[data-past-title]").hidden = !past.length;
   meters($("[data-view=list]"));
@@ -1312,23 +1330,51 @@ function meters(root) {
 }
 const queueText = (n) => (n ? `у черзі ${n}` : "");
 
-function nextCard(e, waiting, stat) {
+/** Скільки людей на події великим числом: місця, черга, заявки, записані поза «Поряд». */
+function seatsCard(e, waiting = 0, stat = null) {
   const signup = e.origin !== "partner", cap = Number(e.capacity) || 0, taken = Number(e.attendee_count) || 0;
-  const off = Number(e.offline_taken) || 0, queue = Number(stat?.waitlist) || 0, week = Number(stat?.views_week) || 0;
-  const head = signup && cap ? `<p class="kab-next-count"><b>${taken} з ${cap}</b><span>${taken >= cap ? "усі місця зайняті" : `вільно ${cap - taken}`}${queue ? ` · ${queueText(queue)}` : ""}</span></p>`
-    : `<p class="kab-next-count"><span>${e.origin === "partner" ? (e.canonical_url ? "Квитки за посиланням" : "Вільний вхід, без запису") : `Записалось ${taken}`}</span></p>`;
-  return `<article class="kab-next ticket cat-${esc(e.category)}">
-  <div class="face">
-    <h2><a href="#/e/${esc(e.id)}">${esc(displayTitle(e.title))}</a></h2>
-    <p class="kab-next-when">${esc(overline(e, new Date(), true))} · ${esc(e.address || e.city || "")}<span class="until" data-until="${esc(e.starts_at)}" data-within="172800000" hidden></span></p>
-    ${head}${signup ? seatsHtml(taken, off, cap, queue) : ""}
-    ${off && signup ? `<p class="kab-hint">З них ${off} — записались не через «Поряд».</p>` : ""}
-    <p class="kab-stats">${waiting ? `<a class="kab-waiting" href="#/e/${esc(e.id)}">Чекають підтвердження: ${waiting}</a>` : ""}${week ? `<span>${plural(week, VIEWS)} за тиждень</span>` : ""}</p>
-    <div class="kab-row"><button class="btn primary small" type="button" data-copy-url="https://poriad.app/e/${esc(e.id)}"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-link"/></svg>Скопіювати посилання</button>
-      <a class="btn small" href="#/e/${esc(e.id)}">Учасники й дії</a></div>
-  </div>
-  ${ui.stubPrint({ ...e, capacity: null })}</article>`;
+  const off = Number(e.offline_taken) || 0, queue = Number(stat?.waitlist) || 0, week = Number(stat?.views_week) || 0, over = ended(e);
+  const head = signup && cap ? `<b>${taken} з ${cap}</b><span>${over ? "записалось" : taken >= cap ? "усі місця зайняті" : `вільно ${cap - taken}`}</span>`
+    : signup ? `<b>${taken}</b><span>записалось</span>` : `<span>${e.canonical_url ? "Квитки за посиланням" : "Вільний вхід, без запису"}</span>`;
+  const facts = [
+    waiting ? `<li class="kab-waiting"><a href="#/e/${esc(e.id)}"><b>${waiting}</b>чекають підтвердження</a></li>` : "",
+    queue ? `<li><b>${queue}</b>у черзі</li>` : "",
+    off && signup ? `<li><b>${off}</b>не через «Поряд»</li>` : "",
+    week && !over ? `<li><b>${week}</b>${plural(week, VIEWS).replace(/^[\d\s\u00a0\u202f]+/, "")} за тиждень</li>` : "",
+  ].join("");
+  return `<div class="kab-seats-card cat-${esc(e.category)}"><p class="kab-next-count">${head}</p>${signup ? seatsHtml(taken, off, cap, queue) : ""}${facts ? `<ul class="kab-facts-row">${facts}</ul>` : ""}</div>`;
 }
+
+/** Корінець великого квитка: час і день словами. */
+const ticketTime = (e) => { const [day, time] = whenParts(e); return `<p class="kab-tk-t"><b>${esc(time)}</b><small>${esc(day)}</small></p>`; };
+/** [день, час] для корінця; у того, що вже йде, замість часу «Зараз». */
+const whenParts = (e) => { const [day, time] = overline(e, new Date(), true).split(" · "); return [time ? day : day.replace(" зараз", ""), time ?? "Зараз"]; };
+function nextCard(e, waiting, stat) {
+  return `<h1 class="kab-sub">Найближча</h1><article class="kab-lead">
+  <div class="kab-tk g-${esc(e.category)}">${ticketTime(e)}<div class="kab-say">
+    <p class="kab-when-line"><span class="until" data-until="${esc(e.starts_at)}" data-within="172800000" hidden></span></p>
+    <h2><a href="#/e/${esc(e.id)}">${esc(displayTitle(e.title))}</a></h2>
+    <p class="kab-place">${esc([e.address, e.city].filter(Boolean).join(", "))}</p>
+    <div class="kab-row"><button class="btn primary" type="button" data-copy-url="${esc(linkOf(e))}">${ui.icon("link")}Скопіювати посилання</button>
+      <a class="btn" href="${esc(telegramHref(e))}" target="_blank" rel="noopener">${ui.icon("chat")}Надіслати в Telegram</a>
+      <a class="btn" href="#/e/${esc(e.id)}">Гості й розмови</a></div>
+  </div></div>
+  ${seatsCard(e, waiting, stat)}</article>`;
+}
+
+/** Попереду подій нема: остання проведена, вже з датою наступного разу (та сама, що поставить «Повторити»). */
+function againCard(e) {
+  const next = repeatDraft(e), when = { starts_at: instant(next.startDate, next.startTime, next.tz), time_zone: next.tz }, at = overline(when, new Date(), true);
+  return `<h1 class="kab-sub">Коли наступна?</h1><article class="kab-lead">
+  <div class="kab-tk g-${esc(e.category)}">${ticketTime(when)}<div class="kab-say">
+    <h2>${esc(displayTitle(e.title))}</h2>
+    <p class="kab-place">Повторимо ${esc(at[0].toLowerCase() + at.slice(1).replace(" · ", " о "))}? Назва, фото, місце й ціна вже заповнені, дату можна змінити.</p>
+    <div class="kab-row"><button class="btn primary" type="button" data-repeat-id="${esc(e.id)}">${ui.icon("calendar")}Повторити подію</button>
+      <a class="btn" href="#/new">Створити нову</a></div>
+  </div></div>
+  ${seatsCard(e)}</article>`;
+}
+const NEW_LEAD = `<div class="kab-lead"><div class="kab-say"><h1>Коли наступна подія?</h1><div class="kab-row"><a class="btn primary" href="#/new">Створити подію</a></div></div></div>`;
 
 function row(e, waiting, stat) {
   const kind = e.status === "cancelled" ? " void" : ended(e) ? " past" : "";
@@ -1342,34 +1388,23 @@ function row(e, waiting, stat) {
     kind ? "" : `<span class="until" data-until="${esc(e.starts_at)}" hidden></span>`,
   ].join("");
   const meter = !kind && e.origin !== "partner" && e.capacity ? `<span class="kab-meter" data-p="${(Number(e.attendee_count) || 0) / e.capacity}"><i></i></span>` : "";
-  // Пачка корінців (DESIGN.md, My events): квиток із часом на корінці жанру; минула пробита, скасована — сірий корінець.
-  // Місця — словами в рядку під назвою, тож на корінці їх не дублюємо.
-  return `<a class="kab-event ticket cat-${esc(e.category)}${kind}" href="#/e/${esc(e.id)}">
-  <div class="face"><h3>${esc(displayTitle(e.title))}</h3><p>${esc(overline(e, new Date(), true))} · ${esc(e.address || e.city || "")}</p><p class="kab-stats">${stats}</p>${meter}</div>
-  ${ui.stubPrint({ ...e, capacity: null })}</a>`;
+  // Той самий квиток, що й найближча, лише рядком; у минулої корінець тихий, у скасованої сірий.
+  const again = ended(e) && e.status !== "cancelled" ? `<button class="btn" type="button" data-repeat-id="${esc(e.id)}">${ui.icon("calendar")}Повторити</button>` : "";
+  return `<div class="kab-item"><a class="kab-event kab-tk g-${esc(e.category)}${kind}" href="#/e/${esc(e.id)}">${ticketTime(e)}
+  <div class="face"><h3>${esc(displayTitle(e.title))}</h3><p>${esc(e.address || e.city || "")}</p><p class="kab-stats">${stats}</p>${meter}</div></a>${again}</div>`;
 }
 
 // ---- Подія: дії й учасники
 
 let published = null; // { id, failed } — щойно опублікована: показуємо «Подію опубліковано»
 
-/** Скільки місць — «маленька зустріч»: першим «Скопіювати посилання» (як `QuickEvent.SMALL_SEATS` у застосунках). */
-const SMALL_SEATS = 12;
-/**
- * Що поширювати першим: маленька зустріч і «лише за посиланням» — посилання у свій чат; решта — пост для Threads.
- * Прихованій поста нема зовсім: публічний пост суперечить вибору. [copy] і [post] — кнопки; перша стає primary й першою.
- */
-function shareOrder(event, copy, post) {
-  const copyFirst = Boolean(event.link_only) || (event.capacity > 0 && event.capacity <= SMALL_SEATS) || post.hidden;
-  if (event.link_only) post.hidden = true;
-  copy.classList.toggle("primary", copyFirst);
-  post.classList.toggle("primary", !copyFirst);
-  copy.parentNode.prepend(copyFirst ? copy : post);
-}
-async function copyLink() {
-  const url = `https://poriad.app/e/${current.id}`;
-  if (await copyText(url)) ui.toast("Посилання скопійовано"); else prompt("Посилання на подію", url);
-}
+const linkOf = (e) => `https://poriad.app/e/${e.id}`;
+/** Повідомлення своїм: що, коли й де записатись. Дата числом: його можуть прочитати й завтра. Адреси нема: вона на
+ *  сторінці, а прихована — лише учасникам. */
+export const inviteText = (e) => `${displayTitle(e.title)}: ${announceFacts(e).when}. ${e.origin === "partner" ? "Деталі" : "Записуйтесь"} тут: ${linkOf(e)}`;
+/** Вікно Telegram «кому надіслати»: посилання окремо, щоб під ним була картка події. */
+export const telegramHref = (e) => `https://t.me/share/url?url=${encodeURIComponent(linkOf(e))}&text=${encodeURIComponent(inviteText(e).replace(/ (?:Деталі|Записуйтесь) тут: \S+$/, ""))}`;
+async function copyOr(text, done) { if (await copyText(text)) ui.toast(done); else prompt("Скопіюйте", text); }
 
 async function showEvent(id) {
   view("event");
@@ -1381,12 +1416,12 @@ async function showEvent(id) {
   $("[data-event-until]").hidden = true;
   seatsShown = queue = null;
   if (!(await signedIn()) && !(await signIn({ lead: "Увійдіть тією поштою чи Google, з якими створювали подію." }))) return void (location.hash = "#/");
-  const note = $("[data-event-note]");
+  const note = $("[data-event-note]"), body = $(".kab-event-body");
+  body.hidden = $("[data-view=event] .kab-tools").hidden = true;
   note.textContent = "Завантажуємо…";
   const event = await ownEvent(id);
   note.textContent = event ? "" : "Подію не знайдено: її могли приховати, або вона не ваша.";
-  $("[data-view=event] .kab-tools").hidden = !event;
-  $("[data-view=event] .kab-people").hidden = !event;
+  body.hidden = $("[data-view=event] .kab-tools").hidden = !event;
   const fresh = published?.id === id ? published : null;
   published = null;
   $("[data-published]").hidden = !fresh;
@@ -1398,20 +1433,27 @@ async function showEvent(id) {
   if (!event) return;
 
   $("[data-event-title]").textContent = displayTitle(event.title);
+  const [day, time] = whenParts(event);
   $("[data-event-when]").textContent = overline(event, new Date(), true);
+  $("[data-event-day]").textContent = day;
+  $("[data-event-time]").textContent = time;
+  $("[data-event-ticket]").className = `kab-tk g-${event.category}`;
   $("[data-event-place]").textContent = [[event.address, event.city].filter(Boolean).join(", "),
     Number(event.price_min) > 0 ? `${priceText(event.price_min)}, ${payWay(event)}` : "", event.link_only ? "лише за посиланням" : "",
     event.address_hidden ? "адреса — лише учасникам" : "",
     event.promo_code ? `промокод ${event.promo_code}` : ""].filter(Boolean).join(" · ");
   $("[data-open]").href = `/e/${event.id}`;
+  $("[data-url]").textContent = `poriad.app/e/${event.id.slice(0, 8)}…`;
+  $("[data-telegram]").href = telegramHref(event);
   $("[data-edit]").href = `#/e/${event.id}/edit`;
   const live = event.status === "published" && Date.parse(event.starts_at) > Date.now();
   if (event.status === "published" && !ended(event)) $("[data-event-until]").dataset.until = event.starts_at;
   $("[data-edit]").hidden = !live;
   $("[data-cancel]").hidden = !live;
   $("[data-end]").hidden = !live;
-  $("[data-threads]").hidden = event.status !== "published" || ended(event);
-  shareOrder(event, $("[data-copy-link]"), $("[data-threads]"));
+  // Публічний пост суперечить «лише за посиланням».
+  $("[data-threads]").hidden = event.status !== "published" || ended(event) || Boolean(event.link_only);
+  $("[data-telegram]").hidden = event.status !== "published" || ended(event);
   current = event;
   paintGather(event);
   $("[data-story]").hidden = event.status !== "published" || ended(event);
@@ -2309,21 +2351,20 @@ function setupEvent() {
     box.scrollTo({ left: next >= box.scrollWidth - 1 ? 0 : next, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   });
   $("[data-done-share]").addEventListener("click", () => shareAnnouncement(current));
-  $("[data-done-copy]").addEventListener("click", copyLink);
-  $("[data-copy-link]").addEventListener("click", copyLink);
-  $("[data-next]").addEventListener("click", async (event) => {
-    const url = event.target.closest("[data-copy-url]")?.dataset.copyUrl;
-    if (url) { if (await copyText(url)) ui.toast("Посилання скопійовано"); else prompt("Посилання на подію", url); }
+  $("[data-done-copy]").addEventListener("click", () => copyOr(inviteText(current), "Повідомлення скопійовано"));
+  $("[data-copy-link]").addEventListener("click", () => copyOr(linkOf(current), "Посилання скопійовано"));
+  $("[data-view=list]").addEventListener("click", async (event) => {
+    const url = event.target.closest("[data-copy-url]")?.dataset.copyUrl, again = event.target.closest("[data-repeat-id]");
+    if (url) await copyOr(url, "Посилання скопійовано");
+    if (!again || again.disabled) return;
+    again.disabled = true;
+    const e = await ownEvent(again.dataset.repeatId).catch(() => null);
+    again.disabled = false;
+    if (e) await repeatEvent(e); else ui.toast("Не вдалося відкрити подію. Спробуйте ще раз");
   });
-  $("[data-repeat]").addEventListener("click", async (event) => {
+  $("[data-repeat]").addEventListener("click", (event) => {
     event.preventDefault();
-    if (!current) return;
-    const old = readDraft();
-    const unsaved = Boolean(old?.title?.trim() || old?.description?.trim() || (await mediaStore())?.length);
-    if (unsaved && !confirm("Є незбережена чернетка нової події. Замінити її копією цієї події?")) return;
-    startDraft(repeatDraft(current), repeatMedia(current));
-    repeated = true;
-    location.hash = "#/new";
+    if (current) repeatEvent(current);
   });
   $("[data-gather-confirm]").addEventListener("click", async (event) => {
     const button = event.currentTarget;
@@ -2386,19 +2427,18 @@ const playing = new Map(); // контейнер → анімація: нова 
 const wanted = new Map();
 const stop = (container) => { wanted.delete(container); playing.get(container)?.destroy(); playing.delete(container); };
 
-/** `publishing` — петлею, стоп-кадр 0; `published` — раз, стоп-кадр — останній (штамп уже стоїть). Збій — без анімації. */
-async function animate(container, name, category) {
+/** Квиток друкується петлею, поки подія публікується; без руху — стоп-кадр. Збій — без анімації. */
+async function animate(container, category) {
   stop(container);
   const call = {};
   wanted.set(container, call);
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   try {
-    const [lottie, data] = await Promise.all([loadLottie(), fetch(`vendor/lottie/${name}${isDark() ? "_dark" : ""}.json?v=18`).then((r) => r.json())]);
+    const [lottie, data] = await Promise.all([loadLottie(), fetch(`vendor/lottie/publishing${isDark() ? "_dark" : ""}.json?v=18`).then((r) => r.json())]);
     if (wanted.get(container) !== call) return;
     const stub = getComputedStyle(document.documentElement).getPropertyValue(`--cat-${category}-stub`).trim();
-    const loop = name === "publishing";
-    const animation = lottie.loadAnimation({ container, renderer: "svg", loop, autoplay: !still, animationData: recolorStub(data, stub) });
-    if (still) animation.addEventListener("DOMLoaded", () => animation.goToAndStop(loop ? 0 : animation.totalFrames - 1, true));
+    const animation = lottie.loadAnimation({ container, renderer: "svg", loop: true, autoplay: !still, animationData: recolorStub(data, stub) });
+    if (still) animation.addEventListener("DOMLoaded", () => animation.goToAndStop(0, true));
     playing.set(container, animation);
   } catch (e) {
     console.warn("lottie", e.message);
@@ -2423,12 +2463,11 @@ async function showDone(id) {
     fresh.failed ? `Не вдалося додати ${fresh.failed} ${fresh.failed === 1 ? "файл" : fresh.failed < 5 ? "файли" : "файлів"}. Спробуйте ще раз у редагуванні.` : "",
     seriesNote(fresh.series),
   ].filter(Boolean).join(" ");
-  $("[data-done-share]").hidden = false;
-  shareOrder(event, $("[data-done-copy]"), $("[data-done-share]"));
-  $("[data-done-share-hint]").hidden = $("[data-done-share]").hidden;
+  $("[data-done-message]").textContent = inviteText(event);
+  $("[data-done-telegram]").href = telegramHref(event);
+  $("[data-done-share]").hidden = $("[data-done-share-hint]").hidden = Boolean(event.link_only);
   $("[data-done-ics]").href = `/e/${event.id}.ics`;
   $("[data-done-ready]").href = `#/e/${event.id}`;
-  animate($("[data-done-anim]"), "published", event.category);
 }
 
 /**
@@ -2437,7 +2476,7 @@ async function showDone(id) {
  */
 function doneTicket(e) {
   const cover = httpsOrNull(e.image_url);
-  return `<a class="ticket v kab-ticket cat-${esc(e.category)}" href="/e/${esc(e.id)}" target="_blank" rel="noopener">
+  return `<a class="ticket v kab-ticket g-${esc(e.category)}" href="/e/${esc(e.id)}" target="_blank" rel="noopener">
     ${cover ? `<img src="${esc(cover)}" alt="">` : ""}<span class="face"><b>${esc(displayTitle(e.title))}</b><small>${esc([e.address, e.city].filter(Boolean).join(", "))}</small></span>
     ${ui.stubPrint(e, { row: true })}</a>`;
 }
@@ -2458,7 +2497,7 @@ let minutes = 120; // тривалість, яку тримають чипи й 
 let original = ""; // адреси медіа події до правки: незмінний список шлемо як p_media null
 let repeatFiles = null; // медіа «Повторити» — одразу в редактор, не чекаючи IndexedDB
 let mine = []; // свої заклади (`ownPlaces`) для чипів «Ваш заклад» у секції «Місце»
-let map, marker, mapLoading;
+let map, marker;
 let lineup = []; // склад події в редакторі: [{ id?, name, own? }]; own — свій артист, його ставить сервер
 const NO_LINEUP = JSON.stringify(lineupParams([]));
 let lineupWas = NO_LINEUP; // склад, з яким подію відкрили: незмінений не шлемо
@@ -2531,8 +2570,19 @@ function startDraft(draft, files) {
   mediaStore(files);
 }
 
+/** «Повторити»: копія події з новою датою в редакторі. */
+async function repeatEvent(e) {
+  const old = readDraft();
+  const unsaved = Boolean(old?.title?.trim() || old?.description?.trim() || (await mediaStore())?.length);
+  if (unsaved && !confirm("Є незбережена чернетка нової події. Замінити її копією цієї події?")) return;
+  startDraft(repeatDraft(e), repeatMedia(e));
+  repeated = true;
+  location.hash = "#/new";
+}
+
 async function showEditor(id) {
   view("editor");
+  $(".kab-dock").classList.remove("tried");
   $("[data-form-error]").textContent = $("[data-progress]").textContent = $("[data-announce-note]").textContent = $("[data-media-note]").textContent = "";
   editing = null;
   if (id) {
@@ -2651,7 +2701,10 @@ function fill(d) {
   minutes = start && end && end > start ? Math.round((Date.parse(end) - Date.parse(start)) / 6e4) : 120;
   durations();
   if (map) placeMarker(false);
+  unfold((box) => [...box.querySelectorAll("input")].some((el) => el.value && !["minAge", "endDate", "endTime"].includes(el.name)) || (box.querySelector("[data-lineup]") && lineup.length > 0) || (box.querySelector("[name=minAge]") && +f.minAge.value > 18));
 }
+/** Складені поля редактора: відкрити ті, де `test` каже, що є на що дивитись. */
+function unfold(test) { for (const box of $$(".kab-more", form())) box.open = Boolean(test(box)); }
 
 /** Форма → чернетка. */
 function draft() {
@@ -2668,7 +2721,8 @@ function draft() {
 let saveTimer;
 function changed() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => { if (!editing) writeDraft(draft()); preview(); }, 300);
+  saveTimer = setTimeout(() => { if (!editing) writeDraft(draft()); }, 300);
+  preview();
 }
 
 /**
@@ -2777,20 +2831,39 @@ function moveEnd() {
   durations();
 }
 
-/** Квиток-чернетка справа, як `DraftTicket` у застосунку. */
+const longDay = (date, options) => new Intl.DateTimeFormat("uk-UA", { timeZone: "UTC", ...options }).format(new Date(`${date}T12:00:00Z`));
 function preview() {
-  const d = draft(), room = (d.how ?? "signup") === "signup";
-  const startsAt = instant(d.startDate, d.startTime, d.tz) ?? new Date(Date.now() + 24 * HOUR).toISOString();
-  // Обкладинка — лише те, що вже у сховищі: ui.poster приймає https, а не blob: щойно вибраного файлу.
-  const first = media[0];
-  const cover = first && !first.blob ? (first.kind === "photo" ? first.url : first.poster) : null;
-  const card = { id: "draft", title: d.title.trim() || "Назва події", category: d.category || "social", starts_at: startsAt, ends_at: instant(d.endDate, d.endTime, d.tz),
-    time_zone: d.tz, address: d.address.trim() || d.city, city: d.city, image_url: cover,
-    // Без запису — оголошення, як його віддасть сервер: без місць, з назвою організатора замість «Від людей».
-    ...(room ? { origin: "community", capacity: +d.capacity || null, attendee_count: 0 } : { origin: "partner" }),
-    price_min: priceProblem(d.price) ? null : priceParam(d.price) || null, is_free: !room && d.how === "open" && !priceParam(d.price) ? true : undefined };
-  $("[data-preview]").innerHTML = ui.poster(card);
+  const d = draft(), room = d.how === "signup", genre = CATEGORIES[d.category] ? d.category : "none", pv = (name) => $(`[data-pv-${name}]`);
+  const cover = media[0] && (media[0].preview ?? (media[0].kind === "photo" ? media[0].url : media[0].poster)), price = priceProblem(d.price) ? null : priceParam(d.price);
+  for (const el of [pv("ticket"), $("[data-peek]")]) el.className = el.className.replace(/g-\w+/, `g-${genre}`);
+  pv("cover").hidden = !cover;
+  if (cover && pv("cover").src !== cover) pv("cover").src = cover;
+  pv("ticket").classList.toggle("photo", Boolean(cover));
+  pv("tag").textContent = CATEGORIES[d.category] ?? "Жанр";
+  pv("title").textContent = displayTitle(d.title.trim()) || "Назва події";
+  pv("title").classList.toggle("long", d.title.length > 42);
+  pv("by").textContent = cardName() ? `Організовує ${cardName()}` : d.linkOnly ? "Лише за посиланням" : "";
+  pv("time").textContent = $("[data-peek-time]").textContent = d.startTime || "––:––";
+  pv("day").textContent = d.startDate ? longDay(d.startDate, { weekday: "long", day: "numeric", month: "long" }) : "Дата";
+  pv("weekly").hidden = !d.repeat;
+  pv("when").textContent = d.startDate ? `${longDay(d.startDate, { day: "numeric", month: "long" })}${d.startTime ? `, ${d.startTime}` : ""}${d.endTime && d.startTime ? `–${d.endTime}` : ""}` : "Оберіть день і час";
+  pv("where").textContent = [d.addressHidden && room ? "Адреса — учасникам" : d.address.trim(), d.city].filter(Boolean).join(", ");
+  pv("price").textContent = price ? priceText(price) : d.paid ? "Платно" : "Безкоштовно";
+  pv("seats").textContent = room ? plural(+d.capacity || 0, ["місце", "місця", "місць"]) : d.how === "tickets" ? "Квитки на сайті продажу" : "Без запису";
+  pv("go").textContent = d.how === "tickets" ? "Квитки" : d.approval ? "Подати заявку" : "Йду";
+  pv("go").hidden = d.how === "open";
+  $("[data-end-label]").textContent = d.endTime ? `${d.endDate && d.endDate !== d.startDate ? `${longDay(d.endDate, { day: "numeric", month: "long" })}, ` : "о "}${d.endTime}` : "";
+  for (const day of $$("[data-days] [data-day]")) day.setAttribute("aria-pressed", String(day.dataset.day === d.startDate));
   paintReady(d);
+}
+/** Перегляд сторінки на весь телефон: форма під ним не ловить ні пальця, ні Tab. */
+function peek(open) {
+  const show = $("[data-show]");
+  if (show.classList.contains("open") === open) return;
+  show.classList.toggle("open", open);
+  $(".kab-ed-main").inert = open;
+  $("[data-peek]").setAttribute("aria-expanded", String(open));
+  (open ? $("[data-peek-close]") : $("[data-peek]")).focus({ preventScroll: true });
 }
 
 // ---- Фото й відео
@@ -2968,18 +3041,8 @@ function placeMarker(fly = true) {
   if (fly) map.flyTo({ center: [place.lon, place.lat], zoom: 16 });
 }
 
-function loadMapLibre() {
-  return mapLoading ??= new Promise((resolve, reject) => {
-    const css = Object.assign(document.createElement("link"), { rel: "stylesheet", href: "vendor/maplibre-gl@4.7.1/maplibre-gl.css" });
-    const js = Object.assign(document.createElement("script"), { src: "vendor/maplibre-gl@4.7.1/maplibre-gl.js" });
-    js.addEventListener("load", resolve);
-    js.addEventListener("error", () => { mapLoading = null; reject(new Error("maplibre")); });
-    document.head.append(css, js);
-  });
-}
-
 async function showMap() {
-  try { await loadMapLibre(); } catch { $("[data-map-hint]").textContent = "Мапа не завантажилась. Оновіть сторінку."; return; }
+  try { await loadLibre(); } catch { $("[data-map-hint]").textContent = "Мапа не завантажилась. Оновіть сторінку."; return; }
   const city = cityOf(form().city.value);
   const center = place.placed ? [place.lon, place.lat] : [city.lng, city.lat];
   $("[data-map-hint]").textContent = place.placed ? "Точку поставлено. Її можна перетягнути." : "Клікніть на мапі, щоб поставити точку зустрічі, або оберіть адресу з підказок.";
@@ -3053,10 +3116,11 @@ async function fillFromAnnouncement() {
     button.disabled = false;
   }
   if (!fields || fields.error || typeof fields.title !== "string") {
-    // Як у застосунку: перший рядок — назва, весь текст — опис, далі людина дописує сама.
-    f.title.value ||= firstLine(text);
-    f.description.value = text.slice(0, 5000);
-    note.textContent = limited ? "Забагато анонсів за годину. Текст уже в описі — допишіть назву." : "Не вдалося розібрати анонс. Текст уже в описі — допишіть назву.";
+    // Сервер не відповів чи вичерпано ліміт: головне розбираємо тут же (js/announce.js), решту людина дописує.
+    const seed = seedDraft(text, f.city.value);
+    fill({ ...draft(), ...Object.fromEntries(Object.entries(seed).filter(([, v]) => v)), title: seed.title || firstLine(text) });
+    note.textContent = limited ? "Забагато анонсів за годину, тож розібрали лише головне. Перевірте поля нижче." : "Заповнили, що впізнали. Перевірте поля нижче й поставте точку на мапі.";
+    if (seed.address) suggest(seed.address);
     return changed();
   }
   const filled = [];
@@ -3240,9 +3304,16 @@ async function publish() {
   const d = draft(), error = $("[data-form-error]"), progress = $("[data-progress]"), button = $("[data-submit]");
   if (busy.has("publish")) return;
   const wrong = problems(d);
-  error.textContent = wrong.join(". ");
+  // Одна підказка — про той розділ, до якого зараз прокрутимо; решту незаповнених видно на смузі.
+  error.textContent = wrong[0] ?? "";
+  $(".kab-dock").classList.toggle("tried", wrong.length > 0);
   track("kab_submit", { mode: mode(), guest: !me, blocked: wrong.length });
-  if (wrong.length) return;
+  peek(false);
+  if (wrong.length) {
+    const part = Object.entries(readiness(d)).find(([, ok]) => !ok)?.[0];
+    if (part) goTo($(`[data-part="${part}"] [data-goto]`).dataset.goto); else unfold((box) => box.open || !box.querySelector("[name=endDate]"));
+    return;
+  }
   if (!editing) writeDraft(d); // вхід через Google перезавантажить сторінку
   if (!(await account({ lead: "Подія майже готова. Увійдіть, щоб опублікувати її: тією самою поштою чи Google, що й у застосунку.", intent: { publish: true } }))) return;
   // Оплата онлайн: межі й згода — після входу (гостю їх не знати), згода — до створення події.
@@ -3262,7 +3333,7 @@ async function publish() {
   $("[data-publishing-title]").textContent = editing ? "Зберігаємо зміни" : "Публікуємо подію";
   progress.textContent = "";
   overlay.showModal();
-  animate($("[data-publishing-anim]"), "publishing", d.category);
+  animate($("[data-publishing-anim]"), d.category);
   try {
     // id — у чернетці: повтор після збою не створить другу подію (create_event повертає наявну).
     const existed = Boolean(form().dataset.id);
@@ -3357,15 +3428,38 @@ function removeFiles(before, after) {
   }
 }
 
+/** До розділу форми: перше порожнє обов'язкове поле, інакше — перше поле. */
+function goTo(id) {
+  const card = document.getElementById(id).closest("fieldset"), fields = $$("input:not([type=file]), textarea, select", card).filter((el) => el.checkVisibility?.() ?? el.offsetParent);
+  card.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+  (fields.find((el) => el.required && !el.value.trim()) ?? fields[0])?.focus({ preventScroll: true });
+}
+/** Сім найближчих днів, починаючи з сьогодні: `{ date, name, day }`. */
+export const nextDays = (today) => Array.from({ length: 7 }, (_, i) => {
+  const date = addDays(today, i);
+  return { date, name: i ? (i === 1 ? "завтра" : longDay(date, { weekday: "short" })) : "сьогодні", day: String(+date.slice(8)) };
+});
+
 function setupEditor() {
   const f = form();
-  alive($(".kab-preview"));
-  $("[data-ready]").addEventListener("click", (event) => {
-    const id = event.target.closest("[data-goto]")?.dataset.goto;
-    if (!id) return;
-    const card = document.getElementById(id).closest("fieldset");
-    card.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
-    card.querySelector("input:not([type=hidden]):not([hidden]), textarea, select")?.focus({ preventScroll: true });
+  $("[data-ready]").addEventListener("click", (event) => { const id = event.target.closest("[data-goto]")?.dataset.goto; if (id) { peek(false); goTo(id); } });
+  $("[data-peek]").addEventListener("click", () => peek(true));
+  $("[data-peek-close]").addEventListener("click", () => peek(false));
+  addEventListener("keydown", (event) => { if (event.key === "Escape") peek(false); });
+  // Назва — великим текстом у кілька рядків, але без переносів усередині.
+  f.title.addEventListener("keydown", (event) => { if (event.key === "Enter") event.preventDefault(); });
+  f.title.addEventListener("input", () => { if (/\n/.test(f.title.value)) f.title.value = f.title.value.replace(/\s*\n\s*/g, " "); });
+  $("[data-days]").innerHTML = nextDays(local(new Date().toISOString()).date).map((d) => `<button type="button" data-day="${d.date}" aria-pressed="false"><small>${esc(d.name)}</small><b>${d.day}</b></button>`).join("");
+  $("[data-days]").addEventListener("click", (event) => {
+    const day = event.target.closest("[data-day]");
+    if (!day) return;
+    f.startDate.value = day.dataset.day;
+    moveEnd(); repeatView(); gatherView(); changed();
+    if (!f.startTime.value) f.startTime.focus();
+  });
+  for (const b of $$("[data-seat-step]")) b.addEventListener("click", () => {
+    f.capacity.value = Math.min(10000, Math.max(1, (Math.round(+f.capacity.value) || 0) + Number(b.dataset.seatStep)));
+    changed();
   });
   $("[data-genres]").innerHTML = Object.entries(CATEGORIES).map(([key, label]) =>
     `<button class="chip cat-${key}" type="button" data-cat="${key}" aria-pressed="false"><span class="dot"></span>${esc(label)}</button>`).join("");
@@ -3785,7 +3879,7 @@ function setupScenes() {
 }
 
 async function start() {
-  ui = await import("./ui.js?v=47");
+  ui = await import("./ui.js?v=48");
   window.poriadReady = true;
   setupAuth();
   setupAccount();

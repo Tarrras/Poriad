@@ -11,94 +11,96 @@
 <meta name="theme-color" content="#F3EEE4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=47">
-<link rel="stylesheet" href="web.css?v=47">
+<link rel="stylesheet" href="tokens.css?v=48">
+<link rel="stylesheet" href="web.css?v=48">
+<link rel="stylesheet" href="home.css?v=48">
+<link rel="stylesheet" href="kabinet.css?v=48">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script type="module" src="js/kabinet.js?v=47"></script>
+<script type="module" src="js/kabinet.js?v=48"></script>
 </head>
-<body class="kab">
+<body class="kab week-page" data-at="list">
 
-<!-- Від 1024 px шапка стає бічною панеллю кабінету (web.css «Кабінет на компʼютері»); вужче — звичайна шапка сайту. -->
-<header class="nav scrolled kab-nav">
+<header class="nav kab-nav">
   <div class="wrap">
     <a class="brand" href="./"><img src="icon.png" alt="">Поряд</a>
-    <a class="btn primary kab-nav-new" href="#/new"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-plus"/></svg>Створити подію</a>
     <nav class="links" aria-label="Кабінет">
-      <a href="#/" data-nav="list" aria-current="page"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-ticket"/></svg>Мої події</a>
-      <a class="btn small" href="#/orders" data-nav="orders" data-orders-link hidden><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-chat"/></svg><span class="kab-nav-label">Замовлення</span><span class="kab-count" data-orders-count hidden></span></a>
-      <a class="btn small" href="#/scenes" data-nav="scenes" data-scenes-link hidden><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-pin"/></svg><span class="kab-nav-label">Сцени</span><span class="kab-count" data-scenes-count hidden></span></a>
-      <a class="btn small kab-me-link" href="#/account" data-nav="account" data-account-link hidden><span class="kab-avatar tiny" data-nav-avatar aria-hidden="true"></span>Акаунт</a>
-    </nav>
-    <nav class="kab-nav-site" aria-label="Сайт">
-      <a href="afisha.html">Афіша</a>
-      <a href="organizatoram">Організаторам</a>
-      <a href="./">Головна</a>
+      <a href="#/" data-nav="list" aria-current="page">Мої події</a>
+      <a href="#/orders" data-nav="orders" data-orders-link hidden><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-chat"/></svg><span class="kab-nav-label">Замовлення</span><span class="kab-count" data-orders-count hidden></span></a>
+      <a href="#/scenes" data-nav="scenes" data-scenes-link hidden><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-pin"/></svg><span class="kab-nav-label">Сцени</span><span class="kab-count" data-scenes-count hidden></span></a>
+      <a class="kab-me-link" href="#/account" data-nav="account" data-account-link hidden><span class="kab-avatar tiny" data-nav-avatar aria-hidden="true"></span><span class="kab-nav-label">Акаунт</span></a>
+      <a class="btn primary small kab-nav-new" href="#/new"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-plus"/></svg><span class="kab-nav-label">Створити подію</span></a>
     </nav>
   </div>
 </header>
 
-<main class="wrap kab-main">
+<main class="kab-main">
   <noscript><p class="empty">Кабінету потрібен JavaScript.</p></noscript>
 
-  <!-- Мої події -->
+  <!-- Мої події: найближча великим квитком, решта — рядками нижче, числа тижня праворуч (kabinet.js showList). -->
   <section data-view="list" hidden>
-    <div class="kab-head">
-      <h1>Мої події</h1>
-      <a class="btn primary kab-head-new" href="#/new"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-plus"/></svg>Створити подію</a>
+    <div class="kab-hero">
+      <div class="kab-lead" data-guest hidden>
+        <div class="kab-say">
+          <h1>Ваші події в&nbsp;одному кабінеті</h1>
+          <p class="kab-big">Створіть подію й&nbsp;отримайте посилання, за&nbsp;яким гості записуються самі. Список, черга, заявки й&nbsp;розмови збираються тут.</p>
+          <div class="kab-row"><a class="btn primary" href="#/new">Створити подію</a><button class="btn" type="button" data-signin>Увійти</button></div>
+          <p class="kab-hint" data-signin-hint>Увійти попросимо лише перед публікацією. Якщо у&nbsp;вас уже є застосунок, підійде та&nbsp;сама пошта чи&nbsp;Google.</p>
+        </div>
+        <div data-sample></div>
+      </div>
+      <div data-next></div>
+      <p class="kab-note" data-list-note role="status"></p>
     </div>
-    <div class="empty" data-guest hidden>
-      <b>Увійдіть, щоб побачити свої події</b>
-      <p>Тією самою поштою чи Google, що й у застосунку, — і ваші події будуть тут. Створити нову можна й без входу: увійти попросимо, коли публікуватимете.</p>
-      <button class="btn primary" type="button" data-signin>Увійти</button>
+    <div class="kab-paper" data-list-paper hidden>
+      <div class="kab-week" data-week hidden>
+        <h2 class="kab-sub">Статистика</h2>
+        <p><b data-week-n="views">0</b><span data-week-w="views"></span></p>
+        <p><b data-week-n="joins">0</b><span data-week-w="joins"></span></p>
+        <p><b data-week-n="fans">0</b><span data-week-w="fans"></span></p>
+      </div>
+      <h2 class="kab-sub" data-upcoming-title hidden>Далі</h2>
+      <div data-upcoming></div>
+      <h2 class="kab-sub" data-past-title hidden>Минулі</h2>
+      <div data-past></div>
     </div>
-    <p class="kab-note" data-list-note role="status"></p>
-    <!-- Тиждень числами й найближча подія великим квитком (kabinet.js showList): відлік, місця, черга, заявки. -->
-    <div class="kab-week" data-week hidden>
-      <p><b data-week-n="views">0</b><span data-week-w="views"></span></p>
-      <p><b data-week-n="joins">0</b><span data-week-w="joins"></span></p>
-      <p><b data-week-n="fans">0</b><span data-week-w="fans"></span></p>
-    </div>
-    <div data-next></div>
-    <div data-upcoming></div>
-    <h2 class="kab-sub" data-past-title hidden>Минулі</h2>
-    <div data-past></div>
   </section>
 
-  <!-- Подія: дії й учасники. Широкий кабінет: ліворуч подія, учасники й розмови, праворуч липка колонка з діями й переглядами (web.css). -->
+  <!-- Подія: великий квиток і картка посилання, нижче — гості, розмови й перегляди. -->
   <section class="kab-event-view" data-view="event" hidden>
-    <div class="kab-event-top">
+    <div class="kab-hero kab-event-top">
       <a class="kab-back" href="#/">← Мої події</a>
-      <div class="kab-done" data-published hidden role="status"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-check"/></svg><b>Подію опубліковано</b><span data-published-note></span></div>
-      <div class="kab-head">
-        <div><p class="overline" data-event-when></p><h1 data-event-title></h1><p class="kab-place" data-event-place></p><span class="until" data-event-until data-within="172800000" hidden></span><p class="kab-series" data-series hidden></p>
-          <a class="kab-open" data-open target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-external"/></svg>Сторінка події</a></div>
-      </div>
-      <!-- Поріг «Зберемо — проведемо» (kabinet.js paintGather). -->
-      <div class="kab-gather" data-gather hidden role="status">
-        <p><b data-gather-lead></b><span data-gather-sub></span><span class="kab-meter" data-gather-meter hidden><i></i></span></p>
-        <button class="btn small" type="button" data-gather-confirm>Проводимо попри все</button>
+      <div class="kab-lead">
+        <div class="kab-tk" data-event-ticket>
+        <p class="kab-tk-t" aria-hidden="true"><b data-event-time></b><small data-event-day></small></p>
+        <div class="kab-say">
+          <div class="kab-done" data-published hidden role="status"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-check"/></svg><b>Подію опубліковано</b><span data-published-note></span></div>
+          <p class="kab-when-line"><span class="sr" data-event-when></span><span class="until" data-event-until data-within="172800000" hidden></span></p>
+          <h1 data-event-title></h1>
+          <p class="kab-place" data-event-place></p>
+          <p class="kab-series" data-series hidden></p>
+          <!-- Поріг «Зберемо — проведемо» (kabinet.js paintGather). -->
+          <div class="kab-gather" data-gather hidden role="status">
+            <p><b data-gather-lead></b><span data-gather-sub></span><span class="kab-meter" data-gather-meter hidden><i></i></span></p>
+            <button class="btn small" type="button" data-gather-confirm>Проводимо попри все</button>
+          </div>
+          <p class="kab-note" data-event-note role="status"></p>
+        </div>
+        </div>
+        <!-- Головна дія — поширити: до 12 місць і «лише за посиланням» першим «Скопіювати посилання», інакше пост (kabinet.js). -->
+        <aside class="kab-share kab-tools" aria-label="Поширити">
+          <a class="kab-url" data-open target="_blank" rel="noopener"><span data-url></span><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-external"/></svg></a>
+          <button class="btn primary" type="button" data-copy-link><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-link"/></svg>Скопіювати посилання</button>
+          <button class="btn" type="button" data-threads aria-label="Пост для Threads"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-share"/></svg>Threads</button>
+          <a class="btn" data-telegram target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-chat"/></svg>Надіслати в Telegram</a>
+          <button class="btn" type="button" data-story aria-label="Картинка для сторіз"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-sparkle"/></svg>Сторіз</button>
+          <button class="btn" type="button" data-carousel aria-label="Карусель для Instagram"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-list"/></svg>Карусель</button>
+          <a class="btn" data-repeat href="#/new"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-calendar"/></svg>Повторити</a>
+          <a class="btn" data-edit><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-edit"/></svg>Редагувати</a>
+        </aside>
       </div>
     </div>
-    <aside class="kab-aside" aria-label="Поширити й перегляди">
-      <!-- Головна дія — поширити: до 12 місць і «лише за посиланням» першим «Скопіювати посилання», інакше пост (kabinet.js). -->
-      <div class="kab-tools">
-        <button class="btn primary" type="button" data-copy-link><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-link"/></svg>Скопіювати посилання</button>
-        <button class="btn" type="button" data-threads><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-share"/></svg>Пост для Threads</button>
-        <button class="btn" type="button" data-story><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-share"/></svg>Згенерувати анонс</button>
-        <button class="btn" type="button" data-carousel><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-share"/></svg>Карусель для Instagram</button>
-        <a class="btn" data-edit><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-edit"/></svg>Редагувати</a>
-        <a class="btn" data-repeat href="#/new"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-calendar"/></svg>Повторити</a>
-      </div>
-      <p class="kab-note" data-event-note role="status"></p>
-      <div class="kab-reach" data-reach hidden>
-        <h2 class="kab-sub">Хто дивився</h2>
-        <p data-reach-lead></p>
-        <ul class="kab-sources" data-reach-sources></ul>
-        <p data-reach-web></p>
-        <p class="kab-hint">Рахуємо відкриття сторінки події на сайті й картки в застосунку «Поряд», без імен; ваших власних переглядів тут нема. Щоб бачити, звідки приходять, ставте посилання на подію в біо, пост чи чат.</p>
-      </div>
-    </aside>
+    <div class="kab-paper kab-event-body">
     <div class="kab-people">
       <div class="kab-head small">
         <h2 data-people-title>Учасники</h2>
@@ -125,51 +127,56 @@
       </table></div>
       <p class="kab-hint" data-people-empty hidden>Поки ніхто не записався. Поділіться посиланням — наприклад, постом у Threads.</p>
     </div>
-    <div class="kab-people" data-talks>
+    <div class="kab-people kab-talks" data-talks>
       <div class="kab-head small"><h2>Розмови</h2></div>
       <p class="kab-hint">Чат події — для всіх підтверджених учасників. Розмова на двох: людина бачить лише вас, а пошти й телефону ви одне одного не бачите. Написати першим можна тим, хто записався, — кнопкою «Написати» в таблиці.</p>
       <ul class="kab-talk-list" data-talk-list></ul>
       <p class="kab-hint" data-talks-empty hidden>Розмов на двох поки нема.</p>
     </div>
+    <aside class="kab-reach" data-reach hidden>
+      <h2 class="kab-sub">Хто дивився</h2>
+      <p data-reach-lead></p>
+      <ul class="kab-sources" data-reach-sources></ul>
+      <p data-reach-web></p>
+      <p class="kab-hint">Рахуємо відкриття сторінки події на сайті й картки в застосунку «Поряд», без імен; ваших власних переглядів тут нема. Щоб бачити, звідки приходять, ставте посилання на подію в біо, пост чи чат.</p>
+    </aside>
     <!-- Скасування — окремо внизу, а не поруч з «Поширити»: його не натискають мимохідь. -->
     <div class="kab-end" data-end hidden>
       <button class="btn kab-danger" type="button" data-cancel>Скасувати подію</button>
       <button class="btn kab-danger" type="button" data-cancel-series hidden>Скасувати цю й наступні</button>
     </div>
+    </div>
   </section>
 
-  <!-- Створити чи редагувати -->
-  <section data-view="editor" hidden>
-    <a class="kab-back" href="#/">← Мої події</a>
-    <div class="kab-head"><h1 data-editor-title>Нова подія</h1></div>
-    <div class="kab-grid">
-      <form class="kab-form" data-form novalidate>
-        <fieldset class="kab-card" data-announce-box aria-labelledby="kab-f-announce">
-          <div class="kab-card-head">
-            <h2 class="kab-card-title" id="kab-f-announce">Є готовий анонс?</h2>
-            <p class="kab-hint">Вставте текст — заповнимо назву, опис, дату й місце</p>
-          </div>
-          <div class="kab-card-body">
-            <label class="kab-field"><span class="sr">Текст анонсу</span><textarea data-announce rows="5" maxlength="3000" placeholder="Текст анонсу"></textarea></label>
-            <div class="kab-row"><button class="btn" type="button" data-fill>Заповнити</button><p class="kab-note" data-announce-note role="status"></p></div>
-          </div>
+  <!-- Створити чи редагувати: ліворуч форма, праворуч — сторінка, яку відкриє гість. Перше, що просимо, —
+       те, без чого подію не опублікувати; решта складена в <details>. На телефоні праву колонку тримає смуга внизу. -->
+  <section class="kab-ed" data-view="editor" hidden>
+    <div class="kab-ed-main">
+      <div class="kab-ed-head">
+        <a class="kab-back" href="#/">← Мої події</a>
+        <h1 data-editor-title>Нова подія</h1>
+      </div>
+      <form class="kab-form" id="kab-form" data-form novalidate>
+        <fieldset class="kab-card kab-announce" data-announce-box>
+          <label for="kab-announce">Опишіть подію реченням або вставте анонс</label>
+          <textarea id="kab-announce" data-announce rows="2" maxlength="3000" placeholder="Мафія в п’ятницю о 19:00, 10 людей, 200 грн"></textarea>
+          <div class="kab-row"><p class="kab-hint">Назву, день, час, місця й ціну розставимо самі.</p><button class="btn primary" type="button" data-fill>Заповнити</button></div>
+          <p class="kab-note" data-announce-note role="status"></p>
         </fieldset>
 
         <fieldset class="kab-card" aria-labelledby="kab-f-about">
-          <div class="kab-card-head">
-            <h2 class="kab-card-title" id="kab-f-about">Про подію</h2>
-          </div>
-          <div class="kab-card-body">
-            <label class="kab-field"><span>Назва</span><input name="title" maxlength="120" autocomplete="off" required></label>
-            <label class="kab-field"><span>Опис</span><textarea name="description" rows="6" maxlength="5000" required></textarea></label>
-            <div class="kab-field">
+          <h2 class="sr" id="kab-f-about">Про подію</h2>
+          <label class="kab-title"><span class="sr">Назва</span><textarea name="title" rows="1" maxlength="120" autocomplete="off" placeholder="Назва події" required></textarea></label>
+          <div class="kab-field" role="group" aria-labelledby="kab-genre"><span id="kab-genre">Жанр</span><div class="chips kab-chips" data-genres></div></div>
+          <label class="kab-field"><span>Опис</span><textarea name="description" rows="5" maxlength="5000" placeholder="Що відбуватиметься, для кого, що взяти із собою" required></textarea></label>
+          <div class="kab-field">
               <span id="kab-media-label">Фото й відео</span>
               <p class="kab-hint">До 5 фото чи відео. Перше стане обкладинкою. Відео до 30 секунд і 50 МБ.</p>
               <ul class="kab-media" data-media aria-labelledby="kab-media-label"></ul>
               <input type="file" accept="image/*,video/mp4" multiple data-file hidden>
               <p class="kab-note" data-media-note role="status"></p>
             </div>
-            <div class="kab-field" role="group" aria-labelledby="kab-genre"><span id="kab-genre">Жанр</span><div class="chips kab-chips" data-genres></div></div>
+          <details class="kab-more"><summary>Хто виступає</summary>
             <div class="kab-field kab-suggest">
               <label for="kab-lineup">Хто виступає <small>(необовʼязково)</small></label>
               <ul class="chips kab-chips kab-lineup" data-lineup></ul>
@@ -177,82 +184,79 @@
               <ul class="kab-places" id="kab-lineup-options" role="listbox" data-lineup-options hidden></ul>
               <p class="kab-hint">До 8 імен. Подія зʼявиться на сторінці кожного артиста, а імена — в картці події.</p>
             </div>
+          </details>
+        </fieldset>
+
+        <fieldset class="kab-card" aria-labelledby="kab-f-when">
+          <h2 class="kab-card-title" id="kab-f-when">Коли</h2>
+          <div class="kab-days" role="group" aria-label="Найближчі дні" data-days></div>
+          <div class="kab-when">
+            <label class="kab-field"><span>День</span><input type="date" name="startDate" required></label>
+            <label class="kab-field"><span>Початок</span><input type="time" name="startTime" required></label>
           </div>
+          <div class="kab-field" role="group" aria-labelledby="kab-duration"><span id="kab-duration">Тривалість</span>
+            <div class="chips kab-chips" data-durations><span class="kab-hint" data-duration-label></span></div></div>
+          <details class="kab-more"><summary>Закінчення <span data-end-label></span></summary>
+            <div class="kab-when">
+              <label class="kab-field"><span>День закінчення</span><input type="date" name="endDate" required></label>
+              <label class="kab-field"><span>Година закінчення</span><input type="time" name="endTime" required></label>
+            </div>
+          </details>
+          <div class="kab-repeat" data-repeat-box>
+              <label class="kab-check"><input type="checkbox" name="repeat"><span><b>Повторювати щотижня</b><small>Створимо окрему подію на кожну дату: у той самий день тижня й час</small></span></label>
+              <label class="kab-field kab-price" data-repeat-count hidden><span>Усього подій</span><input type="number" name="repeatCount" min="2" max="12" step="1" inputmode="numeric"></label>
+              <p class="kab-hint" data-repeat-dates hidden></p>
+            </div>
         </fieldset>
 
         <fieldset class="kab-card" aria-labelledby="kab-f-place">
-          <div class="kab-card-head">
-            <h2 class="kab-card-title" id="kab-f-place">Місце</h2>
-          </div>
-          <div class="kab-card-body">
-            <div class="kab-field" role="group" aria-labelledby="kab-own-places" data-own-places hidden>
+          <h2 class="kab-card-title" id="kab-f-place">Де</h2>
+          <div class="kab-field" role="group" aria-labelledby="kab-own-places" data-own-places hidden>
               <span id="kab-own-places">Ваш заклад</span>
               <div class="chips kab-chips" data-own-place-chips></div>
             </div>
-            <label class="kab-field"><span>Місто</span><select name="city" data-city></select></label>
+          <div class="kab-where">
             <div class="kab-field kab-suggest">
               <label for="kab-address">Адреса</label>
               <input id="kab-address" name="address" maxlength="200" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="kab-places" placeholder="Вулиця й будинок або назва місця" required>
               <ul class="kab-places" id="kab-places" role="listbox" data-places hidden></ul>
             </div>
-            <div class="kab-map" data-map></div>
-            <p class="kab-hint" data-map-hint>Клікніть на мапі, щоб поставити точку зустрічі, або оберіть адресу з підказок. Точку можна перетягнути.</p>
-            <label class="kab-check"><input type="checkbox" name="linkOnly"><span><b>Лише за посиланням</b><small>Не на мапі, не в пошуку «Поряд» і Google — прийдуть ті, кому надішлете посилання</small></span></label>
+            <label class="kab-field"><span>Місто</span><select name="city" data-city></select></label>
+          </div>
+          <div class="kab-map" data-map></div>
+          <p class="kab-hint" data-map-hint>Клікніть на мапі, щоб поставити точку зустрічі, або оберіть адресу з підказок. Точку можна перетягнути.</p>
+          <label class="kab-check"><input type="checkbox" name="linkOnly"><span><b>Лише за посиланням</b><small>Не на мапі, не в пошуку «Поряд» і Google — прийдуть ті, кому надішлете посилання</small></span></label>
             <label class="kab-check" data-room><input type="checkbox" name="addressHidden"><span><b>Адреса — лише учасникам</b><small>Точну адресу й мітку на мапі побачать лише підтверджені учасники. Іншим — тільки місто.</small></span></label>
-          </div>
-        </fieldset>
-
-        <fieldset class="kab-card" aria-labelledby="kab-f-when">
-          <div class="kab-card-head">
-            <h2 class="kab-card-title" id="kab-f-when">Коли</h2>
-          </div>
-          <div class="kab-card-body">
-            <div class="kab-when">
-              <label class="kab-field"><span>Початок</span><input type="date" name="startDate" required></label>
-              <label class="kab-field"><span><span class="sr">Початок, </span>година</span><input type="time" name="startTime" required></label>
-              <label class="kab-field"><span>Кінець</span><input type="date" name="endDate" required></label>
-              <label class="kab-field"><span><span class="sr">Кінець, </span>година</span><input type="time" name="endTime" required></label>
-            </div>
-            <div class="kab-field" role="group" aria-labelledby="kab-duration"><span id="kab-duration">Тривалість</span>
-              <div class="chips kab-chips" data-durations><span class="kab-hint" data-duration-label></span></div></div>
-            <div class="kab-repeat" data-repeat-box>
-              <label class="kab-check"><input type="checkbox" name="repeat"><span><b>Повторювати щотижня</b><small>Створимо окрему подію на кожну дату: у той самий день тижня й час</small></span></label>
-              <label class="kab-field kab-price" data-repeat-count hidden><span>Усього подій</span><input type="number" name="repeatCount" min="2" max="12" step="1" inputmode="numeric"></label>
-              <p class="kab-hint" data-repeat-dates hidden></p>
-            </div>
-          </div>
         </fieldset>
 
         <fieldset class="kab-card" aria-labelledby="kab-f-who">
-          <div class="kab-card-head">
-            <h2 class="kab-card-title" id="kab-f-who">Хто</h2>
-          </div>
-          <div class="kab-card-body">
-            <div class="kab-field" role="radiogroup" aria-labelledby="kab-how">
+          <h2 class="kab-card-title" id="kab-f-who">Хто й&nbsp;за&nbsp;скільки</h2>
+          <div class="kab-field" role="radiogroup" aria-labelledby="kab-how">
               <span id="kab-how">Як потрапити</span>
               <label class="kab-check"><input type="radio" name="how" value="signup" checked><span><b>Запис у «Поряд»</b><small>Місця, список учасників, заявки й чат</small></span></label>
               <label class="kab-check"><input type="radio" name="how" value="tickets"><span><b>Квитки за посиланням</b><small>Кнопка «Квитки» веде на вашу сторінку продажу</small></span></label>
               <label class="kab-check"><input type="radio" name="how" value="open"><span><b>Вільний вхід, без запису</b><small>Люди просто приходять: місць і списку учасників нема</small></span></label>
             </div>
-            <label class="kab-field" data-ticket-box hidden><span>Посилання на квитки</span><input type="url" name="ticket" maxlength="500" placeholder="https://…" autocomplete="off"></label>
-            <p class="kab-hint" data-how-note hidden>Подію показуємо як афішу: її можна зберегти, отримати нагадування й знайти компанію в застосунку.</p>
-            <div class="kab-when">
-              <label class="kab-field" data-room><span>Місць</span><input type="number" name="capacity" min="1" max="10000" inputmode="numeric" required></label>
-              <label class="kab-field"><span>Вік від</span><input type="number" name="minAge" min="18" max="100" inputmode="numeric" required></label>
-              <label class="kab-field"><span>до <small>(необовʼязково)</small></span><input type="number" name="maxAge" min="18" max="120" inputmode="numeric"></label>
-            </div>
-            <div class="kab-field" role="radiogroup" aria-labelledby="kab-entry">
-              <span id="kab-entry">Вхід</span>
+          <label class="kab-field" data-ticket-box hidden><span>Посилання на квитки</span><input type="url" name="ticket" maxlength="500" placeholder="https://…" autocomplete="off"></label>
+          <p class="kab-hint" data-how-note hidden>Подію показуємо як афішу: її можна зберегти, отримати нагадування й знайти компанію в застосунку.</p>
+          <div class="kab-count-row" data-room>
+            <label for="kab-capacity">Місць</label>
+            <div class="kab-step"><button class="btn" type="button" data-seat-step="-1" aria-label="На одне місце менше">−</button><input id="kab-capacity" type="number" name="capacity" min="1" max="10000" inputmode="numeric" required><button class="btn" type="button" data-seat-step="1" aria-label="На одне місце більше">+</button></div>
+          </div>
+          <div class="kab-field" role="radiogroup" aria-labelledby="kab-entry">
+            <span id="kab-entry">Вхід</span>
+            <div class="kab-price-row">
               <div class="kab-seg"><label><input type="radio" name="entry" value="free" checked><span>Безкоштовно</span></label><label><input type="radio" name="entry" value="paid"><span>Платно</span></label></div>
+              <label class="kab-field kab-price" data-price-box hidden><span class="sr">Ціна, ₴</span><input type="number" name="price" min="1" max="100000" step="1" inputmode="numeric" placeholder="Ціна, ₴"></label>
             </div>
-            <label class="kab-field kab-price" data-price-box hidden><span>Ціна, ₴</span><input type="number" name="price" min="1" max="100000" step="1" inputmode="numeric" placeholder="Наприклад, 300"></label>
-            <div class="kab-field" role="radiogroup" aria-labelledby="kab-pay" data-pay-box hidden>
+          </div>
+          <div class="kab-field" role="radiogroup" aria-labelledby="kab-pay" data-pay-box hidden>
               <span id="kab-pay">Коли платять</span>
               <label class="kab-check"><input type="radio" name="pay" value="onsite" checked><span><b>На зустрічі</b><small>Учасники платять вам на місці</small></span></label>
               <label class="kab-check"><input type="radio" name="pay" value="prepay"><span><b>Передоплата</b><small>Як і коли платити, ви пишете учасникам самі — у чаті учасників чи особисто</small></span></label>
               <label class="kab-check" data-pay-online-option hidden><input type="radio" name="pay" value="online"><span><b>Онлайн у розмові «Поряд»</b><small>Людина подає заявку, ви надсилаєте реквізити в розмові й підтверджуєте оплату</small></span></label>
             </div>
-            <div class="kab-pay-online" data-pay-online hidden>
+          <div class="kab-pay-online" data-pay-online hidden>
               <p class="kab-hint" data-pay-limits></p>
               <div class="kab-field" role="radiogroup" aria-labelledby="kab-refund">
                 <span id="kab-refund">Повернення грошей</span>
@@ -263,33 +267,32 @@
               <label class="kab-check" data-pay-terms-box><input type="checkbox" name="payterms"><span><b>Погоджуюсь з <a href="/terms.html#online" target="_blank" rel="noopener">Правилами оплати онлайн</a></b><small>Реквізити — мої. Податки й чеки — на мені. Скасую подію — поверну гроші всім, хто оплатив.</small></span></label>
             </div>
             <p class="kab-hint" data-price-hint hidden></p>
-            <label class="kab-check" data-room><input type="checkbox" name="approval"><span><b>За підтвердженням</b><small data-approval-note>Ви вирішуєте, кого взяти: людина надсилає заявку, а не записується одразу</small></span></label>
-            <!-- Поріг «Зберемо — проведемо» (docs/gathering.md). Після рішення поля замкнені (kabinet.js gatherView). -->
-            <label class="kab-check" data-room><input type="checkbox" name="gather"><span><b>Провести, якщо збереться</b><small data-gather-note>Не набереться до дедлайну — скасуємо самі й напишемо кожному</small></span></label>
+          <label class="kab-check" data-room><input type="checkbox" name="approval"><span><b>За підтвердженням</b><small data-approval-note>Ви вирішуєте, кого взяти: людина надсилає заявку, а не записується одразу</small></span></label>
+          <!-- Поріг «Зберемо — проведемо» (docs/gathering.md). Після рішення поля замкнені (kabinet.js gatherView). -->
+          <label class="kab-check" data-room><input type="checkbox" name="gather"><span><b>Провести, якщо збереться</b><small data-gather-note>Не набереться до дедлайну — скасуємо самі й напишемо кожному</small></span></label>
             <div class="kab-when" data-gather-box hidden>
               <label class="kab-field"><span>Мінімум людей</span><input type="number" name="gatherMin" min="2" max="10000" inputmode="numeric"></label>
               <label class="kab-field"><span>Вирішити до</span><input type="date" name="gatherDate"></label>
               <label class="kab-field"><span>о</span><input type="time" name="gatherTime"></label>
             </div>
+          <details class="kab-more"><summary>Вік і чат учасників</summary>
+            <div class="kab-when">
+              <label class="kab-field"><span>Вік від</span><input type="number" name="minAge" min="18" max="100" inputmode="numeric" required></label>
+              <label class="kab-field"><span>до <small>(необовʼязково)</small></span><input type="number" name="maxAge" min="18" max="120" inputmode="numeric"></label>
+            </div>
             <label class="kab-field" data-room><span>Чат учасників <small>(необовʼязково)</small></span><input type="url" name="contact" maxlength="500" placeholder="https://t.me/…" autocomplete="off"></label>
             <p class="kab-hint" data-room>Посилання бачать лише підтверджені учасники.</p>
-          </div>
-        </fieldset>
-
-        <!-- Промокод (docs/promo-pins-2026-11.md): зберігається окремим set_event_promo, лише в цієї події -->
-        <fieldset class="kab-card" aria-labelledby="kab-f-promo">
-          <div class="kab-card-head">
-            <h2 class="kab-card-title" id="kab-f-promo">Промокод</h2>
-            <p class="kab-hint">Необовʼязково. Код знижки на сайті, де продаються квитки: покажемо його на сторінці події з кнопкою «Скопіювати».</p>
-          </div>
-          <div class="kab-card-body">
+          </details>
+          <!-- Промокод (docs/promo-pins-2026-11.md): зберігається окремим set_event_promo, лише в цієї події -->
+          <details class="kab-more"><summary>Промокод на квитки</summary>
+            <p class="kab-hint">Код знижки на сайті, де продаються квитки: покажемо його на сторінці події з кнопкою «Скопіювати».</p>
             <div class="kab-when">
               <label class="kab-field"><span>Код</span><input name="promoCode" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PORIAD15"></label>
               <label class="kab-field"><span>Що дає</span><input name="promoNote" maxlength="60" autocomplete="off" placeholder="−15% на квитки"></label>
             </div>
             <label class="kab-field kab-price"><span>Діє до <small>(необовʼязково)</small></span><input type="date" name="promoUntil"></label>
             <p class="kab-hint">Латиниця, цифри, «-» і «_», без пробілів. Без дати код діє до початку події. Щоб прибрати промокод, зітріть його.</p>
-          </div>
+          </details>
         </fieldset>
 
         <!-- Подія серії: правка — лише їй чи їй і наступним датам -->
@@ -305,26 +308,46 @@
             </div>
           </div>
         </fieldset>
-
-        <p class="kab-error" data-form-error role="alert"></p>
-        <p class="kab-hint" data-byline hidden>Від імені: <b data-byline-name></b> · <button class="kab-link" type="button" data-byline-edit>Змінити</button></p>
-        <div class="kab-row"><button class="btn primary" type="submit" data-submit>Опублікувати</button></div>
       </form>
-      <aside class="kab-preview" aria-label="Квиток-чернетка"><p class="overline">Так подію побачать гості</p><div class="kab-tilt" data-tilt><div data-preview inert></div></div>
-        <!-- Що вже заповнено (kabinet.js readiness): пункт відмічається, щойно розділ готовий до публікації; клік — до розділу. -->
-        <ol class="kab-ready" data-ready>
-          <li data-part="about"><button type="button" data-goto="kab-f-about">Назва, опис і жанр<span class="sr" data-state></span></button></li>
-          <li data-part="place"><button type="button" data-goto="kab-f-place">Точка на мапі<span class="sr" data-state></span></button></li>
-          <li data-part="when"><button type="button" data-goto="kab-f-when">Дата й час<span class="sr" data-state></span></button></li>
-          <li data-part="who"><button type="button" data-goto="kab-f-who">Вхід і місця<span class="sr" data-state></span></button></li>
-        </ol></aside>
     </div>
+
+    <aside class="kab-show" data-show aria-label="Сторінка події й публікація">
+      <button class="kab-peek-close" type="button" data-peek-close aria-label="Закрити перегляд"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-close"/></svg></button>
+      <!-- Сторінка гостя: той самий вигляд, що в /e/{id} і на «Організаторам» (home.css .pv); поля пише kabinet.js preview(). -->
+      <div class="pv" data-preview inert role="group" aria-label="Так подію побачать гості">
+        <p class="pv-url"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-lock"/></svg>poriad.app/e/…</p>
+        <div class="pv-tk g-none" data-pv-ticket>
+          <div class="pv-face"><img alt="" data-pv-cover hidden><span class="pv-tag" data-pv-tag>Жанр</span><b class="pv-title" data-pv-title>Назва події</b><span class="pv-by" data-pv-by></span></div>
+          <div class="pv-stub"><p><b data-pv-time>––:––</b><small data-pv-day>Дата</small></p><em data-pv-weekly hidden>Щотижня</em></div>
+        </div>
+        <dl class="pv-facts"><div><dt>Коли</dt><dd data-pv-when></dd></div><div><dt>Де</dt><dd data-pv-where></dd></div></dl>
+        <div class="pv-bar"><p><b data-pv-price>Безкоштовно</b><small data-pv-seats></small></p><i data-pv-go>Йду</i></div>
+      </div>
+      <!-- Що вже заповнено (kabinet.js readiness): частина займається, щойно розділ готовий; клік — до розділу. -->
+      <div class="kab-dock">
+        <ol class="kab-ready" data-ready>
+          <li data-part="about"><button type="button" data-goto="kab-f-about">Назва й&nbsp;опис<span class="sr" data-state></span></button></li>
+          <li data-part="when"><button type="button" data-goto="kab-f-when">Час<span class="sr" data-state></span></button></li>
+          <li data-part="place"><button type="button" data-goto="kab-f-place">Місце<span class="sr" data-state></span></button></li>
+          <li data-part="who"><button type="button" data-goto="kab-f-who">Вхід<span class="sr" data-state></span></button></li>
+        </ol>
+        <p class="kab-error" data-form-error role="alert"></p>
+        <div class="kab-go">
+          <button class="kab-peek g-none" type="button" data-peek aria-expanded="false"><b data-peek-time>––:––</b><span>Як бачать гості</span></button>
+          <button class="btn primary" type="submit" form="kab-form" data-submit>Опублікувати</button>
+        </div>
+        <p class="kab-hint" data-byline hidden>Від імені: <b data-byline-name></b> · <button class="kab-link" type="button" data-byline-edit>Змінити</button></p>
+      </div>
+    </aside>
   </section>
 
   <!-- Замовлення (docs/orders.md): пропозиції для приватних подій на /p/ і /a/ організатора та запити гостей з них. -->
   <section data-view="orders" hidden>
+    <div class="kab-hero small">
     <a class="kab-back" href="#/">← Мої події</a>
     <div class="kab-head"><h1>Замовлення</h1></div>
+    </div>
+    <div class="kab-paper">
     <p class="kab-note" data-orders-note role="status"></p>
     <div class="kab-settings" data-orders hidden>
       <section class="kab-card" aria-labelledby="kab-requests-title">
@@ -362,12 +385,16 @@
         </div>
       </section>
     </div>
+    </div>
   </section>
 
   <!-- «Сцени» (docs/scenes.md): вільні вечори закладів, заявки організаторів і рішення закладу -->
   <section data-view="scenes" hidden>
+    <div class="kab-hero small">
     <a class="kab-back" href="#/">← Мої події</a>
     <div class="kab-head"><h1>Сцени</h1></div>
+    </div>
+    <div class="kab-paper">
     <p class="kab-note" data-scenes-note role="status"></p>
     <div class="kab-settings" data-scenes hidden>
       <section class="kab-card" data-venue-card hidden aria-labelledby="kab-venue-title">
@@ -425,15 +452,19 @@
         <div class="kab-card-body"><ul class="kab-requests" data-sent></ul></div>
       </section>
     </div>
+    </div>
   </section>
 
   <!-- Акаунт організатора: профіль, який бачать учасники, налаштування нових подій, пароль і вхід -->
   <section data-view="account" hidden>
+    <div class="kab-hero small">
     <a class="kab-back" href="#/">← Мої події</a>
     <div class="kab-head kab-me">
       <span class="kab-avatar big" data-me-avatar aria-hidden="true"></span>
       <div><h1>Акаунт</h1><p class="kab-place" data-me-line></p></div>
     </div>
+    </div>
+    <div class="kab-paper">
     <p class="kab-note" data-account-note role="status"></p>
     <div class="kab-settings" data-settings>
 
@@ -589,21 +620,28 @@
 
       <p class="kab-hint kab-delete">Видалити акаунт можна в застосунку: Профіль → «Видалити обліковий запис». Без застосунку — <a href="delete-account.html">як це зробити</a>.</p>
     </div>
+    </div>
   </section>
 
-  <!-- Подію створено (1.6): штамп «ОПУБЛІКОВАНО» і що робити далі -->
-  <section class="kab-created" data-view="done" hidden>
-    <div class="kab-anim" data-done-anim aria-hidden="true"></div>
-    <h1>Подію створено</h1>
-    <div class="kab-done-ticket" data-done-ticket></div>
-    <p class="kab-note" data-done-note role="status"></p>
-    <div class="kab-created-actions">
-      <button class="btn primary" type="button" data-done-share><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-share"/></svg>Поширити анонс</button>
-      <button class="btn" type="button" data-done-copy><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-link"/></svg>Скопіювати посилання</button>
-      <a class="btn" data-done-ics><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-calendar"/></svg>Додати в календар</a>
-      <a class="btn" data-done-ready>Готово</a>
+  <!-- Подію створено: головне — повідомлення з посиланням, яке підуть надсилати своїм. -->
+  <section class="kab-hero kab-created" data-view="done" hidden>
+    <div class="kab-lead">
+      <div class="kab-say">
+        <h1>Готово. Надішліть своїм</h1>
+        <p class="kab-big">Гості записуються за&nbsp;посиланням, застосунок для цього не&nbsp;потрібен. Хто записався, одразу видно в&nbsp;кабінеті.</p>
+        <blockquote class="kab-msg" data-done-message></blockquote>
+        <div class="kab-row kab-created-actions">
+          <button class="btn primary" type="button" data-done-copy><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-link"/></svg>Скопіювати повідомлення</button>
+          <a class="btn" data-done-telegram target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-chat"/></svg>Надіслати в Telegram</a>
+          <button class="btn" type="button" data-done-share><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-share"/></svg>Пост для Threads</button>
+          <a class="btn" data-done-ics><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-calendar"/></svg>У календар</a>
+        </div>
+        <p class="kab-note" data-done-note role="status"></p>
+        <p class="kab-hint" data-done-share-hint>Threads відкриється з готовим текстом і посиланням; фото додайте в пості самі.</p>
+        <a class="kab-link" data-done-ready>Перейти до гостей і розмов</a>
+      </div>
+      <div class="kab-done-ticket" data-done-ticket></div>
     </div>
-    <p class="kab-hint" data-done-share-hint>«Поширити анонс» відкриває Threads з готовим текстом і посиланням на подію; фото додайте в пості самі.</p>
   </section>
 </main>
 
@@ -736,7 +774,7 @@
 <footer class="site">
   <div class="wrap">
     <span>Питання й скарги: <a href="mailto:hello@poriad.app">hello@poriad.app</a>. Мапа: © OpenStreetMap, OpenFreeMap.</span>
-    <nav aria-label="Документи"><a href="./">Головна</a><a href="afisha.html">Афіша</a><a href="privacy.html">Конфіденційність</a><a href="terms.html">Умови</a></nav>
+    <nav aria-label="Документи"><a href="./">Головна</a><a href="afisha.html">Афіша</a><a href="organizatoram">Організаторам</a><a href="privacy.html">Конфіденційність</a><a href="terms.html">Умови</a></nav>
   </div>
 </footer>
 </body>

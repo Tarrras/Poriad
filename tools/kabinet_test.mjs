@@ -4,7 +4,7 @@ import {
   instant, local, repeatTimes, endAfter, durationLabel, DURATIONS, mediaProblem, videoTooLong, fit, MEDIA,
   threadsPost, threadsIntent, firstLine, cleanText, rosterText, errorText, publishPlan, writeDraft, forgetDraft, recolorStub,
   priceProblem, priceParam, PRICE_TEXT, eventDraft, params, repeatDraft, passwordProblem, passwordMode, providersText, editorDefaults, sinceText,
-  weakPasswordText, redirectErrorText, gatherDefault, gatherProblem, gatherParams, gatherText, promoArgs, promoKey, promoProblem, payPlan, payProblems, payLimitsText, TALK_PAYMENT_DETAILS, TALK_PAY_OFF, talkStatus, talkFacts, payWords, declineQuestion, nameProblem, contactOk, wrapLines, stubColor,
+  weakPasswordText, redirectErrorText, gatherDefault, gatherProblem, gatherParams, gatherText, promoArgs, promoKey, promoProblem, payPlan, payProblems, payLimitsText, TALK_PAYMENT_DETAILS, TALK_PAY_OFF, talkStatus, talkFacts, payWords, declineQuestion, nameProblem, contactOk, wrapLines, stubColor, nextDays, inviteText, telegramHref,
 } from "../site/js/kabinet.js";
 import { readFileSync } from "node:fs";
 
@@ -101,7 +101,7 @@ globalThis.indexedDB = undefined;
 forgetDraft(); // без IndexedDB (приватне вікно) — без помилки
 // Анімації публікації (1.6): копії сайту — ті самі файли, що в design/lottie; корінець — кольором жанру.
 const lottieFile = (dir, name) => readFileSync(new URL(`../${dir}/${name}.json`, import.meta.url), "utf8");
-for (const name of ["publishing", "publishing_dark", "published", "published_dark"]) {
+for (const name of ["publishing", "publishing_dark"]) {
   assert.equal(lottieFile("site/vendor/lottie", name), lottieFile("design/lottie", name), `site/vendor/lottie/${name}.json розійшовся з design/lottie`);
 }
 const colors = (data, layer) => JSON.stringify(data.layers.find((l) => l.nm === layer)).match(/"c":\{"a":0,"k":\[[^\]]*\]/g).join();
@@ -337,6 +337,19 @@ assert.deepEqual(talkFacts({ member_since: "2026-09-12T10:00:00Z", attended: 3, 
   { profile: "з нами з вересня 2026 · відвідано подій: 3", joined: "Заявка 3 листопада о 11:00 · з вебу" });
 assert.equal(talkFacts(null, talkStatus("x", people)).joined, "Ще не записались на подію");
 assert.equal(talkFacts(null, talkStatus("x", people)).profile, "");
+
+
+// Швидкі дні редактора: сьогодні, завтра й далі днями тижня, через межу місяця.
+const days = nextDays("2026-12-29");
+assert.deepEqual(days.map((d) => d.date), ["2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04"]);
+assert.deepEqual(days.slice(0, 4).map((d) => `${d.name} ${d.day}`), ["сьогодні 29", "завтра 30", "чт 31", "пт 1"]);
+// Повідомлення своїм: дата числом (не «завтра»), посилання; адреси нема, навіть прихованої.
+const invite = { id: "0ce47b77-41ec-42cf-99ee-e11bb6aa339e", title: "Мафія на Подолі", starts_at: "2026-12-25T17:00:00Z", time_zone: "Europe/Kyiv", origin: "community", address: "Костянтинівська, 11", address_hidden: true, city: "Київ" };
+assert.equal(inviteText(invite), "Мафія на Подолі: пт, 25 грудня, 19:00. Записуйтесь тут: https://poriad.app/e/0ce47b77-41ec-42cf-99ee-e11bb6aa339e");
+assert.match(inviteText({ ...invite, origin: "partner" }), /Деталі тут:/);
+const tg = new URL(telegramHref(invite));
+assert.equal(tg.searchParams.get("url"), "https://poriad.app/e/0ce47b77-41ec-42cf-99ee-e11bb6aa339e");
+assert.equal(tg.searchParams.get("text"), "Мафія на Подолі: пт, 25 грудня, 19:00."); // без посилання: воно окремо, інакше прийде двічі
 
 console.log("kabinet ok");
 

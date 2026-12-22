@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk">
+<html lang="uk" data-theme="dark" data-page="home">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,30 +10,31 @@
 <meta property="og:locale" content="uk_UA">
 <meta property="og:title" content="Куди піти сьогодні: афіша міста на мапі">
 <meta property="og:description" content="Концерти, театр, стендап і зустрічі у Києві, Львові, Одесі, Дніпрі й Харкові. Оновлюємо щодня.">
-<meta property="og:image" content="https://poriad.app/img/og.png?v=47">
+<meta property="og:image" content="https://poriad.app/img/og.png?v=48">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Куди піти сьогодні. Афіша Києва, Львова, Одеси, Дніпра й Харкова на мапі.">
 <meta property="og:url" content="https://poriad.app/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="apple-itunes-app" content="app-id=6813543772, affiliate-data=ct=banner&amp;pt=129478154">
-<meta name="theme-color" content="#0A0A0E">
+<meta name="theme-color" content="#2B1E4F">
 <link rel="canonical" href="https://poriad.app/">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://poriad.app/#org","name":"Поряд","alternateName":"Poriad","url":"https://poriad.app/","logo":"https://poriad.app/icon.png","email":"hello@poriad.app","areaServed":["Київ","Львів","Одеса","Дніпро","Харків"]},{"@type":"WebSite","@id":"https://poriad.app/#site","name":"Поряд","alternateName":"Poriad","url":"https://poriad.app/","inLanguage":"uk","publisher":{"@id":"https://poriad.app/#org"}},{"@type":"MobileApplication","name":"Поряд","operatingSystem":"iOS 17, Android 8","applicationCategory":"LifestyleApplication","inLanguage":"uk","installUrl":"https://poriad.app/app","offers":{"@type":"Offer","price":"0","priceCurrency":"UAH"},"publisher":{"@id":"https://poriad.app/#org"}}]}</script>
 <link rel="preconnect" href="https://tzdogzdvctlumsqlqskr.supabase.co" crossorigin>
-<link rel="preload" href="fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=47">
-<link rel="stylesheet" href="web.css?v=47">
-<link rel="stylesheet" href="home.css?v=47">
+<link rel="preload" href="fonts/source-serif-4-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tokens.css?v=48">
+<link rel="stylesheet" href="web.css?v=48">
+<link rel="stylesheet" href="home.css?v=48">
+<link rel="stylesheet" href="film.css?v=48">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script src="js/boot.js?v=47"></script>
-<script type="module" src="js/home.js?v=47"></script>
+<script src="js/boot.js?v=48"></script>
+<script type="module" src="js/home.js?v=48"></script>
 </head>
-<body class="week-page skyline">
-<!-- Головна (DESIGN.md, «Сайт»). Живі дані Києва між мітками ssr: вставляє воркер (homeRoute), щоб пошуковик бачив події в
+<body class="week-page skyline dusk">
+<!-- Головна (DESIGN.md, «Сайт»): вечір, тому завжди темна тема. Живі дані Києва між мітками ssr: вставляє воркер (homeRoute), щоб пошуковик бачив події в
      HTML; браузер перемальовує їх для вибраного міста (js/home.js). Без воркера лишається те, що між мітками тут. -->
-<header class="bar over">
+<header class="bar">
   <a class="brand" href="./"><img src="icon.png" alt="">Поряд</a>
   <nav aria-label="Розділи">
     <a href="afisha.html" data-all>Афіша</a>
@@ -43,60 +44,73 @@
   <a class="get" href="app">Застосунок</a>
 </header>
 <main>
-<!-- Політ над нічним містом (js/flight.js): липке тло — 3D-місто з подіями дня, розділи поверх нього — кроки камери. -->
-<section class="flight" id="week" data-flight data-at="0" data-city="kyiv">
-  <div class="sky-rail"><div class="sky"><div class="sky-map" data-sky></div><div class="tags" data-tags></div><small class="osm">© OpenStreetMap, OpenMapTiles</small></div></div>
-  <div class="hero" data-leg>
-    <div class="hero-say">
-      <h1><span>Куди піти сьогодні</span> <span><span data-city-at>у</span> <button class="city" type="button" popovertarget="cities" aria-haspopup="true" data-city-name="in">Києві</button></span></h1>
-      <p class="l-text"><b data-count>Десятки подій</b> <span data-when>сьогодні</span>. Кожен промінь&nbsp;— місце, де&nbsp;щось відбувається.</p>
-      <div class="acts"><a class="cta" href="app">Завантажити<i>&nbsp;застосунок</i></a><a class="cta quiet" href="#tonight">Програма вечора</a></div>
-    </div>
-    <div class="pick" data-pick role="group" aria-label="День"></div>
-  </div>
-  <div class="stop" data-leg><div>
-    <h2 class="l-h1">Видно, що поруч і&nbsp;о&nbsp;котрій</h2>
-    <p class="l-text">Концерти, стендап, театр і&nbsp;зустрічі міста на&nbsp;одній мапі. Час, ціна й&nbsp;дорога&nbsp;— до&nbsp;того, як вийти з&nbsp;дому.</p>
+<!-- «Один вечір» (docs/design-live.md): один безперервний кадр. Прокрутка рухає час, предмети ставить js/evening.js, а всі слова
+     лежать тут звичайним текстом: їх бачить пошуковик і той, у кого скрипт не спрацював. data-beat — коли слова на екрані. -->
+<section class="film" data-film aria-label="Вечір із застосунком «Поряд»">
+<div class="set" data-set>
+  <canvas class="sky" data-sky aria-hidden="true"></canvas>
+  <div class="world" data-world></div>
+  <div class="beat b-hero" data-beat="-1,.6"><div>
+    <h1>Куди піти <br class="b-tall"><span class="nw"><span data-city-at>у</span> <button class="city" type="button" popovertarget="cities" aria-haspopup="true" data-city-name="in">Києві</button></span></h1>
+    <p><b data-count><!--ssr:count-->Сотні подій<!--/ssr--></b> на&nbsp;найближчі сім днів. Знайдіть свій вечір.</p>
+    <div class="acts"><a class="cta" href="app">Завантажити застосунок</a><a class="cta quiet" href="/afisha/kyiv" data-city-all>Афіша міста</a></div>
   </div></div>
-  <div class="stop" data-leg><div>
-    <h2 class="l-h1">Є&nbsp;квиток, нема з&nbsp;ким</h2>
-    <p class="l-text">Натисніть «Шукаю компанію» на&nbsp;події й&nbsp;оберіть, з&nbsp;ким піти. Лише&nbsp;18+, і&nbsp;вирішуєте ви.</p>
+  <div class="beat" data-beat="1.05,2.15"><div>
+    <h2>Весь вечір міста в&nbsp;одному телефоні</h2>
+    <p>Концерти, вистави, стендап і&nbsp;зустрічі від людей. Сьогодні, завтра, на&nbsp;вихідних: один дотик, і&nbsp;видно все.</p>
   </div></div>
-  <div class="stop" data-leg><div>
-    <h2 class="l-h1">Встигнете до&nbsp;комендантської</h2>
-    <p class="l-text">Застосунок рахує час від кінця події, нагадує за&nbsp;годину до&nbsp;початку й&nbsp;одразу пише, якщо її перенесли.</p>
+  <div class="beat b-map" data-beat="2.75,4.1"><div>
+    <h2><span class="num" data-found>Усі</span> <span data-found-of>події на&nbsp;мапі</span></h2>
+    <p>Оберіть район, день або&nbsp;жанр, і&nbsp;на&nbsp;мапі лишиться тільки ваше. Наприклад, <span data-found-like>стендап</span>.</p>
   </div></div>
-  <div class="app" id="app" data-leg>
-    <div class="app-say">
-      <h2 class="l-h1">Є куди. Буде з&nbsp;ким.</h2>
-      <p class="l-text">Увесь вечір міста в&nbsp;телефоні. Безкоштовно й&nbsp;без реклами.</p>
-      <div class="stores"><a class="store" data-store href="https://apps.apple.com/app/apple-store/id6813543772?pt=129478154&amp;ct=site&amp;mt=8"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-apple"/></svg><span><small>Завантажити в</small>App Store</span></a><span data-qr></span></div>
-    </div>
-    <div class="phone" role="img" aria-label="Екран застосунку «Поряд» з подіями міста">
-      <div class="ph" aria-hidden="true">
-        <p class="ph-st"><span data-clock>19:00</span><i></i><svg viewBox="0 0 44 13" fill="currentColor"><path d="M0 8h3v5H0zM5 5h3v8H5zM10 2.500h3V13h-3zM15 0h3v13h-3z"/><path d="M24 1.500h15a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H24a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM42.500 5h1.500v3h-1.500z"/></svg></p>
-        <p class="ph-city" data-city-word>Київ</p>
-        <p class="ph-tabs"><b>Афіша</b><span>Від людей</span></p>
-        <div class="ph-card">
-          <p data-ph-head><!--ssr:phone-head--><span>Сьогодні ввечері</span><!--/ssr--></p>
-          <ul class="ph-list" data-ph><!--ssr:phone--><!--/ssr--></ul>
-        </div>
-        <p class="ph-tab"><span><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-home"/></svg></span><span><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-map"/></svg></span><span><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-my"/></svg></span><span><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-person"/></svg></span><span><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-plus"/></svg></span></p>
-      </div>
-    </div>
-  </div>
+  <div class="beat right" data-beat="5,6.3"><div>
+    <h2>Нема з&nbsp;ким&nbsp;піти? Знайдеться</h2>
+    <p>Натисніть «Хочу піти з&nbsp;компанією» й&nbsp;побачте, хто ще шукає пару на&nbsp;цю подію. З&nbsp;ким іти, вирішуєте ви. Лише&nbsp;18+.</p>
+  </div></div>
+  <div class="beat" data-beat="6.92,7.85"><div>
+    <h2>Пам’ятати нічого не&nbsp;треба</h2>
+    <p>Застосунок нагадає за&nbsp;день і&nbsp;за&nbsp;годину, напише, якщо подію перенесли, і&nbsp;покаже квиток на&nbsp;вході.</p>
+  </div></div>
+  <div class="beat right b-night" data-beat="8.2,9.2"><div>
+    <h2>І&nbsp;вчасно додому</h2>
+    <p>Видно, скільки часу лишиться до&nbsp;комендантської. У&nbsp;Києві&nbsp;— ще&nbsp;й&nbsp;найближчі укриття біля події.</p>
+  </div></div>
+  <div class="beat b-all" data-beat="9.55,99"><div>
+    <h2>І&nbsp;це ще не&nbsp;все</h2>
+    <div class="acts"><a class="cta" href="app">Завантажити застосунок</a></div>
+    <ul class="cans">
+      <li data-can="follow" data-g="music"><h3>Стежити за&nbsp;артистом</h3><p>Скажемо, щойно з’явиться нова дата</p></li>
+      <li data-can="queue" data-g="games"><h3>Черга</h3><p>Місце звільнилося, і&nbsp;воно вже ваше</p></li>
+      <li data-can="invite" data-g="social"><h3>Покликати</h3><p>Друг побачить, що&nbsp;кличете саме ви</p></li>
+      <li data-can="near" data-g="tours"><h3>Мої місця</h3><p>Нові події у&nbsp;ваших районах</p></li>
+      <li data-can="deck" data-g="art"><h3>Ваш тиждень</h3><p>Кілька подій під вас: «так» чи&nbsp;«ні»</p></li>
+      <li data-can="digest" data-g="comedy"><h3>Підбірка</h3><p>Раз на&nbsp;тиждень, коли вам зручно</p></li>
+      <li data-can="chat" data-g="kids"><h3>Чат події</h3><p>Для тих, хто&nbsp;справді йде</p></li>
+      <li data-can="create" data-g="conference"><h3>Своя зустріч</h3><p>Назва, коли, де&nbsp;й&nbsp;скільки місць</p></li>
+      <li data-can="offline" data-g="outdoors"><h3>Без мережі</h3><p>«Мої події» відкриваються й&nbsp;у&nbsp;метро</p></li>
+      <li data-can="address" data-g="food"><h3>Адреса своїм</h3><p>Точне місце бачать лише підтверджені</p></li>
+      <li data-can="paste" data-g="sport"><h3>Готовий анонс</h3><p>Вставили текст, і&nbsp;подія заповнилася</p></li>
+      <li data-can="ads" data-g="none"><h3>Реклами</h3><p>Нема. І&nbsp;афіша відкрита без&nbsp;входу</p></li>
+    </ul>
+  </div></div>
+  <a class="leap" href="#tonight" data-leap>Одразу до програми</a>
+  <button class="leap" type="button" data-replay>Показати, що вміє застосунок</button>
+</div>
 </section>
-<div class="cities-pop" id="cities" popover data-cities></div>
 
-<section class="l-sec" id="tonight">
+<div class="flight">
+<section class="l-sec" id="tonight" tabindex="-1">
   <div class="l-head"><h2 class="l-h2" data-pg-head><!--ssr:head-->Сьогодні ввечері<!--/ssr--></h2><a class="l-link" href="/afisha/kyiv" data-pg-all><span><!--ssr:all-->Уся програма міста<!--/ssr--></span><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></a></div>
+  <div class="pick" data-pick role="group" aria-label="День"></div>
   <ol class="pg" data-pg><!--ssr:program--><!--/ssr--></ol>
 </section>
+</div>
+<div class="cities-pop" id="cities" popover data-cities></div>
 
-<section class="l-sec org" id="podiia" data-slide>
+<section class="l-sec org band g-comedy" id="podiia" data-slide>
   <div class="l-side">
     <div>
-      <h2 class="l-h2">Проводите ігри, майстер-класи, концерти?</h2>
+      <h2 class="l-h2">Проводите ігри, <span class="nw">майстер-класи,</span> концерти?</h2>
       <p class="l-text">Надсилайте своїм одне посилання. Гості записуються в&nbsp;браузері, а&nbsp;список, чергу й&nbsp;листи про зміни веде «Поряд». Безкоштовно.</p>
     </div>
     <form class="maker" data-maker novalidate>
@@ -113,7 +127,7 @@
     <a class="l-link" href="organizatoram">Як це працює для організаторів<svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></a>
   </div>
   <div class="l-stage">
-    <div class="pv" data-pv role="group" aria-label="Сторінка події, яку побачить гість">
+    <div class="pv poster" data-pv role="group" aria-label="Сторінка події, яку побачить гість">
       <p class="pv-url"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-lock"/></svg>poriad.app/e/…</p>
       <div class="pv-tk g-games">
         <div class="pv-face"><span class="pv-tag" data-pv-tag>Ігри</span><b class="pv-title" data-pv-title>Мафія</b><span class="pv-by" data-pv-by>Приклад сторінки</span></div>
@@ -143,11 +157,11 @@
 <section class="l-sec" id="mista" data-slide>
   <h2 class="l-h2">Афіша п’яти міст</h2>
   <div class="ct">
-    <div><h3><a href="/afisha/kyiv">Київ</a></h3><ul><li><a href="/afisha/kyiv/sohodni">Сьогодні</a></li><li><a href="/afisha/kyiv/zavtra">Завтра</a></li><li><a href="/afisha/kyiv/vykhidni">На вихідних</a></li><li><a href="/afisha/kyiv/kontserty">Концерти</a></li><li><a href="/afisha/kyiv/teatr">Театр і виставки</a></li><li><a href="/afisha/kyiv/standup">Стендап</a></li><li><a href="/afisha/kyiv/dityam">Дітям</a></li><li><a href="/afisha/kyiv/opera-balet">Опера й балет</a></li><li><a href="/afisha/kyiv/klasyka">Орган і класика</a></li><li><a href="/afisha/kyiv/kvizy">Квізи й ігри</a></li><li><a href="/afisha/kyiv/vechirky">Вечірки</a></li><li><a href="/afisha/kyiv/ekskursii">Екскурсії</a></li></ul></div>
-    <div><h3><a href="/afisha/lviv">Львів</a></h3><ul><li><a href="/afisha/lviv/sohodni">Сьогодні</a></li><li><a href="/afisha/lviv/zavtra">Завтра</a></li><li><a href="/afisha/lviv/vykhidni">На вихідних</a></li><li><a href="/afisha/lviv/kontserty">Концерти</a></li><li><a href="/afisha/lviv/teatr">Театр і виставки</a></li><li><a href="/afisha/lviv/standup">Стендап</a></li><li><a href="/afisha/lviv/dityam">Дітям</a></li><li><a href="/afisha/lviv/klasyka">Орган і класика</a></li><li><a href="/afisha/lviv/kvizy">Квізи й ігри</a></li></ul></div>
-    <div><h3><a href="/afisha/odesa">Одеса</a></h3><ul><li><a href="/afisha/odesa/sohodni">Сьогодні</a></li><li><a href="/afisha/odesa/zavtra">Завтра</a></li><li><a href="/afisha/odesa/vykhidni">На вихідних</a></li><li><a href="/afisha/odesa/kontserty">Концерти</a></li><li><a href="/afisha/odesa/teatr">Театр і виставки</a></li><li><a href="/afisha/odesa/standup">Стендап</a></li><li><a href="/afisha/odesa/dityam">Дітям</a></li><li><a href="/afisha/odesa/opera-balet">Опера й балет</a></li><li><a href="/afisha/odesa/kvizy">Квізи й ігри</a></li></ul></div>
-    <div><h3><a href="/afisha/dnipro">Дніпро</a></h3><ul><li><a href="/afisha/dnipro/sohodni">Сьогодні</a></li><li><a href="/afisha/dnipro/zavtra">Завтра</a></li><li><a href="/afisha/dnipro/vykhidni">На вихідних</a></li><li><a href="/afisha/dnipro/kontserty">Концерти</a></li><li><a href="/afisha/dnipro/teatr">Театр і виставки</a></li><li><a href="/afisha/dnipro/standup">Стендап</a></li><li><a href="/afisha/dnipro/dityam">Дітям</a></li><li><a href="/afisha/dnipro/opera-balet">Опера й балет</a></li></ul></div>
-    <div><h3><a href="/afisha/kharkiv">Харків</a></h3><ul><li><a href="/afisha/kharkiv/sohodni">Сьогодні</a></li><li><a href="/afisha/kharkiv/zavtra">Завтра</a></li><li><a href="/afisha/kharkiv/vykhidni">На вихідних</a></li><li><a href="/afisha/kharkiv/kontserty">Концерти</a></li><li><a href="/afisha/kharkiv/teatr">Театр і виставки</a></li><li><a href="/afisha/kharkiv/standup">Стендап</a></li><li><a href="/afisha/kharkiv/dityam">Дітям</a></li><li><a href="/afisha/kharkiv/opera-balet">Опера й балет</a></li></ul></div>
+    <div><img src="img/night/kyiv-560.webp" alt="" width="560" height="560" loading="lazy" decoding="async"><h3><a href="/afisha/kyiv">Київ</a></h3><ul><li><a href="/afisha/kyiv/sohodni">Сьогодні</a></li><li><a href="/afisha/kyiv/zavtra">Завтра</a></li><li><a href="/afisha/kyiv/vykhidni">На вихідних</a></li><li><a href="/afisha/kyiv/kontserty">Концерти</a></li><li><a href="/afisha/kyiv/teatr">Театр і виставки</a></li><li><a href="/afisha/kyiv/standup">Стендап</a></li><li><a href="/afisha/kyiv/dityam">Дітям</a></li><li><a href="/afisha/kyiv/opera-balet">Опера й балет</a></li><li><a href="/afisha/kyiv/klasyka">Орган і класика</a></li><li><a href="/afisha/kyiv/kvizy">Квізи й ігри</a></li><li><a href="/afisha/kyiv/vechirky">Вечірки</a></li><li><a href="/afisha/kyiv/ekskursii">Екскурсії</a></li></ul></div>
+    <div><img src="img/night/lviv-560.webp" alt="" width="560" height="560" loading="lazy" decoding="async"><h3><a href="/afisha/lviv">Львів</a></h3><ul><li><a href="/afisha/lviv/sohodni">Сьогодні</a></li><li><a href="/afisha/lviv/zavtra">Завтра</a></li><li><a href="/afisha/lviv/vykhidni">На вихідних</a></li><li><a href="/afisha/lviv/kontserty">Концерти</a></li><li><a href="/afisha/lviv/teatr">Театр і виставки</a></li><li><a href="/afisha/lviv/standup">Стендап</a></li><li><a href="/afisha/lviv/dityam">Дітям</a></li><li><a href="/afisha/lviv/klasyka">Орган і класика</a></li><li><a href="/afisha/lviv/kvizy">Квізи й ігри</a></li></ul></div>
+    <div><img src="img/night/odesa-560.webp" alt="" width="560" height="560" loading="lazy" decoding="async"><h3><a href="/afisha/odesa">Одеса</a></h3><ul><li><a href="/afisha/odesa/sohodni">Сьогодні</a></li><li><a href="/afisha/odesa/zavtra">Завтра</a></li><li><a href="/afisha/odesa/vykhidni">На вихідних</a></li><li><a href="/afisha/odesa/kontserty">Концерти</a></li><li><a href="/afisha/odesa/teatr">Театр і виставки</a></li><li><a href="/afisha/odesa/standup">Стендап</a></li><li><a href="/afisha/odesa/dityam">Дітям</a></li><li><a href="/afisha/odesa/opera-balet">Опера й балет</a></li><li><a href="/afisha/odesa/kvizy">Квізи й ігри</a></li></ul></div>
+    <div><img src="img/night/dnipro-560.webp" alt="" width="560" height="560" loading="lazy" decoding="async"><h3><a href="/afisha/dnipro">Дніпро</a></h3><ul><li><a href="/afisha/dnipro/sohodni">Сьогодні</a></li><li><a href="/afisha/dnipro/zavtra">Завтра</a></li><li><a href="/afisha/dnipro/vykhidni">На вихідних</a></li><li><a href="/afisha/dnipro/kontserty">Концерти</a></li><li><a href="/afisha/dnipro/teatr">Театр і виставки</a></li><li><a href="/afisha/dnipro/standup">Стендап</a></li><li><a href="/afisha/dnipro/dityam">Дітям</a></li><li><a href="/afisha/dnipro/opera-balet">Опера й балет</a></li></ul></div>
+    <div><img src="img/night/kharkiv-560.webp" alt="" width="560" height="560" loading="lazy" decoding="async"><h3><a href="/afisha/kharkiv">Харків</a></h3><ul><li><a href="/afisha/kharkiv/sohodni">Сьогодні</a></li><li><a href="/afisha/kharkiv/zavtra">Завтра</a></li><li><a href="/afisha/kharkiv/vykhidni">На вихідних</a></li><li><a href="/afisha/kharkiv/kontserty">Концерти</a></li><li><a href="/afisha/kharkiv/teatr">Театр і виставки</a></li><li><a href="/afisha/kharkiv/standup">Стендап</a></li><li><a href="/afisha/kharkiv/dityam">Дітям</a></li><li><a href="/afisha/kharkiv/opera-balet">Опера й балет</a></li></ul></div>
   </div>
 </section>
 
@@ -162,6 +176,15 @@
     <div><dt>Чи враховано тривоги й&nbsp;комендантську?</dt><dd>Так. У&nbsp;застосунку видно, скільки часу лишиться від кінця події до&nbsp;комендантської, а&nbsp;в&nbsp;Києві&nbsp;— ще&nbsp;й&nbsp;укриття біля події за&nbsp;відкритими даними КМДА (CC&nbsp;BY).</dd></div>
   </dl>
 </section>
+
+<section class="fin" data-fin aria-label="Завантажити застосунок">
+  <div class="fin-say">
+    <h2 class="l-h2">Є&nbsp;куди. Буде з&nbsp;ким.</h2>
+    <p class="l-text">Увесь вечір міста в&nbsp;телефоні. Безкоштовно й&nbsp;без реклами.</p>
+    <div class="stores"><a class="store" data-store href="https://apps.apple.com/app/apple-store/id6813543772?pt=129478154&amp;ct=site&amp;mt=8"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-apple"/></svg><span><small>Завантажити в</small>App Store</span></a><span data-qr></span></div>
+  </div>
+  <div class="strip" data-strip aria-hidden="true"></div>
+</section>
 <!--ssr:ld--><!--/ssr-->
 </main>
 
@@ -169,7 +192,7 @@
 <footer class="tear" id="support">
   <div class="wrap">
     <div class="top">
-      <p>Поряд&nbsp;— афіша міста й зустрічі від людей. Питання, скарги й запити правовласників пишіть на пошту, відповідаємо протягом 24 годин.</p>
+      <p>Поряд&nbsp;— афіша міста й зустрічі від людей. Мапа: ©&nbsp;OpenStreetMap, OpenFreeMap. Питання, скарги й запити правовласників пишіть на пошту, відповідаємо протягом 24 годин.</p>
       <a href="#">Нагору ↑</a>
     </div>
     <a class="mail" href="mailto:hello@poriad.app">hello@poriad.app</a>
