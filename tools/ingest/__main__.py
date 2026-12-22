@@ -54,6 +54,8 @@ def _may_retire(source, items, counters) -> tuple[bool, str]:
         return False, "частина каталогів не відкрилась"
     if counters.get("catalog_capped"):
         return False, "каталог обрізано межею сторінок"
+    if counters.get("list_partial"):
+        return False, "список одним шматком ховає частину сеансів"
     if len(items) < RETIRE_MIN_SEEN:
         return False, f"розібрано лише {len(items)} подій"
     return True, ""

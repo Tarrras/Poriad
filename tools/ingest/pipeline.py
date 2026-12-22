@@ -190,12 +190,55 @@ def _jsonld_listing(source: Source, city: str, now: dt.datetime, counters: dict,
         body = response.body
         raw_events = extract.events_from_html(body)
         _note_groups(groups, source, body, url)
+        if source.paged:
+            _read_pages(source, url, body, raw_events, counters)
     if source.detail_path or source.sitemap_url:
         details = _read_details(source, city, body, status_links, status_ok, now, counters)
         if details is None:
             return None
         raw_events.extend(details)
     return raw_events
+
+
+LIST_PAGES = 40
+LIST_PAGE_SIZE = 36
+
+
+def _read_pages(source: Source, url: str, body: str, raw_events: list[dict], counters: dict) -> None:
+    """Решта сторінок списку за посиланнями `?page=N`. Internet-Bilet (з 2026-12-22) на той самий запит віддає то всю
+    афішу, то 36 карток із пагінацією, а сторінка поза межею — знову першу. Тому номери беремо з посилань, а не до
+    першої сторінки без нового: вона нічого не доводить. Непрочитана сторінка — часткове покриття, без зняття зниклих."""
+    seen = {(str(r.get("url") or ""), str(r.get("startDate") or "")) for r in raw_events if isinstance(r, dict)}
+    last, number = extract.last_page(body), 1
+    counters["pages"] = 1
+    # Суцільна відповідь ховає сеанси, які є в посторінковій (Харків 2026-12-22: 13, без ціни чи із закритим
+    # продажем, не скасовані). Відсутність у ній не доводить скасування: `__main__._may_retire`.
+    counters["list_partial"] = last == 1 and len(raw_events) > LIST_PAGE_SIZE
+    while number < min(last, LIST_PAGES):
+        number += 1
+        try:
+            page = get(f"{url}?page={number}", delay=source.crawl_delay)
+            found = extract.events_from_html(page.body) if page.status == 200 and page.body else []
+            if not found:
+                raise ValueError(f"HTTP {page.status}, подій 0")
+        except (PermissionError, OSError, ValueError) as exc:
+            counters.setdefault("detail_errors", []).append(f"сторінка {number}: {exc}")
+            counters["error"] = "PARTIAL_DETAILS"
+            continue
+        counters["fetched"] += 1
+        counters["pages"] += 1
+        here = extract.last_page(page.body)
+        # На останній сторінці теж є посилання на попередні, тож відповідь без жодного — суцільна.
+        counters["list_partial"] |= here == 1 and len(found) > LIST_PAGE_SIZE
+        last = max(last, here)
+        for raw in found:
+            key = (str(raw.get("url") or ""), str(raw.get("startDate") or "")) if isinstance(raw, dict) else None
+            if key and key not in seen:
+                seen.add(key)
+                raw_events.append(raw)
+    if last > LIST_PAGES:
+        counters.setdefault("detail_errors", []).append(f"PAGE_LIMIT: {last} сторінок")
+        counters["error"] = "PARTIAL_DETAILS"
 
 
 def _read_details(source: Source, city: str, body: str, status_links: list[str], status_ok: bool,
@@ -1024,6 +1067,17 @@ _NOISE = {"концерт", "вистава", "шоу", "квитки", "киї�
           "amazing", "circus", "show", "неймовірне", "циркове"}
 
 
+# Слова, спільні для десятків різних подій сезону: «Новорічні пригоди Сніговика» і «Новорічні пригоди Маленького
+# Принца», «Казка про сніг» і «Казка про музичну ялинку». Два таких збіги зливали різні вистави (обхід 2026-12-22). Лише для
+# далеких пар: в одній будівлі тієї самої хвилини їх досить («Як Грінч вкрав Різдво» / «…викрав Різдво»).
+_GENERIC = re.compile(r"(новорічн|різдв|святков|микола)\w*|святого|стендап|казк[аи]|пригоди|бал|вечір|свічках|christmas|party|"
+                      r"про|при|від|для|або|new|year")
+
+
+def _specific(tokens: set[str]) -> set[str]:
+    return {t for t in tokens if not _GENERIC.fullmatch(t)}
+
+
 def _tokens(title: str) -> set[str]:
     words = normalize.normalize_name(title).split()
     return {w for w in words if len(w) >= 3 and w not in _NOISE}
@@ -1035,6 +1089,30 @@ def _tokens(title: str) -> set[str]:
 # боронить перевірка слів у назві, а два різні заклади в межах однієї будівлі з однаковою
 # афішею на ту саму хвилину неправдоподібні.
 SAME_PLACE_METRES = 25.0
+# Далі за це різні назви майданчиків — різні події, хоч назва та сама: PubQuiz і «Новорічний бал» ідуть тієї самої
+# хвилини в кількох закладах. Ближче — перенос у сусідній зал чи інша назва того самого місця.
+OTHER_VENUE_METRES = 1000.0
+_VENUE_NOISE = {"театр", "театру", "центр", "центру", "будинок", "палац", "клуб", "club", "pub", "bar", "бар", "зал", "зала",
+                "сцена", "київ", "київський", "львів", "львівський", "одеса", "одеський", "харків", "харківський",
+                "дніпро", "дніпровський", "академічний", "національний", "муніципальний", "державний", "обласний",
+                "україни", "імені", "музей"}
+
+
+def _same_venue_name(a: Item, b: Item) -> bool:
+    names = [normalize.normalize_name(i.venue_name or "") for i in (a, b)]
+    words = [{w for w in name.split() if len(w) >= 3 and w not in _VENUE_NOISE} for name in names]
+    return bool(names[0]) and names[0] == names[1] or bool(words[0] & words[1])
+
+
+def _same_show_apart(a: Item, b: Item) -> bool:
+    """Та сама подія, хоч точки розійшлись далі за будівлю: одна назва вкладена в другу (двох спільних слів замало),
+    і майданчик названо так само або він поруч."""
+    ta, tb = _tokens(a.title), _tokens(b.title)
+    sa, sb = _specific(ta), _specific(tb)
+    same_venue = _same_venue_name(a, b)
+    if not sa or not sb:                               # «Новорічний бал»: сама назва нічого не доводить
+        return same_venue and bool(ta and tb) and (ta <= tb or tb <= ta)
+    return (sa <= sb or sb <= sa) and (same_venue or _metres(a, b) <= OTHER_VENUE_METRES)
 
 
 def same_event(a: Item, b: Item) -> bool:
@@ -1053,10 +1131,8 @@ def same_event(a: Item, b: Item) -> bool:
         return False
     if a.starts_at != b.starts_at:
         return False
-    # Далі за `SAME_PLACE_METRES` зливаємо лише в межах міста: той самий концерт із двох афіш
-    # роз'їжджається на кілометри через геокодинг (Feels Garden — 1,5 км, ATLAS — 3,5 км). На зрізі
-    # бази це 29 пар із 441 і жодної хибної; без умови про місто — п'ять хибних із п'яти, бо
-    # «сольний стендап» о 19:00 є і в Одесі, і в Харкові.
+    # Далі за `SAME_PLACE_METRES` зливаємо лише в межах міста й за суворішим правилом (`_same_show_apart`): той самий
+    # концерт із двох афіш роз'їжджається на кілометри через геокодинг (Feels Garden — 1,5 км, ATLAS — 3,5 км).
     if _metres(a, b) > SAME_PLACE_METRES and \
             normalize.normalize_name(a.city) != normalize.normalize_name(b.city):
         return False
@@ -1064,6 +1140,8 @@ def same_event(a: Item, b: Item) -> bool:
     # (Multiplex Lavina і Планета Кіно Блокбастер, 20 км; сухий обхід 2026-10-28 зливав 27 таких пар).
     if "cinema" in (a.category, b.category) and _metres(a, b) > SAME_PLACE_METRES:
         return False
+    if _metres(a, b) > SAME_PLACE_METRES:
+        return _same_show_apart(a, b)
     return _titles_agree(_tokens(a.title), _tokens(b.title))
 
 
@@ -1146,7 +1224,9 @@ def drop_cross_source_duplicates(items: list[Item], weights: dict[str, float],
                                       i.source_slug, i.source_uid))
     winners: list[Item] = []
     for candidate in published:
-        winner = next((w for w in winners if same_event(w, candidate)), None)
+        # Найближчий, а не перший: «Новорічний бал» у двох театрах — кожна копія до свого.
+        winner = min((w for w in winners if same_event(w, candidate)),
+                     key=lambda w: _metres(w, candidate), default=None)
         if winner is None:
             winners.append(candidate)
             continue
