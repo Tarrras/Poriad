@@ -166,3 +166,8 @@ def card_text(html: str) -> str:
     body = body[:end.start()] if end else body[:6000]
     import html as _html
     return re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", body))).strip()
+
+
+def last_page(body: str) -> int:
+    """Найбільший номер у посиланнях `?page=N` сторінки-списку; без пагінації — 1."""
+    return max((int(n) for n in re.findall(r"""href=["'][^"']*[?&](?:amp;)?page=(\d{1,4})\b""", body)), default=1)
