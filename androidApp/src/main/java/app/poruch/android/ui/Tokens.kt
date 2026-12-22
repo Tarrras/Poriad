@@ -300,6 +300,13 @@ fun ticketStub(event: Event): Color = if (event.isCalledOff) Poruch.colors.voidS
 /** Друк на [ticketStub]. */
 fun ticketPrint(event: Event): Color = if (event.isCalledOff) Color.White else genrePrint(event.category)
 
+/** Папір картки події: вночі тепліший і темніший за [Paper.face], бо велике кремове поле ріже очі. */
+@Composable
+fun cardPaper(): Color = if (Poruch.colors.dark) Color(0xFFEFE6D6) else Paper.face
+
+/** Фарба жанру на картці події — відтінок [base], а не заливка; суцільна лишається на дрібній мітці жанру. */
+fun softPaint(paint: Color, base: Color, amount: Float = 0.26f): Color = lerp(base, paint, amount)
+
 @Composable
 fun categoryGradient(category: EventCategory): Brush {
     val p = palette(category)

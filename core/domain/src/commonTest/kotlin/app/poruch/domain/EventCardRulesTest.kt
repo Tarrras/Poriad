@@ -18,23 +18,26 @@ class EventCardRulesTest {
             "Історик розповість про різдвяну страву ім. Шевченка",
             EventCardRules.lead(event("Історик розповість про різдвяну страву ім. Шевченка. Потім скуштуємо."))
         )
-        val long = EventCardRules.lead(event("слово ".repeat(40)))!!
-        assertTrue(long.length <= EventCardRules.MAX_LEAD + 1 && long.endsWith("слово…"), long)
+        assertNull(EventCardRules.lead(event("слово ".repeat(40))), "довге великим не читається")
         assertNull(EventCardRules.lead(event()))
     }
 
     @Test fun aDescriptionThatOnlyRepeatsTheTitleIsNoLead() {
         val copy = "Сороміцько! — стендап, 22 грудня о 19:00, Будинок Кіно, Київ."
         assertNull(EventCardRules.lead(event(copy, title = "Сороміцько!")))
-        assertNull(EventCardRules.snippet(event(copy, title = "Сороміцько!", blurb = "Казка", category = EventCategory.KIDS)))
+        assertEquals(copy, EventCardRules.snippet(event(copy, title = "Сороміцько!")), "іншого тексту нема")
+        assertNull(EventCardRules.snippet(event(copy, title = "Сороміцько!", blurb = "Казка")))
         assertEquals("Вечір відвертих історій", EventCardRules.lead(event(copy, title = "Сороміцько!", pitch = "Вечір відвертих історій.")))
     }
 
-    @Test fun onlyKidsGetTheSnippet() {
-        val text = "Лялькова казка на сорок хвилин."
-        assertEquals(text, EventCardRules.snippet(event(text, blurb = "Казка", category = EventCategory.KIDS)))
-        assertNull(EventCardRules.snippet(event(text, blurb = "Казка")))
-        assertNull(EventCardRules.snippet(event(text, category = EventCategory.KIDS)), "опис уже став реченням")
+    @Test fun everyDescriptionStartsOnTheCard() {
+        val text = "Лялькова казка на сорок хвилин. Після вистави діти малюють."
+        assertEquals(text, EventCardRules.snippet(event(text, blurb = "Казка")))
+        assertEquals("Після вистави діти малюють.", EventCardRules.snippet(event(text)), "перше речення вже велике")
+        assertNull(EventCardRules.snippet(event("Лялькова казка на сорок хвилин.")))
+        val long = event("слово ".repeat(40))
+        assertEquals(long.displayDescription, EventCardRules.snippet(long))
+        assertNull(EventCardRules.snippet(event()))
     }
 
     @Test fun streetDropsTheVenueAndTheCity() {

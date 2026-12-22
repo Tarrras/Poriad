@@ -176,7 +176,7 @@ internal fun PersonRow(name: String, avatarUrl: String?, userId: String, caption
     val description = stringResource(R.string.person_open, name)
     Row(
         Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = description }.clickable(onClick = onClick)
-            .then(if (lined) Modifier.dottedTop() else Modifier.padding(horizontal = Spacing.lg)).padding(vertical = Spacing.md),
+            .then(if (lined) Modifier.ruleTop() else Modifier.padding(horizontal = Spacing.lg)).padding(vertical = Spacing.md),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)
     ) {
         LiveFace(name, avatarUrl, userId, 40.dp)
@@ -264,7 +264,7 @@ private fun CompanyPersonRow(person: CompanyPerson, state: DetailState, act: (De
     val joined = together != null && (together.mine || together.membership == Membership.APPROVED)
     val asked = person.theySaidYes && !joined
     val traits = sharedLine(person.shared).orEmpty()
-    val row = Modifier.fillMaxWidth().dottedTop().padding(vertical = Spacing.md)
+    val row = Modifier.fillMaxWidth().ruleTop().padding(vertical = Spacing.md)
     if (LocalDensity.current.fontScale > STACK_FONT_SCALE) Column(row, verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         CompanyPersonInfo(person, asked, traits, Modifier.fillMaxWidth(), act)
         CompanyAction(person, together, joined, state, act, go)
@@ -331,12 +331,12 @@ private fun CompanionRows(state: DetailState, act: (DetailIntent) -> Unit, go: (
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         val words = dateWords()
         val category = state.screen.event?.category ?: EventCategory.SOCIAL
-        val print = genrePrint(category)
+        val paper = cardPaper()
         state.screen.companions.forEach { card ->
             val (day, hour) = sessionLabel(EventSession(card.id, card.meetAt, card.timeZone), words)
             LiveTicket(
-                categoryStub(category), stubLength = 88.dp, radius = 18.dp, notch = 9.dp, modifier = Modifier.fillMaxWidth(),
-                stub = { StubClock(hour, day, print, Modifier.padding(horizontal = Spacing.xs, vertical = Spacing.md), timeSize = 34f, daySize = 12f) }
+                softPaint(categoryStub(category), paper), face = paper, stubLength = 88.dp, radius = 18.dp, notch = 9.dp, modifier = Modifier.fillMaxWidth(),
+                stub = { StubClock(hour, day, Paper.print, Modifier.padding(horizontal = Spacing.xs, vertical = Spacing.md), timeSize = 26f, daySize = 12f) }
             ) {
                 val info = @Composable { modifier: Modifier ->
                     Column(
@@ -344,7 +344,7 @@ private fun CompanionRows(state: DetailState, act: (DetailIntent) -> Unit, go: (
                         verticalArrangement = Arrangement.spacedBy(Spacing.xs)
                     ) {
                         Text(
-                            card.meetNote ?: stringResource(R.string.venue), style = heavy(19f, 21f), color = Paper.print,
+                            card.meetNote ?: stringResource(R.string.venue), style = rowTitle, color = Paper.print,
                             maxLines = 2, overflow = TextOverflow.Ellipsis
                         )
                         Text(

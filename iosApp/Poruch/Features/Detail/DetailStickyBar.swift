@@ -131,7 +131,7 @@ extension EventDetailView {
         let opens = view.hasTicketsCard || view.canAddTicket || !view.myTickets.isEmpty
         let label = VStack(alignment: .leading, spacing: 4) {
             if let title {
-                Text(title).font(PoruchFont.ticket(24, .title3)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+                Text(title).font(PoruchFont.ticket(22, .title3)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
             }
             // «Подію скасовано» вже у великому слові — двічі не пишемо.
             if !sub.isEmpty, sub != title {

@@ -275,12 +275,12 @@ extension EventDetailView {
             ForEach(view.companions, id: \.id) { card in
                 let label = sessionLabel(EventSession(id: card.id, startsAt: card.meetAt, timeZone: card.timeZone, cancelled: false))
                 let category = view.event?.category ?? .social
-                StubTicket(paint: categoryStub(category), stub: 88, radius: 18) {
+                StubTicket(paint: softPaint(categoryStub(category), Palette.cardPaper), stub: 88, radius: 18, face: Palette.cardPaper) {
                     VStack(spacing: 4) {
-                        Text(label.hour).font(PoruchFont.figure(34, .title)).monospacedDigit().lineLimit(1)
+                        Text(label.hour).font(PoruchFont.figure(26, .title)).monospacedDigit().lineLimit(1)
                         Text(label.day.uppercased()).font(PoruchFont.ticket(12, .caption)).kerning(0.5).lineLimit(2).multilineTextAlignment(.center)
                     }
-                    .foregroundStyle(paintInk(category)).minimumScaleFactor(0.6).padding(.horizontal, Space.xs)
+                    .foregroundStyle(Palette.paperInk).minimumScaleFactor(0.6).padding(.horizontal, Space.xs)
                     .accessibilityHidden(true)
                 } content: {
                     let layout = typeSize.isAccessibilitySize
@@ -288,7 +288,7 @@ extension EventDetailView {
                     layout {
                         Button { leaveSheet { matched = EventRoute(id: card.id) } } label: {
                             VStack(alignment: .leading, spacing: Space.xs) {
-                                Text(card.meetNote ?? Copy.venue).font(PoruchFont.ticket(19, .headline)).foregroundStyle(Palette.paperInk)
+                                Text(card.meetNote ?? Copy.venue).font(PoruchFont.button).foregroundStyle(Palette.paperInk)
                                     .multilineTextAlignment(.leading).lineLimit(2)
                                 Text(Copy.attendees_short("\(card.attendeeCount)", "\(card.capacity)")).font(PoruchFont.caption)
                                     .foregroundStyle(Palette.paperInkSoft)

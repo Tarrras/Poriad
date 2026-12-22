@@ -11,12 +11,18 @@ object EventCardRules {
     const val MAX_LEAD = 140
     private const val MAX_ABOUT_LEAD = 160
 
-    /** Речення «що це» великим: наше ([Event.blurb]), інакше перше з опису. Null — сказати нічого. */
-    fun lead(event: Event): String? = event.about.line ?: own(event)?.let(::sentence)
+    /** Речення «що це» великим: наше ([Event.blurb]), інакше перше з опису. Довге великим не читається — воно йде в [snippet]. */
+    fun lead(event: Event): String? = event.about.line ?: own(event)?.let { it.take(firstSentence(it)).removeSuffix(".") }?.takeIf { it.length in 1..MAX_LEAD }
 
-    /** Дитяча подія: батькам одного речення мало, тож поряд іще шматок опису. */
-    fun snippet(event: Event): String? =
-        if (event.category == EventCategory.KIDS && event.about.line != null) own(event) else null
+    /** Початок опису під [lead], без повтору. Опис, що лише повторює назву, показуємо тільки тоді, коли іншого тексту нема. */
+    fun snippet(event: Event): String? {
+        val own = own(event)
+        return when {
+            event.about.line != null -> own
+            lead(event) != null -> own?.let { it.drop(firstSentence(it)).trim() }?.ifEmpty { null }
+            else -> own ?: event.displayDescription.replace(SPACES, " ").trim().ifEmpty { null }
+        }
+    }
 
     /** Довге перше речення чи речення з посиланням лишається в [AboutText.body]: великим воно не читається. */
     fun about(event: Event): AboutText {
@@ -44,17 +50,14 @@ object EventCardRules {
         !event.pitch.isNullOrBlank() || !plain(event.description).startsWith(plain(event.title))
     }
 
-    private fun sentence(text: String): String {
+    private fun firstSentence(text: String): Int =
         // «ім.», «вул.», «р.» речення не закінчують.
-        val end = SENTENCE_END.findAll(text).map { it.range.first }
-            .firstOrNull { it >= MIN_LEAD && text.take(it).takeLastWhile(Char::isLetter).length !in 1..3 }
-        val whole = (if (end == null) text else text.take(end + 1)).removeSuffix(".")
-        return if (whole.length <= MAX_LEAD) whole
-        else whole.take(MAX_LEAD).substringBeforeLast(' ').trimEnd(',', ';', ':', '—', '–', '-', ' ') + "…"
-    }
+        SENTENCE_END.findAll(text).map { it.range.first }
+            .firstOrNull { it >= MIN_LEAD && text.take(it).takeLastWhile(Char::isLetter).length !in 1..3 }?.plus(1) ?: text.length
 
     private fun plain(text: String) = text.lowercase().filter { it.isLetterOrDigit() }
 
+    private val SPACES = Regex("\\s+")
     private val SENTENCE_END = Regex("[.!?…](?=\\s|$)")
     private val STREET_WORD = Regex("^(вулиця\\s+|вул\\.?\\s*)", RegexOption.IGNORE_CASE)
     private val STREET = Regex("^(вул|пр\\.|пр-т|просп|пл\\.|площа|майдан|бул|бульв|пров|наб)|узвіз|шосе|дорога", RegexOption.IGNORE_CASE)

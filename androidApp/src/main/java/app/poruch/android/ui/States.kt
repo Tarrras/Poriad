@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import app.poruch.android.R
 import androidx.annotation.RawRes
@@ -82,13 +83,14 @@ fun SectionHeader(
     title: String,
     modifier: Modifier = Modifier,
     actionLabel: String? = null,
-    onAction: (() -> Unit)? = null
+    onAction: (() -> Unit)? = null,
+    style: TextStyle = PoruchType.section
 ) {
     val colors = Poruch.colors
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             title,
-            style = PoruchType.section,
+            style = style,
             color = colors.ink,
             // Заголовок і для TalkBack: перехід заголовками, як `.isHeader` на iOS.
             modifier = Modifier.weight(1f).semantics { heading() }

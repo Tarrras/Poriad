@@ -238,18 +238,20 @@ district picked on FOLLOW (the first one if none was picked), or says «пору
   while the event gathers, then "gathered" or "not enough people". A joined guest gets "call friends", which is the
   same `DetailIntent.Share` invite link. Cards stamp "Збираємо M/N" ahead of "you're going". Only the web cabinet
   sets or changes the threshold.
-- Guest screen, the calm card (chosen 22.12, board `CardF*`, [virtual panel](../card-ab-virtual-2026-12-22.md)): everything
-  visible at once is one ticket, the company panel and the place, the rest is one tap away.
-  - `CardTicket.kt`: cover, title, place, and a stub with the time and date. Long titles take height from the cover, not
-    from the tiles below. The stub opens «Дати» when there are several sessions, otherwise the calendar. Cancelled and
-    postponed get a grey cover, a stamp and a struck time.
-  - `CardSections.kt`: one sentence about the event (`lead`, `snippet`), «Детальніше», one quiet button (ask the organizer
-    or follow the main artist), then people, then the place. Finding company matters more than the address (owner, 22.12),
-    so on listings `CompanyPanel` is a genre-painted panel with the biggest title below the ticket, and the place under it
-    is a lower, quieter row with a map strip. The panel says «З ким піти», or how many are looking with their faces
-    (blank circles for those who are not looking themselves). Meetups (`room`) keep two tiles, "where" and "who".
-  - `CardSheets.kt` (`ui/Sheets.kt` draws the genre band with the perforated edge): «Про подію», place, «Хто йде» /
-    «З ким піти», sellers, dates. In «Про подію» the same `CompanyPanel` stands above the source link. On kids' events it
+- Guest screen, the calm card (board `CardF*`; owner's review on a device, 22.12): the title is the biggest thing on the
+  screen, everything else is quieter, and genre paint is a tint (`softPaint`), never a filled panel. Only the small genre
+  tag keeps the full paint. At night the ticket paper is `cardPaper()`, darker than `Paper.face`, so it does not glare.
+  - `CardTicket.kt`: cover (fixed height), title, place, and a low stub with one line for the day and time (`cardWhen`); to
+    its right a countdown, the number of other dates or the end time. The stub opens «Дати» when there are several
+    sessions, otherwise the calendar. Cancelled and postponed get a grey cover, a stamp and a struck date.
+  - `CardSections.kt`: the description always starts on the card: one sentence (`lead`), then up to three lines of the text
+    (`snippet`), then «Детальніше». With a state notice (moved, cancelled) the notice comes first and the text stays. No
+    description at all says so (`card_no_about`). Below is one quiet list of `CardRow`s: people, place, then one action
+    (ask the organizer or follow the main artist). Finding company matters more than the address (owner, 22.12), so
+    `CompanyRow` is first: «З ким піти», or how many are looking with their faces (blank circles for those who are not
+    looking themselves). Meetups (`room`) show the seats there instead.
+  - `CardSheets.kt` (`ui/Sheets.kt` draws the tinted band with the perforated edge): «Про подію», place, «Хто йде» /
+    «З ким піти», sellers, dates. In «Про подію» the same `CompanyRow` stands above the source link. On kids' events it
     is the only place that offers company until somebody is looking (`companyOnCard`). In «Дати» a day is a ticket with
     the date and weekday, its sessions are buttons.
   - The parts inside the sheets stay in `DetailTickets.kt`, `DetailCompany.kt`, `DetailVenue.kt`, `DetailSections.kt`.

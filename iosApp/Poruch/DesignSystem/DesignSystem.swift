@@ -93,6 +93,8 @@ enum Palette {
 
     // Живий «Корінець» (docs/design-live.md): кремове обличчя квитка однакове в обох темах.
     static let paper = Color(light: 0xFFF8EE, dark: 0xFFF8EE)
+    /// Папір картки події: вночі тепліший і темніший, бо велике кремове поле ріже очі.
+    static let cardPaper = Color(light: 0xFFF8EE, dark: 0xEFE6D6)
     static let paperInk = Color(light: 0x140F1F, dark: 0x140F1F)
     /// Другорядний друк на кремовому обличчі (місце, «Ваша зустріч»).
     static let paperInkSoft = Color(light: 0x5A5248, dark: 0x5A5248)
@@ -232,6 +234,19 @@ func categoryInk(_ category: EventCategory) -> Color {
 
 func ticketStub(_ event: Event) -> Color { event.isCalledOff ? Palette.voidStub : categoryStub(event.category) }
 func ticketStubInk(_ event: Event) -> Color { event.isCalledOff ? .white : paintInk(event.category) }
+
+/// Фарба жанру на картці події — відтінок `base`, а не заливка; суцільна лишається на дрібній мітці жанру.
+func softPaint(_ paint: Color, _ base: Color, _ amount: CGFloat = 0.26) -> Color {
+    Color(UIColor { traits in
+        func parts(_ color: Color) -> [CGFloat] {
+            var (r, g, b, a): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
+            UIColor(color).resolvedColor(with: traits).getRed(&r, green: &g, blue: &b, alpha: &a)
+            return [r, g, b]
+        }
+        let mix = zip(parts(base), parts(paint)).map { $0 + ($1 - $0) * amount }
+        return UIColor(red: mix[0], green: mix[1], blue: mix[2], alpha: 1)
+    })
+}
 
 private let categoryPartners: [String: UInt32] = [
     "music": 0xC43B6B, "sport": 0x2F63C4, "art": 0x6D4AC9, "food": 0xC43B6B,
@@ -786,22 +801,30 @@ func ticketDay(_ event: Event) -> String {
     return formatter(event, "EEEE, d MMMM").string(from: date).uppercased(with: ukrainian)
 }
 
-/// Праворуч на корінці картки події: «вівторок» і «29 грудня». Подія триває — дати нема, день замінює «триває».
-func cardDay(_ event: Event) -> (day: String, date: String?, today: Bool) {
-    guard let date = parseEventDate(event.startsAt) else { return ("", nil, false) }
+/// Коли — одним рядком на корінці картки події: «Сьогодні, 19:00», «Сб, 26 грудня, 19:00»; що вже йде — «До 30 листопада».
+/// `spoken` — те саме для VoiceOver з повним днем тижня.
+func cardWhen(_ event: Event) -> (text: String, spoken: String, today: Bool) {
+    guard let date = parseEventDate(event.startsAt) else { return ("", "", false) }
     let now = nowInstant()
-    if event.isUnderway(now: now) { return (stubParts(event).small.lowercased(with: ukrainian), nil, false) }
-    let label = dayAndDate(zone: event.timeZone, date, ahead: !event.hasEnded(now: now))
-    return (label.day, label.date, label.today)
+    if event.isUnderway(now: now) {
+        let end = event.isMultiDay ? parseEventDate(event.endsAt) : nil
+        let text = end.map { capitalized(Copy.underway_until(dayAndDate(zone: event.timeZone, $0).date)) } ?? Copy.underway_now
+        return (text, text, false)
+    }
+    let label = dayAndDate(zone: event.timeZone, date, ahead: !event.hasEnded(now: now)), hour = formatter(event, "HH:mm").string(from: date)
+    if label.near { return ("\(capitalized(label.day)), \(hour)", "\(label.day), \(hour)", label.today) }
+    return ("\(capitalized(formatter(event, "EEE").string(from: date))), \(label.date), \(hour)", "\(label.day), \(label.date), \(hour)", false)
 }
 
+private func capitalized(_ text: String) -> String { text.prefix(1).uppercased(with: ukrainian) + text.dropFirst() }
+
 /// «пʼятниця» й «25 грудня»; попереду найближчі — «сьогодні» чи «завтра».
-private func dayAndDate(zone: String, _ date: Date, ahead: Bool = true) -> (day: String, date: String, today: Bool) {
+private func dayAndDate(zone: String, _ date: Date, ahead: Bool = true) -> (day: String, date: String, today: Bool, near: Bool) {
     let calendar = calendar(zone: zone)
     let today = ahead && calendar.isDateInToday(date), near = today || ahead && calendar.isDateInTomorrow(date)
     let sameYear = calendar.component(.year, from: date) == calendar.component(.year, from: Date())
     return (near ? dayLabel(zone: zone, date, short: false).lowercased(with: ukrainian) : formatter(zone: zone, "EEEE").string(from: date),
-            formatter(zone: zone, sameYear ? "d MMMM" : "d MMMM yyyy").string(from: date), today)
+            formatter(zone: zone, sameYear ? "d MMMM" : "d MMMM yyyy").string(from: date), today, near)
 }
 
 /// Квиток у списку дат: «пʼятниця» і «25 грудня».

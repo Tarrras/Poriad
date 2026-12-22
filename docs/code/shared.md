@@ -181,7 +181,7 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
   them again. Event ids are not sent to analytics, except `promo_copy` (public event, partner report).
 - **Event card**: what the card shows without a tap is decided in `DetailScreenState`: `lead` / `snippet` / `about` /
   `street` / `sessionDays` (from `EventCardRules`), `companyCount` (intents or companions, whichever is more), `companyOffer`
-  and `companyOnCard` (kids' events offer company only in «Про подію» until somebody is looking), `tileSeats` (seats, or a meter above 14),
+  and `companyOnCard` (kids' events offer company only in «Про подію» until somebody is looking),
   `mainArtist` (never a host), `nearestShelter`, `refundable`. `DetailBar.OwnTicket` puts "show the ticket" on the bar.
 - **Similar rail** (`DetailScreenState.similar`): `DetailPresenter` runs `SimilarRules` on the city or map index, asks for
   missing cards with `fetchCards` and shows cards up to the first one still loading. «Усі N» is

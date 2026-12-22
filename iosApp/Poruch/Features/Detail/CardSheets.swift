@@ -23,7 +23,7 @@ extension EventDetailView {
         if let about = view.about, about.lead != nil || !about.body.isEmpty {
             VStack(alignment: .leading, spacing: Space.md) {
                 if let lead = about.lead {
-                    Text(lead).font(PoruchFont.brandTitle2).foregroundStyle(Palette.ink)
+                    Text(lead).font(.system(.body, weight: .semibold)).lineSpacing(2).foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
                 }
                 if !about.body.isEmpty { DescriptionText(text: about.body, color: Palette.ink) }
@@ -31,7 +31,7 @@ extension EventDetailView {
             .padding(.horizontal, Space.xs)
         }
         if view.companyOffer {
-            Button { sheet = .people } label: { CompanyPanel(event: event, view: view) }.buttonStyle(PressableStyle())
+            CardRows { CompanyRow(view: view) { sheet = .people } }
         }
         CardRows {
             ForEach(view.lineup, id: \.artist.id) { row in
@@ -165,39 +165,37 @@ struct CardSheetFrame<Content: View>: View {
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         }
-        .environment(\.sheetCategory, event.category)
+        .environment(\.cardCategory, event.category)
         .scrollBounceBehavior(.basedOnSize)
         .presentationDetents([.height(height)])
         .presentationDragIndicator(.visible)
         // Відтягнута вгору шторка показує тло над корінцем, а внизу — під вмістом.
-        .presentationBackground { VStack(spacing: 0) { ticketStub(event); Palette.sheet } }
+        .presentationBackground { VStack(spacing: 0) { band; Palette.sheet } }
     }
+
+    private var band: Color { softPaint(ticketStub(event), Palette.sheet, 0.2) }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(title).font(PoruchFont.ticket(36, .largeTitle)).kerning(-0.6).lineSpacing(-4)
+            Text(title).font(PoruchFont.ticket(26, .title2)).kerning(-0.3)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             if let note, !note.isEmpty {
-                Text(note).font(.system(.callout, weight: .semibold)).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+                Text(note).font(.system(.subheadline, weight: .medium)).foregroundStyle(Palette.inkSecondary).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
             }
         }
-        .foregroundStyle(ticketStubInk(event))
-        .padding(.horizontal, 20).padding(.top, 34).padding(.bottom, 20)
+        .foregroundStyle(Palette.ink)
+        .padding(.horizontal, 20).padding(.top, 30).padding(.bottom, 18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(alignment: .bottomTrailing) {
-            PoruchIcon(glyph: categoryGlyph(event.category), size: 124).foregroundStyle(ticketStubInk(event)).opacity(0.18)
-                .rotationEffect(.degrees(-10)).offset(x: 8, y: 26)
-        }
-        .background(ticketStub(event))
+        .background(band)
         .clipped()
         .overlay(alignment: .bottom) { PaperPerforation(color: Palette.sheet, gap: 9, dot: 5).padding(.horizontal, Space.sm).offset(y: 2.5) }
     }
 }
 
 extension EnvironmentValues {
-    /// Жанр події, з картки якої відкрито шторку: ним пофарбовано гліфи рядків.
-    @Entry var sheetCategory: EventCategory = .social
+    /// Жанр події картки й її шторок: ним підтоновано гліфи рядків.
+    @Entry var cardCategory: EventCategory = .social
 }
 
 /// День у шторці дат: число на корінці, години — кнопки.
@@ -209,12 +207,12 @@ struct SessionTicket: View {
     var body: some View {
         if let first = sessions.first {
             let label = sessionDay(first), date = label.date.split(separator: " ", maxSplits: 1).map(String.init)
-            StubTicket(paint: categoryStub(event.category), stub: 88, radius: 18) {
+            StubTicket(paint: softPaint(categoryStub(event.category), Palette.cardPaper), stub: 88, radius: 18, face: Palette.cardPaper) {
                 VStack(spacing: 2) {
-                    Text(date.first ?? "").font(PoruchFont.figure(44, .title)).monospacedDigit()
+                    Text(date.first ?? "").font(PoruchFont.figure(32, .title)).monospacedDigit()
                     Text(date.count > 1 ? date[1].uppercased() : "").font(PoruchFont.ticket(13, .caption)).kerning(0.6)
                 }
-                .foregroundStyle(paintInk(event.category)).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, Space.xs).padding(.vertical, Space.sm)
+                .foregroundStyle(Palette.paperInk).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, Space.xs).padding(.vertical, Space.sm)
                 .accessibilityHidden(true)
             } content: {
                 ViewThatFits(in: .horizontal) {
@@ -228,7 +226,7 @@ struct SessionTicket: View {
     }
 
     private func day(_ text: String) -> some View {
-        Text(text).font(PoruchFont.ticket(21, .headline)).foregroundStyle(Palette.paperInk).lineLimit(1).accessibilityHidden(true)
+        Text(text).font(PoruchFont.button).foregroundStyle(Palette.paperInk).lineLimit(1).accessibilityHidden(true)
     }
 
     private func times(_ label: (day: String, date: String)) -> some View {
@@ -237,7 +235,7 @@ struct SessionTicket: View {
             let started = parseEventDate(session.startsAt).map { $0 <= Date() } ?? false
             let shape = RoundedRectangle(cornerRadius: Corner.sm, style: .continuous)
             Button { pick(session.id) } label: {
-                Text(hour).font(PoruchFont.figure(27, .title2)).monospacedDigit().strikethrough(session.cancelled)
+                Text(hour).font(PoruchFont.ticket(20, .title3)).monospacedDigit().strikethrough(session.cancelled)
                     .foregroundStyle(selected ? Palette.paper : session.cancelled || started ? Palette.paperInkSoft : Palette.paperInk)
                     .padding(.horizontal, 9).frame(minWidth: 68, minHeight: 46)
                     .background(selected ? Palette.paperInk : .clear, in: shape)
@@ -252,16 +250,16 @@ struct SessionTicket: View {
     }
 }
 
-/// Рядки шторки: білий папір, між рядками — пунктир.
+/// Рядки картки й шторки: білий папір, між рядками — волосина.
 struct CardRows<Content: View>: View {
     @ViewBuilder var content: Content
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Пунктир над першим рядком ховає край картки.
+            // Волосину над першим рядком ховає край картки.
             Group { content }
                 .padding(.horizontal, 14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(alignment: .top) { PaperPerforation(color: Palette.hairline).padding(.horizontal, 14).offset(y: -3) }
+                .overlay(alignment: .top) { Palette.hairline.frame(height: 1).padding(.horizontal, 14).offset(y: -1) }
         }
         .background(Palette.surface)
         .clipShape(RoundedRectangle(cornerRadius: Corner.xl, style: .continuous))
@@ -282,49 +280,68 @@ private struct FollowToggle: View {
 
 struct SheetTile: View {
     let glyph: PoruchGlyph
-    @Environment(\.sheetCategory) private var category
+    @Environment(\.cardCategory) private var category
     var body: some View {
-        PoruchIcon(glyph: glyph, size: 21).foregroundStyle(paintInk(category)).frame(width: 42, height: 42)
-            .background(paint(category), in: RoundedRectangle(cornerRadius: Corner.sm, style: .continuous))
+        PoruchIcon(glyph: glyph, size: 20).foregroundStyle(Palette.ink).frame(width: 40, height: 40)
+            .background(softPaint(paint(category), Palette.surface, 0.18), in: RoundedRectangle(cornerRadius: Corner.sm, style: .continuous))
     }
 }
 
-struct CardRow<Trailing: View>: View {
+/// Рядок картки й шторки. `trailing` (`FollowToggle`) — окрема кнопка поза дотиком рядка, `end` — частина самого рядка.
+struct CardRow<Trailing: View, End: View>: View {
     var glyph: PoruchGlyph?
     let title: String
     var subtitle: String?
     var action: (() -> Void)?
+    @ViewBuilder var end: End
     @ViewBuilder var trailing: Trailing
 
     init(glyph: PoruchGlyph? = nil, title: String, subtitle: String? = nil, action: (() -> Void)? = nil,
-         @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
+         @ViewBuilder end: () -> End, @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
         (self.glyph, self.title, self.subtitle, self.action) = (glyph, title, subtitle, action)
+        self.end = end()
         self.trailing = trailing()
     }
 
     var body: some View {
-        // Дія праворуч (`FollowToggle`) — окрема кнопка, тож рядок не загортає її у свою.
         HStack(spacing: Space.md) {
             if let action {
-                Button(action: action) { label.contentShape(Rectangle()) }.buttonStyle(PressableStyle(pressedScale: 1))
+                Button(action: action) { label }.buttonStyle(PressableStyle(pressedScale: 1))
             } else { label }
             trailing
         }
-        .frame(minHeight: 58)
+        .frame(minHeight: 62)
     }
 
-    private var label: some View {
-        HStack(spacing: 14) {
+    private var label: some View { CardRowLabel(glyph: glyph, title: title, subtitle: subtitle) { end } }
+}
+
+extension CardRow where End == EmptyView {
+    init(glyph: PoruchGlyph? = nil, title: String, subtitle: String? = nil, action: (() -> Void)? = nil,
+         @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
+        self.init(glyph: glyph, title: title, subtitle: subtitle, action: action, end: { EmptyView() }, trailing: trailing)
+    }
+}
+
+struct CardRowLabel<End: View>: View {
+    var glyph: PoruchGlyph?
+    let title: String
+    var subtitle: String?
+    @ViewBuilder var end: End
+    var body: some View {
+        HStack(spacing: Space.md) {
             if let glyph { SheetTile(glyph: glyph) }
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(PoruchFont.ticket(19, .headline)).foregroundStyle(Palette.ink)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(PoruchFont.button).foregroundStyle(Palette.ink)
                 if let subtitle, !subtitle.isEmpty { Text(subtitle).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary) }
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
+            end
         }
-        .padding(.vertical, Space.sm).frame(minHeight: 58)
+        .padding(.vertical, Space.sm).frame(minHeight: 62)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }

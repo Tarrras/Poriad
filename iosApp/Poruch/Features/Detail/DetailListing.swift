@@ -139,19 +139,19 @@ private struct SellerTicket: View {
     let offer: Offer
     let event: Event
     var body: some View {
-        StubTicket(paint: ticketStub(event), stub: 104, radius: 18) {
+        StubTicket(paint: softPaint(ticketStub(event), Palette.cardPaper), stub: 104, radius: 18, face: Palette.cardPaper) {
             Group {
                 if let price = offerStub(offer) {
                     VStack(spacing: 0) {
                         if let small = price.small { Text(small).font(PoruchFont.ticket(14, .caption)) }
-                        Text(price.big).font(PoruchFont.figure(34, .title)).monospacedDigit()
+                        Text(price.big).font(PoruchFont.figure(28, .title)).monospacedDigit()
                     }
                 } else { PoruchIcon(glyph: PoruchIcons.ticket, size: 30) }
             }
-            .foregroundStyle(ticketStubInk(event)).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, Space.sm)
+            .foregroundStyle(Palette.paperInk).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, Space.sm)
         } content: {
             HStack(spacing: Space.md) {
-                Text(offer.sourceName).font(PoruchFont.ticket(21, .headline)).multilineTextAlignment(.leading)
+                Text(offer.sourceName).font(PoruchFont.button).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 PoruchIcon(glyph: PoruchIcons.chevronRight, size: 18)
             }

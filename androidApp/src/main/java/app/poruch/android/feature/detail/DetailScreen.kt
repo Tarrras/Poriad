@@ -372,7 +372,7 @@ private fun BarSummary(event: Event, state: DetailState, onIntent: (DetailIntent
             ).semantics(mergeDescendants = true) {}.heightIn(min = 44.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
         ) {
-            title?.let { Text(it, style = heavy(24f, 26f), color = colors.ink) }
+            title?.let { Text(it, style = heavy(22f, 24f), color = colors.ink) }
             // «Подію скасовано» вже у великому слові — двічі не пишемо.
             if (sub.isNotEmpty() && sub != title) Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                 val ink = if (event.isCalledOff) colors.danger else colors.inkSecondary
