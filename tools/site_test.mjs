@@ -212,6 +212,16 @@ assert.equal(sourceNote({ origin: "import", source_name: "Instagram", canonical_
   assert.equal(new Set(ids).size, ids.length, "двічі той самий id");
 }
 
+// ---- /app: комп’ютер лишається на сторінці з кодом і сторами. Колись звідси вело на якір лендингу, якого вже не було.
+{
+  const { readFileSync } = await import("node:fs");
+  const read = (path) => readFileSync(new URL(`../site/${path}`, import.meta.url), "utf8");
+  const targets = [...read("js/app.js").matchAll(/location\.replace\(([^\n]*)/g)].map((m) => m[1]);
+  assert.ok(targets.length === 2 && targets[0].startsWith('"https://apps.apple.com/') && targets[1].startsWith("m.playUrl(ct)"), "/app веде лише в стори");
+  assert.match(read("app.html"), /<h1.*data-store href="https:\/\/apps\.apple\.com.*<span data-qr>/s);
+  assert.equal(read("index.html").match(/href="app\?from=site"/g).length, 3, "кнопки сайту мають мітку сайту, а не QR");
+}
+
 // ---- День на головній: заголовок називає той день, чиї події під ним (js/program.js).
 {
   const { tonight, dayProgram, dayWord } = await import("../site/js/program.js");

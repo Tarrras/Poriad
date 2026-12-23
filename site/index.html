@@ -10,7 +10,7 @@
 <meta property="og:locale" content="uk_UA">
 <meta property="og:title" content="Куди піти сьогодні: афіша міста на мапі">
 <meta property="og:description" content="Концерти, театр, стендап і зустрічі у Києві, Львові, Одесі, Дніпрі й Харкові. Оновлюємо щодня.">
-<meta property="og:image" content="https://poriad.app/img/og.png?v=54">
+<meta property="og:image" content="https://poriad.app/img/og.png?v=55">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Куди піти сьогодні. Афіша Києва, Львова, Одеси, Дніпра й Харкова на мапі.">
@@ -22,14 +22,14 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://poriad.app/#org","name":"Поряд","alternateName":"Poriad","url":"https://poriad.app/","logo":"https://poriad.app/icon.png","email":"hello@poriad.app","areaServed":["Київ","Львів","Одеса","Дніпро","Харків"]},{"@type":"WebSite","@id":"https://poriad.app/#site","name":"Поряд","alternateName":"Poriad","url":"https://poriad.app/","inLanguage":"uk","publisher":{"@id":"https://poriad.app/#org"}},{"@type":"MobileApplication","name":"Поряд","operatingSystem":"iOS 17, Android 8","applicationCategory":"LifestyleApplication","inLanguage":"uk","installUrl":"https://poriad.app/app","offers":{"@type":"Offer","price":"0","priceCurrency":"UAH"},"publisher":{"@id":"https://poriad.app/#org"}}]}</script>
 <link rel="preconnect" href="https://tzdogzdvctlumsqlqskr.supabase.co" crossorigin>
 <link rel="preload" href="fonts/source-serif-4-display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=54">
-<link rel="stylesheet" href="web.css?v=54">
-<link rel="stylesheet" href="home.css?v=54">
-<link rel="stylesheet" href="film.css?v=54">
+<link rel="stylesheet" href="tokens.css?v=55">
+<link rel="stylesheet" href="web.css?v=55">
+<link rel="stylesheet" href="home.css?v=55">
+<link rel="stylesheet" href="film.css?v=55">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script src="js/boot.js?v=54"></script>
-<script type="module" src="js/home.js?v=54"></script>
+<script src="js/boot.js?v=55"></script>
+<script type="module" src="js/home.js?v=55"></script>
 </head>
 <body class="week-page skyline dusk">
 <!-- Головна (DESIGN.md, «Сайт»): вечір, тому завжди темна тема. Живі дані Києва між мітками ssr: вставляє воркер (homeRoute), щоб пошуковик бачив події в
@@ -41,7 +41,7 @@
     <a href="organizatoram">Організаторам</a>
   </nav>
   <a class="get quiet" href="#podiia" data-start>Створити подію</a>
-  <a class="get" href="app">Застосунок</a>
+  <a class="get" href="app?from=site">Застосунок</a>
 </header>
 <main>
 <!-- «Один вечір» (docs/design-live.md): один безперервний кадр. Прокрутка рухає час, предмети ставить js/evening.js, а всі слова
@@ -53,7 +53,7 @@
   <div class="beat b-hero" data-beat="-1,.6"><div>
     <h1><span class="nw">Досить <em data-mess>гадати</em>,</span> <span class="nw">куди піти <span data-city-at>у</span> <button class="city" type="button" popovertarget="cities" aria-haspopup="true" data-city-name="in">Києві</button></span></h1>
     <p>Не&nbsp;збирайте вечір по&nbsp;сайтах, каналах і&nbsp;сторіз. <b data-count><!--ssr:count-->Сотні подій<!--/ssr--></b> на&nbsp;сім днів уже на&nbsp;одній мапі.</p>
-    <div class="acts"><a class="cta pop" href="app"><span>Завантажити<span class="far"> застосунок</span></span></a><button class="cta pop alt" type="button" data-play><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.2v7.6l6-3.8z"/></svg>Як це працює</button></div>
+    <div class="acts"><a class="cta pop" href="app?from=site"><span>Завантажити<span class="far"> застосунок</span></span></a><button class="cta pop alt" type="button" data-play><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.2v7.6l6-3.8z"/></svg>Як це працює</button></div>
     <ul class="ticks"><li>Безкоштовно й&nbsp;без реклами</li><li>Афіша без&nbsp;входу</li></ul>
   </div></div>
   <div class="beat" data-beat="1.05,2.15"><div>
@@ -78,7 +78,7 @@
   </div></div>
   <div class="beat b-all" data-beat="9.55,99"><div>
     <h2>Решту <em>клопоту</em> бере на&nbsp;себе застосунок</h2>
-    <div class="acts"><a class="cta pop" href="app">Завантажити застосунок</a></div>
+    <div class="acts"><a class="cta pop" href="app?from=site">Завантажити застосунок</a></div>
     <ul class="cans">
       <li data-can="follow" data-g="music"><h3>Стежити за&nbsp;артистом</h3><p>Скажемо, щойно з’явиться нова дата</p></li>
       <li data-can="queue" data-g="games"><h3>Черга</h3><p>Місце звільнилося, і&nbsp;воно вже ваше</p></li>

@@ -1,24 +1,36 @@
 <!doctype html>
-<html lang="uk">
+<html lang="uk" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Завантажити «Поряд»</title>
 <meta name="robots" content="noindex">
-<!-- Куди веде QR-код сайту (poriad.app/app): одразу в стор телефона, на комп’ютері — на лендинг. -->
-<script src="js/app.js?v=54"></script>
-<link rel="stylesheet" href="tokens.css?v=54">
-<link rel="stylesheet" href="style.css?v=54">
+<meta name="theme-color" content="#2B1E4F">
+<!-- Куди ведуть QR-код і всі кнопки «Завантажити»: телефон js/app.js одразу відправляє в стор, на комп’ютері видно цю сторінку. -->
+<script src="js/app.js?v=55"></script>
+<link rel="preload" href="fonts/source-serif-4-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tokens.css?v=55">
+<link rel="stylesheet" href="web.css?v=55">
+<link rel="stylesheet" href="home.css?v=55">
+<link rel="stylesheet" href="film.css?v=55">
 <link rel="icon" href="icon.png">
 </head>
-<body>
-<header class="hero"><div class="wrap"><a class="brand" href="./"><img src="icon.png" alt=""><b>Поряд</b></a></div></header>
-<main><div class="wrap">
-  <h1>Завантажити «Поряд»</h1>
-  <div class="row">
-    <a class="pill" href="https://apps.apple.com/app/apple-store/id6813543772?pt=129478154&amp;ct=qr&amp;mt=8">App Store</a>
-    <a class="pill ghost" href="./">Афіша на сайті</a>
+<body class="week-page skyline dusk aloft get-app">
+<header class="bar">
+  <a class="brand" href="./"><img src="icon.png" alt="">Поряд</a>
+  <nav aria-label="Розділи">
+    <a href="afisha.html">Афіша</a>
+    <a href="organizatoram">Організаторам</a>
+  </nav>
+</header>
+<main>
+<section class="fin">
+  <div class="fin-say">
+    <h1 class="l-h2">Завантажте «Поряд» <span class="nw">на&nbsp;<em>телефон</em></span></h1>
+    <p class="l-text"><span class="scan">Наведіть камеру на&nbsp;код, і&nbsp;телефон сам відкриє потрібний магазин. </span>Безкоштовно й&nbsp;без реклами.</p>
+    <div class="stores"><a class="store" data-store href="https://apps.apple.com/app/apple-store/id6813543772?pt=129478154&amp;ct=qr&amp;mt=8"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-apple"/></svg><span><small>Завантажити в</small>App Store</span></a><span data-qr></span></div>
   </div>
-</div></main>
+</section>
+</main>
 </body>
 </html>

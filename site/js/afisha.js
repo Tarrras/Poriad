@@ -1,8 +1,8 @@
 // Веб-афіша — режим перегляду: місто, дати, категорії, пошук, сітка з довантаженням і мапа.
 // Стан — у адресі (?city=&when=&cat=&q=&view=&e=), тож будь-який вигляд можна надіслати посиланням.
-import { discover, fold, soonFirst, tierFirst, inWhen, onMap, CITIES, cityOf, CATEGORIES, CATEGORY_COLORS, WHEN, plural, EVENTS, httpsOrNull, mapStyle, displayTitle, cardTitle, timeOf, esc } from "./poriad.js?v=54";
-import { scene, alive } from "./live.js?v=54";
-import { ensureCards, remember, poster, heroCard, skeletons, bindCards, openEvent, reveal, bindLocks, savedCity, icon, stubTile, isIOS } from "./ui.js?v=54";
+import { discover, fold, soonFirst, tierFirst, inWhen, onMap, CITIES, cityOf, CATEGORIES, CATEGORY_COLORS, WHEN, plural, EVENTS, httpsOrNull, mapStyle, displayTitle, cardTitle, timeOf, esc } from "./poriad.js?v=55";
+import { scene, alive } from "./live.js?v=55";
+import { ensureCards, remember, poster, heroCard, skeletons, bindCards, openEvent, reveal, bindLocks, savedCity, icon, stubTile, isIOS } from "./ui.js?v=55";
 
 bindLocks();
 
