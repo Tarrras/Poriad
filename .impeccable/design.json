@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-15T10:25:32+00:00",
+  "generatedAt": "2026-12-23T15:07:41+00:00",
   "title": "Design System: Поряд",
   "extensions": {
     "colorMeta": {
@@ -1127,6 +1127,51 @@
           "#A9A2AA",
           "#CCC7CD",
           "#F0EDF1"
+        ]
+      },
+      "cat-cinema": {
+        "role": "tertiary",
+        "displayName": "Cat cinema",
+        "canonical": "#A6308A",
+        "tonalRamp": [
+          "#1B0014",
+          "#440336",
+          "#6E165A",
+          "#9C2A82",
+          "#BB59A0",
+          "#D686BE",
+          "#F0B3DC",
+          "#FFE6F6"
+        ]
+      },
+      "cat-cinema-stub": {
+        "role": "tertiary",
+        "displayName": "Cat cinema stub",
+        "canonical": "#922A79",
+        "tonalRamp": [
+          "#1B0014",
+          "#410934",
+          "#6B1E58",
+          "#97337E",
+          "#B75E9D",
+          "#D28ABC",
+          "#ECB6DA",
+          "#FFE6F6"
+        ]
+      },
+      "cat-cinema-wash": {
+        "role": "tertiary",
+        "displayName": "Cat cinema wash",
+        "canonical": "#F6E5F1",
+        "tonalRamp": [
+          "#0E0A0D",
+          "#2A2228",
+          "#493E46",
+          "#6A5C66",
+          "#8B7E87",
+          "#ACA1A9",
+          "#CEC6CC",
+          "#F2EDF0"
         ]
       },
       "cat-unknown": {
