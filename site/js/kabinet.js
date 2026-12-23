@@ -3,15 +3,15 @@
 // організатора. Вхід (Google або пошта з паролем, docs/web-auth.md) — auth.js, дані —
 // ті самі функції бази, що в застосунку; сторінка перевіряє лише очевидне, решту каже сервер. Чисті правила вгорі (дати,
 // тривалість, медіа, текст для Threads) перевіряє `node tools/kabinet_test.mjs`; DOM — нижче, лише в браузері.
-import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, payWhen, PAY_ONLINE_FINE, price, stubParts, linkify, lockedAddressText, track, offerFacts, offerPeople, nightDay, nightTime, nightTerms } from "./poriad.js?v=58";
-import { threadFeed, composer, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=58";
-import { alive, still } from "./live.js?v=58";
-import { sky } from "./sky.js?v=58";
-import { parseEvent } from "./announce.js?v=58";
-import { loadLibre } from "./city.js?v=58";
-import { addressAt, findAddress } from "./geo.js?v=58";
+import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, PAY_ONLINE_FINE, eventCard, cardRow, aboutHtml, track, offerFacts, offerPeople, nightDay, nightTime, nightTerms } from "./poriad.js?v=59";
+import { threadFeed, composer, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=59";
+import { alive, still } from "./live.js?v=59";
+import { sky } from "./sky.js?v=59";
+import { parseEvent } from "./announce.js?v=59";
+import { loadLibre } from "./city.js?v=59";
+import { addressAt, findAddress } from "./geo.js?v=59";
 import { session, verifyCode, google, completeRedirect, rpc, upload, signOut, inAppBrowser, browserLink, signInWithPassword, signUp, resendSignup,
-  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=58";
+  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=59";
 
 // ---- Дати. Усі п'ять міст в одному поясі; подія з іншим поясом (з застосунку) редагується у своєму.
 export const TZ = "Europe/Kyiv";
@@ -166,7 +166,7 @@ export function priceProblem(price) {
 export const priceParam = (price) => String(price ?? "").trim() ? Math.round(Number(price)) : 0;
 
 // ---- «Пост для Threads» (1.5) — у poriad.js: той самий текст ділить і сторінка події (1.6).
-export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=58";
+export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=59";
 
 // ---- Анімації публікації (1.6, design/lottie/LICENSES.md): корінець запечений кольором музики — фарбуємо в жанр.
 const MUSIC_STUB = [0x60, 0x41, 0xb1].map((v) => v / 255);
@@ -3143,37 +3143,29 @@ function moveEnd() {
 
 const longDay = (date, options) => new Intl.DateTimeFormat("uk-UA", { timeZone: "UTC", ...options }).format(new Date(`${date}T12:00:00Z`));
 /**
- * Сторінка гостя з чернетки: ті самі слова й розмітка, що друкує worker/index.mjs eventPage (tools/kabinet_test.mjs їх
- * звіряє). Чого в чернетці ще нема — сірим `lacks`, а не вигаданим значенням.
+ * Сторінка гостя з чернетки: слова й розмітку картки складає той самий eventCard, що й у worker/index.mjs eventPage
+ * (tools/kabinet_test.mjs їх звіряє). Чого в чернетці ще нема — сірим `lacks`, а не вигаданим значенням.
  */
 export function guestLook(d, { name = "", now = new Date() } = {}) {
   const lacks = (text) => `<i class="lacks">${text}</i>`;
   const how = d.how ?? "signup", room = how === "signup", tz = d.tz || TZ, cost = d.paid && !priceProblem(d.price) ? priceParam(d.price) : 0;
   const online = room && payPlan(cost, payOnlineOn && d.payOnline).online, category = CATEGORIES[d.category] ? d.category : null;
-  const e = { origin: room ? "community" : "partner", starts_at: instant(d.startDate, d.startTime, tz), ends_at: instant(d.endDate, d.endTime, tz), time_zone: tz,
+  const locked = room && d.addressHidden, starts = instant(d.startDate, d.startTime, tz);
+  const e = { origin: room ? "community" : "partner", title: d.title.trim(), description: d.description.trim(), starts_at: starts ?? now.toISOString(), ends_at: starts && instant(d.endDate, d.endTime, tz), time_zone: tz,
+    city: d.city, address: locked ? null : d.address.trim(), address_hidden: locked, organizer_name: name, min_age: Math.round(+d.minAge || 18),
+    capacity: room && +d.capacity > 0 ? Math.round(+d.capacity) : null, attendee_count: 0, artists: d.lineup ?? [], canonical_url: how === "tickets",
     price_min: cost || null, is_free: how === "open" && !d.paid, pay_online: online, prepay: room && !online && Boolean(d.prepay), approval_required: room && (d.approval || online) };
-  const address = d.address.trim(), locked = room && d.addressHidden, title = displayTitle(d.title.trim());
-  const place = locked ? d.city : address && d.city && address.includes(d.city) ? address : [d.city, address].filter(Boolean).join(", ");
-  const paid = price(e), spots = room && +d.capacity > 0 ? `0 з ${Math.round(+d.capacity)}` : null;
+  const card = eventCard(e, { now, tag: "h2", lacks, ask: room ? cardRow({ icon: "chat", title: "Запитати організатора", tag: "button", attrs: "data-ask" }) : "" });
   const day = d.startDate ? longDay(d.startDate, { day: "numeric", month: "long" }) : "";
-  const [time, date] = e.starts_at ? stubParts(e, now) : ["––:––", day.toUpperCase() || "ДАТА"];
-  const facts = [
-    ["Коли", e.starts_at ? esc(overline(e, now, true)) : lacks(day ? `${day}, о котрій?` : "Ще без дати")],
-    ["Де", address || locked ? esc(place.split(", ")[0]) : lacks("Ще без адреси"), locked ? lockedAddressText(e) : address ? place : null],
-    ...(spots ? [["Учасники", spots]] : []),
-    ...(!spots || (room && paid) ? [["Ціна", paid ? esc(paid) : d.paid ? lacks("Яка ціна?") : "Уточнюйте", room && paid ? payWhen(e) : null]] : []),
-    ["Організовує", esc(name || "Організатор")],
-  ];
+  const lineup = e.artists.map((a) => `<span class="chip">${esc(a.name)}</span>`).join("");
   return {
-    category, time, date, title: title ? esc(title) : lacks("Назва події"), long: title.length > 64,
-    facts: facts.map(([label, value, sub]) => `<div><span class="overline">${label}</span><b>${value}</b>${sub && esc(sub) !== value ? `<small>${esc(sub)}</small>` : ""}</div>`).join(""),
-    stub: `<span class="kind">${category ? ui?.icon(category) ?? "" : ""}${category ? esc(CATEGORIES[category]) : "Жанр"}</span><small>${room ? "Від людей" : "Афіша"} · ${Math.round(+d.minAge || 18)}+</small>`,
-    fine: online ? PAY_ONLINE_FINE : e.approval_required ? "Участь за підтвердженням організатора." : "",
-    lineup: (d.lineup ?? []).map((a) => `<span class="chip">${esc(a.name)}</span>`).join(""),
-    text: d.description.trim() ? linkify(d.description.trim()) : lacks("Тут буде опис. Абзаци, списки й посилання лишаться, як у вас."),
-    bar: `<div class="face"><div class="top"><div class="meta">${spots && !paid ? `<small>Учасники</small><span>${spots}</span>` : `<small>Ціна${room && paid ? ` · ${payWay(e)}` : ""}</small><span>${esc(paid ?? "Уточнюйте")}</span>`}</div>
-      ${how === "open" ? `<p class="closed">Вхід без запису</p>` : `<span class="btn primary">${how === "tickets" ? "Квитки" : "Йду"}</span>`}</div></div>
-      <div class="stub"><b class="t">${esc(time)}</b><small>${esc(date)}</small></div>`,
+    category, face: card.face, genre: category ? esc(CATEGORIES[category]) : "Жанр",
+    stub: `<b>${starts ? card.when : lacks(day ? `${day}, о котрій?` : "Ще без дати")}</b><span class="till">${card.till}</span>`,
+    start: `${card.chips}${card.about}`, rows: card.rows,
+    about: `${aboutHtml(e)}${lineup ? `<h3>Хто виступає</h3><div class="artist-chips">${lineup}</div>` : ""}`,
+    fine: online ? esc(PAY_ONLINE_FINE) : "",
+    bar: `<div class="say"><b>${d.paid && !cost ? lacks("Яка ціна?") : card.word}</b>${card.note ? `<p>${card.note}</p>` : ""}</div>
+      ${how === "open" ? `<p class="closed">Вхід без запису</p>` : `<span class="btn primary">${how === "tickets" ? "Купити квиток" : "Йду"}</span>`}`,
   };
 }
 const looked = new Map(); // міняємо лише те, що справді інше: інакше від кожної літери блимало б усе
@@ -3185,8 +3177,8 @@ function look(name, html, box = $(`[data-look-${name}]`)) {
 /** Сторінка довша за рамку: кнопка веде до опису й назад до квитка. */
 const lookScroll = (about) => $("[data-look-page]").scrollTo({ top: about ? $("[data-look-about]").offsetTop - 12 : 0, behavior: still ? "auto" : "smooth" });
 function lookDown() {
-  const page = $("[data-look-page]"), button = $("[data-look-down]"), down = $("[data-look-about]").offsetTop > page.scrollTop + page.clientHeight - 180;
-  button.hidden = page.scrollHeight <= page.clientHeight + 1;
+  const page = $("[data-look-page]"), button = $("[data-look-down]"), about = $("[data-look-about]"), down = about.offsetTop > page.scrollTop + page.clientHeight - 180;
+  button.hidden = about.hidden || page.scrollHeight <= page.clientHeight + 1;
   button.classList.toggle("up", !down);
   button.firstElementChild.textContent = down ? "До опису" : "Нагору";
 }
@@ -3196,16 +3188,13 @@ const postText = () => cleanText($("[data-announce]").value).trim();
 function preview() {
   const editor = $("[data-view=editor]"), text = editor.dataset.step === "post" ? postText() : "";
   const d = text ? { ...draft(), ...fromPost(text, newest(own)).draft } : draft();
-  const l = guestLook(d, { name: cardName() }), cat = `cat-${l.category ?? "none"}`;
+  const l = guestLook(d, { name: cardName() }), cat = l.category ?? "none";
   editor.classList.toggle("started", Boolean(text || media.length));
-  for (const el of [$("[data-look-ticket]"), $("[data-look-bar]")]) { el.className = `${el.className.replace(/\s*cat-\w+/, "")} ${cat}`; }
-  $("[data-look-title]").classList.toggle("long", l.long);
-  for (const name of ["title", "facts", "stub", "text", "bar"]) look(name, l[name]);
-  look("fine", l.fine);
-  $("[data-look-fine]").hidden = !l.fine;
-  look("lineup", l.lineup && `<h2>Хто виступає</h2><div class="artist-chips">${l.lineup}</div>`);
-  $("[data-look-lineup]").hidden = !l.lineup;
-  $("[data-peek]").className = $("[data-peek]").className.replace(/g-\w+/, `g-${l.category ?? "none"}`);
+  $("[data-look-page]").className = $("[data-look-page]").className.replace(/ g-\w+ cat-\w+|$/, ` g-${cat} cat-${cat}`);
+  look("glyph", l.category ? ui.icon(l.category, "glyph") : "");
+  for (const name of ["face", "genre", "stub", "start", "rows", "bar"]) look(name, l[name]);
+  for (const name of ["fine", "about"]) { look(name, l[name]); $(`[data-look-${name}]`).hidden = !l[name]; }
+  $("[data-peek]").className = $("[data-peek]").className.replace(/g-\w+/, `g-${cat}`);
   $("[data-peek-time]").textContent = d.startTime || "––:––";
   $("[data-end-label]").textContent = d.endTime ? `${d.endDate && d.endDate !== d.startDate ? `${longDay(d.endDate, { day: "numeric", month: "long" })}, ` : "о "}${d.endTime}` : "";
   for (const day of $$("[data-days] [data-day]")) day.setAttribute("aria-pressed", String(day.dataset.day === d.startDate));
@@ -3239,7 +3228,7 @@ function renderMedia() {
   strip.hidden = !shots.length;
   strip.classList.toggle("many", shots.length > 1);
   look("media", shots.length ? `<div class="slides" tabindex="0" role="group" aria-label="Фото й відео">${shots.map(({ video, src }) =>
-    `<div class="pic">${src ? `<img class="fill" src="${esc(src)}" alt=""><img src="${esc(src)}" alt="">` : ""}${video ? play : ""}</div>`).join("")}</div>` : "");
+    `<div class="pic">${src ? `<img src="${esc(src)}" alt="">` : ""}${video ? play : ""}</div>`).join("")}</div>` : "");
 }
 
 const once = (el, name) => new Promise((resolve, reject) => {
@@ -4251,7 +4240,7 @@ function setupScenes() {
 }
 
 async function start() {
-  ui = await import("./ui.js?v=58");
+  ui = await import("./ui.js?v=59");
   window.poriadReady = true;
   setupAuth();
   setupAccount();

@@ -1,6 +1,7 @@
 // Правила сайту, що мають збігатися із застосунком: node tools/site_test.mjs
 import assert from "node:assert/strict";
-import { displayTitle, overline, inWhen, fold, soonFirst, tierFirst, otherDays, plural, EVENTS, price, qrPath, icsFile, googleCalendarUrl, SUPABASE, onMap, addressLocked, sourceNote } from "../site/js/poriad.js";
+import { displayTitle, overline, inWhen, fold, soonFirst, tierFirst, otherDays, plural, EVENTS, price, qrPath, icsFile, googleCalendarUrl, SUPABASE, onMap, addressLocked, sourceNote,
+  cardWhen, cardUntil, cardText, aboutHtml, street, shownDescription, seatWords, nearWords, eventCard, similar } from "../site/js/poriad.js";
 
 // Проєкт Supabase: node-скрипти й poriad.app — prod, локальний сайт, емулятор і LAN — dev (кожен ?host — окремий
 // екземпляр модуля).
@@ -241,3 +242,63 @@ assert.equal(sourceNote({ origin: "import", source_name: "Instagram", canonical_
   assert.deepEqual(["24", "25", "26", "29"].map((d) => dayWord(at("д", `2026-12-${d}T18:00:00+02:00`), d === "29" ? new Date("2026-12-23T12:00:00+02:00") : now)), ["в четвер", "в п’ятницю", "в суботу", "у вівторок"]);
   assert.deepEqual([dayProgram(wed, now).label, dayProgram(wed, now).all, dayProgram(wed.slice(1), now).label], ["Завтра ввечері", 2, "Завтра"], "одна вечірня подія — показуємо весь день");
 }
+
+// Картка події — ті самі випадки, що EventCardRulesTest і SimilarRulesTest (core/domain).
+{
+  const event = (extra = {}) => ({ id: "e", title: "Сороміцько", description: "", city: "Київ", address: "", category: "standup", origin: "import",
+    starts_at: "2026-12-22T17:00:00Z", ends_at: "2026-12-22T19:00:00Z", time_zone: "Europe/Kyiv", ...extra });
+  const long = "слово ".repeat(40), shown = shownDescription(event({ description: long }));
+  assert.ok(shown.length <= 201 && shown.endsWith("…"), "чужий опис — лише початок");
+  assert.equal(shownDescription(event({ description: long, origin: "community" })), long.trim(), "свій — увесь");
+  for (const [extra, lead, text] of [
+    [{ description: "Історик розповість про різдвяну страву ім. Шевченка. Потім скуштуємо." }, "Історик розповість про різдвяну страву ім. Шевченка", "Потім скуштуємо."],
+    [{ description: "Лялькова казка на сорок хвилин. Після вистави діти малюють.", blurb: "Казка" }, "Казка", "Лялькова казка на сорок хвилин. Після вистави діти малюють."],
+    [{ description: "Лялькова казка на сорок хвилин." }, "Лялькова казка на сорок хвилин", ""],
+    [{ description: long }, "", shown],
+    [{}, "", ""],
+  ]) assert.deepEqual(cardText(event(extra)), { lead, text }, JSON.stringify(extra).slice(0, 80));
+  const copy = "Сороміцько! — стендап, 22 грудня о 19:00, Будинок Кіно, Київ.", titled = { description: copy, title: "Сороміцько!" };
+  assert.deepEqual(cardText(event(titled)), { lead: "", text: copy }, "опис, що лише повторює назву, великим не читається");
+  assert.deepEqual(cardText(event({ ...titled, blurb: "Казка" })), { lead: "Казка", text: "" });
+  assert.equal(cardText(event({ ...titled, pitch: "Вечір відвертих історій." })).lead, "Вечір відвертих історій");
+
+  assert.equal(aboutHtml(event({ description: "Казка-шоу для родини.\n\nТривалість — <b>година</b>." })),
+    '<p class="description lead">Казка-шоу для родини.</p><p class="description">Тривалість — &lt;b&gt;година&lt;/b&gt;.</p>');
+  assert.ok(!aboutHtml(event({ description: "Квитки: https://concert.ua/x\nРешта." })).includes("lead"), "рядок з посиланням не виділяємо");
+  assert.ok(!aboutHtml(event({ description: long })).includes("lead"));
+  assert.equal(aboutHtml(event()), "");
+
+  for (const [address, line] of [["Будинок Кіно, вул. Саксаганського, 6, Київ", "Саксаганського, 6"], ["MODI Art and Wine Gallery, Мала Житомирська, 17, Київ", "Мала Житомирська, 17"],
+    ["Театр на Подолі, Андріївський узвіз, 20-Б, Київ", "Андріївський узвіз, 20-Б"], ["ВДНГ, павільйон 1, пр-т Академіка Глушкова, 1, Київ", "пр-т Академіка Глушкова, 1"],
+    ["Будинок офіцерів, вул.Грушевського 30/1, Київ", "Грушевського 30/1"], ["вул. Ярославська, 12", "Ярославська, 12"], ["МЦКМ, Київ", null], ["", null]]) assert.equal(street(event({ address })), line, address);
+
+  const at = new Date("2026-12-21T10:00:00Z"), own = { origin: "community" };
+  assert.deepEqual([cardWhen(event(), at), cardUntil(event(), at), cardUntil(event(own), at)], ["Завтра, 19:00", "", "до 21:00"], "кінець одноденного імпорту вигаданий — не показуємо");
+  assert.equal(cardUntil(event({ ends_at: "2026-12-30T17:00:00Z" }), at), "до 30 грудня", "виставка каже свій строк");
+  assert.equal(cardWhen(event(), new Date("2026-12-22T10:00:00Z")), "Сьогодні, 19:00");
+  assert.equal(cardWhen(event(), new Date("2026-12-22T18:00:00Z")), "Триває зараз");
+  assert.equal(cardWhen(event({ ends_at: "2026-12-30T17:00:00Z" }), new Date("2026-12-23T10:00:00Z")), "До 30 грудня");
+  assert.equal(cardWhen(event(), new Date("2026-12-15T10:00:00Z")), "Вт, 22 грудня, 19:00");
+
+  assert.deepEqual(seatWords({ capacity: 8, attendee_count: 5 }), { line: "5 з 8 місць", free: "ще 3 вільні", left: "Вільних місць: 3" });
+  assert.equal(seatWords({ capacity: 8, attendee_count: 8 }).free, "далі черга");
+  assert.equal(seatWords({ attendee_count: 5 }), null);
+  const room = event({ ...own, capacity: 8, attendee_count: 5, organizer_name: "Олена" });
+  assert.ok(eventCard(room, { now: at }).rows.includes("ще 3 вільні") && eventCard(room, { now: at }).stamp[0] === "Лишилось 3");
+  for (const closed of [{ past: true }, { cancelled: true }]) {
+    const { rows, stamp } = eventCard(room, { now: at, ...closed });
+    assert.ok(rows.includes("5 з 8 місць") && !rows.includes("вільн") && stamp?.[0] !== "Лишилось 3", `${Object.keys(closed)}: вільних місць не обіцяємо`);
+  }
+  assert.equal(nearWords([{ kind: "metro", distance_m: 66 }, { kind: "shelter", distance_m: 240 }, { kind: "shelter", distance_m: 24 }]), "Укриття за 24 м");
+  assert.equal(nearWords([{ kind: "metro", distance_m: 66 }]), "Метро за 66 м");
+  assert.equal(nearWords(null), "");
+
+  const near = (id, startsAt, category = "standup", title = id) => ({ id, title, category, startsAt });
+  const evening = [near("a", "2026-12-22T18:00:00Z"), near("b", "2026-12-24T17:00:00Z")];
+  assert.deepEqual(similar([...evening, near("e", "2026-12-22T17:00:00Z"), near("copy", "2026-12-23T17:00:00Z", "standup", "Сороміцько!"), near("far", "2026-12-27T17:00:00Z")], event(), at),
+    { title: "Схоже цими днями", ids: ["a", "b"], all: 0 }, "той самий жанр за три дні; сама подія, її повтор і далекі — ні");
+  assert.deepEqual(similar([evening[0], near("m", "2026-12-22T19:00:00Z", "music"), near("day", "2026-12-22T09:00:00Z", "music"), near("kids", "2026-12-22T17:30:00Z", "kids")], event(), at),
+    { title: "Того ж вечора", ids: ["a", "m"], all: 0 }, "жанру замало — що ще того вечора, без дитячого");
+  assert.equal(similar([evening[0]], event(), at), null, "одна подія — не рейка");
+}
+console.log("card ok");

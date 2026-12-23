@@ -11,7 +11,7 @@ const open = eventPage({ ...base, organizer_id: organizer }, now);
 assert.ok(open.includes('<button class="btn primary" type="button" data-join>Йду</button>'));
 assert.ok(open.includes(`<a class="open-app" href="poriad://event/${base.id}">Уже є застосунок? Відкрити</a>`));
 assert.ok(open.includes("Ми <em>нагадаємо</em>") && !open.includes("Приєднатися"), "блок під описом — з новим заголовком");
-assert.ok(open.includes('<script type="module" src="/js/join.js?v=58"></script>'), "скрипт — файлом з того самого домену");
+assert.ok(open.includes('<script type="module" src="/js/join.js?v=59"></script>'), "скрипт — файлом з того самого домену");
 assert.ok(open.includes(`data-event="${base.id}" data-organizer="${organizer}" data-organizer-name="Олена" data-city="Київ"`));
 assert.ok(open.includes("data-follow") && open.includes(`href="/e/${base.id}.ics"`), "«Стежити» й календар");
 assert.ok(open.includes("<h2>Цього тижня в Києві</h2>") && open.includes('href="/afisha/kyiv">Афіша Києва на тиждень'), "«Цього тижня» — лише для п’яти міст");
@@ -39,7 +39,7 @@ for (const [label, event, at] of [
 
 // Імпорт — як був: квитки й нагадування в застосунку, без запису.
 const imported = eventPage({ ...base, origin: "import", canonical_url: "https://concert.ua/x", source_name: "Concert.ua" }, now);
-assert.ok(imported.includes("Квитки на Concert.ua") && imported.includes("Ми <em>нагадаємо</em>"));
+assert.ok(imported.includes(">Купити квиток</a>") && imported.includes("Ми <em>нагадаємо</em>"));
 assert.ok(!imported.includes("join-sheet") && !imported.includes("join.js") && !imported.includes("data-join"));
 
 // Хто чим ділиться (1.6): сторінка однакова для всіх — «Поділитися з другом»; «Поширити анонс» і «Скопіювати посилання»

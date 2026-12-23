@@ -633,24 +633,27 @@ console.log("home ok");
   ];
   for (const [draft, event] of cases) {
     const d = { ...post, ...draft }, l = guestLook(d, { name: "Лесь", now });
-    const page = eventPage({ ...base, image_url: null, approval_required: false, attendee_count: 0, organizer_name: "Лесь", title: post.title, description: post.description.trim(),
+    const page = eventPage({ ...base, image_url: null, approval_required: false, attendee_count: 0, organizer_name: "Лесь", organizer_id: "a2000000-0000-4000-8000-000000000001", title: post.title, description: post.description.trim(),
       category: "games", city: d.city, address: d.address, min_age: 18, starts_at: "2026-12-25T18:00:00Z", ends_at: "2026-12-25T20:00:00Z", ...event }, now);
     const has = (html) => assert.ok(page.includes(html), `${JSON.stringify(draft)}: на сторінці гостя нема «${html}»`);
-    const labels = (html) => [...html.matchAll(/<span class="overline">([^<]+)<\/span><b[^>]*>([^<]+)/g)].map((m) => `${m[1]}: ${m[2].trim()}`);
-    assert.deepEqual(labels(l.facts), labels(page.match(/<div class="facts">[\s\S]*?<p class="stub">/)[0]));
-    for (const [, sub] of l.facts.matchAll(/<small>([^<]+)<\/small>/g)) has(`>${sub}</small>`);
-    has(`<h1>${l.title}</h1>`);
-    has(`<p class="description">${l.text}</p>`);
-    has(l.stub.match(/<small>.*<\/small>/)[0]);
-    has(`<b class="t">${l.time}</b><small>${l.date}</small>`);
-    has(l.bar.match(/<small>[^<]+<\/small>/)[0]);
+    // Рядки картки — ті самі й у тому ж порядку; «Скопіювати посилання» бачить лише організатор на своїй сторінці.
+    const rows = (html) => [...html.replace(/<button[^>]*data-copy-link hidden>[\s\S]*?<\/button>/, "").matchAll(/<span class="txt">([\s\S]*?)<\/span><svg/g)].map((m) => m[1]);
+    assert.ok(rows(l.rows).length >= 2);
+    assert.deepEqual(rows(l.rows), rows(page.match(/<div class="card-rows">[\s\S]*?<div class="card-bar">/)[0]));
+    has(l.face.replaceAll("h2", "h1"));
+    has(`<span class="genre-tag">${l.genre}</span>`);
+    has(l.stub);
+    for (const [line] of l.start.matchAll(/<p[\s\S]*?<\/p>/g)) has(line);
+    has(l.about);
+    has(l.bar.match(/<div class="say">[\s\S]*?<\/div>/)[0]);
+    has(`>${l.bar.match(/<(?:span class="btn primary"|p class="closed")>([^<]+)/)[1]}</`);
     if (l.fine) has(l.fine);
     assert.doesNotMatch(Object.values(l).join(""), /lacks/);
   }
   // Порожній пост нічого не вигадує.
   const empty = guestLook({ ...post, title: "", description: "", category: null, address: "", startDate: "", startTime: "" }, { now });
-  assert.equal([empty.title, empty.text, empty.facts].join("").match(/lacks/g).length, 4);
-  assert.equal(empty.time, "––:––");
-  assert.match(guestLook({ ...post, startTime: "" }, { now }).facts, /25 грудня, о котрій\?/);
+  assert.deepEqual([empty.face, empty.stub, empty.start, empty.rows].map((html) => html.match(/lacks/g)?.length), [1, 1, 1, 1], "назва, коли, опис, адреса");
+  assert.ok(!/\d\d:\d\d/.test(empty.stub), "години не вигадуємо");
+  assert.match(guestLook({ ...post, startTime: "" }, { now }).stub, /25 грудня, о котрій\?/);
 }
 console.log("look ok");

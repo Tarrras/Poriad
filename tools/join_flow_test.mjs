@@ -21,7 +21,7 @@ function element(props = {}) {
   const listeners = {};
   const attrs = {};
   return Object.assign({
-    hidden: false, textContent: "", value: "", disabled: false, required: false, dataset: {}, innerHTML: "",
+    hidden: false, textContent: "", value: "", disabled: false, required: false, dataset: {}, innerHTML: "", classList: { add() {}, remove() {} },
     addEventListener(type, fn) { (listeners[type] ??= []).push(fn); },
     async fire(type) { for (const fn of listeners[type] ?? []) await fn({ target: this, currentTarget: this, preventDefault() {} }); },
     setAttribute(k, v) { attrs[k] = String(v); }, removeAttribute(k) { delete attrs[k]; }, getAttribute(k) { return attrs[k] ?? null; },
@@ -30,7 +30,7 @@ function element(props = {}) {
 }
 
 /**
- * Сторінка події: шторка, кнопка внизу й адреса. `share` — ще «Поділитися з другом» угорі й прихована «Скопіювати
+ * Сторінка події: шторка, картка (кнопка, місця, штамп) й адреса. `share` — ще «Поділитися з другом» угорі й прихована «Скопіювати
  * посилання» (`doc` — що зараз у документі: скрипт підміняє кнопку копією). `ready` — стартова задача start().
  */
 function page({ minAge = 18, maxAge = "", search = "", share = false } = {}) {
@@ -48,21 +48,21 @@ function page({ minAge = 18, maxAge = "", search = "", share = false } = {}) {
     querySelector: $, querySelectorAll: (s) => (s === "[data-step]" ? steps : []),
   });
   const bar = element({ textContent: "Йду" });
-  const spots = element({ textContent: "0 з 6" });
-  const doc = { "[data-join]": bar, ".bar [data-spots]": spots };
+  const seats = Object.fromEntries(["line", "free", "left"].map((key) => [key, element({ dataset: { seats: key } })]));
+  const doc = { "[data-join]": bar, ".card-bar": element(), ".card-ticket [data-going]": element({ hidden: true }) };
   if (share) {
     const original = element({ lastChild: { textContent: "Поділитися з другом" } });
     original.cloneNode = () => element({ lastChild: { textContent: original.lastChild.textContent } });
     original.replaceWith = (next) => { doc["[data-share]"] = next; };
     doc["[data-share]"] = original;
-    doc["[data-copy-link]"] = element({ hidden: true, lastChild: { textContent: "Скопіювати посилання" } });
-    doc["[data-afisha]"] = element();
+    const label = { textContent: "Скопіювати посилання" }; // рядок картки: напис у <b>
+    doc["[data-copy-link]"] = element({ hidden: true, label, querySelector: (s) => (s === "b" ? label : null) });
   }
-  document = { querySelector: (s) => doc[s] ?? null, addEventListener() {}, hidden: false };
+  document = { querySelector: (s) => [doc[s] ?? null].flat()[0], querySelectorAll: (s) => (s === "[data-seats]" ? Object.values(seats) : [doc[s] ?? []].flat()), addEventListener() {}, hidden: false };
   location = { hostname: "poriad.app", origin: "https://poriad.app", pathname: `/e/${ID}`, href: `https://poriad.app/e/${ID}${search}` };
   history = { state: null, replaceState(state, title, url) { location.href = String(url); } };
   const step = () => steps.find((e) => !e.hidden)?.dataset.step;
-  return { sheet, bar, spots, $, step, doc, ready: start(sheet) };
+  return { sheet, bar, seats, $, step, doc, ready: start(sheet) };
 }
 
 /** Фейкова база: маршрут за назвою RPC чи шляхом → [статус, тіло] (можна проміс). `calls` — назви по черзі. */
@@ -103,7 +103,9 @@ assert.deepEqual(calls.slice(0, 3), ["/auth/v1/token", "join_event_web", "event_
 assert.equal(p.step(), "status");
 assert.equal(p.$("[data-title]").textContent, "Ви в списку");
 assert.equal(p.bar.textContent, "Ви в списку");
-assert.equal(p.spots.textContent, "2 з 6", "свіжі місця з бази");
+assert.deepEqual(Object.values(p.seats).map((e) => e.textContent), ["2 з 6 місць", "ще 4 вільні", "Вільних місць: 4"], "свіжі місця з бази");
+assert.equal(p.doc[".card-bar"].getAttribute("data-state"), "approved", "«Йду» стає тоновою");
+assert.ok(!p.doc[".card-ticket [data-going]"].hidden && p.doc[".card-ticket [data-going]"].textContent, "штамп запису — на афіші квитка");
 assert.equal(p.$("[data-google-hint]").hidden, false, "увійшли Google — рядок про Google у застосунку");
 assert.ok(!location.href.includes("code="), "код прибрано з адреси");
 
@@ -290,14 +292,14 @@ backend({ event_details: () => [200, [own]], my_waitlist: () => [200, []], creat
 p = page({ share: true });
 const original = p.doc["[data-share]"];
 // Адреса лише учасникам: кешована сторінка без адреси, а базі організатор чи підтверджений учасник її бачить.
-const note = p.doc["[data-address-hidden]"] = { textContent: "Адресу покажемо, щойно запишетеся" }, route = p.doc["[data-route]"] = { hidden: true };
+const notes = p.doc["[data-address-hidden]"] = [1, 2].map(() => ({ textContent: "Адресу покажемо, щойно запишетеся" })), route = p.doc["[data-route]"] = { hidden: true };
 await p.ready; await flush();
-assert.equal(note.textContent, own.address, "справжня адреса замість обіцянки");
+assert.deepEqual(notes.map((note) => note.textContent), [own.address, own.address], "справжня адреса замість обіцянки — в рядку картки й у шторці місця");
 assert.ok(!route.hidden && route.href.startsWith("https://www.google.com/maps/dir/"), "і маршрут");
 assert.notEqual(p.doc["[data-share]"], original, "кнопку взяв скрипт — без обробника вбудованого");
 assert.equal(p.doc["[data-share]"].lastChild.textContent, "Поширити анонс");
 assert.equal(p.doc["[data-copy-link]"].hidden, false);
-assert.equal(p.doc["[data-afisha]"].hidden, true, "чотири дії в ряд: «Афішу» організатору ховаємо");
+assert.equal(p.doc["[data-share]"].dataset.mode, "promote", "кругла кнопка показує напис: web.css читає data-mode");
 assert.ok(!calls.includes("create_invite"), "організатору запрошення не треба");
 await p.doc["[data-share]"].fire("click"); await flush();
 assert.deepEqual(opened, [[threadsIntent(threadsPost(own)), "_blank", "noopener"]], "Threads з текстом поста");
@@ -306,12 +308,12 @@ assert.ok(clipboard.endsWith(`Запис: poriad.app/e/${ID}`));
 assert.equal(p.doc["[data-share]"].lastChild.textContent, "Текст скопійовано");
 await p.doc["[data-copy-link]"].fire("click"); await flush();
 assert.equal(clipboard, `https://poriad.app/e/${ID}`, "посилання для запису — без ?by=");
-assert.equal(p.doc["[data-copy-link]"].lastChild.textContent, "Посилання скопійовано");
+assert.equal(p.doc["[data-copy-link]"].label.textContent, "Посилання скопійовано");
 // Організатор вийшов — сторінка знову як для гостя.
 await p.$("[data-signout]").fire("click"); await flush();
 assert.equal(p.doc["[data-share]"].lastChild.textContent, "Поділитися з другом");
 assert.equal(p.doc["[data-copy-link]"].hidden, true);
-assert.equal(p.doc["[data-afisha]"].hidden, false);
+assert.equal(p.doc["[data-share]"].dataset.mode, "friend");
 
 // Гість з входом на чужій події — «Поділитися з другом» з особистим ?by=, без «Скопіювати посилання».
 navigator = { userAgent: "test", share: async (data) => { shared = data; } };
@@ -322,7 +324,7 @@ p = page({ share: true });
 await p.ready; await flush();
 assert.equal(p.doc["[data-share]"].lastChild.textContent, "Поділитися з другом");
 assert.equal(p.doc["[data-copy-link]"].hidden, true);
-assert.equal(p.doc["[data-afisha]"].hidden, false);
+assert.equal(p.doc["[data-share]"].dataset.mode, "friend");
 await p.doc["[data-share]"].fire("click");
 assert.equal(shared.url, `https://poriad.app/e/${ID}?by=AbCdEfGhIjKlMnOpQrSt_-`);
 // Сервер не дав токена — звичайне посилання: збій лише знеособлює.

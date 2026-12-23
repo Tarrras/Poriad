@@ -243,6 +243,26 @@ export function overline(card, now = new Date(), long = false) {
   return `${dayLabel(start, tz, now, long)} · ${timeOf(start, tz)}`;
 }
 
+/** Коли — одним рядком на корінці картки події: «Завтра, 19:00», «Сб, 26 грудня, 19:00», «До 30 листопада» (порт `cardWhen`). */
+export function cardWhen(card, now = new Date()) {
+  const tz = card.time_zone || "Europe/Kyiv";
+  const start = new Date(card.starts_at), end = card.ends_at ? new Date(card.ends_at) : null;
+  const plain = (date) => plainDate(date, tz, now).replace(/\s*р\.$/, "");
+  if (end && start <= now && now < end) return end - start > 864e5 ? `До ${plain(end)}` : "Триває зараз";
+  const days = dayNumber(start, tz) - dayNumber(now, tz), ended = (end ?? new Date(+start + 3 * 36e5)) < now;
+  const near = ended ? null : ["Сьогодні", "Завтра"][days];
+  const week = fmt(tz, { weekday: "short" }).format(start);
+  return `${near ?? `${week.charAt(0).toUpperCase()}${week.slice(1)}, ${plain(start)}`}, ${timeOf(start, tz)}`;
+}
+/** «до 21:30» — лише коли кінець справжній: в імпорті одноденної події він вигаданий (порт `Event.endKnown`). */
+export function cardUntil(card, now = new Date()) {
+  const tz = card.time_zone || "Europe/Kyiv";
+  const start = new Date(card.starts_at), end = card.ends_at ? new Date(card.ends_at) : null;
+  if (!end || !(end > start)) return "";
+  if (end - start > 864e5) return start <= now ? "" : `до ${plainDate(end, tz, now).replace(/\s*р\.$/, "")}`;
+  return card.origin === "import" ? "" : `до ${timeOf(end, tz)}`;
+}
+
 /**
  * Друк корінця квитка, порт `stubParts` (iOS DesignSystem.swift): [година, день]. Те, що йде, — «ЗАРАЗ / ТРИВАЄ»
  * або «31.10 / ДО» для прокату; минуле — година й дата. `compact` — малий корінець рядка: дата числом.
@@ -693,4 +713,162 @@ export function mapStyle(dark = false) {
       { id: "label-city", type: "symbol", ...src, "source-layer": "place", minzoom: 4, filter: cls("city", "state", "country"), layout: { "text-field": NAME, "text-font": ["Noto Sans Bold"], "text-max-width": 8, "text-size": zoom([[4, 12], [8, 15], [12, 17]]) }, paint: { "text-color": c.label, "text-opacity": zoom([[10.5, 1], [12, 0]]), ...halo(1.4) } },
     ],
   };
+}
+
+// ---- Картка події — та сама, що в застосунку (iosApp Features/Detail: CardTicket, CardSections, CardSheets): сторінка
+// /e/ (worker), шторка афіші (ui.js) і перегляд у кабінеті (kabinet.js). Слова й порядок — тут, місця їх лише розставляють.
+
+const glyph = (name, cls = "ico") => `<svg class="${cls}" aria-hidden="true"><use href="/img/icons.svg#i-${name}"/></svg>`;
+
+const SENTENCE_END = /[.!?…](?=\s|$)/g;
+const letters = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+/** Де закінчується перше речення; «вул.», «ім.» його не закінчують. */
+function firstSentence(text) {
+  for (const { index } of text.matchAll(SENTENCE_END)) {
+    const word = text.slice(0, index).match(/\p{L}*$/u)[0].length;
+    if (index >= 24 && !(word >= 1 && word <= 3)) return index + 1;
+  }
+  return text.length;
+}
+/** Чужий опис — лише початок: авторське право (docs/event-ingestion.md §8), як `Event.displayDescription`. Свій — увесь. */
+export function shownDescription(card) {
+  const text = String(card.description ?? "").trim();
+  return card.origin !== "import" || text.length <= 200 ? text : `${text.slice(0, 200).trimEnd().replace(/[,;—.-]+$/, "")}…`;
+}
+/** Речення «що це» великим і початок решти (порт `EventCardRules.lead` і `snippet`). `lead` порожній — показуємо самий текст. */
+export function cardText(card) {
+  const flat = shownDescription(card).replace(/\s+/g, " ");
+  let excerpt = String(card.pitch ?? "").trim();
+  if (!excerpt) {
+    excerpt = flat;
+    while (/^[^.?!…]*[?!]+(?=\s|$)/.test(excerpt)) excerpt = excerpt.replace(/^[^.?!…]*[?!]+(?=\s|$)\s*/, ""); // зазивання продавця
+    const title = letters(String(card.title ?? ""));
+    if (excerpt === "…" || (title && letters(flat).startsWith(title))) excerpt = "";
+  }
+  const blurb = String(card.blurb ?? "").trim();
+  if (blurb) return { lead: blurb, text: excerpt };
+  const cut = firstSentence(excerpt), lead = excerpt.slice(0, cut).replace(/\.$/, "");
+  return lead && lead.length <= 140 ? { lead, text: excerpt.slice(cut).trim() } : { lead: "", text: excerpt || flat };
+}
+/** Увесь опис для шторки «Про подію»: короткий перший рядок без посилань — виділений (порт `EventCardRules.about`). */
+export function aboutHtml(card) {
+  const text = shownDescription(card);
+  if (!text) return "";
+  const at = text.indexOf("\n"), first = (at < 0 ? text : text.slice(0, at)).trim();
+  const lead = first.length <= 160 && !linkify(first).includes("<a ") ? first : "", rest = lead ? (at < 0 ? "" : text.slice(at).trim()) : text;
+  return `${lead ? `<p class="description lead">${esc(lead)}</p>` : ""}${rest ? `<p class="description">${linkify(rest)}</p>` : ""}`;
+}
+
+const STREET = /^(вул|пр\.|пр-т|просп|пл\.|площа|майдан|бул|бульв|пров|наб)|узвіз|шосе|дорога/i;
+/** «Саксаганського, 6» без закладу, міста й «вул.» (порт `EventCardRules.street`). null — вулиці в адресі нема. */
+export function street(card) {
+  const parts = String(card.address ?? "").split(",").map((part) => part.trim())
+    .filter((part) => part && part.toLowerCase() !== String(card.city ?? "").toLowerCase());
+  const house = parts.findIndex((part) => /^\d/.test(part));
+  const at = house > 0 ? house - 1 : parts.findIndex((part) => STREET.test(part));
+  if (at < 0) return null;
+  return [parts[at].replace(/^(вулиця\s+|вул\.?\s*)/i, ""), house > 0 ? parts[house] : null].filter(Boolean).join(", ");
+}
+
+/** Місця: «5 з 8 місць», «ще 3 вільні», «Вільних місць: 3». null — без обмеження. Свіжі числа підставляє join.js. */
+export function seatWords(card) {
+  const all = Number(card.capacity) || 0, taken = Number(card.attendee_count) || 0, free = Math.max(0, all - taken);
+  if (!all) return null;
+  return { line: `${taken} з ${all} місць`, free: free ? `ще ${plural(free, ["вільне", "вільні", "вільних"])}` : "далі черга",
+    left: free ? `Вільних місць: ${free}` : "Місць немає. Додамо вас, щойно звільниться місце." };
+}
+const seat = (key, words) => `<span data-seats="${key}">${words[key]}</span>`;
+
+/** Живий відлік на корінці — лише в день події (js/live.js); доки його нема, видно «до 21:30». */
+const countdown = (e, when, live) => (live && when.startsWith("Сьогодні") ? `<span class="until" data-until="${esc(e.starts_at)}" aria-hidden="true" hidden></span>` : "");
+/**
+ * Квиток картки: афіша з міткою жанру й штампом, назва, тихий корінець з датою. `card` — з eventCard; `top` — круглі
+ * кнопки й штамп запису, `stub` — чим є корінець: `[тег, атрибути]` календаря чи порожньо, коли додавати нічого.
+ */
+export const cardTicket = (e, card, { category, art, top = "", inviter = "", stamp = card.stamp, stub = null, live = true, off = false }) => {
+  const [tag, attrs] = stub ?? ["div", ""];
+  return `<header class="card-ticket ticket v g-${category} cat-${category}${off ? " off" : ""}">
+    <div class="card-art">${art}<span class="genre-tag">${esc(CATEGORIES[category])}</span>${top}${stamp ? `<b class="stamp ${stamp[1] ?? ""}">${esc(stamp[0])}</b>` : ""}</div>
+    <div class="face">${inviter}${card.face}</div>
+    <${tag} class="stub"${attrs ? ` ${attrs}` : ""}><b>${card.when}</b>${countdown(e, card.when, live)}<span class="till">${card.till}</span>${stub ? glyph("calendar-add") : ""}</${tag}>
+  </header>`;
+};
+/** Рядок картки чи шторки: плитка зі знаком, назва, підпис. Аргументи — готовий безпечний HTML. */
+export const cardRow = ({ icon, title, sub = "", tag = "div", attrs = "", end = tag === "div" ? "" : glyph("chevron", "ico go") }) =>
+  `<${tag} class="card-row"${tag === "button" ? ' type="button"' : ""}${attrs ? ` ${attrs}` : ""}>${icon ? `<i>${glyph(icon)}</i>` : ""}<span class="txt"><b>${title}</b>${sub ? `<small>${sub}</small>` : ""}</span>${end}</${tag}>`;
+export const cardRows = (rows) => (rows.filter(Boolean).length ? `<div class="card-rows">${rows.filter(Boolean).join("")}</div>` : "");
+/** Шторка картки — нативний popover: вміст лишається в HTML, скрипта не треба. Відкриває її `popovertarget` з тим самим id. */
+export const cardSheet = ({ id, category, title, note = "", body }) => `<section class="card-sheet g-${category} cat-${category}" id="${id}" popover role="dialog" aria-labelledby="${id}-title">
+  <header><h2 id="${id}-title">${title}</h2>${note ? `<p>${note}</p>` : ""}<button class="round" type="button" popovertarget="${id}" popovertargetaction="hide" aria-label="Закрити">${glyph("close")}</button></header>
+  <div class="in">${body}</div></section>`;
+
+/**
+ * Слова картки: лице квитка, корінець, обмеження, початок опису, рядки й велике слово панелі дії. `lacks` — кабінет
+ * друкує чернетку: чого ще нема, там сірим, а не вигаданим. `groups` — скільки компаній шукають, `near` — укриття поруч.
+ */
+export function eventCard(e, { now = new Date(), tag = "h1", past = false, cancelled = false, live = !past && !cancelled, sellers = [], groups = 0, near = "", ask = "", lacks = null } = {}) {
+  const room = e.origin === "community", locked = addressLocked(e), seats = room ? seatWords(e) : null;
+  const title = displayTitle(String(e.title ?? "")), cost = price(e), first = String(e.address ?? "").split(",")[0].trim();
+  const place = e.place_name || (locked ? "" : first) || (lacks ? "" : e.city || "");
+  const by = room ? `Збирає ${esc(e.organizer_name || "Організатор")}` : place ? esc(place) : lacks ? lacks("Ще без адреси") : "";
+  const where = locked ? e.city : street(e) || e.address || e.place_name || (lacks ? "" : e.city);
+  const { lead, text } = cardText(e), until = cardUntil(e, now), left = (Number(e.capacity) || 0) - (Number(e.attendee_count) || 0);
+  const scarce = live && seats && e.attendee_count > 0 && left > 0 && left <= Math.max(Math.floor(e.capacity / 5), 3); // Event.isScarce
+  const min = Number(e.min_age) || 0, max = Number(e.max_age) || 0;
+  const age = min && max ? `${min}–${max} років` : min ? `${min}+` : max ? `до ${max} років` : "";
+  const artist = live && !room ? (Array.isArray(e.artists) ? e.artists : []).find((a) => a?.name && a.role !== "host") : null;
+  const note = !live ? "" : room ? (cost && !e.is_free ? `${payWhen(e)} <button class="info" type="button" popovertarget="fact-info" aria-label="Як платити">${glyph("info")}</button><span class="info-pop" id="fact-info" popover>${esc(payNote(e))}</span>`
+    : e.approval_required ? "Організатор підтверджує кожного гостя." : seats ? seat("left", seats) : "")
+    : sellers.length > 1 ? plural(sellers.length, ["продавець", "продавці", "продавців"]) : esc(sellers[0] ?? "");
+  return {
+    face: `<${tag}${title.length > 26 ? ' class="long"' : ""}>${title.trim() ? esc(title) : lacks?.("Назва події") ?? ""}</${tag}>${by ? `<p class="by">${by}</p>` : ""}`,
+    stamp: cancelled ? ["Скасовано", "danger"] : scarce ? [`Лишилось ${left}`] : null,
+    when: esc(cardWhen(e, now)), till: esc(until),
+    chips: age || (room && e.approval_required) ? `<p class="card-chips">${age ? `<span>${age}</span>` : ""}${room && e.approval_required ? `<span>${glyph("lock")}За підтвердженням</span>` : ""}</p>` : "",
+    about: `${lead ? `<p class="lead">${esc(lead)}</p>` : ""}${text ? `<p class="start${lead ? "" : " alone"}">${esc(text)}</p>` : ""}${lead || text ? "" : `<p class="start">${lacks ? lacks("Тут буде опис. Абзаци, списки й посилання лишаться, як у вас.") : "Опису поки немає"}</p>`}`,
+    rows: cardRows([
+      room ? cardRow({ icon: "people", title: seats ? seat("line", seats) : "Хто йде", sub: seats && !past && !cancelled ? seat("free", seats) : e.attendee_count > 0 ? `<span data-seats="count">Учасників: ${Number(e.attendee_count)}</span>` : "", tag: "button", attrs: 'popovertarget="card-people"' })
+        : live ? cardRow({ icon: "people", title: "З ким піти", sub: groups ? `${plural(groups, ["шукає", "шукають", "шукають"])} компанію` : "знайти чи покликати", tag: "button", attrs: groups ? 'popovertarget="card-company"' : 'data-lock="company"' }) : "",
+      cardRow({ icon: "pin", title: where ? esc(where) : lacks?.("Ще без адреси") ?? "Місце", sub: locked ? `<span data-address-hidden>${lockedAddressText(e)}</span>` : near ? esc(near) : where !== e.city ? esc(e.city ?? "") : "", tag: "button", attrs: 'popovertarget="card-place"' }),
+      ask,
+      artist ? cardRow({ icon: "bell", title: title.toLowerCase().includes(artist.name.toLowerCase()) ? "Стежити за артистом" : `Стежити: ${esc(artist.name)}`, tag: "button", attrs: `data-lock="artist" data-name="${esc(artist.name)}"` }) : "",
+    ]),
+    word: esc(cancelled ? "Подію скасовано" : past ? "Подію завершено" : cost ? cost[0].toUpperCase() + cost.slice(1) : room ? "Безкоштовно" : e.canonical_url ? "Ціну вкаже джерело" : "Вхід уточнюйте"),
+    note,
+  };
+}
+
+/** «Укриття за 24 м» чи «Метро за 132 м» — найближче, підписом до місця. */
+export function nearWords(shelters) {
+  const nearest = (Array.isArray(shelters) ? shelters : []).filter((s) => Number(s?.distance_m) > 0).sort((a, b) => (a.kind === "metro") - (b.kind === "metro") || a.distance_m - b.distance_m)[0];
+  return nearest ? `${nearest.kind === "metro" ? "Метро" : "Укриття"} за ${Number(nearest.distance_m)} м` : "";
+}
+
+/**
+ * Рейка «Схоже цими днями» — порт `SimilarRules` (core/domain): той самий жанр за 3 дні довкола, інакше — що ще того ж
+ * вечора чи дня. `entries` — згорнутий індекс міста; повертає { title, ids, all } або null, коли показати нічого.
+ */
+export function similar(entries, event, now = new Date()) {
+  const tz = event.time_zone || "Europe/Kyiv", start = new Date(event.starts_at), anchor = start > now ? start : now;
+  const evening = (date) => Number(timeOf(date, tz).slice(0, 2)) >= 17, own = normTitle(String(event.title ?? ""));
+  const nearest = (a, b) => a.days - b.days || a.gap - b.gap || (a.id < b.id ? -1 : 1);
+  const near = entries.flatMap((entry) => {
+    const sessions = entry.sessions ?? [entry];
+    if (sessions.some((s) => s.id === event.id) || normTitle(entry.title) === own) return [];
+    return sessions.map((s) => ({ id: s.id, category: entry.category, at: new Date(s.startsAt) })).filter((s) => s.at > now)
+      .map((s) => ({ ...s, days: Math.abs(dayNumber(s.at, tz) - dayNumber(anchor, tz)), gap: Math.floor(Math.abs(s.at - anchor) / 6e4) }))
+      .filter((s) => s.days <= 3).sort(nearest).slice(0, 1);
+  }).sort(nearest);
+  const ids = (list) => list.slice(0, 8).map((s) => s.id);
+  const genre = near.filter((s) => s.category === event.category);
+  if (genre.length >= 2) return { title: "Схоже цими днями", ids: ids(genre), all: genre.length > 8 ? entries.filter((e) => e.category === event.category).length : 0 };
+  const late = evening(start), same = near.filter((s) => dayNumber(s.at, tz) === dayNumber(start, tz) && (late && evening(s.at)) === late
+    && (s.category === event.category || s.category !== "kids"));
+  return same.length >= 2 ? { title: late ? "Того ж вечора" : "Того ж дня", ids: ids(same), all: 0 } : null;
+}
+/** Картка рейки: афіша, коли, назва й місце. Посилання справжнє; шторка афіші відкриває подію в собі (`data-id`). */
+export function similarCard(card, now = new Date()) {
+  const category = CATEGORIES[card.category] ? card.category : "social", image = httpsOrNull(card.image_url);
+  return `<a class="card-near g-${category} cat-${category}" href="/e/${esc(card.id)}" data-id="${esc(card.id)}"><span class="art cat-${category}">${glyph(category, "glyph")}${image ? `<img src="${esc(image)}" alt="" loading="lazy" decoding="async" data-photo>` : ""}</span>
+    <small>${esc(cardWhen(card, now))}</small><b>${esc(cardTitle(card))}</b><span class="at">${esc(card.place_name || card.city || "")}</span></a>`;
 }

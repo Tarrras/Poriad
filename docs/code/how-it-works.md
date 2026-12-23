@@ -233,7 +233,8 @@ digest, and the phone plans none itself ([digest-angles.md](../digest-angles.md)
   contains the landing page, web listings, legal pages and the organizer cabinet (`kabinet.html`).
 - **`worker/`** sits in front of the whole `poriad.app/*` domain:
   - adds the CSP and security headers;
-  - renders event pages and venue/artist pages (`/p/`, `/a/`); the latter show the owner's private-event offers
+  - renders event pages (the guest event card of the apps, built by `site/js/poriad.js`; the web listings' side sheet and
+    the cabinet preview use the same builder, see [design-live.md](../design-live.md), «Картка події») and venue/artist pages (`/p/`, `/a/`); the latter show the owner's private-event offers
     from `page_services`, and `site/js/order.js` sends guest requests (`request_service`) after an email-code
     sign-in;
   - serves `/api/week?city=` for the landing: the guest `discover_events` result from the edge cache (refreshed in

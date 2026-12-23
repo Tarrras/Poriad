@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="Поряд">
 <meta property="og:title" content="Ваші події без хаосу">
 <meta property="og:description" content="Опишіть подію реченням і отримайте сторінку із записом, списком гостей і чергою. Безкоштовно, без комісії.">
-<meta property="og:image" content="https://poriad.app/img/og-org.png?v=58">
+<meta property="og:image" content="https://poriad.app/img/og-org.png?v=59">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,13 +18,13 @@
 <meta name="theme-color" content="#F3EEE4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=58">
-<link rel="stylesheet" href="web.css?v=58">
-<link rel="stylesheet" href="home.css?v=58">
-<link rel="stylesheet" href="kabinet.css?v=58">
+<link rel="stylesheet" href="tokens.css?v=59">
+<link rel="stylesheet" href="web.css?v=59">
+<link rel="stylesheet" href="home.css?v=59">
+<link rel="stylesheet" href="kabinet.css?v=59">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script type="module" src="js/kabinet.js?v=58"></script>
+<script type="module" src="js/kabinet.js?v=59"></script>
 </head>
 <body class="kab week-page" data-at="list">
 
@@ -408,17 +408,17 @@
           <p class="pv-url"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-lock"/></svg>poriad.app/e/…</p>
           <button class="kab-look-down" type="button" data-look-down hidden><span>До опису</span><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-chevron"/></svg></button>
         </div>
-        <div class="kab-look-page event-shell" data-look-page tabindex="0" role="region" aria-label="Так подію побачать гості">
-          <header class="cover-big ticket v" data-look-ticket>
-            <div class="art media" data-look-media hidden></div>
-            <h1 role="heading" aria-level="3" data-look-title></h1>
-            <div class="facts" data-look-facts></div>
-            <p class="stub" data-look-stub></p>
+        <div class="kab-look-page event-shell card-page" data-look-page tabindex="0" role="region" aria-label="Так подію побачать гості">
+          <header class="card-ticket ticket v">
+            <div class="card-art"><div class="art" data-look-glyph></div><div class="art media" data-look-media hidden></div><span class="genre-tag" data-look-genre></span></div>
+            <div class="face" data-look-face></div>
+            <div class="stub" data-look-stub></div>
           </header>
+          <div class="card-text" data-look-start></div>
+          <div data-look-rows inert></div>
           <p class="fine" data-look-fine hidden></p>
-          <div class="block" data-look-lineup hidden></div>
-          <div class="block" data-look-about inert><h2>Опис</h2><p class="description" data-look-text></p></div>
-          <div class="bar" inert><div class="ticket" data-look-bar></div></div>
+          <div class="card-text" data-look-about inert hidden></div>
+          <div class="card-bar" data-look-bar inert></div>
         </div>
       </div>
       <div class="kab-dock">
