@@ -29,5 +29,7 @@ assert.equal(parseEvent("Похід 31 лютого о 25:00", now).time, "");
 const draft = seedDraft("Квартирник у суботу о 23:00, 200 грн", "Одеса", now);
 assert.deepEqual([draft.city, draft.startDate, draft.endDate, draft.endTime, draft.paid], ["Одеса", "2026-12-26", "2026-12-27", "01:00", true], "кінець — через дві години, вже завтра");
 assert.ok(!("capacity" in seedDraft("Мафія", "Київ", now)), "без числа місць лишається типове з кабінету");
+assert.equal(seedDraft("Мафія, місць лише 12", "Київ", now).capacity, 12);
+assert.ok(!("capacity" in seedDraft("Чекаємо на людей: 28 грудня о 19:00", "Київ", now)), "дата — не кількість місць");
 assert.ok(isLong("Мафія\nо 19:00") && !isLong("Мафія о 19:00\n"));
 console.log("ok");

@@ -126,6 +126,12 @@ const pricedEvent = { ...event, category: "games", latitude: 50.45, longitude: 3
 assert.equal(eventDraft(pricedEvent).price, "450", "PostgREST може віддати numeric рядком");
 assert.equal(priceParam(eventDraft(pricedEvent).price), 450, "правка шле ту саму ціну");
 assert.equal(priceParam(repeatDraft(pricedEvent).price), 450, "«Повторити» теж");
+{
+  const first = repeatDraft(pricedEvent), later = { ...pricedEvent, id: "next", starts_at: new Date(`${first.startDate}T12:00:00Z`).toISOString() };
+  const days = (Date.parse(repeatDraft(pricedEvent, [pricedEvent, later]).startDate) - Date.parse(first.startDate)) / 864e5;
+  assert.equal(days, 7, "того дня вже є така сама подія — беремо наступний тиждень");
+  assert.equal(repeatDraft(pricedEvent, [{ ...later, title: "Інша" }]).startDate, first.startDate, "інша подія дати не займає");
+}
 assert.equal(eventDraft({ ...pricedEvent, price_min: null }).price, "");
 assert.equal(errorText({ status: 400, code: "INVALID_PRICE" }), PRICE_TEXT);
 
@@ -424,11 +430,7 @@ console.log("kabinet ok");
 }
 // Статистика: рядок тижня й «Хто дивився».
 {
-  const { weekNumbers, reach, seatsHtml } = await import("../site/js/kabinet.js");
-  assert.equal(weekNumbers(null), null);
-  assert.deepEqual(weekNumbers({ followers: 3, followers_week: 1, events: [{ views_week: 10, joined_week: 2 }, { views_week: 1, joined_week: 0 }] }).map((x) => `${x.n} ${x.text}`),
-    ["11 переглядів за тиждень", "2 записи за тиждень", "3 стежать за вами · +1 за тиждень"]);
-  assert.deepEqual(weekNumbers({ followers: 1, followers_week: 0, events: [] }).map((x) => `${x.n} ${x.text}`), ["0 переглядів за тиждень", "0 записів за тиждень", "1 стежить за вами"]);
+  const { reach, seatsHtml } = await import("../site/js/kabinet.js");
   // Місця: через «Поряд», поза ним, вільні; більше, ніж місць, не малюємо; понад 40 — смужка.
   const dots = seatsHtml(5, 2, 6);
   assert.equal([(dots.match(/<i class=on>/g) ?? []).length, (dots.match(/'on off'/g) ?? []).length, (dots.match(/<i><\/i>/g) ?? []).length].join(), "3,2,1");
@@ -517,3 +519,98 @@ console.log("gather ok");
     assert.ok(cy - (STRIP.h * k) / 2 > 100 && cy + (STRIP.h * k) / 2 < SLIDE.h - 100, "хвиля не виходить за слайд");
   }
 }
+
+// Подія з поста (docs/kabinet-2026-12.md): чого нема в тексті — з минулих подій, підписане; дату не вигадуємо ніколи.
+{
+  const { similarEvent, postDraft, sureAddress, partText, againList, readiness } = await import("../site/js/kabinet.js");
+  const now = new Date("2026-12-21T10:00:00Z"); // понеділок
+  const ev = (o) => ({ id: "m", title: "Мафія для своїх", description: "Граємо з ведучим", category: "games", city: "Одеса", address: "Ланжеронівська, 24", latitude: 46.48, longitude: 30.74,
+    starts_at: "2026-12-16T17:00:00Z", ends_at: "2026-12-16T20:00:00Z", time_zone: "Europe/Kyiv", capacity: 12, min_age: 21, price_min: 200, approval_required: true, contact_url: "https://t.me/x", origin: "community", status: "published", ...o });
+  const quiz = ev({ id: "q", title: "Квіз «Свої»", starts_at: "2026-12-19T18:00:00Z", ends_at: "2026-12-19T20:00:00Z", capacity: 40, price_min: null, address: "Грецька, 12", latitude: 46.1, longitude: 30.1, approval_required: false });
+  const past = [quiz, ev({})];
+  assert.equal(similarEvent("Мафія цієї п’ятниці", past).id, "m", "збіг назви важливіший за свіжість");
+  assert.equal(similarEvent("Лекція про вино", past), null);
+
+  const full = postDraft("Мафія в п’ятницю о 20:00, Дерибасівська 5, 15 людей, вхід 250 грн", { city: "Одеса", past, now });
+  assert.deepEqual([full.draft.startDate, full.draft.startTime, full.draft.endTime], ["2026-12-25", "20:00", "23:00"], "тривалість — як минулого разу");
+  assert.deepEqual([full.draft.capacity, full.draft.price, full.draft.paid, full.draft.address, full.draft.placed], [15, "250", true, "Дерибасівська 5", false]);
+  assert.deepEqual([full.from.when, full.from.place, full.from.who], ["з поста", "з поста", "з поста"]);
+
+  const short = postDraft("Мафія в п’ятницю! Чекаємо всіх", { city: "Київ", past, now });
+  assert.deepEqual([short.draft.title, short.draft.startTime, short.draft.capacity, short.draft.price, short.draft.approval, short.draft.minAge], ["Мафія для своїх", "19:00", 12, "200", true, 21]);
+  assert.deepEqual([short.draft.address, short.draft.city, short.draft.lat, short.draft.placed], ["Ланжеронівська, 24", "Одеса", 46.48, true]);
+  assert.equal(short.from.when, "день з поста, година як минулого разу");
+  assert.equal(short.from.place, "як минулого разу");
+  assert.equal(short.from.who, "як минулого разу");
+  assert.deepEqual(short.ask, []);
+  assert.deepEqual(readiness({ ...short.draft, tz: "Europe/Kyiv" }, +now), { about: true, place: true, when: true, who: true }, "пост без деталей уже готовий до публікації");
+
+  const free = postDraft("Мафія в суботу о 18:00, вхід вільний", { city: "Одеса", past, now });
+  assert.deepEqual([free.draft.paid, free.draft.price], [false, ""], "«вхід вільний» сильніший за минулу ціну");
+  assert.equal(free.from.who, "з поста, решта як минулого разу");
+
+  const fresh = postDraft("Лекція про вино 28 грудня о 19:00 на Ланжеронівській 24", { city: "Одеса", past, now });
+  assert.deepEqual([fresh.draft.lat, fresh.draft.placed, fresh.from.place], [46.48, true, "з поста"], "знайома адреса — з точкою, іншим відмінком теж");
+  assert.deepEqual(fresh.ask, ["who"], "ні ціни, ні схожої події — питаємо, а не пишемо «безкоштовно»");
+  assert.equal(postDraft("Лекція про вино, приходьте", { city: "Одеса", past, now }).draft.startDate, undefined, "дати нема — не вигадуємо");
+  assert.equal(postDraft("Лекція про вино о 19:00", { city: "Одеса", past, day: "2026-12-30", now }).draft.startDate, "2026-12-30", "день, обраний у календарі");
+  assert.equal(postDraft("Мафія в п’ятницю, Київ", { city: "Одеса", past, now }).draft.placed, false, "інше місто — старе місце не ставимо");
+  assert.equal(postDraft("Мафія в п’ятницю", { city: "Одеса", past: [ev({ address_hidden: true })], now }).draft.addressHidden, true, "прихована адреса лишається прихованою");
+
+  const server = postDraft("текст", { city: "Одеса", past, now, fields: { title: "Кіновечір", description: "Дивимось кіно разом", category: "art", starts_at: "2026-12-26T18:30", ends_at: "2026-12-26T21:00", place: null, capacity: 30, min_age: null, contact_url: null } });
+  assert.deepEqual([server.draft.title, server.draft.category, server.draft.startTime, server.draft.endTime, server.draft.capacity], ["Кіновечір", "art", "18:30", "21:00", 30]);
+
+  const found = [{ label: "Дерибасівська вулиця, 15", city: "Одеса", lat: 1, lon: 1 }, { label: "Дерибасівська вулиця, 5", city: "Одеса", lat: 2, lon: 2 }];
+  assert.equal(sureAddress(found, "вул. Дерибасівська 5", "Одеса").lat, 2, "лише той самий будинок");
+  assert.equal(sureAddress(found, "Дерибасівська 7", "Одеса"), null);
+  assert.equal(sureAddress(found, "Дерибасівська 5", "Київ"), null);
+
+  const d = { ...short.draft, tz: "Europe/Kyiv", how: "signup" };
+  assert.equal(partText(d, 0, +now).when, "пт, 25 грудня, 19:00–22:00");
+  assert.equal(partText(d, 0, +now).who.replace(/\s/g, " "), "200 ₴ · 12 місць · за підтвердженням");
+  assert.equal(partText({ ...d, startTime: "" }, 0, +now).when, "пт, 25 грудня. О котрій?");
+  assert.equal(partText({ ...d, placed: false }, 0, +now).place, "Ланжеронівська, 24. Поставте точку на мапі");
+  assert.equal(partText({ ...d, category: null }, 0, +now).about, "Мафія для своїх. Бракує жанру");
+  assert.deepEqual(againList([ev({}), quiz, ev({ id: "m2", starts_at: "2026-12-23T17:00:00Z" }), ev({ id: "x", title: "Скасована", status: "cancelled" })]).map((e) => e.id), ["m2", "q"], "кожна назва раз, найновіша");
+}
+console.log("post ok");
+
+// Головна кабінету: що вирішити й календар.
+{
+  const { decisions, calendarWeeks, homeTitle, weekLine } = await import("../site/js/kabinet.js");
+  const now = Date.parse("2026-12-23T10:00:00Z");
+  const ev = (id, starts_at, o = {}) => ({ id, title: `Подія ${id}`, category: "games", starts_at, time_zone: "Europe/Kyiv", status: "published", origin: "community", capacity: 12, attendee_count: 9, city: "Одеса", ...o });
+  const ask = (n) => Array.from({ length: n }, (_, i) => ({ user_id: `u${i}`, display_name: `Гість ${i}` }));
+  const kinds = (own, o) => decisions(own, o, now).map((x) => x.kind);
+  const soon = ev("a", "2026-12-26T17:00:00Z");
+  assert.deepEqual(decisions([soon], {}, now), [], "усе гаразд — вирішувати нічого");
+  const [two] = decisions([soon], { requests: ask(2).map((r) => ({ ...r, event_id: "a" })) }, now);
+  assert.deepEqual([two.action.label, two.action.approve], ["Прийняти всіх", ["u0", "u1"]]);
+  const [paid] = decisions([ev("a", "2026-12-26T17:00:00Z", { pay_online: true })], { requests: [{ ...ask(1)[0], event_id: "a" }] }, now);
+  assert.equal(paid.action.approve, undefined, "оплату онлайн не підтверджуємо гуртом з головної");
+  const [many] = decisions([ev("a", "2026-12-26T17:00:00Z", { attendee_count: 11 })], { requests: ask(2).map((r) => ({ ...r, event_id: "a" })) }, now);
+  assert.equal(many.action.approve, undefined, "місць менше, ніж заявок, — вибирає організатор");
+  assert.deepEqual(kinds([soon], { questions: new Map([["a", [{ thread_user_id: "u", asker_name: "Юрій", last_body: "Можна з другом?", unread: 1 }, { thread_user_id: "v", asker_name: "О", last_body: "ок", unread: 0 }]]]) }), ["question"]);
+  assert.deepEqual(kinds([ev("a", "2026-12-25T17:00:00Z", { attendee_count: 2 })], {}), ["low"], "за два дні майже порожньо");
+  assert.deepEqual(kinds([ev("a", "2026-12-30T17:00:00Z", { attendee_count: 2 })], {}), [], "за тиждень ще рано");
+  assert.deepEqual(kinds([ev("a", "2026-12-26T17:00:00Z", { attendee_count: 12 })], { stats: { events: [{ id: "a", waitlist: 4 }] } }), ["queue"]);
+  const was = (id, at) => ev(id, at, { title: "Квіз" });
+  assert.deepEqual(kinds([was("b", "2026-12-10T17:00:00Z"), was("c", "2026-12-17T17:00:00Z")], {}), ["again"], "регулярна подія без наступної дати");
+  assert.deepEqual(kinds([was("b", "2026-12-10T17:00:00Z")], {}), [], "була раз — не нагадуємо");
+  assert.deepEqual(kinds([was("b", "2026-12-10T17:00:00Z"), was("c", "2026-12-17T17:00:00Z"), was("d", "2026-12-24T17:00:00Z")], {}), []);
+
+  assert.equal(homeTitle(3, [soon], now), "3 рішення, і\u00a0тиждень готовий");
+  assert.equal(homeTitle(0, [soon], now), "Усе готово до суботи");
+  assert.equal(homeTitle(0, [], now), "Коли наступна подія?");
+  assert.equal(weekLine({ followers: 84, followers_week: 6, events: [{ views_week: 273, joined_week: 21 }] }), "За тиждень 273 перегляди й 21 запис. За вами стежать 84, нових 6.");
+  assert.equal(weekLine(null), "");
+
+  const weeks = calendarWeeks("2026-12", [soon, ev("b", "2026-12-26T19:00:00Z"), ev("z", "2026-12-28T19:00:00Z", { status: "cancelled" })], "2026-12-23");
+  assert.equal(weeks.length, 5);
+  assert.deepEqual([weeks[0][0].date, weeks[0][0].out, weeks[4][6].date], ["2026-11-30", true, "2027-01-03"], "тиждень з понеділка");
+  const day = weeks[3][5];
+  assert.deepEqual([day.date, day.events.map((e) => e.id), day.past, weeks[3][2].today, weeks[3][1].past], ["2026-12-26", ["a", "b"], false, true, true]);
+  assert.deepEqual(weeks[4][0].events, [], "скасованої в календарі нема");
+  assert.deepEqual(calendarWeeks("", [], "2026-12-30", 2).map((w) => w[0].date), ["2026-12-28", "2027-01-04"], "телефон: два тижні від цього");
+}
+console.log("home ok");
