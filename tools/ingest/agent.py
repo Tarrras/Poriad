@@ -282,10 +282,14 @@ class Agent:
         """Опис, що чіпляє (`item.pitch`, у базі `events.pitch`, docs/return-hooks.md): два речення під «що це» для
         стосу «Ваш тиждень». Після `describe`: модель бачить речення «що це» й не переказує його, тож питаємо лише
         тих, кому речення вже вирішене. Той самий кеш за вмістом і ті самі значення `""` і `None`, що в `describe`.
+        Без тексту не питаємо, і в базі порожньо: з самої назви модель обігрувала слова («Є й павук, але солом’яний»).
         """
+        for it in items:
+            if it.stage == "published" and not _blurb_source(it)[0]:
+                it.pitch = ""
         return self._fill(items, attr="pitch", cache_path=PITCH_CACHE if cache_path is None else cache_path,
                           key=_pitch_key, prompt=_pitch_prompt, ok=self._pitch_ok, new=PITCH_NEW, batch=PITCH_BATCH,
-                          eligible=lambda i: getattr(i, "blurb", None) is not None)
+                          eligible=lambda i: getattr(i, "blurb", None) is not None and _blurb_source(i)[0])
 
     def _fill(self, items, *, attr, cache_path, key, prompt, ok, new, batch, eligible=lambda i: True) -> dict:
         """Спільне для `describe` і `pitch`: кеш, ліміт нових за прогін, пачки, запобіжник `ok`."""

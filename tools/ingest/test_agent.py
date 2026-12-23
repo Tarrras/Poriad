@@ -140,6 +140,14 @@ class PitchWriting(unittest.TestCase):
         self.assertIn("('karabas','Друга',null)", sql, "порожньо в базі, а не вигадка")
         self.assertNotIn("Без речення", sql, "непитаний опис базу не чіпає")
 
+    def test_no_text_no_pitch(self):
+        from .emit import pitches_sql
+        item, prompts = self._E("Різдвяний вечір: колядки, ігри й солом’яний павук", 1, blurb=""), []
+        item.text = ""
+        Agent(call=lambda p: prompts.append(p) or "{}", api_key="test").pitch([item], cache_path=pathlib.Path("/nonexistent/pitches.json"))
+        self.assertEqual((prompts, item.pitch), ([], ""), "з самої назви опису не пишемо")
+        self.assertIn("павук',null)", pitches_sql([item]), "і старий з бази прибираємо")
+
 
 class BlurbWriting(unittest.TestCase):
     """Речення «що це»: кеш за вмістом, порожньо замість вигадки, запобіжник поверх підказки."""
