@@ -6,7 +6,7 @@ enum AuthReason: Identifiable {
     case general
     /// Після входу подія публікується сама (`AppState.publishAfterSignIn`).
     case create
-    case join, follow, company
+    case join, follow, company, wall
 
     var id: Self { self }
 
@@ -18,6 +18,7 @@ enum AuthReason: Identifiable {
         case .join: "join"
         case .follow: "follow"
         case .company: "companion"
+        case .wall: "wall"
         }
     }
 }
@@ -244,6 +245,7 @@ struct AuthView: View {
         case .join: Copy.auth_reason_join
         case .follow: Copy.auth_reason_follow
         case .company: Copy.auth_reason_company
+        case .wall: Copy.auth_reason_wall
         }
     }
 

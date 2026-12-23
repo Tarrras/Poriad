@@ -25,6 +25,7 @@ import app.poruch.data.local.PersistentCreationIdentity
 import app.poruch.data.platformDatabaseDriver
 import app.poruch.data.platformHttpClient
 import app.poruch.data.safety.SupabaseSafetyRepository
+import app.poruch.data.walls.SupabaseWallRepository
 import app.poruch.domain.*
 import app.poruch.events.EventActions
 import kotlinx.coroutines.CoroutineScope
@@ -85,6 +86,7 @@ class AppGraph(
             guestArtists = LocalGuestArtists(database),
             zoneStore = LocalZones(database),
             goodDays = LocalSeenRequests(database, auth, "good-days"),
+            wallRepository = SupabaseWallRepository(api, auth, storage),
             config = config,
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Main),
             compute = Dispatchers.Default

@@ -1668,6 +1668,34 @@ enum PoruchIcons {
         }
     )
 
+    /// Кладка: живі стіни.
+    static let wall = PoruchGlyph(
+        stroke: { path, s in
+            path.move(to: point(5.1, 5, s))
+            path.addLine(to: point(18.9, 5, s))
+            path.addCurve(to: point(20.5, 6.6, s), control1: point(19.784, 5, s), control2: point(20.5, 5.716, s))
+            path.addLine(to: point(20.5, 17.4, s))
+            path.addCurve(to: point(18.9, 19, s), control1: point(20.5, 18.284, s), control2: point(19.784, 19, s))
+            path.addLine(to: point(5.1, 19, s))
+            path.addCurve(to: point(3.5, 17.4, s), control1: point(4.216, 19, s), control2: point(3.5, 18.284, s))
+            path.addLine(to: point(3.5, 6.6, s))
+            path.addCurve(to: point(5.1, 5, s), control1: point(3.5, 5.716, s), control2: point(4.216, 5, s))
+            path.closeSubpath()
+            path.move(to: point(3.5, 9.7, s))
+            path.addLine(to: point(20.5, 9.7, s))
+            path.move(to: point(3.5, 14.3, s))
+            path.addLine(to: point(20.5, 14.3, s))
+            path.move(to: point(12, 5, s))
+            path.addLine(to: point(12, 9.7, s))
+            path.move(to: point(8, 9.7, s))
+            path.addLine(to: point(8, 14.3, s))
+            path.move(to: point(16, 9.7, s))
+            path.addLine(to: point(16, 14.3, s))
+            path.move(to: point(12, 14.3, s))
+            path.addLine(to: point(12, 19, s))
+        }
+    )
+
     /// Оцінка, поставлена.
     static let starFilled = PoruchGlyph(
         fill: { path, s in

@@ -78,6 +78,15 @@
 		F964E02D3D84C3F3045221E6 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 839351932C693999DF84192A /* OnboardingView.swift */; };
 		A82FD3F9A88C8484F90FEDBE /* TicketWallet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2544D15BE7C465136A272CAD /* TicketWallet.swift */; };
 		577FC7310D873E55FAF02F7A /* WalletSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56397B18FD685EE5EB78405D /* WalletSection.swift */; };
+		FA5F0011298C66C781EC3BF0 /* WallBricks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 555B95B94851C153CBD16356 /* WallBricks.swift */; };
+		E4BCFB809DAEE8B483BEE226 /* WallCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11441140A7FAF9973590BC2 /* WallCard.swift */; };
+		5CC269D803BDE36A58EDFB8D /* WallLight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98904EAD70E9C13D1265734C /* WallLight.swift */; };
+		E4FD2FF7D2B7DB532B6DD4E6 /* WallMasonry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DA70AC3FDCF2EC443FBC6BD /* WallMasonry.swift */; };
+		720987D4495DBECE8E04948A /* WallModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD3F383781894F798C22EF76 /* WallModel.swift */; };
+		E67CE147D1BC2B9482ED6573 /* WallRoom.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB024469BED0915C71767665 /* WallRoom.swift */; };
+		FB556A1F9CD800F99F7461B8 /* WallShadow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50B8A633303CA71E7A6DEBB0 /* WallShadow.swift */; };
+		5FC051A336B8BE50DC49C346 /* WallStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1610F3EDA48AC3A84FA7C0AA /* WallStage.swift */; };
+		BBDA8F3519B7B88525983BB6 /* WallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 714F168D3201D9234664EF51 /* WallView.swift */; };
 		01F323049824D969157C428C /* CachedImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2A16662CB532CE098E794F7 /* CachedImage.swift */; };
 		658CFB06318A7F387B1E8804 /* Debounce.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10EEAF42E8B97D34FBB2ECBC /* Debounce.swift */; };
 		6FA8725BFA2D2766861088F3 /* EventMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42CA2D02B26DFE199CA7568A /* EventMap.swift */; };
@@ -175,6 +184,15 @@
 		839351932C693999DF84192A /* OnboardingView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = OnboardingView.swift; path = Features/Onboarding/OnboardingView.swift; sourceTree = "<group>"; };
 		2544D15BE7C465136A272CAD /* TicketWallet.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = TicketWallet.swift; path = Features/Wallet/TicketWallet.swift; sourceTree = "<group>"; };
 		56397B18FD685EE5EB78405D /* WalletSection.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = WalletSection.swift; path = Features/Wallet/WalletSection.swift; sourceTree = "<group>"; };
+		555B95B94851C153CBD16356 /* WallBricks.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = WallBricks.swift; path = Features/Walls/WallBricks.swift; sourceTree = "<group>"; };
+		B11441140A7FAF9973590BC2 /* WallCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = WallCard.swift; path = Features/Walls/WallCard.swift; sourceTree = "<group>"; };
+		98904EAD70E9C13D1265734C /* WallLight.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = WallLight.swift; path = Features/Walls/WallLight.swift; sourceTree = "<group>"; };
+		0DA70AC3FDCF2EC443FBC6BD /* WallMasonry.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = WallMasonry.swift; path = Features/Walls/WallMasonry.swift; sourceTree = "<group>"; };
+		DD3F383781894F798C22EF76 /* WallModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = WallModel.swift; path = Features/Walls/WallModel.swift; sourceTree = "<group>"; };
+		EB024469BED0915C71767665 /* WallRoom.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = WallRoom.swift; path = Features/Walls/WallRoom.swift; sourceTree = "<group>"; };
+		50B8A633303CA71E7A6DEBB0 /* WallShadow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = WallShadow.swift; path = Features/Walls/WallShadow.swift; sourceTree = "<group>"; };
+		1610F3EDA48AC3A84FA7C0AA /* WallStage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = WallStage.swift; path = Features/Walls/WallStage.swift; sourceTree = "<group>"; };
+		714F168D3201D9234664EF51 /* WallView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = WallView.swift; path = Features/Walls/WallView.swift; sourceTree = "<group>"; };
 		A2A16662CB532CE098E794F7 /* CachedImage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CachedImage.swift; path = Platform/CachedImage.swift; sourceTree = "<group>"; };
 		10EEAF42E8B97D34FBB2ECBC /* Debounce.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Debounce.swift; path = Platform/Debounce.swift; sourceTree = "<group>"; };
 		42CA2D02B26DFE199CA7568A /* EventMap.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = EventMap.swift; path = Platform/EventMap.swift; sourceTree = "<group>"; };
@@ -307,6 +325,15 @@
 				839351932C693999DF84192A /* OnboardingView.swift */,
 				2544D15BE7C465136A272CAD /* TicketWallet.swift */,
 				56397B18FD685EE5EB78405D /* WalletSection.swift */,
+				555B95B94851C153CBD16356 /* WallBricks.swift */,
+				B11441140A7FAF9973590BC2 /* WallCard.swift */,
+				98904EAD70E9C13D1265734C /* WallLight.swift */,
+				0DA70AC3FDCF2EC443FBC6BD /* WallMasonry.swift */,
+				DD3F383781894F798C22EF76 /* WallModel.swift */,
+				EB024469BED0915C71767665 /* WallRoom.swift */,
+				50B8A633303CA71E7A6DEBB0 /* WallShadow.swift */,
+				1610F3EDA48AC3A84FA7C0AA /* WallStage.swift */,
+				714F168D3201D9234664EF51 /* WallView.swift */,
 				A2A16662CB532CE098E794F7 /* CachedImage.swift */,
 				10EEAF42E8B97D34FBB2ECBC /* Debounce.swift */,
 				42CA2D02B26DFE199CA7568A /* EventMap.swift */,
@@ -567,6 +594,15 @@
 				F964E02D3D84C3F3045221E6 /* OnboardingView.swift in Sources */,
 				A82FD3F9A88C8484F90FEDBE /* TicketWallet.swift in Sources */,
 				577FC7310D873E55FAF02F7A /* WalletSection.swift in Sources */,
+				FA5F0011298C66C781EC3BF0 /* WallBricks.swift in Sources */,
+				E4BCFB809DAEE8B483BEE226 /* WallCard.swift in Sources */,
+				5CC269D803BDE36A58EDFB8D /* WallLight.swift in Sources */,
+				E4FD2FF7D2B7DB532B6DD4E6 /* WallMasonry.swift in Sources */,
+				720987D4495DBECE8E04948A /* WallModel.swift in Sources */,
+				E67CE147D1BC2B9482ED6573 /* WallRoom.swift in Sources */,
+				FB556A1F9CD800F99F7461B8 /* WallShadow.swift in Sources */,
+				5FC051A336B8BE50DC49C346 /* WallStage.swift in Sources */,
+				BBDA8F3519B7B88525983BB6 /* WallView.swift in Sources */,
 				01F323049824D969157C428C /* CachedImage.swift in Sources */,
 				658CFB06318A7F387B1E8804 /* Debounce.swift in Sources */,
 				6FA8725BFA2D2766861088F3 /* EventMap.swift in Sources */,

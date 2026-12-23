@@ -44,6 +44,11 @@ sealed interface AppError {
     data object PaidEventsActive : AppError
     data object ObjectionableContent : AppError
 
+    data object WallGone : AppError
+    data object DropGone : AppError
+    data object TooManyWalls : AppError
+    data object TooFarFromPlace : AppError
+
     data class InvalidDraft(val fields: List<DraftField>) : AppError
     data object InvalidEmail : AppError
     data object InvalidName : AppError

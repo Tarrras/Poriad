@@ -30,9 +30,11 @@ const files = {
   "event-videos": ["u1/e1/clip.mp4", "u1/e2/long.mp4", "u2/e9/other.mp4"],
   // Скріншоти оплати (20261125130000): теж у теці людини, у чужій події.
   "payment-proofs": ["u1/e9/proof.jpg", "u2/e1/their.jpg"],
+  "wall-files": ["u1/w1/photo.jpg", "u1/w1/room.jpg", "u1/w1/wall.map", "u2/w2/wall.map"],
 };
 const s = fake(files);
-assert.equal(await removeUserFiles(s.from, "u1"), 8);
+assert.equal(await removeUserFiles(s.from, "u1"), 11);
+assert.deepEqual(s.removed["wall-files"].sort(), ["u1/w1/photo.jpg", "u1/w1/room.jpg", "u1/w1/wall.map"], "live walls go too");
 assert.deepEqual(s.removed["payment-proofs"], ["u1/e9/proof.jpg"], "payment screenshots go too, other people's stay");
 assert.deepEqual(s.removed["event-images"].sort(), ["u1/avatar/a.jpg", "u1/e1/a/b/deep.jpg", "u1/e1/cover.jpg", "u1/e1/poster.jpg", "u1/loose.jpg"],
   "deeper folders too: RLS allows them");

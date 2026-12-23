@@ -9,6 +9,13 @@ enum SystemActions {
         "\(event.title) · \(eventDate(event)) · \(event.city), \(event.address)\n\(EventLinks.shared.url(eventId: event.id))"
     }
 
+    /// Самих слів напису в повідомленні нема: їх читають на місці.
+    static func shareText(for wall: WallMark) -> String {
+        let until = parseEventDate(wall.expiresAt).map { formatter(zone: TimeZone.current.identifier, "d MMMM, HH:mm").string(from: $0) } ?? ""
+        let link = WallLinks.shared.url(id: wall.id)
+        return wall.kind == .drop ? Copy.wall_share_drop(wall.detail ?? "", until, link) : Copy.wall_share_text(until, link)
+    }
+
     static func inviteText(for event: Event, link: String) -> String {
         Copy.invite_share_text(event.displayTitle, eventDate(event), "\(event.city), \(event.address)", link)
     }

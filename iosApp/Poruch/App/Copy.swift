@@ -787,6 +787,10 @@ enum Copy {
     static let zoom_out = "Віддалити"
     static let description_placeholder = "Кілька речень про подію"
     static let err_objectionable = "Текст містить слова, які ми не публікуємо. Перепишіть, будь ласка."
+    static let err_wall_gone = "Цього напису вже немає: стіни живуть добу"
+    static let err_drop_gone = "Уже все розібрали"
+    static let err_too_many_walls = "У вас уже 5 живих стін. Зітріть одну або зачекайте, поки котрась зникне"
+    static let err_too_far_from_place = "Ця стіна задалеко від закладу. Подарунок ховають не далі ніж за 300 метрів"
     static let err_link_expired = "Посилання застаріло або вже використане. Запросіть новий лист на цьому пристрої"
     static let err_invalid_code = "Код не підійшов або застарів. Надішліть новий"
     static let err_link_other_device = "Відкрийте посилання з листа на тому самому пристрої, де ви реєструвались або запитували відновлення."
@@ -938,6 +942,7 @@ enum Copy {
     static let auth_reason_join = "Щоб приєднатися, потрібен профіль: організатор бачить, хто прийде."
     static let auth_reason_follow = "Щоб стежити, потрібен профіль: скажемо, коли зʼявиться нове."
     static let auth_reason_company = "Щоб шукати компанію, потрібен профіль: так інші бачать, з ким ідуть."
+    static let auth_reason_wall = "Щоб лишити напис, потрібен профіль: люди поруч бачать, від кого він."
     static func provider_sign_in_failed(_ a0: String) -> String { "Не вдалося увійти через \(a0). Спробуйте ще раз або увійдіть поштою." }
     static let photo_read_failed = "Не вдалося прочитати фото"
     static let photo_too_large = "Оберіть фото до 5 МБ"
@@ -1359,6 +1364,53 @@ enum Copy {
     static func card_curfew(_ a0: String) -> String { "Комендантська з \(a0)" }
     static let card_instead = "Натомість цими днями"
     static let card_refund = "Повернути квиток"
+    static let wall_title = "Живі стіни"
+    static func wall_open_count(_ a0: String) -> String { "Живі стіни, поруч \(a0)" }
+    static let wall_aim = "Наведіть на стіну"
+    static let wall_aim_hint = "Повільно поведіть камерою. Найлегше впізнати цеглу, плитку й усе нерівне"
+    static let wall_plain = "Цегли не видно. Нічого, наріжемо свою"
+    static let wall_field = "Що скаже стіна"
+    static let wall_field_hint = "Два рядки по 6 літер"
+    static let wall_leave = "Лишити на добу"
+    static let wall_public = "Напис і фото стіни побачать усі, хто поруч, рівно добу"
+    static let wall_learning = "Поведіть камерою ліворуч і праворуч: телефон запам'ятовує місце"
+    static let wall_sent = "Стіна запам'ятала"
+    static func wall_sent_hint(_ a0: String) -> String { "Напис зникне завтра о \(a0)" }
+    static let wall_near = "Поруч уже є"
+    static let wall_find = "Станьте там, звідки знято фото"
+    static let wall_find_hint = "Наведіть камеру на ту саму стіну. За іншого світла телефон впізнає її довше"
+    static func wall_author(_ a0: String, _ a1: String) -> String { "\(a0) · ще \(a1) год" }
+    static let wall_knock = "Постукати"
+    static let wall_take = "Забрати"
+    static func wall_left(_ a0: String) -> String { "Лишилося: \(a0)" }
+    static let wall_taken = "Ваше"
+    static func wall_taken_hint(_ a0: String) -> String { "Покажіть цей екран на касі до \(a0)" }
+    static func wall_drop_toggle(_ a0: String) -> String { "Подарунок від «\(a0)»" }
+    static let wall_drop_what = "Що за стіною"
+    static let wall_drop_example = "Кава за стіною"
+    static let wall_drop_room = "Додати фото зсередини"
+    static let wall_drop_room_change = "Змінити фото зсередини"
+    static let wall_drop_room_hint = "Цегла розступиться, і за стіною побачать саме його. Знімайте від входу, рівно й горизонтально"
+    static func wall_drop_stock(_ a0: String) -> String { "Скільки людей зможе забрати: \(a0)" }
+    static let wall_erase = "Стерти напис"
+    static let wall_report_title = "Поскаржитись на напис"
+    static let wall_camera_denied = "Без камери стіна лишиться стіною. Дозвольте її в налаштуваннях"
+    static let wall_lost = "Стіна загубилась"
+    static let wall_retry = "Ще раз"
+    static let wall_link_only = "Лише за посиланням"
+    static let wall_link_hint = "На мапі напису не буде. Прочитає той, кому надішлете посилання, і лише перед цією стіною"
+    static func wall_sent_link_hint(_ a0: String) -> String { "Тепер надішліть посилання: без нього напису ніхто не знайде. Він зникне завтра о \(a0)" }
+    static let wall_send_link = "Надіслати посилання"
+    static func wall_share_text(_ a0: String, _ a1: String) -> String { "Для тебе є напис на стіні. Прочитати можна лише там, до \(a0)\n\(a1)" }
+    static func wall_share_drop(_ a0: String, _ a1: String, _ a2: String) -> String { "За цією стіною: \(a0). Постукай у неї до \(a1)\n\(a2)" }
+    static let wall_card_note = "Напис на цій стіні лишає"
+    static let wall_card_hint = "Що тут написано, видно лише на місці, через камеру"
+    static let wall_card_private = "На мапі цей напис бачите лише ви. Решта відкриє його за посиланням"
+    static let wall_card_drop_hint = "Станьте перед цією стіною й постукайте в неї через камеру"
+    static func wall_hours(_ a0: String) -> String { "ще \(a0) год" }
+    static let wall_open_camera = "Відкрити камеру"
+    static let wall_needs_ios = "Щоб оживити стіну, потрібен iPhone з iOS 18 або новішою"
+    static let wall_exact_needed = "Потрібне точне місце: без нього вашої стіни ніхто не знайде"
 
     // ---- Множини: `one` / `few` / `many` за українським правилом, число підставляється замість %d.
     static func media_failed(_ n: Int) -> String { ukrainianPlural(n, "Не вдалося додати \(n) файл. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файли. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файлів. Спробуйте ще раз у редагуванні.") }

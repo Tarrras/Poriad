@@ -17,7 +17,7 @@ class ImageStorage(private val client: HttpClient, private val baseUrl: String, 
             val response = client.post(base() + OBJECT + "$bucket/$path") {
                 header("apikey", key); bearerAuth(token); contentType(ContentType.parse(mime)); setBody(bytes)
                 // 30 с клієнта на 8 МБ відео — це ≥2,2 Мбіт/с вгору; завислий сокет і так ловить socketTimeout.
-                timeout { requestTimeoutMillis = UPLOAD_TIMEOUT_MS }
+                timeout { requestTimeoutMillis = FILE_TIMEOUT_MS }
             }
             // У шляху файлу — id власника: у звіт іде лише дія.
             if (!response.status.isSuccess()) throw apiFailure(response.status.value, response.bodyAsText(), "storage upload")
@@ -42,10 +42,19 @@ class ImageStorage(private val client: HttpClient, private val baseUrl: String, 
         catch (e: Exception) { fail(AppError.ImageUploadFailed) }
     }
 
-    suspend fun download(bucket: String, path: String, token: String): ByteArray {
+    fun publicUrl(bucket: String, path: String) = base() + PUBLIC + "$bucket/$path"
+
+    suspend fun download(bucket: String, path: String, token: String): ByteArray =
+        download(base() + OBJECT + "authenticated/$bucket/$path", token)
+
+    /** Публічний файл за [url] ([publicUrl]) — без [token]. */
+    suspend fun download(url: String, token: String? = null): ByteArray {
         if (key.isBlank()) fail(AppError.NotConfigured)
         try {
-            val response = client.get(base() + OBJECT + "authenticated/$bucket/$path") { header("apikey", key); bearerAuth(token) }
+            val response = client.get(url) {
+                header("apikey", key); if (token != null) bearerAuth(token)
+                timeout { requestTimeoutMillis = FILE_TIMEOUT_MS }
+            }
             if (!response.status.isSuccess()) throw apiFailure(response.status.value, response.bodyAsText(), "storage download")
             return response.readRawBytes()
         } catch (e: CancellationException) { throw e }
@@ -78,9 +87,10 @@ class ImageStorage(private val client: HttpClient, private val baseUrl: String, 
         const val VIDEOS = "event-videos"
         /** Приватний; `<uid>/<подія>/<uuid>.jpg` — перша тека власника читає політика Storage. */
         const val PROOFS = "payment-proofs"
-        private val BUCKETS = setOf(IMAGES, VIDEOS)
+        const val WALLS = "wall-files"
+        private val BUCKETS = setOf(IMAGES, VIDEOS, WALLS)
         private const val OBJECT = "/storage/v1/object/"
         private const val PUBLIC = "/storage/v1/object/public/"
-        private const val UPLOAD_TIMEOUT_MS = 120_000L
+        private const val FILE_TIMEOUT_MS = 120_000L
     }
 }

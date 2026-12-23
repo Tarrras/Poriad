@@ -1826,6 +1826,36 @@ object PoruchIcons {
             .build()
     }
 
+    /** Кладка: живі стіни. */
+    val wall: ImageVector by lazy {
+        builder("wall")
+            .stroke {
+                moveTo(5.1f, 5f)
+                lineTo(18.9f, 5f)
+                curveTo(19.784f, 5f, 20.5f, 5.716f, 20.5f, 6.6f)
+                lineTo(20.5f, 17.4f)
+                curveTo(20.5f, 18.284f, 19.784f, 19f, 18.9f, 19f)
+                lineTo(5.1f, 19f)
+                curveTo(4.216f, 19f, 3.5f, 18.284f, 3.5f, 17.4f)
+                lineTo(3.5f, 6.6f)
+                curveTo(3.5f, 5.716f, 4.216f, 5f, 5.1f, 5f)
+                close()
+                moveTo(3.5f, 9.7f)
+                lineTo(20.5f, 9.7f)
+                moveTo(3.5f, 14.3f)
+                lineTo(20.5f, 14.3f)
+                moveTo(12f, 5f)
+                lineTo(12f, 9.7f)
+                moveTo(8f, 9.7f)
+                lineTo(8f, 14.3f)
+                moveTo(16f, 9.7f)
+                lineTo(16f, 14.3f)
+                moveTo(12f, 14.3f)
+                lineTo(12f, 19f)
+            }
+            .build()
+    }
+
     /** Оцінка, поставлена. */
     val starFilled: ImageVector by lazy {
         builder("starFilled")

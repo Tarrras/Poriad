@@ -23,6 +23,7 @@ run as `./gradlew :core:data:jvmTest` (Ktor `MockEngine`, in-memory SQLite on th
 | [account/Pkce.kt](../../core/data/src/commonMain/kotlin/app/poruch/data/account/Pkce.kt) | RFC 7636 verifier/challenge and a hand-written SHA-256. |
 | [account/SupabaseProfileRepository.kt](../../core/data/src/commonMain/kotlin/app/poruch/data/account/SupabaseProfileRepository.kt), [SupabasePreferencesRepository.kt](../../core/data/src/commonMain/kotlin/app/poruch/data/account/SupabasePreferencesRepository.kt) | Profile card, own profile fields and avatar; interests on the server. |
 | [safety/SupabaseSafetyRepository.kt](../../core/data/src/commonMain/kotlin/app/poruch/data/safety/SupabaseSafetyRepository.kt) | Account facts (age, status), reports, blocks. |
+| [walls/SupabaseWallRepository.kt](../../core/data/src/commonMain/kotlin/app/poruch/data/walls/SupabaseWallRepository.kt) | «Живі стіни»: marks nearby, one mark by id (links), own places nearby, leaving (also `link_only`), taking, removing, reports. Files go up first, then the RPC. |
 | [events/EventData.kt](../../core/data/src/commonMain/kotlin/app/poruch/data/events/EventData.kt) | Public facade: builds the `internal` event repositories and exposes them as domain interfaces. |
 | [events/EventRpc.kt](../../core/data/src/commonMain/kotlin/app/poruch/data/events/EventRpc.kt) | `POST /rest/v1/rpc/<name>` helpers (`call`, `read`, `readText`, `anonymous`, `function`) and `isMissingFunction()`. |
 | [events/SupabaseEventDiscovery.kt](../../core/data/src/commonMain/kotlin/app/poruch/data/events/SupabaseEventDiscovery.kt) | Map index, cards, details, search, artists, places, districts, companions; the only cached reads. |
@@ -164,12 +165,17 @@ interfaces are visible. `EventRpc.call` (writes, no retry), `read` / `readText` 
 - Push tokens: `register` sends `p_features` (which pushes this build can show) and retries without it on an older
   server; every push call is silent on `PGRST202`.
 
-Storage (`ImageStorage`): public buckets `event-images` and `event-videos`, private `payment-proofs` (downloaded with
-the person's token). The first path segment is always the owner's user id: Storage policies read it, and account
+Storage (`ImageStorage`): public buckets `event-images`, `event-videos` and `wall-files` (`download(url)` needs no
+account), private `payment-proofs` (downloaded with the person's token). The first path segment is always the owner's user id: Storage policies read it, and account
 deletion removes the folder. `copy` duplicates our own file into the new event's folder ("Repeat"), so the server's
-`assert_media` folder check stays strict. `delete` ignores URLs that are not ours. Uploads get a 120 s request
+`assert_media` folder check stays strict. `delete` ignores URLs that are not ours. Uploads and downloads get a 120 s request
 timeout (the client default of 30 s needs over 2 Mbit/s up for an 8 MB video); stalled sockets still hit the
 30 s socket timeout. Upload failures surface as `ImageUploadFailed`, download/delete transport failures as `Network`.
+
+Leaving a wall is safe to repeat with the same draft id: a file that is already there (`Duplicate`) counts as uploaded,
+and the RPC returns the existing mark. The files are deleted only after a definite refusal from the RPC. After a lost
+answer or a failed upload they stay, because the mark may already be live; the server removes orphans within an hour or
+so.
 
 ## Caching and local stores
 

@@ -257,7 +257,7 @@ struct ScrimGlyph: View {
 }
 
 enum ReportTarget: String, Identifiable {
-    case event, organizer, message, person
+    case event, organizer, message, person, wall
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -265,6 +265,7 @@ enum ReportTarget: String, Identifiable {
         case .organizer: Copy.report_user_title
         case .message: Copy.chat_report_title
         case .person: Copy.report_person_title
+        case .wall: Copy.wall_report_title
         }
     }
 }

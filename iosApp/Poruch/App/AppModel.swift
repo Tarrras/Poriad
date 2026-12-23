@@ -124,6 +124,7 @@ extension EnvironmentValues {
     let root = RootScreenModel()
     lazy var homeScreen = HomeScreenModel(app: app)
     lazy var exploreScreen = ExploreScreenModel(app: app)
+    lazy var wallPins = WallPins(app: app)
     lazy var myEventsScreen = MyEventsScreenModel(app: app)
     lazy var profileScreen = ProfileScreenModel(app: app)
 

@@ -37,6 +37,10 @@ struct DiscoveryView: View, Equatable {
     @State private var onScreen = false
     @State private var filters = false
     @State private var auth = false
+    @State private var wall: WallTarget?
+    @State private var wallCard: WallPick?
+    /// Камера відкривається, щойно картка поїде: дві презентації разом SwiftUI не показує.
+    @State private var wallNext: WallTarget?
     @State private var mapFailed = false
     @State private var undoFilters: FilterSnapshot?
     @State private var retryToken = 0
@@ -64,6 +68,7 @@ struct DiscoveryView: View, Equatable {
                 // Район, як і категорія, — фільтр екрана: ревізія індексу про нього не знає.
                 selectedID: selectedID, eventsRevision: Int(view.indexVersion), filterKey: "\(category?.key ?? "")#\(view.district?.id ?? 0)",
                 retryToken: retryToken, centerToken: centerToken, district: view.district,
+                walls: model.wallPins.marks, selectedWall: { model.app.walls.pick(id: $0) },
                 topInset: topControlsInset, bottomInset: carouselInset,
                 loadFailed: { mapFailed = $0 },
                 selected: { model.app.selectEvent(id: $0.id); open(.peek) },
@@ -71,7 +76,10 @@ struct DiscoveryView: View, Equatable {
                     explore.showStack(ids); open(.peek)
                 },
                 moved: { region = $0 },
-                visibleChanged: { explore.viewport($0) },
+                visibleChanged: {
+                    explore.viewport($0)
+                    model.wallPins.around(latitude: ($0.north + $0.south) / 2, longitude: ($0.east + $0.west) / 2)
+                },
                 controller: mapController
             )
             .ignoresSafeArea()
@@ -95,7 +103,8 @@ struct DiscoveryView: View, Equatable {
                 recenter: { explore.clearStack(); centerToken += 1 }, locate: { location.request() },
                 askAuth: { auth = true }, resetFilters: resetFilters, createEvent: createEvent,
                 locating: locating, toggleNear: toggleNear,
-                pitched: mapController.pitched, toggle3D: { mapController.toggle3D(animated: !reduceMotion) }
+                pitched: mapController.pitched, toggle3D: { mapController.toggle3D(animated: !reduceMotion) },
+                openWalls: { wall = WallTarget() }
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         }
@@ -134,6 +143,24 @@ struct DiscoveryView: View, Equatable {
         .sheet(isPresented: $citySearch) { CitySearchView().presentationDetents([.medium, .large]) }
         .sheet(isPresented: $filters) { FiltersView().presentationDetents([.medium, .large]) }
         .sheet(isPresented: $districtList) { DistrictsView().presentationDetents([.medium, .large]) }
+        .onChange(of: model.wallPins.picked, initial: true) { old, mark in
+            // Той самий напис оновився — картка читає його сама.
+            guard let mark else { wallCard = nil; return }
+            guard wallCard?.id != mark.id else { return }
+            wallCard = WallPick(mark: mark)
+            mapController.show(latitude: mark.latitude, longitude: mark.longitude, above: 200, animated: !reduceMotion)
+        }
+        .sheet(item: $wallCard, onDismiss: {
+            guard wallCard == nil else { return }
+            model.app.walls.unpick()
+            wall = wallNext
+            wallNext = nil
+        }) { pick in
+            WallCard(first: pick.mark) { wallNext = WallTarget(markID: pick.id); wallCard = nil }.environmentObject(model)
+        }
+        .fullScreenCover(item: $wall) { target in
+            if #available(iOS 18.0, *) { WallView(target: target).environmentObject(model) }
+        }
         .sheet(isPresented: $auth) { NavigationStack { AuthView(reason: .follow) } }
         .onReceive(location.$city) { city in
             if let city {

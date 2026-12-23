@@ -47,6 +47,9 @@ import GoogleSignIn
                     if let id = EventLinks.shared.eventId(link: url.absoluteString) {
                         model.app.eventLinkOpened(link: url.absoluteString)
                         PushDelegate.open(eventId: id, chat: false)
+                    } else if WallLinks.shared.wallId(link: url.absoluteString) != nil {
+                        model.app.wallLinkOpened(link: url.absoluteString)
+                        PushDelegate.open(eventId: wallCard, chat: false)
                     } else {
                         model.app.handleAuthCallback(url: url.absoluteString)
                     }
@@ -335,6 +338,7 @@ struct RootView: View {
                 profilePath = NavigationPath()
                 mapPath = NavigationPath()
                 mapToken += 1
+                if id == wallCard { showMap(); return }
                 if id == nil, let placeId { showMap(); model.app.openPlace(placeId: placeId); return }
                 if let id, id.hasPrefix(collectionPrefix) {
                     var path = NavigationPath()

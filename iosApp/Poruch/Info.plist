@@ -65,8 +65,15 @@
 	<string>$(MAP_GLYPHS_URL)</string>
 	<key>MAP_TILES_URL</key>
 	<string>$(MAP_TILES_URL)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Щоб побачити стіну й скласти на ній напис із її ж цеглин. Відео нікуди не надсилається.</string>
 	<key>NSLocationDefaultAccuracyReduced</key>
 	<true/>
+	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+	<dict>
+		<key>Wall</key>
+		<string>Щоб інші знайшли саме цю стіну, а не сусідню.</string>
+	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Щоб знайти події поруч із вами. Також можна обрати місто вручну.</string>
 	<key>SUPABASE_KEY</key>

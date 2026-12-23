@@ -39,6 +39,10 @@ extension AppError {
         case is AppErrorPaidEventsActive: Copy.err_paid_events_active
         case is AppErrorPaymentDetails: Copy.err_payment_details
         case is AppErrorObjectionableContent: "Текст містить слова, які ми не публікуємо. Перепишіть, будь ласка."
+        case is AppErrorWallGone: Copy.err_wall_gone
+        case is AppErrorDropGone: Copy.err_drop_gone
+        case is AppErrorTooManyWalls: Copy.err_too_many_walls
+        case is AppErrorTooFarFromPlace: Copy.err_too_far_from_place
         case is AppErrorLinkExpired: "Посилання застаріло або вже використане. Запросіть новий лист на цьому пристрої"
         case is AppErrorInvalidCode: Copy.err_invalid_code
         case is AppErrorLinkOnAnotherDevice: "Відкрийте посилання з листа на тому самому пристрої, де ви реєструвались або запитували відновлення."

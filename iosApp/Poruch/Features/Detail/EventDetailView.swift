@@ -348,7 +348,7 @@ struct DetailDialogs: ViewModifier {
                     if let organizerId = event.organizerId {
                         model.app.reportUser(userId: organizerId, reason: reason, details: details)
                     }
-                case .message, .person: break
+                case .message, .person, .wall: break
                 }
             }.presentationDetents([.medium, .large])
         }

@@ -5,6 +5,8 @@ import Shared
 /// Дайджест і `winback` ведуть на «Підбірку»: її `DigestPeriod.key` їде шляхом події з цим префіксом, як квиток гаманця;
 /// у дайджесту сервера за ним через «:» — id набору.
 let collectionPrefix = "collection:"
+/// Посилання на живу стіну: корінь лише показує мапу, а картку на ній — `WallState.picked`.
+let wallCard = "wall:"
 
 /// Симулятор на Apple silicon отримує справжні APNs-токени.
 final class PushDelegate: NSObject, UIApplicationDelegate {

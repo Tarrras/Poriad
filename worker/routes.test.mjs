@@ -12,7 +12,7 @@ const go = (path, init) => worker.fetch(new Request(`https://poriad.app${path}`,
 globalThis.fetch = pagesFetch;
 const apple = await (await go("/.well-known/apple-app-site-association")).json();
 assert.deepEqual(apple.applinks.details[0].appIDs, ["QTYQMJ94D2.app.poriad.ios"]);
-assert.deepEqual(apple.applinks.details[0].components, [{ "/": "/e/*" }]);
+assert.deepEqual(apple.applinks.details[0].components, [{ "/": "/e/*" }, { "/": "/w/*" }]);
 const android = await (await go("/.well-known/assetlinks.json")).json();
 assert.equal(android[0].target.package_name, "app.poriad.android");
 assert.equal(passed.length, 0, "файли застосунків воркер віддає сам");

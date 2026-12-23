@@ -20,6 +20,10 @@ private let clusterLeafLimit: UInt = 60
 /// pt, той самий, що на Android: під ширину квитка-кластера (46 × до 1,3).
 private let clusterRadius = 60
 private let pinLayerID = "poruch-pin"
+private let wallSourceID = "poruch-walls"
+private let wallLayerID = "poruch-wall-pins"
+private let wallIconName = "poruch-wall"
+private let giftIconName = "poruch-wall-gift"
 private let pointLayerID = "poruch-point-pin"
 private let chosenIconName = "poruch-chosen"
 private let glowLayerID = "poruch-glow"
@@ -61,6 +65,18 @@ private let stackCategories: [EventCategory] = EventCategory.companion.selectabl
         } else {
             tilt()
         }
+    }
+
+    /// `above` — на скільки шторка вища за звичайну: пін має лишитись над нею.
+    func show(latitude: Double, longitude: Double, above: CGFloat, animated: Bool) {
+        guard let map else { return }
+        let camera = map.camera
+        camera.centerCoordinate = CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+        camera.altitude = MLNAltitudeForZoomLevel(max(map.zoomLevel, focusZoom), camera.pitch, latitude, map.bounds.size)
+        map.setCamera(
+            camera, withDuration: animated ? tiltDuration : 0, animationTimingFunction: CAMediaTimingFunction(name: .easeOut),
+            edgePadding: UIEdgeInsets(top: 0, left: 0, bottom: above, right: 0), completionHandler: nil
+        )
     }
 
     func zoomIn() { zoom(by: 1) }
@@ -166,6 +182,9 @@ struct EventMap: UIViewRepresentable {
     var district: District? = nil
     var centerZoom: Double = MapZoom.city
     var chosenPoint: (latitude: Double, longitude: Double)?
+    /// Живі стіни: окреме джерело, бо в кластери подій вони не рахуються.
+    var walls: [WallMark] = []
+    var selectedWall: (String) -> Void = { _ in }
     var topInset: CGFloat = 0
     var bottomInset: CGFloat = 0
     var interactive: Bool = true
@@ -249,6 +268,7 @@ struct EventMap: UIViewRepresentable {
         context.coordinator.updateFeatures(map)
         context.coordinator.updateDistrict(map)
         context.coordinator.updateChosen(map)
+        context.coordinator.updateWalls(map)
         // Вибір, якого ще нема серед подій (індекс у дорозі), не вважаємо наведеним: шукаємо знову зі зміною складу.
         let focusKey = "\(selectedID ?? "")#\(eventsRevision)#\(filterKey)"
         if context.coordinator.focusedID != selectedID, context.coordinator.focusKey != focusKey {
@@ -293,6 +313,7 @@ struct EventMap: UIViewRepresentable {
         var centerKey = ""
         var featureKey = ""
         var chosenKey = ""
+        var wallKey = ""
         var districtKey = ""
         var focusedID: String?
         var focusKey = ""
@@ -456,6 +477,14 @@ struct EventMap: UIViewRepresentable {
             perPin.predicate = NSPredicate(format: "cluster != YES AND count > 1 AND icon != %@", selectedPinName)
             style.addLayer(perPin)
 
+            let wallSource = MLNShapeSource(identifier: wallSourceID, shape: nil, options: nil)
+            style.addSource(wallSource)
+            let walls = MLNSymbolStyleLayer(identifier: wallLayerID, source: wallSource)
+            walls.iconImageName = NSExpression(forKeyPath: "icon")
+            walls.iconAnchor = NSExpression(forConstantValue: "bottom")
+            walls.iconAllowsOverlap = NSExpression(forConstantValue: true)
+            style.addLayer(walls)
+
             let chosen = MLNSymbolStyleLayer(identifier: pointLayerID, source: point)
             chosen.iconImageName = NSExpression(forConstantValue: chosenIconName)
             chosen.iconAnchor = NSExpression(forConstantValue: "bottom")
@@ -465,9 +494,11 @@ struct EventMap: UIViewRepresentable {
             styleReady = true
             featureKey = ""
             chosenKey = ""
+            wallKey = ""
             districtKey = ""
             updateFeatures(mapView)
             updateChosen(mapView)
+            updateWalls(mapView)
             updateDistrict(mapView)
             DispatchQueue.main.async { self.parent.loadFailed(false) }
         }
@@ -485,6 +516,8 @@ struct EventMap: UIViewRepresentable {
                 forName: chosenIconName
             )
             let ink = resolvedUIColor(Palette.ink, scheme)
+            style.setImage(pinImage(glyph: PoruchIcons.wall, hue: ink, surface: surface, selected: false), forName: wallIconName)
+            style.setImage(pinImage(glyph: PoruchIcons.ticket, hue: ink, surface: surface, selected: false), forName: giftIconName)
             style.setImage(UIGraphicsImageRenderer(size: CGSize(width: districtDot, height: districtDot)).image { context in
                 ink.setFill()
                 context.cgContext.fillEllipse(in: CGRect(x: 0, y: 0, width: districtDot, height: districtDot))
@@ -521,6 +554,19 @@ struct EventMap: UIViewRepresentable {
             let feature = MLNPointFeature()
             feature.coordinate = CLLocationCoordinate2D(latitude: point.latitude, longitude: point.longitude)
             source.shape = feature
+        }
+
+        func updateWalls(_ map: MLNMapView) {
+            guard styleReady, let source = map.style?.source(withIdentifier: wallSourceID) as? MLNShapeSource else { return }
+            let key = parent.walls.map(\.id).joined(separator: ",")
+            guard key != wallKey else { return }
+            wallKey = key
+            source.shape = MLNShapeCollectionFeature(shapes: parent.walls.map { mark in
+                let feature = MLNPointFeature()
+                feature.coordinate = CLLocationCoordinate2D(latitude: mark.latitude, longitude: mark.longitude)
+                feature.attributes = ["id": mark.id, "icon": mark.kind == .drop ? giftIconName : wallIconName]
+                return feature
+            })
         }
 
         func updateFeatures(_ map: MLNMapView) {
@@ -587,6 +633,10 @@ struct EventMap: UIViewRepresentable {
             guard let map = gesture.view as? MLNMapView, map.style != nil else { return }
             let location = gesture.location(in: map)
             let target = CGRect(x: location.x - 26, y: location.y - 26, width: 52, height: 52)
+            if let wall = map.visibleFeatures(in: target, styleLayerIdentifiers: [wallLayerID]).first?.attribute(forKey: "id") as? String {
+                parent.selectedWall(wall)
+                return
+            }
             let pins = map.visibleFeatures(in: target, styleLayerIdentifiers: [pinLayerID])
             if !pins.isEmpty {
                 let ids = pins.flatMap { eventIDs(of: $0) }

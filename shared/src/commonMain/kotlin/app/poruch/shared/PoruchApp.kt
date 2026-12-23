@@ -50,6 +50,7 @@ class PoruchApp internal constructor(
     guestArtists: GuestArtistStore? = null,
     zoneStore: ZoneStore? = null,
     goodDays: SeenRequestStore? = null,
+    wallRepository: WallRepository? = null,
     config: AppConfig = AppConfig("", ""),
     /** Стан живе на головному потоці: його читають і Compose, і SwiftUI. */
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main),
@@ -102,6 +103,7 @@ class PoruchApp internal constructor(
     private val safetyUseCases = SafetyUseCases(safety, store, library, reloader)
     private val profileUseCases = ProfileUseCases(profiles, store, scope)
     private val tasteUseCases = TasteUseCases(tasteStore, preferences, reminderStore, store, analyticsStore)
+    val walls = WallPresenter(wallRepository, store)
 
     init {
         // Перемикач збору — до першої події: `first_open` не має піти, якщо людина відмовилась.
@@ -511,6 +513,7 @@ class PoruchApp internal constructor(
     }
 
     fun eventShared() = PoruchAnalytics.track("share", "kind" to "event")
+    fun wallShared() = PoruchAnalytics.track("share", "kind" to "wall")
 
     suspend fun inviteLink(eventId: String): String = library.inviteLink(eventId)
 
@@ -613,6 +616,12 @@ class PoruchApp internal constructor(
         val invite = EventLinks.invite(link)
         PoruchAnalytics.track("link_open", "kind" to if (invite != null) "invite" else "event")
         EventLinks.eventId(link)?.let { library.openedFromLink(it, invite) }
+    }
+
+    fun wallLinkOpened(link: String) {
+        val id = WallLinks.wallId(link) ?: return
+        PoruchAnalytics.track("link_open", "kind" to "wall")
+        walls.pick(id)
     }
 
     fun setAnalyticsEnabled(enabled: Boolean) = tasteUseCases.setAnalyticsEnabled(enabled)

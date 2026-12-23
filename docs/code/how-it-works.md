@@ -117,6 +117,22 @@ Everything a client may do is decided in Postgres:
   events run, people signed up, upcoming), plus the organizer's own requests. A trigger sends `night_request` /
   `night_decision` to `push`, which mails the venue (Reply-To the organizer) or the organizer (Reply-To the venue
   once accepted). Web only; no money goes through Poriad.
+- **Living walls** ("Живі стіни", [docs/walls.md](../walls.md), migrations `20261223120000_walls`, `20261223130000_wall_room`, `20261223140000_wall_link`). A person leaves up
+  to two lines of six letters on a real wall; the app draws them out of the wall's own bricks. `public.wall_marks`
+  holds the text, the exact point and the author, `public.wall_takes` who took a venue's giveaway (`kind = 'drop'`,
+  only the owner of a claimed place, within 300 m of it, limited `stock`). Both tables are closed: only RPCs.
+  `walls_near` (3 km, newest 60) and `wall_mark` are public (anon) and hide expired and reported marks and those of
+  inactive or blocked authors. A note left with `link_only` is missing from `walls_near` for everyone but its author
+  and opens by id: the author sends `poriad.app/w/{id}`. `create_wall_mark` has the gate of `create_event` (active account, declared age), is
+  idempotent by the client's UUID, allows 5 live marks per person and checks that the files are already in Storage.
+  `my_wall_places` lists the caller's own places close enough for a giveaway. `take_wall_drop` locks the mark's row,
+  so the stock holds under parallel takes. Files live in the public bucket `wall-files` as `<uid>/<mark>/photo.jpg` and
+  `wall.map` (ARWorldMap), plus `room.jpg` for a giveaway: the photo of the venue's interior that shows behind the wall,
+  required and at most 2 MB. The database composes the paths itself. A report (`report_wall_mark`) is its own subject,
+  `reports.subject_type = 'wall'` with `wall_mark_id`: as a plain `user` report it would merge with a report on the
+  person. Three qualified reporters hide the mark. A mark stops being served 24 hours after creation;
+  `private.purge_walls` runs every 10 minutes and deletes expired rows and every file older than an hour that has no
+  mark.
 - **Discovery** is `discover_events` for the map, home and web listings (`private.discover_index` builds the index,
   `private.event_cards` the first cards; `search_events_in_view` is the fallback for older servers), `event_details`
   for one event, and `search_places`, `place_events` and artist RPCs for search. `discover_events` is the heaviest
@@ -225,7 +241,8 @@ digest, and the phone plans none itself ([digest-angles.md](../digest-angles.md)
 2. The worker renders that page from the public `event_details` RPC, with Open Graph tags for Telegram previews. It
    also serves `apple-app-site-association` and `assetlinks.json`.
 3. With the app installed, the link opens it directly. `EventLinks.eventId` parses the link and the app selects the
-   event.
+   event. A wall link (`/w/{id}`, `WallLinks.wallId`) opens the map with the wall's card; iPhone only, on Android the
+   page opens in the browser.
 
 ## 5. The web side
 

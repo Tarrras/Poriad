@@ -76,6 +76,10 @@ private val AppError.resource: Int
         AppError.PaymentTermsRequired -> R.string.err_payment_terms
         AppError.PaidEventsActive -> R.string.err_paid_events_active
         AppError.ObjectionableContent -> R.string.err_objectionable
+        AppError.WallGone -> R.string.err_wall_gone
+        AppError.DropGone -> R.string.err_drop_gone
+        AppError.TooManyWalls -> R.string.err_too_many_walls
+        AppError.TooFarFromPlace -> R.string.err_too_far_from_place
         is AppError.InvalidDraft -> R.string.err_rejected
     }
 

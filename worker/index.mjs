@@ -91,6 +91,7 @@ const ROUTES = [
   [/^\/e\/([^/]+)\.ics$/, readOnly(icsRoute)],
   [/^\/e\/([^/]+)\/?$/, readOnly(eventRoute)],
   [/^\/(p|a)\/([^/]+)\/?$/, readOnly(profileRoute)],
+  [/^\/w\/([^/]+)\/?$/, readOnly(wallRoute)],
   [/^\/kabinet(?:\.html)?$/, readOnly(async (request, env) => kabinetPage(await pages(request, env, CSP.kabinet(env))))],
   [/^\/api\/week$/, readOnly(weekRoute)],
   [/^\/api\/t$/, track],
@@ -683,14 +684,14 @@ function sheetTicket(e, now) {
       <div class="stub"><b class="t">${esc(time)}</b><small>${esc(day)}</small></div></div>`;
 }
 
-export function notFoundPage(message = "Подію не знайдено: її могли приховати або посилання неповне.") {
+export function notFoundPage(message = "Подію не знайдено: її могли приховати або посилання неповне.", calm = false) {
   return layout({
     title: "Поряд — події вашого міста",
     description: "Концерти, настолки, пробіжки й зустрічі поруч із вами на одній мапі.",
     image: og(),
     url: "https://poriad.app/",
     head: `<meta name="robots" content="noindex">`,
-    body: `<article class="sheet-box"><div class="detail lost"><p class="notice">${esc(message)}</p>
+    body: `<article class="sheet-box"><div class="detail lost"><p class="notice${calm ? " calm" : ""}">${esc(message)}</p>
   <div class="app-only"><b>Що відбувається поряд сьогодні</b><ul><li>${icon("map")}Афіша п’яти міст на мапі</li><li>${icon("bell")}Нагадування й компанія — у застосунку</li></ul>
     <a class="btn" href="/afisha.html">Відкрити афішу</a><div class="stores">${storeButtons()}</div></div></div></article>`,
   });
@@ -1284,6 +1285,64 @@ function orderSheet(name) {
 </div></dialog>`;
 }
 
+/**
+ * Жива стіна за посиланням (docs/walls.md): чия, де й до котрої. Самих слів сторінка не показує: їх читають на місці,
+ * через камеру. Кеш — лише в браузері: вигляд залежить від пристрою (Android і комп'ютер стін не вміють).
+ */
+async function wallRoute(request, env, _ctx, match) {
+  return wallResponse(match[1], env, /iPhone/.test(request.headers.get("user-agent") ?? ""));
+}
+
+const WALL_GONE = "Цього напису вже немає. Стіни живуть добу, а потім знову просто стіни.";
+
+export async function wallResponse(id, env, iphone, now = new Date()) {
+  if (!UUID.test(id)) return html(notFoundPage(WALL_GONE, true), 404);
+  let answer;
+  try {
+    answer = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/wall_mark`, {
+      method: "POST", headers: { apikey: env.SUPABASE_KEY, "content-type": "application/json" }, body: JSON.stringify({ p_id: id }),
+    });
+    const body = await answer.json();
+    if (answer.ok && body?.id) return html(wallPage(body, env, iphone, now), 200, undefined, true);
+    // База каже WALL_GONE з кодом P0001 (HTTP 400): усе інше — збій, а не «напису нема».
+    if (body?.message === "WALL_GONE") return html(notFoundPage(WALL_GONE, true), 404);
+  } catch { /* нижче */ }
+  return html(notFoundPage("Не вдалося відкрити стіну. Спробуйте ще раз за хвилину."), 503);
+}
+
+export function wallPage(w, env, iphone, now) {
+  const link = `https://poriad.app/w/${w.id}`, gift = w.kind === "drop", who = w.author_name || "Хтось";
+  const hours = Math.max(1, Math.ceil((new Date(w.expires_at) - now) / 36e5));
+  const until = `${new Intl.DateTimeFormat("uk", { day: "numeric", month: "long", timeZone: "Europe/Kyiv" }).format(new Date(w.expires_at))}, ${timeOf(new Date(w.expires_at), "Europe/Kyiv")}`;
+  const photo = `${env.SUPABASE_URL}/storage/v1/object/public/wall-files/${w.photo_path}`;
+  const title = gift ? `${w.detail} — за цією стіною` : `${who} лишає вам напис на стіні`;
+  const facts = [["Зникне", until], ["Лишилося", gift ? String(Number(w.left) || 0) : `${hours} год`]];
+  const route = `https://maps.apple.com/?ll=${Number(w.latitude)},${Number(w.longitude)}&amp;q=${encodeURIComponent("Жива стіна")}`;
+  return layout({
+    title, description: `Прочитати можна лише на місці, через камеру. До ${until}.`, image: photo, url: link, from: "wall",
+    // Смарт-банер у Safari відкриває застосунок або App Store.
+    head: `<meta name="robots" content="noindex">
+<meta name="apple-itunes-app" content="app-id=6813543772, affiliate-data=ct=wall&amp;pt=129478154, app-argument=${link}">`,
+    body: `<article class="sheet-box">
+  <header class="cover-big ticket v cat-art"><div class="art"><img class="fill" src="${esc(photo)}" alt=""><img src="${esc(photo)}" alt="Ця стіна"></div>
+    ${gift ? `<p class="quiet"><b>${esc(who)}</b> ховає за цією стіною</p><h1>${esc(w.detail)}</h1>` : `<p class="quiet">Напис на цій стіні лишає</p><h1>${esc(who)}</h1>`}
+    <div class="facts">${facts.map(([label, value]) => `<div><span class="overline">${label}</span><b>${esc(value)}</b></div>`).join("")}</div>
+    <p class="stub"><span class="kind">${icon("pin")}Жива стіна</span><small>${gift ? "Подарунок" : "Від людей"}</small></p>
+  </header>
+  <div class="hold">
+    ${iphone ? `<a class="btn primary" href="poriad://wall/${w.id}">Відкрити в застосунку</a>` : `<p class="notice calm">Живі стіни працюють на iPhone з iOS 18. Відкрийте це посилання там.</p>`}
+    <a class="btn ${iphone ? "secondary" : "primary"}" href="${route}" rel="noopener">${icon("pin")}Маршрут до стіни</a>
+  </div>
+  <div class="detail">
+    <div class="block"><h2>${gift ? "Як забрати" : "Як прочитати"}</h2><p class="description">Станьте перед цією стіною й наведіть на неї камеру в застосунку «Поряд». ${gift ? "Постукайте, і цегла розступиться." : "Літери висунуться прямо з цегли."}</p></div>
+    <div class="app-only"><b>Ще нема «Поряд»?</b>
+      <ul><li>${icon("external")}Завантажте застосунок і відкрийте це посилання ще раз</li></ul>
+      <div class="stores"><a class="store" href="${appStoreUrl("wall")}">${icon("apple")}<span><small>Завантажити в</small>App Store</span></a></div></div>
+  </div>
+</article>`,
+  });
+}
+
 /** Сповіщення у форматі пушу застосунку (як «Застосунок пише першим» на головній); текст екрануємо тут. */
 const push = (genre, tag, title, text) => `<li class="g-${genre}"><img src="/icon.png" alt="" width="36" height="36"><p><small><i>${esc(tag)}</i>Поряд</small><b>${esc(title)}</b><span>${esc(text)}</span></p></li>`;
 
@@ -1350,7 +1409,7 @@ document.querySelector("[data-share]")?.addEventListener("click", async () => {
 }
 
 function appleAssociation() {
-  return { applinks: { details: [{ appIDs: [IOS_APP_ID], components: [{ "/": "/e/*" }] }] } };
+  return { applinks: { details: [{ appIDs: [IOS_APP_ID], components: [{ "/": "/e/*" }, { "/": "/w/*" }] }] } };
 }
 
 function androidAssociation() {

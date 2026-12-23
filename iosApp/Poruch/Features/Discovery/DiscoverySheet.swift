@@ -77,6 +77,7 @@ struct DiscoverySheet: View {
     let toggleNear: () -> Void
     var pitched = false
     var toggle3D: () -> Void = {}
+    var openWalls: () -> Void = {}
     @Environment(\.appModel) private var appModel
     private var model: AppModel { appModel! }
     private var explore: ExploreScreenModel { model.exploreScreen }
@@ -154,7 +155,7 @@ struct DiscoverySheet: View {
                     .contentShape(Rectangle())
                     .gesture(dragGesture)
             } else {
-                PeekHeader(recenter: recenter, locate: locate, openList: { open(.half) }, askAuth: askAuth, pitched: pitched, toggle3D: toggle3D)
+                PeekHeader(recenter: recenter, locate: locate, openList: { open(.half) }, askAuth: askAuth, pitched: pitched, toggle3D: toggle3D, openWalls: openWalls)
             }
         }
         .padding(.horizontal, Space.page)
@@ -275,6 +276,7 @@ private struct PeekHeader: View {
     let askAuth: () -> Void
     let pitched: Bool
     let toggle3D: () -> Void
+    let openWalls: () -> Void
     @Environment(\.appModel) private var appModel
     private var view: ExploreScreenState { appModel!.exploreScreen.state }
 
@@ -293,6 +295,17 @@ private struct PeekHeader: View {
             .accessibilityAddTraits(pitched ? [.isButton, .isSelected] : .isButton)
             IconPill(glyph: PoruchIcons.recenter, label: Copy.recenter, size: 40, action: recenter)
             IconPill(glyph: PoruchIcons.myLocation, label: Copy.nearby, size: 40, action: locate)
+            if wallsAvailable {
+                let near = appModel?.wallPins.marks.count ?? 0
+                IconPill(glyph: PoruchIcons.wall, label: near == 0 ? Copy.wall_title : Copy.wall_open_count("\(near)"), size: 40, action: openWalls)
+                    .overlay(alignment: .topTrailing) {
+                        if near > 0 {
+                            Text(verbatim: "\(near)").font(PoruchFont.ticket(12, .caption2)).foregroundStyle(Palette.onBrand)
+                                .padding(.horizontal, 5).frame(minWidth: 18, minHeight: 18)
+                                .background(Palette.brand, in: Capsule()).allowsHitTesting(false).accessibilityHidden(true)
+                        }
+                    }
+            }
             Spacer(minLength: 0)
             // Не `Button`: кнопка забирає дотик, і протягнути шторку за неї не виходить.
             HStack(spacing: Space.sm) {

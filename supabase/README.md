@@ -466,3 +466,15 @@ R6–R7).
 - `20261222180000_digest_bells.sql` — «Дзвоник на тижні» (docs/digest-bell.md): `private.devices.days` → `bells`, `bell_from` / `bell_period`
   (дзеркало `DigestPeriod`), `digest_due(дзвоник, коли)`, крон `send-digests` о 10:14 і 18:14 за Києвом. Спершу функція `push`, потім
   міграція. На dev 2026-12-22: `tests/digest.sql`, `winback`, `artist_radar`, `my_places` — PASS; пуш на обраний дзвоник дійшов на Android.
+- `20261223120000_walls.sql` — «Живі стіни» (docs/walls.md): `wall_marks`, `wall_takes` (закриті, лише RPC), `walls_near` і
+  `wall_mark` (anon), `my_wall_places`, `create_wall_mark`, `take_wall_drop`, `delete_wall_mark`, `report_wall_mark`;
+  `reports.wall_mark_id` і `subject_type = 'wall'`, гілка в `private.on_report_filed`; публічний бакет `wall-files`
+  (25 МБ), крон `purge-walls` кожні 10 хв; `delete_my_account` прибирає й `wall-files`. `tests/wall_marks.sql` — PASS на
+  dev 2026-12-23, як і `account_deletion`, `safety`, `security_wave1`, `payment_proofs`. Функцію `delete-account`
+  (`files.ts`, новий бакет) ще не розгорнуто ні на dev, ні на prod.
+- `20261223130000_wall_room.sql` — фото закладу зсередини для подарунка: `wall_marks.room_path`, `room.jpg` (JPEG до 2 МБ)
+  обовʼязкове в `create_wall_mark(kind = 'drop')`, `room_path` у `wall_json`, до 30 файлів на людину, `purge_walls` його
+  знає. На dev 2026-12-23: `tests/wall_marks.sql` — PASS. На prod нема жодної з трьох міграцій стін.
+- `20261223140000_wall_link.sql` — напис лише за посиланням: `wall_marks.link_only` (тільки для `note`), `walls_near` віддає такі
+  лише автору, `wall_mark` — усім, хто знає id; `create_wall_mark(…, p_link_only)` замінює стару сигнатуру; у подарунка
+  `author_name` — назва закладу. На dev 2026-12-23: `tests/wall_marks.sql` — PASS.

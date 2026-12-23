@@ -123,7 +123,7 @@ Each store emission is a new `AppState`, and every read of a Kotlin list crosses
   (`dismissPresentedSheets`), since each tab has its own SwiftUI flags. SwiftUI drops two presentations started
   in one transaction: chain them via `onDismiss`.
 - `onOpenURL` handles, in order: shared ticket files, Google sign-in callbacks, event links
-  (`poriad.app/e/…`, `poriad://event/…`) and Supabase auth callbacks.
+  (`poriad.app/e/…`, `poriad://event/…`), wall links (`poriad.app/w/…`, `poriad://wall/…`) and Supabase auth callbacks.
 - iOS 18 zoom transitions (`morphSource` / `morphDestination`) exist but are switched off (`morphs = false`);
   on iOS 17 they are no-ops. `MorphLanding` works around FB21961572.
 
@@ -243,6 +243,49 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
   shows the error under it instead of the banner. With Reduce Motion the ticket and stamp appear at once. The sheet
   does not close by itself: the last step is «Готово» with «Далі». The new-password sheet is held by local state, so
   it stays open after saving and prints its own «Готово» ticket.
+
+### Living walls (`Features/Walls`, product rules in [walls.md](../walls.md))
+
+- Opened from the map header (`PeekHeader`, shown when `wallsAvailable`) or from `WallCard`, the sheet behind a wall pin
+  (`EventMap.walls`, its own source: walls never join event clusters; gifts have their own icon) and behind a wall link
+  (`onOpenURL` → `wallLinkOpened` → `WallState.picked`). The card never shows the note's text. The camera opens in the
+  sheet's `onDismiss`, or SwiftUI drops the second presentation. `WallCard` works on iOS 17 too, without the camera. `WallPins` loads marks quietly after the map centre moved more than 1.5 km.
+- `WallStage` owns the `ARView` session. A wall is taken when the screen centre stays on one vertical plane for 0.7 s.
+  `picture(...)` rectifies the camera frame into the wall plane; the result is both the brick texture and the input of
+  `WallReader.grid`, which finds courses and vertical joints by autocorrelation (no joints: `WallGrid.plain`).
+- `WallMasonry` is one `LowLevelMesh` (iOS 18+) rewritten on the CPU every frame while something moves. A brick at rest
+  is not drawn: the camera shows the real one. Each cell has an occlusion quad at the wall; a cell that flew away drops
+  it, which is how the room behind becomes visible. Notes use cells of about 6.5 cm, the door swaps to whole bricks
+  while nothing is out.
+- Everything that looks like the building is the camera: the wall at rest is the live feed, a moving brick is a cut-out
+  of the frame, the room behind is the venue's own photo. Code adds only what the camera cannot see (brick sides, wall
+  thickness, shadows).
+- `WallLight` is the light of this moment: sun direction from the time, the point and the compass, sun or overcast from
+  the exposure in EXIF. `on(normal)` is the brightness relative to the wall face, because the texture already carries
+  the street light. A brick that moves far is relit with a 9×9 brightness map of the wall (`WallStage.spread`).
+- `WallStage.match()` compares the live frame with the captured texture every 0.12 s and scales the stone by the
+  difference: otherwise auto exposure makes the cut-outs drift from the wall around them.
+- `WallShadow` rasterises the bricks into a height field and traces it in a compute shader: sun shadow plus ambient
+  occlusion on the wall, contact shadows on the ground. The shadow planes must not write depth, or they hide the room.
+- `WallRoom` projects the photo onto a box (eye height 1.45 m), so the room has parallax. Without a photo the door does
+  not open.
+- No `.metal` or Reality Composer files, so the target needs no Metal toolchain: the stone is a `ShaderGraphMaterial`
+  from inline USDA (`UnlitMaterial` has no vertex colour), compute shaders are compiled at runtime.
+- `WallStage.start` waits for the stone material; `launches` stops a session that was closed or replaced meanwhile.
+- Anchoring: the grid and the floor offset travel inside the `ARAnchor` name of the uploaded `ARWorldMap`
+  (`WallNote`, prefix `poriad-wall:`). The visitor's session starts from that map; the anchor appears only after
+  relocalization. It is sensitive to light and to changes of the scene, so the hint photo stays on screen meanwhile.
+- `WallView` creates `WallModel` once in `onAppear`, not in `init`: the map below re-renders, and every `init` would make a
+  new `ARView` until memory runs out.
+- While the person types, the card shrinks to the field and a check button, so the letters above it stay visible. The gift
+  card appears only when the door is wide open (`WallStage.doorWide`); a tap on the wall opens or closes the door.
+- `WallState.opening` turning `false` without `openedMap` means the wall did not open (note gone, file missing, no
+  network): the model goes back to a clean wall and the banner says why. A missing map file counts as `WallGone`.
+- The hint photo is a camera frame without the note, with people blurred where person segmentation is available.
+- Precise location is asked only on «Лишити на добу» (`NSLocationTemporaryUsageDescriptionDictionary`, key `Wall`).
+- The simulator has no AR: with `SIMCTL_CHILD_WALL_IMAGE=<png>` (3.4 m wide, bottom edge = floor) the stage puts that
+  image in place of the wall and the rest of the path is the same; `WALL_LIGHT=x,y,z,EV` sets the sun and exposure. Without the variable the screen shows «Стіна
+  загубилась». Real tracking and relocalization can be tested only on a device.
 
 ### Onboarding with roles
 

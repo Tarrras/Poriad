@@ -82,7 +82,13 @@ private val SERVER_ERRORS: Map<String, AppError> = mapOf(
     "INVALID_MEET_NOTE" to AppError.InvalidDraft(listOf(DraftField.DESCRIPTION)),
     "FOLLOW_UNAVAILABLE" to AppError.Rejected,
     "INVALID_FOLLOW" to AppError.Rejected,
-    "TOO_MANY_FOLLOWS" to AppError.Rejected
+    "TOO_MANY_FOLLOWS" to AppError.Rejected,
+    "WALL_GONE" to AppError.WallGone,
+    "DROP_GONE" to AppError.DropGone,
+    "TOO_MANY_WALLS" to AppError.TooManyWalls,
+    "WALL_TOO_FAR" to AppError.TooFarFromPlace,
+    "NOT_PLACE_OWNER" to AppError.NotOwner,
+    "WALL_INVALID" to AppError.Rejected
 )
 
 /** `error_code` GoTrue і `error` наших Edge Functions. */
