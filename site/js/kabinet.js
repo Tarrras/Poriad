@@ -3,15 +3,15 @@
 // організатора. Вхід (Google або пошта з паролем, docs/web-auth.md) — auth.js, дані —
 // ті самі функції бази, що в застосунку; сторінка перевіряє лише очевидне, решту каже сервер. Чисті правила вгорі (дати,
 // тривалість, медіа, текст для Threads) перевіряє `node tools/kabinet_test.mjs`; DOM — нижче, лише в браузері.
-import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, track, offerFacts, offerPeople, nightDay, nightTime, nightTerms } from "./poriad.js?v=57";
-import { threadFeed, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=57";
-import { alive, still } from "./live.js?v=57";
-import { sky } from "./sky.js?v=57";
-import { parseEvent } from "./announce.js?v=57";
-import { loadLibre } from "./city.js?v=57";
-import { addressAt, findAddress } from "./geo.js?v=57";
+import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, payWhen, PAY_ONLINE_FINE, price, stubParts, linkify, lockedAddressText, track, offerFacts, offerPeople, nightDay, nightTime, nightTerms } from "./poriad.js?v=58";
+import { threadFeed, composer, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=58";
+import { alive, still } from "./live.js?v=58";
+import { sky } from "./sky.js?v=58";
+import { parseEvent } from "./announce.js?v=58";
+import { loadLibre } from "./city.js?v=58";
+import { addressAt, findAddress } from "./geo.js?v=58";
 import { session, verifyCode, google, completeRedirect, rpc, upload, signOut, inAppBrowser, browserLink, signInWithPassword, signUp, resendSignup,
-  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=57";
+  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=58";
 
 // ---- Дати. Усі п'ять міст в одному поясі; подія з іншим поясом (з застосунку) редагується у своєму.
 export const TZ = "Europe/Kyiv";
@@ -166,7 +166,7 @@ export function priceProblem(price) {
 export const priceParam = (price) => String(price ?? "").trim() ? Math.round(Number(price)) : 0;
 
 // ---- «Пост для Threads» (1.5) — у poriad.js: той самий текст ділить і сторінка події (1.6).
-export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=57";
+export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=58";
 
 // ---- Анімації публікації (1.6, design/lottie/LICENSES.md): корінець запечений кольором музики — фарбуємо в жанр.
 const MUSIC_STUB = [0x60, 0x41, 0xb1].map((v) => v / 255);
@@ -773,6 +773,11 @@ async function leave({ everywhere = false } = {}) {
   forgetDraft();
   forgetProofs();
   talkFeed?.clear();
+  drafts.clear();
+  talk.key = "";
+  talks = groupTalk = null;
+  $("[data-talk-form]").reset();
+  $("[data-talk]").hidden = true;
   media = [];
   await signOut({ everywhere });
   me = null;
@@ -1469,6 +1474,7 @@ function openTab() {
     if (link.dataset.tab === tab) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
   }
   for (const panel of $$("[data-panel]")) panel.hidden = panel.dataset.panel !== tab;
+  routeTalk();
 }
 /** Число біля вкладки — лише те, що чекає на відповідь. */
 function tabCount(tab, n) {
@@ -1488,7 +1494,8 @@ async function showEvent(id) {
   tabCount("talks", 0);
   $("[data-event-until]").removeAttribute("data-until");
   $("[data-event-until]").hidden = true;
-  seatsShown = queue = null;
+  seatsShown = queue = talks = groupTalk = null;
+  closeTalk();
   if (!(await signedIn()) && !(await signIn({ lead: "Увійдіть тією поштою чи Google, з якими створювали подію." }))) return void (location.hash = "#/");
   const note = $("[data-event-note]"), show = (on) => { for (const el of [$(".kab-event-body"), $("[data-event-head]"), $("[data-tabs]")]) el.hidden = !on; };
   show(false);
@@ -1526,12 +1533,12 @@ async function showEvent(id) {
   $("[data-copy-link]").hidden = $("[data-tab=share]").hidden = over;
   $(".kab-evdo > [data-repeat]").hidden = !over;
   $("[data-threads]").parentElement.hidden = Boolean(event.link_only); // публічний пост суперечить «лише за посиланням»
-  openTab();
   current = event;
+  openTab();
   paintGather(event);
   if (!over) { prepareStory(event); prepareCarousel(event); } // щоразу: після редагування назва чи фото могли змінитись
   // Розмови й серія — окремо: таблиця учасників не чекає на них і не падає разом з ними.
-  loadTalks(event).then(openLinkedTalk).catch(() => { $("[data-talks-empty]").hidden = false; });
+  loadTalks(event).catch(() => { $("[data-talks-empty]").hidden = false; });
   loadSeries(event, live);
   loadReach(event.id);
   await loadPeople(event);
@@ -1622,11 +1629,12 @@ async function loadPeople(event) {
   const proofs = new Set((talks ?? []).filter((t) => t.has_proof).map((t) => t.thread_user_id));
   roster = approved ?? [];
   requests = requested ?? [];
+  if (!$("[data-talk]").hidden) paintTalkPerson(); // розмову могли відкрити посиланням раніше, ніж прийшов список
   const when = (iso) => new Intl.DateTimeFormat("uk-UA", { timeZone: event.time_zone || TZ, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
   const words = payWords(event.pay_online);
   // «Написати» — кожному: організатор пише першим тим, хто записався (оплата онлайн — реквізити).
   const line = (p, state, actions = "") => { const name = p.display_name || DEFAULT_NAME; return `<li class="kab-ev" data-name="${esc(name)}">${initial(name)}<span class="kab-ev-t"><b>${esc(name)}</b><small>${state}${esc(when(p.joined_at))}, ${p.via === "web" ? "на сайті" : "у застосунку"}</small></span>
-    <span class="kab-row">${actions}<button class="kab-icon" type="button" data-write="${esc(p.user_id)}" data-name="${esc(name)}" aria-label="Написати: ${esc(name)}" title="Написати">${ui.icon("chat")}</button></span></li>`; };
+    <span class="kab-row">${actions}<a class="kab-icon" href="#/e/${esc(event.id)}/talks/${esc(p.user_id)}" data-write="${esc(p.user_id)}" aria-label="Написати: ${esc(name)}" title="Написати">${ui.icon("chat")}</a></span></li>`; };
   $("[data-requests]").innerHTML = requests.map((p) => line(p, proofs.has(p.user_id) ? `<i class="stamp accent">Скріншот надіслано</i> ` : event.pay_online ? "Чекає оплати · " : "",
     `<button class="btn small primary" type="button" data-approve="${esc(p.user_id)}">${words.approve}</button><button class="kab-icon" type="button" data-decline="${esc(p.user_id)}" aria-label="Відхилити заявку" title="Відхилити">${ui.icon("close")}</button>`)).join("");
   $("[data-requests-box]").hidden = !requests.length;
@@ -1677,27 +1685,46 @@ function paintTaken(event) {
 // ---- Розмови з учасниками: «Поряд» — міст. Список — event_questions, розмова — event_messages з p_thread = людина.
 // Першим рядком — чат події (p_thread = null), той самий, що в застосунку: організатор і підтверджені учасники.
 
+let talks = null; // розмови події на екрані; null — ще не прочитані
+let groupTalk = null; // останнє з чату події: { last_author_name, last_body, unread }
+const oneLine = (text) => String(text || "").replace(/\s+/g, " ").slice(0, 120);
+
 async function loadTalks(event) {
-  const [talks, unread] = await Promise.all([
-    rpc("event_questions", { p_event_id: event.id }).then((rows) => rows ?? []),
+  const [rows, unread] = await Promise.all([
+    rpc("event_questions", { p_event_id: event.id }).then((list) => list ?? []),
     rpc("my_chat_unread").catch(() => []),
   ]);
   if (current?.id !== event.id) return;
-  const fresh = (unread ?? []).find((u) => u.event_id === event.id);
-  const last = fresh ? `${fresh.last_author_name || DEFAULT_NAME}: ${String(fresh.last_body || "").replace(/\s+/g, " ").slice(0, 120)}` : "Організатор і підтверджені учасники";
-  const line = (attrs, name, face, text, unread) => `<li><button class="kab-ev" type="button" ${attrs}>${face}<span class="kab-ev-t"><b>${name}</b><small>${esc(text)}</small></span>${unread ? `<i class="kab-unread">${Number(unread)}</i>` : ""}</button></li>`;
-  $("[data-talk-list]").innerHTML = line("data-group", GROUP_TITLE, `<span class="kab-date" aria-hidden="true">${ui.icon("people")}</span>`, last, fresh?.unread)
-    + talks.map((t) => { const name = t.asker_name || DEFAULT_NAME; return line(`data-write="${esc(t.thread_user_id)}" data-name="${esc(name)}"`, `${esc(name)}${t.has_proof && event.pay_online ? ` <i class="stamp accent">Скріншот надіслано</i>` : ""}`,
-      initial(name), `${t.last_mine ? "Ви: " : ""}${String(t.last_body || "").replace(/\s+/g, " ").slice(0, 120)}`, t.unread); }).join("");
-  $("[data-talks-empty]").hidden = talks.length > 0;
-  tabCount("talks", talks.reduce((n, t) => n + (Number(t.unread) || 0), Number(fresh?.unread) || 0));
+  talks = rows;
+  groupTalk = (unread ?? []).find((u) => u.event_id === event.id) ?? null;
+  paintTalks();
+  routeTalk();
 }
-/** `#/e/{id}/talks/{людина|chat}` — рішення з головної одразу відкриває розмову; адресу лишаємо без людини, щоб оновлення її не повторило. */
-function openLinkedTalk() {
-  const [, , id, sub, who] = location.hash.split("/");
-  if (sub !== "talks" || !who) return;
-  history.replaceState(null, "", `#/e/${id}/talks`);
-  $(who === "chat" ? "[data-talk-list] [data-group]" : `[data-talk-list] [data-write="${CSS.escape(who)}"]`)?.click();
+
+function paintTalks() {
+  if (!talks || !current) return;
+  const open = $("[data-talk]").hidden ? undefined : talk.user;
+  const line = (user, name, face, text, unread) => `<li><a class="kab-ev" href="#/e/${esc(current.id)}/talks/${esc(user ?? "chat")}"${open === user ? ` aria-current="true"` : ""}>${face}<span class="kab-ev-t"><b>${name}</b><small>${esc(text)}</small></span>${unread ? `<i class="kab-unread">${Number(unread)}<span class="sr"> нових</span></i>` : ""}</a></li>`;
+  $("[data-talk-list]").innerHTML = line(null, GROUP_TITLE, `<span class="kab-date" aria-hidden="true">${ui.icon("people")}</span>`,
+    groupTalk ? `${groupTalk.last_author_name || DEFAULT_NAME}: ${oneLine(groupTalk.last_body)}` : "Організатор і підтверджені учасники", groupTalk?.unread)
+    + talks.map((t) => { const name = t.asker_name || DEFAULT_NAME; return line(t.thread_user_id, `${esc(name)}${t.has_proof && current.pay_online ? ` <i class="stamp accent">Скріншот надіслано</i>` : ""}`,
+      initial(name), `${t.last_mine ? "Ви: " : ""}${oneLine(t.last_body)}`, t.unread); }).join("");
+  $("[data-talks-empty]").hidden = talks.length > 0;
+  tabCount("talks", talks.reduce((n, t) => n + (Number(t.unread) || 0), Number(groupTalk?.unread) || 0));
+}
+
+const wide = () => matchMedia("(min-width: 1024px)").matches; // список і переписка поруч (kabinet.css)
+/**
+ * Розмова з адреси: `#/e/{id}/talks/{людина|chat}`. Без людини на компʼютері відкриваємо ту, де чекають відповіді, і
+ * дописуємо її в адресу, щоб оновлений список не перемкнув розмову; на телефоні — список.
+ */
+function routeTalk() {
+  const [, , id, sub, who] = location.hash.split("/"), named = who === "chat" || UUID.test(who ?? "");
+  if (sub !== "talks" || id !== current?.id) return closeTalk();
+  const at = named ? who : wide() && talks ? (talks.find((t) => t.unread) ?? talks[0])?.thread_user_id ?? "chat" : "";
+  if (!at) return closeTalk();
+  if (!named) history.replaceState(null, "", `#/e/${id}/talks/${at}`);
+  openTalk(at === "chat" ? null : at, named).catch((e) => ui.toast(errorText(e)));
 }
 
 /** Рішення про заявку — з таблиці учасників і з розмови. */
@@ -1708,47 +1735,79 @@ async function decide(user, approve) {
   if (approve) $(`[data-write="${CSS.escape(user)}"]`)?.closest("li")?.classList.add("kab-new");
 }
 
-const talk = { user: null, name: "", card: null, stage: "details", from: "[data-talk-list]", saved: null }; // з ким розмова на екрані; user null — чат події
+// З ким переписка на екрані; user null — чат події. key — чия чернетка в полі.
+const talk = { user: null, key: "", name: "", card: null, stage: "details", saved: null };
 const GROUP_TITLE = "Чат події";
-let talkFeed = null; // стрічка розмови (chat.js), setupTalk
+const drafts = new Map(); // недописане — кожній людині своє: інакше текст одному пішов би іншому
+let talkFeed = null, growTalk = () => {}; // стрічка й поле розмови (chat.js), setupTalk
 
-async function openTalk(user, name) {
-  const dialog = $("[data-talk]");
-  Object.assign(talk, { user: user || null, name: user ? name || DEFAULT_NAME : GROUP_TITLE, card: null, stage: "details", saved: null });
-  paintAgain();
-  // Реквізити, які вже надсилали в цій події, — вставити одним дотиком, а не набирати для кожного.
-  if (user && current?.pay_online) rpc("my_payment_details", { p_event_id: current.id }).then((text) => { if (talk.user === user) { talk.saved = text || null; paintAgain(); } }).catch(() => {});
+function keepDraft() {
+  const { body } = $("[data-talk-form]");
+  if (talk.key) body.value.trim() ? drafts.set(talk.key, body.value) : drafts.delete(talk.key);
+}
+
+async function openTalk(user, focus) {
+  const box = $("[data-talk]"), key = `${current.id}/${user ?? "chat"}`, same = !box.hidden && talk.key === key;
+  if (!same) {
+    keepDraft();
+    Object.assign(talk, { user, key, card: null, stage: "details", saved: null });
+    $("[data-talk-form]").body.value = drafts.get(key) ?? "";
+    $("[data-talk-error]").textContent = "";
+    $("[data-talk-back]").href = `#/e/${current.id}/talks`;
+    paintAgain();
+    // Реквізити, які вже надсилали в цій події, — вставити одним дотиком, а не набирати для кожного.
+    if (user && current.pay_online) rpc("my_payment_details", { p_event_id: current.id }).then((text) => { if (talk.key === key) { talk.saved = text || null; paintAgain(); } }).catch(() => {});
+    // Профіль — паралельно з розмовою: організатор має розуміти, з ким говорить (фото, «з нами з», відвідані події).
+    if (user) rpc("profile_card", { p_user_id: user }).then((rows) => { if (talk.key === key) { talk.card = rows?.[0] ?? null; paintTalkPerson(); } }).catch(() => {});
+  }
   $("[data-talk-note]").textContent = !user
     ? "Бачать усі підтверджені учасники в застосунку «Поряд», їм приходить сповіщення. Хто записався на сайті без застосунку, чату не бачить — напишіть йому окремо, у «Гостях» кнопкою біля імені."
-    : Number(current?.price_min) > 0
+    : Number(current.price_min) > 0
     ? current.pay_online
       ? `Оплата онлайн, ${priceText(current.price_min)}: надішліть тут реквізити. Прийде скріншот — звірте з банком і натисніть «Оплату отримано».`
       : "Реквізити в розмовах «Поряд» не надсилаються — пишіть їх у чаті учасників (Telegram), який ви додали до події."
     : "Людина бачить лише вас; пошти й телефону ви одне одного не бачите.";
-  $("[data-talk-error]").textContent = "";
+  box.hidden = false;
   paintTalkPerson();
-  if (!dialog.open) dialog.showModal();
-  // Профіль — паралельно з розмовою: організатор має розуміти, з ким говорить (фото, «з нами з», відвідані події).
-  if (user) rpc("profile_card", { p_user_id: user }).then((rows) => { if (talk.user === user) { talk.card = rows?.[0] ?? null; paintTalkPerson(); } }).catch(() => {});
+  paintTalks();
+  growTalk();
+  // На телефоні поле не чіпаємо: клавіатура закрила б переписку, заради якої сюди прийшли.
+  if (focus && !same) (wide() ? $("[data-talk-form]").body : $("[data-talk-title]")).focus({ preventScroll: true });
+  // Нове й поле вводу — одразу в кадрі, без прокрутки повз шапку події.
+  if (!wide()) scrollTo(0, 0);
+  else if (!same) box.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
   await talkFeed.show({ event: current.id, thread: user, me: me.id, organizer: me.id });
-  $("[data-talk-form]").body.focus();
+}
+
+function closeTalk() {
+  const box = $("[data-talk]");
+  if (box.hidden) return;
+  keepDraft();
+  talkFeed.stop();
+  box.hidden = true;
+  paintTalks();
+  // Телефон, «назад» зі стрілки: фокус — на рядок, з якого відкрили.
+  if (location.hash.endsWith("/talks")) $(`[data-talk-list] a[href$="/${talk.user ?? "chat"}"]`)?.focus();
 }
 
 /** Картка учасника над розмовою: хто це, стан на події, коли й звідки записався; для заявки — «Оплату отримано» / «Відхилити». */
 function paintTalkPerson() {
+  const place = `<small class="kab-chat-event">${esc(displayTitle(current.title))}</small>`; // на телефоні шапки події над перепискою нема
   if (!talk.user) {
     $("[data-talk-title]").textContent = GROUP_TITLE;
-    $("[data-talk-person]").innerHTML = "";
+    $("[data-talk-face]").innerHTML = ui.icon("people");
+    $("[data-talk-person]").innerHTML = place;
     $("[data-talk-actions]").hidden = true;
     return;
   }
   const status = talkStatus(talk.user, { roster, requests, payOnline: Boolean(current?.pay_online), stage: talk.stage });
-  const name = nameOf(talk.card) || talk.name;
+  const known = [...(talks ?? []), ...roster, ...requests].find((p) => (p.thread_user_id ?? p.user_id) === talk.user);
+  const name = talk.name = nameOf(talk.card) || known?.asker_name || known?.display_name || DEFAULT_NAME;
   const { profile, joined } = talkFacts(talk.card, status, current?.time_zone || TZ);
   $("[data-talk-title]").textContent = name;
-  $("[data-talk-person]").innerHTML = `<span class="kab-avatar big" aria-hidden="true">${avatarHtml(name, talk.card?.avatar_url)}</span>
-    <div><p class="kab-person-line"><span class="stamp ${status.tone}">${esc(status.stamp)}</span>${profile ? `<small>${esc(profile)}</small>` : ""}</p>
-    ${talk.card?.bio ? `<p class="kab-person-bio">${esc(talk.card.bio)}</p>` : ""}<small>${esc(joined)}</small></div>`;
+  $("[data-talk-face]").innerHTML = avatarHtml(name, talk.card?.avatar_url);
+  $("[data-talk-person]").innerHTML = `${place}<p class="kab-person-line"><span class="stamp ${status.tone}">${esc(status.stamp)}</span><small>${esc([joined, profile].filter(Boolean).join(" · "))}</small></p>
+    ${talk.card?.bio ? `<p class="kab-person-bio">${esc(talk.card.bio)}</p>` : ""}`;
   $("[data-talk-actions]").hidden = !status.pending;
   $("[data-talk-approve]").textContent = payWords(current?.pay_online).approve;
   // Скільки мало прийти — поруч із рішенням, щоб звірити зі скріншотом і банком.
@@ -1762,23 +1821,20 @@ function paintAgain() {
 }
 
 function setupTalk() {
-  const dialog = $("[data-talk]"), form = $("[data-talk-form]");
-  const open = (event) => {
-    const button = event.target.closest("[data-write],[data-group]");
-    if (!button) return;
-    // Список і таблицю після розмови перемальовуємо: фокус повертаємо на ту саму кнопку в новій розмітці.
-    talk.from = button.closest("[data-panel=guests]") ? "[data-panel=guests]" : "[data-talk-list]";
-    openTalk(button.dataset.write ?? null, button.dataset.name).catch((e) => ui.toast(errorText(e)));
-  };
-  $("[data-panel=guests]").addEventListener("click", open);
-  $("[data-talk-list]").addEventListener("click", open);
-  $("[data-talk-close]").addEventListener("click", () => dialog.close());
+  const form = $("[data-talk-form]");
+  growTalk = composer(form);
   talkFeed = threadFeed($("[data-talk-thread]"), {
     empty: () => `<p class="kab-hint" data-empty>${talk.user ? "Напишіть першим — людина отримає сповіщення в застосунку чи лист."
       : "Поки тихо. Напишіть першим: де зустрітись, що взяти, як упізнати одне одного."}</p>`,
-    alive: () => dialog.open,
+    alive: () => !$("[data-talk]").hidden && document.body.dataset.at === "event",
     live: $("[data-talk-live]"),
     changed: (rows) => {
+      const last = rows.at(-1), line = talk.user ? talks?.find((t) => t.thread_user_id === talk.user) : (groupTalk ??= last ? {} : null);
+      // Рядок у списку — те саме останнє повідомлення, що на екрані, і вже прочитане.
+      if (last && line && (line.unread || line.last_body !== last.body)) {
+        Object.assign(line, { last_body: last.body, last_mine: last.author_id === me.id, last_author_name: last.author_id === me.id ? "Ви" : last.author_name, unread: 0 });
+        paintTalks();
+      }
       if (!talk.user) return;
       const stage = payStage(rows, talk.user);
       if (stage !== talk.stage) { talk.stage = stage; paintTalkPerson(); paintAgain(); }
@@ -1798,28 +1854,34 @@ function setupTalk() {
   $("[data-talk-thread]").addEventListener("click", (event) => { if (openProof(event)) event.preventDefault(); });
   $("[data-talk-again]").addEventListener("click", () => {
     form.body.value = talk.saved;
+    growTalk();
     paintAgain();
     form.body.focus();
   });
   form.body.addEventListener("input", paintAgain);
-  dialog.addEventListener("close", () => {
-    talkFeed.stop();
-    const { user, from } = talk;
-    talk.user = null;
-    const back = () => $(`${from} ${user ? `[data-write="${CSS.escape(user)}"]` : "[data-group]"}`)?.focus();
-    back();
-    if (current) loadTalks(current).then(back, () => {});
-  });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    const body = form.body.value.trim();
+    const body = form.body.value.trim(), { key, user } = talk;
     if (!body) return;
     act($("[type=submit]", form), out, async () => {
-      await rpc("send_message", { p_event_id: current.id, p_body: body, p_thread: talk.user })
-        .catch((e) => { throw e.code === "PAYMENT_DETAILS" ? new Problem(!talk.user ? GROUP_PAYMENT_DETAILS : payOnlineOn ? TALK_PAYMENT_DETAILS : TALK_PAY_OFF) : e; });
+      await rpc("send_message", { p_event_id: current.id, p_body: body, p_thread: user })
+        .catch((e) => { throw e.code === "PAYMENT_DETAILS" ? new Problem(!user ? GROUP_PAYMENT_DETAILS : payOnlineOn ? TALK_PAYMENT_DETAILS : TALK_PAY_OFF) : e; });
+      drafts.delete(key);
+      if (talk.key !== key) return; // поки надсилали, відкрили іншу розмову: у полі вже її чернетка
       form.body.value = "";
+      growTalk();
+      paintAgain();
       await talkFeed.load();
+      if (user && !talks?.some((t) => t.thread_user_id === user)) await loadTalks(current); // написали першими — людина зʼявляється в списку
     });
+  });
+  // iOS не зменшує сторінку під клавіатуру: на телефоні переписка бере висоту видимої частини екрана (kabinet.css).
+  const seen = globalThis.visualViewport;
+  seen?.addEventListener("resize", () => {
+    if (seen.scale > 1.01) return; // збільшили пальцями, а не клавіатура
+    document.body.style.setProperty("--seen", `${seen.height}px`);
+    $("[data-talk]").classList.toggle("typing", seen.height < 500); // клавіатура: місце — повідомленням; innerHeight на iOS меншає разом з нею
+    if (!wide() && !$("[data-talk]").hidden) scrollTo(0, 0);
   });
 }
 
@@ -2803,6 +2865,7 @@ function openPart(part, open = true) {
 /** `post` — лише поле для поста; `form` — чотири рядки, сторінка гостя й «Опублікувати». */
 function edStep(name, open = unready()) {
   $("[data-view=editor]").dataset.step = name;
+  $("[data-look-page]").scrollTop = 0;
   for (const part of ROWS) openPart(part, name === "form" && open.includes(part));
   $("[data-restart]").hidden = Boolean(editing) || name === "post";
   $("[data-editor-title]").innerHTML = editing ? "Редагувати подію" : name === "post" ? "Вставте пост, і&nbsp;подія <em>готова</em>"
@@ -3079,29 +3142,75 @@ function moveEnd() {
 }
 
 const longDay = (date, options) => new Intl.DateTimeFormat("uk-UA", { timeZone: "UTC", ...options }).format(new Date(`${date}T12:00:00Z`));
+/**
+ * Сторінка гостя з чернетки: ті самі слова й розмітка, що друкує worker/index.mjs eventPage (tools/kabinet_test.mjs їх
+ * звіряє). Чого в чернетці ще нема — сірим `lacks`, а не вигаданим значенням.
+ */
+export function guestLook(d, { name = "", now = new Date() } = {}) {
+  const lacks = (text) => `<i class="lacks">${text}</i>`;
+  const how = d.how ?? "signup", room = how === "signup", tz = d.tz || TZ, cost = d.paid && !priceProblem(d.price) ? priceParam(d.price) : 0;
+  const online = room && payPlan(cost, payOnlineOn && d.payOnline).online, category = CATEGORIES[d.category] ? d.category : null;
+  const e = { origin: room ? "community" : "partner", starts_at: instant(d.startDate, d.startTime, tz), ends_at: instant(d.endDate, d.endTime, tz), time_zone: tz,
+    price_min: cost || null, is_free: how === "open" && !d.paid, pay_online: online, prepay: room && !online && Boolean(d.prepay), approval_required: room && (d.approval || online) };
+  const address = d.address.trim(), locked = room && d.addressHidden, title = displayTitle(d.title.trim());
+  const place = locked ? d.city : address && d.city && address.includes(d.city) ? address : [d.city, address].filter(Boolean).join(", ");
+  const paid = price(e), spots = room && +d.capacity > 0 ? `0 з ${Math.round(+d.capacity)}` : null;
+  const day = d.startDate ? longDay(d.startDate, { day: "numeric", month: "long" }) : "";
+  const [time, date] = e.starts_at ? stubParts(e, now) : ["––:––", day.toUpperCase() || "ДАТА"];
+  const facts = [
+    ["Коли", e.starts_at ? esc(overline(e, now, true)) : lacks(day ? `${day}, о котрій?` : "Ще без дати")],
+    ["Де", address || locked ? esc(place.split(", ")[0]) : lacks("Ще без адреси"), locked ? lockedAddressText(e) : address ? place : null],
+    ...(spots ? [["Учасники", spots]] : []),
+    ...(!spots || (room && paid) ? [["Ціна", paid ? esc(paid) : d.paid ? lacks("Яка ціна?") : "Уточнюйте", room && paid ? payWhen(e) : null]] : []),
+    ["Організовує", esc(name || "Організатор")],
+  ];
+  return {
+    category, time, date, title: title ? esc(title) : lacks("Назва події"), long: title.length > 64,
+    facts: facts.map(([label, value, sub]) => `<div><span class="overline">${label}</span><b>${value}</b>${sub && esc(sub) !== value ? `<small>${esc(sub)}</small>` : ""}</div>`).join(""),
+    stub: `<span class="kind">${category ? ui?.icon(category) ?? "" : ""}${category ? esc(CATEGORIES[category]) : "Жанр"}</span><small>${room ? "Від людей" : "Афіша"} · ${Math.round(+d.minAge || 18)}+</small>`,
+    fine: online ? PAY_ONLINE_FINE : e.approval_required ? "Участь за підтвердженням організатора." : "",
+    lineup: (d.lineup ?? []).map((a) => `<span class="chip">${esc(a.name)}</span>`).join(""),
+    text: d.description.trim() ? linkify(d.description.trim()) : lacks("Тут буде опис. Абзаци, списки й посилання лишаться, як у вас."),
+    bar: `<div class="face"><div class="top"><div class="meta">${spots && !paid ? `<small>Учасники</small><span>${spots}</span>` : `<small>Ціна${room && paid ? ` · ${payWay(e)}` : ""}</small><span>${esc(paid ?? "Уточнюйте")}</span>`}</div>
+      ${how === "open" ? `<p class="closed">Вхід без запису</p>` : `<span class="btn primary">${how === "tickets" ? "Квитки" : "Йду"}</span>`}</div></div>
+      <div class="stub"><b class="t">${esc(time)}</b><small>${esc(date)}</small></div>`,
+  };
+}
+const looked = new Map(); // міняємо лише те, що справді інше: інакше від кожної літери блимало б усе
+function look(name, html, box = $(`[data-look-${name}]`)) {
+  if (looked.get(name) === html) return;
+  looked.set(name, html);
+  box.innerHTML = html;
+}
+/** Сторінка довша за рамку: кнопка веде до опису й назад до квитка. */
+const lookScroll = (about) => $("[data-look-page]").scrollTo({ top: about ? $("[data-look-about]").offsetTop - 12 : 0, behavior: still ? "auto" : "smooth" });
+function lookDown() {
+  const page = $("[data-look-page]"), button = $("[data-look-down]"), down = $("[data-look-about]").offsetTop > page.scrollTop + page.clientHeight - 180;
+  button.hidden = page.scrollHeight <= page.clientHeight + 1;
+  button.classList.toggle("up", !down);
+  button.firstElementChild.textContent = down ? "До опису" : "Нагору";
+}
+/** Чернетка з поста так, як її складе «Перевірити деталі»; `fields` — відповідь моделі, без неї — локальний розбір. */
+const fromPost = (text, past, fields = null) => postDraft(text, { city: form().city.value, day: form().startDate.value, past, places: mine, fields });
+const postText = () => cleanText($("[data-announce]").value).trim();
 function preview() {
-  const d = draft(), room = d.how === "signup", genre = CATEGORIES[d.category] ? d.category : "none", pv = (name) => $(`[data-pv-${name}]`);
-  const cover = media[0] && (media[0].preview ?? (media[0].kind === "photo" ? media[0].url : media[0].poster)), price = priceProblem(d.price) ? null : priceParam(d.price);
-  for (const el of [pv("ticket"), $("[data-peek]")]) el.className = el.className.replace(/g-\w+/, `g-${genre}`);
-  pv("cover").hidden = !cover;
-  if (cover && pv("cover").src !== cover) pv("cover").src = cover;
-  pv("ticket").classList.toggle("photo", Boolean(cover));
-  pv("tag").textContent = CATEGORIES[d.category] ?? "Жанр";
-  pv("title").textContent = displayTitle(d.title.trim()) || "Назва події";
-  pv("title").classList.toggle("long", d.title.length > 42);
-  pv("by").textContent = cardName() ? `Організовує ${cardName()}` : d.linkOnly ? "Лише за посиланням" : "";
-  pv("time").textContent = $("[data-peek-time]").textContent = d.startTime || "––:––";
-  pv("day").textContent = d.startDate ? longDay(d.startDate, { weekday: "long", day: "numeric", month: "long" }) : "Дата";
-  pv("weekly").hidden = !d.repeat;
-  pv("when").textContent = d.startDate ? `${longDay(d.startDate, { day: "numeric", month: "long" })}${d.startTime ? `, ${d.startTime}` : ""}${d.endTime && d.startTime ? `–${d.endTime}` : ""}` : "Оберіть день і час";
-  pv("where").textContent = [d.addressHidden && room ? "Адреса — учасникам" : d.address.trim(), d.city].filter(Boolean).join(", ");
-  pv("price").textContent = price ? priceText(price) : d.paid ? "Платно" : "Безкоштовно";
-  pv("seats").textContent = room ? plural(+d.capacity || 0, ["місце", "місця", "місць"]) : d.how === "tickets" ? "Квитки на сайті продажу" : "Без запису";
-  pv("go").textContent = d.how === "tickets" ? "Квитки" : d.approval ? "Подати заявку" : "Йду";
-  pv("go").hidden = d.how === "open";
+  const editor = $("[data-view=editor]"), text = editor.dataset.step === "post" ? postText() : "";
+  const d = text ? { ...draft(), ...fromPost(text, newest(own)).draft } : draft();
+  const l = guestLook(d, { name: cardName() }), cat = `cat-${l.category ?? "none"}`;
+  editor.classList.toggle("started", Boolean(text || media.length));
+  for (const el of [$("[data-look-ticket]"), $("[data-look-bar]")]) { el.className = `${el.className.replace(/\s*cat-\w+/, "")} ${cat}`; }
+  $("[data-look-title]").classList.toggle("long", l.long);
+  for (const name of ["title", "facts", "stub", "text", "bar"]) look(name, l[name]);
+  look("fine", l.fine);
+  $("[data-look-fine]").hidden = !l.fine;
+  look("lineup", l.lineup && `<h2>Хто виступає</h2><div class="artist-chips">${l.lineup}</div>`);
+  $("[data-look-lineup]").hidden = !l.lineup;
+  $("[data-peek]").className = $("[data-peek]").className.replace(/g-\w+/, `g-${l.category ?? "none"}`);
+  $("[data-peek-time]").textContent = d.startTime || "––:––";
   $("[data-end-label]").textContent = d.endTime ? `${d.endDate && d.endDate !== d.startDate ? `${longDay(d.endDate, { day: "numeric", month: "long" })}, ` : "о "}${d.endTime}` : "";
   for (const day of $$("[data-days] [data-day]")) day.setAttribute("aria-pressed", String(day.dataset.day === d.startDate));
   paintReady(d);
+  lookDown();
 }
 /** Перегляд сторінки на весь телефон: форма під ним не ловить ні пальця, ні Tab. */
 function peek(open) {
@@ -3116,16 +3225,21 @@ function peek(open) {
 // ---- Фото й відео
 
 function renderMedia() {
-  const list = $("[data-media]");
-  $("[data-paste-photos]").textContent = media.length ? `${media.length} фото, додати ще` : "Додати фото";
+  $("[data-paste-photos]").textContent = media.length ? "Додати ще фото" : "Додати фото";
   for (const item of media) if (!item.preview && (item.blob || item.posterBlob)) item.preview = URL.createObjectURL(item.kind === "video" ? item.posterBlob : item.blob);
-  list.innerHTML = media.map((item, i) => {
-    const src = item.preview ?? (item.kind === "video" ? item.poster : item.url);
-    return `<li class="kab-tile${item.kind === "video" ? " video" : ""}">${src ? `<img src="${esc(src)}" alt="">` : ""}
-      ${item.kind === "video" ? `<span class="kab-play" aria-hidden="true">▶</span>` : ""}
+  const shots = media.map((item) => ({ video: item.kind === "video", src: item.preview ?? (item.kind === "video" ? item.poster : item.url) }));
+  const play = `<span class="kab-play" aria-hidden="true">${ui.icon("play")}</span>`;
+  const tiles = shots.map(({ video, src }, i) => `<li class="kab-tile${video ? " video" : ""}">${src ? `<img src="${esc(src)}" alt="">` : ""}
+      ${video ? play : ""}
       ${i === 0 ? `<span class="stamp photo">Обкладинка</span>` : `<button class="kab-chip-btn" type="button" data-first="${i}">Першим</button>`}
-      <button class="kab-x" type="button" data-remove="${i}" aria-label="Прибрати">${ui.icon("close")}</button></li>`;
-  }).join("") + (media.length < MEDIA.max ? `<li><button class="kab-add" type="button" data-add>${ui.icon("plus")}<span>Додати фото чи відео</span><small>або перетягніть сюди</small></button></li>` : "");
+      <button class="kab-x" type="button" data-remove="${i}" aria-label="Прибрати">${ui.icon("close")}</button></li>`).join("")
+    + (media.length < MEDIA.max ? `<li><button class="kab-add" type="button" data-add>${ui.icon("plus")}<span>Додати фото чи відео</span><small>або перетягніть сюди</small></button></li>` : "");
+  for (const list of $$("[data-media]")) list.innerHTML = tiles;
+  const strip = $("[data-look-media]");
+  strip.hidden = !shots.length;
+  strip.classList.toggle("many", shots.length > 1);
+  look("media", shots.length ? `<div class="slides" tabindex="0" role="group" aria-label="Фото й відео">${shots.map(({ video, src }) =>
+    `<div class="pic">${src ? `<img class="fill" src="${esc(src)}" alt=""><img src="${esc(src)}" alt="">` : ""}${video ? play : ""}</div>`).join("")}</div>` : "");
 }
 
 const once = (el, name) => new Promise((resolve, reject) => {
@@ -3154,17 +3268,17 @@ async function videoItem(file) {
 }
 
 async function addFiles(files) {
-  const note = $("[data-media-note]");
-  note.textContent = "";
+  const say = (text) => { for (const note of $$("[data-media-note]")) note.textContent = text; };
+  say("");
   for (const file of files) {
     const problem = mediaProblem(file, media.length);
-    if (problem) { note.textContent = problem; continue; }
-    note.textContent = "Готуємо файл…";
+    if (problem) { say(problem); continue; }
+    say("Готуємо файл…");
     try {
       media.push(file.type.startsWith("image/") ? await photoItem(file) : await videoItem(file));
-      note.textContent = "";
+      say("");
     } catch (e) {
-      note.textContent = e.message || "Не вдалося додати цей файл";
+      say(e.message || "Не вдалося додати цей файл");
     }
     renderMedia();
   }
@@ -3173,9 +3287,9 @@ async function addFiles(files) {
 }
 
 function setupMedia() {
-  const list = $("[data-media]"), input = $("[data-file]");
+  const input = $("[data-file]");
   input.addEventListener("change", () => { addFiles([...input.files]); input.value = ""; });
-  list.addEventListener("click", (event) => {
+  for (const list of $$("[data-media]")) list.addEventListener("click", (event) => {
     const target = event.target.closest("[data-add], [data-remove], [data-first]");
     if (!target) return;
     if ("add" in target.dataset) return input.click();
@@ -3187,9 +3301,13 @@ function setupMedia() {
     saveMedia();
     preview();
   });
-  list.addEventListener("dragover", (event) => { event.preventDefault(); list.classList.add("drop"); });
-  list.addEventListener("dragleave", () => list.classList.remove("drop"));
-  list.addEventListener("drop", (event) => { event.preventDefault(); list.classList.remove("drop"); addFiles([...event.dataTransfer.files]); });
+  // На першому кроці фото кидають просто на пост; без цього браузер відкрив би файл замість сторінки, і текст пропав би.
+  for (const zone of [$("[data-paste-step]"), $(".kab-form [data-media]")]) {
+    const files = (event) => event.dataTransfer.types.includes("Files");
+    zone.addEventListener("dragover", (event) => { if (files(event)) { event.preventDefault(); zone.classList.add("drop"); } });
+    zone.addEventListener("dragleave", () => zone.classList.remove("drop"));
+    zone.addEventListener("drop", (event) => { if (files(event)) { event.preventDefault(); zone.classList.remove("drop"); addFiles([...event.dataTransfer.files]); } });
+  }
 }
 
 // ---- Місце: підказки адрес (geo.js) і мапа MapLibre з site/vendor. Крапку ставить організатор — кліком,
@@ -3342,7 +3460,7 @@ function setupPlace() {
 
 async function fillFromAnnouncement() {
   const f = form(), note = $("[data-announce-note]"), button = $("[data-fill]"), label = button.textContent;
-  const text = cleanText($("[data-announce]").value).trim();
+  const text = postText();
   if (button.disabled) return;
   if (!text) { note.textContent = media.length ? "Фото є. Додайте кілька слів: що, коли й де." : "Вставте текст поста або напишіть одне речення."; $("[data-announce]").focus(); return; }
   button.disabled = true;
@@ -3357,8 +3475,7 @@ async function fillFromAnnouncement() {
   }
   if (typeof fields?.title !== "string") fields = null;
   try {
-    const past = newest(await ownReady);
-    const { draft: found, from, ask } = postDraft(text, { city: f.city.value, day: f.startDate.value, past, places: mine, fields });
+    const { draft: found, from, ask } = fromPost(text, newest(await ownReady), fields);
     fill({ ...draft(), ...found });
     noted = from;
     edStep("form", [...unready(), ...ask]);
@@ -3689,9 +3806,16 @@ function setupEditor() {
     await showEditor(null);
   });
   $("[data-paste-photo]").addEventListener("click", () => $("[data-file]").click());
+  $("[data-announce]").addEventListener("input", preview);
   $("[data-announce]").addEventListener("paste", (event) => { if (event.clipboardData.files.length) { event.preventDefault(); addFiles([...event.clipboardData.files]); } });
   $("[data-again-list]").addEventListener("click", againClick);
-  $("[data-peek]").addEventListener("click", () => peek(true));
+  $("[data-look-go]").addEventListener("click", () => $("[data-look-cap]").scrollIntoView({ behavior: still ? "auto" : "smooth" }));
+  $("[data-look-page]").addEventListener("scroll", lookDown, { passive: true });
+  addEventListener("resize", lookDown);
+  $("[data-look-down]").addEventListener("click", (event) => lookScroll(!event.currentTarget.classList.contains("up")));
+  f.description.addEventListener("focus", () => lookScroll(true));
+  f.title.addEventListener("focus", () => lookScroll(false));
+  $("[data-peek]").addEventListener("click", () => { peek(true); lookDown(); });
   $("[data-peek-close]").addEventListener("click", () => peek(false));
   addEventListener("keydown", (event) => { if (event.key === "Escape") peek(false); });
   // Назва — великим текстом у кілька рядків, але без переносів усередині.
@@ -4127,7 +4251,7 @@ function setupScenes() {
 }
 
 async function start() {
-  ui = await import("./ui.js?v=57");
+  ui = await import("./ui.js?v=58");
   window.poriadReady = true;
   setupAuth();
   setupAccount();

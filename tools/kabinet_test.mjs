@@ -614,3 +614,43 @@ console.log("post ok");
   assert.deepEqual(calendarWeeks("", [], "2026-12-30", 2).map((w) => w[0].date), ["2026-12-28", "2027-01-04"], "телефон: два тижні від цього");
 }
 console.log("home ok");
+
+// «Як побачать гості» в редакторі друкує те саме, що справжня сторінка /e/{id}: розійдуться — організатор бачитиме не те.
+{
+  const { guestLook } = await import("../site/js/kabinet.js");
+  const { eventPage } = await import("../worker/index.mjs");
+  const { base } = await import("../worker/fixtures.mjs");
+  const now = new Date("2026-12-23T10:00:00Z");
+  const post = { title: "Мафія <b>для своїх</b>", description: "Граємо.\n\nЩо буде:\n• 3 партії\n• чай\n\nПитання: https://t.me/poriad ", category: "games", city: "Одеса",
+    address: "Ланжеронівська, 24", startDate: "2026-12-25", startTime: "20:00", endDate: "2026-12-25", endTime: "22:00", tz: "Europe/Kyiv", capacity: 12, minAge: 18, price: "",
+    how: "signup", paid: false, prepay: false, payOnline: false, approval: false, addressHidden: false, lineup: [] };
+  const cases = [
+    [{}, { capacity: 12 }],
+    [{ paid: true, price: "250", approval: true }, { capacity: 12, price_min: 250, approval_required: true }],
+    [{ paid: true, price: "1500", prepay: true, addressHidden: true }, { capacity: 12, price_min: 1500, prepay: true, address: null, address_hidden: true }],
+    [{ how: "open" }, { origin: "partner", capacity: null, is_free: true }],
+    [{ how: "tickets", paid: true, price: "300" }, { origin: "partner", capacity: null, price_min: 300, canonical_url: "https://example.com/t" }],
+  ];
+  for (const [draft, event] of cases) {
+    const d = { ...post, ...draft }, l = guestLook(d, { name: "Лесь", now });
+    const page = eventPage({ ...base, image_url: null, approval_required: false, attendee_count: 0, organizer_name: "Лесь", title: post.title, description: post.description.trim(),
+      category: "games", city: d.city, address: d.address, min_age: 18, starts_at: "2026-12-25T18:00:00Z", ends_at: "2026-12-25T20:00:00Z", ...event }, now);
+    const has = (html) => assert.ok(page.includes(html), `${JSON.stringify(draft)}: на сторінці гостя нема «${html}»`);
+    const labels = (html) => [...html.matchAll(/<span class="overline">([^<]+)<\/span><b[^>]*>([^<]+)/g)].map((m) => `${m[1]}: ${m[2].trim()}`);
+    assert.deepEqual(labels(l.facts), labels(page.match(/<div class="facts">[\s\S]*?<p class="stub">/)[0]));
+    for (const [, sub] of l.facts.matchAll(/<small>([^<]+)<\/small>/g)) has(`>${sub}</small>`);
+    has(`<h1>${l.title}</h1>`);
+    has(`<p class="description">${l.text}</p>`);
+    has(l.stub.match(/<small>.*<\/small>/)[0]);
+    has(`<b class="t">${l.time}</b><small>${l.date}</small>`);
+    has(l.bar.match(/<small>[^<]+<\/small>/)[0]);
+    if (l.fine) has(l.fine);
+    assert.doesNotMatch(Object.values(l).join(""), /lacks/);
+  }
+  // Порожній пост нічого не вигадує.
+  const empty = guestLook({ ...post, title: "", description: "", category: null, address: "", startDate: "", startTime: "" }, { now });
+  assert.equal([empty.title, empty.text, empty.facts].join("").match(/lacks/g).length, 4);
+  assert.equal(empty.time, "––:––");
+  assert.match(guestLook({ ...post, startTime: "" }, { now }).facts, /25 грудня, о котрій\?/);
+}
+console.log("look ok");

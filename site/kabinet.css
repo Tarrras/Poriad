@@ -1,6 +1,6 @@
 /* Кабінет організатора (kabinet.html). Згори кожного екрана — небо з головної й одна жовта дія, під ним робота на папері.
    Усі екрани стоять на одній сітці (--cols): ліва колонка починається від знака в шапці, права (--rail) закінчується
-   там, де кнопка в шапці. Спільні деталі (.kab-check, кнопки, .cta.pop) — web.css і home.css; сторінка гостя .pv — home.css. */
+   там, де кнопка в шапці. Спільні деталі (.kab-check, кнопки, .cta.pop) — web.css і home.css; рамка телефона .pv — home.css. */
 @font-face { font-family: "Source Serif Display"; font-weight: 400; font-display: swap; src: url("fonts/source-serif-4-display.woff2") format("woff2"); }
 .kab { --disp: "Source Serif Display", Georgia, serif; }
 .kab [hidden] { display: none !important; }
@@ -80,7 +80,8 @@
 .kab-tile { position: relative; aspect-ratio: 4 / 5; border-radius: var(--r-sm); overflow: hidden; background: var(--canvas-tint); }
 .kab-tile img { width: 100%; height: 100%; object-fit: cover; }
 .kab-tile .stamp { position: absolute; left: 8px; bottom: 8px; }
-.kab-play { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 26px; text-shadow: 0 1px 6px rgba(0,0,0,.5); pointer-events: none; }
+.kab-play { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; filter: drop-shadow(0 1px 6px rgba(0,0,0,.5)); pointer-events: none; }
+.kab-play .ico { width: 32px; height: 32px; }
 .kab-x { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.5); color: #fff; }
 .kab-x .ico { width: 16px; height: 16px; }
 /* Цілі 44 на плитці медіа: «×» і «Першим» візуально менші. */
@@ -145,14 +146,34 @@
 .kab-delete { margin-top: 8px; }
 /* Розмови з учасниками (docs/organizer-events.md): рядок — імʼя, останнє повідомлення, непрочитані. */
 .kab-unread { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: #F2C23A; color: #120D2A; font: 700 13px/24px var(--font); font-style: normal; text-align: center; }
-.kab-talk .thread { max-height: min(50svh, 440px); }
-/* Хто в розмові: фото, стан на події, профіль і звідки записався — організатор має знати, з ким говорить. */
-.kab-person { display: flex; gap: 14px; align-items: flex-start; padding: 12px; border-radius: var(--r-md); background: var(--canvas); }
-.kab-person:empty { display: none; }
-.kab-person > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.kab-person small { font: 400 13px/18px var(--font); color: var(--ink-secondary); }
+/* Переписка: список ліворуч, розмова праворуч; вужче за компʼютер — розмова на весь екран замість сторінки події. */
+.kab-panel.kab-talks { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 32px; align-items: start; max-width: 1180px; }
+.kab-panel a.kab-ev { text-decoration: none; color: inherit; }
+.kab-panel a.kab-ev .kab-ev-t small { -webkit-line-clamp: 1; }
+.kab-talks a.kab-ev { gap: 6px 14px; padding: 12px; border-radius: 20px; transition: background .2s; }
+.kab-talks .kab-list > li + li:not(.kab-ev) { border-top: 0; }
+.kab-talks a.kab-ev:hover { background: color-mix(in srgb, var(--surface-raised) 55%, transparent); }
+.kab-talks a.kab-ev[aria-current] { background: var(--surface-raised); }
+.kab-talks > :first-child { position: sticky; top: 88px; max-height: calc(100svh - 112px); overflow-y: auto; overscroll-behavior: contain; }
+.kab-chat { position: sticky; top: 88px; scroll-margin-bottom: 24px; display: flex; flex-direction: column; gap: 14px; height: min(760px, calc(100svh - 200px)); min-height: 420px; padding: 22px; border-radius: 26px; background: var(--surface-raised); }
+.kab-chat[hidden] { display: none; }
+.kab-chat-top { display: flex; align-items: flex-start; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--hairline); }
+.kab-chat-top .kab-avatar { flex: none; }
+.kab-chat-top .kab-avatar .ico { width: 24px; height: 24px; }
+.kab-chat-who { flex: 1; min-width: 0; }
+.kab-chat-who h2 { font: 700 24px/1.15 var(--cond); overflow-wrap: anywhere; outline: none; }
+.kab-chat-who small { font: 400 14px/20px var(--font); color: var(--ink-secondary); }
+.kab-chat-who > div { display: grid; gap: 3px; margin-top: 4px; }
+.kab-chat-who .kab-chat-event, .kab-chat [data-talk-back] { display: none; }
+[data-talk-back] .ico { rotate: 180deg; }
+.kab .composer textarea { padding: 12px 18px; resize: none; }
+.kab-form textarea[name="description"] { min-height: 150px; max-height: 60svh; field-sizing: content; }
+.kab-chat .thread { flex: 1; min-height: 0; max-height: none; }
+.kab-chat .thread:focus-visible { outline: 2px solid var(--focus, var(--ink)); outline-offset: 4px; border-radius: 8px; }
+.kab-chat > .btn { align-self: flex-start; }
+.kab-chat .kab-error:empty, .kab-chat .kab-hint:empty { display: none; }
 .kab-person-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.kab-person-bio { font: 400 15px/21px var(--font); overflow-wrap: anywhere; }
+.kab-person-bio { max-height: 63px; overflow-y: auto; font: 400 15px/21px var(--font); overflow-wrap: anywhere; }
 .kab-delete a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Поки подія публікується: квиток Lottie 240×160 (3:2) друкується. */
@@ -466,7 +487,6 @@ a.kab-day:not(.busy):hover { background: var(--surface-muted); }
 
 /* ================= Редактор ================= */
 .kab-ed { display: grid; grid-template-columns: var(--cols); column-gap: var(--gap); padding: 0 var(--side); }
-[data-step="post"] .kab-ed { display: none; }
 .kab-ed[hidden] { display: none; }
 .kab-ed-main { min-width: 0; }
 .kab-ed-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 20px; }
@@ -476,6 +496,19 @@ a.kab-day:not(.busy):hover { background: var(--surface-muted); }
 /* Перший крок: лише небо, поле й одна дія, як на «Організаторам». Другий — чотири рядки (data-step ставить kabinet.js edStep). */
 [data-step="form"] :is(.kab-paste, .kab-again) { display: none; }
 [data-step="post"] .kab-ed-top { min-height: 100svh; }
+[data-step="post"] :is(.kab-ed-main, .kab-dock, .kab-peek-close) { display: none; }
+/* Пост ліворуч, сторінка гостя праворуч: права колонка тієї самої сітки лежить поверх неба. */
+@media (min-width: 1024px) {
+  [data-step="post"]:not([hidden]) { display: grid; }
+  [data-step="post"] > * { grid-area: 1 / 1; min-width: 0; }
+  [data-step="post"] .kab-ed { z-index: 2; padding-block: 96px 40px; pointer-events: none; }
+  [data-step="post"] .kab-show { grid-column: 2; pointer-events: auto; }
+  [data-step="post"] .kab-look { height: clamp(420px, 100svh - 136px, 780px); }
+  [data-step="post"] .kab-ed-top > :not(.kab-sky) { max-width: calc(100% - var(--rail) - var(--gap)); }
+}
+.kab-paste .kab-media:not(:has(.kab-tile)), .kab-paste li:has(> .kab-add) { display: none; }
+.kab-paste .kab-media { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+.kab-paste.drop textarea { outline: 3px dashed var(--focus); outline-offset: 4px; }
 [data-step="form"] .kab-ed-top { padding-bottom: 96px; }
 [data-step="form"] :is(.kab-ed-main, .kab-show) { z-index: 2; margin-top: -56px; }
 [data-step="form"] .kab-ed-main { position: relative; }
@@ -568,22 +601,36 @@ a.kab-day:not(.busy):hover { background: var(--surface-muted); }
 
 /* Праворуч: сторінка гостя й публікація, завжди на екрані. */
 .kab-show { position: sticky; top: 88px; display: flex; flex-direction: column; gap: 20px; height: fit-content; min-width: 0; }
-.kab-show .pv { flex: none; width: 100%; box-shadow: 0 0 0 1.5px var(--bezel-edge); }
-.pv-tk .pv-face { position: relative; }
-.pv-face > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 22px 22px 0 0; }
-.pv-tk.photo .pv-face { color: #F6F0E4; }
-.pv-tk.photo .pv-face::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 22px 22px 0 0; background: linear-gradient(0deg, rgb(10 10 14 / .82), rgb(10 10 14 / .3)); }
-.pv-tk.photo .pv-face > :not(img) { position: relative; z-index: 2; }
-.pv-tk.photo .pv-by { color: inherit; }
+/* Телефон гостя: справжня сторінка події (web.css .event-shell) гортається в рамці. Розміри нижче — ті, що гість має на
+   390 px: медіазапити web.css дивляться на вікно організатора, а не на рамку. */
+.kab-look-cap, .kab-look-go { display: none; }
+.kab-look { display: flex; flex-direction: column; flex: none; gap: 10px; width: 100%; height: clamp(440px, 100svh - 392px, 780px); padding: 12px 0 0; overflow: hidden; box-shadow: 0 0 0 1.5px var(--bezel-edge); }
+.kab-look, .kab-look .event-shell { position: relative; }
+.kab-look .event-shell { flex: 1; min-height: 0; max-width: none; margin: 0; padding: 0 12px; display: flex; flex-direction: column; gap: 22px; overflow: hidden auto; scrollbar-width: none; }
+.kab-look .event-shell > * { flex: none; }
+.kab-look .event-shell:focus-visible { outline-offset: -4px; }
+.kab-look .event-shell .cover-big h1 { font-size: 34px; }
+.kab-look .event-shell .cover-big:not(:has(.art img)) h1 { font-size: 46px; }
+.kab-look .event-shell .cover-big h1.long, .kab-look .event-shell .cover-big:not(:has(.art img)) h1.long { font-size: 27px; line-height: 1.1; }
+.kab-look .event-shell .facts > div:nth-child(-n+2) { grid-column: 1 / -1; }
+.kab-look .block { display: grid; gap: 10px; }
+.kab-look .artist-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.kab-look .artist-chips .chip { display: inline-flex; align-items: center; padding-inline: 16px; border-radius: 999px; border: 1px solid var(--edge); background: var(--surface); font: 500 15px/18px var(--font); }
+.kab-look .event-shell .bar { order: 1; position: sticky; bottom: 12px; margin: auto 0 12px; filter: drop-shadow(0 8px 24px rgba(0,0,0,.16)); }
+.kab-look-top { display: flex; gap: 8px; flex: none; margin: 0 12px; }
+.kab-look-top .pv-url { flex: 1; min-width: 0; }
+.kab-look-down { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 0 10px 0 14px; border-radius: 12px; background: var(--ink); color: var(--canvas); font: 600 14px/1 var(--font); }
+.kab-look-down::after { content: ""; position: absolute; inset: -4px 0; }
+.kab-look-down .ico { width: 16px; height: 16px; }
+.kab-look-down.up .ico { rotate: 180deg; }
+.kab-look .lacks { font-style: normal; color: var(--ink-tertiary); }
+.cat-none { --hue: #35302A; --stub: #35302A; --wash-day: #E8E1D4; }
 .kab-show .kab-dock { order: -1; } /* «Опублікувати» видно без прокрутки; телефон гостя — під нею */
 .kab-go .cta { width: 100%; min-height: 60px; font-size: 18px; }
 .kab-dock .kab-error { margin-bottom: 12px; padding: 12px 16px; border-radius: 14px; background: var(--danger-container); color: var(--ink); }
 .kab-dock > .kab-hint { margin-top: 12px; }
 .kab-dock .kab-link { margin: -12px -8px; padding: 12px 8px; }
 .kab-peek, .kab-peek-close { display: none; }
-/* Низький екран: сторінка гостя нижча, а не вужча — край колонки той самий. */
-.kab-show .pv { grid-template-rows: auto clamp(230px, 100svh - 590px, 372px) auto auto; }
-.kab-show .pv-tk { --seam: calc(100% - 112px); grid-template-rows: minmax(0, 1fr) 112px; }
 
 /* ================= Подію створено ================= */
 .kab-created[hidden] { display: none; }
@@ -611,6 +658,17 @@ a.kab-day:not(.busy):hover { background: var(--surface-muted); }
   .kab-home, .kab-panel.two { grid-template-columns: minmax(0, 1fr); }
   .kab-home > .kab-cal { grid-column: 1; grid-row: auto; margin-top: 0; }
   .kab-panel.two > .kab-seats { order: -1; }
+  .kab-panel.kab-talks { grid-template-columns: minmax(0, 1fr); }
+  .kab-talks a.kab-ev { padding-inline: 0; }
+  .kab-talks > :first-child { position: static; max-height: none; }
+  body[data-at="event"]:has([data-talk]:not([hidden])) :is(.kab-nav, footer.site, .kab-hero, .kab-tabs, .kab-talks > :first-child, [data-published]) { display: none; }
+  body[data-at="event"]:has([data-talk]:not([hidden])) :is(.kab-main, .kab-event-body) { padding: 0; }
+  /* Саме fixed: інакше Safari на iPhone після першої літери прокручує сторінку, і дотик до «Надіслати» влучає повз кнопку. */
+  .kab-chat { position: fixed; inset: 0 0 auto; z-index: 5; height: var(--seen, 100dvh); min-height: 0; gap: 10px; padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); border-radius: 0; }
+  .kab-chat [data-talk-back] { display: grid; flex: none; margin: 2px -6px 0 -8px; }
+  .kab-chat.typing :is(.kab-person-line, .kab-person-bio, [data-talk-note]) { display: none; }
+  .kab-chat-who .kab-chat-event { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kab-chat-top { gap: 10px; padding-bottom: 10px; }
   .kab-done-ticket { max-width: 400px; }
   .kab-nav .links > a:not(.btn) { padding: 0 12px; }
   .kab-nav .links .kab-nav-new { padding: 0 16px; margin-left: 4px; }
@@ -626,15 +684,28 @@ a.kab-day:not(.busy):hover { background: var(--surface-muted); }
   [data-step="form"] .kab-show { z-index: 45; margin: 0; }
   .kab-show .kab-dock { order: 0; }
   .kab-show .pv { display: none; }
+  /* Перший крок: сторінка гостя під постом, щойно є що показати; гортається разом з екраном. */
+  [data-step="post"] .kab-ed { display: none; padding-block: 32px 48px; }
+  [data-step="post"].started .kab-ed { display: grid; }
+  [data-step="post"].started .kab-ed-top { min-height: 0; }
+  [data-step="post"].started :is(.kab-again, [data-by-hand]) { display: none; }
+  [data-step="post"].started .kab-look-go { display: inline-flex; align-items: center; gap: 4px; }
+  .kab-look-go .ico { width: 18px; height: 18px; }
+  .kab-look-cap { scroll-margin-top: 88px; }
   .kab-show { position: fixed; z-index: 45; inset: auto 0 0; top: auto; height: auto; gap: 0; }
+  [data-step="post"] .kab-show { position: static; }
+  [data-step="post"] .kab-look-cap { display: block; margin-bottom: 14px; font: 400 26px/1.1 var(--disp); letter-spacing: -.02em; }
+  [data-step="post"] .kab-look { display: flex; height: auto; max-width: 440px; margin-inline: auto; border: 0; border-radius: 28px; }
+  [data-step="post"] .kab-look .event-shell { overflow: visible; }
+  [data-step="post"] .kab-look .event-shell .bar { position: static; }
   .kab-dock { width: 100%; padding: 14px var(--side) max(14px, env(safe-area-inset-bottom)); border-top: 1px solid var(--hairline); background: var(--canvas); }
   .kab-go { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; }
   .kab-go .cta { min-height: 58px; padding: 0 12px; }
   .kab-peek { display: grid; grid-template-columns: auto auto; align-items: center; gap: 10px; min-height: 58px; padding: 0 16px 0 0; border-radius: 14px; background: var(--brand-container); overflow: hidden; }
   .kab-peek b { display: grid; place-items: center; align-self: stretch; min-width: 66px; padding: 0 10px; background: var(--g); color: var(--gf); font: 800 26px/1 var(--xcond); }
   .kab-peek span { max-width: 6em; font: 600 14px/17px var(--font); text-align: left; color: var(--ink); }
-  .kab-show.open { inset: 0; z-index: 60; display: grid; grid-template-rows: 1fr auto; background: var(--canvas-tint); overflow-y: auto; }
-  .kab-show.open .pv { display: grid; align-self: center; justify-self: center; margin: 64px 16px 20px; width: min(400px, calc(100% - 32px)); }
+  .kab-show.open { inset: 0; z-index: 60; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--canvas-tint); overflow-y: auto; }
+  .kab-show.open .pv { display: flex; justify-self: center; height: auto; margin: 68px 16px 16px; width: min(400px, calc(100% - 32px)); }
   .kab-show.open .kab-peek { display: none; }
   .kab-show.open .kab-go { grid-template-columns: minmax(0, 1fr); }
   .kab-show.open .kab-peek-close { position: fixed; z-index: 1; top: 12px; right: 12px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--ink); color: var(--canvas); }
