@@ -1,6 +1,6 @@
 // Спільне для головної й «Організаторам» (DESIGN.md, «Сайт»): поява розділів, афіша тижня міста й вибір міста.
-import { discoverWeek, fold, soonFirst, CITIES, CATEGORIES } from "./poriad.js?v=51";
-import { remember, savedCity } from "./ui.js?v=51";
+import { discoverWeek, fold, soonFirst, CITIES, CATEGORIES } from "./poriad.js?v=52";
+import { remember, savedCity } from "./ui.js?v=52";
 
 export const $ = (selector) => document.querySelector(selector);
 export const $$ = (selector) => [...document.querySelectorAll(selector)];

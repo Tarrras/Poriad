@@ -431,6 +431,7 @@ dialog[open]::backdrop { animation: fade .3s ease; }
 .artist-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .artist-chips button, .artist-chips a { height: 44px; padding: 0 18px; border-radius: 999px; background: var(--surface); border: 1px solid var(--edge); font: 500 15px/18px var(--font); display: inline-flex; align-items: center; gap: 8px; transition: background .2s; }
 .artist-chips button:hover, .artist-chips a:hover { background: var(--surface-muted); }
+.artist-chips .chip { flex: 0 1 auto; height: auto; min-height: 44px; padding-block: 10px; white-space: normal; }
 .artist-chips .ico { width: 16px; height: 16px; color: var(--ink-tertiary); }
 .sessions { display: flex; flex-wrap: wrap; gap: 8px; }
 .sessions button { min-height: 44px; padding: 0 14px; border-radius: var(--r-sm); background: var(--surface); font: 500 15px/18px var(--font); font-variant-numeric: tabular-nums; transition: background .2s; }

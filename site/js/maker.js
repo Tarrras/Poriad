@@ -1,9 +1,9 @@
 // Створити подію на сторінці (головна й «Організаторам»): людина описує подію реченням і одразу бачить сторінку, яку
 // відкриє гість. Нічого не шлемо: речення лишається в браузері, поля розбирає js/announce.js. «Перевірити й
 // опублікувати» кладе чернетку туди, де її чекає редактор кабінету, і веде в нього; входити там треба лише на публікації.
-import { CATEGORIES, plural, track } from "./poriad.js?v=51";
-import { parseEvent, seedDraft, isLong } from "./announce.js?v=51";
-import { scene, still } from "./live.js?v=51";
+import { CATEGORIES, plural, track } from "./poriad.js?v=52";
+import { parseEvent, seedDraft, isLong } from "./announce.js?v=52";
+import { scene, still } from "./live.js?v=52";
 
 // Чернетка й файли — ключі kabinet.js (`DRAFT`, `FILES`); текст довгого анонсу кабінет забирає звідси сам.
 const DRAFT = "poriad.kabinet.draft", FILES = "poriad.kabinet", ANNOUNCE = "poriad.kabinet.announce", TEXT = "poriad.maker";

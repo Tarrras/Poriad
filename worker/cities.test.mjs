@@ -1,7 +1,8 @@
 // Сторінки міст (/afisha/{місто}[/{розділ}]): node worker/cities.test.mjs. Лише афіша, лише те, що попереду, готовий
 // HTML з розміткою.
 import assert from "node:assert/strict";
-import worker, { cityResponse, cityPage, eventPage } from "./index.mjs";
+import worker, { cityResponse, cityPage, eventPage, sitemap, venueResponse } from "./index.mjs";
+import { VENUES, VENUE_OF } from "./venues.mjs";
 import { holidayEnd } from "../site/js/poriad.js";
 import { base, now, env, ctx } from "./fixtures.mjs";
 
@@ -54,21 +55,22 @@ assert.ok(!weekHtml.includes("</script><b>"), "назва в розмітці н
 assert.equal(discoverBody.p_cards, 0, "індекс без карток: картки — лише для показаних");
 
 const today = await (await cityResponse("kyiv", "sohodni", env, cityNow)).text();
-assert.ok(today.includes("<h1>Куди піти в\u00a0Києві сьогодні</h1>") && today.includes("Стендап «Вечір»") && !today.includes("Вистава"));
+assert.ok(today.includes("<h1>Куди піти в\u00a0Києві сьогодні</h1>") && today.includes("<h2>Сьогодні, 30 жовтня</h2>") && today.includes("Стендап «Вечір»") && !today.includes("Вистава"));
 assert.ok(today.includes('content="noindex, follow"'), "тонку сторінку пошуковику не пропонуємо");
 const weekend = await (await cityResponse("kyiv", "vykhidni", env, cityNow)).text();
 assert.ok(weekend.includes("Концерт &lt;/script&gt;&lt;b&gt;") && weekend.includes("Вистава") && !weekend.includes("Стендап «Вечір»"), "вихідні — субота й неділя");
 await cityResponse("kyiv", "kontserty", env, cityNow);
 assert.equal(discoverBody.p_category, "music", "категорію фільтрує сервер");
 const standup = cityPage("kharkiv", "standup", [], 0, cityNow);
-assert.ok(standup.includes("<title>Стендап у Харкові: афіша на жовтень–листопад — Поряд</title>"), "місяці вікна в заголовку");
+assert.ok(standup.includes("<title>Стендап у Харкові: афіша на жовтень–листопад 2026 — Поряд</title>"), "місяці вікна з роком у заголовку");
+assert.ok(cityPage("odesa", "standup", [], 0, new Date("2026-12-23T09:00:00Z")).includes("<title>Стендап в Одесі: афіша на грудень 2026 – січень 2027 — Поряд</title>"));
 const theatre = cityPage("kyiv", "teatr", [{ ...cityCards[cityIds[1]], place_name: "Театр Франка" }, { ...cityCards[cityIds[1]], place_name: "Театр Франка" }, cityCards[cityIds[1]]], 3, cityNow);
-assert.ok(theatre.includes("<title>Театри Києва: афіша вистав і виставок на жовтень–листопад — Поряд</title>")
+assert.ok(theatre.includes("<title>Театри Києва: афіша вистав на жовтень–листопад 2026 — Поряд</title>")
   && /name="description" content="[^"]*на найближчий місяць\. Театр Франка, Палац\./.test(theatre), "у театрів в описі — сцени, найчастіша першою");
 const lviv = cityPage("lviv", "sohodni", [], 0, cityNow);
 assert.ok(lviv.includes("Куди піти у Львові сьогодні") && lviv.includes("Тут поки тихо") && lviv.includes('href="/afisha/lviv">Афіша Львова'));
 const quiz = cityPage("kyiv", "kvizy", [], 0, cityNow);
-assert.ok(quiz.includes("Квізи й мафія в Києві: ігри на жовтень–листопад") && quiz.includes('href="/afisha/lviv/kvizy">Львів') && quiz.includes('href="/afisha/dnipro">Дніпро'),
+assert.ok(quiz.includes("Квізи й мафія в Києві: ігри на жовтень–листопад 2026") && quiz.includes('href="/afisha/lviv/kvizy">Львів') && quiz.includes('href="/afisha/dnipro">Дніпро'),
   "розділ є не в кожному місті: в інші ведемо на афішу міста");
 assert.ok(!cityPage("dnipro", "", [], 0, cityNow).includes("/vechirky") && cityPage("kyiv", "", [], 0, cityNow).includes("/afisha/kyiv/vechirky"));
 assert.ok(eventPage(base, now).includes('href="/afisha/kyiv"'), "сторінки подій посилаються на міста");
@@ -98,6 +100,61 @@ assert.equal(down.status, 503);
 assert.equal(down.headers.get("cache-control"), "no-store");
 assert.equal(puts.length, 1, "збій бази в кеш не лягає");
 
+// Місяці: адреса без року веде на найближчий такий місяць, вікно — за київською північчю, і взимку, і влітку.
+globalThis.fetch = async (url, init) => {
+  urls.push(url);
+  if (url.endsWith("/discover_events")) { discoverBody = JSON.parse(init.body); return new Response(JSON.stringify({ index: cityIndex, cards: [] }), { status: 200 }); }
+  if (url.endsWith("/indexed_event_ids")) return new Response("[]", { status: 200 });
+  return new Response(JSON.stringify(JSON.parse(init.body).p_ids.map((id) => cityCards[id])), { status: 200 });
+};
+const november = await (await cityResponse("kyiv", "lystopad", env, cityNow)).text();
+assert.deepEqual([discoverBody.p_from, discoverBody.p_to], ["2026-10-31T22:00:00.000Z", "2026-11-30T22:00:00.000Z"]);
+assert.ok(november.includes("<title>Афіша Києва на листопад 2026: концерти, вистави, події</title>") && november.includes("Вистава") && !november.includes("Стендап «Вечір»"), "лише події місяця");
+await cityResponse("kyiv", "kontserty/kviten", env, cityNow);
+assert.deepEqual([discoverBody.p_from, discoverBody.p_to, discoverBody.p_category], ["2027-03-31T21:00:00.000Z", "2027-04-30T21:00:00.000Z", "music"], "минулий квітень — наступного року");
+const october = await (await cityResponse("kyiv", "kontserty/zhovten", env, cityNow)).text();
+assert.ok(discoverBody.p_from === null && october.includes("<title>Концерти в Києві, жовтень 2026: афіша й ціни — Поряд</title>") && october.includes('<a href="/afisha/kyiv/kontserty">Концерти</a> › Жовтень'), "цей місяць — від зараз");
+assert.ok(weekHtml.includes('href="/afisha/kyiv/zhovten">Жовтень') && weekHtml.includes('href="/afisha/kyiv/hruden">Грудень') && !weekHtml.includes("/afisha/kyiv/sichen"), "з міста ведемо на цей місяць і два наступні");
+assert.ok(october.includes('href="/afisha/kyiv/kontserty/lystopad">Листопад') && !october.includes('href="/afisha/kyiv/kontserty/zhovten"'));
+assert.equal((await go("/afisha/kyiv/standup/lystopad")).status, 404, "місяці — лише в міста й концертів");
+assert.equal((await go("/afisha/kyiv/kontserty/lystopad")).status, 200);
+
+// Майданчики: таблиця без дублів, адреси не перетинаються з розділами, «Secret Place» (місце ховають) у ній нема.
+const all = Object.values(VENUES).flatMap((list) => Object.entries(list));
+const ids = all.flatMap(([, v]) => v.ids);
+assert.ok(ids.every((id) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id)) && new Set(ids).size === ids.length && VENUE_OF.size === ids.length);
+assert.ok(all.every(([slug, v]) => /^[a-z]+(-[a-z]+)*$/.test(slug) && v.name && v.address) && !ids.some((id) => id.startsWith("239e0fea")));
+const inMap = [...sitemap([], new Date("2026-12-23")).matchAll(/<loc>([^<]+)/g)].map((m) => m[1]);
+assert.equal(new Set(inMap).size, inMap.length, "майданчик, розділ і місяць не ділять адресу");
+assert.ok(["/afisha/kyiv/teatr-franka", "/afisha/kyiv/liutyi", "/afisha/odesa/kontserty/sichen"].every((p) => inMap.includes(`https://poriad.app${p}`)) && !inMap.some((u) => u.endsWith("/berezen")));
+
+const [franka] = VENUES.kyiv["teatr-franka"].ids;
+const show = (id, title, starts_at, over = {}) => ({ id, title, starts_at, category: "art", time_zone: "Europe/Kyiv", city: "Київ", place_id: franka, place_name: "Театр ім. Франка", address: "м. Київ", latitude: 50.44, longitude: 30.52, price_min: 200, canonical_url: "https://concert.ua/x", origin: "import", status: "published", ...over });
+let shows = [
+  show(cityIds[1], "Вистава «Тигролови»", "2026-11-02T16:00:00Z", { price_min: 1200 }), show(cityIds[0], "ТИГРОЛОВИ", "2026-11-02T16:00:00Z"),
+  show(cityIds[2], "Тигролови", "2026-12-05T16:00:00Z"), show(cityIds[3], "Репетиція клубу", "2026-11-03T16:00:00Z", { origin: "community" }),
+  show(cityIds[4], "Скасована", "2026-11-04T16:00:00Z", { status: "cancelled" })];
+globalThis.fetch = async (url, init) => {
+  if (url.endsWith("/indexed_event_ids")) return new Response("[]", { status: 200 });
+  assert.equal(JSON.parse(init.body).p_place_id, franka);
+  return new Response(JSON.stringify(shows), { status: 200 });
+};
+const venue = await (await venueResponse("kyiv", "teatr-franka", env, cityNow)).text();
+assert.ok(venue.includes("<title>Театр Франка, Київ: афіша на листопад–грудень 2026 — Поряд</title>") && venue.includes("<h1>Театр Франка: афіша</h1>"), venue.match(/<title>.*/)[0]);
+assert.ok(venue.includes("<b>2 події</b> попереду") && venue.includes("<h2>Листопад 2026</h2>") && venue.includes("<h2>Грудень 2026</h2>"), "той самий вечір у двох продавців — один рядок, інший день лишається");
+assert.ok(!venue.includes("Репетиція клубу") && !venue.includes("Скасована"));
+assert.ok(/<b>02\.11<\/b><small>пн, 18:00<\/small>/.test(venue) && venue.includes('content="index, follow"') && venue.includes('rel="canonical" href="https://poriad.app/afisha/kyiv/teatr-franka"'));
+assert.ok(venue.includes("destination=50.44,30.52") && venue.includes("площа Івана Франка, 3, Київ") && venue.includes("Це не офіційний сайт закладу"));
+const venueLd = JSON.parse(venue.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];
+assert.ok(venueLd[0].itemListElement.length === 2 && venueLd[0].itemListElement[0].item.location.name === "Театр Франка", "назва місця — людська, не з бази");
+assert.ok(venue.includes('href="/afisha/kyiv/teatr-na-podoli"') && !venue.includes('<li><a href="/afisha/kyiv/teatr-franka"') && weekHtml.includes('<li><a href="/afisha/kyiv/teatr-franka"'), "майданчики міста — посиланнями з кожної його сторінки");
+shows = [];
+const quiet = await (await venueResponse("kyiv", "teatr-franka", env, cityNow)).text();
+assert.ok(quiet.includes('content="noindex, follow"') && quiet.includes("Поки без подій") && quiet.includes("<title>Театр Франка, Київ: афіша — Поряд</title>"));
+assert.equal((await go("/afisha/lviv/teatr-franka")).status, 404, "майданчик — лише у своєму місті");
+const atFranka = eventPage({ ...base, city: "Київ", place_id: franka }, now);
+assert.ok(atFranka.includes('href="/afisha/kyiv/teatr-franka">Театр Франка: уся афіша') && !eventPage(base, now).includes("уся афіша"));
+
 // Свята: розділи живуть з 15.11 до 8.01; «Свята» й «Новорічні вистави» — за назвою, «31 грудня» — за вікном.
 assert.equal(holidayEnd(new Date("2026-11-14T12:00:00Z")), null);
 assert.equal(holidayEnd(new Date("2026-12-18T12:00:00Z")).toISOString(), "2027-01-08T22:00:00.000Z");
@@ -121,7 +178,7 @@ globalThis.fetch = async (url, init) => {
   return new Response(JSON.stringify(JSON.parse(init.body).p_ids.map((id) => xmasCards[id])), { status: 200 });
 };
 const holidays = await (await cityResponse("kyiv", "svyata", env, xmasNow)).text();
-assert.ok(holidays.includes("<h1>Куди піти на\u00a0новорічні свята в\u00a0Києві</h1>") && holidays.includes("<title>Куди піти на новорічні свята в Києві 2026–2027: вистави, концерти, Різдво — Поряд</title>"));
+assert.ok(holidays.includes("<h1>Куди піти на\u00a0новорічні свята в\u00a0Києві</h1>") && holidays.includes("<title>Куди піти на новорічні свята в Києві 2026–2027 — Поряд</title>"));
 assert.ok(holidays.includes("Снігова королева") && holidays.includes("Christmas Jazz") && holidays.includes("Вертеп") && holidays.includes("Стендап у новорічну ніч") && !holidays.includes("Гамлет"), "святкове — за назвою");
 assert.equal(discoverBody.p_to, "2027-01-08T22:00:00.000Z", "до кінця сезону");
 assert.ok(holidays.includes('href="/afisha/kyiv/novorichni-vystavy"') && holidays.includes('href="/afisha/lviv/svyata">Львів'));

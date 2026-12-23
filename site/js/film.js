@@ -2,9 +2,9 @@
 // (js/sky.js), камера, телефон, квитки й мітки стоять у спільному 3D-просторі `.world` і переходять зі сцени в сцену без
 // склейок. Пози — таблиці keys нижче: [момент, поза]; між ними інтерполяція, відсутнє поле лишається з попередньої пози.
 // Дрібні події всередині сцен (натиск, сповіщення) вмикає cue() класом, рух у них — у film.css.
-import { track } from "./poriad.js?v=51";
-import { $, $$, calm } from "./week.js?v=51";
-import { sky } from "./sky.js?v=51";
+import { track } from "./poriad.js?v=52";
+import { $, $$, calm } from "./week.js?v=52";
+import { sky } from "./sky.js?v=52";
 
 const film = $("[data-film]"), set = $("[data-set]"), world = $("[data-world]");
 /** Скільки часу `s` триває весь кадр. Скільки для цього гортати, каже висота .film у film.css. */

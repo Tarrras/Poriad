@@ -296,6 +296,14 @@ header.bar .get.quiet { background: var(--brand-container); color: var(--ink); }
 .capp li { display: flex; gap: 10px; font: 500 16px/1.35 var(--font); }
 .capp li .ico { flex: none; width: 20px; height: 20px; }
 .capp .stores { display: grid; gap: 8px; }
+.genre-nav .month { background: var(--brand-container); border-color: transparent; font-weight: 700; }
+.genre-nav .month:hover { background: color-mix(in srgb, var(--brand-container), var(--ink) 8%); }
+.cplaces { padding: clamp(56px, 6vw, 88px) var(--side) 0; }
+.cplaces h2 { font: 800 clamp(32px, 3.2vw, 48px)/1 var(--cond); letter-spacing: -.02em; }
+.cplaces ul { list-style: none; margin: 20px 0 0; padding: 0; columns: 4; column-gap: clamp(20px, 3vw, 48px); }
+.cplaces li { break-inside: avoid; }
+.cplaces a { display: block; padding: 11px 0; font: 500 17px/1.3 var(--font); }
+.cplaces a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .cfoot { display: grid; gap: 14px; padding: clamp(48px, 5vw, 72px) var(--side) 0; font: 400 16px/1.55 var(--font); color: var(--ink-secondary); }
 .cfoot p { max-width: 46em; }
 .cfoot a { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
@@ -303,6 +311,8 @@ header.bar .get.quiet { background: var(--brand-container); color: var(--ink); }
   .ctop .acts { flex-wrap: nowrap; gap: 8px; }
   .ctop .acts .cta { flex: 1 1 auto; padding: 0 14px; font-size: 16px; }
   .ctop .acts .cta i { display: none; }
+  .ctop .acts:has(:nth-child(3)) { flex-wrap: wrap; }
+  .ctop .acts:has(:nth-child(3)) .cta:first-child { flex-basis: 100%; }
   .ctop::before { background: linear-gradient(color-mix(in srgb, var(--canvas) 96%, transparent), color-mix(in srgb, var(--canvas) 70%, transparent)); }
   .when { width: 100%; }
   .when a { flex: 1 1 auto; padding: 12px 8px; font-size: 18px; text-align: center; }
@@ -315,6 +325,8 @@ header.bar .get.quiet { background: var(--brand-container); color: var(--ink); }
   .clist .pg-f { padding: 12px 15px; }
   .clist .pg a.xm .pg-f { padding-right: 76px; }
   .clist .pg .pm { right: 10px; }
+  .cplaces ul { columns: 2; }
+  .cplaces a { font-size: 16px; }
 }
 
 /* ================= Святковий сезон (15.11–8.01, holidayEnd у js/poriad.js) =================

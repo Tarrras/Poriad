@@ -1,11 +1,11 @@
 // Головна (DESIGN.md, «Сайт»): «Один вечір» (js/evening.js), програма вечора, подія організатора одним реченням
 // (js/maker.js) і святковий сезон. Кожна цифра й кожен рядок — з живої афіші; Київ у готовій сторінці вже вставив воркер.
-import { cityOf, displayTitle, stubParts, esc, plural, EVENTS, HOLIDAY, holidayEnd } from "./poriad.js?v=51";
-import { ensureCards, openEvent, applyStores, qr, reveal } from "./ui.js?v=51";
-import { tonight, weekOf, dayProgram, programRows, genreLinks, allText, unit, OFF_BRAND } from "./program.js?v=51";
-import { maker } from "./maker.js?v=51";
-import { $, $$, calm, slides, entries, ahead, cityIndex, state, cityPicker, markCity, inCity, days, dayKey, weekday } from "./week.js?v=51";
-import { startEvening, setEvening } from "./evening.js?v=51";
+import { cityOf, displayTitle, stubParts, esc, plural, EVENTS, HOLIDAY, holidayEnd } from "./poriad.js?v=52";
+import { ensureCards, openEvent, applyStores, qr, reveal } from "./ui.js?v=52";
+import { tonight, weekOf, dayProgram, programRows, genreLinks, allText, unit, OFF_BRAND } from "./program.js?v=52";
+import { maker } from "./maker.js?v=52";
+import { $, $$, calm, slides, entries, ahead, cityIndex, state, cityPicker, markCity, inCity, days, dayKey, weekday } from "./week.js?v=52";
+import { startEvening, setEvening } from "./evening.js?v=52";
 
 applyStores();
 reveal();

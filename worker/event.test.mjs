@@ -11,6 +11,9 @@ assert.ok(!community.includes('src="javascript:'), "лише https-зображ�
 assert.ok(community.includes('content="https://poriad.app/img/og.png"'), "запасне прев'ю");
 assert.ok(community.includes("poriad://event/a1000000-0000-4000-8000-000000000005"));
 assert.ok(community.includes('name="robots" content="noindex"'));
+// Січнева подія в грудні: рік є у фактах, а на вузький корінець не влазить.
+const january = eventPage({ ...base, starts_at: "2027-01-09T15:00:00Z", ends_at: null }, new Date("2026-12-23T09:00:00Z"));
+assert.ok(january.includes("9 січня 2027") && !january.includes("2027 Р."));
 // Подія з кабінету (event_indexed) — пошуковикам, з розміткою; запрошення й минула — ні.
 const own = eventPage({ ...base, indexed: true, image_url: "https://db.invalid/storage/v1/object/public/p.jpg", price_min: 200 }, now);
 assert.ok(own.includes('name="robots" content="index, follow"') && own.includes(`rel="canonical" href="https://poriad.app/e/${base.id}"`));
@@ -18,6 +21,8 @@ const ownLd = JSON.parse(own.match(/<script type="application\/ld\+json">([\s\S]
 assert.equal(ownLd["@type"], "Event");
 assert.deepEqual([ownLd.organizer.name, ownLd.offers.price, ownLd.offers.url, ownLd.image[0]], ["Олена", 200, `https://poriad.app/e/${base.id}`, "https://db.invalid/storage/v1/object/public/p.jpg"]);
 assert.ok(!own.includes("<script>alert(1)</script>"), "назва в розмітці екранована");
+const seoTitle = own.match(/<title>([^<]*)/)[1], ogTitle = own.match(/og:title" content="([^"]*)/)[1];
+assert.ok(/: \d+ [а-яіїєґ]+, Київ — Поряд$/.test(seoTitle) && !ogTitle.includes("Київ") && seoTitle.startsWith(ogTitle.slice(0, 12)), "у видачі назва з датою й містом: серія з однією назвою не зливається; у месенджері — коротка");
 assert.ok(eventPage({ ...base, indexed: true }, now, [], { by: "AAAAAAAAAAAAAAAAAAAAAA", name: "Тарас" }).includes('content="noindex"'), "запрошення — лише за посиланням");
 assert.ok(eventPage({ ...base, indexed: true }, new Date("2026-10-05T00:00:00Z")).includes('content="noindex"'), "минула — ні");
 
@@ -107,7 +112,7 @@ assert.equal(curfewNote({ ...base, ends_at: null }, curfew, now), null, "без 
 assert.equal(curfewNote(base, { starts: "x", ends: "05:00" }, now), null, "зламані години — без рядка");
 // «Шукаю компанію» — друга дія афішної події, шторкою з event.js; на зустрічі людей і минулій — нема.
 const company = eventPage({ ...base, origin: "import", canonical_url: "https://concert.ua/x", source_name: "Concert.ua" }, now);
-assert.ok(company.includes('data-lock="company">') && company.includes('<script type="module" src="/js/event.js?v=51"></script>'));
+assert.ok(company.includes('data-lock="company">') && company.includes('<script type="module" src="/js/event.js?v=52"></script>'));
 assert.ok(company.indexOf("Квитки на Concert.ua") < company.indexOf('data-lock="company"'), "квитки — головна, компанія — під ними");
 assert.ok(!community.includes('data-lock="company"') && !community.includes("/js/event.js"), "зустріч людей — без неї");
 assert.ok(!eventPage({ ...base, origin: "import", canonical_url: "https://concert.ua/x" }, new Date("2026-10-05T00:00:00Z")).includes('data-lock="company"'), "минула — ні");
@@ -220,7 +225,7 @@ assert.ok(promoted.includes("<b>PORIAD15</b> · −15% на квитки &lt;b&g
 assert.ok(promoted.includes('data-promo="PORIAD15" data-event=') && promoted.includes("Скопіювати</button>"));
 assert.ok(promoted.indexOf("data-promo=") < promoted.indexOf('class="actions"') && promoted.indexOf("data-promo=") < promoted.indexOf("Квитки на Concert.ua"),
   "над діями й квитками");
-assert.ok(promoted.includes('<script type="module" src="/js/promo.js?v=51"></script>'), "кнопка — файлом з домену, без inline");
+assert.ok(promoted.includes('<script type="module" src="/js/promo.js?v=52"></script>'), "кнопка — файлом з домену, без inline");
 assert.ok(eventPage({ ...base, promo_code: "PORIAD15" }, now).includes("<b>PORIAD15</b></p>"), "без «що дає» — лише код, і на події від людей");
 for (const [why, e, at] of [["без коду", afisha, now], ["минула", { ...afisha, promo_code: "X1" }, new Date("2026-10-05T00:00:00Z")],
   ["скасована", { ...afisha, promo_code: "X1", status: "cancelled" }, now]]) {

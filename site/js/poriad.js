@@ -67,14 +67,14 @@ async function rpc(name, body, db = SUPABASE) {
  * Афіша міста: індекс усіх майбутніх подій (дати й категорії фільтруємо на місці — миттєво) і перші картки.
  * Текст шукає сервер: він бачить ще опис і адресу, яких в індексі нема.
  */
-export async function discover(city, { text = null, cards = 24, category = null, to = null, db = SUPABASE } = {}) {
-  const data = await rpc("discover_events", discoverArgs(city, { text, cards, category, to }), db);
+export async function discover(city, { text = null, cards = 24, category = null, from = null, to = null, db = SUPABASE } = {}) {
+  const data = await rpc("discover_events", discoverArgs(city, { text, cards, category, from, to }), db);
   return { index: data.index.map(toEntry), cards: data.cards };
 }
-export function discoverArgs(city, { text = null, cards = 24, category = null, to = null } = {}) {
+export function discoverArgs(city, { text = null, cards = 24, category = null, from = null, to = null } = {}) {
   const c = cityOf(city);
   return { p_south: c.lat - 0.15, p_west: c.lng - 0.25, p_north: c.lat + 0.15, p_east: c.lng + 0.25,
-    p_text: text || null, p_cards: cards, p_category: category, p_to: to };
+    p_text: text || null, p_cards: cards, p_category: category, p_from: from, p_to: to };
 }
 
 /**
@@ -254,7 +254,7 @@ export function stubParts(card, now = new Date(), compact = false) {
   const date = (d) => fmt(tz, { day: "2-digit", month: "2-digit" }).format(d);
   if ((end ?? new Date(+start + 3 * 36e5)) < now) return [timeOf(start, tz), date(start)];
   if (start <= now) return end && end - start > 864e5 ? [date(end), "ДО"] : ["ЗАРАЗ", "ТРИВАЄ"];
-  return [timeOf(start, tz), compact ? date(start) : dayLabel(start, tz, now).toUpperCase()];
+  return [timeOf(start, tz), compact ? date(start) : dayLabel(start, tz, now).replace(/ \d{4}\s*р\.$/, "").toUpperCase()]; // рік на корінець не влазить
 }
 
 /**
