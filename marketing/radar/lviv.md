@@ -1,36 +1,48 @@
 # Радар організаторів: Львів
 
-Оновлено 2026-12-22. Живих акаунтів 79, кураторів 0, у черзі на перевірку 55, відкинуто 79. Файл генерує скіл organizer-radar з `lviv.json`, руками не правити.
+Оновлено 2026-12-23. Живих акаунтів 79, кураторів 0, у черзі на перевірку 55, відкинуто 79. Файл генерує скіл organizer-radar з `lviv.json`, руками не правити.
 
 ## Чернетки подій
 
-Усього 34, повних (назва, час, місце) 29, уже на prod 1, перевірено 3, з помилками 3. Позначайте в lviv.json поле review: «ok» або «помилка: …».
+Усього 48, повних (назва, час, місце) 42, уже на prod 1, перевірено 5, з помилками 5. Позначайте в lviv.json поле review: «ok» або «помилка: …».
 
 | Коли | Подія | Де | Ціна | Хто | Повна | На prod |
 |---|---|---|---|---|---|---|
-| 2026-12-22 19:00 | [Новорічний квіз «Світової серії»](https://www.instagram.com/p/DhD-jNDtarO/) | Довгі бурхливі оплески, вул. Січових Стрільців, 3 | 300 грн | @svitovaseriia_lviv | так | ні |
-| 2026-12-22 19:00 | [Квіз LIGA Family: фінальна гра сезону](https://www.instagram.com/p/DhBMdG_tvcQ/) | Броварня-ресторан «Старгород», вул. Римлянина, 1 | 300 грн | @liga_lviv | так | ні |
 | 2026-12-23 18:30 (щосереди 18:30) | [Мафія в MadMafia: класична гра](https://www.instagram.com/p/DgratyuhmE_/) | — | — | @madmafiia | ні | ні |
 | 2026-12-23 19:00 | [Новорічний квіз MindGame](https://www.instagram.com/p/DhDYmCbMmUs/) | Броварня-ресторан «Старгород», вул. Римлянина 1 | 300 грн | @mindgame_lviv | так | ні |
 | 2026-12-23 19:00 (23.12, 27.12 і 30.12) | [Майстер-клас «Новорічні віночки»](https://www.instagram.com/p/DhI_s0yIWKz/) | Keep Club, вул. Парфановичів, 4 (з біо) | 1700 грн | @keep.club.ua | так | ні |
 | 2026-12-23 19:00 | [Лото в «Цеглі»](https://www.instagram.com/p/DhLOW3xom_u/) | Бар «Цегла» на Лесі Українки, вул. Лесі Українки, 23 | — | @cegla.bar | так | ні |
+| 2026-12-24 12:30 | [Ігротека в Lelekan: «Вибухові кошенята»](https://www.instagram.com/p/DhQlOyGIvd3/) | Клуб настільних ігор Lelekan, вул. Володимира Великого, 27 | — | @lelekan.com.ua | так | ні |
 | 2026-12-24 18:30 (щочетверга 18:30) | [Мафія в MadMafia: «Балаган»](https://www.instagram.com/p/DgratyuhmE_/) | — | — | @madmafiia | ні | ні |
+| 2026-12-25 18:00 | [Різдвяний «квартирник» у Rafinad: день перший](https://www.instagram.com/p/DhNbqD-AnK1/) | Rafinad People Tusa Bar, вул. Руданського, 1 | 300 грн для жінок, 400 грн для чоловіків | @rafinad_people_tusa_bar | так | ні |
 | 2026-12-25 19:00 | [Вертеп і різдвяна коляда](https://www.instagram.com/p/DhGVCUnA2Nc/) | Ресторан «Гарні Люди», вул. Янева, 10 | — | @garni.ludy.rest | так | ні |
 | 2026-12-25 19:00 | [Merry Christmas Party у стилі Retro Disco](https://www.instagram.com/p/DhGRI6ro4s0/) | G•Zone, просп. Свободи, 16-18 | 350 грн | @g.zone_project | так | ні |
 | 2026-12-25 19:00 | [Даша Шадурська: живий виступ](https://www.instagram.com/p/DhLOW3xom_u/) | Бар «Цегла» на Лесі Українки, вул. Лесі Українки, 23 | — | @cegla.bar | так | ні |
+| 2026-12-25 19:00 | [Вечір коляди з Varfolka](https://www.instagram.com/p/DhPpWPXjTJL/) | Ресторан «Грушевський», просп. Шевченка, 28 | вхід вільний | @hrushevsky.restaurant | так | ні |
 | 2026-12-26 16:00 (щосуботи 16:00) | [Мафія в MadMafia: «Балаган»](https://www.instagram.com/p/DgratyuhmE_/) | — | — | @madmafiia | ні | ні |
+| 2026-12-26 17:00 | [Мозаїка: здибанка з гуртом TSUKOR](https://www.instagram.com/p/DhQplruRCK3/) | Котельня Ruin Place, вул. Софії Яблонської, 31 | донат 250 грн | @mosaica_official | так | ні |
+| 2026-12-26 17:00 | [Ігротека в Lelekan: «Коса»](https://www.instagram.com/p/DhQlOyGIvd3/) | Клуб настільних ігор Lelekan, вул. Володимира Великого, 27 | — | @lelekan.com.ua | так | ні |
+| 2026-12-26 18:00 | [Різдвяний «квартирник» у Rafinad: день другий](https://www.instagram.com/p/DhNbqD-AnK1/) | Rafinad People Tusa Bar, вул. Руданського, 1 | 300 грн для жінок, 400 грн для чоловіків | @rafinad_people_tusa_bar | так | ні |
+| 2026-12-26 19:00 | [Jazzвечір: MIA Jazz Band](https://www.instagram.com/p/DhPpWPXjTJL/) | Ресторан «Грушевський», просп. Шевченка, 28 | вхід вільний | @hrushevsky.restaurant | так | ні |
+| 2026-12-27 14:00 | [Екскурсія-сюрприз: кози й баранці на фасадах Львова](https://www.instagram.com/p/DhNO1D-KerD/) | Львів, місце зустрічі повідомляють після запису | 400 грн, діти 200 грн | @khorniakmary | так | ні |
+| 2026-12-27 14:00 | [Арт-бранч «Карта бажань 2027»](https://www.instagram.com/p/DhQ6YPvou-S/) | — | 1350 грн | @newyou.lviv | ні | ні |
 | 2026-12-27 15:30 | [Зустріч Першого українського манґа-клубу](https://www.instagram.com/p/DgueCVFpU3b/) | Книгарня «Є», просп. Свободи, 7 | — | @bookclubafterword | так | ні |
+| 2026-12-27 16:30 | [Ігротека в Lelekan: стратегія про Середземномор’я](https://www.instagram.com/p/DhQlOyGIvd3/) | Клуб настільних ігор Lelekan, вул. Володимира Великого, 27 | — | @lelekan.com.ua | так | ні |
 | 2026-12-27 17:00 (23.12, 27.12 і 30.12) | [Майстер-клас «Новорічні віночки»](https://www.instagram.com/p/DhI_s0yIWKz/) | Keep Club, вул. Парфановичів, 4 (з біо) | 1700 грн | @keep.club.ua | так | ні |
 | 2026-12-27 17:00 | [Книжковий клуб: «Завтра, завтра, завтра» Ґабріель Зевін](https://www.instagram.com/p/Dgh806cF4r1/) | Cofferino Cup, вул. Виговського, 29б | 120 грн | @wanna_more_bookclub | так | ні |
 | 2026-12-27 17:30 | [Швидкі побачення у Львові](https://www.instagram.com/p/DhBY_z2o-va/) | Faces, просп. Свободи, 5 | 900 грн | @sdating.ua | так | так |
 | 2026-12-27 18:00 | [Новорічна вечірка Paramount зі святковою мафією](https://www.instagram.com/p/Dg3KGKaIIN_/) | Клуб класичної мафії Paramount, вул. Івана Франка, 15 (з біо) | 550–600 грн | @paramount_mafia | так | ні |
+| 2026-12-27 18:00 | [Різдвяний «квартирник» у Rafinad: день третій](https://www.instagram.com/p/DhNbqD-AnK1/) | Rafinad People Tusa Bar, вул. Руданського, 1 | вхід вільний | @rafinad_people_tusa_bar | так | ні |
 | 2026-12-27 19:00 | [Maksimilevich: DJ-сет](https://www.instagram.com/p/DhLOW3xom_u/) | Бар «Цегла» на Рогатинців, вул. Братів Рогатинців, 9 | — | @cegla.bar | так | ні |
+| 2026-12-27 19:00 | [Кіновечір: «Гаррі Поттер і Смертельні реліквії. Частина 2»](https://www.instagram.com/p/DhPpWPXjTJL/) | Ресторан «Грушевський», просп. Шевченка, 28 | вхід вільний | @hrushevsky.restaurant | так | ні |
 | 2026-12-29 19:00 (29.12, 6.01 і 9.01) | [Майстер-клас «Карта бажань»](https://www.instagram.com/p/DhI_s0yIWKz/) | Keep Club, вул. Парфановичів, 4 (з біо) | 1250 грн | @keep.club.ua | так | ні |
 | 2026-12-30 19:00 (23.12, 27.12 і 30.12) | [Майстер-клас «Новорічні віночки»](https://www.instagram.com/p/DhI_s0yIWKz/) | Keep Club, вул. Парфановичів, 4 (з біо) | 1700 грн | @keep.club.ua | так | ні |
 | 2026-12-30 20:00 | [Забіг «Ніч на Погулянці»: 3 км](https://www.instagram.com/p/DgiG3UUAFWp/) | Парк Погулянка (початок центральної алеї) | — | @club_ultra | так | ні |
 | 2026-12-31 21:00 | [Маскарад 2027: новорічна ніч](https://www.instagram.com/p/De9EsG6tJvs/) | Ресторан «Грушевський», просп. Шевченка, 28 | — | @hrushevsky.restaurant | так | ні |
+| 2026-12-31 21:00 | [Новорічна ніч-маскарад у «Моменті»](https://www.instagram.com/p/DhOSBSioqhE/) | Кондитерська-бар «Момент», вул. Фурманська, 17 | 6500–7500 грн | @moment_lviv | так | ні |
 | 2027-01-06 19:00 (29.12, 6.01 і 9.01) | [Майстер-клас «Карта бажань»](https://www.instagram.com/p/DhI_s0yIWKz/) | Keep Club, вул. Парфановичів, 4 (з біо) | 1250 грн | @keep.club.ua | так | ні |
 | 2027-01-09 19:00 (29.12, 6.01 і 9.01) | [Майстер-клас «Карта бажань»](https://www.instagram.com/p/DhI_s0yIWKz/) | Keep Club, вул. Парфановичів, 4 (з біо) | 1250 грн | @keep.club.ua | так | ні |
+| 2027-01-15 18:30 | [Книжковий клуб: «Загублена» Ґіліян Флінн](https://www.instagram.com/litclub.lviv/) | Бібліотека ім. Романа Іваничука, площа Ринок, 9 (з біо) | — | @litclub.lviv | так | ні |
 
 ## Нове за тиждень
 

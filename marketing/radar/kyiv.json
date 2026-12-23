@@ -1,6 +1,6 @@
 {
  "city": "Київ",
- "updated": "2026-12-22",
+ "updated": "2026-12-23",
  "threads_match": "київ|киев|kyiv|kiev",
  "media_query": "site:suspilne.media/kyiv куди піти",
  "demand": {
@@ -286,7 +286,7 @@
    "source": "google: \"Київ\" \"книжковий клуб\": Книжковий клуб у Києві",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-21",
+   "events_checked": "2026-12-23",
    "last_event_post": "DhLUc2FuyXk"
   },
   "delulu_community": {
@@ -306,7 +306,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DgsdRgwDbdN",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-23"
   },
   "onlybooksua": {
    "net": "ig",
@@ -326,7 +326,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "Dfpfw8oDh4f",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-23"
   },
   "kuldimibis": {
    "net": "ig",
@@ -383,7 +383,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DgF7kdaRXca",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-23"
   },
   "mafia_club_kyiv": {
    "net": "ig",
@@ -401,8 +401,8 @@
    "source": "google: \"Київ\" мафія: MAFIA CLUB KYIV - Мафія Київ",
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
-   "last_event_post": "Dg7SH9RABS2",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhQLVc1gcKP",
+   "events_checked": "2026-12-23"
   },
   "uareadersclub": {
    "net": "ig",
@@ -422,7 +422,7 @@
    "checked": "2026-12-21",
    "last_event_post": "Det80-IAXRm",
    "note": "сумнів: останній пост 20.10; якщо до 18.01 нічого нового — dead",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-23"
   },
   "knyzhkovyi.tsvit": {
    "net": "ig",
@@ -440,7 +440,7 @@
    "source": "google: \"Київ\" \"книжковий клуб\": Книжковий цвіт | book club | Київ",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-21",
+   "events_checked": "2026-12-23",
    "last_event_post": "DhF-4KPApRR"
   },
   "32jazzclub": {
@@ -459,8 +459,8 @@
    "source": "google: \"Київ\" джем OR \"жива музика\" бар: 32 Jazz Club / Old Fashioned Bar · Kyiv",
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
-   "last_event_post": "DhC1OuLOedk",
-   "events_checked": "2026-12-22"
+   "last_event_post": "DhP1w8aI0-X",
+   "events_checked": "2026-12-23"
   },
   "speed_dating_kiev_tetatet": {
    "net": "ig",
@@ -537,8 +537,8 @@
    "source": "радар Львова 21.12 (google щоп'ятниці): вініл-бар UnderWu, Велика Васильківська 44а, 14.2K; пт–нд 13–22, квартирники («Блакитні Бегемотики» 20.11 джаз, 26.12 різдвяний благодійний, Dg7ull4SYXP)",
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
-   "last_event_post": "Dg7ull4SYXP",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhNouv5RoCK",
+   "events_checked": "2026-12-23"
   },
   "steppe.ukraine": {
    "net": "ig",
@@ -557,8 +557,8 @@
    "source": "google (Одеса бранч) 21.12: ресторан «Степ», Мазепи 6; концерти при свічках 18–19.12 19:00 (DhDVrgJI-5q), бранч вихідного, висвітлення «Події»",
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
-   "last_event_post": "DhDVrgJI-5q",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhNs04KoHLi",
+   "events_checked": "2026-12-23"
   },
   "fainowine.kyiv": {
    "net": "ig",
@@ -635,8 +635,8 @@
    "source": "google (gap tours: пішохідна екскурсія) 21.12: пішохідні екскурсії 2,5 год, 400–450 грн; 5 і 27.12 о 12:00",
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
-   "last_event_post": "DhD-6nTot_c",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhP5aE6MnAi",
+   "events_checked": "2026-12-23"
   },
   "sabotage.wine": {
    "net": "ig",
@@ -654,7 +654,8 @@
    "source": "сайт sabotage.wine/events 20.12 (ніша, food): дегустації натурального вина, 27.12 18:30 Jura, Межигірська 82, 2850 грн",
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-23",
+   "last_event_post": "DhIyNw-CM9-"
   },
   "reborn_kyiv": {
    "net": "ig",
@@ -673,7 +674,7 @@
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
    "last_event_post": "DgxlgutNjIm",
-   "events_checked": "2026-12-22"
+   "events_checked": "2026-12-23"
   },
   "badboyliquorstore": {
    "net": "ig",
@@ -691,8 +692,8 @@
    "source": "сайт badboy.ua/catalog/events 20.12 (ніша, food): дегустації в Bad Boy Bar, Дніпровська наб. 14К; 24.12 19:00 «Різдвяні коктейлі», 2000 грн",
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
-   "last_event_post": "DhC6UnpMeVr",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhSAtKasGtq",
+   "events_checked": "2026-12-23"
   }
  },
  "curators": {},
@@ -1405,6 +1406,193 @@
    "contact_url": null,
    "on_prod": false,
    "extracted": "2026-12-22",
+   "review": null
+  },
+  "kyivcode/DhNfiwpsca-": {
+   "account": "kyivcode",
+   "post": "https://www.instagram.com/p/DhNfiwpsca-/",
+   "title": "Літературно-музична вітальня «Жовтий ангел»",
+   "day": "2026-12-27",
+   "starts_at": "2026-12-27T14:00",
+   "ends_at": null,
+   "place": "Творчий простір музею Тичини, вул. Терещенківська, 5",
+   "price": null,
+   "category": "music",
+   "description": "Історії про Олександра Вертинського та його пісні українською у виконанні Валерія Бурбиги, з келихом вина. Веде Лена Смовженко, запис у Direct.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-23",
+   "review": null
+  },
+  "kyivcode/DhOLTSZMfIs": {
+   "account": "kyivcode",
+   "post": "https://www.instagram.com/p/DhOLTSZMfIs/",
+   "title": "Екскурсія «Знатні киянки», частина перша",
+   "day": "2026-12-23",
+   "starts_at": "2026-12-23T14:00",
+   "ends_at": "2026-12-23T16:00",
+   "place": "Михайлівська площа, біля пам’ятника княгині Ользі",
+   "price": "250 грн, пільгові 150–200 грн",
+   "category": "tours",
+   "description": "Пішохідна прогулянка про жінок Київської Русі, які правили, засновували школи й впливали на князів. Триває півтори–дві години, запис у Direct.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-23",
+   "review": null
+  },
+  "kyivcode/DhPzbpRMlWe": {
+   "account": "kyivcode",
+   "post": "https://www.instagram.com/p/DhPzbpRMlWe/",
+   "title": "Екскурсія «Два квартали Університетського бульвару»",
+   "day": "2026-12-24",
+   "starts_at": "2026-12-24T14:00",
+   "ends_at": "2026-12-24T15:30",
+   "place": "Вестибюль станції метро «Університет»",
+   "price": "250 грн, пільгові 150–200 грн",
+   "category": "tours",
+   "description": "Прогулянка бульваром Шевченка з Вікторією Вороніною: палац Терещенків, таємні символи на фасадах і долі київських зодчих. Півтори години, запис у Direct.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-23",
+   "review": null
+  },
+  "kyivcode/DhP5aE6MnAi": {
+   "account": "kyivcode",
+   "post": "https://www.instagram.com/p/DhP5aE6MnAi/",
+   "title": "Екскурсія «ВДНГ та його задвірки»",
+   "day": "2026-12-26",
+   "starts_at": "2026-12-26T15:00",
+   "ends_at": null,
+   "place": "ВДНГ, центральний вхід, праворуч біля колон",
+   "price": null,
+   "category": "tours",
+   "description": "Маршрут незвичними закутками ВДНГ: недобудови, водонапірна вежа, колишні павільйони та святкова ялинка. Запис у Direct або телефоном.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-23",
+   "review": null
+  },
+  "steppe.ukraine/DhNs04KoHLi": {
+   "account": "steppe.ukraine",
+   "post": "https://www.instagram.com/p/DhNs04KoHLi/",
+   "title": "Різдвяна вечеря й колядки з гуртом «Роксоланія»",
+   "day": "2026-12-24",
+   "starts_at": "2026-12-24T19:00",
+   "ends_at": null,
+   "place": "Ресторан «Степ», вул. Івана Мазепи, 6",
+   "price": "1500 грн з людини, меню від 4 гостей",
+   "category": "music",
+   "description": "Святвечір у ресторані «Степ»: фольклорний гурт «Роксоланія» співає колядки разом із гостями. Святкове меню з кутею й качкою замовляють наперед.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-23",
+   "review": null
+  },
+  "mafia_club_kyiv/DhQLVc1gcKP": {
+   "account": "mafia_club_kyiv",
+   "post": "https://www.instagram.com/p/DhQLVc1gcKP/",
+   "title": "Недільна мафія MAFIA CLUB KYIV",
+   "day": "2026-12-27",
+   "starts_at": "2026-12-27T16:00",
+   "ends_at": null,
+   "place": "центр Києва",
+   "price": null,
+   "category": "games",
+   "description": "Відкрита гра в мафію щонеділі о 16:00 у центрі Києва, підійде й тим, хто хоче нових знайомств. Місце бронюють у Direct, там же надсилають адресу.",
+   "recurring": "щонеділі 16:00",
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-23",
+   "review": "помилка: нема адреси"
+  },
+  "32jazzclub/DhP1w8aI0-X": {
+   "account": "32jazzclub",
+   "post": "https://www.instagram.com/p/DhP1w8aI0-X/",
+   "title": "Artem Novykov & Iryna Slobodeniuk: Never Broken",
+   "day": "2026-12-23",
+   "starts_at": null,
+   "ends_at": null,
+   "place": "32 Jazz Club, вул. Воздвиженська, 32",
+   "price": null,
+   "category": "music",
+   "description": "Діалог клавіш і бас-гітари: авторська музика Артема Новикова та Ірини Слободенюк з живою імпровізацією. Квитки продають за посиланням у профілі клубу.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-23",
+   "review": null
+  },
+  "32jazzclub/DhP1w8aI0-X#2": {
+   "account": "32jazzclub",
+   "post": "https://www.instagram.com/p/DhP1w8aI0-X/",
+   "title": "Мар’яна Головко & Friends: New Winter",
+   "day": "2026-12-25",
+   "starts_at": null,
+   "ends_at": null,
+   "place": "32 Jazz Club, вул. Воздвиженська, 32",
+   "price": null,
+   "category": "music",
+   "description": "Авторська музика Мар’яни Головко й пісні композиторів-шістдесятників у джазовому прочитанні. Різдвяний вечір у клубі, квитки за посиланням у профілі.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-23",
+   "review": null
+  },
+  "32jazzclub/DhP1w8aI0-X#3": {
+   "account": "32jazzclub",
+   "post": "https://www.instagram.com/p/DhP1w8aI0-X/",
+   "title": "Olena Salova Quintet: Christmas Mood",
+   "day": "2026-12-26",
+   "starts_at": null,
+   "ends_at": null,
+   "place": "32 Jazz Club, вул. Воздвиженська, 32",
+   "price": null,
+   "category": "music",
+   "description": "Квінтет Олени Салової грає різдвяну класику в джазових аранжуваннях з імпровізаціями. Квитки продають за посиланням у профілі клубу.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-23",
+   "review": null
+  },
+  "32jazzclub/DhP1w8aI0-X#4": {
+   "account": "32jazzclub",
+   "post": "https://www.instagram.com/p/DhP1w8aI0-X/",
+   "title": "Daryna Havryk Band: Christmas Is Coming Again",
+   "day": "2026-12-27",
+   "starts_at": null,
+   "ends_at": null,
+   "place": "32 Jazz Club, вул. Воздвиженська, 32",
+   "price": null,
+   "category": "music",
+   "description": "Дарина Гаврик з гуртом виконує улюблені різдвяні пісні в нових джазових аранжуваннях. Квитки продають за посиланням у профілі клубу.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-23",
+   "review": null
+  },
+  "32jazzclub/DhP1w8aI0-X#5": {
+   "account": "32jazzclub",
+   "post": "https://www.instagram.com/p/DhP1w8aI0-X/",
+   "title": "Rats of Rhythm: Wonderful Christmas Time",
+   "day": "2026-12-30",
+   "starts_at": null,
+   "ends_at": null,
+   "place": "32 Jazz Club, вул. Воздвиженська, 32",
+   "price": null,
+   "category": "music",
+   "description": "Гурт Rats of Rhythm збирає різдвяні пісні, від маловідомих до всім знайомих, у власних аранжуваннях. Квитки за посиланням у профілі клубу.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-23",
    "review": null
   }
  }
