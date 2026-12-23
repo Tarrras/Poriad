@@ -32,7 +32,7 @@ const week = await cityResponse("kyiv", "", env, cityNow);
 const weekHtml = await week.text();
 assert.equal(week.status, 200);
 assert.ok(urls.length === 3 && urls.every((url) => url.startsWith(`${env.SUPABASE_URL}/rest/v1/rpc/`)), "база — з env воркера (dev чи prod), а не prod із poriad.js");
-assert.ok(weekHtml.includes("<h1>Афіша Києва</h1>") && weekHtml.includes("<title>Афіша Києва: події й заходи на тиждень — Поряд</title>"));
+assert.ok(weekHtml.includes("<h1>Афіша <em>Києва</em></h1>") && weekHtml.includes("<title>Афіша Києва: події й заходи на тиждень — Поряд</title>"));
 const description = weekHtml.match(/<meta name="description" content="([^"]*)"/)[1];
 assert.ok(description.startsWith("3 події в Києві на найближчий тиждень") && description.endsWith("оновлюємо щодня.") && description.length <= 160, description);
 assert.ok(weekHtml.includes('rel="canonical" href="https://poriad.app/afisha/kyiv"'));
@@ -55,7 +55,7 @@ assert.ok(!weekHtml.includes("</script><b>"), "назва в розмітці н
 assert.equal(discoverBody.p_cards, 0, "індекс без карток: картки — лише для показаних");
 
 const today = await (await cityResponse("kyiv", "sohodni", env, cityNow)).text();
-assert.ok(today.includes("<h1>Куди піти в\u00a0Києві сьогодні</h1>") && today.includes("<h2>Сьогодні, 30 жовтня</h2>") && today.includes("Стендап «Вечір»") && !today.includes("Вистава"));
+assert.ok(today.includes("<h1>Куди піти в\u00a0Києві <em>сьогодні</em></h1>") && today.includes("<h2>Сьогодні, 30 жовтня</h2>") && today.includes("Стендап «Вечір»") && !today.includes("Вистава"));
 assert.ok(today.includes('content="noindex, follow"'), "тонку сторінку пошуковику не пропонуємо");
 const weekend = await (await cityResponse("kyiv", "vykhidni", env, cityNow)).text();
 assert.ok(weekend.includes("Концерт &lt;/script&gt;&lt;b&gt;") && weekend.includes("Вистава") && !weekend.includes("Стендап «Вечір»"), "вихідні — субота й неділя");
@@ -140,7 +140,7 @@ globalThis.fetch = async (url, init) => {
   return new Response(JSON.stringify(shows), { status: 200 });
 };
 const venue = await (await venueResponse("kyiv", "teatr-franka", env, cityNow)).text();
-assert.ok(venue.includes("<title>Театр Франка, Київ: афіша на листопад–грудень 2026 — Поряд</title>") && venue.includes("<h1>Театр Франка: афіша</h1>"), venue.match(/<title>.*/)[0]);
+assert.ok(venue.includes("<title>Театр Франка, Київ: афіша на листопад–грудень 2026 — Поряд</title>") && venue.includes("<h1>Театр Франка: <em>афіша</em></h1>"), venue.match(/<title>.*/)[0]);
 assert.ok(venue.includes("<b>2 події</b> попереду") && venue.includes("<h2>Листопад 2026</h2>") && venue.includes("<h2>Грудень 2026</h2>"), "той самий вечір у двох продавців — один рядок, інший день лишається");
 assert.ok(!venue.includes("Репетиція клубу") && !venue.includes("Скасована"));
 assert.ok(/<b>02\.11<\/b><small>пн, 18:00<\/small>/.test(venue) && venue.includes('content="index, follow"') && venue.includes('rel="canonical" href="https://poriad.app/afisha/kyiv/teatr-franka"'));
@@ -178,12 +178,12 @@ globalThis.fetch = async (url, init) => {
   return new Response(JSON.stringify(JSON.parse(init.body).p_ids.map((id) => xmasCards[id])), { status: 200 });
 };
 const holidays = await (await cityResponse("kyiv", "svyata", env, xmasNow)).text();
-assert.ok(holidays.includes("<h1>Куди піти на\u00a0новорічні свята в\u00a0Києві</h1>") && holidays.includes("<title>Куди піти на новорічні свята в Києві 2026–2027 — Поряд</title>"));
+assert.ok(holidays.includes("<h1>Куди піти на\u00a0новорічні <em>свята</em> в\u00a0Києві</h1>") && holidays.includes("<title>Куди піти на новорічні свята в Києві 2026–2027 — Поряд</title>"));
 assert.ok(holidays.includes("Снігова королева") && holidays.includes("Christmas Jazz") && holidays.includes("Вертеп") && holidays.includes("Стендап у новорічну ніч") && !holidays.includes("Гамлет"), "святкове — за назвою");
 assert.equal(discoverBody.p_to, "2027-01-08T22:00:00.000Z", "до кінця сезону");
 assert.ok(holidays.includes('href="/afisha/kyiv/novorichni-vystavy"') && holidays.includes('href="/afisha/lviv/svyata">Львів'));
 const nye = await (await cityResponse("kyiv", "novyi-rik", env, xmasNow)).text();
-assert.ok(nye.includes("<h1>Куди піти на\u00a0Новий рік в\u00a0Києві</h1>") && nye.includes("Christmas Jazz") && nye.includes("Гамлет") && !nye.includes("Снігова королева") && !nye.includes("Вертеп"), "31 грудня й 1 січня — усе");
+assert.ok(nye.includes("<h1>Куди піти на\u00a0<em>Новий рік</em> в\u00a0Києві</h1>") && nye.includes("Christmas Jazz") && nye.includes("Гамлет") && !nye.includes("Снігова королева") && !nye.includes("Вертеп"), "31 грудня й 1 січня — усе");
 assert.equal(discoverBody.p_to, "2027-01-01T22:00:00.000Z");
 // Штемпель «Свята» — на святкових рядках звичайної афіші міста; у святкових розділах святкове все, і штемпеля нема.
 const plainWeek = await (await cityResponse("kyiv", "", env, xmasNow)).text();

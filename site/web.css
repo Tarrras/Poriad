@@ -1045,7 +1045,7 @@ a.row:hover { background: var(--surface-muted); }
   .pushes span { font-size: 15px; }
 }
 
-/* ---- Сторінка події: «Підете? Не забудьте» — жовта панель, як «Застосунок пише першим» на головній. Перше сповіщення —
+/* ---- Сторінка події: «Ми нагадаємо» — жовта панель, як «Застосунок пише першим» на головній. Перше сповіщення —
    про саме цю подію (назва, час, місце), решта — сталі формати без вигаданих подій. */
 .event-shell .app-only { gap: 16px; padding: 24px; border: 0; outline: 0; border-radius: 28px; background: #F2C23A; color: #140F1F; --focus: #140F1F; }
 .event-shell .app-only > b { font: 800 clamp(28px, 2.6vw, 34px)/1 var(--cond); letter-spacing: -.01em; }
@@ -1136,3 +1136,9 @@ a.row:hover { background: var(--surface-muted); }
 @keyframes meter-grow { from { transform: scaleX(0); } }
 @keyframes row-glow { from { background: color-mix(in srgb, #F2C23A 45%, transparent); } }
 @keyframes stamp-in { from { transform: scale(2.2) rotate(-14deg); opacity: 0; } 70% { transform: scale(.9); } }
+
+/* Подача всіх сторінок (docs/design-live.md): у заголовку виділене одне слово. Так само виглядає кнопка дії (.pop у home.css). */
+:is(h1, h2, .app-only > b, .capp > b) em { font: 800 1em/.8 var(--cond); letter-spacing: -.01em; color: #F2C23A; -webkit-text-stroke: .08em #120D2A; paint-order: stroke fill;
+  text-shadow: .02em .02em #120D2A, .04em .04em #120D2A, .06em .06em #120D2A, .08em .08em #120D2A; }
+:is(.app-only > b, .capp > b, .band h2) em { color: #FBF4E8; }
+.nw { white-space: nowrap; }

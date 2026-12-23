@@ -1,7 +1,7 @@
 /* «Організаторам», «Одна подія» (docs/design-live.md): предмети кадру js/hall.js поверх film.css. Розміри — в одиницях макета, як там. */
 .js .set { background: linear-gradient(#1B2350, #54407F 45%, #CC6C70 80%, #FFC48C); }
 html:not(.js) .film { background: linear-gradient(#1B2350, #54407F); }
-html:not(.js) :is(.flight, .mk-kinds, .strip, [data-play]) { display: none; }
+html:not(.js) :is(.flight, .mk-kinds, .strip) { display: none; }
 html:not(.js) .fin { padding-bottom: 96px; }
 html:not(.js) .b-make h1 { font-size: clamp(34px, 5.9vw, 88px); }
 .fin { background: linear-gradient(#1B2350, #54407F 45%, #CC6C70 80%, #FFC48C); }
@@ -23,38 +23,16 @@ html:not(.js) .b-make h1 { font-size: clamp(34px, 5.9vw, 88px); }
 .film .mk-kinds button[aria-pressed="true"] { background: #1B1712; color: #FBF4E8; }
 .film .mk-draft { margin: 0; background: rgb(16 14 48 / .6); font-size: 16px; }
 .film .mk-error { margin: 0; color: #FFD0C4; font: 600 16px/1.4 var(--font); }
-/* Виділене слово й кнопки говорять одним голосом: жовте, темний контур, тверда тінь. Решта сторінки такого не має. */
-.org-page :is(h1, h2) em { font: 800 1.1em/.8 var(--cond); letter-spacing: -.01em; color: #F2C23A; -webkit-text-stroke: .08em #120D2A; paint-order: stroke fill; text-shadow: .02em .02em #120D2A, .04em .04em #120D2A, .06em .06em #120D2A, .08em .08em #120D2A; }
-.beat em .w { padding: .18em .14em .3em .06em; margin: -.18em -.14em -.3em -.06em; }
-[data-mess] i { display: inline-block; font-style: normal; transition: transform .9s cubic-bezier(.3, 1.5, .4, 1); }
-.js body:not(.tidy) [data-mess] i { transform: translateY(-.05em) rotate(-9deg); }
-.js body:not(.tidy) [data-mess] i:nth-child(2) { transform: translateY(.08em) rotate(8deg); }
-.js body:not(.tidy) [data-mess] i:nth-child(3) { transform: translateY(-.09em) rotate(-5deg); }
-.js body:not(.tidy) [data-mess] i:nth-child(4) { transform: translateY(.05em) rotate(12deg); }
-.org-page main .cta { border: 2.5px solid #120D2A; background: #F2C23A; color: #120D2A; box-shadow: 5px 5px #120D2A; transition: transform .15s, box-shadow .15s, background .2s; }
-.org-page main .cta.alt { background: #FBF4E8; }
-.org-page main .cta:hover { transform: translate(2px, 2px); box-shadow: 3px 3px #120D2A; }
-.org-page main .cta:active { transform: translate(5px, 5px); box-shadow: 0 0 #120D2A; }
-.cta.alt svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; } .cta.alt path { fill: currentColor; }
 .mk-go { position: relative; display: flex; flex-wrap: wrap; gap: 14px; margin-top: 4px; }
-.film .ticks { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 4px 0 0; padding: 0; list-style: none; color: var(--paper); font: 500 16px/1.35 var(--font); }
-.ticks li { display: flex; align-items: center; gap: 8px; }
-.ticks li::before { content: ""; flex: none; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--tick); mask: var(--tick); }
-.ticks { --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M7.8 12.4l2.9 2.9 5.6-6'/%3E%3C/svg%3E") center / contain no-repeat; }
 /* На телефоні «Одразу до питань» стоїть унизу посередині: головне в екранах телефонів тримаємо вище за неї. */
 .tall .ct-in { align-content: start; height: auto; padding-top: 14px; } .tall .ct-in > .then + .then { display: none; } .tall .bb.lk .mp { height: 180px; } .tall .sc-page .mp { height: 330px; } .tall .pg-go { bottom: 112px; }
 @media (max-height: 700px) { .tall .sc-page dl { display: none; } .tall .sc-page .mp { height: 285px; } .tall .pg-go { bottom: 232px; } }
 @media (min-width: 901px) and (max-width: 1340px) { .film .mk-kinds button:last-child { display: none; } }
 @media (min-width: 901px) and (max-width: 1180px) { .mk-go .cta { padding: 0 14px; font-size: 15px; } .film .mk-kinds button:nth-last-child(2) { display: none; } }
-/* Повідомлення, з яких починається кадр: крапка опори в центрі. */
-.say { width: max-content; padding: 13px 18px; border-radius: 20px 20px 20px 6px; background: #FFF; color: #1B1712; font: 500 19px/1.3 var(--font); box-shadow: 0 12px 30px rgb(14 10 40 / .3); }
-.say:nth-of-type(even) { border-radius: 20px 20px 6px; }
 .film .maker { grid-template-columns: minmax(0, 1fr); }
 .tall .mk-go { flex-wrap: nowrap; gap: 10px; margin-top: 0; }
 .tall .mk-go .cta { flex: auto; padding: 0 6px; gap: 5px; font-size: clamp(13px, 3.75vw, 17px); }
 .tall .mk-go svg { width: 19px; height: 19px; }
-.tall .ticks { gap: 4px 14px; margin: 0; font-size: 14px; } .tall .ticks li { gap: 6px; } .tall .ticks li::before { width: 17px; height: 17px; }
-.tall .far { display: none; }
 /* Поле, що пішло з кадру, виносимо з екрана: приклади перестають друкуватись, а смужка «Продовжити» бачить, що поля нема. */
 .js .beat:not(.on) .maker { transform: translateY(200vh); transition: transform 0s .5s; }
 

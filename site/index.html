@@ -10,7 +10,7 @@
 <meta property="og:locale" content="uk_UA">
 <meta property="og:title" content="Куди піти сьогодні: афіша міста на мапі">
 <meta property="og:description" content="Концерти, театр, стендап і зустрічі у Києві, Львові, Одесі, Дніпрі й Харкові. Оновлюємо щодня.">
-<meta property="og:image" content="https://poriad.app/img/og.png?v=53">
+<meta property="og:image" content="https://poriad.app/img/og.png?v=54">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Куди піти сьогодні. Афіша Києва, Львова, Одеси, Дніпра й Харкова на мапі.">
@@ -22,14 +22,14 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://poriad.app/#org","name":"Поряд","alternateName":"Poriad","url":"https://poriad.app/","logo":"https://poriad.app/icon.png","email":"hello@poriad.app","areaServed":["Київ","Львів","Одеса","Дніпро","Харків"]},{"@type":"WebSite","@id":"https://poriad.app/#site","name":"Поряд","alternateName":"Poriad","url":"https://poriad.app/","inLanguage":"uk","publisher":{"@id":"https://poriad.app/#org"}},{"@type":"MobileApplication","name":"Поряд","operatingSystem":"iOS 17, Android 8","applicationCategory":"LifestyleApplication","inLanguage":"uk","installUrl":"https://poriad.app/app","offers":{"@type":"Offer","price":"0","priceCurrency":"UAH"},"publisher":{"@id":"https://poriad.app/#org"}}]}</script>
 <link rel="preconnect" href="https://tzdogzdvctlumsqlqskr.supabase.co" crossorigin>
 <link rel="preload" href="fonts/source-serif-4-display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=53">
-<link rel="stylesheet" href="web.css?v=53">
-<link rel="stylesheet" href="home.css?v=53">
-<link rel="stylesheet" href="film.css?v=53">
+<link rel="stylesheet" href="tokens.css?v=54">
+<link rel="stylesheet" href="web.css?v=54">
+<link rel="stylesheet" href="home.css?v=54">
+<link rel="stylesheet" href="film.css?v=54">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script src="js/boot.js?v=53"></script>
-<script type="module" src="js/home.js?v=53"></script>
+<script src="js/boot.js?v=54"></script>
+<script type="module" src="js/home.js?v=54"></script>
 </head>
 <body class="week-page skyline dusk">
 <!-- Головна (DESIGN.md, «Сайт»): вечір, тому завжди темна тема. Живі дані Києва між мітками ssr: вставляє воркер (homeRoute), щоб пошуковик бачив події в
@@ -51,33 +51,34 @@
   <canvas class="sky" data-sky aria-hidden="true"></canvas>
   <div class="world" data-world></div>
   <div class="beat b-hero" data-beat="-1,.6"><div>
-    <h1>Куди піти <br class="b-tall"><span class="nw"><span data-city-at>у</span> <button class="city" type="button" popovertarget="cities" aria-haspopup="true" data-city-name="in">Києві</button></span></h1>
-    <p><b data-count><!--ssr:count-->Сотні подій<!--/ssr--></b> на&nbsp;найближчі сім днів. Знайдіть свій вечір.</p>
-    <div class="acts"><a class="cta" href="app">Завантажити застосунок</a><a class="cta quiet" href="/afisha/kyiv" data-city-all>Афіша міста</a></div>
+    <h1><span class="nw">Досить <em data-mess>гадати</em>,</span> <span class="nw">куди піти <span data-city-at>у</span> <button class="city" type="button" popovertarget="cities" aria-haspopup="true" data-city-name="in">Києві</button></span></h1>
+    <p>Не&nbsp;збирайте вечір по&nbsp;сайтах, каналах і&nbsp;сторіз. <b data-count><!--ssr:count-->Сотні подій<!--/ssr--></b> на&nbsp;сім днів уже на&nbsp;одній мапі.</p>
+    <div class="acts"><a class="cta pop" href="app"><span>Завантажити<span class="far"> застосунок</span></span></a><button class="cta pop alt" type="button" data-play><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.2v7.6l6-3.8z"/></svg>Як це працює</button></div>
+    <ul class="ticks"><li>Безкоштовно й&nbsp;без реклами</li><li>Афіша без&nbsp;входу</li></ul>
   </div></div>
   <div class="beat" data-beat="1.05,2.15"><div>
-    <h2>Весь вечір міста в&nbsp;одному телефоні</h2>
+    <h2>Весь вечір міста в&nbsp;<em>одному</em> телефоні</h2>
     <p>Концерти, вистави, стендап і&nbsp;зустрічі від людей. Сьогодні, завтра, на&nbsp;вихідних: один дотик, і&nbsp;видно все.</p>
   </div></div>
   <div class="beat b-map" data-beat="2.75,4.1"><div>
-    <h2><span class="num" data-found>Усі</span> <span data-found-of>події на&nbsp;мапі</span></h2>
+    <h2><em class="num" data-found>Усі</em> <span data-found-of>події на&nbsp;мапі</span></h2>
     <p>Оберіть район, день або&nbsp;жанр, і&nbsp;на&nbsp;мапі лишиться тільки ваше. Наприклад, <span data-found-like>стендап</span>.</p>
   </div></div>
   <div class="beat right" data-beat="5,6.3"><div>
-    <h2>Нема з&nbsp;ким&nbsp;піти? Знайдеться</h2>
+    <h2>Нема з&nbsp;ким&nbsp;піти? <em>Знайдеться</em></h2>
     <p>Натисніть «Хочу піти з&nbsp;компанією» й&nbsp;побачте, хто ще шукає пару на&nbsp;цю подію. З&nbsp;ким іти, вирішуєте ви. Лише&nbsp;18+.</p>
   </div></div>
   <div class="beat" data-beat="6.92,7.85"><div>
-    <h2>Пам’ятати нічого не&nbsp;треба</h2>
-    <p>Застосунок нагадає за&nbsp;день і&nbsp;за&nbsp;годину, напише, якщо подію перенесли, і&nbsp;покаже квиток на&nbsp;вході.</p>
+    <h2>Раптом забудете? <span class="nw">Ми&nbsp;<em>нагадаємо</em></span></h2>
+    <p>Застосунок напише за&nbsp;день і&nbsp;за&nbsp;годину, скаже, якщо подію перенесли, і&nbsp;покаже квиток на&nbsp;вході.</p>
   </div></div>
   <div class="beat right b-night" data-beat="8.2,9.2"><div>
-    <h2>І&nbsp;вчасно додому</h2>
-    <p>Видно, скільки часу лишиться до&nbsp;комендантської. У&nbsp;Києві&nbsp;— ще&nbsp;й&nbsp;найближчі укриття біля події.</p>
+    <h2>Комендантська? <span class="nw">Додому <em>вчасно</em></span></h2>
+    <p>Видно, скільки часу лишиться після події. У&nbsp;Києві&nbsp;— ще&nbsp;й&nbsp;найближчі укриття поруч.</p>
   </div></div>
   <div class="beat b-all" data-beat="9.55,99"><div>
-    <h2>І&nbsp;це ще не&nbsp;все</h2>
-    <div class="acts"><a class="cta" href="app">Завантажити застосунок</a></div>
+    <h2>Решту <em>клопоту</em> бере на&nbsp;себе застосунок</h2>
+    <div class="acts"><a class="cta pop" href="app">Завантажити застосунок</a></div>
     <ul class="cans">
       <li data-can="follow" data-g="music"><h3>Стежити за&nbsp;артистом</h3><p>Скажемо, щойно з’явиться нова дата</p></li>
       <li data-can="queue" data-g="games"><h3>Черга</h3><p>Місце звільнилося, і&nbsp;воно вже ваше</p></li>
@@ -94,7 +95,6 @@
     </ul>
   </div></div>
   <a class="leap" href="#tonight" data-leap>Одразу до програми</a>
-  <button class="leap" type="button" data-replay>Показати, що вміє застосунок</button>
 </div>
 </section>
 
@@ -110,19 +110,20 @@
 <section class="l-sec org band g-comedy" id="podiia" data-slide>
   <div class="l-side">
     <div>
-      <h2 class="l-h2">Проводите ігри, <span class="nw">майстер-класи,</span> концерти?</h2>
-      <p class="l-text">Надсилайте своїм одне посилання. Гості записуються в&nbsp;браузері, а&nbsp;список, чергу й&nbsp;листи про зміни веде «Поряд». Безкоштовно.</p>
+      <h2 class="l-h2">Проводите події? <span class="nw">Досить <em>хаосу</em></span></h2>
+      <p class="l-text">Ігри, майстер-класи, концерти: надсилайте своїм одне посилання. Гості записуються в&nbsp;браузері, а&nbsp;список, чергу й&nbsp;листи про зміни веде «Поряд».</p>
     </div>
     <form class="maker" data-maker novalidate>
       <div class="mk-box">
         <label for="mk-text">Що, коли й&nbsp;де</label>
         <textarea id="mk-text" name="text" rows="2" maxlength="3000" enterkeyhint="go" placeholder="Мафія в п’ятницю о 19:00, 10 людей"></textarea>
-        <button class="cta" type="submit">Отримати посилання</button>
+        <button class="cta pop" type="submit">Створити подію безкоштовно</button>
       </div>
       <p class="mk-error" data-mk-error role="alert"></p>
       <p class="mk-draft" data-mk-draft hidden>У&nbsp;кабінеті є незавершена подія «<span data-mk-title></span>». Нова стане на&nbsp;її місце. <a href="kabinet?from=home#/new">Продовжити попередню</a></p>
       <div class="mk-kinds" role="group" aria-label="Приклади" data-mk-kinds><span>Приклади:</span></div>
-      <p class="l-fine">Можна вставити готовий анонс з&nbsp;Instagram чи&nbsp;Telegram. Увійти попросимо лише перед публікацією.</p>
+      <ul class="ticks"><li>Без комісії й&nbsp;картки</li><li>Вхід лише перед публікацією</li></ul>
+      <p class="l-fine">Можна вставити готовий анонс з&nbsp;Instagram чи&nbsp;Telegram.</p>
     </form>
     <a class="l-link" href="organizatoram">Як це працює для організаторів<svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></a>
   </div>
@@ -143,7 +144,7 @@
      Нового року. Поза сезоном розділ схований. -->
 <section class="l-sec l-night xmas" id="svyata" data-slide hidden>
   <div class="garland" data-garland role="group" aria-label="Святкові події"></div>
-  <h2 class="l-h2">Новорічні свята <span data-city-in>у Києві</span></h2>
+  <h2 class="l-h2">Новорічні <em>свята</em> <span data-city-in>у Києві</span></h2>
   <p class="l-text" data-xmas-copy></p>
   <div class="acts"><a class="cta" href="/afisha/kyiv/svyata" data-xmas-all>Усі святкові події</a><a class="cta quiet" href="/afisha/kyiv/novyi-rik" data-xmas-ny>31 грудня</a></div>
   <div class="nyb" data-board role="timer"></div>
@@ -179,7 +180,7 @@
 
 <section class="fin" data-fin aria-label="Завантажити застосунок">
   <div class="fin-say">
-    <h2 class="l-h2">Є&nbsp;куди. Буде з&nbsp;ким.</h2>
+    <h2 class="l-h2">Є&nbsp;куди. Буде <em>з&nbsp;ким</em></h2>
     <p class="l-text">Увесь вечір міста в&nbsp;телефоні. Безкоштовно й&nbsp;без реклами.</p>
     <div class="stores"><a class="store" data-store href="https://apps.apple.com/app/apple-store/id6813543772?pt=129478154&amp;ct=site&amp;mt=8"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-apple"/></svg><span><small>Завантажити в</small>App Store</span></a><span data-qr></span></div>
   </div>

@@ -1,8 +1,8 @@
 // Веб-афіша — режим перегляду: місто, дати, категорії, пошук, сітка з довантаженням і мапа.
 // Стан — у адресі (?city=&when=&cat=&q=&view=&e=), тож будь-який вигляд можна надіслати посиланням.
-import { discover, fold, soonFirst, tierFirst, inWhen, onMap, CITIES, cityOf, CATEGORIES, CATEGORY_COLORS, WHEN, plural, EVENTS, httpsOrNull, mapStyle, displayTitle, cardTitle, timeOf, esc } from "./poriad.js?v=53";
-import { scene, alive } from "./live.js?v=53";
-import { ensureCards, remember, poster, heroCard, skeletons, bindCards, openEvent, reveal, bindLocks, savedCity, icon, stubTile, isIOS } from "./ui.js?v=53";
+import { discover, fold, soonFirst, tierFirst, inWhen, onMap, CITIES, cityOf, CATEGORIES, CATEGORY_COLORS, WHEN, plural, EVENTS, httpsOrNull, mapStyle, displayTitle, cardTitle, timeOf, esc } from "./poriad.js?v=54";
+import { scene, alive } from "./live.js?v=54";
+import { ensureCards, remember, poster, heroCard, skeletons, bindCards, openEvent, reveal, bindLocks, savedCity, icon, stubTile, isIOS } from "./ui.js?v=54";
 
 bindLocks();
 
@@ -71,7 +71,7 @@ else {
 const indexCache = new Map(), fileTitle = document.title;
 async function load() {
   const city = cityOf(state.city);
-  $("[data-title]").textContent = `Афіша ${city.of}`;
+  $("[data-title]").innerHTML = `Афіша <em>${city.of}</em>`;
   // Пошуковик відкриває сторінку без міста: йому лишаємо заголовок з файла, з назвами всіх п'яти.
   document.title = city.name === "Київ" ? fileTitle : `Афіша ${city.of} на мапі — Поряд`;
   $("[data-grid]").innerHTML = skeletons(8);

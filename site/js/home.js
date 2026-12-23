@@ -1,11 +1,11 @@
 // Головна (DESIGN.md, «Сайт»): «Один вечір» (js/evening.js), програма вечора, подія організатора одним реченням
 // (js/maker.js) і святковий сезон. Кожна цифра й кожен рядок — з живої афіші; Київ у готовій сторінці вже вставив воркер.
-import { cityOf, displayTitle, stubParts, esc, plural, EVENTS, HOLIDAY, holidayEnd } from "./poriad.js?v=53";
-import { ensureCards, openEvent, applyStores, qr, reveal } from "./ui.js?v=53";
-import { tonight, weekOf, dayProgram, programRows, genreLinks, allText, unit, OFF_BRAND } from "./program.js?v=53";
-import { maker } from "./maker.js?v=53";
-import { $, $$, calm, slides, entries, ahead, cityIndex, state, cityPicker, markCity, inCity, days, dayKey, weekday } from "./week.js?v=53";
-import { startEvening, setEvening } from "./evening.js?v=53";
+import { cityOf, displayTitle, stubParts, esc, plural, EVENTS, HOLIDAY, holidayEnd } from "./poriad.js?v=54";
+import { ensureCards, openEvent, applyStores, qr, reveal } from "./ui.js?v=54";
+import { tonight, weekOf, dayProgram, programRows, genreLinks, allText, unit, OFF_BRAND } from "./program.js?v=54";
+import { maker } from "./maker.js?v=54";
+import { $, $$, calm, slides, entries, ahead, cityIndex, state, cityPicker, markCity, inCity, days, dayKey, weekday } from "./week.js?v=54";
+import { startEvening, setEvening } from "./evening.js?v=54";
 
 applyStores();
 reveal();
@@ -207,7 +207,6 @@ async function load() {
   $("[data-city-at]").textContent = inCity(city).split(" ")[0];
   $$("[data-city-in]").forEach((el) => { el.textContent = inCity(city); });
   $$("[data-all]").forEach((a) => { a.href = `afisha.html${city.name === "Київ" ? "" : `?city=${encodeURIComponent(city.name)}`}`; });
-  $("[data-city-all]").href = `/afisha/${city.slug}`;
   let folded;
   // Запит афіші на prod іде ~3 с і зрідка падає за таймаутом (500) — одна тиха повторна спроба.
   try { folded = await cityIndex(city.name).catch(() => cityIndex(city.name)); } catch { failed(); return; }

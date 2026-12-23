@@ -255,9 +255,23 @@ html:not(.js) .acts { justify-content: flex-start; }
 
 /* ---- Слова */
 .beat { position: relative; padding: 48px var(--side); }
-.beat :is(h1, h2) { font: 400 clamp(44px, 5.7vw, 104px)/1.02 var(--disp); letter-spacing: -.032em; text-wrap: balance; }
+.beat :is(h1, h2) { font: 400 clamp(44px, 5.7vw, 82px)/1.02 var(--disp); letter-spacing: -.032em; text-wrap: balance; }
 .beat p { max-width: 25em; margin-top: 24px; font: 400 clamp(17px, 1.42vw, 23px)/1.45 var(--font); }
 .beat p { text-wrap: pretty; }
+.dusk :is(h1, h2) em { font-size: 1.1em; } /* поруч із Source Serif вузький шрифт здається меншим */
+.beat em .w { padding: .18em .14em .3em .06em; margin: -.18em -.14em -.3em -.06em; }
+[data-mess] i { display: inline-block; font-style: normal; transition: transform .9s cubic-bezier(.3, 1.5, .4, 1); }
+.js body:not(.tidy) [data-mess] i { transform: translateY(-.05em) rotate(-9deg); }
+.js body:not(.tidy) [data-mess] i:nth-child(2) { transform: translateY(.08em) rotate(8deg); }
+.js body:not(.tidy) [data-mess] i:nth-child(3) { transform: translateY(-.09em) rotate(-5deg); }
+.js body:not(.tidy) [data-mess] i:nth-child(4) { transform: translateY(.05em) rotate(12deg); }
+.js body:not(.tidy) [data-mess] i:nth-child(5) { transform: translateY(-.06em) rotate(-10deg); }
+.js body:not(.tidy) [data-mess] i:nth-child(6) { transform: translateY(.07em) rotate(7deg); }
+/* Розсип повідомлень, з якого починаються обидва кадри: крапка опори в центрі. */
+.say { width: max-content; padding: 13px 18px; border-radius: 20px 20px 20px 6px; background: #FFF; color: #1B1712; font: 500 19px/1.3 var(--font); box-shadow: 0 12px 30px rgb(14 10 40 / .3); }
+.say:nth-of-type(even) { border-radius: 20px 20px 6px; }
+.film .ticks { color: var(--paper); }
+html:not(.js) [data-play] { display: none; }
 .beat .acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .film .cta { background: var(--paper); color: #1B1712; }
 .film .cta:hover { background: #FFF; }
@@ -273,24 +287,26 @@ html:not(.js) .acts { justify-content: flex-start; }
 .js .b-hero { justify-content: flex-start; padding-top: calc(76px + 5.500 * var(--vh)); align-items: center; text-align: center; }
 .js .b-hero > div { width: auto; display: grid; justify-items: center; }
 .b-hero .city::after { width: .15em; height: .15em; margin-bottom: .16em; border-width: 0 .035em .035em 0; }
-.b-hero h1 { font-size: min(8.4vw, 15 * var(--vh)); }
-.b-hero p { margin-top: 14px; }
+.b-hero h1 { font-size: min(6.3vw, 10.8 * var(--vh), 90px); }
+.js .b-hero .ticks { justify-content: center; }
+html:not(.js) .b-hero h1 { font-size: clamp(34px, 5.7vw, 82px); }
+.b-hero p { margin-top: 14px; } .b-hero p b { white-space: nowrap; }
 .b-hero .acts { margin-top: 24px; justify-content: center; }
 /* Під словами на мапі місто темнішає, щоб їх було видно поверх доріг. */
 .js :is(.b-map, .b-night)::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(13 9 32 / .88) 12%, rgb(13 9 32 / .6) 34%, #0000 62%); opacity: 0; transition: opacity .6s; }
 .js .b-night::before { transform: scaleX(-1); }
 .js .beat.on::before { opacity: 1; }
 .js .b-map > div { position: relative; width: 40%; } .b-map p { max-width: 19em; } .js .b-night > div { position: relative; }
-.js .b-all { justify-content: flex-start; padding-top: calc(76px + 5 * var(--vh)); align-items: center; text-align: center; }
+.js .b-all { justify-content: flex-start; padding-top: calc(76px + 3 * var(--vh)); align-items: center; text-align: center; }
 .js .b-all > div { width: auto; display: grid; justify-items: center; }
 [data-found-of] { display: block; }
 .num { font-variant-numeric: lining-nums tabular-nums; }
 @media (prefers-reduced-motion: no-preference) {
   .js .beat .w > span { transform: translateY(112%); transition: transform .3s cubic-bezier(.6, 0, .8, .4) calc(var(--i) * 8ms); }
   .lit .beat.on .w > span { transform: none; transition: transform .85s cubic-bezier(.16, 1, .3, 1) calc(var(--i) * 40ms + .04s); }
-  .js .beat :is(p, .acts) { opacity: 0; transform: translateY(26px); transition: opacity .2s, transform .3s; }
-  .lit .beat.on :is(p, .acts) { opacity: 1; transform: none; transition: opacity .6s .2s, transform .8s cubic-bezier(.16, 1, .3, 1) .2s; }
-  .lit .beat.on .acts { transition-delay: .3s; }
+  .js .beat :is(p, .acts, .ticks) { opacity: 0; transform: translateY(26px); transition: opacity .2s, transform .3s; }
+  .lit .beat.on :is(p, .acts, .ticks) { opacity: 1; transform: none; transition: opacity .6s .2s, transform .8s cubic-bezier(.16, 1, .3, 1) .2s; }
+  .lit .beat.on :is(.acts, .ticks) { transition-delay: .3s; }
 }
 
 /* ---- Вихід із кадру; для того, хто кадр уже бачив, на тому самому місці кнопка «Показати». */
@@ -298,20 +314,18 @@ html:not(.js) .acts { justify-content: flex-start; }
   background: rgb(20 12 34 / .94); color: var(--paper); font: 600 16px/1 var(--font); text-decoration: none; white-space: nowrap; opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s, background .2s; }
 .leap.on { opacity: 1; visibility: visible; transition: opacity .3s, visibility 0s, background .2s; }
 .leap:hover { background: #140C22; }
-.brief [data-leap], html:not(.brief) [data-replay], html:not(.js) .leap { display: none; }
-.brief .leap { bottom: 68px; }
+.brief .leap, html:not(.js) .leap { display: none; }
 /* Стрибок ховає край попереднього розділу під шапку. */
 :is(#tonight, #faq) { scroll-margin-top: -76px; outline: none; }
 
 /* ---- Вузький екран (клас ставить layout() у js/film.js): слова вгорі, предмети під ними. */
 .tall .leap { right: 50%; bottom: max(12px, env(safe-area-inset-bottom)); translate: 50% 0; min-height: 44px; }
-.brief .tall .leap { bottom: 36px; }
 body:has(.mk-bar:not([hidden])) .tall .leap { bottom: 92px; }
 .js .tall .beat { justify-content: flex-start; align-items: stretch; padding-top: min(84px, 11 * var(--vh)); }
 .js .tall .beat > div { width: auto; margin: 0; }
 .tall .beat :is(h1, h2) { font-size: min(10.6vw, 5.4 * var(--vh)); line-height: 1.04; }
 .tall .beat p { max-width: 24em; margin-top: min(12px, 1.4 * var(--vh)); font-size: clamp(15px, 2.3 * var(--vh), 17px); line-height: 1.38; }
-.tall .b-hero h1 { font-size: min(18.5vw, 9.4 * var(--vh)); line-height: .98; }
+.tall .b-hero h1 { font-size: min(10.7vw, 6.4 * var(--vh)); line-height: 1.08; }
 .tall .b-hero .city::after { width: .17em; height: .17em; border-width: 0 .05em .05em 0; }
 .tall .beat .acts { flex-wrap: nowrap; gap: 8px; margin-top: 18px; }
 .tall .beat .cta { min-height: 52px; padding: 0 12px; font-size: 16px; white-space: nowrap; }
@@ -319,7 +333,9 @@ body:has(.mk-bar:not([hidden])) .tall .leap { bottom: 92px; }
 .tall .b-hero { text-align: center; }
 .js .tall :is(.b-map, .b-night)::before { background: linear-gradient(rgb(13 9 32 / .92) 22%, #0000 52%); transform: none; }
 .tall [data-found-of] { display: inline; }
-.b-tall { display: none; } .tall .b-tall { display: inline; }
+.tall .ticks { gap: 4px 14px; margin: 18px 0 0; font-size: 14px; } .tall .ticks li { gap: 6px; } .tall .ticks li::before { width: 17px; height: 17px; }
+.tall .far { display: none; }
+@media (max-height: 760px) { .set:not(.tall) .b-hero p { max-width: none; } .set:not(.tall) .b-hero .ticks { margin-top: 14px; } .set:not(.tall) :is(.b-hero, .b-all) .acts { margin-top: 14px; } }
 
 /* ================= Нижче фільму ================= */
 /* Ніч того самого неба: фіалкова, а не бура. Токени діють лише там, де підключено film.css: на головній і «Організаторам». */

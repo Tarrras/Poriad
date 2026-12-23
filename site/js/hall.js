@@ -1,11 +1,11 @@
 // Сцени «Організаторам» (docs/design-live.md, «Одна подія»), рушій — js/film.js. Подія, яку людина описує в полі, стоїть посеред
 // кола місць і проходить увесь свій шлях: посилання в чаті, запис, повне коло, черга, лист про зміну, мапа міста, наступні дати.
 // Гості вигадані, і підпис про це стоїть у кадрі. Мапа й мітки на ній — справжня афіша міста.
-import { CATEGORIES, displayTitle, plural } from "./poriad.js?v=53";
-import { icon } from "./ui.js?v=53";
-import { $, $$, calm } from "./week.js?v=53";
-import { start, pose, cue, each, clearFilm, css, tall } from "./film.js?v=53";
-import { el, shell, lerp, clamp, ringPose, stacks, pin, card } from "./evening.js?v=53";
+import { CATEGORIES, displayTitle, plural } from "./poriad.js?v=54";
+import { icon } from "./ui.js?v=54";
+import { $, $$, calm } from "./week.js?v=54";
+import { start, pose, cue, each, clearFilm, css, tall } from "./film.js?v=54";
+import { el, shell, lerp, clamp, ringPose, stacks, pin, card } from "./evening.js?v=54";
 
 // ---- Небо: доба подій — світанок, день, вечір зустрічі, ніч над містом і знову світанок. [момент, зеніт, верх, обрій, світло]
 const SKY = [
@@ -89,12 +89,7 @@ export function dress(e, where) {
   for (const n of $$(".mp strong")) { n.classList.toggle("mid", title.length > 14 || /\S{9}/.test(title)); n.classList.toggle("long", title.length > 34 || /\S{14}/.test(title)); }
 }
 
-export function startHall() {
-  const word = $("[data-mess]"), title = word.closest("h1");
-  title.setAttribute("aria-label", title.textContent.replace(/\s+/g, " ").trim()); // читач екрана не має вимовляти слово по літерах
-  word.innerHTML = [...word.textContent].map((c) => `<i>${c}</i>`).join("");
-  start(SKY, build);
-}
+export const startHall = () => start(SKY, build);
 /** Афіша міста готова: під подією лягає його мапа. */
 export function setCity(week, to) { city = to; map = week; build(); }
 

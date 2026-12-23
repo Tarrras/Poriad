@@ -457,15 +457,15 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
     ${venue ? `<div class="block"><h2>Ще в цьому місці</h2><div class="artist-chips"><a class="chip" href="${here(venue.city, venue.slug)}">${esc(venue.name)}: уся афіша</a></div></div>` : ""}
     ${e.description ? `<div class="block"><h2>Опис</h2><p class="description">${linkify(e.description)}</p></div>` : ""}
     ${live ? safetySection(shelters, e, now) : ""}
-    <div class="app-only"><b>${listed ? "Підете? Не забудьте" : "У застосунку ще зручніше"}</b>
+    <div class="app-only"><b>Раптом забудете? <span class="nw">Ми <em>нагадаємо</em></span></b>
       <ul class="pushes" data-cycle aria-label="Що надішле застосунок">${push(category, "За годину", title, `Початок о ${timeOf(new Date(e.starts_at), tz)} · ${place.split(", ")[0] || e.city || ""}`)}
         ${push("art", "Зміни", "Подію перенесли", "Скажемо одразу, щойно зміниться час чи місце")}${push("social", "Компанія", "Шукаю компанію", "Знайдіть, з ким піти, або приєднайтеся до збору")}</ul>
       <div class="stores">${storeButtons(ct)}</div></div>
   </div>
 </article>
-${listed ? (live ? `<script type="module" src="/js/event.js?v=53"></script>` : "") : `${joinSheet(e, ct, now)}
-<script type="module" src="/js/join.js?v=53"></script>`}${promo ? `
-<script type="module" src="/js/promo.js?v=53"></script>` : ""}`,
+${listed ? (live ? `<script type="module" src="/js/event.js?v=54"></script>` : "") : `${joinSheet(e, ct, now)}
+<script type="module" src="/js/join.js?v=54"></script>`}${promo ? `
+<script type="module" src="/js/promo.js?v=54"></script>` : ""}`,
   });
 }
 
@@ -898,9 +898,10 @@ export function cityPage(slug, key, cards, total, now) {
 ${ldScript(listLd(h1, cards), crumbLd([["Поряд", "/"], ...path.map(([n, k]) => [n, here(slug, k)])]))}`,
     week: true,
     body: `${end && !facet.match && cards.some((c) => HOLIDAY.test(c.title ?? "")) ? postmark(end) : ""}<section class="ctop" data-city="${slug}">
-  <h1>${esc(tie(h1))}</h1>
-  <p class="l-text">${total ? `<b>${esc(plural(total, EVENTS))}</b> ${esc(facet.lead)}. Час, місце й ціна кожної, оновлюємо щодня.` : `Афіша ${esc(city.of)}: концерти, театр, стендап і події для дітей.`}</p>
-  <div class="acts"><a class="cta" href="/app?from=city">Завантажити<i>&nbsp;застосунок</i></a><a class="cta quiet" href="${afishaHref}">Афіша з фільтрами</a></div>
+  <h1>${hit(h1)}</h1>
+  <p class="l-text">${total ? `<b>${esc(plural(total, EVENTS))}</b> ${esc(facet.lead)}. Час, місце й ціна кожної в одному списку: не треба обходити сайти кас і театрів.` : `Афіша ${esc(city.of)}: концерти, театр, стендап і події для дітей.`}</p>
+  <div class="acts"><a class="cta pop" href="/app?from=city">Завантажити<i>&nbsp;застосунок</i></a><a class="cta pop alt" href="${afishaHref}">Афіша з фільтрами</a></div>
+  ${TICKS}
   <nav class="when" aria-label="Коли">${["sohodni", "zavtra", "vykhidni", ""].map((k) => `<a href="${here(slug, k)}"${k === key ? ' aria-current="page"' : ""}>${FACETS[k].chip}</a>`).join("")}</nav>
 </section>
 <nav class="genre-nav" aria-label="Розділи афіші">${months}${chips}</nav>
@@ -919,6 +920,8 @@ ${venuesBlock(slug)}
 </div>`,
   });
 }
+
+const TICKS = '<ul class="ticks"><li>Оновлюємо щодня</li><li>Без реєстрації</li></ul>';
 
 /** «Поряд › Афіша Києва › Концерти › Січень»: останнє — сама сторінка, без посилання. */
 const crumbs = (slug, path) => `<p><a href="/">Поряд</a> › ${path.map(([n, k], i) => (i < path.length - 1 ? `<a href="${here(slug, k)}">${esc(n)}</a>` : esc(n))).join(" › ")}</p>`;
@@ -976,13 +979,13 @@ export function venuePage(slug, key, cards, now) {
 ${ldScript(listLd(h1, cards), crumbLd([["Поряд", "/"], ...path.map(([n, k]) => [n, here(slug, k)])]))}`,
     week: true,
     body: `<section class="ctop" data-city="${slug}">
-  <h1>${esc(tie(h1))}</h1>
+  <h1>${hit(h1)}</h1>
   <p class="l-text">${first ? `<b>${esc(count)}</b> попереду. Найближча: ${esc(overline(first, now, true).toLowerCase().replace(/ \d{4}\s*р\./, "").replace(" · ", " о\u00a0"))}, ${esc(titleHere(first).replace(/([^.!?…])$/, "$1."))} ${esc(tickets)}<br>` : ""}Адреса: ${esc(where)}</p>
-  <div class="acts"><a class="cta" href="/app?from=city">Завантажити<i>&nbsp;застосунок</i></a>${first && Number(first.latitude) ? `<a class="cta quiet" href="https://www.google.com/maps/dir/?api=1&amp;destination=${Number(first.latitude)},${Number(first.longitude)}" rel="noopener">Маршрут</a>` : ""}<a class="cta quiet" href="${here(slug, "")}">Афіша ${esc(city.of)}</a></div>
+  <div class="acts"><a class="cta pop" href="/app?from=city">Завантажити<i>&nbsp;застосунок</i></a>${first && Number(first.latitude) ? `<a class="cta quiet" href="https://www.google.com/maps/dir/?api=1&amp;destination=${Number(first.latitude)},${Number(first.longitude)}" rel="noopener">Маршрут</a>` : ""}<a class="cta quiet" href="${here(slug, "")}">Афіша ${esc(city.of)}</a></div>
 </section>
 <div class="clist">
   ${cards.length ? [...months].map(([month, list]) => `<section><h2>${esc(month[0].toUpperCase() + month.slice(1))}</h2><ol class="pg">${list.map((c) => venueLine(c, now)).join("")}</ol></section>`)
-    .toSpliced(1, 0, appCard("Стежте за афішею в&nbsp;застосунку", `${icon("bookmark")}«Стежити» за місцем: про нову подію прийде сповіщення`)).join("")
+    .toSpliced(1, 0, appCard("Нова дата? <span class=\"nw\">Прийде <em>сповіщення</em></span>", `${icon("bookmark")}«Стежити» за місцем: про нову подію прийде сповіщення`)).join("")
     : `<div class="empty"><b>Поки без подій</b><span>Щойно продавці квитків відкриють нові дати, вони будуть тут.</span><a class="btn secondary" href="${here(slug, "")}">Афіша ${esc(city.of)}</a></div>${appCard()}`}
 </div>
 ${venuesBlock(slug, key)}
@@ -1007,11 +1010,14 @@ function venueLine(card, now) {
 }
 
 /** Прийменник не лишається в кінці рядка великого заголовка. */
+/** Виділене слово в заголовку сторінки афіші — те, заради чого її шукали: день, свято, жанр, місяць або місто. */
+const HIT = /сьогодні|завтра|вихідних|свята|Новий\sрік|дітьми|(?<=^Афіша .*)\S+$|(?<=: )афіша$|^(?!Куди |Афіша )[^\s,:]+(?!.*: афіша$)/;
+export const hit = (h1) => esc(tie(h1)).replace(HIT, "<em>$&</em>");
 const tie = (text) => text.replace(/ (й|і|в|у|на|з) /g, " $1\u00a0");
 /** «п'ятниця, 1 січня 2027 р.» → «П'ятниця, 1 січня»: афіша на місяць, рік зрозумілий; «Сьогодні» → «Сьогодні, 23 грудня». */
 const heading = (day, card) => (/\d/.test(day) ? (day[0].toUpperCase() + day.slice(1)).replace(/ \d{4}(\s*р\.)?$/, "")
   : `${day}, ${new Intl.DateTimeFormat("uk-UA", { timeZone: card.time_zone || "Europe/Kyiv", day: "numeric", month: "long" }).format(new Date(card.starts_at))}`);
-const appCard = (head = "Що поруч з&nbsp;вами, видно на&nbsp;мапі", first = `${icon("map")}Афіша міста на мапі, фільтр «сьогодні»`) => `<aside class="capp"><b>${head}</b>
+const appCard = (head = "Що поруч? Видно <em>на&nbsp;мапі</em>", first = `${icon("map")}Афіша міста на мапі, фільтр «сьогодні»`) => `<aside class="capp"><b>${head}</b>
   <ul><li>${first}</li><li>${icon("bell")}Нагадування за годину до початку</li><li>${icon("people")}«Шукаю компанію», якщо нема з&nbsp;ким піти</li></ul>
   <div class="stores">${storeButtons("city")}</div></aside>`;
 
@@ -1198,13 +1204,13 @@ export function profilePage(kind, who, cards, now, services = [], nights = []) {
     : `<div class="empty"><b>Поки без подій</b><span>Щойно з’явиться нова, вона буде тут і в застосунку.</span></div>`}
   ${offersBlock(services)}
   ${nightsBlock(nights)}
-  <div class="app-only"><b>Стежте в застосунку</b>
+  <div class="app-only"><b>Нова дата? <span class="nw">Прийде <em>сповіщення</em></span></b>
     <ul><li>${icon("bell")}${cards.length ? `Знайдіть «${esc(name)}» у пошуку й натисніть «Стежити»: про нову подію прийде сповіщення`
       : "«Стежити» за закладами й артистами: про нову подію прийде сповіщення"}</li><li>${icon("people")}«Шукаю компанію», якщо нема з ким піти</li><li>${icon("map")}Що ще відбувається поряд — на мапі</li></ul>
     <div class="stores">${storeButtons(ct)}</div></div>
 </div></article>
-<script type="module" src="/js/live.js?v=53"></script>${services.length ? `${orderSheet(name)}
-<script type="module" src="/js/order.js?v=53"></script>` : ""}`,
+<script type="module" src="/js/live.js?v=54"></script>${services.length ? `${orderSheet(name)}
+<script type="module" src="/js/order.js?v=54"></script>` : ""}`,
   });
 }
 
@@ -1311,8 +1317,8 @@ function layout({ title, description, image, url, head, body, from = "event", we
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 ${head}
 <link rel="preload" href="/fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/tokens.css?v=53">
-<link rel="stylesheet" href="/web.css?v=53">${week ? '\n<link rel="stylesheet" href="/home.css?v=53">' : ""}
+<link rel="stylesheet" href="/tokens.css?v=54">
+<link rel="stylesheet" href="/web.css?v=54">${week ? '\n<link rel="stylesheet" href="/home.css?v=54">' : ""}
 <link rel="icon" href="/icon.png">
 </head>
 <body class="${week ? "week-page city-page" : "event-page"}">

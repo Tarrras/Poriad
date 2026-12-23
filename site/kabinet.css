@@ -337,7 +337,7 @@ a.kab-waiting { text-decoration: underline; text-underline-offset: 3px; }
 .kab-hero.small h1, .kab-ed-head h1 { font-size: clamp(42px, 4.4vw, 64px); }
 .kab-big { max-width: 30em; margin-top: 22px; font: 400 clamp(18px, 1.5vw, 22px)/1.45 var(--font); text-wrap: pretty; }
 .kab-say .kab-row { margin-top: 28px; }
-.kab-say .kab-row + .kab-hint, .kab-say .kab-note + .kab-hint { max-width: 36em; margin-top: 18px; font-size: 15px; line-height: 22px; }
+.kab-say :is(.kab-row, .ticks) + .kab-hint, .kab-say .kab-note + .kab-hint { max-width: 36em; margin-top: 18px; font-size: 15px; line-height: 22px; }
 .kab-place { margin-top: 12px; font: 400 18px/1.4 var(--font); color: var(--ink-secondary); overflow-wrap: anywhere; }
 .kab-back { display: inline-flex; align-items: center; min-height: 44px; font: 600 16px/20px var(--font); color: var(--ink-secondary); }
 .kab-back:hover { color: var(--ink); }
@@ -599,7 +599,7 @@ a.kab-waiting { text-decoration: underline; text-underline-offset: 3px; }
   .kab-nav .links .kab-nav-new .ico { display: block; width: 22px; height: 22px; }
   .kab-nav-new .kab-nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .kab-say .kab-row { gap: 10px; }
-  .kab-say .kab-row .btn { flex: 1 1 100%; }
+  .kab-say .kab-row :is(.btn, .cta) { flex: 1 1 100%; }
   .kab-created-actions .btn:not(.primary) { flex: 1 1 40% !important; padding: 0 12px; }
   .kab-days { grid-template-columns: repeat(7, 66px); margin-inline: -20px; padding-inline: 20px; overflow-x: auto; scrollbar-width: none; }
   .kab-days::-webkit-scrollbar { display: none; }

@@ -1,10 +1,10 @@
 // Сцени головної: що стоїть у кадрі «Одного вечора» і як воно рухається (рушій — js/film.js). Квитки, мітки, ціни й числа
 // справжні, з афіші вибраного міста. Імена й переписка — приклад, і підпис про це стоїть у самому кадрі.
-import { CATEGORIES, displayTitle, esc, price, timeOf, EVENTS } from "./poriad.js?v=53";
-import { forEvening, moodDay, unit } from "./program.js?v=53";
-import { icon, cards, ensureCards } from "./ui.js?v=53";
-import { $, $$, calm, inCity } from "./week.js?v=53";
-import { start, pose, cue, each, clearFilm, sample, css, tall } from "./film.js?v=53";
+import { CATEGORIES, displayTitle, esc, price, timeOf, EVENTS } from "./poriad.js?v=54";
+import { forEvening, moodDay, unit } from "./program.js?v=54";
+import { icon, cards, ensureCards } from "./ui.js?v=54";
+import { $, $$, calm, inCity } from "./week.js?v=54";
+import { start, pose, cue, each, clearFilm, sample, css, tall } from "./film.js?v=54";
 
 export const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const clock = (e) => timeOf(new Date(e.startsAt), e.tz);
@@ -106,8 +106,31 @@ export const ringPose = (i, n, a, r, tilt) => {
   return { x, y: z * tilt, z, ry: w * 180 / Math.PI, deep: (1 - Math.cos(w)) / 2 };
 };
 
-let born = 0, last = null;
-export const startEvening = () => start(SKY, () => last && setEvening(...last));
+// ---- Перший кадр: розсип «куди підемо?». Поки афіша вантажиться, повідомлення висять; далі з кожного вилітає квиток
+// справжньої події, підіймається телефон, а криві літери «гадати» стають у рядок. Грає раз за відвідини.
+const SAY = ["Куди підемо?", "Хто зі мною?", "Що є сьогодні?", "А на вихідних?", "Квитки ще є?", "Знову вдома?", "Є щось цікаве?", "О котрій?"];
+// [x, y, нахил, частка кола, де стане його квиток]
+const MESS = [[[-60, 236, -4, .92], [452, 128, 6, .23], [-486, 136, -7, .69], [-318, 318, 5, .85], [548, 236, 7, .15], [-536, 256, -5, .77], [262, 322, -6, .08], [196, 122, 4, .38]],
+  [[-54, 118, -5, .92], [88, 72, 6, .23], [-92, 46, -6, .69], [-88, 194, 5, .85], [98, 212, 7, .15], [-98, 270, -5, .77], [72, 280, -6, .08], [84, 142, 4, .38]]];
+const HOLD = 1700, GAP = 110;
+let born = 0, last = null, since = 0, told = calm;
+function chatter() {
+  if (told) return;
+  const says = SAY.map((t) => el(`<p class="say" aria-hidden="true">${t}</p>`)), at = MESS[tall ? 1 : 0], k = tall ? .72 : 1;
+  world.append(...says);
+  each((s, now) => {
+    if (told) return;
+    since ||= now;
+    if (born && now > born + 400) document.body.classList.add("tidy");
+    if (born && now > born + 2600) { told = true; says.forEach((b) => b.remove()); return; }
+    says.forEach((b, i) => {
+      const [x, y, rz] = at[i], go = born ? clamp((now - born - i * GAP) / 380) : 0;
+      b.style.transform = `translate3d(${x}px,${(y + Math.sin(now / 800 + i * 2) * 7).toFixed(1)}px,${110 + i * 6}px) translate(-50%,-50%) rotateZ(${rz}deg) scale(${(k * (1 + go * .3)).toFixed(3)})`;
+      b.style.opacity = (clamp((now - since - 250 - i * 80) / 200) * (1 - go) * (1 - clamp((s - .15) * 3))).toFixed(2);
+    });
+  });
+}
+export const startEvening = () => { start(SKY, () => last && setEvening(...last)); if (calm) document.body.classList.add("tidy"); chatter(); };
 /** Зібрати сцену для міста. `first` — програма вечора, `week` — афіша тижня. */
 export async function setEvening(week, first, city) {
   last = [week, first, city];
@@ -118,7 +141,7 @@ export async function setEvening(week, first, city) {
   await ensureCards([...ring, ...list, ...eve.slice(0, 6)].map((e) => e.id)).catch(() => []);
   if (last !== mine) return;
   clearFilm();
-  born = performance.now();
+  born = calm ? -1e4 : told ? performance.now() : Math.max(performance.now(), (since || performance.now()) + HOLD);
   // Одна подія веде крізь увесь вечір. Стендап із ціною — найкраща; і щоб закінчилась за ≤ 4 год до комендантської: лише тоді
   // застосунок про неї нагадує (CurfewRules, core/domain Safety.kt).
   const from = CURFEW[city.name] ?? 0, late = (e) => Number(clock(e).slice(0, 2)) >= 18 + from, pool = [...first.events, ...week.filter(forEvening)];
@@ -141,6 +164,7 @@ export async function setEvening(week, first, city) {
   const push = el(`<div class="push" aria-hidden="true">${[["Завтра о " + clock(hero), displayTitle(hero.title), "напередодні"], ["Початок за годину", "Квиток уже на екрані", "у день події"], ["Перенесено на пʼятницю, 19:30", "Подія, яку ви зберегли", "якщо щось змінилось"]].map(([a, b, c]) => `<p><img src="/icon.png" alt=""><span><b>${esc(a)}</b><small>${esc(b)}</small></span><em>${c}</em></p>`).join("")}</div>`);
   const all = el(`<div class="orbit able" aria-hidden="true">${$$("[data-can]").map((li) => card(li, ART[li.dataset.can](city))).join("")}</div>`);
   world.append(plane, orbit, all, ph, star, talk, push);
+  chatter();
 
   // Фінал сторінки: ті самі квитки пливуть унизу. Смуга подвоєна, щоб рух не мав шва.
   const strip = ringOf(week, 12).map((e) => ticket(e)).join("");
@@ -179,8 +203,8 @@ function scenes({ plane, ph, orbit, all, star, talk, push, hx, hy, n, total, fun
 
   // Телефон іде крізь увесь вечір.
   pose(ph, [
-    [0, { x: 0, y: d(438, 330), z: -40, rx: d(36, 30), k: d(1, .74) }],
-    [.62, { y: d(400, 300), rx: d(30, 24) }],
+    [0, { x: 0, y: d(478, 344), z: -40, rx: d(36, 30), k: d(1, .74) }],
+    [.62, { y: d(420, 306), rx: d(30, 24) }],
     [1.2, { x: d(300, 0), y: d(26, 178), z: 0, rx: 0, ry: d(-20, -8), rz: d(1.5, 0), k: d(.9, .74) }],
     [2.05, { ry: d(-9, 6), y: d(18, 170) }],
     [2.75, { x: 0, y: 60, z: d(160, 60), rx: 54, ry: 0, rz: -28, k: d(1.25, 1) }],
@@ -195,28 +219,31 @@ function scenes({ plane, ph, orbit, all, star, talk, push, hx, hy, n, total, fun
     [9.15, { ry: d(-350, -360) }],
     [9.75, { x: 0, y: d(96, 130), z: d(-120, -100), ry: -360, k: d(.5, .42) }],
     [11, { ry: -360 }],
-  ], (p, now) => { const x = 1 - Math.min(1, (now - born) / 1500); ph.style.transform = css({ ...p, y: p.y + x ** 4 * 620 }); });
+  ], (p, now) => { const x = 1 - clamp((now - born) / 1500); ph.style.transform = css({ ...p, y: p.y + x ** 4 * 620 }); });
   cue(ph, 0, 2.02, "s-home"); cue(ph, 2.02, 4.4, "s-map"); cue(ph, 4.4, 6.62, "s-event"); cue(ph, 6.62, 7.95, "s-lock"); cue(ph, 7.95, 9.45, "s-night"); cue(ph, 9.45, 99, "s-end");
   cue(ph, .55, 99, "live"); cue(ph, 1.6, 99, "tap-1"); cue(ph, 5.12, 99, "tap-seek"); cue(ph, 5.3, 99, "ask"); cue(ph, 5.62, 99, "asked"); cue(ph, 5.86, 99, "yes"); cue(ph, 8.3, 99, "curf");
   // Число на екрані дораховує, коли телефон підіймається, і ще раз після дотику до «Вихідні».
-  ph.querySelectorAll("[data-roll]").forEach((b, i) => { let up = false; const at = i ? 1.6 : .62; each((s) => { if (s >= at !== up) { up = !up; if (up) count(b, 0, Number(b.dataset.roll), 1000); } }); });
+  ph.querySelectorAll("[data-roll]").forEach((b, i) => { let up = false; const at = i ? 1.6 : 0; each((s) => { if (s >= at !== up) { up = !up; if (up) count(b, 0, Number(b.dataset.roll), 1000); } }); });
 
   // Кільце справжніх квитків; з прокруткою вони злітаються в телефон.
   const tks = [...orbit.children], R = d(690, 320), size = d(.66, .5);
+  const from = told ? [] : MESS[T ? 1 : 0].map(([x, y, , part], i) => [Math.round(part * n) % n, x, y, i]);
   const inside = [[0, { x: 0, y: d(300, 240), z: -40 }], [1.2, { x: d(300, 0), y: d(26, 178), z: 0 }]];
   each((s, now) => {
     const out = s > 1.5;
     if (out !== orbit.hidden) orbit.hidden = out;
     if (out) return;
-    const a = (calm ? 0 : now * .00007) + s * 1.5, to = sample(inside, s), pop = Math.min(1, (now - born) / 1900);
+    const a = (calm ? 0 : now * .00007) + s * 1.5, to = sample(inside, s), pop = clamp((now - born) / 1900);
     tks.forEach((t, i) => {
-      const come = clamp(pop * 2.1 - i / n * 1.1), rise = 1 - (1 - come) ** 4;
-      const p = ringPose(i, n, a - (1 - rise) * 1.4, R * lerp(1.7, 1, rise), .085);
+      const word = from.find(([at]) => at === i); // квиток, що вилітає з повідомлення
+      const come = word ? clamp((now - born - 60 - word[3] * GAP) / 1300) : clamp(pop * 2.1 - i / n * 1.1), rise = 1 - (1 - come) ** 4;
+      const p = ringPose(i, n, a - (word ? 0 : (1 - rise) * 1.4), R * (word ? 1 : lerp(1.7, 1, rise)), .085);
+      if (word && rise < 1) { p.x = lerp(word[1], p.x, rise); p.y = lerp(word[2] - d(150, 128), p.y, rise); p.z = lerp(100, p.z, rise); p.ry += (1 - rise) * 200; }
       const go = clamp((s - .28 - i / n * .5) / .46), e = go * go * (3 - 2 * go);
-      const k = lerp(size, .1, e), x = lerp(p.x, to.x, e), z = lerp(p.z, to.z + 10, e), y = lerp(p.y + d(112, 118) + (1 - rise) * 500, to.y, e) - Math.sin(go * Math.PI) * 170;
+      const k = lerp(size, .1, e) * (word ? lerp(.35, 1, rise) : 1), x = lerp(p.x, to.x, e), z = lerp(p.z, to.z + 10, e), y = lerp(p.y + d(150, 128) + (word ? 0 : (1 - rise) * 500), to.y, e) - Math.sin(go * Math.PI) * 170;
       t.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateY(${lerp(p.ry, Math.round(p.ry / 360) * 360, e).toFixed(2)}deg) rotateZ(${(Math.sin(i * 2.4) * 5 * (1 - e)).toFixed(2)}deg) rotateX(${(Math.sin(now / 1900 + i) * 3).toFixed(2)}deg) scale(${k.toFixed(3)})`;
       t.style.setProperty("--dim", (p.deep * .34 * (1 - e)).toFixed(3));
-      t.style.setProperty("--o", go > .9 ? ((1 - go) * 10).toFixed(2) : rise.toFixed(2));
+      t.style.setProperty("--o", go > .9 ? ((1 - go) * 10).toFixed(2) : (word ? clamp(come * 6) : rise).toFixed(2));
     });
   });
 

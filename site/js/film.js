@@ -2,9 +2,9 @@
 // (js/sky.js), камера, телефон, квитки й мітки стоять у спільному 3D-просторі `.world` і переходять зі сцени в сцену без
 // склейок. Пози — таблиці keys нижче: [момент, поза]; між ними інтерполяція, відсутнє поле лишається з попередньої пози.
 // Дрібні події всередині сцен (натиск, сповіщення) вмикає cue() класом, рух у них — у film.css.
-import { track } from "./poriad.js?v=53";
-import { $, $$, calm } from "./week.js?v=53";
-import { sky } from "./sky.js?v=53";
+import { track } from "./poriad.js?v=54";
+import { $, $$, calm } from "./week.js?v=54";
+import { sky } from "./sky.js?v=54";
 
 const film = $("[data-film]"), set = $("[data-set]"), world = $("[data-world]");
 /** Скільки часу `s` триває весь кадр. Скільки для цього гортати, каже висота .film у film.css. */
@@ -27,12 +27,13 @@ export const each = (fn) => frames.push(fn);
 const beats = () => {
   let from, to;
   for (const b of $$("[data-beat]")) { [from, to] = b.dataset.beat.split(",").map(Number); cue(b, from, to); }
-  for (const b of $$("[data-leap], [data-replay]")) cue(b, Number(b.dataset.leap) || -1, from); // у фіналі кадру вихід уже поруч
+  for (const b of $$("[data-leap]")) cue(b, Number(b.dataset.leap) || -1, from); // у фіналі кадру вихід уже поруч
 };
 /** Прибрати предмети попередньої розкадровки; слова лишаються. */
 export function clearFilm() { tracks.length = cues.length = frames.length = 0; beats(); }
 /** Слова, небо й камера працюють одразу; предмети стають у кадр, коли готові. `again` — екран став вузьким чи широким. */
 export function start(stops, again) {
+  mess();
   $$("[data-beat] :is(h1, h2)").forEach(words);
   if (!cues.length) beats();
   roll(stops);
@@ -127,12 +128,11 @@ function leave() {
     const to = $(click.currentTarget.getAttribute("href")), go = () => { to.scrollIntoView({ behavior: "instant" }); to.focus({ preventScroll: true }); follow(); s = goal; };
     if (document.startViewTransition && !calm) document.startViewTransition(go); else go();
   });
-  for (const b of $$("[data-replay], [data-play]")) b.addEventListener("click", () => {
+  $("[data-play]").addEventListener("click", () => {
     root.remove("brief");
     try { sessionStorage.removeItem(SEEN); } catch { /* приватне вікно */ }
     layout();
-    if ("play" in b.dataset && !calm) play();
-    else scrollTo({ top: at(1.5), behavior: calm ? "instant" : "smooth" });
+    if (calm) scrollTo({ top: at(1.5), behavior: "instant" }); else play();
   });
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) return;
@@ -156,6 +156,13 @@ function play() {
     if (y < end) requestAnimationFrame(step); else hand.abort();
   };
   requestAnimationFrame(step);
+}
+
+/** Слово-біль у головному заголовку стоїть криво, доки сцена не наведе лад (клас tidy на body). Читач екрана чує його цілим. */
+function mess() {
+  const word = $("[data-mess]");
+  word.setAttribute("role", "img"); word.setAttribute("aria-label", word.textContent);
+  word.innerHTML = [...word.textContent].map((c) => `<i>${c}</i>`).join("");
 }
 
 /** Слова заголовка виїжджають з-під рядка одне за одним. */
