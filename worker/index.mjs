@@ -463,9 +463,9 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
       <div class="stores">${storeButtons(ct)}</div></div>
   </div>
 </article>
-${listed ? (live ? `<script type="module" src="/js/event.js?v=56"></script>` : "") : `${joinSheet(e, ct, now)}
-<script type="module" src="/js/join.js?v=56"></script>`}${promo ? `
-<script type="module" src="/js/promo.js?v=56"></script>` : ""}`,
+${listed ? (live ? `<script type="module" src="/js/event.js?v=57"></script>` : "") : `${joinSheet(e, ct, now)}
+<script type="module" src="/js/join.js?v=57"></script>`}${promo ? `
+<script type="module" src="/js/promo.js?v=57"></script>` : ""}`,
   });
 }
 
@@ -1209,8 +1209,8 @@ export function profilePage(kind, who, cards, now, services = [], nights = []) {
       : "«Стежити» за закладами й артистами: про нову подію прийде сповіщення"}</li><li>${icon("people")}«Шукаю компанію», якщо нема з ким піти</li><li>${icon("map")}Що ще відбувається поряд — на мапі</li></ul>
     <div class="stores">${storeButtons(ct)}</div></div>
 </div></article>
-<script type="module" src="/js/live.js?v=56"></script>${services.length ? `${orderSheet(name)}
-<script type="module" src="/js/order.js?v=56"></script>` : ""}`,
+<script type="module" src="/js/live.js?v=57"></script>${services.length ? `${orderSheet(name)}
+<script type="module" src="/js/order.js?v=57"></script>` : ""}`,
   });
 }
 
@@ -1299,7 +1299,7 @@ const icon = (name, cls = "ico") => `<svg class="${cls}" aria-hidden="true"><use
 const pageTitle = (title) => (title.length > 52 ? title : `${title} — Поряд`);
 
 // Картки-прев'ю посилань (tools/store_creative.mjs og): загальна, міст і «Вас запрошують» для подій від людей без фото.
-const og = (name) => "https://poriad.app/img/og" + (name ? `-${name}` : "") + ".png?v=56";
+const og = (name) => "https://poriad.app/img/og" + (name ? `-${name}` : "") + ".png?v=57";
 
 function layout({ title, description, image, url, head, body, from = "event", week = false, seo = null, afisha = "/afisha.html" }) {
   return `<!doctype html>
@@ -1322,8 +1322,8 @@ function layout({ title, description, image, url, head, body, from = "event", we
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 ${head}
 <link rel="preload" href="/fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/tokens.css?v=56">
-<link rel="stylesheet" href="/web.css?v=56">${week ? '\n<link rel="stylesheet" href="/home.css?v=56">' : ""}
+<link rel="stylesheet" href="/tokens.css?v=57">
+<link rel="stylesheet" href="/web.css?v=57">${week ? '\n<link rel="stylesheet" href="/home.css?v=57">' : ""}
 <link rel="icon" href="/icon.png">
 </head>
 <body class="${week ? "week-page city-page" : "event-page"}">
