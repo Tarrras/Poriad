@@ -606,24 +606,20 @@ a.kab-day:not(.busy):hover { background: var(--surface-muted); }
 .kab-look-cap, .kab-look-go { display: none; }
 .kab-look { display: flex; flex-direction: column; flex: none; gap: 10px; width: 100%; height: clamp(440px, 100svh - 392px, 780px); padding: 12px 0 0; overflow: hidden; box-shadow: 0 0 0 1.5px var(--bezel-edge); }
 .kab-look, .kab-look .event-shell { position: relative; }
-.kab-look .event-shell { flex: 1; min-height: 0; max-width: none; margin: 0; padding: 0 12px; display: flex; flex-direction: column; gap: 22px; overflow: hidden auto; scrollbar-width: none; }
+.kab-look .event-shell { flex: 1; min-height: 0; max-width: none; margin: 0; padding: 0 12px; display: flex; flex-direction: column; gap: 16px; overflow: hidden auto; scrollbar-width: none; }
 .kab-look .event-shell > * { flex: none; }
 .kab-look .event-shell:focus-visible { outline-offset: -4px; }
-.kab-look .event-shell .cover-big h1 { font-size: 34px; }
-.kab-look .event-shell .cover-big:not(:has(.art img)) h1 { font-size: 46px; }
-.kab-look .event-shell .cover-big h1.long, .kab-look .event-shell .cover-big:not(:has(.art img)) h1.long { font-size: 27px; line-height: 1.1; }
-.kab-look .event-shell .facts > div:nth-child(-n+2) { grid-column: 1 / -1; }
-.kab-look .block { display: grid; gap: 10px; }
-.kab-look .artist-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.kab-look .artist-chips .chip { display: inline-flex; align-items: center; padding-inline: 16px; border-radius: 999px; border: 1px solid var(--edge); background: var(--surface); font: 500 15px/18px var(--font); }
-.kab-look .event-shell .bar { order: 1; position: sticky; bottom: 12px; margin: auto 0 12px; filter: drop-shadow(0 8px 24px rgba(0,0,0,.16)); }
+.kab-look .card-ticket h2.long { font-size: 27px; }
+.kab-look .event-shell .card-art { height: 172px; }
+.kab-look .event-shell .card-art:has(.media:not([hidden])) { height: 224px; }
+.kab-look .event-shell .card-bar { order: 1; position: sticky; bottom: 12px; margin: auto 0 12px; }
 .kab-look-top { display: flex; gap: 8px; flex: none; margin: 0 12px; }
 .kab-look-top .pv-url { flex: 1; min-width: 0; }
 .kab-look-down { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 0 10px 0 14px; border-radius: 12px; background: var(--ink); color: var(--canvas); font: 600 14px/1 var(--font); }
 .kab-look-down::after { content: ""; position: absolute; inset: -4px 0; }
 .kab-look-down .ico { width: 16px; height: 16px; }
 .kab-look-down.up .ico { rotate: 180deg; }
-.kab-look .lacks { font-style: normal; color: var(--ink-tertiary); }
+.kab-look .lacks { font-style: normal; opacity: .66; }
 .cat-none { --hue: #35302A; --stub: #35302A; --wash-day: #E8E1D4; }
 .kab-show .kab-dock { order: -1; } /* «Опублікувати» видно без прокрутки; телефон гостя — під нею */
 .kab-go .cta { width: 100%; min-height: 60px; font-size: 18px; }
@@ -697,7 +693,7 @@ a.kab-day:not(.busy):hover { background: var(--surface-muted); }
   [data-step="post"] .kab-look-cap { display: block; margin-bottom: 14px; font: 400 26px/1.1 var(--disp); letter-spacing: -.02em; }
   [data-step="post"] .kab-look { display: flex; height: auto; max-width: 440px; margin-inline: auto; border: 0; border-radius: 28px; }
   [data-step="post"] .kab-look .event-shell { overflow: visible; }
-  [data-step="post"] .kab-look .event-shell .bar { position: static; }
+  [data-step="post"] .kab-look .event-shell .card-bar { position: static; }
   .kab-dock { width: 100%; padding: 14px var(--side) max(14px, env(safe-area-inset-bottom)); border-top: 1px solid var(--hairline); background: var(--canvas); }
   .kab-go { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; }
   .kab-go .cta { min-height: 58px; padding: 0 12px; }

@@ -17,13 +17,13 @@ assert.ok(!/<style|\sstyle=|\son[a-z]+=/i.test(moved + eventPage(base, now, shel
 
 globalThis.fetch = detailsOk;
 const page = await eventResponse(base.id, env);
-assert.equal(directive(page, "img-src"), "img-src 'self' https: data: blob:", "скріншот оплати з приватного бакета — через blob:");
+assert.equal(directive(page, "img-src"), "img-src 'self' https: data: blob:", "мапа й скріншот оплати з приватного бакета — через blob:");
 assert.equal(directive(page, "script-src"), `script-src 'self' https://static.cloudflareinsights.com ${share}`, "хеш у CSP — від цього скрипта");
-assert.equal(directive(page, "connect-src"), "connect-src 'self' https://cloudflareinsights.com https://db.invalid", "запис з вебу — у Supabase напряму");
+assert.equal(directive(page, "connect-src"), "connect-src 'self' https://cloudflareinsights.com https://tiles.openfreemap.org https://db.invalid", "запис з вебу — у Supabase напряму, мапа в шторці місця — з OpenFreeMap");
 assert.equal(directive(page, "media-src"), "media-src https://db.invalid/storage/v1/object/public/", "відео — лише з публічного сховища");
 assert.equal(directive(page, "style-src"), "style-src 'self'");
 assert.ok(page.headers.get("content-security-policy").includes("form-action 'none'; frame-ancestors 'none'"));
-assert.equal(directive(page, "worker-src"), undefined, "без мапи — без blob:");
+assert.deepEqual([directive(page, "worker-src"), directive(page, "child-src")], ["worker-src blob:", "child-src blob:"], "мапа малює у воркері");
 assert.equal(page.headers.get("x-frame-options"), "DENY");
 assert.equal(page.headers.get("strict-transport-security"), "max-age=31536000");
 const lost = await eventResponse("not-a-uuid", {});

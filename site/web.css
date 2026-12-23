@@ -388,20 +388,7 @@ dialog[open]::backdrop { animation: fade .3s ease; }
 .round:hover { transform: scale(1.06); }
 .round .ico { width: 20px; height: 20px; }
 .round.close { right: 14px; } .round.bookmark { right: 66px; }
-/* Обкладинка — фото врівень із краєм; назва лежить на поверхні квитка, а не на затемненні. Без фото — друкована сторона. */
-.cover-big { position: relative; display: flex; flex-direction: column; background: var(--surface); }
-.cover-big > .art { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--wash); }
-.cover-big > .art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.cover-big > .art > .glyph { position: absolute; right: -8%; top: -10%; width: 60%; height: auto; aspect-ratio: 1; color: var(--hue); opacity: .3; }
-.cover-big > .art:not(:has(img)) { display: none; }
-/* Тихий рядок «Жанр · Афіша · джерело» над назвою: без пігулок і штампів; штамп — лише стан (скасовано). Дата — на корінці панелі. */
-.cover-big .quiet { margin: 18px 20px 0; font: 500 15px/20px var(--font); color: var(--ink-secondary); }
 .genre-word { color: var(--cat-ink); }
-.cover-big .state { padding: 18px 20px 0; }
-.cover-big .state + .quiet { margin-top: 12px; }
-.cover-big .when { margin: 18px 20px 0; font: 600 11px/14px var(--font); letter-spacing: 1px; text-transform: uppercase; color: var(--cat-ink); }
-.cover-big h1, .cover-big h2 { margin: 6px 20px 22px; font: 700 30px/33px var(--cond); letter-spacing: -.2px; }
-.cover-big:not(:has(.art img)) h1, .cover-big:not(:has(.art img)) h2 { font-size: 38px; line-height: 42px; font-weight: 800; letter-spacing: -.5px; }
 .detail { position: relative; background: var(--canvas); padding: 22px 20px 150px; display: flex; flex-direction: column; gap: 26px; }
 .actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .actions a, .actions button { display: flex; flex-direction: column; align-items: center; gap: 8px; font: 400 14px/18px var(--font); color: var(--ink); text-align: center; text-wrap: balance; }
@@ -410,22 +397,18 @@ dialog[open]::backdrop { animation: fade .3s ease; }
 .actions a:active i, .actions button:active i { transform: scale(.94); }
 .block { display: flex; flex-direction: column; gap: 14px; }
 .block h3, .block h2 { font: 700 24px/28px var(--cond); }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1px; background: var(--hairline); border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--edge); }
-.facts > div { padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; background: var(--surface); }
-.facts b { font: 600 16px/21px var(--font); overflow-wrap: anywhere; }
-.facts small { font: 400 14px/19px var(--font); color: var(--ink-secondary); overflow-wrap: anywhere; }
 /* Ⓘ біля ціни: як платити — у спливному вікні (popover), а не текстом під сумою. Ціль дотику — 44 px. */
-.facts .info { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -12px -10px -12px -6px; vertical-align: middle;
+.info { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -14px -12px -14px -8px; vertical-align: middle;
   border: 0; background: none; color: var(--ink-secondary); cursor: pointer; border-radius: 50%; }
-.facts .info .ico { width: 18px; height: 18px; }
+.info .ico { width: 18px; height: 18px; }
 .info-pop { max-width: min(320px, calc(100vw - 32px)); margin: auto; padding: 14px 16px; border: 1px solid var(--edge); border-radius: var(--r-md);
   background: var(--surface); color: var(--ink); font: 400 15px/21px var(--font); box-shadow: 0 12px 32px rgb(0 0 0 / 0.18); }
 .info-pop::backdrop { background: rgb(0 0 0 / 0.12); }
-/* Де вміє — під ⓘ, правим краєм до нього; без підтримки — посередині екрана. */
-@supports (position-area: bottom) {
-  .facts .info { anchor-name: --fact-info; }
-  .info-pop { position-anchor: --fact-info; position-area: bottom span-left; position-try-fallbacks: flip-block;
-    position-visibility: anchors-visible; margin: 4px 0 4px 16px; }
+/* Де вміє — над ⓘ (панель дії внизу екрана), лівим краєм до нього; без підтримки — посередині екрана. */
+@supports (position-area: top) {
+  .info { anchor-name: --fact-info; }
+  .info-pop { position-anchor: --fact-info; position-area: top span-right; position-try-fallbacks: flip-block;
+    position-visibility: anchors-visible; margin: 4px 16px 4px 0; }
   .info-pop::backdrop { background: none; }
 }
 .artist-chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -439,9 +422,7 @@ dialog[open]::backdrop { animation: fade .3s ease; }
 .sessions button[aria-current] { background: var(--ink); color: var(--on-brand); cursor: default; }
 .sessions span { align-self: center; padding: 0 6px; font: 500 15px/18px var(--font); color: var(--ink-secondary); }
 .description { font: 400 17px/25px var(--font); color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
-.description.clamped { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 .description a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--ink-tertiary); }
-.more { align-self: flex-start; font: 600 15px/20px var(--font); color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--ink-tertiary); }
 .rows { background: var(--surface); border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--edge); }
 .row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; position: relative; }
 .row + .row::before { content: ""; position: absolute; top: 0; left: 62px; right: 0; border-top: 1px solid var(--hairline); }
@@ -474,25 +455,6 @@ a.row:hover { background: var(--surface-muted); }
 .app-only li .ico { width: 18px; height: 18px; color: var(--ink-secondary); }
 .app-only .btn { align-self: flex-start; }
 .app-only > .stub .ico { width: 26px; height: 26px; color: var(--on-brand); }
-/* Панель дії — горизонтальний квиток, що плаває: підсумок і дія на поверхні, час — на корінці. */
-.bar { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 4; filter: drop-shadow(0 8px 24px rgba(0,0,0,.16)); }
-/* Корінець ширший за плитковий: тут день словами («У ПОНЕДІЛОК», «ПН, 30 ЛИСТ.» — до ~90 px в 11 px), і в 84 він вилазив за край. */
-.bar > .ticket { --stub-w: 100px; --r: var(--r-xl); background: var(--surface-raised); }
-.bar .stub small { font-size: 10px; letter-spacing: .4px; }
-.bar .face { padding: 12px; gap: 10px; }
-.bar .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.bar .meta { display: flex; flex-direction: column; flex: none; max-width: 50%; padding-left: 6px; }
-.bar .meta small { font: 600 11px/14px var(--font); letter-spacing: 1px; text-transform: uppercase; color: var(--ink-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bar .meta span { font: 600 17px/22px var(--font); color: var(--ink); white-space: nowrap; }
-/* Кнопка-флекс не вміє «…»: напис, що не вміщується поруч із ціною, переносить її окремим рядком на всю ширину. */
-.bar .top .btn { flex: 1 0 auto; }
-/* На 320 і рядок кнопки вужчий за «Квитки на Concert.ua»: тоді напис у два рядки, а не під корінець. */
-@media (max-width: 359px) { .bar .top .btn { flex-shrink: 1; min-width: 0; white-space: normal; } }
-.bar .btn { height: 50px; }
-/* Другорядна кнопка на піднятій поверхні панелі: тон від чорнила, а не brand-container — уночі той зливався з панеллю. */
-.bar .btn.secondary { width: 100%; background: color-mix(in srgb, var(--ink) 9%, var(--surface-raised)); }
-.bar .btn.secondary:hover { background: color-mix(in srgb, var(--ink) 14%, var(--surface-raised)); }
-
 .install { margin: auto; width: min(520px, calc(100vw - 32px)); }
 .install-box { position: relative; border-radius: var(--r-xl); background: var(--surface-raised); padding: 32px 28px 28px; display: flex; flex-direction: column; gap: 18px; box-shadow: var(--shadow-overlay); }
 .install-box .round { top: 14px; right: 14px; box-shadow: none; background: var(--surface-muted); }
@@ -534,39 +496,22 @@ a.row:hover { background: var(--surface-muted); }
 /* Розмітку малює worker/index.mjs; тут — той самий квиток, що в шторці. Корінець кольору жанру — з класу обкладинки. */
 .event-shell { max-width: 640px; margin: 16px auto 0; padding: 0 16px; }
 .event-shell .sheet-box { height: auto; overflow: visible; box-shadow: none; background: none; border-radius: 0; gap: 26px; }
-/* Панель дії в розмітці стоїть у .hold поруч із промокодом і кнопками (worker/index.mjs). В одній колонці .hold розчиняється,
-   а панель іде останньою й липне до низу екрана, як у застосунку; на широкому .hold — липка колонка праворуч. */
-.event-shell .hold { display: contents; }
-.event-shell .cover-big { border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--edge); }
-/* Постер цілий: афіші здебільшого вертикальні (A4, 4:5), і обрізка 16:10 різала дату й назву з постера. Вписуємо його
-   на розмиту копію себе — і вертикальний, і горизонтальний лягають без порожніх смуг. */
-.event-shell .cover-big > .art { aspect-ratio: 4 / 3; }
-.event-shell .cover-big > .art > img, .art.media .pic > img { object-fit: contain; }
-.event-shell .cover-big img.fill { object-fit: cover; transform: scale(1.15); filter: blur(28px) brightness(.7) saturate(1.2); }
-.art.media .pic { position: relative; overflow: hidden; }
-.art.media .pic > img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .event-shell .detail { padding: 0; background: none; }
 .event-shell .detail.lost { padding-top: 24px; }
-.event-shell .description { max-height: none; }
+.event-shell .block > h2 { font: 800 30px/1.05 var(--cond); letter-spacing: -.01em; }
 .event-shell .app-only { position: relative; border-radius: var(--r-lg); padding: 20px; display: flex; flex-direction: column; gap: 14px; background: var(--surface); border: 1px solid var(--edge);
   outline: 1.5px dashed color-mix(in srgb, var(--ink-tertiary) 65%, transparent); outline-offset: -8px; }
 .event-shell .app-only .stores { margin-top: 4px; }
-.event-shell .bar { order: 1; position: sticky; left: auto; right: auto; bottom: 12px; margin: 0 0 16px; }
-/* Фокус з клавіатури не ховається під липкою панеллю дії (до ~145 px з відступом; WCAG 2.4.11). */
-@media (max-width: 1099px) {
-  :root:has(.event-shell .bar) { scroll-padding-bottom: 168px; }
-  :root:has(.event-shell .bar [data-lock]) { scroll-padding-bottom: 232px; } /* з «Шукаю компанію» панель ~195 px */
-}
-/* Широкий екран: ліворуч квиток-обкладинка й під ним опис — одна колонка читання без панелі поверх тексту; праворуч липка
-   колонка дії: панель з ціною й «Квитки», промокод і кнопки. Блок — після базових правил .event-shell, щоб їх перебити. */
+/* Широкий екран: ліворуч квиток, початок опису й рейка, праворуч липка колонка — рядки, промокод і панель дії. Блок — після
+   базових правил .event-shell, щоб їх перебити. */
 @media (min-width: 1100px) {
   .event-shell { max-width: 1160px; padding: 0 32px; }
   .event-shell .sheet-box { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto 1fr; gap: 32px 48px; align-items: start; }
-  .event-shell .cover-big { grid-column: 1; grid-row: 1; }
-  .event-shell .detail { grid-column: 1; grid-row: 2; padding-bottom: 32px; }
+  .event-shell .detail { padding-bottom: 32px; }
   .event-shell .detail.lost { grid-column: 1 / -1; grid-row: 1; justify-self: center; width: min(640px, 100%); }
-  .event-shell .hold { grid-column: 2; grid-row: 1 / -1; position: sticky; top: 88px; display: flex; flex-direction: column; gap: 24px; }
-  .event-shell .bar { order: 0; position: relative; bottom: auto; margin: 0; filter: none; }
+  .event-shell .card-main, .event-shell .card-rest { grid-column: 1; }
+  .event-shell .hold { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 88px; display: flex; flex-direction: column; gap: 16px; }
+  .event-shell .card-bar { order: 0; position: relative; bottom: auto; margin: 0; box-shadow: none; }
   /* Афіша міста й сторінка закладу (лише .detail): список ліворуч, «застосунок» — липкою колонкою праворуч. Відступи —
      полями, не gap: колонка займає 50 рядків, і порожні рядки не мають додавати висоти. */
   .event-shell .sheet-box > .detail:only-child:not(.lost) { grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 48px; align-items: start; }
@@ -575,22 +520,6 @@ a.row:hover { background: var(--surface-muted); }
   .event-shell .sheet-box > .detail:only-child:not(.lost) > .chips { flex-wrap: wrap; overflow: visible; }
   .event-shell .sheet-box > .detail:only-child:not(.lost) > .app-only { grid-column: 2; grid-row: 1 / span 50; margin-top: 30px; position: sticky; top: 88px; }
 }
-/* Обкладинка — сам квиток (design-wow-1.5): назва display на поверхні, корінець жанру 56 за перфорацією з вирізами,
-   на ньому білим — гліф і жанр, «Від людей» чи «Афіша» й вік. Квиток у потоці плаский. */
-.event-shell .cover-big { --stub-h: 56px; --r: var(--r-lg); }
-.event-shell .cover-big > .stub { margin: 0; padding: 0 18px; gap: 12px; }
-.cover-big > .stub .kind { display: inline-flex; align-items: center; gap: 9px; min-width: 0; font: 800 17px/20px var(--cond); letter-spacing: .8px; text-transform: uppercase; white-space: nowrap; }
-.cover-big > .stub .kind .ico { width: 24px; height: 24px; }
-.cover-big > .stub small { overflow: hidden; text-overflow: ellipsis; }
-.event-shell .cover-big h1 { margin: 20px 20px 24px; font: 800 clamp(34px, 8.6vw, 46px)/1.04 var(--cond); letter-spacing: -.02em; }
-.event-shell .cover-big:not(:has(.art img)) h1 { margin-top: 28px; font-size: clamp(44px, 12vw, 64px); line-height: .98; }
-.event-shell .cover-big h1.long, .event-shell .cover-big:not(:has(.art img)) h1.long { font-size: clamp(27px, 6.4vw, 34px); line-height: 1.1; }
-.event-shell .cover-big .quiet + h1 { margin-top: 6px; }
-/* Поля квитка: «Коли», «Де», хто й скільки — надруковані на поверхні дві колонки, волосина між клітинками. */
-.event-shell .cover-big .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); border: 0; border-top: 1px solid var(--hairline); border-radius: 0; }
-.event-shell .cover-big .facts > div { padding: 14px 20px 16px; }
-/* На телефоні «Коли» й «Де» — на всю ширину: довга дата й адреса в пів квитка ламались на три рядки. */
-@media (max-width: 480px) { .event-shell .cover-big .facts > div:nth-child(-n+2) { grid-column: 1 / -1; } }
 .notice { margin: 0; background: var(--danger-container); color: color-mix(in srgb, var(--danger), var(--ink-to) 15%); padding: 12px 16px; border-radius: var(--r-md); font-weight: 600; }
 .notice.calm { background: var(--surface-muted); color: var(--ink); font-weight: 500; }
 /* Промокод (docs/promo-pins-2026-11.md): рядок-корінець, корінець кольору жанру — кнопка «Скопіювати» (site/js/promo.js). */
@@ -607,6 +536,155 @@ a.row:hover { background: var(--surface-muted); }
 @media (max-width: 640px) {
   .event-shell { padding: 0 12px; margin-top: 8px; }
 }
+
+/* ================= Картка події (worker/index.mjs eventPage, ui.js renderEvent, kabinet.js guestLook) ================= */
+/* Картка гостя із застосунку (iosApp Features/Detail: CardTicket, CardSections, CardSheets): квиток, початок опису, рядки,
+   рейка й плаваюча панель, а подробиці — у шторках. Розміри, фарби й папір — звідти; папір квитка світлий і вночі. */
+.card-page { --paper: #FFF8EE; --paper-ink: #140F1F; --paper-soft: #5A5248; display: flex; flex-direction: column; gap: 16px; }
+.sheet-scroll > .card-page { padding: 12px 12px 0; }
+:is(.card-page, .card-sheet) [hidden] { display: none !important; }
+.card-main, .card-rest { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+/* В одній колонці .hold розчиняється, і панель дії стає останньою й липне донизу; на широкому .hold — липка колонка праворуч. */
+@media (max-width: 1099px) { .event-shell .hold { display: contents; } .event-shell .card-page { gap: 16px; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .card-page { --paper: #EFE6D6; } }
+:root[data-theme="dark"] .card-page { --paper: #EFE6D6; }
+
+.card-ticket { --stub-h: 60px; --hole: 9px; --r: 26px; flex: none; border: 0; background: var(--paper); color: var(--paper-ink); --focus: var(--paper-ink); }
+.card-art { position: relative; height: 172px; }
+.card-art > .art { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(135deg, var(--hue), var(--mate, var(--hue))); }
+.card-art > .art > img, .card-art .pic > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.card-art > .art:has(img)::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgb(0 0 0 / .28), transparent 45%, transparent 60%, rgb(0 0 0 / .12)); }
+.card-art > .art > .glyph { position: absolute; right: -28px; bottom: -34px; width: 190px; height: 190px; color: #fff; opacity: .18; }
+.cat-music, .cat-food, .cat-comedy { --mate: var(--cat-art); } .cat-conference, .cat-art { --mate: var(--cat-music); }
+.cat-sport, .cat-kids { --mate: var(--cat-games); } .cat-games, .cat-outdoors { --mate: var(--cat-sport); } .cat-social { --mate: var(--cat-food); } .cat-tours { --mate: var(--cat-outdoors); }
+.genre-tag { position: absolute; left: 22px; bottom: 16px; padding: 6px 9px 5px; border-radius: 6px; background: var(--g); color: var(--gf); box-shadow: 0 0 0 2px var(--paper);
+  font: 800 13px/1 var(--cond); letter-spacing: .5px; text-transform: uppercase; }
+.card-art > .stamp { position: absolute; right: 20px; bottom: 18px; max-width: 60%; padding: 6px 12px; border-width: 2px; border-radius: 8px; outline: 1px solid; outline-offset: 2px; rotate: -6deg;
+  background: var(--paper); color: var(--paper-ink); font-size: 18px; line-height: 20px; }
+.card-art > .stamp.success { color: #2C794C; } .card-art > .stamp.accent { color: #B93F1C; } .card-art > .stamp.danger { color: #C0392B; }
+.card-art > [data-going]:not([hidden]) ~ .stamp { display: none; }
+.card-ticket .round { background: #FFFDF8; color: var(--paper-ink); }
+.card-ticket .back { left: 14px; } .card-ticket .back .ico { rotate: 90deg; }
+.card-ticket .bookmark { right: 14px; }
+/* «Поділитися» — кругла, як у застосунку; напис видно, коли він щось каже: організатору «Поширити анонс», після копіювання — відповідь. */
+.card-ticket .share { right: 66px; display: flex; justify-content: center; width: auto; min-width: 44px; padding: 0; border-radius: 22px; font-size: 0; }
+.card-ticket .share i { display: grid; }
+.card-ticket .share:is(.told, [data-mode="promote"]) { gap: 8px; padding: 0 16px 0 12px; font: 700 17px/1 var(--cond); }
+.ticket.card-ticket > .face { gap: 7px; padding: 16px 20px 20px; }
+.card-ticket .quiet { font: 500 14px/18px var(--font); color: var(--paper-soft); }
+.card-ticket :is(h1, h2) { font: 800 36px/1.02 var(--cond); letter-spacing: -.6px; overflow-wrap: anywhere; }
+.card-ticket :is(h1, h2).long { font-size: 30px; line-height: 1.06; }
+.card-ticket .by { font: 500 15px/20px var(--font); color: var(--paper-soft); overflow-wrap: anywhere; }
+.ticket.v.card-ticket > .stub { gap: 12px; width: 100%; padding: 0 18px 0 20px; background: color-mix(in srgb, var(--g, #B8AE9C) 26%, var(--paper)); color: var(--paper-ink); }
+.card-ticket > .stub > b { flex: 1; min-width: 0; font: 800 20px/1.05 var(--cond); font-variant-numeric: tabular-nums; }
+.card-ticket > .stub .ico { flex: none; width: 24px; height: 24px; }
+.card-ticket > .stub :is(.till, .until) { flex: none; font: 500 13px/18px var(--font); font-variant-numeric: tabular-nums; }
+.card-ticket .until:not([hidden]) + .till { display: none; }
+.card-ticket.off .art { filter: grayscale(1); }
+.card-ticket.off > .stub { background: color-mix(in srgb, #625B50 26%, var(--paper)); }
+.card-ticket.off > .stub > b { text-decoration: line-through; }
+:is(a, button).stub:hover { filter: brightness(.97); }
+
+.card-text { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 0 8px; }
+.card-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.card-chips span { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--surface-muted); color: var(--ink-secondary); font: 600 12px/16px var(--font); letter-spacing: 1px; text-transform: uppercase; }
+.card-chips .ico { width: 14px; height: 14px; }
+.card-parent { display: flex; align-items: center; gap: 10px; font: 600 16px/22px var(--font); }
+.card-parent .ico { flex: none; width: 22px; height: 22px; }
+.card-parent a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--ink-tertiary); }
+.card-text .notice { align-self: stretch; }
+.card-text .lead { max-width: none; font: 600 17px/23px var(--font); color: var(--ink); overflow-wrap: anywhere; }
+.card-text .lead + .start { margin-top: -8px; }
+.card-text .start { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font: 400 17px/24px var(--font); color: var(--ink-secondary); overflow-wrap: anywhere; }
+.card-text .start.alone { -webkit-line-clamp: 5; }
+.card-more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -8px 0; font: 600 16px/22px var(--font); color: var(--ink); }
+.ico.go { flex: none; width: 18px; height: 18px; rotate: -90deg; }
+
+.card-rows { padding: 0 14px; border-radius: 22px; background: var(--surface-raised); }
+.card-row { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 11px 0; color: var(--ink); text-align: left; }
+.card-row:not([hidden]) ~ .card-row { border-top: 1px solid var(--hairline); }
+.card-row > i { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--g, #B8AE9C) 18%, var(--surface)); }
+.card-row > i .ico { width: 22px; height: 22px; }
+.card-row .txt { flex: 1; min-width: 0; }
+.card-row :is(b, small) { display: block; overflow-wrap: anywhere; }
+.card-row b { font: 600 16px/21px var(--font); }
+.card-row small { font: 400 14px/19px var(--font); color: var(--ink-secondary); }
+.card-row .go { color: var(--ink-secondary); transition: translate .2s var(--ease); }
+:is(a, button).card-row:hover .go { translate: 3px 0; }
+.card-row .act { flex: none; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 12px; font: 700 16px/1 var(--cond); color: var(--ink); }
+
+/* Панель дії плаває внизу: велике слово, підпис і кнопка; крапки згори — лінія відриву. */
+.card-bar { order: 1; position: sticky; z-index: 4; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; padding: 20px 14px 16px 18px; border-radius: 24px;
+  background: var(--surface-raised); box-shadow: 0 8px 28px rgb(0 0 0 / .18); }
+.card-bar::before { content: ""; position: absolute; top: 9px; left: 22px; right: 22px; border-top: 3px dotted color-mix(in srgb, var(--ink) 16%, transparent); }
+.card-bar .say { flex: 1; min-width: 0; }
+.card-bar .say b { display: block; font: 800 22px/25px var(--cond); font-variant-numeric: tabular-nums; }
+.card-bar .say p { margin-top: 2px; font: 400 14px/18px var(--font); color: var(--ink-secondary); text-wrap: balance; }
+.card-bar .src { position: relative; display: inline-flex; align-items: center; gap: 4px; max-width: 100%; font: inherit; color: inherit; text-align: left; }
+.card-bar .src::after { content: ""; position: absolute; inset: -13px 0; }
+.card-bar .src .ico { flex: none; width: 16px; height: 16px; rotate: 180deg; }
+.card-bar .btn { flex: 0 1 auto; min-width: 132px; max-width: 56%; min-height: 52px; height: auto; padding: 8px 20px; font: 700 18px/1.15 var(--cond); text-align: center; white-space: normal; }
+.card-bar .closed { max-width: 48%; text-align: right; font: 600 15px/20px var(--font); color: var(--ink-secondary); }
+.card-bar:is([data-state="approved"], [data-state="requested"], [data-state="waitlist"]) [data-join] { background: color-mix(in srgb, var(--ink) 9%, var(--surface-raised)); color: var(--ink); }
+.card-bar:is([data-state="approved"], [data-state="requested"], [data-state="waitlist"]) [data-join]:hover { background: color-mix(in srgb, var(--ink) 14%, var(--surface-raised)); }
+/* Фокус з клавіатури не ховається під липкою панеллю дії (WCAG 2.4.11). */
+@media (max-width: 1099px) { :root:has(.event-shell .card-bar) { scroll-padding-bottom: 128px; } }
+
+.card-rail h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 6px 8px 12px; font: 800 22px/26px var(--cond); }
+.card-rail h2 a { font: 500 15px/20px var(--font); color: var(--ink-secondary); }
+.card-rail > div { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; }
+.card-rail > div::-webkit-scrollbar { display: none; }
+.card-near { flex: 0 0 172px; display: flex; flex-direction: column; gap: 3px; scroll-snap-align: start; padding-bottom: 12px; border-radius: 18px; overflow: hidden; background: var(--surface-raised); color: var(--ink); }
+.card-near .art { position: relative; height: 108px; margin-bottom: 7px; overflow: hidden; background: linear-gradient(135deg, var(--hue), var(--mate, var(--hue))); }
+.card-near .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.card-near .glyph { position: absolute; right: -14px; bottom: -18px; width: 104px; height: 104px; color: #fff; opacity: .2; }
+.card-near > :not(.art) { margin-inline: 12px; }
+.card-near small, .card-near .at { font: 400 13px/17px var(--font); color: var(--ink-secondary); }
+.card-near b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 700 18px/20px var(--cond); }
+.card-near .at { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-foot { display: flex; justify-content: space-between; gap: 16px; padding: 0 8px; font: 400 14px/19px var(--font); color: var(--ink-secondary); }
+.card-foot small { display: block; font: inherit; font-size: 13px; color: var(--ink-tertiary); }
+.card-foot a { position: relative; flex: none; }
+.card-foot a::after { content: ""; position: absolute; inset: -13px -8px; }
+.card-foot a:hover { text-decoration: underline; }
+.event-shell .app-only .open-app { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; font: 600 15px/20px var(--font); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Шторки картки — нативний popover. Де його нема, вміст просто стоїть блоками внизу сторінки. */
+.card-sheet { --paper: #FFF8EE; padding: 0; border: 0; border-radius: 28px; overflow: hidden; background: var(--canvas); color: var(--ink); }
+.card-sheet > header { position: relative; padding: 24px 72px 18px 20px; background: color-mix(in srgb, var(--g, #B8AE9C) 20%, var(--canvas)); border-bottom: 3px dotted var(--canvas); }
+.card-sheet h2 { font: 800 26px/30px var(--cond); overflow-wrap: anywhere; }
+.card-sheet header p { margin-top: 4px; font: 400 15px/21px var(--font); color: var(--ink-secondary); overflow-wrap: anywhere; }
+.card-sheet header .round { right: 14px; box-shadow: none; }
+.card-sheet .in { display: flex; flex-direction: column; gap: 16px; padding: 18px 16px 22px; }
+.card-sheet .in > * { flex: none; }
+.card-sheet .safety { display: grid; gap: 12px; }
+.card-sheet h3 { font: 700 20px/24px var(--cond); }
+.card-sheet .description.lead { max-width: none; font: 600 17px/24px var(--font); }
+.card-sheet .shot { display: block; width: 100%; border-radius: 18px; }
+.card-sheet .fine a { text-decoration: underline; text-underline-offset: 3px; }
+.card-map { height: 164px; margin: -18px -16px 0; background: var(--surface-muted); }
+.card-go { display: flex; gap: 10px; }
+.card-go:not(:has(> :not([hidden]))) { display: none; }
+.card-go .btn { flex: 1; font: 700 18px/1 var(--cond); }
+.card-go .btn.secondary { background: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
+@supports selector(:popover-open) {
+  .card-sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: 88svh; margin: 0; border-radius: 28px 28px 0 0; }
+  .card-sheet:popover-open { display: flex; flex-direction: column; }
+  .card-sheet .in { flex: 1 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+  .card-sheet::backdrop { background: rgb(0 0 0 / .38); }
+  @media (min-width: 641px) { .card-sheet { inset: 0; width: min(480px, calc(100vw - 32px)); height: fit-content; max-height: 84svh; margin: auto; border-radius: 28px; } .event-sheet .card-sheet { margin-right: 56px; } }
+  @media (prefers-reduced-motion: no-preference) { .card-sheet:popover-open { animation: sheet-up .42s var(--ease); } .card-sheet::backdrop { animation: sheet-dim .3s; } }
+}
+@supports not selector(:popover-open) { .card-sheet header .round { display: none; } }
+@keyframes sheet-up { from { transform: translateY(64px); opacity: 0; } }
+@keyframes sheet-dim { from { opacity: 0; } }
+
+@media (min-width: 641px) { .event-shell .card-art { height: 260px; } .event-shell .card-ticket h1 { font-size: 46px; } .event-shell .card-ticket h1.long { font-size: 38px; } }
+@media (min-width: 1100px) { .event-shell .card-art { height: 320px; } }
+/* Фото й відео організатора: вище, ніж одна афіша, — відео має свої кнопки, тож мітка жанру над ними. */
+.card-art:has(.media:not([hidden])) { height: clamp(220px, 62vw, 260px); }
+.card-art:has(video) .genre-tag { top: 74px; bottom: auto; }
+.card-art:has(video) > .stamp { bottom: 64px; }
 
 /* Поріг «Зберемо — проведемо» (worker/index.mjs gatherBlock): місця квиточками — вільні пунктиром, зайняті кольором жанру. */
 .gather { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px 18px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--edge); }
@@ -745,10 +823,7 @@ a.row:hover { background: var(--surface-muted); }
   .poster .where, .poster .note { margin-left: 10px; margin-right: 10px; }
   .hero-ticket { height: 340px; --stub-w: 76px; }
   .hero-ticket h3 { font-size: 22px; line-height: 25px; }
-  .cover-big h1, .cover-big h2 { font-size: 28px; line-height: 31px; }
-  .cover-big:not(:has(.art img)) h1, .cover-big:not(:has(.art img)) h2 { font-size: 34px; line-height: 37px; }
   .detail { padding: 20px 16px 160px; }
-  .bar .btn { padding: 0 16px; font-size: 15px; }
   .install-box { padding: 28px 18px 22px; }
   .install-box h2 { font-size: 30px; line-height: 32px; }
   .afisha-head { padding-top: 16px; }
@@ -800,7 +875,7 @@ a.row:hover { background: var(--surface-muted); }
 .join-sheet .account { padding-top: 14px; border-top: 1px solid var(--hairline); font: 400 14px/20px var(--font); color: var(--ink-secondary); overflow-wrap: anywhere; }
 .join-sheet .account .link { font-size: 14px; }
 .install-box[aria-busy="true"] :is(.btn, .act, .link) { opacity: .55; pointer-events: none; }
-.bar [data-join][aria-busy="true"] { opacity: .6; cursor: progress; }
+.card-bar [data-join][aria-busy="true"] { opacity: .6; cursor: progress; }
 .join-sheet .after { display: flex; flex-direction: column; gap: 14px; padding-top: 6px; }
 .join-sheet .row .act:disabled { background: none; color: var(--ink-secondary); cursor: default; }
 .app-pitch { display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px solid var(--hairline); }
@@ -808,7 +883,6 @@ a.row:hover { background: var(--surface-muted); }
 .join-sheet .week { padding-top: 16px; border-top: 1px solid var(--hairline); }
 /* Розмова з організатором (docs/organizer-events.md): «Поряд» — міст. Свої — праворуч чорнилом, організатора — ліворуч;
    під реквізитами — застереження кольором попередження й «Поскаржитись». */
-.detail > .ask { width: 100%; margin: 4px 0 0; }
 .field textarea { padding: 12px 16px; font: 400 17px/24px var(--font); resize: vertical; }
 .thread { display: flex; flex-direction: column; gap: 3px; max-height: min(52svh, 480px); min-height: 72px; overflow-y: auto; overscroll-behavior: contain; padding: 2px; }
 .thread > :first-child { margin-top: auto; }
@@ -853,11 +927,6 @@ form.composer { display: flex; flex-direction: row; align-items: flex-end; gap: 
 .pay-bar.done { background: var(--surface-muted); }
 /* Умови оплати онлайн перед заявкою: три короткі пункти, без тривоги. */
 .pay-terms { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 8px; color: var(--ink-secondary); font: 400 15px/21px var(--font); }
-/* Записаний (design-wow-1.5): над числом місць — штамп стану, «Ви в списку» — тоном, бо головну дію вже зроблено. */
-.bar .meta .stamp { align-self: flex-start; margin: 0 0 5px 1px; }
-.bar .meta:has(.stamp:not([hidden])) small { display: none; }
-.bar:is([data-state="approved"], [data-state="requested"], [data-state="waitlist"]) [data-join] { background: color-mix(in srgb, var(--ink) 9%, var(--surface-raised)); color: var(--ink); }
-.bar:is([data-state="approved"], [data-state="requested"], [data-state="waitlist"]) [data-join]:hover { background: color-mix(in srgb, var(--ink) 14%, var(--surface-raised)); }
 /* Квиток події в шторці: на папері полотна, перфорація й вирізи пробиті до шторки, час — на корінці жанру. */
 .sheet-ticket { --stub-w: 92px; --r: var(--r-lg); --ground: var(--surface-raised); background: var(--canvas); min-height: 96px; flex: none; }
 .sheet-ticket > .face { position: relative; padding: 14px 16px; gap: 4px; justify-content: center; }
@@ -872,11 +941,7 @@ form.composer { display: flex; flex-direction: row; align-items: flex-end; gap: 
 .join-sheet .row .act::after { content: ""; position: absolute; inset: -4px 0; }
 .join-sheet .link { display: inline-flex; align-items: center; min-height: 44px; }
 
-/* Панель сторінки: дрібне «Уже є застосунок?» під «Йду», а на закритій події — напис замість кнопки. */
-.bar .open-app { align-self: center; font: 500 13px/18px var(--font); color: var(--ink-secondary); text-decoration: underline; text-underline-offset: 3px; }
-.bar .closed { flex: 1 0 auto; text-align: right; font: 600 15px/20px var(--font); color: var(--ink-secondary); }
 /* Фото й відео організатора: прокрутка зі снепом; наступний кадр видно краєм, щоб було ясно, що їх кілька. */
-.cover-big > .art.media { display: block; }
 .art.media .slides { position: absolute; inset: 0; display: flex; gap: 4px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .art.media .slides::-webkit-scrollbar { display: none; }
 .art.media .slides > * { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; }
@@ -907,19 +972,18 @@ form.composer { display: flex; flex-direction: row; align-items: flex-end; gap: 
 .kab-check input:disabled { opacity: .5; cursor: default; }
 .kab-check span { display: flex; flex-direction: column; font: 400 16px/22px var(--font); }
 .kab-check small { font: 400 14px/20px var(--font); color: var(--ink-secondary); }
-.event-shell .cover-big .facts > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
 /* ================= Рух «Друк і штамп» (design-wow-1.5, docs/design-wow-1.5.md) ================= */
 /* Один язик руху на сайті й у застосунках: квиток друкується, корінець відривається, штамп падає з розмаху. Кінцевий
    стан — звичайна розмітка: без руху (prefers-reduced-motion) усе одразу на місці, штамп просто стоїть. */
 @media (prefers-reduced-motion: no-preference) {
-  /* Сторінка події: корінець жанру заливається від перфорації, друк на ньому проявляється слідом. */
-  .event-shell .cover-big > .stub { animation: flood .55s var(--ease) .1s backwards; }
-  .event-shell .cover-big > .stub > * { animation: print-in .4s var(--ease) .4s backwards; }
+  /* Картка події: корінець заливається від перфорації, друк на ньому проявляється слідом. */
+  .event-shell .card-ticket > .stub { animation: flood .55s var(--ease) .1s backwards; }
+  .event-shell .card-ticket > .stub > * { animation: print-in .4s var(--ease) .4s backwards; }
   /* Панель «Йду» виїжджає відірваним корінцем — з легким перекосом, пружиною. */
-  .event-shell .bar { animation: tear-up .75s var(--spring) .3s backwards; }
+  .event-shell .card-bar { animation: tear-up .75s var(--spring) .3s backwards; }
   /* Штамп стану падає з розмаху: ×2,4 → 1, з −16° на −4°; квиток під ним просідає від удару. */
-  .sheet-ticket .stamp:not([hidden]), .bar[data-fresh] .meta .stamp { animation: slam .52s linear .12s backwards; }
+  .sheet-ticket .stamp:not([hidden]), .card-ticket[data-fresh] [data-going]:not([hidden]) { animation: slam .52s linear .12s backwards; }
   .sheet-ticket:has(.stamp:not([hidden])) { animation: thud .3s var(--ease) .23s; }
 }
 @keyframes flood { from { clip-path: inset(0 0 100% 0); } }
@@ -1070,19 +1134,8 @@ form.composer { display: flex; flex-direction: row; align-items: flex-end; gap: 
 /* Сторінки міст, профілів і 404 мають тут перелік, а не сповіщення: та сама жовта панель, текст чорнилом в обох темах. */
 .event-shell .app-only li { font: 600 18px/1.3 var(--cond); color: #140F1F; }
 .event-shell .app-only li .ico { color: #140F1F; }
-/* «Безпека» — нічна панель, як розділ безпеки на головній; заголовки блоків — голосом головної. */
-.event-shell .block > h2 { font: 800 30px/1.05 var(--cond); letter-spacing: -.01em; }
-.event-shell .block.safety { --night: #14110D; --focus: #F6F0E4; padding: 24px; border-radius: 28px; background: var(--night); color: #F6F0E4; }
-.event-shell .safety .rows { background: none; border-color: rgb(246 240 228 / .18); }
-.event-shell .safety .row + .row::before { border-color: rgb(246 240 228 / .14); }
-.event-shell .safety .row > i { color: #F2C23A; }
-.event-shell .safety .row .txt small, .event-shell .safety .fine { color: rgb(246 240 228 / .66); }
-.event-shell .safety a.row:hover { background: rgb(246 240 228 / .07); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .event-shell .block.safety { --night: #221E19; } }
-:root[data-theme="dark"] .event-shell .block.safety { --night: #221E19; }
-
 /* ================= Живі сцени (js/live.js): відлік до початку, табло «Далі», нахил квитка ================= */
-/* Відлік: на обкладинках афіші за 3 години до старту, на обкладинці сторінки події — за добу. Остання година й «почалось» — рожеві
+/* Відлік: на обкладинках афіші за 3 години до старту, на корінці картки події — у її день. Остання година й «почалось» — рожеві
    зі статичною крапкою: живість показують секунди, що біжать, а не пульс. */
 .until { display: inline-flex; align-items: center; gap: 6px; font: 800 13px/1 var(--cond); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .until.soon::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
@@ -1090,10 +1143,6 @@ form.composer { display: flex; flex-direction: row; align-items: flex-end; gap: 
 .cover > .until { position: absolute; right: 8px; bottom: 8px; }
 .printed > .until { margin-left: auto; }
 .cover > .until.soon, .printed > .until.soon { background: #D41E6B; color: #FFF8EE; }
-.cover-big > .until { position: absolute; z-index: 3; top: 14px; right: 14px; height: 36px; padding: 0 14px; border-radius: 999px;
-  background: #14110D; color: #F6F0E4; font-size: 17px; box-shadow: 0 6px 18px rgb(0 0 0 / .25); }
-.cover-big > .until.soon { background: #D41E6B; color: #FFF8EE; }
-
 /* Табло «Далі» під заголовком афіші: найближчі старти по одному, як на вокзалі. Місце тримається одразу (CLS). */
 .board { flex-basis: 100%; min-width: 0; height: 52px; perspective: 700px; visibility: hidden; }
 .board.on { visibility: visible; }
@@ -1144,8 +1193,6 @@ form.composer { display: flex; flex-direction: row; align-items: flex-end; gap: 
   [data-alive] .block:nth-of-type(n+5) .row { animation-delay: .35s; }
   /* Місця збору займаються по одному, коли сторінка відкрилась. */
   .gather .seats i.on { animation: seat-pop .45s var(--spring) calc(var(--i, 0) * 60ms + .35s) backwards; }
-  /* Обкладинка-квиток трохи нахиляється за курсором, як квиток у руці (лише миша). */
-  .event-shell .cover-big[data-tilt] { transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .3s ease-out; }
 }
 @keyframes seat-pop { from { transform: scale(.2); opacity: 0; } 60% { transform: scale(1.25); } }
 @keyframes meter-grow { from { transform: scaleX(0); } }

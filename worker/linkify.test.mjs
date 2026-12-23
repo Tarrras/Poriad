@@ -30,4 +30,4 @@ assert.ok(xss.includes(`${ig("a")}&#39;b`));
 
 const page = eventPage({ ...base, description: "Ведуча @catherine_ergeeva.\nДеталі: https://poriad.app" }, now);
 assert.ok(page.includes(`<p class="description">Ведуча ${ig("catherine_ergeeva")}.\nДеталі: ${a("https://poriad.app")}</p>`), "/e/ показує посилання");
-assert.ok(eventPage(base, now).includes('<p class="description">Рядок 1\nРядок 2</p>'));
+assert.ok(eventPage(base, now).includes('<p class="description lead">Рядок 1</p><p class="description">Рядок 2</p>'));

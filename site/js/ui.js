@@ -3,8 +3,9 @@
 // компанію — у застосунку. Кожна така кнопка відкриває шторку з тим, що саме дасть застосунок.
 import {
   APP_STORE_URL, PLAY_URL, CATEGORIES, cardsByIds, eventSafety, displayTitle, cardTitle, overline, dayLabel, timeOf, stubParts,
-  price, sourceNote, httpsOrNull, ticketHref, esc, linkify, otherDays, qrPath, eventUrl, icsFile, googleCalendarUrl, addressLocked, lockedAddressText,
-} from "./poriad.js?v=58";
+  price, sourceNote, httpsOrNull, ticketHref, esc, otherDays, plural, qrPath, eventUrl, icsFile, googleCalendarUrl, addressLocked, lockedAddressText,
+  eventCard, cardTicket, cardRow, cardRows, cardSheet, similarCard, similar, street, aboutHtml, nearWords, discoverWeek, fold, mapStyle,
+} from "./poriad.js?v=59";
 
 const ua = navigator.userAgent;
 export const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -33,12 +34,6 @@ export const remember = (list) => list.forEach((card) => cards.set(card.id, card
 export const photo = (card, lazy = true) => `<img src="${esc(card.image_url)}" alt="" ${lazy ? 'loading="lazy" ' : ""}decoding="async" data-photo>`;
 // error не спливає, тож ловимо на зануренні: один обробник на всі фото, без onerror в HTML, який CSP не пустить.
 document.addEventListener("error", (event) => { if (event.target.matches?.("img[data-photo]")) event.target.remove(); }, true);
-
-/** Обкладинка шторки: фото врівень із краєм; без фото блок ховається, і назва друкується великим кеглем. */
-export function art(card) {
-  const image = httpsOrNull(card.image_url);
-  return `<div class="art cat-${esc(card.category)}">${icon(card.category, "glyph")}${image ? photo(card, false) : ""}</div>`;
-}
 
 const placeOf = (card) => card.place_name || card.address || card.city || "";
 const href = (card) => `afisha.html?e=${encodeURIComponent(card.id)}`;
@@ -171,80 +166,67 @@ function closeEvent() {
 }
 
 function renderEvent(card, entry) {
-  const title = displayTitle(card.title);
+  const title = displayTitle(card.title), category = CATEGORIES[card.category] ? card.category : "social";
   document.title = `${title} — Поряд`;
   // Оголошення — афіша з кас і подія організатора без запису (`partner`): квитки за посиланням або вільний вхід.
-  const imported = card.origin === "import", listed = card.origin !== "community";
+  const imported = card.origin === "import", listed = card.origin !== "community", cancelled = card.status === "cancelled";
   const ticket = listed ? httpsOrNull(card.canonical_url) : null;
-  const where = [card.place_name, card.address].filter(Boolean);
-  const maps = `https://www.google.com/maps/dir/?api=1&destination=${Number(card.latitude)},${Number(card.longitude)}`;
+  const at = `${Number(card.latitude)},${Number(card.longitude)}`;
   const locked = addressLocked(card);
   const sessions = entry?.sessions?.length > 1 ? entry.sessions : null;
-  const cost = price(card);
-  const spots = !listed && card.capacity ? `${card.attendee_count ?? 0} з ${card.capacity}` : null;
-  const artists = card.artists ?? [];
+  const artists = card.artists ?? [], image = httpsOrNull(card.image_url), gather = gatherOf(card);
+  const e = { ...card, category };
+  const words = eventCard(e, { tag: "h2", cancelled, sellers: imported && card.source_name ? [card.source_name] : [] });
+  const about = `${aboutHtml(card)}${artists.length ? `<h3>Хто виступає</h3><div class="artist-chips">${artists.map((a) =>
+    `<button type="button" data-lock="artist" data-name="${esc(a.name)}">${esc(a.name)}${icon("bell")}</button>`).join("")}</div>` : ""}${image ? `<img class="shot" src="${esc(image)}" alt="" loading="lazy" decoding="async" data-photo>` : ""}`;
+  const more = sessions ? otherDays(sessions) : 0;
+  if (more) words.till = `ще ${plural(more, ["дата", "дати", "дат"])}`;
 
-  eventDialog.innerHTML = `<div class="sheet-box">
-  <button class="round close" type="button" data-close aria-label="Закрити">${icon("close")}</button>
-  <button class="round bookmark" type="button" data-lock="save" aria-label="Зберегти">${icon("bookmark")}</button>
-  <div class="sheet-scroll">
-    <header class="cover-big cat-${esc(card.category)}">${art(card)}
-      ${card.status === "cancelled" ? `<div class="state">${stamp("Скасовано", "danger")}</div>` : ""}
-      <p class="quiet"><span class="genre-word">${esc(CATEGORIES[card.category] || "Подія")}</span> · ${esc(sourceNote(card))}${card.min_age ? ` · ${Number(card.min_age)}+` : ""}</p><h2 id="sheet-title" tabindex="-1">${esc(title)}</h2>
-    </header>
-    <div class="detail">
-      <div class="actions">
-        <button type="button" data-lock="remind"><i>${icon("bell")}</i>Нагадати</button>
-        ${locked ? "" : `<a href="${maps}" target="_blank" rel="noopener"><i>${icon("pin")}</i>Маршрут</a>`}
-        <button type="button" data-share><i>${icon("share")}</i>Поділитися</button>
-      </div>
-      ${artists.length ? `<div class="block"><h3>Хто виступає</h3><div class="artist-chips">${artists.map((a) =>
-        `<button type="button" data-lock="artist" data-name="${esc(a.name)}">${esc(a.name)}${icon("bell")}</button>`).join("")}</div></div>` : ""}
-      <div class="facts">
-        <div><span class="overline">Коли</span><b>${esc(overline(card, new Date(), true))}</b>${sessions ? `<small>Дат у прокаті: ${sessions.length}</small>` : ""}</div>
-        ${imported ? "" : `<div><span class="overline">Організовує</span><b>${esc(card.organizer_name || "Організатор")}</b></div>`}
-        ${gatherOf(card) ? `<div><span class="overline">Відбудеться, якщо збереться ${Number(card.gather_min)}</span><b>${card.attendee_count > 0 ? `Вже ${esc(gatherOf(card).replace("/", " з "))}` : `Ще ${Number(card.gather_min)}`}</b></div>` : ""}
-      </div>
-      ${sessions ? `<div class="block"><h3>Інші дати</h3><div class="sessions">${sessions.slice(0, 12).map((s) =>
-        `<button type="button" data-session="${esc(s.id)}"${s.id === card.id ? ' aria-current="true"' : ""}>${esc(dayLabel(new Date(s.startsAt), s.tz))} · ${esc(timeOf(new Date(s.startsAt), s.tz))}</button>`).join("")}
-        ${sessions.length > 12 ? `<span>і ще ${sessions.length - 12}</span>` : ""}</div></div>` : ""}
-      ${card.description ? `<div class="block"><h3>Опис</h3><p class="description clamped">${linkify(card.description)}</p><button class="more" type="button" hidden>Читати далі</button></div>` : ""}
-      <div class="block"><h3>Місце</h3><div class="rows">
-        ${locked ? `<div class="row"><i>${icon("pin")}</i><div class="txt"><b>${esc(card.city ?? "")}</b><span>${esc(lockedAddressText(card))}</span></div></div>`
-        : `<a class="row" href="${maps}" target="_blank" rel="noopener"><i>${icon("pin")}</i><div class="txt"><b>${esc(where[0] || card.city || "На мапі")}</b>
-          <span>${esc(where[1] && where[1] !== where[0] ? where[1] : "Прокласти маршрут")}</span></div></a>`}
-        ${card.place_id ? `<div class="row"><i>${icon("bell")}</i><div class="txt"><span>Скажемо, коли тут з’явиться щось нове</span></div>
-          <button class="act" type="button" data-lock="follow">${icon("bell")}Стежити</button></div>` : ""}
-      </div></div>
-      <div class="block safety" hidden></div>
-      <div class="ticket app-only" data-ui>
-        <div class="face"><b>У застосунку ця подія — не просто сторінка</b>
-          <ul><li>${icon("bell")}Нагадування за годину до початку</li><li>${icon("people")}«Шукаю компанію» — знайдіть, з ким піти</li>
-            <li>${icon("bookmark")}«Мої події» й експорт у календар</li><li>${icon("map")}Мапа: що ще відбувається поряд</li></ul>
-          <button class="btn primary" type="button" data-lock="app">Завантажити «Поряд»</button></div>
-        <div class="stub">${icon("ticket")}</div>
-      </div>
-    </div>
+  eventDialog.innerHTML = `<div class="sheet-box"><div class="sheet-scroll"><div class="card-page g-${category}">
+  ${cardTicket(e, words, { category, live: !cancelled, off: cancelled,
+    art: `<div class="art cat-${category}">${icon(category, "glyph")}${image ? photo(card, false) : ""}</div>`,
+    top: `<button class="round back" type="button" data-close aria-label="Закрити">${icon("close")}</button>
+      <button class="round share" type="button" data-share aria-label="Поділитися">${icon("share")}</button>
+      <button class="round bookmark" type="button" data-lock="save" aria-label="Зберегти">${icon("bookmark")}</button>`,
+    stub: sessions ? ["button", 'type="button" popovertarget="card-dates"'] : cancelled ? null : ["button", 'type="button" data-lock="remind"'] })}
+  ${gather ? `<div class="gather"><b>Відбудеться, якщо збереться ${Number(card.gather_min)}</b><span>${card.attendee_count > 0 ? `Вже ${esc(gather.replace("/", " з "))}` : `Ще ${Number(card.gather_min)}`}</span></div>` : ""}
+  <div class="card-text">${words.chips}${words.about}
+    ${about ? `<button class="card-more" type="button" popovertarget="card-about">Детальніше${icon("chevron", "ico go")}</button>` : ""}</div>
+  ${words.rows}
+  <div data-similar data-event="${esc(card.id)}" data-city="${esc(card.city ?? "")}" data-category="${category}" data-starts="${esc(card.starts_at)}" data-tz="${esc(card.time_zone || "Europe/Kyiv")}" data-title="${esc(card.title)}"${cancelled ? " data-off" : ""}></div>
+  <div class="card-foot"><p>${esc(sourceNote(card))}</p><a href="mailto:hello@poriad.app?subject=${esc(encodeURIComponent(`Скарга на подію: ${eventUrl(card)}`))}">Поскаржитись</a></div>
+  <div class="ticket app-only" data-ui>
+    <div class="face"><b>У застосунку ця подія — не просто сторінка</b>
+      <ul><li>${icon("bell")}Нагадування за годину до початку</li><li>${icon("people")}«Шукаю компанію» — знайдіть, з ким піти</li>
+        <li>${icon("bookmark")}«Мої події» й експорт у календар</li><li>${icon("map")}Мапа: що ще відбувається поряд</li></ul>
+      <button class="btn primary" type="button" data-lock="app">Завантажити «Поряд»</button></div>
+    <div class="stub">${icon("ticket")}</div>
   </div>
-  <div class="bar"><div class="ticket cat-${esc(card.category)}" data-ui>
-    <div class="face"><div class="top"><div class="meta"><small>${spots ? "Учасників" : "Ціна"}</small><span>${esc(spots || cost || "Уточнюйте")}</span></div>
-      ${ticket ? `<a class="btn primary" href="${esc(ticketHref(ticket))}" target="_blank" rel="noopener nofollow">Купити квиток</a>`
-        : card.origin === "partner" ? `<p class="closed">Вхід без запису</p>`
-        : `<button class="btn primary" type="button" data-lock="join">${card.approval_required ? "Подати заявку" : "Приєднатися"}</button>`}</div>
-      ${listed ? `<button class="btn secondary" type="button" data-lock="company">${icon("people")}Шукаю компанію</button>` : ""}</div>
-    ${stubPrint(card)}
-  </div></div>
-</div>`;
+  <div class="card-bar"><div class="say"><b>${words.word}</b>${words.note ? `<p>${words.note}</p>` : ""}</div>
+    ${cancelled && !ticket ? "" : ticket ? `<a class="btn primary" href="${esc(ticketHref(ticket))}" target="_blank" rel="noopener nofollow">${cancelled ? "Повернути квиток" : "Купити квиток"}</a>`
+      : card.origin === "partner" ? `<p class="closed">Вхід без запису</p>`
+      : `<button class="btn primary" type="button" data-lock="join">${card.approval_required ? "Подати заявку" : "Приєднатися"}</button>`}</div>
+  ${about ? cardSheet({ id: "card-about", category, title: "Про подію", body: about }) : ""}
+  ${cardSheet({ id: "card-place", category, title: esc(card.place_name || (locked ? "" : street(card)) || card.city || "Місце"),
+    note: locked ? esc(lockedAddressText(card)) : esc((card.address && card.address !== card.place_name ? card.address : card.city) ?? ""),
+    body: `${locked ? "" : `<div class="card-map" data-lat="${Number(card.latitude)}" data-lng="${Number(card.longitude)}" hidden></div>
+      <div class="card-go"><a class="btn primary" href="https://www.google.com/maps/dir/?api=1&destination=${at}" target="_blank" rel="noopener">Маршрут</a>
+        <a class="btn secondary" href="https://www.google.com/maps/search/?api=1&query=${at}" target="_blank" rel="noopener">На мапі</a></div>`}
+      <div class="safety" hidden></div>
+      ${card.place_id ? cardRows([cardRow({ icon: "bell", title: "Скажемо, коли тут з’явиться щось нове", end: `<button class="act" type="button" data-lock="follow">Стежити</button>` })]) : ""}` })}
+  ${listed ? "" : cardSheet({ id: "card-people", category, title: "Хто йде", note: card.capacity ? `${Number(card.attendee_count) || 0} з ${Number(card.capacity)} місць` : "",
+    body: `${cardRows([cardRow({ icon: "person", title: esc(card.organizer_name || "Організатор"), sub: "організовує" })])}<p class="fine">Імена бачать лише ті, хто йде.</p>` })}
+  ${sessions ? cardSheet({ id: "card-dates", category, title: "Дати", note: `Дат у прокаті: ${sessions.length}`, body: `<div class="sessions">${sessions.slice(0, 12).map((s) =>
+    `<button type="button" data-session="${esc(s.id)}"${s.id === card.id ? ' aria-current="true"' : ""}>${esc(dayLabel(new Date(s.startsAt), s.tz))} · ${esc(timeOf(new Date(s.startsAt), s.tz))}</button>`).join("")}
+    ${sessions.length > 12 ? `<span>і ще ${sessions.length - 12}</span>` : ""}</div>
+    <button class="btn secondary" type="button" data-lock="remind">${icon("calendar-add")}Додати в календар</button>` }) : ""}
+  </div></div></div>`;
 
-  const description = eventDialog.querySelector(".description");
-  if (description) requestAnimationFrame(() => {
-    const more = description.nextElementSibling;
-    more.hidden = description.scrollHeight <= description.clientHeight + 2;
-    more.onclick = () => { description.classList.remove("clamped"); more.remove(); };
-  });
   eventDialog.querySelector("[data-close]").onclick = closeEvent;
+  const heading = eventDialog.querySelector(".card-ticket h2");
+  Object.assign(heading, { id: "sheet-title", tabIndex: -1 });
   eventDialog.setAttribute("aria-labelledby", "sheet-title");
-  eventDialog.querySelector("#sheet-title").focus({ preventScroll: true });
+  heading.focus({ preventScroll: true });
   eventDialog.querySelector("[data-share]").onclick = () => share(card);
   eventDialog.querySelectorAll("[data-session]").forEach((button) => {
     button.onclick = () => { if (button.dataset.session !== card.id) openEvent(button.dataset.session, entry); };
@@ -252,25 +234,75 @@ function renderEvent(card, entry) {
   eventDialog.querySelectorAll("[data-lock]").forEach((button) => {
     button.onclick = () => openInstall(button.dataset.lock, card, button.dataset.name);
   });
+  // Картка рейки відкриває подію тут же; нова вкладка — як звичайне посилання.
+  eventDialog.querySelector("[data-similar]").onclick = (event) => {
+    const near = event.target.closest("[data-id]");
+    if (!near || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    openEvent(near.dataset.id);
+  };
+  enliven(eventDialog);
   renderSafety(card);
+}
+
+/** Жива частина картки (сторінка /e/{id} і шторка афіші): мапа, щойно відкрили шторку місця, і рейка «Схоже цими днями». */
+export function enliven(root) {
+  const map = root.querySelector(".card-map");
+  if (map) map.closest("[popover]").addEventListener("toggle", (event) => {
+    if (event.newState !== "open" || !map.hidden) return;
+    map.hidden = false;
+    placeMap(map).catch(() => { map.hidden = true; });
+  });
+  const box = root.querySelector("[data-similar]");
+  if (!box) return;
+  // Індекс міста — сотні кілобайтів: беремо його, лише коли до рейки догортають.
+  const near = new IntersectionObserver(([seen]) => {
+    if (!seen.isIntersecting) return;
+    near.disconnect();
+    showSimilar(box).catch(() => {});
+  }, { rootMargin: "400px" });
+  near.observe(box);
+}
+
+async function placeMap(box) {
+  const { loadLibre } = await import("./city.js?v=59");
+  await loadLibre();
+  const at = [Number(box.dataset.lng), Number(box.dataset.lat)];
+  const theme = document.documentElement.dataset.theme;
+  const dark = theme === "dark" || (theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+  const map = new maplibregl.Map({ container: box, style: mapStyle(dark), center: at, zoom: 15, interactive: false, attributionControl: { compact: true } });
+  new maplibregl.Marker({ color: getComputedStyle(box).getPropertyValue("--g").trim() || "#1B1712" }).setLngLat(at).addTo(map);
+}
+
+async function showSimilar(box) {
+  const { event: id, city, category, starts, tz, title } = box.dataset;
+  const { index } = await discoverWeek(city);
+  const rail = similar(fold(index), { id, category, starts_at: starts, time_zone: tz, title });
+  if (!rail) return;
+  const order = new Map(rail.ids.map((key, n) => [key, n]));
+  const list = (await ensureCards(rail.ids)).filter((card) => card.status !== "cancelled").sort((a, b) => order.get(a.id) - order.get(b.id));
+  if (list.length < 2 || !box.isConnected) return;
+  box.className = "card-rail";
+  box.innerHTML = `<h2>${"off" in box.dataset ? "Натомість цими днями" : rail.title}${rail.all ? `<a href="/afisha.html?city=${encodeURIComponent(city)}&cat=${category}">Усі ${rail.all}</a>` : ""}</h2><div>${list.map((card) => similarCard(card)).join("")}</div>`;
 }
 
 const SHELTER_KINDS = { metro: "Метро", underpass: "Підземний перехід", parking: "Підземний паркінг", basement: "Укриття" };
 
-/** Безпека — як у застосунку: найближчі укриття (відкриті дані КМДА) і комендантська. Збій лише ховає блок. */
+/** Безпека — як у застосунку: найближчі укриття (відкриті дані КМДА) і комендантська в шторці місця. Збій лише ховає їх. */
 async function renderSafety(card) {
   const block = eventDialog.querySelector(".safety");
   try {
     const safety = await eventSafety(card.id);
     if (!block.isConnected) return;
-    const shelters = safety?.shelters ?? [];
-    const curfew = safety?.curfew;
+    const shelters = safety?.shelters ?? [], curfew = safety?.curfew, near = nearWords(shelters);
     if (!shelters.length && !curfew) return;
-    block.innerHTML = `<h3>Безпека</h3><div class="rows">
-      ${curfew ? `<div class="row"><i>${icon("clock")}</i><div class="txt"><span>Комендантська в місті: ${esc(curfew.starts)}–${esc(curfew.ends)}</span></div></div>` : ""}
-      ${shelters.map((s) => `<a class="row" href="https://www.google.com/maps/dir/?api=1&destination=${Number(s.latitude)},${Number(s.longitude)}&travelmode=walking" target="_blank" rel="noopener">
-        <i>${icon("shield")}</i><div class="txt"><small>${esc(SHELTER_KINDS[s.kind] || "Укриття")} · ${Number(s.distance_m)} м${s.accessible ? " · є пандус" : ""}</small><b>${esc(s.address)}</b></div></a>`).join("")}
-    </div>${shelters.length ? `<p class="fine">Укриття — за відкритими даними КМДА (CC BY). Адреса веде до маршруту.</p>` : ""}`;
+    const note = eventDialog.querySelector('[popovertarget="card-place"] small');
+    if (near && note && !addressLocked(card)) note.textContent = near;
+    block.innerHTML = `${cardRows([
+      ...shelters.map((s) => cardRow({ icon: "shield", title: `${esc(SHELTER_KINDS[s.kind] || "Укриття")} · ${Number(s.distance_m)} м`, sub: esc([s.address, s.accessible ? "є пандус" : null].filter(Boolean).join(" · ")), tag: "a",
+        attrs: `href="https://www.google.com/maps/dir/?api=1&destination=${Number(s.latitude)},${Number(s.longitude)}&travelmode=walking" target="_blank" rel="noopener"` })),
+      curfew ? cardRow({ icon: "clock", title: `Комендантська в місті: ${esc(curfew.starts)}–${esc(curfew.ends)}` }) : "",
+    ])}${shelters.length ? `<p class="fine">Укриття — за відкритими даними КМДА (CC BY). Адреса веде до маршруту.</p>` : ""}`;
     block.hidden = false;
   } catch { /* блок лишається прихованим */ }
 }

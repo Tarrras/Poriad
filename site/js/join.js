@@ -2,10 +2,10 @@
 // кешує зі сторінкою, а цей скрипт входить (auth.js), записує, показує стан запису й «Після запису». Він же робить
 // `?unfollow` з листа. На сторінці без шторки (афіша) нічого не робить. Правила без DOM — експорти, перевірка —
 // `node tools/join_test.mjs`.
-import { session, sendCode, verifyCode, google, completeRedirect, rpc, signOut, inAppBrowser, browserLink } from "./auth.js?v=58";
-import { SUPABASE, discover, fold, cardsByIds, esc, displayTitle, stubParts, timeOf, CATEGORIES, price, priceText, threadsPost, threadsIntent, plural, POST_MONTHS, track } from "./poriad.js?v=58";
-import { threadFeed, composer, sendProof, forgetProofs, openProof, payStage } from "./chat.js?v=58";
-import { alive } from "./live.js?v=58";
+import { session, sendCode, verifyCode, google, completeRedirect, rpc, signOut, inAppBrowser, browserLink } from "./auth.js?v=59";
+import { SUPABASE, discover, fold, cardsByIds, esc, displayTitle, stubParts, timeOf, CATEGORIES, price, priceText, seatWords, threadsPost, threadsIntent, plural, POST_MONTHS, track } from "./poriad.js?v=59";
+import { threadFeed, composer, sendProof, forgetProofs, openProof, payStage } from "./chat.js?v=59";
+import { alive } from "./live.js?v=59";
 
 /** Відповідь бази на запис → стан шторки (таблиця «Інші відповіді на запис»). Невідома — null: показуємо помилку. */
 const OUTCOMES = {
@@ -262,10 +262,10 @@ export function start(sheet) {
     const proofPick = $("[data-proof-pick]");
     if (proofPick) proofPick.hidden = next !== "requested"; // оплачено — скріншот більше не потрібен
     paintPayBar();
-    // Записаний — на квитку штамп, а «Йду» стає тоновою: головна дія вже зроблена.
-    document.querySelector(".bar")?.setAttribute("data-state", next);
+    // Записаний — на афіші квитка штамп, а «Йду» стає тоновою: головна дія вже зроблена.
+    document.querySelector(".card-bar")?.setAttribute("data-state", next);
     const [word, tone] = STAMPS[statusKind(next, payOnline)] ?? ["", ""];
-    for (const stamp of [$("[data-going]"), document.querySelector(".bar [data-going]")]) {
+    for (const stamp of [$("[data-going]"), document.querySelector(".card-ticket [data-going]")]) {
       if (!stamp) continue;
       stamp.textContent = word;
       stamp.className = `stamp ${tone}`;
@@ -382,8 +382,8 @@ export function start(sheet) {
     }
     // Запит пройшов, а в списку людини нема: не «нема звʼязку», а «не вийшло».
     if (!(await refresh())) throw Object.assign(new Error("Після запису людини нема в списку"), { status: 200 });
-    // Штамп на панелі падає, коли шторку закриють: за шторкою його не видно (web.css, slam).
-    document.querySelector(".bar")?.removeAttribute("data-fresh");
+    // Штамп на афіші падає, коли шторку закриють: за шторкою його не видно (web.css, slam).
+    document.querySelector(".card-ticket")?.removeAttribute("data-fresh");
     fresh = true;
     // Галочка з кроку «Як вас звати?»: стежити — доповнення, збій не скасовує запису.
     if (follow && data.organizer) await rpc("follow", { p_kind: "organizer", p_target: data.organizer }).then(() => { follows = null; }, () => { follow = false; });
@@ -401,10 +401,9 @@ export function start(sheet) {
     const [event] = (await rpc("event_details", { p_event_id: id })) ?? [];
     await claimShare(event);
     revealAddress(event);
-    // Учасники — у факті квитка й на панелі (з ціною на панелі — ціна, тож лише у факті).
-    for (const spots of [document.querySelector(".facts [data-spots]"), document.querySelector(".bar [data-spots]")]) {
-      if (spots && Number.isInteger(event?.attendee_count)) spots.textContent = event.capacity ? `${event.attendee_count} з ${event.capacity}` : `${event.attendee_count}`;
-    }
+    // Місця — рядком картки й підписом на панелі (poriad.js, seatWords).
+    const seats = Number.isInteger(event?.attendee_count) ? seatWords(event) ?? { count: `Учасників: ${event.attendee_count}` } : null;
+    if (seats) for (const el of document.querySelectorAll("[data-seats]")) el.textContent = seats[el.dataset.seats];
     let next = ["approved", "requested"].includes(event?.membership) ? event.membership : "none";
     if (next === "none" && event?.capacity && ((await rpc("my_waitlist")) ?? []).includes(id)) next = "waitlist";
     if (quiet && (working || version !== seen)) return state !== "none";
@@ -432,9 +431,9 @@ export function start(sheet) {
   }
   /** Адреса лише учасникам: сторінка з кешу в усіх без неї, а підтвердженому й організатору база вже віддала справжню. */
   function revealAddress(event) {
-    const note = document.querySelector("[data-address-hidden]"), route = document.querySelector("[data-route]");
-    if (!event?.address || !note) return;
-    note.textContent = event.address;
+    const notes = document.querySelectorAll("[data-address-hidden]"), route = document.querySelector("[data-route]");
+    if (!event?.address || !notes.length) return;
+    for (const note of notes) note.textContent = event.address;
     if (route) Object.assign(route, { hidden: false, href: `https://www.google.com/maps/dir/?api=1&destination=${Number(event.latitude)},${Number(event.longitude)}` });
   }
   async function leave() {
@@ -466,11 +465,9 @@ export function start(sheet) {
     talked = false;
     const ask = document.querySelector("[data-ask]");
     if (ask) ask.hidden = false;
-    if (shareButton) shareButton.lastChild.textContent = "Поділитися з другом";
+    if (shareButton) labelShare();
     const copyLink = document.querySelector("[data-copy-link]");
     if (copyLink) copyLink.hidden = true;
-    const afisha = document.querySelector("[data-afisha]");
-    if (afisha) afisha.hidden = false;
     const follow = $("[data-follow]");
     if (follow) Object.assign(follow, { textContent: "Стежити", disabled: false });
     setState("none");
@@ -565,16 +562,18 @@ export function start(sheet) {
       original.replaceWith(shareButton);
       shareButton.addEventListener("click", () => (mode === "promote" ? promote() : shareWithFriend(shareButton)));
     }
-    shareButton.lastChild.textContent = mode === "promote" ? "Поширити анонс" : "Поділитися з другом";
+    labelShare();
     const copyLink = document.querySelector("[data-copy-link]");
     if (copyLink) copyLink.hidden = mode !== "promote";
-    // Чотири дії в ряд на телефоні: організатору на своїй сторінці «Скопіювати посилання» замість «Афіші».
-    const afisha = document.querySelector("[data-afisha]");
-    if (afisha) afisha.hidden = mode === "promote";
     // Організатор на своїй сторінці: собі не пишуть, розмови з людьми — у кабінеті.
     const ask = document.querySelector("[data-ask]");
     if (ask) ask.hidden = event.organizer_id === me;
     if (mode === "friend") prepareInvite();
+  }
+  /** Кругла кнопка показує напис лише організатору: `data-mode` читає web.css. */
+  function labelShare() {
+    shareButton.dataset.mode = mode;
+    shareButton.lastChild.textContent = mode === "promote" ? "Поширити анонс" : "Поділитися з другом";
   }
   /** Токен запрошення; збій (мережа, ліміт, подія минула) лише знеособлює посилання, як у застосунку. */
   async function prepareInvite() {
@@ -586,10 +585,11 @@ export function start(sheet) {
   }
   const copy = (text) => navigator.clipboard?.writeText(text).then(() => true, () => false) ?? Promise.resolve(false);
   function flash(button, text) {
-    const label = button.lastChild;
+    const label = button.querySelector("b") ?? button.lastChild; // рядок картки: напис у <b>
     const was = label.textContent;
     label.textContent = text;
-    setTimeout(() => { label.textContent = was; }, 2000);
+    button.classList.add("told"); // кругла «Поділитися» на мить показує напис
+    setTimeout(() => { label.textContent = was; button.classList.remove("told"); }, 2000);
   }
   async function shareWithFriend(button) {
     const url = invite ?? plain();
@@ -679,7 +679,7 @@ export function start(sheet) {
   sheet.addEventListener("close", () => {
     feed?.stop();
     sessionStorage.removeItem(PENDING);
-    if (fresh) document.querySelector(".bar")?.setAttribute("data-fresh", "");
+    if (fresh) document.querySelector(".card-ticket")?.setAttribute("data-fresh", "");
     fresh = false;
   });
   sheet.addEventListener("click", (event) => { if (event.target === sheet) sheet.close(); });
@@ -731,7 +731,7 @@ export function start(sheet) {
     followed($("[data-follow]"));
   }));
   $("[data-invite]").addEventListener("click", (event) => shareWithFriend(event.currentTarget));
-  document.querySelector("[data-gather-share]")?.addEventListener("click", () => document.querySelector(".actions [data-share]")?.click());
+  document.querySelector("[data-gather-share]")?.addEventListener("click", () => document.querySelector("[data-share]")?.click());
   document.querySelector("[data-copy-link]")?.addEventListener("click", async (event) => {
     const button = event.currentTarget;
     if (await copy(plain())) flash(button, "Посилання скопійовано"); else prompt("Посилання на подію", plain());
