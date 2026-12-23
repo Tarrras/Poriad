@@ -57,7 +57,7 @@ class Source:
     status_heading: str | None = None
     # false — addressLocality джерела ламаний (хвіст вулиці: «З», «Ніжинська»), місто беремо зі списку.
     trust_locality: bool = True
-    # true — список не віддає виконавців, їх читаємо з картки події (кеш на диску, щоб повторний
+    # true — список не віддає виконавців чи опису, їх читаємо з картки події (кеш на диску, щоб повторний
     # прогін не ходив по сотні сторінок): Concert.ua дає `performer[]` і повний опис із лайнапом.
     performer_details: bool = False
     # Початок шляху групової плитки: вистава з кількома сеансами у списку й каталогах — одна плитка без
@@ -175,6 +175,7 @@ SOURCES: list[Source] = [
                       "Дніпро": "https://dnipro.karabas.com/"},
         weight=0.7,
         crawl_delay=1.0,                     # robots.txt: Crawl-delay: 1
+        performer_details=True,              # опис лише на картці: список віддає його порожнім з ~23.11.2026
         # Зсув коректний, але момент зсунуто вперед на нього: сторінка 18:00, JSON-LD 21:00+03:00.
         tz_policy="utc_is_local",
         note="147 подій за один запит, 8 типів schema.org, streetAddress у 147 зі 147.",

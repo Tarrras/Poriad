@@ -617,12 +617,17 @@ def _save_details(source: Source, details: dict) -> None:
 
 PERFORMER_CACHE = CACHE_DIR / "performers.json"
 PERFORMER_TTL = dt.timedelta(days=7)
+# Картку без тексту перечитує вже наступний обхід: порожньо буває й через нашу розмітку, і тиждень чекати нема чого.
+PERFORMER_EMPTY_TTL = dt.timedelta(hours=12)
+# Karabas ставить замість опису «Назва 2027-01-02 19:00 (InStock, Зал) купити квитки онлайн на KARABAS».
+_SELLER_STUB = re.compile(r"купити квитки онлайн на KARABAS\s*$", re.I)
 # Скільки карток за прогін. Решту добере наступний: кеш на диску не втрачається.
 PERFORMER_PAGES = 400
 
 
 def _enrich_performers(raw_events: list[dict], source: Source, now: dt.datetime, counters: dict) -> None:
-    """Дописує `performer` і повний текст картки (для артистів, не для бази) з картки події.
+    """Дописує `performer` і повний текст картки (для артистів і агента) з картки події, а опис — лише коли його
+    дає JSON-LD картки, а список ні.
 
     Кеш за посиланням: картка не міняється щодня, а сотня запитів із затримкою — це хвилини.
     Збій однієї картки подію не губить, лише лишає її без виконавців.
@@ -630,15 +635,17 @@ def _enrich_performers(raw_events: list[dict], source: Source, now: dt.datetime,
     cache = _read_performers()
     fresh: dict = {}                       # записане цим викликом — лише воно йде на диск поверх свіжого файлу
     fresh_after = (now - PERFORMER_TTL).isoformat()
+    empty_after = (now - PERFORMER_EMPTY_TTL).isoformat()
     fetched = reused = failed = 0
     known = {normalize.clean_url(r.get("url") or "") for r in raw_events}
     extra: list[dict] = []
     for raw in raw_events:
         url = normalize.clean_url(raw.get("url") or "")
-        if not url.startswith("https://") or raw.get("performer"):
+        if not url.startswith("https://") or (raw.get("performer") and raw.get("description")):
             continue
         entry = cache.get(url)
-        if not isinstance(entry, dict) or str(entry.get("at", "")) < fresh_after:
+        if (not isinstance(entry, dict)
+                or str(entry.get("at", "")) < (fresh_after if entry.get("description") else empty_after)):
             if fetched >= PERFORMER_PAGES:
                 continue
             try:
@@ -653,16 +660,20 @@ def _enrich_performers(raw_events: list[dict], source: Source, now: dt.datetime,
                 failed += 1
                 continue
             fetched += 1
-            text = max(detail.get("description") or "", extract.card_text(page.body), key=len)
+            own = str(detail.get("description") or "")
+            own = "" if _SELLER_STUB.search(own) else own
+            text = max(own, extract.card_text(page.body), key=len)
             entry = cache[url] = fresh[url] = {"at": now.isoformat(), "performer": detail.get("performer"),
-                                               "description": text, "sessions": sessions}
+                                               "description": text, "own": own, "sessions": sessions}
         else:
             reused += 1
         if entry.get("performer"):
             raw["performer"] = entry["performer"]
-        # Окреме поле, не `description`: опис у базі й quality від картки не мають мінятись.
+        # Текст із тіла картки — окреме поле, не `description`: опис у базі й quality від нього не мають мінятись.
         if entry.get("description"):
             raw["_poruch_text"] = entry["description"]
+        if entry.get("own") and not raw.get("description"):
+            raw["description"] = entry["own"]
         # Інші сеанси вистави з картки. Список і каталог показують плитку з найближчим сеансом, а решта
         # сеансів (планетарій Дніпра: «Галактика» 12, 18, 29.10) для обходу «зникала» — і знімалась за
         # відсутністю, або, як у Дніпрі (45 з 114), тримала запобіжник заблокованим.

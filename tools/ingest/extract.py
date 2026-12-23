@@ -151,7 +151,7 @@ def sitemap_links(xml: str, prefix: str, first, last) -> list[str]:
     return sorted(links, key=lambda u: _SLUG_DATE.search(u).group(1))
 
 
-_CARD_TEXT = re.compile(r'class="descr-unified[^"]*"[^>]*>', re.I)
+_CARD_TEXT = re.compile(r'class="(?:[^"]*\s)?descr-unified[^"]*"[^>]*>', re.I)
 _CARD_END = re.compile(r"Придбати квиток на|Сервіс\s*(?:&quot;|\")?Інтернет", re.I)
 
 

@@ -270,8 +270,8 @@ class RegressionTests(unittest.TestCase):
         responses = [Response("https://example.org", 200, html([listing])),
                      Response("https://example.org/event", 200, html([moved]))]
         with patch("tools.ingest.pipeline.get", side_effect=responses):
-            items, counters = pipeline.harvest(by_slug("karabas"), "Київ", self.index,
-                now=NOW, status_notices=[notice])
+            source = dataclasses.replace(by_slug("karabas"), performer_details=False)
+            items, counters = pipeline.harvest(source, "Київ", self.index, now=NOW, status_notices=[notice])
         added = next(item for item in items if item.canonical_url == notice["canonical_url"])
         self.assertEqual(added.starts_at.isoformat(), new)
         self.assertEqual(added.previous_start.isoformat(), old)
@@ -1396,6 +1396,33 @@ class PerformerDetails(unittest.TestCase):
             items, _ = pipeline.harvest(source, "Київ", VenueIndex([], "Київ"))
         self.assertIn("Богдан Боярин", items[0].text)
         self.assertEqual((items[0].description, items[0].description_len), ("", 0))
+
+    def test_card_text_on_a_page_with_all_sessions(self):
+        """Internet-Bilet: на сторінці з усіма сеансами (NEMO, 83 події без опису) блок має ще один клас."""
+        self.assertEqual(extract.card_text('<div class="item-info descr-unified"><p>Морські казки.</p></div>'
+                                           'Придбати квиток на Океанаріум'), "Морські казки.")
+
+    def test_karabas_description_comes_from_the_card(self):
+        """Karabas із ~23.11.2026 не дає описів у списку, лише на картці; заглушка «купити квитки» — не опис."""
+        source = dataclasses.replace(by_slug("karabas"), catalogs=None, detail_path=None)
+        listed = lambda n: {"@type": "Event", "name": f"Вечір {n}", "startDate": f"2090-06-0{n}T19:00:00+03:00",
+                            "endDate": f"2090-06-0{n}T21:00:00+03:00", "url": f"https://kyiv.karabas.com/vechir-{n}/",
+                            "performer": {"@type": "Person", "name": "Богдан Боярин"},
+                            "location": {"name": "Бочка", "address": {"addressLocality": "Київ"}}}
+        cards = {"https://kyiv.karabas.com/vechir-1/": "Настільні ігри щоп’ятниці.",
+                 "https://kyiv.karabas.com/vechir-2/": "Вечір 2 2090-06-02 19:00 (InStock, Бочка) купити квитки онлайн на KARABAS"}
+
+        def fake_get(url, **kwargs):
+            if url in cards:
+                return Response(url, 200, html([{**listed(int(url[-2])), "description": cards[url]}]))
+            return Response(url, 200, html([listed(1), listed(2)]))
+
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch("tools.ingest.pipeline.PERFORMER_CACHE", Path(tmp) / "p.json"), \
+             patch("tools.ingest.pipeline.get", side_effect=fake_get):
+            items, _ = pipeline.harvest(source, "Київ", VenueIndex([], "Київ"))
+        self.assertEqual([(i.title, i.description, i.text) for i in sorted(items, key=lambda i: i.starts_at)],
+                         [("Вечір 1", "Настільні ігри щоп’ятниці.", "Настільні ігри щоп’ятниці."), ("Вечір 2", "", "")])
 
 
 class Offers(unittest.TestCase):
