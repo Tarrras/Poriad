@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>L2 · Вечір, що згорів — TikTok/Reels, 15 с, 9:16</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      /* Серія L «Живі квитки» (marketing/scripts/l-series-2026-12.md). Компоненти з сайту: перекидне табло .nyb (site/home.css),
+         квиток .tk з корінцем (site/home.css), відлік .until (site/web.css). Корінець — stubParts() з site/js/poriad.js, відлік —
+         until() з site/js/live.js; і те, і те — функції часу таймлайна. Події — справжні з prod, Київ, пʼятниця 25.12. */
+      @font-face { font-family: "Sofia Sans Condensed"; font-weight: 700; font-display: block; src: url("assets/fonts/sofia-sans-condensed-700.woff2") format("woff2"); }
+      @font-face { font-family: "Sofia Sans Condensed"; font-weight: 800; font-display: block; src: url("assets/fonts/sofia-sans-condensed-800.woff2") format("woff2"); }
+      @font-face { font-family: "Sofia Sans Extra Condensed"; font-weight: 800; font-display: block; src: url("assets/fonts/sofia-sans-extra-condensed-800.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 400; font-display: block; src: url("assets/fonts/inter-cyrillic-400-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; font-weight: 400; font-display: block; src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Inter"; font-weight: 500; font-display: block; src: url("assets/fonts/inter-cyrillic-500-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; font-weight: 500; font-display: block; src: url("assets/fonts/inter-latin-500-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Inter"; font-weight: 600; font-display: block; src: url("assets/fonts/inter-cyrillic-600-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; font-weight: 600; font-display: block; src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+      :root { --cond: "Sofia Sans Condensed", sans-serif; --xcond: "Sofia Sans Extra Condensed", "Sofia Sans Condensed", sans-serif;
+        --canvas: #F3EEE4; --night: #14110D; --paper: #F6F0E4; --cream: #FFF8EE; --ink: #1B1712; --ink2: #625B50; --hot: #D41E6B;
+        --day: radial-gradient(closest-side at 38% 45%, rgb(255 253 248 / .7), rgb(255 253 248 / 0) 70%), radial-gradient(125% 85% at 50% 42%, #F7F2E9 0%, #F3EEE4 52%, #E4DCCC 100%); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--canvas); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; color: var(--ink); font-family: var(--cond); }
+      #ground { position: absolute; inset: 0; background: radial-gradient(125% 85% at 50% 42%, #F7F2E9 0%, #F3EEE4 52%, #E4DCCC 100%); }
+      #light { position: absolute; left: -160px; top: 260px; width: 1400px; height: 1400px; background: radial-gradient(closest-side, rgb(255 253 248 / .75), rgb(255 253 248 / 0)); }
+      /* Вечір темнішає разом із годинником; друга спроба повертає день колом від табло. */
+      #night { position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 35%, #211B15 0%, #14110D 58%, #0D0B08 100%); opacity: 0; }
+      #day2 { position: absolute; inset: 0; background: var(--day); clip-path: circle(0px at 540px 563px); }
+      #grain { position: absolute; inset: 0; background: url("assets/grain.png") 0 0 / 512px 512px; mix-blend-mode: overlay; opacity: .45; pointer-events: none; }
+
+      .cap { position: absolute; left: 160px; top: 262px; width: 760px; text-align: center; font: 800 88px/1 var(--cond); letter-spacing: -1.2px; }
+      .cap i { font-style: normal; display: inline-block; }
+      #c2 { color: var(--paper); }
+
+      /* Перекидне табло з site/home.css (.nyb / .fl), збільшене: половинки цифр перекидаються, як на вокзалі. */
+      #clock { position: absolute; left: 163px; top: 470px; width: 754px; height: 186px; }
+      .nyb { width: 100%; height: 100%; padding: 22px; border-radius: 34px; background: #22201A; box-shadow: 0 14px 30px rgb(20 15 31 / .16), inset 0 0 0 2px rgb(246 240 228 / .06); }
+      .flaps { display: flex; align-items: center; gap: 6px; height: 142px; }
+      .fl { position: relative; width: 104px; height: 142px; perspective: 420px; font: 800 118px/1 var(--xcond); font-variant-numeric: tabular-nums; color: var(--paper); }
+      .fl > span { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 12px; background: #2E2822; backface-visibility: hidden; transform-origin: 50% 50%; }
+      .fl > span::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - 1.5px); height: 3px; background: #22201A; }
+      .fl .top, .fl .ft { clip-path: inset(0 0 50% 0); background: #332C25; }
+      .fl .bot, .fl .fb { clip-path: inset(50% 0 0 0); }
+      .fl .ft, .fl .fb { visibility: hidden; }
+      .colon { width: 22px; height: 70px; background: radial-gradient(circle 6px at 50% 6px, rgb(246 240 228 / .5) 98%, #0000) top / 22px 50% repeat-y; }
+
+      /* Квиток рядка з site/home.css (.tk): корінець жанру з часом і днем, паперова частина з відліком і місцем. */
+      #list { position: absolute; left: 60px; top: 700px; width: 860px; height: 734px; }
+      .tkw { position: absolute; left: 0; width: 860px; height: 170px; filter: drop-shadow(0 10px 18px rgb(20 15 31 / .14)); }
+      .tk { width: 100%; height: 100%; display: grid; grid-template-columns: 170px 1fr; border-radius: 22px; overflow: hidden; background: var(--cream); color: #140F1F;
+        -webkit-mask: radial-gradient(circle 16px at 170px 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 16px at 170px 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+        mask: radial-gradient(circle 16px at 170px 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 16px at 170px 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
+      .tk-stub { display: grid; place-content: center; gap: 8px; text-align: center; background: var(--g); color: var(--gf, #140F1F); border-right: 6px dotted var(--cream); }
+      .tk-stub b { font: 800 64px/.85 var(--xcond); font-variant-numeric: tabular-nums; }
+      .tk-stub small { font: 800 28px/1.05 var(--cond); letter-spacing: .02em; }
+      .tk-face { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 0 26px; min-width: 0; }
+      .tk-face b { font: 800 46px/1.1 var(--cond); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .ln { display: flex; align-items: center; gap: 14px; min-width: 0; }
+      .ln span { font: 500 28px/1.2 Inter, sans-serif; color: #5A5248; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .until { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 50px; padding: 0 16px; border-radius: 16px; background: #ECE3D3; color: var(--ink);
+        font: 800 32px/1 var(--cond); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .until.soon { background: var(--hot); color: var(--cream); }
+      .until.soon::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: currentColor; }
+      .until:empty { display: none; }
+      .g-music { --g: #7656E0; --gf: #FFF8EE; } .g-art { --g: #E5487E; } .g-comedy { --g: #F2C23A; } .g-games { --g: #3A60D6; --gf: #FFF8EE; }
+
+      /* Великий квиток другої спроби — дві частини, щоб корінець відірвався по перфорації. */
+      #heroTilt { position: absolute; left: 130px; top: 730px; width: 820px; height: 380px; }
+      #heroIn { position: absolute; inset: 0; filter: drop-shadow(0px 22px 34px rgba(20, 15, 31, 0.2)); opacity: 0; }
+      #hStub { position: absolute; left: 0; top: 0; width: 250px; height: 380px; display: grid; place-content: center; gap: 14px; text-align: center;
+        background: #7656E0; color: var(--cream); border-radius: 30px 0 0 30px; border-right: 8px dotted var(--cream);
+        -webkit-mask: radial-gradient(circle 22px at 100% 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 22px at 100% 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+        mask: radial-gradient(circle 22px at 100% 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 22px at 100% 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
+      #hStub b { font: 800 100px/.85 var(--xcond); font-variant-numeric: tabular-nums; }
+      #hStub small { font: 800 32px/1 var(--cond); letter-spacing: .05em; }
+      #stubIcon { position: absolute; left: 0; top: 65px; width: 250px; height: 250px; opacity: 0; }
+      #hFace { position: absolute; left: 250px; top: 0; width: 570px; height: 380px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px;
+        padding: 30px 36px; background: var(--cream); color: #140F1F; border-radius: 0 30px 30px 0;
+        -webkit-mask: radial-gradient(circle 22px at 0 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 22px at 0 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+        mask: radial-gradient(circle 22px at 0 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 22px at 0 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
+      #hFace b { font: 800 62px/1.04 var(--cond); letter-spacing: -.5px; }
+      #hFace span { font: 500 30px/1.25 Inter, sans-serif; color: #5A5248; }
+      #heroUntil { height: 72px; padding: 0 26px; border-radius: 999px; font-size: 44px; margin-top: 6px; }
+
+      #icon { position: absolute; left: 452px; top: 560px; width: 176px; height: 176px; border-radius: 40px; opacity: 0; }
+      #word { position: absolute; left: 0; top: 770px; width: 1080px; text-align: center; font: 800 128px/128px var(--cond); letter-spacing: -1px; color: var(--ink); opacity: 0; }
+      #line { position: absolute; left: 0; top: 936px; width: 1080px; text-align: center; font: 700 44px/50px var(--cond); color: var(--ink2); opacity: 0; }
+      #bait { position: absolute; left: 160px; top: 300px; width: 760px; text-align: center; font: 700 60px/66px var(--cond); text-wrap: balance; opacity: 0; }
+      #store { position: absolute; left: 0; top: 1096px; width: 1080px; display: flex; flex-direction: column; align-items: center; visibility: hidden; }
+      #free { font: 600 34px/40px Inter, sans-serif; color: var(--ink); margin-bottom: 40px; }
+      #badges { display: flex; gap: 32px; }
+      #badges img { display: block; height: 104px; width: auto; }
+      #store .tm { margin-top: 30px; text-align: center; font: 400 20px/28px Inter, sans-serif; color: #6B6458; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-fps="30" data-width="1080" data-height="1920">
+      <div id="ground"></div>
+      <div id="light" data-layout-allow-overflow></div>
+      <div id="night"></div>
+      <div id="day2"></div>
+
+      <div class="cap" id="c1">«зараз щось знайду»</div>
+      <div class="cap" id="c2">«ну, наступного разу»</div>
+      <div class="cap" id="c3">ще раз, з Поряд</div>
+      <div class="cap" id="c4">«о, ТНМК за годину»</div>
+
+      <div id="clock" data-layout-allow-overlap data-layout-allow-occlusion><div class="nyb"><div class="flaps" id="flaps"></div></div></div>
+      <div id="list"></div>
+
+      <div id="heroTilt" data-layout-allow-overlap data-layout-allow-overflow>
+        <div id="heroIn">
+          <div id="hStub" data-layout-allow-overlap><b>19:00</b><small>СЬОГОДНІ</small><img id="stubIcon" src="assets/icon.png" alt="" /></div>
+          <div id="hFace" data-layout-allow-overflow><b>ТНМК: Новий Вертеп. Сиди співай</b><span>ORIGIN STAGE</span><em class="until soon" id="heroUntil"></em></div>
+        </div>
+      </div>
+
+      <img id="icon" src="assets/icon.png" alt="" data-layout-allow-overlap />
+      <div id="word">Поряд</div>
+      <div id="line">Є куди. Буде з ким.</div>
+      <div id="bait">скільки пʼятниць уже так згоріло? 👇</div>
+      <div id="store">
+        <div id="free">безкоштовно</div>
+        <div id="badges"><img src="assets/appstore-badge-uk.svg" alt="Завантажте в App Store" /><img src="assets/googleplay-badge-uk.svg" alt="Завантажте з Google Play" /></div>
+        <div class="tm">Apple, логотип Apple і App Store є торговельними марками Apple Inc.<br />Google Play і логотип Google Play є торговельними марками Google LLC.</div>
+      </div>
+      <div id="grain"></div>
+    </div>
+
+    <script>
+      const T = (h, m, s = 0) => h * 3600 + m * 60 + s;
+      // Перша спроба: 0 с ролика = 17:59:58.85, о 1.15 с табло перекидається на 18:00. З 1.55 до 5.55 с вечір згорає
+      // до 23:00 (sine.inOut). Друга спроба: з 7.3 с знову 18:00:12.5 і далі в реальному часі.
+      const NOW0 = T(17, 59, 58.85), B0T = 1.55, B1T = 5.55, END = T(23, 0), B0 = NOW0 + B0T;
+      const CASC = 6.45, T2 = 7.3, NOW2 = T(18, 0, 12.5);
+      const ease = (x) => (1 - Math.cos(Math.PI * x)) / 2;
+      const now1 = (t) => t < B0T ? NOW0 + t : B0 + (END - B0) * ease(Math.min(1, (t - B0T) / (B1T - B0T)));
+      const tOf = (clock) => B0T + (Math.acos(1 - 2 * (clock - B0) / (END - B0)) / Math.PI) * (B1T - B0T);
+      const now2 = (t) => NOW2 + Math.max(0, t - T2);
+
+      // Справжні події prod, Київ, пʼятниця 25.12.
+      const TK = [
+        { g: "art", s: T(18, 30), e: T(20, 30), time: "18:30", title: "Чорний квадрат. Новорічний кекс", place: "Палац культури «Дарниця»" },
+        { g: "music", s: T(19, 0), e: T(21, 0), time: "19:00", title: "ТНМК: Новий Вертеп. Сиди співай", place: "ORIGIN STAGE" },
+        { g: "comedy", s: T(19, 0), e: T(21, 0), time: "19:00", title: "Підпільний Стендап", place: "Underground Standup Club" },
+        { g: "games", s: T(19, 0), e: T(22, 0), time: "19:00", title: "Клуб настільних ігор", place: "Modi" },
+      ];
+
+      // until() з site/js/live.js і stubParts() з site/js/poriad.js, у секундах доби замість дат.
+      function until(start, now) {
+        const d = (start - now) * 1000;
+        if (!(d > 0)) return d > -72e5 ? "почалось" : "";
+        const m = Math.floor(d / 6e4), s = Math.floor(d / 1e3) % 60;
+        return d < 36e5 ? `за ${m}:${String(s).padStart(2, "0")}` : `за ${Math.floor(m / 60)} год ${m % 60} хв`;
+      }
+      const stubParts = (k, now) => now > k.e ? [k.time, "25.12"] : now >= k.s ? ["ЗАРАЗ", "ТРИВАЄ"] : [k.time, "СЬОГОДНІ"];
+
+      const flaps = document.getElementById("flaps");
+      const cells = [];
+      for (let i = 0; i < 6; i++) {
+        if (i === 2 || i === 4) flaps.insertAdjacentHTML("beforeend", `<i class="colon"></i>`);
+        const el = document.createElement("div");
+        el.className = "fl";
+        el.innerHTML = `<span class="top"></span><span class="bot"></span><span class="ft"></span><span class="fb"></span>`;
+        flaps.append(el);
+        const [top, bot, ft, fb] = el.children;
+        cells.push({ top, bot, ft, fb });
+      }
+      const DIGIT = [(s) => Math.floor(s / 36000) % 10, (s) => Math.floor(s / 3600) % 10, (s) => Math.floor(s / 600) % 6, (s) => Math.floor(s / 60) % 10, (s) => Math.floor(s / 10) % 6, (s) => s % 10];
+
+      const list = document.getElementById("list");
+      const tks = TK.map((k, i) => {
+        const w = document.createElement("div");
+        w.className = "tkw";
+        w.setAttribute("data-layout-allow-overflow", "");
+        w.style.top = `${i * 188}px`;
+        w.innerHTML = `<div class="tk g-${k.g}"><span class="tk-stub"><b></b><small></small></span><span class="tk-face"><b data-layout-allow-overflow>${k.title}</b><span class="ln"><em class="until"></em><span>${k.place}</span></span></span></div>`;
+        list.append(w);
+        const [b, small] = w.querySelector(".tk-stub").children;
+        return { k, w, tk: w.firstChild, b, small, chip: w.querySelector(".until"), tEnd: tOf(k.e) };
+      });
+
+      const words = (sel) => { const el = document.querySelector(sel); el.innerHTML = el.textContent.split(" ").map((w) => `<i>${w}</i>`).join(" "); return el.querySelectorAll("i"); };
+      const c2w = words("#c2"), c3w = words("#c3"), c4w = words("#c4");
+      gsap.set("#c2 i, #c3 i, #c4 i", { opacity: 0 });
+
+      const tl = gsap.timeline({ paused: true });
+      const wordsIn = (list, t, gap = 0.08) => list.forEach((w, i) => tl.fromTo(w, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power2.out", immediateRender: false }, t + i * gap));
+      const blurOut = (sel, t) => tl.to(sel, { opacity: 0, filter: "blur(10px)", duration: 0.18, ease: "power2.in" }, t);
+
+      // ХУК (0–1.55): «зараз щось знайду», список ще прокручується, табло перекидається на 18:00.
+      tl.fromTo("#list", { y: 30 }, { y: 0, duration: 1.5, ease: "power1.out" }, 0);
+      blurOut("#c1", 1.45);
+
+      // ВЕЧІР ЗГОРАЄ (1.55–5.55): годинник летить до 23:00, корінці стають «ЗАРАЗ / ТРИВАЄ», потім сіріють і злітають убік.
+      tks.forEach((x, i) => tl.set(x.w, { zIndex: 5 + i }, x.tEnd + 0.1));
+      tks.forEach((x, i) => tl.to(x.w, { x: i % 2 ? 1150 : -1150, y: 70, rotation: i % 2 ? 12 : -12, opacity: 0.6, duration: 0.42, ease: "power2.in" }, x.tEnd + 0.12 + (i === 2 ? 0.06 : 0)));
+      wordsIn(c2w, 5.1, 0.1);
+      blurOut("#c2", 6.35);
+
+      // ДРУГА СПРОБА (6.45–9.8): табло каскадом скидається на 18:00:12, день повертається колом від табло.
+      const reveal = { r: 0 };
+      tl.to(reveal, { r: 1700, duration: 0.6, ease: "power2.inOut" }, 6.5);
+      wordsIn(c3w, 6.8, 0.09);
+      blurOut("#c3", 8.0);
+      gsap.set("#heroIn", { transformPerspective: 1200 });
+      tl.set("#heroIn", { opacity: 1 }, 7.4);
+      tl.fromTo("#heroIn", { rotationX: -90, scale: 0.9 }, { rotationX: 0, scale: 1, duration: 0.46, ease: "power3.out", immediateRender: false }, 7.4);
+      wordsIn(c4w, 8.12, 0.09);
+      blurOut("#c4", 9.7);
+      blurOut("#clock", 9.75);
+
+      // РОЗВʼЯЗКА (9.8–10.4): корінець відривається по перфорації й стає іконкою застосунку, решта квитка падає.
+      const clip = { t: 0, b: 0, rad: 0 };
+      tl.to("#hStub", { rotation: -4, y: -8, duration: 0.1, ease: "power2.out" }, 9.8);
+      tl.to("#hStub", { x: 285, y: -272, scale: 176 / 250, rotation: 0, duration: 0.5, ease: "power3.inOut" }, 9.9);
+      tl.to(clip, { t: 65, b: 65, rad: 57, duration: 0.4, ease: "power2.inOut" }, 9.9);
+      tl.to("#stubIcon", { opacity: 1, duration: 0.22, ease: "none" }, 10.08);
+      tl.to("#heroIn", { filter: "drop-shadow(0px 0px 0px rgba(20, 15, 31, 0))", duration: 0.4, ease: "none" }, 9.95);
+      tl.to("#hFace", { y: 700, rotation: 7, opacity: 0, duration: 0.5, ease: "power2.in" }, 9.86);
+      tl.set("#icon", { opacity: 1 }, 10.4);
+      tl.set("#hStub", { opacity: 0 }, 10.4);
+
+      // ЕНД-КАРТ (10.4–15): нерухомий з 11.4 с.
+      tl.fromTo("#word", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.22, ease: "power2.out", immediateRender: false }, 10.55);
+      tl.fromTo("#line", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out", immediateRender: false }, 10.7);
+      tl.fromTo("#bait", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out", immediateRender: false }, 10.88);
+      tl.set("#store", { visibility: "visible" }, 11.2);
+      tl.set({}, {}, 15);
+
+      const grain = document.getElementById("grain"), light = document.getElementById("light"), tilt = document.getElementById("heroTilt");
+      const night = document.getElementById("night"), day2 = document.getElementById("day2"), hStub = document.getElementById("hStub"), heroUntil = document.getElementById("heroUntil");
+      const setText = (el, s) => { if (el.textContent !== s) el.textContent = s; };
+      const smooth = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+      function drawCell(c, cur, prev, ph) {
+        setText(c.top, cur);
+        if (prev !== null && ph >= 0 && ph < 0.5) {
+          setText(c.bot, prev); setText(c.ft, prev); setText(c.fb, cur);
+          const a = Math.min(1, ph / 0.26), b = Math.min(1, Math.max(0, (ph - 0.24) / 0.26));
+          c.ft.style.visibility = a < 1 ? "visible" : "hidden";
+          c.ft.style.transform = `rotateX(${90 * a * a}deg)`;
+          c.fb.style.visibility = ph >= 0.24 ? "visible" : "hidden";
+          c.fb.style.transform = `rotateX(${-90 * (1 - b) * (1 - b)}deg)`;
+        } else {
+          setText(c.bot, cur); c.ft.style.visibility = "hidden"; c.fb.style.visibility = "hidden";
+        }
+      }
+      function render() {
+        const t = Math.min(tl.time(), 11.4);
+        // Табло: у реальному часі — з перекиданням, поки вечір згорає — просто цифри, скидання — каскадом зліва направо.
+        if (t < B0T || t >= T2) {
+          const now = t < B0T ? now1(t) : now2(t), S = Math.floor(now), ph = now - S;
+          cells.forEach((c, i) => { const cur = String(DIGIT[i](S)), prev = String(DIGIT[i](S - 1)); drawCell(c, cur, cur !== prev ? prev : null, ph); });
+        } else if (t < CASC) {
+          const S = Math.floor(now1(t));
+          cells.forEach((c, i) => drawCell(c, String(DIGIT[i](S)), null, -1));
+        } else {
+          cells.forEach((c, i) => {
+            const old = String(DIGIT[i](END)), nw = String(DIGIT[i](Math.floor(NOW2))), ci = CASC + i * 0.06;
+            if (t < ci) drawCell(c, old, null, -1); else drawCell(c, nw, old, t - ci);
+          });
+        }
+        const n1 = now1(Math.min(t, B1T));
+        tks.forEach((x) => {
+          const [a, b] = stubParts(x.k, n1);
+          setText(x.b, a); setText(x.small, b);
+          const u = until(x.k.s, n1);
+          setText(x.chip, u); x.chip.classList.toggle("soon", u === "почалось" || u.includes(":"));
+          x.tk.style.filter = `grayscale(${smooth(x.tEnd, x.tEnd + 0.12, t)})`;
+        });
+        night.style.opacity = smooth(T(18, 15), T(19, 20), n1);
+        day2.style.clipPath = `circle(${reveal.r}px at 540px 563px)`;
+        setText(heroUntil, until(T(19, 0), now2(t)));
+        if (clip.rad > 0) hStub.style.clipPath = `inset(${clip.t}px 0px ${clip.b}px 0px round ${clip.rad}px)`;
+        else hStub.style.clipPath = "none";
+        const e = smooth(7.8, 8.4, t) * (1 - smooth(9.3, 9.8, t));
+        tilt.style.transform = `perspective(1400px) rotateY(${(7 * Math.sin(2 * Math.PI * (t - 7.8) / 3)) * e}deg) rotateX(${(4 * Math.sin(2 * Math.PI * (t - 7.8) / 2.2 + 1)) * e}deg)`;
+        light.style.transform = `translate(${Math.round(140 * Math.sin(t * 0.45))}px, ${Math.round(60 * Math.cos(t * 0.31))}px)`;
+        const f = Math.floor(t * 15);
+        grain.style.backgroundPosition = `${(f * 373) % 512}px ${(f * 611) % 512}px`;
+      }
+      tl.eventCallback("onUpdate", render);
+      render();
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

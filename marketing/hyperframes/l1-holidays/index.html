@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>L1 · 16 днів свят — TikTok/Reels, 15 с, 9:16</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      /* Серія L «Живі квитки» (marketing/scripts/l-series-2026-12.md). Компоненти перенесено з сайту: квиток .tk і смуги
+         .ranks (site/home.css), кольори жанрів з docs/design-live.md. Події — справжні з prod на 19.12. */
+      @font-face { font-family: "Sofia Sans Condensed"; font-weight: 700; font-display: block; src: url("assets/fonts/sofia-sans-condensed-700.woff2") format("woff2"); }
+      @font-face { font-family: "Sofia Sans Condensed"; font-weight: 800; font-display: block; src: url("assets/fonts/sofia-sans-condensed-800.woff2") format("woff2"); }
+      @font-face { font-family: "Sofia Sans Extra Condensed"; font-weight: 800; font-display: block; src: url("assets/fonts/sofia-sans-extra-condensed-800.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 400; font-display: block; src: url("assets/fonts/inter-cyrillic-400-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; font-weight: 400; font-display: block; src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Inter"; font-weight: 500; font-display: block; src: url("assets/fonts/inter-cyrillic-500-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; font-weight: 500; font-display: block; src: url("assets/fonts/inter-latin-500-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Inter"; font-weight: 600; font-display: block; src: url("assets/fonts/inter-cyrillic-600-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Inter"; font-weight: 600; font-display: block; src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+      :root { --cond: "Sofia Sans Condensed", sans-serif; --xcond: "Sofia Sans Extra Condensed", "Sofia Sans Condensed", sans-serif;
+        --night: #14110D; --paper: #F6F0E4; --cream: #FFF8EE; --ink: #1B1712; --ink2: #625B50; --night-ink2: #AEA698; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--night); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; color: var(--paper); font-family: var(--cond); }
+      #ground { position: absolute; inset: 0; background: radial-gradient(130% 90% at 50% 38%, #201B15 0%, #14110D 55%, #0C0A08 100%); }
+      #grain { position: absolute; inset: 0; background: url("assets/grain.png") 0 0 / 512px 512px; mix-blend-mode: overlay; opacity: .32; pointer-events: none; }
+
+      /* Камера: увесь світ — у #world (origin 0 0), кадр = світ × scale + x/y. */
+      #world { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+      #glow { position: absolute; left: -160px; top: 160px; width: 1400px; height: 1300px; background: radial-gradient(closest-side, rgb(246 240 228 / .07), rgb(246 240 228 / 0)); }
+
+      /* Відривний календар: шапка, стос листків з перфорацією вгорі, під останнім — знак «Поряд». */
+      #pad { position: absolute; left: 270px; top: 420px; width: 540px; height: 630px; z-index: 1; }
+      #pile { position: absolute; inset: 0; z-index: 2; }
+      #head { position: absolute; left: -12px; right: -12px; top: 0; height: 96px; border-radius: 22px 22px 8px 8px; background: #2E2822; box-shadow: inset 0 3px 0 rgb(246 240 228 / .07), 0 10px 24px rgb(0 0 0 / .45); z-index: 30; }
+      #head::before, #head::after { content: ""; position: absolute; top: 34px; width: 26px; height: 26px; border-radius: 50%; background: #14110D; box-shadow: inset 0 3px 4px rgb(0 0 0 / .6); }
+      #head::before { left: 128px; } #head::after { right: 128px; }
+      .edge { position: absolute; left: 4px; right: 4px; top: 90px; height: 540px; border-radius: 0 0 18px 18px; }
+      #e1 { transform: translateY(6px); background: #DDD4C4; z-index: 3; } #e2 { transform: translateY(12px); background: #BFB5A4; z-index: 2; } #e3 { transform: translateY(18px); background: #8E8576; z-index: 1; }
+      .leaf { position: absolute; left: 0; top: 90px; width: 540px; height: 540px; border-radius: 0 0 18px 18px; color: var(--ink);
+        background: radial-gradient(circle at 8px 5px, #2E2822 3px, #0000 3.6px) 0 6px / 18px 10px repeat-x, var(--paper);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 18px; transform-origin: 50% 0; backface-visibility: hidden; }
+      .leaf .m { font: 800 34px/1 var(--cond); letter-spacing: .16em; }
+      .leaf .d { font: 800 300px/.8 var(--xcond); letter-spacing: -6px; margin: 30px 0 22px; font-variant-numeric: tabular-nums; }
+      .leaf .w { font: 700 44px/1 var(--cond); color: var(--ink2); }
+      /* Знак на звороті: у пікселях кадру, масштаб 1/3 — камера наприкінці наїжджає ×3 і ставить його в сітку енд-карта. */
+      #brand { position: absolute; left: 90px; top: 100px; width: 1080px; height: 1920px; transform: scale(.3333333); transform-origin: 0 0; }
+      #icon { position: absolute; left: 452px; top: 560px; width: 176px; height: 176px; border-radius: 40px; }
+      #word { position: absolute; left: 0; top: 770px; width: 1080px; text-align: center; font: 800 128px/128px var(--cond); letter-spacing: -1px; color: var(--paper); }
+      #line { position: absolute; left: 0; top: 936px; width: 1080px; text-align: center; font: 700 44px/50px var(--cond); color: var(--night-ink2); }
+
+      /* Квиток рядка з site/home.css (.tk), збільшений для телефона: корінець жанру з часом, паперова частина, вирізи-маска. */
+      .tkw { position: absolute; left: 160px; top: 1150px; width: 760px; height: 240px; filter: drop-shadow(0 12px 22px rgb(0 0 0 / .5)); opacity: 0; }
+      .tk { width: 100%; height: 100%; display: grid; grid-template-columns: 190px 1fr; border-radius: 22px; overflow: hidden; background: var(--cream); color: #140F1F;
+        -webkit-mask: radial-gradient(circle 18px at 190px 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 18px at 190px 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+        mask: radial-gradient(circle 18px at 190px 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 18px at 190px 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
+      .tk-stub { display: grid; place-content: center; gap: 10px; text-align: center; background: var(--g); color: var(--gf, #140F1F); border-right: 6px dotted var(--cream); }
+      .tk-stub b { font: 800 80px/.85 var(--xcond); font-variant-numeric: tabular-nums; }
+      .tk-stub small { font: 800 28px/1.05 var(--cond); text-transform: uppercase; letter-spacing: .02em; }
+      .tk-face { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 24px 30px; min-width: 0; }
+      .tk-face b { font: 800 48px/1.08 var(--cond); padding-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .tk-face span { font: 500 28px/1.25 Inter, sans-serif; color: #5A5248; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .g-music { --g: #7656E0; --gf: #FFF8EE; } .g-art { --g: #E5487E; } .g-comedy { --g: #F2C23A; } .g-kids { --g: #2BAFA3; } .g-tours { --g: #9DBB3A; }
+
+      /* Панель «сотні подій» — паперове поле з радіусом 36 і смуги жанрів з site/home.css (.ranks). */
+      #panel { position: absolute; left: 60px; top: 380px; width: 960px; height: 1044px; border-radius: 36px; background: var(--cream); color: #140F1F; padding: 64px 60px; opacity: 0; }
+      #hl1 { display: block; font: 800 236px/.78 var(--xcond); letter-spacing: -3px; }
+      #hl2 { display: block; font: 800 84px/1 var(--cond); margin-top: 22px; letter-spacing: -1px; }
+      .ranks { list-style: none; margin-top: 86px; display: grid; gap: 16px; }
+      .ranks li { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 24px; width: calc(36% + 64% * var(--w)); height: 100px; padding-right: 26px;
+        border-radius: 8px 24px 24px 8px; background: var(--g); color: var(--gf, #140F1F); }
+      .ranks .rk { align-self: stretch; display: grid; place-items: center; border-right: 4px dotted currentColor; font: 800 64px/1 var(--xcond); }
+      .ranks .nm { font: 800 52px/1 var(--cond); letter-spacing: -.5px; }
+
+      .cap { position: absolute; left: 160px; width: 760px; text-align: center; }
+      .cap i { font-style: normal; display: inline-block; }
+      #c1 { top: 262px; font: 800 120px/1 var(--cond); letter-spacing: -1.5px; }
+      #c2 { top: 398px; font: 700 66px/1.05 var(--cond); color: var(--night-ink2); }
+      #c3 { top: 262px; font: 800 104px/1 var(--cond); letter-spacing: -1.5px; }
+
+      #bait { position: absolute; left: 160px; top: 300px; width: 760px; text-align: center; font: 700 60px/66px var(--cond); opacity: 0; }
+      #store { position: absolute; left: 0; top: 1096px; width: 1080px; display: flex; flex-direction: column; align-items: center; visibility: hidden; }
+      #free { font: 600 34px/40px Inter, sans-serif; color: var(--paper); margin-bottom: 40px; }
+      #badges { display: flex; gap: 32px; }
+      #badges img { display: block; height: 104px; width: auto; }
+      #store .tm { margin-top: 30px; text-align: center; font: 400 20px/28px Inter, sans-serif; color: #9E9688; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-fps="30" data-width="1080" data-height="1920">
+      <div id="ground"></div>
+      <div id="panel">
+        <b id="hl1">сотні</b>
+        <b id="hl2">подій на свята</b>
+        <ol class="ranks" id="ranks"></ol>
+      </div>
+      <div id="world">
+        <div id="glow"></div>
+        <div id="pad" data-layout-allow-overlap data-layout-allow-occlusion>
+          <div id="brand" data-layout-allow-overlap data-layout-allow-occlusion>
+            <img id="icon" src="assets/icon.png" alt="" />
+            <div id="word">Поряд</div>
+            <div id="line">Є куди. Буде з ким.</div>
+          </div>
+          <div class="edge" id="e3" data-layout-allow-occlusion></div><div class="edge" id="e2" data-layout-allow-occlusion></div><div class="edge" id="e1" data-layout-allow-occlusion></div>
+          <div id="leaves"></div>
+          <div id="head" data-layout-allow-occlusion></div>
+        </div>
+        <div id="pile"></div>
+      </div>
+      <div class="cap" id="c1">16 днів свят.</div>
+      <div class="cap" id="c2">план: „десь сходимо“</div>
+      <div class="cap" id="c3">а можна так:</div>
+      <div id="bait">куди йдеш на свята? 👇</div>
+      <div id="store">
+        <div id="free">безкоштовно</div>
+        <div id="badges"><img src="assets/appstore-badge-uk.svg" alt="Завантажте в App Store" /><img src="assets/googleplay-badge-uk.svg" alt="Завантажте з Google Play" /></div>
+        <div class="tm">Apple, логотип Apple і App Store є торговельними марками Apple Inc.<br />Google Play і логотип Google Play є торговельними марками Google LLC.</div>
+      </div>
+      <div id="grain"></div>
+    </div>
+
+    <script>
+      // 16 листків 24.12–08.01; ticket — справжня подія prod (Київ) того дня, що вилітає з листка.
+      const DAYS = [
+        [24, "ГРУДЕНЬ", "четвер", { g: "music", time: "18:00", day: "ЧТ, 24 ГРУД.", title: "Різдво у Філармонії", place: "Національна філармонія України" }],
+        [25, "ГРУДЕНЬ", "пʼятниця", { g: "comedy", time: "19:00", day: "ПТ, 25 ГРУД.", title: "Елеґантний стендап", place: "Будинок архітектора" }],
+        [26, "ГРУДЕНЬ", "субота"],
+        [27, "ГРУДЕНЬ", "неділя", { g: "kids", time: "16:00", day: "НД, 27 ГРУД.", title: "Ніч перед Різдвом", place: "Театральна зала Київської фортеці" }],
+        [28, "ГРУДЕНЬ", "понеділок"], [29, "ГРУДЕНЬ", "вівторок"],
+        [30, "ГРУДЕНЬ", "середа", { g: "art", time: "18:00", day: "СР, 30 ГРУД.", title: "Лускунчик.Версія", place: "МЦКМ" }],
+        [31, "ГРУДЕНЬ", "четвер"], [1, "СІЧЕНЬ", "пʼятниця"], [2, "СІЧЕНЬ", "субота"],
+        [3, "СІЧЕНЬ", "неділя", { g: "tours", time: "10:00", day: "НД, 3 СІЧ.", title: "Маєток різдвяних історій", place: "Маєток Різдвяних Історій" }],
+        [4, "СІЧЕНЬ", "понеділок"], [5, "СІЧЕНЬ", "вівторок"],
+        [6, "СІЧЕНЬ", "середа", { g: "music", time: "15:00", day: "СР, 6 СІЧ.", title: "Хор «Гомін». Різдвяна програма", place: "Національна філармонія України" }],
+        [7, "СІЧЕНЬ", "четвер"], [8, "СІЧЕНЬ", "пʼятниця"],
+      ];
+      // Смуги — частки Києва на свята з prod (вистави 251, дітям 161, музика 119, стендап 42, екскурсії 16); чисел у кадрі нема.
+      const RANKS = [["art", "Мистецтво", 251], ["kids", "Дітям", 161], ["music", "Музика", 119], ["comedy", "Стендап", 42], ["tours", "Екскурсії", 16]];
+
+      const leavesEl = document.getElementById("leaves");
+      const pileEl = document.getElementById("pile");
+      const leaves = DAYS.map(([d, m, w], i) => {
+        const el = document.createElement("div");
+        el.className = "leaf"; el.style.zIndex = 20 - i; el.setAttribute("data-layout-allow-overlap", ""); el.setAttribute("data-layout-allow-occlusion", "");
+        el.innerHTML = `<span class="m">${m}</span><span class="d">${d}</span><span class="w">${w}</span>`;
+        leavesEl.append(el);
+        return el;
+      });
+      const tickets = DAYS.filter((x) => x[3]).map(([, , , k]) => {
+        const el = document.createElement("div");
+        el.className = "tkw"; el.setAttribute("data-layout-allow-overlap", ""); el.setAttribute("data-layout-allow-occlusion", "");
+        el.innerHTML = `<div class="tk g-${k.g}"><span class="tk-stub"><b>${k.time}</b><small>${k.day}</small></span><span class="tk-face"><b>${k.title}</b><span>${k.place}</span></span></div>`;
+        pileEl.append(el);
+        return el;
+      });
+      document.getElementById("ranks").innerHTML = RANKS.map(([g, name, n], i) =>
+        `<li class="g-${g}" style="--w:${(n / RANKS[0][2]).toFixed(3)}"><span class="rk">${i + 1}</span><span class="nm">${name}</span></li>`).join("");
+      const words = (sel) => { const el = document.querySelector(sel); el.innerHTML = el.innerHTML.split(/(<br\s*\/?>)/).map((p) => p.startsWith("<br") ? p : p.split(" ").map((w) => `<i>${w}</i>`).join(" ")).join(""); return el.querySelectorAll("i"); };
+      const c2w = words("#c2"), c3w = words("#c3");
+
+      const tl = gsap.timeline({ paused: true });
+      const E = { out: "cubic-bezier(.2,.8,.2,1)" };
+      const wordsIn = (list, at, gap = 0.08) => list.forEach((w, i) => tl.fromTo(w, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power2.out", immediateRender: false }, at + i * gap));
+      const blurOut = (sel, at) => tl.to(sel, { opacity: 0, filter: "blur(10px)", duration: 0.18, ease: "power2.in" }, at);
+
+      // Камера (кадр 0 — уже крупно на календарі).
+      gsap.set("#world", { scale: 1.22, x: -118.8, y: 3.3, force3D: false });
+      gsap.set(leaves, { transformPerspective: 1600 });
+      gsap.set(tickets, { transformPerspective: 1400 });
+      gsap.set("#c3 i, #c2 i", { opacity: 0 });
+
+      // Звичайний відрив: листок піддається по перфорації й падає вниз з кадру.
+      const tear = (i, at, side) => {
+        tl.to(leaves[i], { rotationX: 16, y: 6, duration: 0.1, ease: "power2.in" }, at);
+        tl.to(leaves[i], { y: 1150, x: side * 230, rotation: side * 32, rotationX: 22, duration: 0.45, ease: "power2.in" }, at + 0.1);
+        tl.set(leaves[i], { opacity: 0 }, at + 0.56);
+      };
+
+      // АКТ 1 (0–2.2): свята пролітають — 15 листків злітають, лишається «8 січня». Листок 24 уже піднятий у кадрі 0.
+      tl.fromTo(leaves[0], { rotationX: 12, y: 4 }, { rotationX: 16, y: 6, duration: 0.06, ease: "none" }, 0);
+      tl.to(leaves[0], { y: 1150, x: -230, rotation: -32, rotationX: 22, duration: 0.45, ease: "power2.in" }, 0.06);
+      tl.set(leaves[0], { opacity: 0 }, 0.52);
+      for (let i = 1; i < 15; i++) tear(i, 1.6 * Math.pow(i / 14, 0.8), i % 2 ? 1 : -1);
+      wordsIn(c2w, 0.75, 0.09);
+      blurOut("#c1, #c2", 2.12);
+
+      // Перемотка (2.2–2.75): листки злітаються назад, камера відступає, щоб звільнити місце квиткам.
+      for (let i = 14; i >= 0; i--) { const at = 2.28 + (14 - i) * 0.017; tl.set(leaves[i], { opacity: 1 }, at); tl.to(leaves[i], { x: 0, y: 0, rotation: 0, rotationX: 0, duration: 0.34, ease: "power3.out" }, at); }
+      tl.to("#world", { scale: 0.92, x: 43.2, y: 83.8, duration: 0.6, ease: "power2.inOut" }, 2.18);
+      tl.to("#world", { scale: 1, x: 0, y: 45, duration: 4.5, ease: "sine.inOut" }, 2.8);
+
+      // АКТ 2 (2.8–7.3): кожен відрив — квиток справжньої події цього дня, квитки лягають у стос.
+      const ROT = [-3, 2.5, -1.6, 2.8, -2.2, 0];
+      const ticketAt = [2.9, 3.65, 4.4, 5.15, 5.9, 6.65];
+      let k = 0;
+      DAYS.forEach((d, i) => { if (!d[3]) return;
+        const at = ticketAt[k], tk = tickets[k], slot = -k * 7, r = ROT[k];
+        tl.to(leaves[i], { rotationX: 14, y: 18, duration: 0.14, ease: "power2.in" }, at);
+        tl.to(leaves[i], { rotationY: 90, rotationX: 10, y: 90, scale: 0.9, duration: 0.16, ease: "power2.in" }, at + 0.14);
+        tl.set(leaves[i], { opacity: 0 }, at + 0.3);
+        tl.set(tk, { opacity: 1 }, at + 0.3);
+        tl.fromTo(tk, { rotationY: -90, y: -400, scale: 0.78, rotation: 0 }, { rotationY: 0, y: slot, scale: 1, rotation: r, duration: 0.42, ease: "back.out(1.25)", immediateRender: false }, at + 0.3);
+        if (k) tl.fromTo(tickets.slice(0, k), { y: (j) => -j * 7 + 9 }, { y: (j) => -j * 7, duration: 0.24, ease: "power2.out", immediateRender: false }, at + 0.5);
+        k++;
+      });
+      [[2, 4.05], [4, 4.8], [5, 4.93], [7, 5.5], [8, 5.62], [9, 5.74], [11, 6.25], [12, 6.38], [14, 6.98]].forEach(([i, at], n) => tear(i, at, n % 2 ? 1 : -1));
+      wordsIn(c3w, 2.55, 0.08);
+      blurOut("#c3", 7.32);
+
+      // АКТ 3 (7.5–10.3): календар виїжджає вгору, верхній квиток розростається в панель, ростуть смуги жанрів.
+      tl.to("#pad", { y: -1200, duration: 0.4, ease: "power3.in" }, 7.36);
+      tl.to(tickets.slice(0, 5), { y: "+=120", opacity: 0, duration: 0.2, ease: "power2.in", stagger: 0.025 }, 7.36);
+      // Панель стоїть точно під верхнім квитком (кадр 160–920 × 1160–1400): квиток гасне, кремова основа лишається й росте.
+      // clip-path рахуємо самі: браузер згортає inset(…100px 24px 100px) до трьох чисел, і GSAP міняє місцями радіус і лівий край.
+      const clip = { t: 780, r: 100, b: 24, l: 100, rad: 22 };
+      tl.set("#panel", { opacity: 1 }, 7.66);
+      tl.to(tickets[5], { opacity: 0, duration: 0.12, ease: "none" }, 7.68);
+      tl.fromTo(clip, { t: 780, r: 100, b: 24, l: 100, rad: 22 }, { t: 0, r: 0, b: 0, l: 0, rad: 36, duration: 0.55, ease: "power3.inOut", immediateRender: false }, 7.78);
+      tl.fromTo("#hl1", { opacity: 0, filter: "blur(10px)", scale: 1.08 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.32, ease: "expo.out", transformOrigin: "0% 100%", immediateRender: false }, 8.3);
+      tl.fromTo("#hl2", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out", immediateRender: false }, 8.5);
+      gsap.set("#hl1, #hl2", { opacity: 0 });
+      document.querySelectorAll(".ranks li").forEach((li, i) => tl.fromTo(li, { clipPath: "inset(0px 100% 0px 0px round 8px 24px 24px 8px)" }, { clipPath: "inset(0px 0% 0px 0px round 8px 24px 24px 8px)", duration: 0.8, ease: "expo.out", immediateRender: true }, 8.7 + i * 0.09));
+
+      // АКТ 4 (10.3–12.1): панель падає, календар повертається з «8 січня»; останній листок відривається — під ним «Поряд».
+      tl.to("#panel", { y: 1700, duration: 0.55, ease: "power3.in" }, 10.3);
+      tl.to("#pad", { y: 0, duration: 0.62, ease: "power3.out" }, 10.5);
+      tear(15, 11.15, 1);
+      tl.to(".edge", { opacity: 0, duration: 0.12, ease: "none" }, 11.18);
+      tl.to("#world", { scale: 3, x: -1080, y: -1560, duration: 0.8, ease: "power3.inOut" }, 11.5);
+
+      // ЕНД-КАРТ (12.3–15): питання, бейджі склейкою, останні кадри нерухомі.
+      tl.fromTo("#bait", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out", immediateRender: false }, 12.3);
+      tl.set("#store", { visibility: "visible" }, 12.6);
+      tl.set({}, {}, 15);
+
+      // Зерно паперу живе до енд-карта (крок кожні 2 кадри), потім стоїть.
+      const grain = document.getElementById("grain"), panel = document.getElementById("panel");
+      tl.eventCallback("onUpdate", () => {
+        panel.style.clipPath = `inset(${clip.t}px ${clip.r}px ${clip.b}px ${clip.l}px round ${clip.rad}px)`;
+        const f = Math.floor(Math.min(tl.time(), 12.6) * 15);
+        grain.style.backgroundPosition = `${(f * 373) % 512}px ${(f * 611) % 512}px`;
+      });
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
