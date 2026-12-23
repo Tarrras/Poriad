@@ -97,11 +97,16 @@ assert.ok(STATUS.approved.ask && STATUS.waitlist.ask && !STATUS.closed.ask, "р�
 // Повідомлення: текст лише текстом; під чужими реквізитами — застереження й скарга, під своїми — ні.
 const msg = { id: "m1", author_id: "org", author_name: "Олена", body: "Картка 4111 <b>1111</b>\nhttps://evil.example", created_at: "2026-11-03T10:00:00Z", payment_details: true };
 const theirs = bubble(msg, "me", "org", new Date("2026-11-03T12:00:00Z"));
-assert.ok(theirs.startsWith('<div class="msg" data-id="m1"><small>Організатор · 12:00</small>'), "час за Києвом, сьогодні — без дати");
+assert.ok(theirs.startsWith('<p class="msg-day">Сьогодні</p><div class="msg" data-id="m1"><b class="sr">Організатор</b>') && theirs.includes(">12:00</time>"), "день над повідомленням, час за Києвом");
 assert.ok(theirs.includes("&lt;b&gt;1111&lt;/b&gt;") && !theirs.includes("<a "), "без розмітки й посилань");
 assert.ok(theirs.includes("«Поряд» не приймає оплату й не відповідає за неї") && theirs.includes('data-report="m1"'));
 const own = bubble({ ...msg, author_id: "me" }, "me", "org", new Date("2026-11-05T12:00:00Z"));
-assert.ok(own.startsWith('<div class="msg mine" data-id="m1"><small>Ви · 3 лист') && !own.includes("pay-note"), "своє — без застереження, інший день — з датою");
+assert.ok(own.startsWith('<p class="msg-day">3 листопада</p><div class="msg mine" data-id="m1"><b class="sr">Ви</b>') && !own.includes("pay-note"), "своє — без застереження, давній день — датою");
+// Підряд від однієї людини — без повтору дня й імені; у чаті події імʼя видно, на двох — лише читачу екрана.
+const later = { ...msg, id: "m2", author_id: "g", author_name: "Макс", payment_details: false, body: "ок", created_at: "2026-11-03T10:05:00Z" };
+assert.ok(bubble(later, "org", "org", new Date("2026-11-04T12:00:00Z"), { group: true }).startsWith('<p class="msg-day">Вчора</p><div class="msg" data-id="m2"><b class="msg-who">Макс</b>'));
+assert.ok(bubble({ ...later, id: "m3" }, "org", "org", new Date(), { prev: later, group: true }).startsWith('<div class="msg next" data-id="m3"><b class="sr">Макс</b>'));
+assert.ok(bubble(later, "org", "org", new Date(), { prev: msg }).startsWith('<div class="msg" data-id="m2"><b class="sr">'), "інша людина — новий стовпчик, день той самий");
 assert.ok(!bubble({ ...msg, payment_details: false }, "me", "org").includes("pay-note"));
 assert.ok(!bubble({ ...msg, author_id: "me" }, "org", "org").includes("pay-note"), "організатор у кабінеті застереження не бачить");
 assert.ok(!bubble(msg, "org", "org").includes("pay-note"), "і під своїми реквізитами теж");

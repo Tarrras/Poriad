@@ -810,12 +810,27 @@ a.row:hover { background: var(--surface-muted); }
    під реквізитами — застереження кольором попередження й «Поскаржитись». */
 .detail > .ask { width: 100%; margin: 4px 0 0; }
 .field textarea { padding: 12px 16px; font: 400 17px/24px var(--font); resize: vertical; }
-.thread { display: flex; flex-direction: column; gap: 10px; max-height: min(46svh, 420px); min-height: 72px; overflow-y: auto; overscroll-behavior: contain; padding: 2px; }
-.msg { align-self: flex-start; max-width: 86%; display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border-radius: var(--r-md) var(--r-md) var(--r-md) 4px; background: var(--canvas); }
-.msg.mine { align-self: flex-end; border-radius: var(--r-md) var(--r-md) 4px var(--r-md); background: var(--ink); color: var(--on-brand); }
-.msg small { font: 600 12px/16px var(--font); color: var(--ink-tertiary); }
-.msg.mine small { color: color-mix(in srgb, var(--on-brand) 70%, transparent); }
+.thread { display: flex; flex-direction: column; gap: 3px; max-height: min(52svh, 480px); min-height: 72px; overflow-y: auto; overscroll-behavior: contain; padding: 2px; }
+.thread > :first-child { margin-top: auto; }
+.msg-day { align-self: center; margin: 16px 0 6px; font: 600 13px/18px var(--font); color: var(--ink-secondary); }
+.msg { align-self: flex-start; max-width: min(86%, 34em); display: flex; flex-direction: column; gap: 4px; padding: 9px 14px; border-radius: 20px 20px 20px 6px; background: var(--canvas); }
+.msg:not(.next) { margin-top: 9px; }
+.msg-day + .msg { margin-top: 0; }
+.msg.mine { align-self: flex-end; border-radius: 20px 20px 6px 20px; background: var(--ink); color: var(--on-brand); }
+.msg-who { font: 700 14px/18px var(--font); color: var(--ink-secondary); }
 .msg p { font: 400 16px/22px var(--font); white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg time { float: right; margin: 6px -2px -4px 12px; font: 500 12px/18px var(--font); font-variant-numeric: tabular-nums; color: var(--ink-secondary); }
+.msg.mine time { color: color-mix(in srgb, var(--on-brand) 72%, transparent); }
+/* Поле повідомлення: рядок, що росте з текстом, і кругла кнопка поруч (chat.js, composer). */
+form.composer { display: flex; flex-direction: row; align-items: flex-end; gap: 8px; }
+.composer label { flex: 1; min-width: 0; display: flex; }
+.composer textarea { width: 100%; min-height: 48px; max-height: 168px; padding: 12px 18px; border: 1px solid var(--field-edge); border-radius: 24px; background: var(--canvas); color: var(--ink); font: 400 17px/22px var(--font); resize: none; overflow-y: auto; }
+.composer textarea::placeholder { color: var(--ink-tertiary); }
+.composer textarea:focus { outline: none; box-shadow: 0 0 0 2px var(--ink); }
+.send { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #F2C23A; color: #120D2A; transition: transform .2s var(--ease); }
+.send:hover { transform: scale(1.06); }
+.send .ico { width: 22px; height: 22px; rotate: -90deg; }
+.send:disabled, .install-box[aria-busy="true"] .send { opacity: .5; }
 /* Під реквізитами тому, хто платить: номер з «Скопіювати» і спокійне речення — довіра замість тривоги, без червоного. */
 .msg .pay-note { margin-top: 6px; display: grid; gap: 6px; white-space: normal; }
 .msg .pay-note > p { margin: 0; color: var(--ink-secondary); font: 400 13px/18px var(--font); }

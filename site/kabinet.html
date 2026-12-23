@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="Поряд">
 <meta property="og:title" content="Ваші події без хаосу">
 <meta property="og:description" content="Опишіть подію реченням і отримайте сторінку із записом, списком гостей і чергою. Безкоштовно, без комісії.">
-<meta property="og:image" content="https://poriad.app/img/og-org.png?v=57">
+<meta property="og:image" content="https://poriad.app/img/og-org.png?v=58">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,13 +18,13 @@
 <meta name="theme-color" content="#F3EEE4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=57">
-<link rel="stylesheet" href="web.css?v=57">
-<link rel="stylesheet" href="home.css?v=57">
-<link rel="stylesheet" href="kabinet.css?v=57">
+<link rel="stylesheet" href="tokens.css?v=58">
+<link rel="stylesheet" href="web.css?v=58">
+<link rel="stylesheet" href="home.css?v=58">
+<link rel="stylesheet" href="kabinet.css?v=58">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script type="module" src="js/kabinet.js?v=57"></script>
+<script type="module" src="js/kabinet.js?v=58"></script>
 </head>
 <body class="kab week-page" data-at="list">
 
@@ -140,13 +140,13 @@
         <div class="kab-people">
           <div data-requests-box hidden>
             <h2 class="kab-sub" data-requests-title></h2>
-            <ul class="kab-list" data-requests></ul>
+            <ul class="kab-list all" data-requests></ul>
           </div>
           <div class="kab-head small">
             <h2 data-people-title>Записались</h2>
             <button class="kab-link" type="button" data-copy>Скопіювати список</button>
           </div>
-          <ul class="kab-list" data-people></ul>
+          <ul class="kab-list all" data-people></ul>
           <p class="kab-empty" data-people-empty hidden>Поки ніхто не записався. Почніть з посилання в сторіз чи чаті: воно вже готове у вкладці «Поширити».</p>
         </div>
         <!-- Місця крапками й черга (kabinet.js paintSeats): +/− «поза «Поряд»» одразу займає чи звільняє крапку. -->
@@ -165,9 +165,32 @@
           </div>
         </aside>
       </div>
-      <div class="kab-panel" data-panel="talks" data-talks>
-        <ul class="kab-list" data-talk-list></ul>
-        <p class="kab-empty" data-talks-empty hidden>Питання гостей з’являться тут. Написати першим можна з вкладки «Гості»; пошти й телефону ви одне одного не бачите.</p>
+      <!-- Розмови: список і переписка поруч; на телефоні — або список, або переписка на весь екран (kabinet.js, routeTalk). -->
+      <div class="kab-panel kab-talks" data-panel="talks" data-talks>
+        <div>
+          <ul class="kab-list all" data-talk-list></ul>
+          <p class="kab-empty" data-talks-empty hidden>Питання гостей з’являться тут. Написати першим можна з вкладки «Гості»; пошти й телефону ви одне одного не бачите.</p>
+        </div>
+        <section class="kab-chat" data-talk aria-labelledby="kab-talk-title" hidden>
+          <header class="kab-chat-top">
+            <a class="kab-icon" data-talk-back aria-label="До списку розмов"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></a>
+            <span class="kab-avatar" data-talk-face aria-hidden="true"></span>
+            <div class="kab-chat-who"><h2 id="kab-talk-title" data-talk-title tabindex="-1">Розмова</h2><div data-talk-person aria-live="polite"></div></div>
+          </header>
+          <div class="kab-row kab-chat-do" data-talk-actions hidden>
+            <span class="kab-expected" data-talk-expected></span>
+            <button class="btn small primary" type="button" data-talk-approve>Оплату отримано</button>
+            <button class="btn small" type="button" data-talk-decline>Відхилити</button>
+          </div>
+          <div class="thread" data-talk-thread tabindex="0" role="log" aria-label="Повідомлення" aria-live="off"></div><p class="sr" data-talk-live aria-live="polite"></p>
+          <p class="kab-hint" data-talk-note></p>
+          <button class="btn small" type="button" data-talk-again hidden>Вставити ті самі реквізити</button>
+          <form class="composer" data-talk-form novalidate>
+            <label><span class="sr">Повідомлення</span><textarea name="body" rows="1" maxlength="2000" placeholder="Повідомлення"></textarea></label>
+            <button class="send" type="submit" aria-label="Надіслати" title="Надіслати"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></button>
+          </form>
+          <p class="kab-error" data-talk-error role="alert"></p>
+        </section>
       </div>
       <!-- Поширити: рядок — куди, що саме вийде. Публічних постів у події «лише за посиланням» нема (kabinet.js). -->
       <ul class="kab-panel kab-list kab-ways" data-panel="share">
@@ -185,7 +208,7 @@
     </div>
   </section>
 
-  <!-- Створити чи редагувати: ліворуч форма, праворуч — сторінка, яку відкриє гість. Перше, що просимо, —
+  <!-- Створити чи редагувати: ліворуч пост або форма, праворуч — сторінка, яку відкриє гість. Перше, що просимо, —
        те, без чого подію не опублікувати; решта складена в <details>. На телефоні праву колонку тримає смуга внизу. -->
   <section class="kab-editor" data-view="editor" data-step="form" hidden>
     <div class="kab-hero kab-ed-top">
@@ -199,11 +222,14 @@
         <label class="sr" for="kab-announce">Текст поста або опис події реченням</label>
         <textarea id="kab-announce" data-announce rows="5" maxlength="3000" placeholder="Мафія в п’ятницю о 19:00, Ланжеронівська 24, 12 людей, вхід 200 грн"></textarea>
         <div class="kab-row">
-          <button class="cta pop" type="button" data-fill>Зробити подію</button>
+          <button class="cta pop" type="button" data-fill>Перевірити деталі</button>
           <button class="btn" type="button" data-paste-photo><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-plus"/></svg><span data-paste-photos>Додати фото</span></button>
           <button class="kab-link" type="button" data-by-hand>Заповнити вручну</button>
+          <button class="kab-link kab-look-go" type="button" data-look-go>Як побачать гості<svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-chevron"/></svg></button>
         </div>
         <p class="kab-note" data-announce-note role="status"></p>
+        <p class="kab-note" data-media-note role="status"></p>
+        <ul class="kab-media" data-media aria-label="Фото до події"></ul>
       </div>
       <div class="kab-again" data-again hidden>
         <h2>Або ще раз те&nbsp;саме</h2>
@@ -374,15 +400,26 @@
 
     <aside class="kab-show" data-show aria-label="Сторінка події й публікація">
       <button class="kab-peek-close" type="button" data-peek-close aria-label="Закрити перегляд"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-close"/></svg></button>
-      <!-- Сторінка гостя: той самий вигляд, що в /e/{id} і на «Організаторам» (home.css .pv); поля пише kabinet.js preview(). -->
-      <div class="pv" data-preview inert role="group" aria-label="Так подію побачать гості">
-        <p class="pv-url"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-lock"/></svg>poriad.app/e/…</p>
-        <div class="pv-tk g-none" data-pv-ticket>
-          <div class="pv-face"><img alt="" data-pv-cover hidden><span class="pv-tag" data-pv-tag>Жанр</span><b class="pv-title" data-pv-title>Назва події</b><span class="pv-by" data-pv-by></span></div>
-          <div class="pv-stub"><p><b data-pv-time>––:––</b><small data-pv-day>Дата</small></p><em data-pv-weekly hidden>Щотижня</em></div>
+      <!-- Сторінка гостя: розмітка й стилі справжньої /e/{id} (worker/index.mjs eventPage, web.css .event-shell).
+           Поля пише kabinet.js preview() — і з форми, і з поста, поки його вставляють. -->
+      <p class="kab-look-cap" data-look-cap>Так подію побачать гості</p>
+      <div class="pv kab-look" data-preview>
+        <div class="kab-look-top">
+          <p class="pv-url"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-lock"/></svg>poriad.app/e/…</p>
+          <button class="kab-look-down" type="button" data-look-down hidden><span>До опису</span><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-chevron"/></svg></button>
         </div>
-        <dl class="pv-facts"><div><dt>Коли</dt><dd data-pv-when></dd></div><div><dt>Де</dt><dd data-pv-where></dd></div></dl>
-        <div class="pv-bar"><p><b data-pv-price>Безкоштовно</b><small data-pv-seats></small></p><i data-pv-go>Йду</i></div>
+        <div class="kab-look-page event-shell" data-look-page tabindex="0" role="region" aria-label="Так подію побачать гості">
+          <header class="cover-big ticket v" data-look-ticket>
+            <div class="art media" data-look-media hidden></div>
+            <h1 role="heading" aria-level="3" data-look-title></h1>
+            <div class="facts" data-look-facts></div>
+            <p class="stub" data-look-stub></p>
+          </header>
+          <p class="fine" data-look-fine hidden></p>
+          <div class="block" data-look-lineup hidden></div>
+          <div class="block" data-look-about inert><h2>Опис</h2><p class="description" data-look-text></p></div>
+          <div class="bar" inert><div class="ticket" data-look-bar></div></div>
+        </div>
       </div>
       <div class="kab-dock">
         <p class="kab-error" data-form-error role="alert"></p>
@@ -703,26 +740,6 @@
 </main>
 
 <!-- Розмова з учасником: «Поряд» — міст між організатором і людиною -->
-<dialog class="install" data-talk aria-labelledby="kab-talk-title">
-  <form class="install-box kab-auth kab-talk" data-talk-form novalidate>
-    <button class="round" type="button" data-talk-close aria-label="Закрити"><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-close"/></svg></button>
-    <div>
-      <h2 id="kab-talk-title" data-talk-title>Розмова</h2>
-      <div class="kab-person" data-talk-person aria-live="polite"></div>
-      <div class="kab-row" data-talk-actions hidden>
-        <span class="kab-expected" data-talk-expected></span>
-        <button class="btn small primary" type="button" data-talk-approve>Оплату отримано</button>
-        <button class="btn small" type="button" data-talk-decline>Відхилити</button>
-      </div>
-      <p class="kab-hint" data-talk-note></p>
-      <div class="thread" data-talk-thread></div><p class="sr" data-talk-live aria-live="polite"></p>
-      <button class="btn small" type="button" data-talk-again hidden>Вставити ті самі реквізити</button>
-      <label class="kab-field"><span class="sr">Повідомлення</span><textarea name="body" rows="3" maxlength="2000" placeholder="Повідомлення"></textarea></label>
-      <button class="btn primary kab-wide" type="submit">Надіслати</button>
-    </div>
-    <p class="kab-error" data-talk-error role="alert"></p>
-  </form>
-</dialog>
 
 <!-- Карусель для Instagram: три слайди гортанням, як у стрічці, а потім поділитися чи завантажити -->
 <dialog class="install" data-carousel-view aria-labelledby="kab-carousel-title">

@@ -1,24 +1,30 @@
 // Розмова з організатором — спільне для сторінки події (join.js) і кабінету (kabinet.js, «Розмови з учасниками» й чат події):
 // повідомлення, скріншоти оплати з приватного бакета, стрічка з опитуванням і JPEG з файлу (скріншот, фото події,
 // аватар). Правила без DOM — експорти, перевірка — `node tools/join_test.mjs`.
-import { rpc, upload, download } from "./auth.js?v=57";
-import { esc } from "./poriad.js?v=57";
+import { rpc, upload, download } from "./auth.js?v=58";
+import { esc } from "./poriad.js?v=58";
 
 // ---- Повідомлення
 
 const TIME = new Intl.DateTimeFormat("uk-UA", { timeZone: "Europe/Kyiv", hour: "2-digit", minute: "2-digit" });
-const DAY_TIME = new Intl.DateTimeFormat("uk-UA", { timeZone: "Europe/Kyiv", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const DAY = new Intl.DateTimeFormat("uk-UA", { timeZone: "Europe/Kyiv", day: "numeric", month: "long" });
+/** День над повідомленнями — як у чаті застосунку: «Сьогодні», «Вчора» чи дата. */
+export function dayWord(at, now) {
+  const day = DAY.format(at);
+  return day === DAY.format(now) ? "Сьогодні" : day === DAY.format(new Date(now.getTime() - 864e5)) ? "Вчора" : day;
+}
 
 /**
  * Повідомлення розмови. Текст — лише текстом: посилання не клікаються, бо в розмові може писати будь-хто. Під
  * реквізитами від організатора — застереження й «Поскаржитись» (docs/organizer-events.md): воно для того, хто платить,
- * тож сам організатор його не бачить.
+ * тож сам організатор його не бачить. `prev` — повідомлення перед цим: день пишемо раз, підряд від однієї людини —
+ * одним стовпчиком. Імʼя видно лише в чаті події (`group`): на двох і так ясно, хто пише, його чує читач екрана.
  */
-export function bubble(m, me, organizer, now = new Date()) {
+export function bubble(m, me, organizer, now = new Date(), { prev = null, group = false } = {}) {
   const mine = m.author_id === me;
   const who = mine ? "Ви" : m.author_id === organizer ? "Організатор" : m.author_name || "Учасник";
   const at = new Date(m.created_at);
-  const when = (at.toDateString() === now.toDateString() ? TIME : DAY_TIME).format(at);
+  const newDay = !prev || DAY.format(new Date(prev.created_at)) !== DAY.format(at), next = !newDay && prev.author_id === m.author_id;
   // Тому, хто платить: номер — скопіювати одним дотиком, і спокійне речення, що гроші йдуть повз «Поряд» (як у застосунку).
   const number = m.payment_details && m.author_id === organizer && me !== organizer ? paymentNumber(m.body) : null;
   const note = m.payment_details && m.author_id === organizer && me !== organizer
@@ -27,7 +33,7 @@ export function bubble(m, me, organizer, now = new Date()) {
     : "";
   // Скріншот оплати — з приватного бакета: `src` ставить hydrateProofs із токеном, тут лише шлях.
   const image = m.image ? `<button class="proof" type="button" data-proof-open><img alt="Скріншот оплати" data-proof-path="${esc(m.image)}"></button>` : "";
-  return `<div class="msg${mine ? " mine" : ""}" data-id="${esc(m.id)}"><small>${esc(who)} · ${esc(when)}</small>${image}<p>${esc(m.body)}</p>${note}</div>`;
+  return `${newDay ? `<p class="msg-day">${dayWord(at, now)}</p>` : ""}<div class="msg${mine ? " mine" : ""}${next ? " next" : ""}" data-id="${esc(m.id)}"><b class="${group && !mine && !next ? "msg-who" : "sr"}">${esc(who)}</b>${image}<p>${esc(m.body)}<time datetime="${esc(m.created_at)}">${TIME.format(at)}</time></p>${note}</div>`;
 }
 
 /**
@@ -118,6 +124,11 @@ export async function sendProof({ event, me, file, body }) {
 export function threadFeed(box, { empty, alive, changed, live }) {
   let at = null; // { event, thread, me, organizer }
   let last = null, ids = new Set(), rows = [], timer = null;
+  // Хто читає старе вгорі, того нове повідомлення не зсуває; хто внизу — лишається внизу, і коли зʼявилась клавіатура.
+  let low = true;
+  const toEnd = () => { box.scrollTop = box.scrollHeight; };
+  box?.addEventListener("scroll", () => { low = box.scrollHeight - box.scrollTop - box.clientHeight < 60; }, { passive: true });
+  if (box && globalThis.ResizeObserver) new ResizeObserver(() => { if (low) toEnd(); }).observe(box);
 
   async function load() {
     const was = at;
@@ -125,7 +136,7 @@ export function threadFeed(box, { empty, alive, changed, live }) {
     const first = last === null;
     const read = (await rpc("event_messages", { p_event_id: was.event, p_after: last, p_limit: 100, p_thread: was.thread })) ?? [];
     if (at !== was) return; // поки чекали, відкрили іншу розмову чи вийшли
-    const fresh = read.filter((m) => !ids.has(m.id));
+    const fresh = read.filter((m) => !ids.has(m.id)), before = rows.at(-1);
     rows.push(...fresh);
     changed?.(rows);
     if (!fresh.length) {
@@ -135,13 +146,13 @@ export function threadFeed(box, { empty, alive, changed, live }) {
     box.querySelector("[data-empty]")?.remove();
     for (const m of fresh) ids.add(m.id);
     const now = new Date();
-    box.insertAdjacentHTML("beforeend", fresh.map((m) => bubble(m, was.me, was.organizer, now)).join(""));
+    box.insertAdjacentHTML("beforeend", fresh.map((m, i) => bubble(m, was.me, was.organizer, now, { prev: fresh[i - 1] ?? before, group: was.thread === null })).join(""));
     // Читач екрана чує лише нове від іншої людини, а не всю стрічку при кожному відкритті.
     const theirs = first ? [] : fresh.filter((m) => m.author_id !== was.me);
     if (live && theirs.length) live.textContent = theirs.map((m) => `${m.author_id === was.organizer ? "Організатор" : m.author_name || "Учасник"}: ${m.body}`).join(". ");
     hydrateProofs(box);
     last = fresh.at(-1).created_at;
-    box.scrollTop = box.scrollHeight;
+    if (first || low || fresh.some((m) => m.author_id === was.me)) toEnd();
     rpc("mark_chat_read", { p_event_id: was.event, p_thread: was.thread }).catch(() => {});
   }
   function stop() {
@@ -170,8 +181,8 @@ export function threadFeed(box, { empty, alive, changed, live }) {
         rows = [];
         box.innerHTML = "";
       }
-      await load();
-      schedule();
+      // Не прочиталось (звʼязок) — спробуємо ще раз за розкладом.
+      try { await load(); } finally { schedule(); }
     },
     load,
     stop,
@@ -183,6 +194,25 @@ export function threadFeed(box, { empty, alive, changed, live }) {
       box.innerHTML = "";
     },
   };
+}
+
+/**
+ * Поле повідомлення: росте з текстом; Enter надсилає, Shift+Enter — новий рядок. На телефоні Enter — завжди новий рядок:
+ * там є кнопка. Повертає перерахунок висоти для тексту, який вставили кодом.
+ */
+export function composer(form) {
+  const box = form.body;
+  const grow = () => { box.style.height = "auto"; if (box.scrollHeight) box.style.height = `${box.scrollHeight}px`; };
+  box.addEventListener("input", grow);
+  form.addEventListener("reset", () => setTimeout(grow));
+  // Фокус лишається в полі: на телефоні клавіатура не ховається після кожного надсилання.
+  form.addEventListener("mousedown", (event) => { if (event.target.closest?.(".send")) event.preventDefault(); });
+  box.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing || matchMedia("(pointer: coarse)").matches) return;
+    event.preventDefault();
+    form.requestSubmit();
+  });
+  return grow;
 }
 
 // ---- JPEG з файлу: перекодування заодно прибирає метадані (EXIF з геолокацією теж), як `pickedJPEG` у застосунку.

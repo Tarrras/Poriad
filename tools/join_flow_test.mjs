@@ -39,6 +39,7 @@ function page({ minAge = 18, maxAge = "", search = "", share = false } = {}) {
   const steps = ["start", "code", "profile", "status"].map((step, i) => Object.assign($(`[data-step="${step}"]`), { dataset: { step }, hidden: i > 0 }));
   $('[data-form="email"]').email = element();
   $('[data-form="code"]').code = element();
+  $('[data-form="ask"]').body = element({ style: {} });
   Object.assign($('[data-form="profile"]'), { name: element(), birth: element() });
   $("[data-week]").querySelector = (s) => (s === "[data-cards]" ? $("[data-cards]") : null);
   const sheet = element({

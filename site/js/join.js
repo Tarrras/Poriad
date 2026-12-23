@@ -2,10 +2,10 @@
 // кешує зі сторінкою, а цей скрипт входить (auth.js), записує, показує стан запису й «Після запису». Він же робить
 // `?unfollow` з листа. На сторінці без шторки (афіша) нічого не робить. Правила без DOM — експорти, перевірка —
 // `node tools/join_test.mjs`.
-import { session, sendCode, verifyCode, google, completeRedirect, rpc, signOut, inAppBrowser, browserLink } from "./auth.js?v=57";
-import { SUPABASE, discover, fold, cardsByIds, esc, displayTitle, stubParts, timeOf, CATEGORIES, price, priceText, threadsPost, threadsIntent, plural, POST_MONTHS, track } from "./poriad.js?v=57";
-import { threadFeed, sendProof, forgetProofs, openProof, payStage } from "./chat.js?v=57";
-import { alive } from "./live.js?v=57";
+import { session, sendCode, verifyCode, google, completeRedirect, rpc, signOut, inAppBrowser, browserLink } from "./auth.js?v=58";
+import { SUPABASE, discover, fold, cardsByIds, esc, displayTitle, stubParts, timeOf, CATEGORIES, price, priceText, threadsPost, threadsIntent, plural, POST_MONTHS, track } from "./poriad.js?v=58";
+import { threadFeed, composer, sendProof, forgetProofs, openProof, payStage } from "./chat.js?v=58";
+import { alive } from "./live.js?v=58";
 
 /** Відповідь бази на запис → стан шторки (таблиця «Інші відповіді на запис»). Невідома — null: показуємо помилку. */
 const OUTCOMES = {
@@ -634,6 +634,7 @@ export function start(sheet) {
     return proceed();
   }));
   $("[data-open-ask]")?.addEventListener("click", task(openAsk));
+  if ($('[data-form="ask"]')) composer($('[data-form="ask"]'));
   $('[data-form="ask"]')?.addEventListener("submit", task(async (event) => {
     const form = event.target;
     const body = form.body.value.trim();
