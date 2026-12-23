@@ -1,5 +1,5 @@
 // Креативні ассети з нічною мапою «Корінця»: Header і Search Results App Store (iOS 27), постер 16:9 і тло роликів 16:9.
-// А ще og-картки сайту (site/img/og.png, og-org.png).
+// А ще картки-прев’ю посилань на сайт (site/img/og*.png).
 //
 //     node tools/store_creative.mjs [header|search|poster|map|og…]
 //
@@ -429,39 +429,48 @@ ${foot(city)}</div>`);
 }
 const AD2 = join(META, "v2");
 
-// ---- og-картки сайту 1200×630 (CSS 600×315 при ×2): ліворуч заголовок сторінки, праворуч квитки, які обрізає край.
+// ---- og-картки сайту 1200×630 (CSS 600×315 при ×2): вечірнє небо й заголовок першого екрана сайту (docs/design-live.md).
 // Без чисел і назв справжніх подій: картку месенджери тримають місяцями.
-function ogHtml(title, sub, right) {
-  const cut = (x) => `radial-gradient(circle 6px at ${x} 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 6px at ${x} 100%,#0000 98%,#000) bottom/100% 51% no-repeat`;
-  return `<!doctype html><html lang="uk"><head><meta charset="utf-8"><style>${FONTS}${INTER}*{margin:0;box-sizing:border-box}
-body{width:600px;height:315px;position:relative;background:#14120E;color:#F6F0E4;font-family:Sys,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
-.say{position:absolute;inset:32px auto 32px 34px;width:300px;display:flex;flex-direction:column}
-.brand{display:flex;align-items:center;gap:8px;font:800 19px/1 Cond}.brand img{width:24px;height:24px;border-radius:6px}
-h1{margin-top:auto;font:800 47px/.96 Cond;letter-spacing:-.022em}
-p{margin-top:12px;font:400 14px/1.4 Sys;color:#C9C1B2}
-.tks{position:absolute;left:362px;top:50%;width:300px;translate:0 -50%;display:grid;gap:8px}
-.tk{display:flex;height:64px;border-radius:13px;overflow:hidden;color:#1B1712;-webkit-mask:${cut("84px")}}
-.tk span{width:84px;flex:none;display:grid;place-items:center;background:var(--g);color:var(--gf);font:800 31px/1 XCond}
-.tk b{flex:1;display:flex;align-items:center;padding-left:18px;background:#FFFDF8;font:800 25px/1 Cond;letter-spacing:-.01em}
-.pg{position:absolute;left:366px;top:36px;width:204px;height:300px;border-radius:20px 20px 0 0;background:#F1EEE6;color:#1B1712;padding:10px}
-.pg .url{height:24px;border-radius:7px;background:#E2DED2;display:grid;place-items:center;font:600 9.5px/1 Sys;color:#625B50}
-.pg .face{margin-top:8px;border-radius:13px;overflow:hidden;background:#FFFDF8}.pg .face b{display:block;padding:16px 14px 20px;font:800 27px/1 Cond}
-.pg .face div{padding:12px 14px 14px;background:var(--g);color:var(--gf);font:800 42px/.9 XCond}.pg .face small{display:block;margin-top:6px;font:700 11px/1 Cond}
-.pg .go{margin-top:8px;height:44px;border-radius:11px;background:#1B1712;color:#F6F0E4;display:grid;place-items:center;font:600 13px/1 Sys}
-.pg .left{margin-top:10px;text-align:center;font:400 10.5px/1 Sys;color:#625B50}
-</style></head><body><div class="say"><div class="brand"><img src="${pathToFileURL(join(ROOT, "site", "icon.png")).href}">Поряд</div>
-<h1>${title}</h1><p>${sub}</p></div>${right}
+const ogHtml = (css, body) => `<!doctype html><html lang="uk"><head><meta charset="utf-8"><style>${FONTS}${INTER}
+@font-face{font-family:Disp;src:url(${font("source-serif-4-display.woff2")})}*{margin:0;box-sizing:border-box}
+body{width:600px;height:315px;position:relative;color:#FBF4E8;font-family:Sys,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;
+  background:linear-gradient(#1F1B4C,#4B2C68 28%,#A2486A 56%,#EE824C 82%,#FFC061)}
+.haze{position:absolute;border-radius:50%;filter:blur(26px)}
+.brand{position:absolute;top:22px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:8px;font:800 20px/1 Cond}.brand img{width:26px;height:26px;border-radius:7px}
+h1{position:absolute;left:0;right:0;text-align:center;font:400 64px/1.03 Disp;letter-spacing:-.032em;white-space:nowrap}
+h1 em{font:800 1em/.8 Cond;letter-spacing:-.01em;color:#F2C23A;-webkit-text-stroke:.08em #120D2A;paint-order:stroke fill;text-shadow:.045em .055em 0 #120D2A}
+h1 i{display:inline-block;font-style:normal}
+.at{position:absolute;translate:-50% -50%;filter:drop-shadow(0 9px 14px rgb(20 12 44/.38))}
+.tk{display:flex;width:216px;height:68px;border-radius:14px;overflow:hidden;color:#1B1712;-webkit-mask:radial-gradient(circle 6px at 82px 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 6px at 82px 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+.tk span{width:82px;flex:none;display:grid;place-items:center;background:var(--g);color:var(--gf);font:800 32px/1 XCond}
+.tk b{flex:1;display:flex;align-items:center;padding-left:17px;background:#FBF6EA;font:800 25px/1 Cond;letter-spacing:-.01em}
+.who{display:grid;place-items:center;align-content:center;gap:3px;width:58px;height:70px;border-radius:15px;background:var(--g);color:#140F1F;border:2.500px solid #FBF6EA;font:800 32px/1 Cond}.who small{font:700 11px/1 Cond}
+${css}</style></head><body><div class="haze" style="left:-60px;top:120px;width:340px;height:60px;background:#C2566C88"></div><div class="haze" style="left:330px;top:86px;width:360px;height:50px;background:#7D3A7288"></div><div class="haze" style="left:210px;top:226px;width:440px;height:46px;background:#FFB56A77"></div>
+<div class="brand"><img src="${pathToFileURL(join(ROOT, "site", "icon.png")).href}">Поряд</div>${body}
 <script>Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]).then(() => document.title = "ready")</script></body></html>`;
-}
-const row = ([time, name, g, gf = "#140F1F"]) => `<div class="tk" style="--g:${g};--gf:${gf}"><span>${time}</span><b>${name}</b></div>`;
-const ogHome = () => ogHtml("Куди піти<br>сьогодні", "Афіша Києва, Львова, Одеси, Дніпра й Харкова на мапі",
-  `<div class="tks">${[["18:00", "Концерти", "#7656E0", "#FFF8EE"], ["18:30", "Театр", "#E5487E"], ["19:00", "Стендап", "#F2C23A"], ["19:30", "Ігри", "#3A60D6", "#FFF8EE"]].map(row).join("")}</div>`);
-const ogOrg = () => ogHtml("Запис на вашу подію за одним посиланням", "Сторінка події, список гостей і черга. Безкоштовно",
-  `<div class="pg" style="--g:#3A60D6;--gf:#FFF8EE"><div class="url">poriad.app/e/…</div><div class="face"><b>Мафія</b><div>19:00<small>п’ятниця</small></div></div><div class="go">Йду</div><div class="left">10 місць</div></div>`);
+// [x, y, нахил, масштаб] — центр предмета на картці.
+const at = ([x, y, turn, size], html) => `<div class="at" style="left:${x}px;top:${y}px;transform:rotate(${turn}deg) scale(${size})">${html}</div>`;
+const tk = (time, name, g, gf = "#140F1F") => `<div class="tk" style="--g:${g};--gf:${gf}"><span>${time}</span><b>${name}</b></div>`;
+const who = (name, g) => `<div class="who" style="--g:${g}">${name[0]}<small>${name}</small></div>`;
+const TKS = [["18:30", "Театр", "#E5487E"], ["20:00", "Кіно", "#2BB3A3"], ["18:00", "Концерти", "#7656E0", "#FFF8EE"], ["19:30", "Ігри", "#3A60D6", "#FFF8EE"], ["19:00", "Стендап", "#F2C23A"]];
+const tickets = (spots) => spots.map((spot, i) => at(spot, tk(...TKS[i]))).join("");
+const ogHome = () => ogHtml("h1{top:58px}", `<h1>Досить <em>гадати</em>,<br>куди піти</h1>${tickets([[18, 176, -9, .72], [584, 172, 8, .72], [94, 262, -6, 1], [530, 262, 6, 1], [300, 268, -2, 1.18]])}`);
+const ogCity = (of) => () => ogHtml("h1{top:62px;font-size:84px}", `<h1>Афіша <em>${of}</em></h1>${tickets([[40, 182, -8, .8], [562, 180, 8, .8], [92, 254, -5, 1], [532, 254, 5, 1], [300, 240, -2, 1.18]])}`);
+const mess = (word) => [...word].map((c, i) => `<i style="transform:translateY(${[-.05, .07, -.07, .05][i % 4]}em) rotate(${[-9, 8, -5, 11][i % 4]}deg)">${c}</i>`).join("");
+const ogOrg = () => ogHtml(`.brand{left:36px;justify-content:start;top:30px}h1{left:36px;top:102px;text-align:left;font-size:51px;line-height:1.06}
+.say{padding:9px 13px;border-radius:14px 14px 14px 4px;background:#FFF;color:#1B1712;font:600 13px/1 Sys;white-space:nowrap}
+.pg{width:158px;height:222px;border-radius:18px;overflow:hidden;background:#FBF6EA;color:#1B1712}.pg div{height:160px;padding:15px 15px 0;background:#3A60D6;color:#FFF8EE;font:800 27px/1 Cond}
+.pg div b{display:block;margin-top:38px;font:800 56px/.9 XCond}.pg p{display:flex;align-items:center;justify-content:space-between;height:62px;padding:0 12px 0 15px;font:700 14px/1.15 Cond}.pg p span{padding:11px 18px;border-radius:10px;background:#1B1712;color:#FBF6EA;font:600 13px/1 Sys}`,
+  `<h1>Перетворіть<br><em>${mess("хаос")}</em> на список<br>гостей</h1>${at([490, 144, 3, 1], `<div class="pg"><div>Мафія<b>19:00</b></div><p>12 місць<span>Йду</span></p></div>`)}
+${at([392, 92, -6, 1], `<div class="say">Є ще місця?</div>`)}${at([546, 88, 6, 1], `<div class="say">Можна +1?</div>`)}
+${[["Вова", "#9CC23C", 388, 250, -7, .86], ["Оля", "#E5487E", 446, 274, -3, 1], ["Дмитро", "#EE7C3C", 512, 276, 2, 1], ["Лєна", "#2BB3A3", 570, 248, 7, .86]].map(([n, g, ...spot]) => at(spot, who(n, g))).join("")}`);
+// Подія від людей без фото: назву й дату месенджер пише сам, картка кличе. Вільне місце посередині — для того, хто отримав посилання.
+const ogInvite = () => ogHtml(`h1{top:62px;font-size:78px}.you{display:grid;place-items:center;width:92px;height:108px;border-radius:22px;border:3px dashed #120D2A;background:#F2C23A;color:#120D2A;font:800 44px/1 Cond}`,
+  `<h1>Вас <em>запрошують</em></h1>${[["Ірина", "#F6B73C", 32, 196, -12, .84], ["Вова", "#9CC23C", 108, 224, -8, 1], ["Оля", "#E5487E", 196, 244, -4, 1.16], ["Дмитро", "#EE7C3C", 404, 244, 4, 1.16], ["Лєна", "#2BB3A3", 492, 224, 8, 1], ["Андрій", "#8E74EE", 568, 196, 12, .84]].map(([n, g, ...spot]) => at(spot, who(n, g))).join("")}${at([300, 240, 0, 1], `<div class="you">Ви</div>`)}`);
 
 const PAGES = [
-  { name: "og-home", html: ogHome, out: join(ROOT, "site", "img", "og.png"), w: 1200, h: 630 },
-  { name: "og-org", html: ogOrg, out: join(ROOT, "site", "img", "og-org.png"), w: 1200, h: 630 },
+  ...[["", ogHome], ["-org", ogOrg], ["-invite", ogInvite], ...["Київ", "Львів", "Одеса", "Дніпро", "Харків"].map(cityOf).map((c) => [`-${c.slug}`, ogCity(c.of)])]
+    .map(([name, html]) => ({ name: `og${name}`, html, out: join(ROOT, "site", "img", `og${name}.png`), w: 1200, h: 630 })),
   { name: "header", html: headerHtml, out: join(OUT, "header_3840x1646.png"), w: 3840, h: 1646 },
   { name: "search", html: searchHtml,
     out: join(OUT, "search_3840x2560.png"), w: 3840, h: 2560 },

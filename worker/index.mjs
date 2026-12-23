@@ -403,7 +403,7 @@ export function eventPage(e, now, shelters = [], invite = null) {
     seo: indexed ? { title: `${title}: ${longDate(e.starts_at, tz)?.replace(/^\S+, | о .*$/g, "")}, ${e.city}`,
       description: `${[longDate(e.starts_at, tz), place].filter(Boolean).join(" · ")}. ${(e.description ?? "").replace(/\s+/g, " ").trim()}`.slice(0, 160) } : null,
     afisha: citySlug ? here(citySlug, "") : undefined,
-    image: image || "https://poriad.app/img/og.png",
+    image: image || media.find((m) => m.kind === "photo")?.url || og(!listed && !cancelled ? "invite" : citySlug),
     url: link,
     // Решта — лише за посиланням: швидкі зустрічі з застосунку, «Лише за посиланням», запрошення (політика, «Сайт»).
     head: `${indexed ? `<meta name="robots" content="index, follow">
@@ -463,9 +463,9 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
       <div class="stores">${storeButtons(ct)}</div></div>
   </div>
 </article>
-${listed ? (live ? `<script type="module" src="/js/event.js?v=55"></script>` : "") : `${joinSheet(e, ct, now)}
-<script type="module" src="/js/join.js?v=55"></script>`}${promo ? `
-<script type="module" src="/js/promo.js?v=55"></script>` : ""}`,
+${listed ? (live ? `<script type="module" src="/js/event.js?v=56"></script>` : "") : `${joinSheet(e, ct, now)}
+<script type="module" src="/js/join.js?v=56"></script>`}${promo ? `
+<script type="module" src="/js/promo.js?v=56"></script>` : ""}`,
   });
 }
 
@@ -687,7 +687,7 @@ export function notFoundPage(message = "Подію не знайдено: її �
   return layout({
     title: "Поряд — події вашого міста",
     description: "Концерти, настолки, пробіжки й зустрічі поруч із вами на одній мапі.",
-    image: "https://poriad.app/img/og.png",
+    image: og(),
     url: "https://poriad.app/",
     head: `<meta name="robots" content="noindex">`,
     body: `<article class="sheet-box"><div class="detail lost"><p class="notice">${esc(message)}</p>
@@ -888,7 +888,7 @@ export function cityPage(slug, key, cards, total, now) {
   return layout({
     title: (facet.season && !end ? null : facet.title?.(at, city.of, end && seasonYears(end), monthsOf(now, new Date(+now + (facet.days ?? 0) * 864e5)))) ?? h1,
     description: cityDescription(facet, at, total, cards),
-    image: "https://poriad.app/img/og.png",
+    image: og(slug),
     url,
     from: "city",
     afisha: here(slug, ""),
@@ -969,7 +969,7 @@ export function venuePage(slug, key, cards, now) {
   return layout({
     title,
     description: cards.length ? fitNames(`${count} попереду.`, cards.map((c) => bareTitle(c)), `${tickets} Адреса: ${where}.`.trim()) : `Афіша й розклад: ${venue.name}, ${where}. Нові події з’являються тут щодня.`,
-    image: "https://poriad.app/img/og.png",
+    image: og(slug),
     url,
     from: "city",
     afisha: here(slug, ""),
@@ -1185,7 +1185,7 @@ export function profilePage(kind, who, cards, now, services = [], nights = []) {
   return layout({
     title: place ? `${name}: афіша` : `${name}: найближчі події`,
     description: lead,
-    image: "https://poriad.app/img/og.png",
+    image: og(kind === "o" ? "invite" : citySlug),
     url,
     from: ct,
     // Сторінку, яку веде власник і на якій є події, бачать пошуковики; решта — лише за посиланням.
@@ -1209,8 +1209,8 @@ export function profilePage(kind, who, cards, now, services = [], nights = []) {
       : "«Стежити» за закладами й артистами: про нову подію прийде сповіщення"}</li><li>${icon("people")}«Шукаю компанію», якщо нема з ким піти</li><li>${icon("map")}Що ще відбувається поряд — на мапі</li></ul>
     <div class="stores">${storeButtons(ct)}</div></div>
 </div></article>
-<script type="module" src="/js/live.js?v=55"></script>${services.length ? `${orderSheet(name)}
-<script type="module" src="/js/order.js?v=55"></script>` : ""}`,
+<script type="module" src="/js/live.js?v=56"></script>${services.length ? `${orderSheet(name)}
+<script type="module" src="/js/order.js?v=56"></script>` : ""}`,
   });
 }
 
@@ -1298,6 +1298,9 @@ const icon = (name, cls = "ico") => `<svg class="${cls}" aria-hidden="true"><use
 // Google показує близько 60 знаків заголовка, а назву сайту пише й сам: до довгого заголовка «— Поряд» не додаємо.
 const pageTitle = (title) => (title.length > 52 ? title : `${title} — Поряд`);
 
+// Картки-прев'ю посилань (tools/store_creative.mjs og): загальна, міст і «Вас запрошують» для подій від людей без фото.
+const og = (name) => "https://poriad.app/img/og" + (name ? `-${name}` : "") + ".png?v=56";
+
 function layout({ title, description, image, url, head, body, from = "event", week = false, seo = null, afisha = "/afisha.html" }) {
   return `<!doctype html>
 <html lang="uk">
@@ -1310,15 +1313,17 @@ function layout({ title, description, image, url, head, body, from = "event", we
 <meta property="og:site_name" content="Поряд">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
-<meta property="og:image" content="${esc(image)}">
+<meta property="og:image" content="${esc(image)}">${image.startsWith("https://poriad.app/img/og") ? `
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">` : ""}
 <meta property="og:url" content="${esc(url)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F3EEE4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 ${head}
 <link rel="preload" href="/fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/tokens.css?v=55">
-<link rel="stylesheet" href="/web.css?v=55">${week ? '\n<link rel="stylesheet" href="/home.css?v=55">' : ""}
+<link rel="stylesheet" href="/tokens.css?v=56">
+<link rel="stylesheet" href="/web.css?v=56">${week ? '\n<link rel="stylesheet" href="/home.css?v=56">' : ""}
 <link rel="icon" href="/icon.png">
 </head>
 <body class="${week ? "week-page city-page" : "event-page"}">

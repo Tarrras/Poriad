@@ -212,6 +212,14 @@ assert.equal(sourceNote({ origin: "import", source_name: "Instagram", canonical_
   assert.equal(new Set(ids).size, ids.length, "двічі той самий id");
 }
 
+// ---- Прев’ю посилань: у кожного міста своя картка; понад 300 КБ WhatsApp велику картинку не показує.
+{
+  const { statSync } = await import("node:fs");
+  const { CITIES } = await import("../site/js/poriad.js");
+  for (const name of ["", "-org", "-invite", ...CITIES.map((c) => `-${c.slug}`)])
+    assert.ok(statSync(new URL(`../site/img/og${name}.png`, import.meta.url)).size < 300e3, `og${name}.png: node tools/store_creative.mjs og`);
+}
+
 // ---- /app: комп’ютер лишається на сторінці з кодом і сторами. Колись звідси вело на якір лендингу, якого вже не було.
 {
   const { readFileSync } = await import("node:fs");
