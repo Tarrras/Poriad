@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="photo.css">
+<style>
+#z{position:absolute;inset:0;transform:scale(1.17);transform-origin:49% 47%}#z>img{width:1080px;height:1350px}
+.p{position:absolute;left:210px;top:215px;width:657px;height:725px;padding-top:62px;text-align:center;font-family:Arial;font-weight:700;color:#17171c;mix-blend-mode:multiply;opacity:.92;filter:blur(.35px);transform:rotate(-.15deg)}
+.a{font:900 128px/1 "Arial Black",Arial;letter-spacing:-5px}.b{font-size:75px;line-height:1.15}.c{font-size:82px;line-height:1;margin-top:66px}.d{font-weight:400;font-size:47px;line-height:1.22;margin-top:30px}
+.s{position:absolute;width:200px;height:56px;margin:-28px -100px;text-align:center;font:700 47px/56px Arial;color:#17171c;mix-blend-mode:multiply;opacity:.92;filter:blur(.35px)}
+</style>
+<div id="z"><img src="wall.jpg">
+<div class="p"><div class="a">ВІДДАМ</div><div class="b">у добрі руки</div><div class="c">вечір п’ятниці</div><div class="d">майже новий,<br>далі кухні не виходив</div></div></div>
+<script>
+// центр і нахил кожного вцілілого хвостика (на фото 879×1100)
+for(const [x,y,a] of [[199,850,-80],[272,850,-88],[339,850,-88.5],[405,850,-89.5],[471,848,-90],[605,850,-91.5],[676,848,-92]])
+ document.getElementById('z').insertAdjacentHTML('beforeend',`<div class="s" style="left:${x*1080/879}px;top:${y*1080/879}px;transform:rotate(${a}deg)">поряд</div>`);
+</script>

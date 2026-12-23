@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="poster.css">
+<style>
+.view{position:absolute;inset:0;perspective:2100px;perspective-origin:55% 40%}
+.dev{position:absolute;left:930px;top:-40px;width:560px;height:1160px;transform-style:preserve-3d;transform:rotateY(-20deg) rotateX(9deg) rotateZ(6deg)}
+.dev>i{position:absolute;inset:0;border-radius:88px;background:#0B0912;box-shadow:0 0 0 2px #56507a}
+.dev>.sh{inset:0;background:#04030a;filter:blur(60px);opacity:.75;transform:translate(-50px,70px);box-shadow:none}
+.scr{position:absolute;inset:15px;border-radius:74px;overflow:hidden;transform:translateZ(33px);background:radial-gradient(120% 60% at 70% 100%,#ffc46b,#ee7b4e 34%,#8a3f6b 66%,#2b1e4f)}
+.scr:after{content:"";position:absolute;inset:0;background:linear-gradient(118deg,#ffffff2b,#fff0 36%)}
+.isl{position:absolute;left:50%;top:26px;width:156px;height:44px;margin-left:-78px;border-radius:30px;background:#05040a}
+.day{position:absolute;top:112px;left:0;right:0;text-align:center;font:700 36px/1 Cond}.clk{position:absolute;top:150px;left:0;right:0;text-align:center;font:400 190px/1 X;letter-spacing:-.01em}
+.nt{position:absolute;display:flex;gap:30px;align-items:center;border-radius:50px;padding:32px 40px 32px 32px;background:linear-gradient(110deg,#fffaf0,#f3e8d6);color:var(--ink);box-shadow:0 40px 70px rgb(8 4 26/.5),inset 0 2px 0 #fff}
+.nt img{width:120px;height:120px;border-radius:29px;flex:none}.nt b{display:block;font:800 52px/1.02 Cond;letter-spacing:-.015em}.nt u{display:block;margin-top:12px;font:500 27px/1.3 Txt;text-decoration:none;color:#5C5547;letter-spacing:-.012em}
+</style><body><script src="icons.js"></script><script src="lib.js"></script>
+<script>
+sky("0F1230","2A2A62","5A4A90","A86FA0",2.2,.06);
+// Формулювання пушів: supabase/functions/push/follow_text.ts (placeText)
+const nt=(t,b,css)=>`<div class="nt" style="${css}"><img src="icon.png"><p><b>${t}</b><u>${b}</u></p></div>`;
+document.body.append($(`<div class="view"><div class="dev"><i class="sh"></i>${[0,8,16,24,31].map(z=>`<i style="transform:translateZ(${z}px)"></i>`).join('')}<div class="scr"><div class="isl"></div><p class="day">п’ятниця</p><p class="clk">18:30</p></div>
+${nt('У «Caribbean Club»<br>2 нові події','Disco Party, Tokyo','left:-30px;top:690px;width:620px;transform:translateZ(70px) scale(.86);opacity:.97')}
+${nt('3 нові події у місцях,<br>за якими ви стежите','«Театр оперети», «Stereo Plaza»,<br>«Underground Standup Club»','left:-190px;top:420px;width:760px;transform:translateZ(150px)')}</div></div>`));
+finish('Улюблені<br>місця самі<br><em>покличуть</em>','сповіщення про нові події');
+</script>

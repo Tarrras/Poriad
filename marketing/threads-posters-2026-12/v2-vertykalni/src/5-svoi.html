@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="poster.css">
+<style>
+.seat{position:absolute;width:184px;height:184px;margin:-92px;border-radius:60px;display:grid;place-items:center;font:800 96px/1 Cond;color:#FFF8EE;z-index:4;box-shadow:0 26px 44px rgb(40 8 40/.38),inset 0 3px 0 #ffffff40}
+.seat.e{background:rgb(251 244 232/.12);box-shadow:none;border:6px dashed rgb(251 244 232/.85);font-size:104px;font-weight:700}
+#o{position:absolute;inset:0}
+</style><body class="lit"><script src="icons.js"></script><script src="lib.js"></script>
+<script>
+sky("1D1638","5B2F5E","C9604F","FFB763",1.4,.02);
+const cx=540,cy=812,RX=388,RY=318;
+document.body.append($(`<svg id="o" viewBox="0 0 1080 1350"><ellipse cx="${cx}" cy="${cy}" rx="${RX}" ry="${RY}" fill="#fff" fill-opacity=".07" stroke="#FBF4E8" stroke-opacity=".5" stroke-width="4"/></svg>`));
+[['О','#ff9a6b,#E05A2B'],['М','#6f8ff5,#2F52C0'],['Т','#a78bff,#6442D6'],['+'],['Д','#57d3c5,#1F9488'],['+']].forEach(([t,c],i)=>{const a=(-120+i*60)*Math.PI/180;
+ document.body.append($(`<div class="seat${c?'':' e'}" style="left:${cx+RX*Math.cos(a)}px;top:${cy+RY*Math.sin(a)}px;${c?`background:linear-gradient(150deg,${c})`:''}">${t}</div>`))});
+document.body.append($(ticket('games','Ігри','Настолки','Ще 2 місця з 6','19:00','п’ятниця',`left:${cx-380}px;top:${cy-150}px;z-index:5;transform:rotate(-5deg) scale(.74)`)));
+finish('Є ідея на вечір?<br><em>Зберіть</em> своїх','ваша зустріч на мапі міста');
+</script>

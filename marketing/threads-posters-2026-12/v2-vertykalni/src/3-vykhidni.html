@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="poster.css">
+<style>
+</style><body class="lit"><script src="icons.js"></script><script src="lib.js"></script>
+<script>
+sky("2B1E4F","8A3F6B","EE7B4E","FFC46B",0,.0);
+const T=[['music','Музика','Месія','Національна філармонія','17:00',742,236,.38,13,4],['art','Театр','За двома зайцями','Консерваторія','18:30',-84,436,.47,-12,3],
+['cinema','Планетарій','Космічна одіссея','Органне шоу під зорями','19:30',512,424,.64,8,.7],['games','Ігри','Вампіри: Маскарад','Geekach','16:30',34,676,.78,-7,0],
+['music','Музика','Christmas Jazz','Кірха Святої Катерини','18:30',256,876,.99,4,0]];
+for(const[g,c,t,p,h,x,y,k,r,b]of T)document.body.append($(ticket(g,c,t,p,h,'субота',`left:${x}px;top:${y}px;transform-origin:0 0;transform:rotate(${r}deg) scale(${k});${b?`filter:blur(${b/k}px) drop-shadow(0 20px 30px rgb(40 8 40/.35))`:''}`)));
+finish('На вихідні<br>вже <em>є куди</em>','афіша Києва на мапі');
+</script>

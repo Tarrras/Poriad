@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="poster.css">
+<style>
+.view{position:absolute;inset:0;perspective:1900px;perspective-origin:62% 20%;--rz:-24deg;--rx:42deg}
+.plane{position:absolute;left:134px;top:-752px;width:2200px;height:2200px;transform-origin:1100px 1100px;transform:rotateX(var(--rx)) rotateZ(var(--rz)) scale3d(.88,.88,.88);transform-style:preserve-3d}
+.city{position:absolute;inset:0;background:url(../../../site/img/night/kyiv.webp);filter:saturate(.55) brightness(.62)}
+.ph{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);border-radius:92px;transform-style:preserve-3d}
+.ph i{position:absolute;inset:0;border-radius:92px;background:#0B0912;box-shadow:0 0 0 2px #4b4468}
+.ph .sh{inset:-10px;background:#05040c;filter:blur(46px);opacity:.85;transform:translate(-46px,60px);box-shadow:none}
+.scr{position:absolute;inset:17px;border-radius:76px;overflow:hidden;box-shadow:inset 0 0 0 2px #0008}
+.scr .m{position:absolute;left:calc(-17px - var(--x));top:calc(-17px - var(--y));width:2200px;height:2200px;background:url(../../../site/img/night/kyiv.webp);filter:saturate(1.35) brightness(1.75) contrast(1.05)}
+.scr .gl{position:absolute;inset:0;background:linear-gradient(115deg,#ffffff26,#fff0 34%,#fff0 70%,#ffd27a22)}
+.isl{position:absolute;left:50%;top:34px;width:176px;height:50px;margin-left:-88px;border-radius:30px;background:#05040a}
+.pin{position:absolute;width:0;height:0;transform-style:preserve-3d}
+.pin .glow{position:absolute;width:190px;height:190px;left:-95px;top:-95px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--g),#fff 25%),transparent 66%);opacity:.75}
+.pin .up{position:absolute;left:-60px;top:-176px;width:120px;height:176px;transform-origin:60px 176px;transform:rotateZ(calc(-1*var(--rz))) rotateX(calc(-1*var(--rx)))}
+.pin .up:after{content:"";position:absolute;left:57px;top:116px;width:6px;height:60px;border-radius:3px;background:var(--paper)}
+.t{position:absolute;inset:0 0 56px;border-radius:31px;background:linear-gradient(150deg,color-mix(in srgb,var(--g),#fff 22%),var(--g) 60%);color:var(--gf);display:grid;place-items:center;box-shadow:0 10px 24px #0007}
+.t svg{width:68px;height:68px}.t.b1{transform:rotate(-13deg) translate(-9px,2px)}.t.b2{transform:rotate(9deg) translate(8px,-2px)}
+.t .n{width:76px;height:76px;border-radius:50%;background:#17121F;border:6px solid var(--paper);color:var(--paper);display:grid;place-items:center;font:800 42px/1 Cond}
+.view.c{-webkit-mask:linear-gradient(100deg,#0000 26%,#000 62%)}
+</style><body><script src="icons.js"></script><script src="lib.js"></script>
+<script>sky("12102B","2C2355","6B3B70","2A1C44",3.1,.13)</script>
+<div class="view c"><div class="plane"><div class="city"></div></div></div><div class="view"><div class="plane" id="pl"></div></div><p class="note">© OpenStreetMap</p>
+<script src="kyiv-2026-12-26.js"></script><script>
+// Координати подій справжні: мапа сайту 2200×2200, масштаб 13 (site/js/evening.js, spot).
+const W=512*2**13,mer=a=>Math.log(Math.tan(Math.PI/4+a*Math.PI/360))/(2*Math.PI),X=780,Y=655,w=640,h=1180;
+const pl=document.getElementById('pl');pl.style.cssText=`--x:${X}px;--y:${Y}px;--w:${w}px;--h:${h}px`;
+pl.append($(`<div class="ph"><i class="sh"></i>${[0,8,16,24,32].map(z=>`<i style="transform:translateZ(${z}px)"></i>`).join('')}<div style="position:absolute;inset:0;transform:translateZ(34px)"><div class="scr"><div class="m"></div><div class="gl"></div><div class="isl"></div></div></div></div>`));
+const st=[];for(const[lo,la,c]of EV){const x=1100+(lo-30.5234)/360*W,y=1100-(mer(la)-mer(50.4501))*W;const s=st.find(s=>Math.hypot(s.x-x,s.y-y)<118);s?s.l.push(c):st.push({x,y,l:[c]})}
+// спершу стоси, потім обрізка екраном: число на мітці повне
+for(const s of st.filter(({x,y})=>x>X+80&&x<X+w-80&&y>Y+130&&y<Y+h-90).sort((a,b)=>a.y-b.y)){const u=[...new Set(s.l)],g=u[0];pl.append($(`<div class="pin g-${g}" style="left:${s.x}px;top:${s.y}px;transform:translateZ(36px)"><div class="glow"></div><div class="up">${s.l.length>1?`<div class="t b1 g-${u[1]||g}"></div><div class="t b2 g-${u[2]||g}"></div><div class="t"><span class="n">${s.l.length}</span></div>`:`<div class="t">${ico(g=='cinema'?'art':g)}</div>`}</div></div>`))}
+finish('Те саме місто,<br>тільки <em>видно</em>,<br>куди піти','мапа подій міста');
+</script>

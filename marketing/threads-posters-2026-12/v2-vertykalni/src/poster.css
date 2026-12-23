@@ -1,0 +1,28 @@
+@font-face{font-family:Disp;src:url(../../../../site/fonts/source-serif-4-display.woff2)}
+@font-face{font-family:Cond;font-weight:700;src:url(../../../../site/fonts/sofia-sans-condensed-700.woff2)}
+@font-face{font-family:Cond;font-weight:800;src:url(../../../../site/fonts/sofia-sans-condensed-800.woff2)}
+@font-face{font-family:X;src:url(../../../../site/fonts/sofia-sans-extra-condensed-800.woff2)}
+@font-face{font-family:Txt;font-weight:500;src:url(../../../../site/fonts/inter-latin-500-normal.woff2)}
+@font-face{font-family:Txt;font-weight:500;src:url(../../../../site/fonts/inter-cyrillic-500-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+:root{--paper:#FBF4E8;--ink:#17121F;--sun:#F6CB45}
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1350px;position:relative;overflow:hidden;background:#15132F;color:var(--paper);-webkit-font-smoothing:antialiased}
+body>svg:first-child{position:absolute;width:0;height:0}
+#sky{position:absolute;inset:0;width:1080px;height:1350px}
+h1{position:absolute;left:72px;top:72px;z-index:9;font:400 132px/.98 Disp;letter-spacing:-.028em;white-space:nowrap}
+h1 em{font:800 1.06em/.8 Cond;letter-spacing:-.025em;color:var(--sun)}
+.foot{position:absolute;left:72px;right:72px;bottom:64px;z-index:9;display:flex;align-items:center;justify-content:space-between;font:800 50px/1 Cond;letter-spacing:-.01em}
+.foot span{display:flex;align-items:center;gap:14px}.foot svg{width:38px;height:46px}
+.foot small{font:700 31px/1 Cond;letter-spacing:0;opacity:.86}
+.grain{position:absolute;inset:0;z-index:20;opacity:.16;mix-blend-mode:overlay;pointer-events:none}
+.g-art{--g:#E5487E;--gf:#140F1F}.g-music{--g:#7656E0;--gf:#FFF8EE}.g-comedy{--g:#F2C23A;--gf:#140F1F}.g-kids{--g:#2BAFA3;--gf:#140F1F}.g-social{--g:#EE7440;--gf:#140F1F}.g-games{--g:#3A60D6;--gf:#FFF8EE}.g-food{--g:#F0953A;--gf:#140F1F}.g-sport{--g:#2BAA8E;--gf:#140F1F}.g-cinema{--g:#A55AD6;--gf:#140F1F}
+/* Квиток застосунку: корінець із годиною, перфорація з двома вирізами, лице */
+.tk{position:absolute;width:760px;height:300px;color:var(--ink);filter:drop-shadow(0 34px 44px rgb(20 8 40/.45))}
+.tk>div{position:absolute;inset:0;display:flex;border-radius:38px;overflow:hidden;background:linear-gradient(100deg,#EADFCB 31%,#FBF4E8 46%);
+ -webkit-mask:radial-gradient(circle 21px at 236px 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 21px at 236px 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+.tk .s{width:236px;background:linear-gradient(160deg,color-mix(in srgb,var(--g),#fff 12%),var(--g) 45%,color-mix(in srgb,var(--g),#000 9%));color:var(--gf);display:grid;place-content:center;justify-items:center;gap:16px;border-right:6px dotted rgb(20 14 30/.5)}
+.tk .s b{font:400 100px/.8 X;letter-spacing:-.01em}.tk .s i{font:700 31px/1 Cond}
+.tk .f{flex:1;padding:34px 34px 34px 40px;display:flex;flex-direction:column}
+.tk .f i{font:700 29px/1 Cond;color:#6B6154}.tk .f b{margin-top:14px;font:700 57px/1 Cond;letter-spacing:-.015em}.tk .f u{margin-top:auto;font:500 27px/1.2 Txt;color:#5C5547;text-decoration:none;letter-spacing:-.01em}
+/* На світлому низі неба (захід сонця) підпис чорнильний: паперовий не тримає контрасту */
+.lit .foot{color:var(--ink)}.lit .foot small{opacity:1}

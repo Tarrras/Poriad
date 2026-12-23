@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="poster.css">
+<style>
+.half{position:absolute;width:560px;height:560px;color:var(--ink);filter:drop-shadow(0 40px 54px rgb(18 6 40/.5))}
+.half>div{position:absolute;inset:0;padding:52px 56px;display:flex;flex-direction:column;align-items:flex-start}
+.l>div{background:linear-gradient(150deg,#FFDc6e,#F2C23A 55%,#dda71f);border-radius:54px 0 0 54px;-webkit-mask:radial-gradient(circle 11px at 100% 19px,#0000 97%,#000) 0 0/100% 37.34px}
+.r>div{background:linear-gradient(120deg,#EFE5D3,#FBF4E8 40%);border-radius:0 54px 54px 0;padding-left:64px;-webkit-mask:radial-gradient(circle 11px at 0 19px,#0000 97%,#000) 0 0/100% 37.34px}
+.who{display:flex;align-items:center;gap:22px;font:800 50px/1 Cond}.who i{width:124px;height:124px;border-radius:40px;display:grid;place-items:center;font:800 68px/1 Cond;color:#FFF8EE}
+.half b{margin-top:auto;font:800 112px/.9 Cond;letter-spacing:-.03em}.half u{margin:24px 0 74px;font:700 40px/1 Cond;text-decoration:none;opacity:.72}
+.go{position:absolute;left:300px;top:528px;z-index:5;width:536px;height:136px;border-radius:44px;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;gap:24px;font:800 60px/1 Cond;box-shadow:0 26px 60px rgb(10 4 26/.6),inset 0 2px 0 #ffffff24}
+.go svg{width:62px;height:62px}
+</style><body ><script src="icons.js"></script><script src="lib.js"></script>
+<script>
+sky("1B1840","4A2F70","B0557A","F0956A",.6,.14);
+const two=document.body.appendChild($('<div style="position:absolute;left:712px;top:160px;transform-origin:0 0;transform:scale(.88)"></div>'));
+two.append($(`<div class="half l" style="left:0;top:46px;transform:rotate(-7deg)"><div><p class="who"><i style="background:#17121F">Я</i></p><b>Підпільний</b><u>субота, 19:00</u></div></div>`),
+$(`<div class="half r" style="left:562px;top:0;transform:rotate(5deg)"><div><p class="who"><i style="background:linear-gradient(150deg,#ff9a6b,#E05A2B)">О</i>Оля</p><b>стендап</b><u>теж шукає компанію</u></div></div>`),
+$(`<div class="go">${ico('people')}Піти разом</div>`));document.body.append($('<p class="note">Імена для прикладу</p>'));
+finish('Нема з ким<br>піти?<br><em>Знайдеться</em>','компанія на будь-яку подію');
+</script>

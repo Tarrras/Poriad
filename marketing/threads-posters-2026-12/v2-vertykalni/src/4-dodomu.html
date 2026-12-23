@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="poster.css">
+<style>
+.view{position:absolute;inset:0;perspective:1500px;perspective-origin:50% 40%;-webkit-mask:linear-gradient(#0000 50%,#000 74%,#000 80%,#0000 94%)}
+.city{position:absolute;left:-560px;top:-60px;width:2200px;height:2200px;transform:rotateX(66deg) rotateZ(-22deg);background:url(../../../../site/img/night/kyiv.webp);filter:brightness(.8)}
+#d{position:absolute;inset:0;z-index:3}
+.n{position:absolute;z-index:4;left:0;right:0;top:664px;text-align:center;font:400 330px/.8 X;letter-spacing:-.02em}.n small{font:800 118px/1 Cond;letter-spacing:-.02em;margin-left:18px}
+.c{position:absolute;z-index:4;left:0;right:0;top:968px;text-align:center;font:700 47px/1.12 Cond}
+.osm{position:absolute;right:20px;top:46%;z-index:9;font:500 15px/1 Txt;writing-mode:vertical-rl;opacity:.42}
+text{font:700 40px Cond;fill:#FBF4E8}
+</style><body><script src="icons.js"></script><script src="lib.js"></script>
+<script>
+sky("070915","0F132B","1D2450","3A3566",2.2,.05);
+const cx=540,cy=842,R=372,pt=(h,r=R)=>{const a=(135+(h-19)*45)*Math.PI/180;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]},arc=(a,b)=>{const p=pt(a),q=pt(b);return`M${p}A${R} ${R} 0 ${(b-a)*45>180?1:0} 1 ${q}`};
+let o='';for(let h=19;h<=25;h+=.25){const[x,y]=pt(h,R-(h%1?46:46)),[u,v]=pt(h,R-(h%1?56:68));o+=`<path d="M${x} ${y}L${u} ${v}" stroke="#FBF4E8" stroke-width="${h%1?2.500:5}" stroke-linecap="round" opacity="${h%1?.3:.75}"/>`}
+const L=(h,t,dx,dy,an)=>{const[x,y]=pt(h,R+58);return`<text x="${x+dx}" y="${y+dy}" text-anchor="${an}">${t}</text>`};
+document.body.append($('<div class="view"><div class="city"></div></div>'),$(`<svg id="d" viewBox="0 0 1080 1350"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#A9F0C8"/><stop offset="1" stop-color="#3DB58A"/></linearGradient><filter id="b" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1350"><feGaussianBlur stdDeviation="26"/></filter></defs>
+<path d="${arc(21,25)}" fill="none" stroke="#3DB58A" stroke-width="58" opacity=".5" filter="url(#b)"/><path d="${arc(19,21)}" fill="none" stroke="#F6CB45" stroke-width="58" opacity=".35" filter="url(#b)"/>
+<path d="${arc(21.17,25)}" fill="none" stroke="url(#g)" stroke-width="58" stroke-linecap="round"/><path d="${arc(19,20.83)}" fill="none" stroke="#F6CB45" stroke-width="58" stroke-linecap="round"/>${o}
+${L(19,'19:00',-6,46,'end')}${L(21,'21:00',-2,4,'end')}${L(25,'01:00',6,46,'start')}</svg>`),
+$('<p class="n">4<small>год</small></p>'),$('<p class="c">від кінця стендапу<br>до комендантської</p>'),$('<p class="osm">© OpenStreetMap</p>'));
+finish('Комендантська?<br>Додому <em>вчасно</em>','запас часу видно одразу');
+</script>

@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="poster.css">
+<style>
+.seat{position:absolute;width:164px;height:164px;margin:-82px;border-radius:54px;display:grid;place-items:center;font:800 88px/1 Cond;color:#FFF8EE;z-index:4;box-shadow:0 26px 44px rgb(40 8 40/.38),inset 0 3px 0 #ffffff40}
+.seat.e{background:rgb(251 244 232/.12);box-shadow:none;border:6px dashed rgb(251 244 232/.85);font-size:104px;font-weight:700}
+#o{position:absolute;inset:0}
+.pass{position:absolute;z-index:5;width:356px;height:372px;transform:rotate(-4deg) scale(.88);filter:drop-shadow(0 34px 40px rgb(30 6 40/.45))}
+.pass>div{position:absolute;inset:0;border-radius:46px;overflow:hidden;background:var(--paper);-webkit-mask:radial-gradient(circle 19px at 0 206px,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 19px at 100% 206px,#0000 97%,#000) right/51% 100% no-repeat}
+.pass p{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+.top{height:206px;background:linear-gradient(160deg,#5b7be6,#3A60D6 50%,#3355bf);color:#FFF8EE;border-bottom:6px dotted rgb(20 14 30/.5)}.top b{font:400 124px/.8 X}.top i{font:700 42px/1 Cond;color:#FFF8EE}
+.low{height:166px;color:var(--ink)}.low b{font:800 72px/.9 Cond;letter-spacing:-.02em}.low i{font:700 40px/1 Cond;margin-top:-6px;color:#6B6154}
+</style><body><script src="icons.js"></script><script src="lib.js"></script>
+<script>
+sky("1D1638","5B2F5E","C9604F","FFB763",1.4,.16);
+const cx=1182,cy=450,RX=302,RY=306;
+document.body.append($(`<svg id="o" viewBox="0 0 1600 900"><ellipse cx="${cx}" cy="${cy}" rx="${RX}" ry="${RY}" fill="#fff" fill-opacity=".07" stroke="#FBF4E8" stroke-opacity=".5" stroke-width="4"/></svg>`));
+[['О','#ff9a6b,#E05A2B'],['М','#6f8ff5,#2F52C0'],['Т','#a78bff,#6442D6'],['+'],['Д','#57d3c5,#1F9488'],['+']].forEach(([t,c],i)=>{const a=(-120+i*60)*Math.PI/180;
+ document.body.append($(`<div class="seat${c?'':' e'}" style="left:${cx+RX*Math.cos(a)}px;top:${cy+RY*Math.sin(a)}px;${c?`background:linear-gradient(150deg,${c})`:''}">${t}</div>`))});
+document.body.append($('<p class="note">Зустріч для прикладу</p>'),$(`<div class="pass" style="left:${cx-178}px;top:${cy-186}px"><div><p class="top"><b>19:00</b><i>п’ятниця</i></p><p class="low"><b>Настолки</b><i>ще 2 місця</i></p></div></div>`));
+finish('Є ідея<br>на вечір?<br><em>Зберіть</em> своїх','ваша зустріч на мапі міста');
+</script>

@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="poster.css">
+<style>
+</style><body><script src="icons.js"></script><script src="lib.js"></script>
+<script>
+sky("2B1E4F","8A3F6B","EE7B4E","FFC46B",0,.3);
+// Справжні київські події, що йдуть і в січні (prod, 23.12): дат на квитках нема, тож постер живе довше за один вікенд.
+const T=[['kids','Дітям','Снігова Королева','Театр ляльок','13:00','неділя',1262,20,.42,12,3.6],['comedy','Стендап','Підпільний стендап','Underground Standup Club','19:00','субота',704,80,.52,-9,1.4],
+['games','Ігри','PubQuiz','Urban Grill Meat & Cider','14:00','субота',1044,180,.72,7,0],['music','Музика','Disco Party','Caribbean Club','18:30','субота',680,484,.82,-6,0],
+['art','Театр','Багато галасу<br>з нічого','Центр культури і мистецтв','18:00','субота',892,590,.97,4,0]];
+for(const[g,c,t,p,h,d,x,y,k,r,b]of T)document.body.append($(ticket(g,c,t,p,h,d,`left:${x}px;top:${y}px;transform-origin:0 0;transform:rotate(${r}deg) scale(${k});${b?`filter:blur(${b/k}px) drop-shadow(0 20px 30px rgb(40 8 40/.35))`:''}`)));
+finish('На вихідні<br>вже <em>є куди</em>','афіша Києва на мапі');
+</script>
