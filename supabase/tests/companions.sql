@@ -123,6 +123,17 @@ do $$ begin
  assert (select count(*) from public.events where companion_of=current_setting('test.parent')::uuid)=2, 'refusals created nothing';
 end $$;
 
+-- Назва афіші зі своїми лапками: внутрішні — „…“, примітка людини — як написала; прихованість — від батька.
+do $$ declare p public.events; e public.events; v_id uuid; begin
+ select * into p from public.events where id=current_setting('test.past')::uuid;
+ p.title := '«Культ» — вечір'; p.link_only := true;
+ v_id := private.insert_companion(current_setting('test.host')::uuid,p,p.starts_at,'Біля «Дна»',4);
+ select * into e from public.events where id=v_id;
+ assert e.title='Йдемо разом: «Культ» — вечір', 'title keeps its quotes';
+ assert e.description='Йдемо разом на «„Культ“ — вечір». Збір: Біля «Дна»', e.description;
+ assert e.link_only, 'link_only inherited';
+end $$;
+
 -- Батько приховано — картки теж.
 update public.events set status='hidden' where id=current_setting('test.parent')::uuid;
 set local role anon;
