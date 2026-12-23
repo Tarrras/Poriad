@@ -1,4 +1,4 @@
-"""Згода, межі й перетворення чернеток радара на JSON-LD (radar.py)."""
+"""Межі й перетворення чернеток радара на JSON-LD (radar.py)."""
 import datetime as dt
 import json
 import pathlib
@@ -29,7 +29,7 @@ class RadarTests(unittest.TestCase):
                                "day": "2026-12-04", "starts_at": "2026-12-04T19:00", "place": "Бар"},
                       "bar/1": {"extracted": "2026-11-28", "account": "bar", "post": "https://www.instagram.com/p/10/", "title": "Настолки",
                                 "day": "2026-12-03", "starts_at": "2026-12-03T18:00", "place": "Бар, вул. Грецька, 7",
-                                "description": "Текст поста", "category": "games"},
+                                "description": "Наш опис", "category": "games"},
                       "bar/2": {"extracted": "2026-11-20", "account": "bar", "post": "https://www.instagram.com/p/11/", "title": "Старе",
                                 "day": "2026-12-08", "starts_at": "2026-12-08T18:00", "place": "Бар"},
                       "bar/3": {"extracted": "2026-11-20", "account": "bar", "post": "https://www.instagram.com/p/13/", "title": "Перевірене",
@@ -43,7 +43,8 @@ class RadarTests(unittest.TestCase):
         raw, report = radar.collect(f.name, "Одеса", now)
         pathlib.Path(f.name).unlink()
         assert [r["name"] for r in raw] == ["Квіз", "Йога", "Без згоди", "Настолки", "Перевірене"], raw
-        assert raw[3]["description"] == "", "без згоди — лише факти"
+        assert raw[3]["description"] == "Наш опис", "опис чернетки — наш текст, згода йому не потрібна"
+        assert raw[4]["description"] == "", "чернетка без опису"
         assert raw[0]["location"] == {"@type": "Place", "name": "Реберня",
                                       "address": {"streetAddress": "вул. Дерибасівська, 20", "addressLocality": "Одеса"}}
         assert raw[0]["offers"] == {"price": "300", "priceCurrency": "UAH"}

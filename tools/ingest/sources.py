@@ -337,7 +337,7 @@ SOURCES: list[Source] = [
         licence="agreed",
         tz_policy="force_local",
         adapter="radar",
-        note="Акаунти з consent і публічні точки без згоди (лише факти). Скіл organizers, docs/event-ingestion.md.",
+        note="Усі акаунти радара без optout: факти й опис нашими словами. Скіл organizers, docs/event-ingestion.md.",
     ),
 ]
 
