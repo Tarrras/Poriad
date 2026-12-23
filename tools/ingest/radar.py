@@ -1,7 +1,7 @@
 """Події з Instagram закладів, клубів і спільнот міста (marketing/radar/<місто>.json).
 
-Чернетки подій пише скіл organizer-radar. З 21.12 (рішення Тараса) беремо все, що знайшов радар: від акаунтів з
-`consent` — з описом, від решти — лише факти: назва, час, місце, ціна, посилання на пост. Акаунт з `optout` не беремо
+Чернетки подій пише скіл organizer-radar. З 21.12 (рішення Тараса) беремо все, що знайшов радар: назва, час, місце,
+ціна, посилання на пост, а з 23.12 — і опис: у чернетці він наш, а не текст поста. Акаунт з `optout` не беремо
 зовсім. Решту пайплайну (геокодер, дублікати з афішами, якість, SQL) вони проходять, як будь-яка афіша.
 """
 from __future__ import annotations
@@ -177,12 +177,11 @@ def collect(path: str, city: str, now: dt.datetime | None = None,
     for key, event in ready.items():
         if key in dupes:
             continue
-        consent = bool((accounts.get(event["account"]) or {}).get("consent"))
         name, street = _place(event["place"], city)
         item = {"@type": "Event", "name": event["title"], "startDate": event["starts_at"],
                 "endDate": event.get("ends_at"), "url": event["post"],
-                # Опис — текст організатора: без згоди лише факти (docs/event-ingestion.md §8).
-                "description": (event.get("description") or "") if consent else "",
+                # Лише наші слова, не підпис поста: він під авторським правом (docs/event-ingestion.md §8, п. 9).
+                "description": event.get("description") or "",
                 "location": {"@type": "Place", "name": name,
                              "address": {"streetAddress": street, "addressLocality": city}},
                 "_poruch_category": event.get("category")}
