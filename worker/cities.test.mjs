@@ -154,6 +154,9 @@ assert.ok(quiet.includes('content="noindex, follow"') && quiet.includes("Пок�
 assert.equal((await go("/afisha/lviv/teatr-franka")).status, 404, "майданчик — лише у своєму місті");
 const atFranka = eventPage({ ...base, city: "Київ", place_id: franka }, now);
 assert.ok(/<a class="card-row" href="\/afisha\/kyiv\/teatr-franka">.*?уся афіша<\/small>/.test(atFranka) && atFranka.includes('id="card-place-title">Театр Франка</h2>') && !eventPage(base, now).includes("уся афіша"));
+// Назва місця в картці — та сама, що в застосунку й шторці афіші (з бази), а не пошукова зі словника майданчиків.
+const named = eventPage({ ...base, city: "Київ", place_id: franka, place_name: "Театр імені Івана Франка" }, now);
+assert.ok(named.includes('id="card-place-title">Театр імені Івана Франка</h2>') && !named.includes(">Театр Франка<") && named.includes('href="/afisha/kyiv/teatr-franka"'));
 
 // Свята: розділи живуть з 15.11 до 8.01; «Свята» й «Новорічні вистави» — за назвою, «31 грудня» — за вікном.
 assert.equal(holidayEnd(new Date("2026-11-14T12:00:00Z")), null);

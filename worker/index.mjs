@@ -386,7 +386,7 @@ export function eventPage(e, now, shelters = [], invite = null) {
   const near = live ? nearWords(shelters) : "";
   // Скасована онлайн-подія лишає розмову про повернення.
   const askable = !listed && (live || (cancelled && e.pay_online && !past)) && UUID.test(e.organizer_id ?? "");
-  const card = eventCard({ ...e, place_name: venue?.name ?? e.place_name }, { now, past, cancelled, live, near, groups: groups.length, sellers: sellers.length ? sellers : [e.source_name].filter(Boolean),
+  const card = eventCard({ ...e, place_name: e.place_name || venue?.name }, { now, past, cancelled, live, near, groups: groups.length, sellers: sellers.length ? sellers : [e.source_name].filter(Boolean),
     ask: `${askable ? cardRow({ icon: "chat", title: "Запитати організатора", tag: "button", attrs: "data-ask" }) : ""}${listed ? "" : cardRow({ icon: "link", title: "Скопіювати посилання", tag: "button", attrs: "data-copy-link hidden", end: "" })}` });
   const stamp = cancelled ? card.stamp : past ? null : withdrawn ? [STATE_WORDS[state]] : moved ? ["Перенесено"] : card.stamp;
   const tickets = imported && !past && (live ? liveOffers : offers).length > 0;
@@ -549,7 +549,7 @@ function placeSheet({ e, category, venue, place, locked, live, shelters, now }) 
     e.place_id ? cardRow({ icon: "bell", title: "Скажемо, коли тут з’явиться щось нове", end: `<button class="act" type="button" data-lock="follow">Стежити</button>` }) : "",
     venue ? cardRow({ icon: "calendar", title: "Ще в цьому місці", sub: "уся афіша", tag: "a", attrs: `href="${here(venue.city, venue.slug)}"` }) : "",
   ];
-  const name = venue?.name ?? e.place_name ?? (locked ? "" : street(e));
+  const name = e.place_name || venue?.name || (locked ? "" : street(e));
   return cardSheet({ id: "card-place", category, title: esc(name || e.city || "Місце"), note: locked ? `<span data-address-hidden>${esc(lockedAddressText(e))}</span>` : place !== name ? esc(place) : "",
     body: `${locked ? "" : `<div class="card-map" data-lat="${Number(e.latitude)}" data-lng="${Number(e.longitude)}" hidden></div>`}
       <div class="card-go">${locked ? `<a class="btn primary" data-route hidden rel="noopener">Маршрут</a>` : `<a class="btn primary" href="https://www.google.com/maps/dir/?api=1&destination=${at}" rel="noopener">Маршрут</a>
