@@ -175,7 +175,7 @@ assert.equal(sourceNote({ origin: "import", source_name: "Instagram", canonical_
   // Вихід із кадру веде до справжнього розділу, а boot.js і film.js знають, яка це сторінка.
   for (const [html, name] of [[page, "home"], [read("organizatoram.html"), "org"]]) {
     const to = html.match(/href="#(\w+)" data-leap/)?.[1];
-    assert.ok(to && html.includes(`id="${to}" tabindex="-1"`) && html.includes("data-replay") && html.includes(`data-page="${name}"`), name);
+    assert.ok(to && html.includes(`id="${to}" tabindex="-1"`) && html.includes(name === "org" ? "data-play" : "data-replay") && html.includes(`data-page="${name}"`), name);
   }
   for (const { slug } of CITIES) for (const size of ["", "-560"]) assert.ok(existsSync(new URL(`../site/img/night/${slug}${size}.webp`, import.meta.url)), slug + size);
   const now = new Date("2026-12-22T21:30:00+02:00"), at = (id, startsAt, tz) => ({ id, startsAt, tz, category: "social", title: id });
@@ -203,6 +203,9 @@ assert.equal(sourceNote({ origin: "import", source_name: "Instagram", canonical_
   }
   assert.deepEqual([later("19:00"), later("23:45")], ["19:30", "00:15"]);
   assert.ok(ahead(10).length === 12 && ahead(10)[0] === 10 && ahead(7).every((x, i, all) => !i || x <= all[i - 1]));
+  // Перший екран обіцяє прибрати хаос; у кожному заголовку виділене щонайбільше одне слово.
+  assert.ok(/<h1>.*<em data-mess>хаос<\/em>.*<\/h1>/.test(page) && page.includes("data-play") && /<button class="cta" type="submit">/.test(page));
+  for (const [, h] of page.matchAll(/<h[12][^>]*>(.*?)<\/h[12]>/g)) assert.ok((h.match(/<em/g) ?? []).length <= 1, h);
   const ids = [...page.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(new Set(ids).size, ids.length, "двічі той самий id");
 }

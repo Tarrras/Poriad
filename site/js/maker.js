@@ -1,9 +1,9 @@
 // Створити подію на сторінці (головна й «Організаторам»): людина описує подію реченням і одразу бачить сторінку, яку
 // відкриє гість. Нічого не шлемо: речення лишається в браузері, поля розбирає js/announce.js. «Перевірити й
 // опублікувати» кладе чернетку туди, де її чекає редактор кабінету, і веде в нього; входити там треба лише на публікації.
-import { CATEGORIES, plural, track } from "./poriad.js?v=52";
-import { parseEvent, seedDraft, isLong } from "./announce.js?v=52";
-import { scene, still } from "./live.js?v=52";
+import { CATEGORIES, plural, track } from "./poriad.js?v=53";
+import { parseEvent, seedDraft, isLong } from "./announce.js?v=53";
+import { scene, still } from "./live.js?v=53";
 
 // Чернетка й файли — ключі kabinet.js (`DRAFT`, `FILES`); текст довгого анонсу кабінет забирає звідси сам.
 const DRAFT = "poriad.kabinet.draft", FILES = "poriad.kabinet", ANNOUNCE = "poriad.kabinet.announce", TEXT = "poriad.maker";
@@ -24,7 +24,7 @@ export function maker({ from, city, seen = () => {} }) {
   const form = document.querySelector("[data-maker]"), field = form.elements.text, page = document.querySelector("[data-pv]");
   const $ = (name) => page.querySelector(`[data-pv-${name}]`);
   const ticket = page.querySelector(".pv-tk"), error = form.querySelector("[data-mk-error]"), kinds = form.querySelector("[data-mk-kinds]");
-  const submit = form.querySelector("[type=submit]"), waiting = form.querySelector("[data-mk-draft]"), GO = submit.textContent;
+  const submit = form.querySelector("[type=submit]"), waiting = form.querySelector("[data-mk-draft]"), GO = submit.innerHTML;
 
   let saved = null;
   try { saved = JSON.parse(store.get(DRAFT)); } catch { /* зіпсований запис */ }
@@ -84,7 +84,7 @@ export function maker({ from, city, seen = () => {} }) {
     store.set(TEXT, text);
     error.textContent = "";
     waiting.hidden = !(saved && text);
-    submit.textContent = saved ? (text ? "Замінити чернетку" : "Продовжити чернетку") : GO;
+    submit.innerHTML = saved ? (text ? "Замінити чернетку" : "Продовжити чернетку") : GO;
     for (const b of kinds.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.text === text));
     if (text) paint(parseEvent(field.value), "Збираєте ви");
     else if (saved) paint(fromDraft(saved), "Ваша чернетка");

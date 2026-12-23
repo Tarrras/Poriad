@@ -2,9 +2,9 @@
 // (js/sky.js), камера, телефон, квитки й мітки стоять у спільному 3D-просторі `.world` і переходять зі сцени в сцену без
 // склейок. Пози — таблиці keys нижче: [момент, поза]; між ними інтерполяція, відсутнє поле лишається з попередньої пози.
 // Дрібні події всередині сцен (натиск, сповіщення) вмикає cue() класом, рух у них — у film.css.
-import { track } from "./poriad.js?v=52";
-import { $, $$, calm } from "./week.js?v=52";
-import { sky } from "./sky.js?v=52";
+import { track } from "./poriad.js?v=53";
+import { $, $$, calm } from "./week.js?v=53";
+import { sky } from "./sky.js?v=53";
 
 const film = $("[data-film]"), set = $("[data-set]"), world = $("[data-world]");
 /** Скільки часу `s` триває весь кадр. Скільки для цього гортати, каже висота .film у film.css. */
@@ -127,11 +127,12 @@ function leave() {
     const to = $(click.currentTarget.getAttribute("href")), go = () => { to.scrollIntoView({ behavior: "instant" }); to.focus({ preventScroll: true }); follow(); s = goal; };
     if (document.startViewTransition && !calm) document.startViewTransition(go); else go();
   });
-  $("[data-replay]").addEventListener("click", () => {
+  for (const b of $$("[data-replay], [data-play]")) b.addEventListener("click", () => {
     root.remove("brief");
     try { sessionStorage.removeItem(SEEN); } catch { /* приватне вікно */ }
     layout();
-    scrollTo({ top: film.offsetTop + (film.offsetHeight - vh) * 1.5 / LONG, behavior: calm ? "instant" : "smooth" });
+    if ("play" in b.dataset && !calm) play();
+    else scrollTo({ top: at(1.5), behavior: calm ? "instant" : "smooth" });
   });
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) return;
@@ -139,6 +140,22 @@ function leave() {
     if (line !== told) track("web_film", props);
     told = line;
   });
+}
+
+const at = (s) => film.offsetTop + (film.offsetHeight - vh) * s / LONG;
+/** Кадр грає сам, як відео, приблизно три секунди на сцену. Дотик, коліщатко чи клавіша одразу віддають прокрутку людині. */
+function play() {
+  const hand = new AbortController(), end = at(10.2);
+  for (const e of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(e, () => hand.abort(), { passive: true, signal: hand.signal });
+  let y = scrollY, was = 0;
+  const step = (now) => {
+    if (hand.signal.aborted) return;
+    if (was) y += Math.min(.05, (now - was) / 1000) * (end - at(0)) / 10.2 * .42;
+    was = now;
+    scrollTo({ top: Math.min(y, end), behavior: "instant" });
+    if (y < end) requestAnimationFrame(step); else hand.abort();
+  };
+  requestAnimationFrame(step);
 }
 
 /** Слова заголовка виїжджають з-під рядка одне за одним. */

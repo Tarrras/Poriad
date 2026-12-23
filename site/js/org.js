@@ -1,12 +1,12 @@
 // «Організаторам» (docs/design-live.md, «Одна подія»): подію можна створити на першому екрані (js/maker.js), а далі та сама подія
 // проходить увесь шлях у кадрі js/hall.js. Нижче — вона ж серед справжньої програми міста.
-import { cityOf, CATEGORIES, CITIES, displayTitle, esc, timeOf } from "./poriad.js?v=52";
-import { ensureCards, reveal } from "./ui.js?v=52";
-import { maker } from "./maker.js?v=52";
-import { tonight, programRows, weekOf } from "./program.js?v=52";
-import { ringOf, ticket } from "./evening.js?v=52";
-import { startHall, setCity, dress, onBuild } from "./hall.js?v=52";
-import { $, $$, slides, state, cityIndex, cityPicker, markCity } from "./week.js?v=52";
+import { cityOf, CATEGORIES, CITIES, displayTitle, esc, timeOf } from "./poriad.js?v=53";
+import { ensureCards, reveal } from "./ui.js?v=53";
+import { maker } from "./maker.js?v=53";
+import { tonight, programRows, weekOf } from "./program.js?v=53";
+import { ringOf, ticket } from "./evening.js?v=53";
+import { startHall, setCity, dress, onBuild } from "./hall.js?v=53";
+import { $, $$, slides, state, cityIndex, cityPicker, markCity } from "./week.js?v=53";
 
 reveal();
 slides();

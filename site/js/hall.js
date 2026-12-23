@@ -1,11 +1,11 @@
 // Сцени «Організаторам» (docs/design-live.md, «Одна подія»), рушій — js/film.js. Подія, яку людина описує в полі, стоїть посеред
 // кола місць і проходить увесь свій шлях: посилання в чаті, запис, повне коло, черга, лист про зміну, мапа міста, наступні дати.
 // Гості вигадані, і підпис про це стоїть у кадрі. Мапа й мітки на ній — справжня афіша міста.
-import { CATEGORIES, displayTitle, plural } from "./poriad.js?v=52";
-import { icon } from "./ui.js?v=52";
-import { $, $$, calm } from "./week.js?v=52";
-import { start, pose, cue, each, clearFilm, css, tall } from "./film.js?v=52";
-import { el, shell, lerp, clamp, ringPose, stacks, pin, card } from "./evening.js?v=52";
+import { CATEGORIES, displayTitle, plural } from "./poriad.js?v=53";
+import { icon } from "./ui.js?v=53";
+import { $, $$, calm } from "./week.js?v=53";
+import { start, pose, cue, each, clearFilm, css, tall } from "./film.js?v=53";
+import { el, shell, lerp, clamp, ringPose, stacks, pin, card } from "./evening.js?v=53";
 
 // ---- Небо: доба подій — світанок, день, вечір зустрічі, ніч над містом і знову світанок. [момент, зеніт, верх, обрій, світло]
 const SKY = [
@@ -16,6 +16,13 @@ const SKY = [
 const NAMES = "Оля Макс Ірина Дмитро Аня Тимур Лєна Вова Соня Юля Ігор Катя Назар Віка Олег Марта Данило Ліза Антон Зоя Роман Інна Артем Рита Павло Ніна Степан Єва Богдан Ада Влад Тая Марко Настя Юра Поліна Гліб Леся Захар Мія".split(" ");
 const HUES = ["art", "music", "comedy", "social", "sport", "games", "kids", "tours", "food", "outdoors", "conference"];
 const world = $("[data-world]"), slab = $("[data-slab]");
+// Перший кадр: розсип повідомлень довкола події, далі кожне сідає в коло гостем, а криві літери «хаосу» стають у рядок.
+// Грає раз за відвідини, від першого показаного кадру; перебудова сцени (інша місткість) його не починає знову.
+const SAY = ["Я буду!", "Можна +1?", "О котрій?", "Є ще місця?", "Запишіть мене", "А де це?", "Скільки коштує?", "Я теж іду"];
+const MESS = [[[-196, -300, -7], [214, -346, 6], [-238, -150, 5], [236, -196, -8], [222, -40, 7], [-214, 8, -6], [20, -196, -5], [-30, -14, 6]],
+  [[-112, -196, -7], [112, -204, 6], [-128, -128, 5], [122, -126, -8], [112, -44, 7], [-120, -52, -6], [10, -150, -5], [-6, 6, 6]]];
+const HOLD = 1.7, GAP = .24, FLY = .75;
+let since = 0;
 
 let cap = 10, first = null, city = null, map = null, hall = null, dates = null, plane = null;
 /** Місць у колі стільки, скільки в події, але не більше сорока: далі облич уже не видно, лишається число. */
@@ -82,7 +89,12 @@ export function dress(e, where) {
   for (const n of $$(".mp strong")) { n.classList.toggle("mid", title.length > 14 || /\S{9}/.test(title)); n.classList.toggle("long", title.length > 34 || /\S{14}/.test(title)); }
 }
 
-export const startHall = () => start(SKY, build);
+export function startHall() {
+  const word = $("[data-mess]"), title = word.closest("h1");
+  title.setAttribute("aria-label", title.textContent.replace(/\s+/g, " ").trim()); // читач екрана не має вимовляти слово по літерах
+  word.innerHTML = [...word.textContent].map((c) => `<i>${c}</i>`).join("");
+  start(SKY, build);
+}
 /** Афіша міста готова: під подією лягає його мапа. */
 export function setCity(week, to) { city = to; map = week; build(); }
 
@@ -91,7 +103,7 @@ function build() {
   const n = seatsOf(cap), order = filling(n), T = tall;
   world.querySelectorAll(":scope > :not([data-slab])").forEach((x) => x.remove());
   const group = (cls, html) => el(`<div class="orbit ${cls}" aria-hidden="true">${html}</div>`);
-  hall = group("hall", `<i class="floor"></i>${order.map(() => '<i class="hole"></i>').join("")}${order.map((_, i) => token(NAMES[i], HUES[i % HUES.length])).join("")}${token("Софія", "comedy")}${token("Денис", "kids")}`);
+  hall = group("hall", `<i class="floor"></i>${order.map(() => '<i class="hole"></i>').join("")}${order.map((_, i) => token(NAMES[i], HUES[i % HUES.length])).join("")}${token("Софія", "comedy")}${token("Денис", "kids")}${SAY.map((t) => `<p class="say">${t}</p>`).join("")}`);
   const post = group("post", order.map(() => `<i class="ml"><svg viewBox="0 0 64 44"><path d="M3 5l29 21L61 5"/></svg></i>`).join(""));
   const ph = shell(chat + page), so = shell(story), bi = shell(bio);
   ph.classList.add("s-chat"); so.classList.add("s-story"); bi.classList.add("s-bio");
@@ -145,7 +157,7 @@ function scenes({ n, order, post, ph, so, bi, note, free, run, all, mark }) {
   cue(slab, 3.6, 8, "busy"); cue(slab, 6.26, 8, "moved"); cue(slab, 9.4, 99, "last");
 
   // ---- Коло місць. Порожнє місце лишається на підлозі, гість прилітає й сідає на нього.
-  const holes = [...hall.querySelectorAll(".hole")], guests = [...hall.querySelectorAll(".gu")], next = guests.splice(n), floor = hall.querySelector(".floor");
+  const holes = [...hall.querySelectorAll(".hole")], guests = [...hall.querySelectorAll(".gu")], next = guests.splice(n), floor = hall.querySelector(".floor"), says = [...hall.querySelectorAll(".say")];
   const size = n > 28 ? .62 : n > 16 ? .74 : n > 11 ? .88 : 1, filled = $("[data-filled]"), live = slab.querySelector("[data-live]");
   const FROM = 3.7, SPAN = .82, landed = (i) => FROM + i / n * SPAN;
   const turn = (s) => s * .55 - 1.1;
@@ -178,13 +190,26 @@ function scenes({ n, order, post, ph, so, bi, note, free, run, all, mark }) {
     const spot = (i) => { const [w, q] = seatAt(i, n), x = Math.sin(w + a), z = Math.cos(w + a); return [p.x + x * p.R * q, p.y + z * p.R * q * p.t, z * p.R * q, x * 20]; };
     floor.style.transform = `translate3d(${p.x.toFixed(1)}px,${(p.y + 6).toFixed(1)}px,0) rotateX(${(90 - Math.atan(p.t) * 180 / Math.PI).toFixed(1)}deg) scale(${(p.R / 300 * (n > 16 ? 1.3 : 1.2)).toFixed(3)})`;
     floor.style.opacity = p.o.toFixed(2);
+    if (s < .9 && !since) since = now;
+    const t = calm ? 99 : since ? (now - since) / 1000 : 0, fly = (i) => (t - HOLD - i * GAP) / FLY;
+    if (t > HOLD + 1) document.body.classList.add("tidy");
+    says.forEach((b, i) => {
+      const f = clamp(fly(i)), e = ease(f), [mx, my, rz] = MESS[T ? 1 : 0][i], [x, y, z] = spot(order[i % n]);
+      const o = s < 1 ? clamp((t - .3 - i * .08) * 5) * (1 - clamp((f - .72) / .28)) * p.o : 0, off = o < .01;
+      if (b.off !== off) { b.off = off; b.style.display = off ? "none" : ""; }
+      if (off) return;
+      b.style.transform = `translate3d(${lerp(p.x + mx, x, e).toFixed(1)}px,${(lerp(p.y + my + Math.sin(now / 800 + i * 2) * 7, y - 50 * kk, e) - Math.sin(f * Math.PI) * 50).toFixed(1)}px,${lerp(90 + i * 8, z + 8, e).toFixed(1)}px) translate(-50%,-50%) rotateZ(${lerp(rz, 0, e).toFixed(2)}deg) scale(${lerp(d(1, .66), .45 * kk, e).toFixed(3)})`;
+      b.style.opacity = o.toFixed(2);
+    });
     let sat = 0;
     order.forEach((seat, i) => {
       const [x, y, z, ry] = spot(seat);
-      put(holes[i], x, y, z, ry, kk, p.o);
+      const up = s < 3 && i < SAY.length ? ease(clamp((fly(i) - .7) / .45)) : 0;
+      put(holes[i], x, y, z, ry, kk, p.o * (1 - up));
       const f = hop(s, landed(i), .2), e = ease(f), gone = i === quits ? ease(hop(s, 5.3, .16)) : 0;
       if (f > .9 && !gone) sat++;
-      if (!f || s < 3) return put(guests[i], 0, 0, 0, 0, 1, 0);
+      if (s < 3) return put(guests[i], x, y, z, ry, kk * lerp(.4, 1, up), up * p.o);
+      if (!f) return put(guests[i], 0, 0, 0, 0, 1, 0);
       const from = i ? [p.x + (x - p.x) * 2.5, p.y - d(520, 420) - i % 3 * 70, z * 1.5 + 240] : [d(-290, 0), d(150, 200), 80];
       put(guests[i], lerp(from[0], x, e) + gone * 40, lerp(from[1], y, e) - Math.sin(f * Math.PI) * 90 - gone * 260, lerp(from[2], z, e) + gone * 80, lerp(ry - 400, ry, e) + gone * 160, kk * lerp(.7, 1, e), Math.min(1, f * 5) * p.o * (1 - gone));
     });

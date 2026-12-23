@@ -8,9 +8,9 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Поряд">
 <meta property="og:locale" content="uk_UA">
-<meta property="og:title" content="Одне посилання, і гості записуються самі">
+<meta property="og:title" content="Перетворіть хаос на список гостей">
 <meta property="og:description" content="Опишіть подію реченням і отримайте сторінку із записом, списком гостей і чергою. Безкоштовно, без комісії.">
-<meta property="og:image" content="https://poriad.app/img/og-org.png?v=52">
+<meta property="og:image" content="https://poriad.app/img/og-org.png?v=53">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Запис на вашу подію за одним посиланням. Сторінка події, список гостей і черга.">
@@ -22,15 +22,15 @@
 <link rel="preconnect" href="https://tzdogzdvctlumsqlqskr.supabase.co" crossorigin>
 <link rel="preload" href="fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/source-serif-4-display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=52">
-<link rel="stylesheet" href="web.css?v=52">
-<link rel="stylesheet" href="home.css?v=52">
-<link rel="stylesheet" href="film.css?v=52">
-<link rel="stylesheet" href="org.css?v=52">
+<link rel="stylesheet" href="tokens.css?v=53">
+<link rel="stylesheet" href="web.css?v=53">
+<link rel="stylesheet" href="home.css?v=53">
+<link rel="stylesheet" href="film.css?v=53">
+<link rel="stylesheet" href="org.css?v=53">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script src="js/boot.js?v=52"></script>
-<script type="module" src="js/org.js?v=52"></script>
+<script src="js/boot.js?v=53"></script>
+<script type="module" src="js/org.js?v=53"></script>
 </head>
 <body class="week-page skyline org-page dusk">
 <!-- «Організаторам» (DESIGN.md, «Сайт»): створити подію можна з першого екрана. Лише те, що вже працює на prod. -->
@@ -63,51 +63,51 @@
     </div>
   </div>
   <div class="beat b-make" data-beat="-1,.55"><div>
-    <h1><span class="nw">Одне посилання, і&nbsp;гості</span> <span class="nw">записуються самі</span></h1>
-    <p class="b-lead">Опишіть гру, майстер-клас чи&nbsp;концерт реченням і&nbsp;надішліть своїм сторінку події. Список, чергу й&nbsp;листи про зміни веде «Поряд».</p>
+    <h1><span class="nw">Перетворіть <em data-mess>хаос</em></span> <span class="nw">на&nbsp;список гостей</span></h1>
+    <p class="b-lead">Досить вручну рахувати, хто йде, а&nbsp;хто передумав. Надішліть одне посилання: запис, чергу й&nbsp;листи гостям веде «Поряд».</p>
     <form class="maker" data-maker novalidate>
       <div class="mk-box">
         <label for="mk-text">Що, коли й&nbsp;де</label><button class="city" type="button" popovertarget="cities" aria-haspopup="true" data-city-name>Київ</button>
         <textarea id="mk-text" name="text" rows="2" maxlength="3000" enterkeyhint="go" placeholder="Мафія в п’ятницю о 19:00, 10 людей"></textarea>
-        <button class="cta" type="submit">Отримати посилання</button>
+        <div class="mk-kinds" role="group" aria-label="Приклади" data-mk-kinds></div>
       </div>
       <p class="mk-error" data-mk-error role="alert"></p>
       <p class="mk-draft" data-mk-draft hidden>У&nbsp;кабінеті є незавершена подія «<span data-mk-title></span>». Нова стане на&nbsp;її місце. <a href="kabinet?from=org#/new">Продовжити попередню</a></p>
-      <div class="mk-kinds" role="group" aria-label="Приклади" data-mk-kinds><span>Приклади:</span></div>
-      <p class="l-fine">Безкоштовно й&nbsp;без комісії. Увійти попросимо лише перед публікацією.</p>
+      <div class="mk-go"><button class="cta" type="submit"><span>Створити<span class="far"> подію</span> безкоштовно</span></button><button class="cta alt" type="button" data-play><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.2v7.6l6-3.8z"/></svg>Як це працює</button></div>
+      <ul class="ticks"><li><span>Без комісії<span class="far"> й&nbsp;картки</span></span></li><li>Вхід лише перед публікацією</li></ul>
     </form>
   </div></div>
   <div class="beat" data-beat="1,1.98"><div>
-    <h2>Надсилаєте гравцям, гостям, клієнтам</h2>
-    <p>Кидаєте посилання у&nbsp;свій чат, ставите в&nbsp;біо чи&nbsp;сторіз. Воно відкривається в&nbsp;браузері, застосунок гостям не&nbsp;потрібен.</p>
+    <h2><span class="nw">Одне <em>посилання</em></span> <span class="nw">на&nbsp;всі питання</span></h2>
+    <p>Дата, місце, ціна й&nbsp;кнопка «Йду» на&nbsp;одній сторінці. Киньте її в&nbsp;чат, біо чи&nbsp;сторіз: застосунок гостям не&nbsp;потрібен.</p>
   </div></div>
   <div class="beat right" data-beat="2.3,3.38"><div>
-    <h2>Гість натискає «Йду»</h2>
-    <p>Вхід через Google або&nbsp;кодом із&nbsp;пошти. Йому приходить лист із&nbsp;записом, а&nbsp;ви бачите ім’я у&nbsp;списку.</p>
+    <h2>Гості <span class="nw">записуються <em>самі</em></span></h2>
+    <p>Натиснули «Йду», увійшли через Google або&nbsp;кодом із&nbsp;пошти, отримали лист. А&nbsp;у&nbsp;вас просто з’явилося нове ім’я в&nbsp;списку.</p>
   </div></div>
   <div class="beat" data-beat="3.72,4.8"><div>
-    <h2><span class="nw"><span class="num" data-filled>10</span> з&nbsp;<span data-cap>10</span></span> <span data-cap-of>місць</span> уже&nbsp;зайнято</h2>
-    <p>Список росте, поки ви зайняті своїм. Хтось записався телефоном? Додайте кнопкою +, і&nbsp;місце за&nbsp;ним. Імена тут для&nbsp;прикладу.</p>
+    <h2><em class="nw"><span class="num" data-filled>10</span> з&nbsp;<span data-cap>10</span></em> <span data-cap-of>місць</span> уже&nbsp;зайнято</h2>
+    <p>Список росте, поки ви готуєте подію. Хтось записався телефоном? Додайте кнопкою +, і&nbsp;місце за&nbsp;ним. Імена тут для&nbsp;прикладу.</p>
   </div></div>
   <div class="beat right" data-beat="4.98,5.92"><div>
-    <h2>Хтось відмовився? Прийде наступний</h2>
-    <p>Коли місця скінчились, відкривається черга. Звільнилося місце&nbsp;— воно дістається першому в&nbsp;ній, і&nbsp;він одразу отримує лист.</p>
+    <h2>Хтось передумав? <span class="nw">Прийде <em>наступний</em></span></h2>
+    <p>Коли місця скінчились, відкривається черга. Звільнилося місце&nbsp;— воно дістається першому в&nbsp;ній, і&nbsp;він одразу отримує лист. Вам нікого не&nbsp;треба шукати.</p>
   </div></div>
   <div class="beat" data-beat="6.12,6.9"><div>
-    <h2>Перенесли час? Знають усі</h2>
-    <p>Змінюєте годину в&nbsp;кабінеті, і&nbsp;лист отримує кожен, хто записався.</p>
+    <h2><span class="nw">Перенесли час?</span> <span class="nw">Знають <em>усі</em></span></h2>
+    <p>Змінюєте годину в&nbsp;кабінеті, і&nbsp;лист отримує кожен, хто записався. Обдзвонювати нікого не&nbsp;треба.</p>
   </div></div>
   <div class="beat b-map" data-beat="7.2,8.15"><div>
-    <h2>Прийдуть і&nbsp;нові люди</h2>
+    <h2>Прийдуть <span class="nw">і&nbsp;<em>нові</em> люди</span></h2>
     <p>Відкрита подія стає в&nbsp;афішу міста, на&nbsp;мапу застосунку й&nbsp;у&nbsp;пошук Google. Не&nbsp;хочете сторонніх? Залиште її лише за&nbsp;посиланням.</p>
   </div></div>
   <div class="beat" data-beat="8.4,9.36"><div>
-    <h2>Далі вона повторюється сама</h2>
-    <p>Щотижневу гру заводите наперед, до&nbsp;12&nbsp;дат одразу. Хто при записі лишив «Повідомляти про нові події», отримає лист, щойно ви опублікуєте наступну.</p>
+    <h2><span class="nw">Щотижня те&nbsp;саме?</span> <span class="nw">Заведіть <em>раз</em></span></h2>
+    <p>До&nbsp;12&nbsp;дат наперед за&nbsp;один раз, у&nbsp;кожної свій список. Хто при записі лишив «Повідомляти про нові події», отримає лист, щойно ви опублікуєте наступну.</p>
   </div></div>
   <div class="beat b-all" data-beat="9.6,99"><div>
-    <h2>Що ще робить кабінет</h2>
-    <div class="acts"><a class="cta" href="#start" data-start>Створити подію</a></div>
+    <h2>Решту <em>рутини</em> <span class="nw">бере на&nbsp;себе кабінет</span></h2>
+    <div class="acts"><a class="cta" href="#start" data-start>Створити подію безкоштовно</a></div>
     <ul class="cans">
       <li data-can="approve" data-g="games"><h3>Лише свої</h3><p>Записати чи&nbsp;ні, вирішуєте ви</p></li>
       <li data-can="address" data-g="comedy"><h3>Адреса своїм</h3><p>Точне місце бачать лише підтверджені</p></li>
@@ -124,7 +124,6 @@
     </ul>
   </div></div>
   <a class="leap" href="#faq" data-leap=".55">Одразу до питань</a>
-  <button class="leap" type="button" data-replay>Показати, як це працює</button>
 </div>
 </section>
 
@@ -162,9 +161,9 @@
 
 <section class="fin" data-fin aria-label="Створити подію">
   <div class="fin-say">
-    <h2 class="l-h2">Проведіть через «Поряд» одну зустріч</h2>
-    <p class="l-text">Найближчу. Надішліть посилання тим, хто й&nbsp;так приходить, і&nbsp;подивіться, скільки роботи лишилось вам.</p>
-    <div class="acts"><a class="cta" href="#start" data-start>Створити подію</a></div>
+    <h2 class="l-h2">Наступна подія <span class="nw">вже без <em>хаосу</em></span></h2>
+    <p class="l-text">Заведіть найближчу зустріч і&nbsp;надішліть посилання тим, хто й&nbsp;так приходить. Побачите, скільки роботи лишилось вам.</p>
+    <div class="acts"><a class="cta" href="#start" data-start>Створити подію безкоштовно</a></div>
   </div>
   <div class="strip" data-strip aria-hidden="true"></div>
 </section>
