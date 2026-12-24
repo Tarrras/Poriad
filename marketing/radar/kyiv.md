@@ -23,7 +23,7 @@
 | 2026-12-25 19:00 | [Jazz Hall Podil — святковий джазовий вечір](https://www.instagram.com/p/DhHvuiwtPlM/) | КультМотив, вул. Спаська, 36/31 | — | @cult.motive | так | ні |
 | 2026-12-25 19:00 | [Танська чайна церемонія з Їцзіном](https://www.instagram.com/p/DhQMV5piGjh/) | Чайна студія «Ґуаньїнь», вул. Боричів Узвіз, 5 | 500 грн | @guanyin_cha | так | ні |
 | 2026-12-25 19:00 | [Christmas Dinner з The Macallan](https://www.instagram.com/p/Dgwrb4zIYQc/) | CHEF's TABLE, вул. Мечникова, 9 | 6250 грн | @chefs.tbl | так | ні |
-| 2026-12-25 19:00 (щочетверга, щоп'ятниці, щосуботи й щонеділі 19:00) | [Караоке в Not Wild West](https://www.instagram.com/p/DhSJDBuBOFK/) | Not Wild West, вул. Дмитра Дорошенка, 18 | дівчатам безкоштовно, хлопцям 500 грн | @nwwnotwildwest | так | ні |
+| 2026-12-25 19:00 (щочетверга, щоп'ятниці, щосуботи й щонеділі 19:00) | [Караоке в Not Wild West](https://www.instagram.com/p/DhSJDBuBOFK/) | Not Wild West, вул. Дмитра Дорошенка, 18 | 500 грн | @nwwnotwildwest | так | ні |
 | 2026-12-25 19:30 | [Xmas Show на Veranda on the River](https://www.instagram.com/p/DhQZxLjOBsB/) | Veranda on the River, Набережне шосе, 11А | — | @veranda.on.the.river | так | ні |
 | 2026-12-25 20:00 | [Вечір музики від 90-х до сьогодні](https://www.instagram.com/p/DhN7H7NIN8r/) | Ресторан BeerЖа, вул. Регенераторна, 4а | — | @beerzha.kyiv | так | ні |
 | 2026-12-26, час ? | [Olena Salova Quintet: Christmas Mood](https://www.instagram.com/p/DhP1w8aI0-X/) | 32 Jazz Club, вул. Воздвиженська, 32 | — | @32jazzclub | ні | ні |
