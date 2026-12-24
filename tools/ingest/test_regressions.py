@@ -1603,5 +1603,47 @@ class PagedListingTest(unittest.TestCase):
         self.assertEqual((names, counters["error"]), (["a", "c"], "PARTIAL_DETAILS"))
 
 
+class PlaceholderVenueRescue(unittest.TestCase):
+    """2026-12-24: badseller без залу пише «Одеса», і вулиця філармонії з однієї картки лягла на 35 подій."""
+
+    HALL = {"lat": 46.4804626, "lon": 30.7431726, "name": "Одеська обласна філармонія"}
+    STREET = {"lat": 46.4811882, "lon": 30.7429774, "ref": None, "how": "photon", "confidence": 0.72}
+
+    def rescue(self, listed_as, card_venue, aliases=None):
+        def event(slug, venue, **address):
+            return raw_event(name=f"Вистава {slug}", url=f"https://example.org/{slug}", location={
+                "name": venue, "address": {"addressLocality": "Одеса", **address}})
+        listing = [event("a", listed_as), event("b", listed_as)]
+        pages = {"https://example.org/list": listing, "https://example.org/b": [listing[1]],
+                 "https://example.org/a": [event("a", card_venue, streetAddress="вул. Італійська, 15")]}
+        source = dataclasses.replace(by_slug("concert_ua"), catalogs=None,
+                                     listing_urls={"Одеса": "https://example.org/list"})
+        geocoder = types.SimpleNamespace(
+            lookup_street=lambda street: dict(self.STREET) if "Італійська" in (street or "") else None)
+        with patch.object(pipeline, "get", lambda url, **_: Response(url, 200, html(pages[url]))):
+            items, _ = pipeline.harvest(source, "Одеса", VenueIndex([], "Одеса", aliases or {}),
+                                        now=NOW, geocoder=geocoder)
+        return {i.canonical_url[-1]: (i.address, i.latitude, i.reject_reason) for i in items}
+
+    def test_street_stays_with_its_own_event(self):
+        for listed_as, card_venue in (("Одеса", "Одеська обласна філармонія"), ("Одеса", "Одеса"),
+                                      ("Одеса, TBA", "Одеська обласна філармонія")):
+            with self.subTest(listed_as=listed_as, card_venue=card_venue):
+                got = self.rescue(listed_as, card_venue)
+                self.assertIn("вул. Італійська, 15", got["a"][0])
+                self.assertEqual(got["a"][1:], (self.STREET["lat"], None))
+                self.assertEqual(got["b"][1:], (None, "NO_GEO"))
+
+    def test_named_hall_still_shares_one_card(self):
+        got = self.rescue("Підвал", "Підвал")
+        self.assertEqual(got["a"], ("Підвал, вул. Італійська, 15, Одеса", self.STREET["lat"], None))
+        self.assertEqual(got["b"], got["a"])
+
+    def test_hall_from_the_card_takes_the_index_point(self):
+        # Та сама точка, що в інших джерел: інакше афіші розходяться на 80 м і не зливаються.
+        got = self.rescue("Одеса", self.HALL["name"], {self.HALL["name"]: self.HALL})
+        self.assertEqual(got["a"], ("Одеська обласна філармонія, вул. Італійська, 15, Одеса", self.HALL["lat"], None))
+
+
 if __name__ == "__main__":
     unittest.main()

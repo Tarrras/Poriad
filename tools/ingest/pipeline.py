@@ -153,7 +153,7 @@ def harvest(source: Source, city: str, index: VenueIndex,
             counters["error"] = f"NO_USABLE_EVENTS: розібрано {counters['parsed']}, придатних 0"
         return [], counters
 
-    _rescue_addresses(items, source, city, geocoder, counters)
+    _rescue_addresses(items, source, city, index, geocoder, counters)
     if status_notices:
         items, withdrawals = apply_status_notices(items, status_notices, city=city)
         counters["withdrawals"].extend(withdrawals)
@@ -1006,7 +1006,7 @@ def _build(raw: dict, source: Source, city: str, index: VenueIndex,
 RESCUE_VENUES = 25
 
 
-def _rescue_addresses(items, source, city, geocoder, counters) -> None:
+def _rescue_addresses(items, source, city, index, geocoder, counters) -> None:
     """Добирає адресу зі сторінки самої події для майданчиків, яких немає в індексі. Адресу
     вже опублікувало те саме джерело, просто в картці, а не в списку. Координату однаково рахує
     Photon з перевіркою за прямокутником міста: координати не вигадуються. Один запит на майданчик.
@@ -1020,15 +1020,25 @@ def _rescue_addresses(items, source, city, geocoder, counters) -> None:
         return
     by_venue: dict[str, list] = {}
     for item in blind:
-        by_venue.setdefault(normalize.normalize_name(item.venue_name) or item.canonical_url,
-                            []).append(item)
+        name = normalize.normalize_name(item.venue_name)
+        # «Одеса» замість залу — не майданчик: вулиця однієї картки лягла на 35 різних подій (2026-12-24).
+        if name == normalize.normalize_name(item.city):
+            name = ""
+        by_venue.setdefault(name or item.canonical_url, []).append(item)
     counters["rescued_venues"] = 0
     counters["rescued_events"] = 0
-    for venue_items in sorted(by_venue.values(), key=lambda v: -len(v))[:RESCUE_VENUES]:
-        street = _street_from_detail(venue_items[0].canonical_url, source, counters)
-        if not street:
+    for venue_items in sorted(by_venue.values(), key=lambda v: (-len(v), v[0].starts_at))[:RESCUE_VENUES]:
+        first = venue_items[0]
+        card = _place_from_detail(first.canonical_url, source, counters)
+        if not card:
             continue
-        hit = geocoder.lookup_street(street)
+        address, venue, street = card
+        # Картка назвала інший зал («Одеса, TBA» → «Філармонія») — це адреса лише її події, не всієї групи.
+        if normalize.normalize_name(venue) != normalize.normalize_name(first.venue_name):
+            venue_items = [i for i in venue_items if i.canonical_url == first.canonical_url]
+        # Спершу індекс, як у `_build`: інакше точка розійдеться з іншими афішами того ж залу й дубль не зіллється.
+        # Мережам кінотеатрів (`Source.venues`) назва з індексу не доказ.
+        hit = (None if getattr(source, "venues", None) else index.match(venue)) or geocoder.lookup_street(street)
         if not hit:
             continue
         south, west, north, east = CITY_BBOX[city]
@@ -1039,16 +1049,19 @@ def _rescue_addresses(items, source, city, geocoder, counters) -> None:
             item.latitude, item.longitude = hit["lat"], hit["lon"]
             item.venue_ref = hit.get("ref")
             # Щабель чесний: адреса зі сторінки події, а не збіг з OSM.
-            item.venue_how = "detail"
-            item.geo_confidence = 0.8
-            item.address = item.address or street
+            item.venue_how, item.geo_confidence = (
+                ("detail", 0.8) if hit["how"] == "photon" else (hit["how"], hit["confidence"]))
+            item.venue_name = venue or item.venue_name
+            item.venue_display = hit.get("display") or None
+            item.address = address
             item.quality = _quality(item, source.weight, 1)
             if item.quality >= QUALITY_FLOOR:
                 item.stage, item.reject_reason = "published", None
             counters["rescued_events"] += 1
 
 
-def _street_from_detail(url: str, source, counters) -> str | None:
+def _place_from_detail(url: str, source, counters) -> tuple[str, str, str] | None:
+    """(повна адреса, зал, вулиця з номером) з картки події."""
     try:
         page = get(url, delay=source.crawl_delay)
         if page.status != 200 or not page.body:
@@ -1057,9 +1070,9 @@ def _street_from_detail(url: str, source, counters) -> str | None:
         for raw in extract.events_from_html(page.body):
             if not isinstance(raw, dict):
                 continue
-            _, _, street = normalize.address_of(raw)
+            address, _, street = normalize.address_of(raw)
             if street and any(ch.isdigit() for ch in street):
-                return street
+                return address, normalize.clean_text(extract.place_of(raw).get("name")), street
     except (PermissionError, OSError, ValueError):
         return None
     return None

@@ -788,6 +788,7 @@ def test_address_rescue() -> None:
     check("подія врятована", len(items), 1)
     check("координата з геокодера", (items[0].latitude, items[0].longitude), (50.4556, 30.5140))
     check("щабель названо чесно", items[0].venue_how, "detail")
+    check("вулиця дійшла до адреси", items[0].address, "Komediant, вул. Велика Житомирська, 16, Київ")
     check("порахований у лічильниках", counters.get("rescued_events"), 1)
     check("у геокодер пішла адреса зі сторінки",
           any("Житомирська" in (x or "") for x in _Geo.seen), True)
