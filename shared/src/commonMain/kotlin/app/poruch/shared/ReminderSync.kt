@@ -5,6 +5,7 @@ import app.poruch.domain.DigestRules
 import app.poruch.domain.EventIndexEntry
 import app.poruch.domain.FollowRules
 import app.poruch.domain.PoruchLog
+import app.poruch.domain.ReminderPreferenceStore
 import app.poruch.domain.ReminderRules
 import app.poruch.domain.ReminderScheduler
 import app.poruch.domain.Taste
@@ -25,6 +26,7 @@ import kotlin.time.Clock
 internal class ReminderSync(
     private val state: StateFlow<AppState>,
     private val scheduler: ReminderScheduler,
+    private val store: ReminderPreferenceStore?,
     private val scope: CoroutineScope,
     private val compute: CoroutineContext = EmptyCoroutineContext
 ) {
@@ -36,15 +38,19 @@ internal class ReminderSync(
                     a.session.userId == b.session.userId && a.remindersEnabled == b.remindersEnabled && a.tickets === b.tickets
             }.map {
                 val now = Clock.System.now()
-                (ReminderRules.plan(
+                val told = ReminderRules.told(store?.eves().orEmpty(), now)
+                val plan = (ReminderRules.plan(
                     it.library.myEvents,
                     it.library.savedIds,
                     it.session.userId,
                     it.remindersEnabled,
                     now,
-                    TimeZone.currentSystemDefault()
+                    TimeZone.currentSystemDefault(),
+                    told.keys + it.tickets.mapNotNull { ticket -> ticket.eventId }
                 ) + ReminderRules.tickets(it.tickets, it.remindersEnabled, now, TimeZone.currentSystemDefault()))
                     .sortedBy { reminder -> reminder.fireAtEpochMillis }.take(ReminderRules.MAX_SCHEDULED)
+                store?.setEves(told + plan.filter { reminder -> reminder.tomorrowAt != null }.associate { reminder -> reminder.eventId to reminder.fireAtEpochMillis })
+                plan
             }
                 .flowOn(compute)
                 .distinctUntilChanged()

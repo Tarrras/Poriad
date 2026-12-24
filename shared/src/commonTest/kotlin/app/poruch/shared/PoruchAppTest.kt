@@ -2232,6 +2232,35 @@ class PoruchAppTest {
         app.close()
     }
 
+    @Test fun aSavedEventIsRemindedOnceEvenWhenTheAppOpensAfterTheEvening()=runTest {
+        val now=Clock.System.now()
+        // За пʼять годин «напередодні о 18:00» завжди вже минуло, за чотири дні — завжди попереду.
+        val events=Events().apply { results=listOf(listed("soon",(now+5.hours).toString()),listed("later",(now+4.days).toString())) }
+        fun open(store:Reminders,tickets:List<WalletTicket> = emptyList()):List<EventReminder> {
+            var plan=emptyList<EventReminder>()
+            val scheduler=object:ReminderScheduler {
+                override fun replace(reminders:List<EventReminder>) { plan=reminders }
+                override fun replaceDigests(digests:List<WeekendDigest>) {}
+            }
+            testApp(events,backgroundScope,Auth().apply { session.value=null },reminders=store,guestSaves=GuestSaves(listOf("soon","later")),tickets=Tickets(tickets),reminder=scheduler)
+            runCurrent(); advanceTimeBy(2000); runCurrent()
+            return plan
+        }
+        val fresh=Reminders(on=true)
+        val first=open(fresh)
+        assertEquals(listOf("soon","later"),first.map { it.eventId },"зберегли запізно для вечора — за годину")
+        assertNull(first.first().tomorrowAt); assertNotNull(first.last().tomorrowAt)
+        assertEquals(setOf("later"),fresh.evening.keys)
+
+        val fired=(now-1.hours).toEpochMilliseconds()
+        val told=Reminders(on=true).apply { evening=mapOf("soon" to fired) }
+        assertEquals(listOf("later"),open(told).map { it.eventId },"про цю вже нагадали ввечері")
+        assertEquals(fired,told.evening["soon"],"памʼятаємо до самої події"); assertTrue("later" in told.evening)
+
+        val ticket=WalletTicket("t1","t1.pdf",TicketKind.PDF,"soon",startsAt=(now+5.hours).toString(),timeZone="Europe/Kyiv",eventId="soon",addedAt=now.toString())
+        assertEquals(listOf("ticket:t1","later"),open(Reminders(on=true),listOf(ticket)).map { it.eventId },"за годину нагадає сам квиток")
+    }
+
     @Test fun homePresenterDerivesFeedOncePerInputChange()=runTest {
         val events=Events()
         val soon=(Clock.System.now()+1.hours).toString()

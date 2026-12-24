@@ -39,10 +39,19 @@ class LocalReminderPreference(private val database: PoruchDatabase) : ReminderPr
         database.cacheQueries.writeDevice(DIGEST_ASKS, "${asks.count}:${asks.lastAtEpochMillis}")
     }
 
+    override fun eves(): Map<String, Long> =
+        database.cacheQueries.readDevice(EVES).executeAsOneOrNull().orEmpty().split(',')
+            .mapNotNull { row -> row.substringAfter('=', "").toLongOrNull()?.let { row.substringBefore('=') to it } }.toMap()
+
+    override fun setEves(eves: Map<String, Long>) {
+        database.cacheQueries.writeDevice(EVES, eves.entries.joinToString(",") { "${it.key}=${it.value}" })
+    }
+
     private companion object {
         const val KEY = "device:reminders"
         const val DIGEST = "device:digest"
         const val DIGEST_BELLS = "device:digest_bells"
         const val DIGEST_ASKS = "device:digest_asks"
+        const val EVES = "device:reminder_eves"
     }
 }

@@ -46,6 +46,10 @@ interface ReminderPreferenceStore {
 
     fun digestAsks(): DigestAsks = DigestAsks()
     fun setDigestAsks(asks: DigestAsks) {}
+
+    /** Нагадування «напередодні» останнього плану: подія → коли спрацьовує ([ReminderRules.told]). */
+    fun eves(): Map<String, Long> = emptyMap()
+    fun setEves(eves: Map<String, Long>) {}
 }
 
 /** «Не зараз» про дайджест — не «ніколи»: питаємо до [MAX] разів, не частіше ніж раз на [PAUSE]. Відповідь системі — остання. */
@@ -372,13 +376,15 @@ object ReminderRules {
     /** iOS тримає лише 64 локальних сповіщення на застосунок, ще до 8 — дайджести. */
     const val MAX_SCHEDULED = 52
 
+    /** [covered] — збережені, яким «за годину» зайве: вже нагадали ввечері ([told]) або нагадає квиток ([tickets]). */
     fun plan(
         events: List<Event>,
         savedIds: Collection<String>,
         userId: String?,
         enabled: Boolean,
         now: Instant,
-        zone: TimeZone
+        zone: TimeZone,
+        covered: Set<String> = emptySet()
     ): List<EventReminder> {
         if (!enabled) return emptyList()
         val saved = savedIds.toSet()
@@ -387,13 +393,15 @@ object ReminderRules {
             .mapNotNull { event ->
                 val start = event.startInstant ?: return@mapNotNull null
                 // Одне нагадування на подію: «йду» сильніше за закладку.
+                val hourBefore = EventReminder(event.id, event.title, event.address, (start - LEAD).toEpochMilliseconds())
                 val reminder = when {
-                    userId != null && event.concerns(userId) -> EventReminder(event.id, event.title, event.address, (start - LEAD).toEpochMilliseconds())
+                    userId != null && event.concerns(userId) -> hourBefore
                     event.id in saved -> {
                         val local = start.toLocalDateTime(zone)
                         val fireAt = local.date.minus(1, DateTimeUnit.DAY).atTime(SAVED_HOUR, 0).toInstant(zone)
                         val at = "${local.hour.toString().padStart(2, '0')}:${local.minute.toString().padStart(2, '0')}"
-                        EventReminder(event.id, event.title, event.address, fireAt.toEpochMilliseconds(), at)
+                        if (fireAt > now) hourBefore.copy(fireAtEpochMillis = fireAt.toEpochMilliseconds(), tomorrowAt = at)
+                        else hourBefore.takeIf { event.id !in covered }
                     }
                     else -> null
                 }
@@ -403,6 +411,13 @@ object ReminderRules {
             .take(MAX_SCHEDULED)
             .toList()
     }
+
+    /**
+     * Нагадування «напередодні» минулого плану ([ReminderPreferenceStore.eves]), що вже спрацювали: план рахується знову на
+     * кожне відкриття, і без них тап по вечірньому ставив би ще одне, за годину. За дві доби така подія вже минула.
+     */
+    fun told(eves: Map<String, Long>, now: Instant): Map<String, Long> =
+        eves.filterValues { it <= now.toEpochMilliseconds() && it > (now - 2.days).toEpochMilliseconds() }
 
     /** Id з [TICKET_PREFIX]: окремо від нагадування про збережену афішу, і тап відкриває квиток. */
     fun tickets(
