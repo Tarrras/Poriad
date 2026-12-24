@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="poster.css">
+<style>
+.view{-webkit-mask:linear-gradient(#0000 36%,#000 60%)}
+.shade{position:absolute;left:0;bottom:0;width:900px;height:260px;background:radial-gradient(closest-side at 30% 70%,#0c0a22e0,#0c0a2200)}
+</style><body><script src="icons.js"></script><script src="lib.js"></script>
+<script>
+sky("12102B","33285F","8A4672","D9705A",3.1,-.16);
+document.body.append($('<div class="view"><div class="city"></div></div>'),$('<div class="shade"></div>'));
+const P=[[960,392,.62,'tours','tours','екскурсія'],[1215,330,.58,'art','art','виставка'],[1478,372,.66,'kids','kids','казка'],[1130,506,.78,'comedy','comedy','стендап'],[776,600,.84,'food','food','ярмарок'],
+[1352,560,.92,'music','music','концерт'],[985,760,1.12,'social','people','зустріч'],[1476,792,1.18,'art','ticket','театр'],[1228,858,1.26,'games','games','квіз']];
+for(const[x,y,k,g,i,l]of P)document.body.append($(`<div class="pin g-${g}" style="left:${x}px;top:${y}px;transform:scale(${k})"><div class="glow"></div><div class="st"></div><div class="t">${ico(i)}</div><div class="l">${l}</div></div>`));
+document.body.append($('<p class="note">© OpenStreetMap</p>'));
+finish('Місто <em>багатше</em>,<br>ніж здається');
+</script>

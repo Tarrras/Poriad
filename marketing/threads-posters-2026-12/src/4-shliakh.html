@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="poster.css">
+<style>
+.view{-webkit-mask:linear-gradient(#0000 30%,#000 64%)}.city{filter:saturate(.5) brightness(.55)}
+#r{position:absolute;inset:0;z-index:2}
+.q{position:absolute;z-index:4;left:88px;top:430px;padding:30px 42px 36px;border-radius:46px 46px 46px 10px;background:var(--paper);color:var(--ink);font:800 62px/1 Cond;letter-spacing:-.015em;box-shadow:0 26px 44px rgb(6 4 20/.5)}
+.av{position:absolute;z-index:4;width:150px;height:150px;border-radius:48px;display:grid;place-items:center;font:800 84px/1 Cond;color:#FFF8EE;box-shadow:0 26px 40px rgb(6 4 20/.5),inset 0 3px 0 #ffffff47}
+.go{position:absolute;z-index:5;left:1202px;top:640px;padding:22px 34px 25px;border-radius:32px;background:var(--sun);color:var(--ink);font:800 50px/1 Cond;box-shadow:0 20px 36px rgb(6 4 20/.5)}
+</style><body><script src="icons.js"></script><script src="lib.js"></script>
+<script>
+sky("15132F","3a2c60","94507a","d9735c",2.6,.1);
+document.body.append($('<div class="view"><div class="city"></div></div>'),
+$('<svg id="r" viewBox="0 0 1600 900"><path d="M240 520C290 700 440 720 522 628S760 440 880 540 1040 740 1130 690 1230 560 1330 560" fill="none" stroke="#F6CB45" stroke-width="26" stroke-opacity=".22" stroke-linecap="round"/><path d="M240 520C290 700 440 720 522 628S760 440 880 540 1040 740 1130 690 1230 560 1330 560" fill="none" stroke="#F6CB45" stroke-width="10" stroke-linecap="round"/></svg>'),
+$('<p class="q">Куди піти?</p>'),$(`<div class="pin g-music" style="left:522px;top:628px;z-index:4;transform:scale(1.02)"><div class="glow"></div><div class="st"></div><div class="t">${ico('music')}</div></div>`),
+$(ticket('music','Музика','Disco Party','Caribbean Club','18:30','сьогодні','left:632px;top:462px;z-index:4;transform-origin:0 0;transform:rotate(-4deg) scale(.68)')),
+$('<div class="av" style="left:1200px;top:488px;transform:rotate(-6deg);background:linear-gradient(150deg,#ff9a6b,#E05A2B)">О</div>'),$('<div class="av" style="left:1328px;top:476px;transform:rotate(6deg);background:linear-gradient(150deg,#6f8ff5,#2F52C0)">М</div>'),$('<p class="go">Йдемо разом</p>'),$('<p class="note">© OpenStreetMap</p>'));
+finish('Від «куди піти?»<br>до «вже <em>йдемо</em>»');
+</script>

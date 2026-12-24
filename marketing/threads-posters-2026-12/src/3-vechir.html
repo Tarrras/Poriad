@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="poster.css">
+<style>
+.big{position:absolute;left:88px;top:76px;width:1424px;height:600px;color:var(--ink);filter:drop-shadow(0 44px 60px rgb(24 6 40/.5))}
+.big>div{position:absolute;inset:0;display:flex;border-radius:62px;overflow:hidden;background:linear-gradient(100deg,#FFFAF0,#FBF4E8 50%,#EADFCB 76%);
+ -webkit-mask:radial-gradient(circle 34px at 1062px 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 34px at 1062px 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+.face{width:1062px;padding:58px 40px 54px 66px;display:flex;flex-direction:column;justify-content:space-between}
+.face h1{position:static;font-size:156px;margin-top:-6px}.face h1 em{color:#D8431A}
+.row{display:grid;grid-template-columns:350px 300px 1fr;gap:0 24px}.row i{display:block;font:700 32px/1 Cond;color:#6B6154}.row b{display:block;margin-top:14px;font:800 48px/1.02 Cond;letter-spacing:-.015em}
+.stub{flex:1;background:linear-gradient(165deg,#FFE07A,#F6CB45 45%,#E3A91E);color:#140F1F;border-left:8px dotted rgb(20 14 30/.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px}
+.stub b{font:400 176px/.8 X;letter-spacing:-.01em}.stub i{font:700 52px/1 Cond}
+</style><body><script src="icons.js"></script><script src="lib.js"></script>
+<script>
+sky("2B1E4F","6d3568","C65A55","F39A5E",0,.22);
+document.body.append($(`<div class="big"><div><div class="face"><h1>Вечір, який<br><em>відбудеться</em></h1><div class="row"><p><i>Куди</i><b>концерт, стендап,<br>театр, квіз</b></p><p><i>З ким</i><b>компанія<br>знайдеться</b></p><p><i>Де</i><b>на мапі<br>міста</b></p></div></div><div class="stub"><b>19:00</b><i>сьогодні</i></div></div></div>`));
+finish('');document.querySelector('body>h1').remove();
+</script>

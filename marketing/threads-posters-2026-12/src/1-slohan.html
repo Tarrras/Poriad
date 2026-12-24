@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="poster.css">
+<style>
+.stage{position:absolute;inset:0;perspective:2200px;perspective-origin:50% 45%}
+.dev{position:absolute;width:450px;height:978px;transform-style:preserve-3d}
+.dev>i{position:absolute;inset:0;border-radius:78px;background:#0B0912;box-shadow:0 0 0 2px #5d567f}
+.dev>.sh{background:#0a0418;filter:blur(56px);opacity:.7;transform:translate(-56px,50px);box-shadow:none}
+.dev>div{position:absolute;inset:13px;border-radius:66px;overflow:hidden;transform:translateZ(31px);background-size:100% auto}
+.dev>div:after{content:"";position:absolute;inset:0;background:linear-gradient(118deg,#ffffff30,#fff0 30%)}
+</style><body><script src="icons.js"></script><script src="lib.js"></script>
+<script>
+sky("241A48","7A3A6C","E0694F","FFB062",.9,.12);
+const dev=(n,css)=>`<div class="dev" style="${css}"><i class="sh"></i>${[0,8,16,24,30].map(z=>`<i style="transform:translateZ(${z}px)"></i>`).join('')}<div style="background-image:url(screen-${n}.png)"></div></div>`;
+// Справжні екрани застосунку (store/screens): мапа — «є куди», зустріч — «з ким»
+document.body.append($(`<div class="stage">${dev('map','left:734px;top:98px;transform:rotateY(20deg) rotateX(8deg) rotateZ(-7deg)')}${dev('meetup','left:1076px;top:150px;transform:rotateY(20deg) rotateX(8deg) rotateZ(-7deg) translateZ(110px)')}</div>`));
+finish('Є куди.<br>Буде <em>з ким</em>.');
+</script>

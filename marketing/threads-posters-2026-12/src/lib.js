@@ -16,7 +16,7 @@ function sky(A,B,C,D,seed=0,lift=0){
  [A,B,C,D].forEach((x,i)=>gl.uniform3fv(U('ABCD'[i]),x.match(/\w\w/g).map(v=>parseInt(v,16)/255)));gl.drawArrays(gl.TRIANGLES,0,3);
 }
 const ticket=(g,cat,t,place,time,day,css)=>`<div class="tk g-${g}" style="${css}"><div><p class="s"><b>${time}</b><i>${day}</i></p><p class="f"><i>${cat}</i><b>${t}</b><u>${place}</u></p></div></div>`;
-function finish(head,note){
+function finish(head,note='події міста й люди, з якими піти'){
  document.body.append($(`<h1>${head}</h1>`),$(`<div class="foot"><span><svg viewBox="4 2 16 20"><path fill="currentColor" d="M12 21C12 21 4.8 13.6 4.8 9.4 4.8 5.4 8 2.8 12 2.8s7.2 2.6 7.2 6.6C19.2 13.6 12 21 12 21Z"/><circle cx="12" cy="9.4" r="2.7" fill="#E0582F"/></svg>Поряд</span><small>${note}</small></div>`),
  $('<svg class="grain" width="1600" height="900"><filter id="gr"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="4"/><feColorMatrix type="saturate" values="0"/></filter><rect width="1600" height="900" filter="url(#gr)"/></svg>'));
 }

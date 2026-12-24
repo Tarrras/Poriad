@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="poster.css">
+<style>
+#p{position:absolute;inset:0;z-index:3}
+</style><body><script src="icons.js"></script><script src="lib.js"></script>
+<script>
+sky("1D1638","5B2F5E","C9604F","FFB763",1.4,.1);
+const pin='M12 21C12 21 4.8 13.6 4.8 9.4 4.8 5.4 8 2.8 12 2.8s7.2 2.6 7.2 6.6C19.2 13.6 12 21 12 21Z';
+// Дві мітки поряд: подія і людина
+const P=(x,r,f,c,i,n)=>`<g transform="translate(${x} 762) rotate(${r}) scale(27) translate(-12 -21)"><path d="${pin}" fill="${f}"/><circle cx="12" cy="9.5" r="4.1" fill="${c}"/><svg x="9.2" y="6.7" width="5.6" height="5.6" viewBox="0 0 24 24" color="${i}"><use href="#i-${n}"/></svg></g>`;
+document.body.append($(`<svg id="p" viewBox="0 0 1600 900"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFFDF7"/><stop offset="1" stop-color="#E9DCC6"/></linearGradient><linearGradient id="y" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFE27A"/><stop offset="1" stop-color="#E9AE22"/></linearGradient>
+<filter id="s" filterUnits="userSpaceOnUse" x="600" y="600" width="1000" height="300"><feGaussianBlur stdDeviation="22"/></filter></defs>
+<ellipse cx="1046" cy="770" rx="150" ry="20" fill="#1a0826" opacity=".6" filter="url(#s)"/><ellipse cx="1336" cy="770" rx="150" ry="20" fill="#1a0826" opacity=".6" filter="url(#s)"/>
+${P(1336,7,'url(#y)','#17121F','#FBF4E8','people')}${P(1046,-7,'url(#a)','#7656E0','#FFF8EE','music')}</svg>`));
+finish('Куди піти —<br><em>поряд</em>.<br>З ким — теж.');
+</script>

@@ -25,3 +25,13 @@ h1 em{font:800 1.06em/.8 Cond;letter-spacing:-.025em;color:var(--sun)}
 .tk .s b{font:400 100px/.8 X;letter-spacing:-.01em}.tk .s i{font:700 31px/1 Cond}
 .tk .f{flex:1;padding:34px 34px 34px 40px;display:flex;flex-direction:column}
 .tk .f i{font:700 29px/1 Cond;color:#6B6154}.tk .f b{margin-top:14px;font:700 57px/1 Cond;letter-spacing:-.015em}.tk .f u{margin-top:auto;font:500 27px/1.2 Txt;color:#5C5547;text-decoration:none;letter-spacing:-.01em}
+.g-tours{--g:#9DBB3A;--gf:#140F1F}
+/* Нічне місто в перспективі й мітка застосунку, що стоїть на ньому */
+.view{position:absolute;inset:0;perspective:1500px;perspective-origin:50% 30%}
+.city{position:absolute;left:-300px;top:-620px;width:2200px;height:2200px;transform:rotateX(62deg) rotateZ(-22deg);background:url(../../../site/img/night/kyiv.webp)}
+.pin{position:absolute;width:0;height:0}.pin>*{position:absolute}
+.pin .glow{width:300px;height:110px;left:-150px;top:-55px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--g),#fff 30%),transparent);opacity:.8}
+.pin .st{left:-4px;top:-76px;width:8px;height:76px;border-radius:4px;background:var(--paper)}
+.pin .t{left:-75px;top:-222px;width:150px;height:150px;border-radius:42px;background:linear-gradient(150deg,color-mix(in srgb,var(--g),#fff 24%),var(--g) 60%);color:var(--gf);display:grid;place-items:center;font:800 84px/1 Cond;box-shadow:0 18px 34px rgb(6 4 20/.5),inset 0 3px 0 #ffffff47}
+.pin .t svg{width:88px;height:88px}
+.pin .l{left:0;top:-94px;transform:translateX(-50%);white-space:nowrap;padding:9px 19px 11px;border-radius:22px;background:var(--paper);color:var(--ink);font:800 36px/1 Cond;box-shadow:0 8px 18px rgb(6 4 20/.4)}
