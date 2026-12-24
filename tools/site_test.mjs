@@ -97,7 +97,7 @@ assert.equal(price({ origin: "community" }), null);
 
 // Telegram-пост (tools/telegram_post.mjs): «Від людей» першими, решта порівну на два дні, у дні — різні категорії.
 {
-  const { pick, format, fit, CHANNELS } = await import("./telegram_post.mjs");
+  const { pick, format, fit, send, CHANNELS } = await import("./telegram_post.mjs");
   const ev = (id, startsAt, category, origin = "import", source = "concert_ua") =>
     ({ id, startsAt, tz, category, origin, source, lat: 50 + id.charCodeAt(0) / 1000, lng: 30.52, title: "ВЕЧІР У ТЕАТРІ" });
   const sat = "2026-10-24T", sun = "2026-10-25T";
@@ -130,6 +130,20 @@ assert.equal(price({ origin: "community" }), null);
   assert.deepEqual(pick([secret, ev("a", sat + "16:00:00Z", "music")], [1, 5]).map((x) => x.id), ["h", "a"]);
   assert.match(format("Київ", "today", [secret], new Map([["h", { organizer_name: "Марта", address: "", address_hidden: true }]])), /<\/a>\nЗбирає Марта\n\nБільше подій/);
   for (const [, tag] of Object.values(CHANNELS)) assert.match(tag, /^[a-z]{1,12}$/, "site/app.html відкидає іншу мітку");
+  // 23.12.2026 Київ лишився без добірки через один «fetch failed». Відмову Bot API не повторюємо: вона не мине.
+  const real = [globalThis.fetch, globalThis.setTimeout], down = () => { throw new TypeError("fetch failed"); };
+  const tries = async (...answers) => {
+    let calls = 0;
+    globalThis.fetch = async () => answers[calls++]();
+    globalThis.setTimeout = (next) => next();
+    try { await send("@test", { text: "" }); return [calls, "надіслано"]; } catch (error) { return [calls, error.message]; }
+    finally { [globalThis.fetch, globalThis.setTimeout] = real; }
+  };
+  const ok = () => Response.json({ ok: true }), refused = () => Response.json({ ok: false, description: "chat not found" }, { status: 400 });
+  assert.deepEqual(await tries(ok), [1, "надіслано"]);
+  assert.deepEqual(await tries(down, ok), [2, "надіслано"]);
+  assert.deepEqual(await tries(down, down), [2, "fetch failed"]);
+  assert.deepEqual(await tries(refused), [1, "Bot API 400: chat not found"]);
 }
 console.log("ok");
 

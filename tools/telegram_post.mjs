@@ -128,7 +128,7 @@ export function fit(city, mode, picks, cards, limit = 4096) {
   return picks;
 }
 
-/** Один повтор через 5 с: prod зрідка відповідає 500 (discover_events, 26.10.2026), і місто пропустило б день. */
+/** Один повтор через 5 с: prod зрідка відповідає 500 (discover_events, 26.10.2026), зв'язок із Bot API рветься (23.12.2026), і місто пропустило б день. */
 async function retry(call) {
   try { return await call(); } catch { await new Promise((resolve) => setTimeout(resolve, 5000)); return call(); }
 }
@@ -150,15 +150,16 @@ async function postFor(city, mode, now) {
   return { text: format(city, mode, picks, cards), cover: cover && eventUrl(cover) };
 }
 
-async function send(chat, { text, cover }) {
-  const response = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+export async function send(chat, { text, cover }) {
+  // Повтор лише без відповіді. Якщо зв'язок обірвався вже після прийому, пост вийде двічі: це краще, ніж день без добірки.
+  const response = await retry(() => fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       chat_id: chat, text, parse_mode: "HTML",
       link_preview_options: cover ? { url: cover, prefer_large_media: true, show_above_text: true } : { is_disabled: true },
     }),
-  });
+  }));
   const body = await response.json().catch(() => ({}));
   if (!body.ok) throw new Error(`Bot API ${response.status}: ${body.description ?? "без відповіді"}`);
 }
