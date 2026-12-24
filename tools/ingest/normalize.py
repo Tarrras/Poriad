@@ -361,9 +361,12 @@ def parse_price(event: dict) -> tuple[float | None, bool | None]:
                 continue
             try:
                 value = float(str(raw).replace(",", ".").replace(" ", ""))
-                if math.isfinite(value) and (value > 0 or value == 0 and not stub_zero):
+                # 1 грн — теж заглушка чи пільговий тариф, у всіх продавців (2026-12-24: «від 1 ₴» на 17 сеансах
+                # «Маєтку різдвяних історій», де груповий квиток коштує 530 грн).
+                stub = value == 1 or value == 0 and stub_zero
+                if math.isfinite(value) and value >= 0 and not stub:
                     prices.append(value)
-                hidden = hidden or value == 0 and stub_zero
+                hidden = hidden or stub
             except ValueError:
                 continue
     if prices:

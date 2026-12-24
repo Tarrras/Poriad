@@ -196,6 +196,17 @@ class RegressionTests(unittest.TestCase):
         perk = "🪖 Для учасників бойових дій (УБД) надається безкоштовний вхід, зверніться, до служби турботи."
         self.assertEqual(normalize.parse_price({"offers": paused, "description": perk}), (None, None))
 
+    def test_one_hryvnia_is_a_stub_not_a_price(self):
+        # concert.ua/uk/event/mayetok-25-12-2026-10-00, 2026-12-24: «від 1.00 ₴», а груповий квиток — 530 грн.
+        stub = {"@type": "Offer", "price": 1, "priceCurrency": "UAH", "availability": "http://schema.org/InStock",
+                "seller": {"@type": "Organization", "name": "Квитковий оператор Concert.ua"}}
+        perk = "Вартість групового квитка від 15 осіб - 530 грн. На 10 дітей один супроводжуючий безкоштовно."
+        for offer in (stub, {"price": "1.00"}, {"@type": "AggregateOffer", "lowPrice": "1", "highPrice": "600"}):
+            with self.subTest(offer=offer):
+                self.assertEqual(normalize.parse_price({"offers": offer, "description": perk}), (None, None))
+        self.assertEqual(normalize.parse_price({"offers": [stub, {"price": 420, "priceCurrency": "UAH"}]}), (420.0, False))
+        self.assertEqual(normalize.parse_price({"offers": {**stub, "price": 10}}), (10.0, False))
+
     def test_cancelled_and_postponed_never_publish(self):
         for status in ["EventCancelled", "https://schema.org/EventPostponed"]:
             with self.subTest(status=status):
