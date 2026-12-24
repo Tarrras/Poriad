@@ -216,7 +216,10 @@ async function homeParts(env, ctx, origin, now = new Date()) {
   const ld = { "@context": "https://schema.org", "@type": "ItemList", name: `${label} у Києві`, numberOfItems: shown.length,
     itemListElement: shown.map((card, i) => ({ "@type": "ListItem", position: i + 1, item: eventLd(card) })) };
   const week = weekOf(folded, now), kyiv = cityOf("Київ");
-  return { count: week.length ? plural(week.length, EVENTS) : "", head: `${label} у Києві`, all: allText(page, all), program: programRows(events, known, now), genres: genreLinks(week, kyiv),
+  // Google знаходить святкові сторінки за посиланнями з головної; поза сезоном їх там нема.
+  const season = holidayEnd(now) ? Object.fromEntries(Object.keys(CITY_PAGES).map((s) => [`season-${s}`,
+    ["svyata", "novyi-rik", "novorichni-vystavy", "rizdviani-kontserty"].map((k) => `<li><a href="${here(s, k)}">${FACETS[k].chip}</a></li>`).join("")])) : {};
+  return { ...season, count: week.length ? plural(week.length, EVENTS) : "", head: `${label} у Києві`, all: allText(page, all), program: programRows(events, known, now), genres: genreLinks(week, kyiv),
     ld: shown.length ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : "" };
 }
 
@@ -733,8 +736,8 @@ const PARTY = /вечірк|дискотек|(^|[^a-z])(party|rave|dj)([^a-z]|$)
 const FACETS = {
   "": { chip: "Тиждень", month: { h1: (at, of, m) => `Афіша ${of} на ${MONTHS[m]}`, title: (at, of, m, y) => `Афіша ${of} на ${MONTHS[m]} ${y}: концерти, вистави, події` },
     h1: (at, of) => `Афіша ${of}`, title: (at, of) => `Афіша ${of}: події й заходи на тиждень`, days: 7, lead: "на найближчий тиждень: концерти, театр, стендап, події для дітей" },
-  svyata: { chip: "Свята", season: true, match: HOLIDAY, h1: (at) => `Куди піти на новорічні свята ${at}`,
-    title: (at, of, years) => `Куди піти на новорічні свята ${at} ${years}`, lead: "на новорічні й різдвяні свята, до 8 січня" },
+  svyata: { chip: "Свята", season: true, match: HOLIDAY, h1: (at) => `Куди піти на Різдво й Новий рік ${afterConsonant(at)}`,
+    title: (at, of, years) => `Куди піти на Різдво й Новий рік ${afterConsonant(at)} ${years}`, lead: "на новорічні й різдвяні свята, до 8 січня" },
   "novyi-rik": { chip: "31 грудня", season: true, h1: (at) => `Куди піти на Новий рік ${at}`,
     title: (at, of, years) => `Новий рік ${years.slice(-4)} ${afterConsonant(at)}: куди піти 31 грудня й 1 січня`, lead: "31 грудня й 1 січня",
     from: (end) => new Date(`${end.getUTCFullYear() - 1}-12-31T00:00:00+02:00`), to: (end) => new Date(`${end.getUTCFullYear()}-01-02T00:00:00+02:00`) },

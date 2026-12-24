@@ -181,7 +181,7 @@ globalThis.fetch = async (url, init) => {
   return new Response(JSON.stringify(JSON.parse(init.body).p_ids.map((id) => xmasCards[id])), { status: 200 });
 };
 const holidays = await (await cityResponse("kyiv", "svyata", env, xmasNow)).text();
-assert.ok(holidays.includes("<h1>Куди піти на\u00a0новорічні <em>свята</em> в\u00a0Києві</h1>") && holidays.includes("<title>Куди піти на новорічні свята в Києві 2026–2027 — Поряд</title>"));
+assert.ok(holidays.includes("<h1>Куди піти на\u00a0Різдво й\u00a0<em>Новий рік</em> у\u00a0Києві</h1>") && holidays.includes("<title>Куди піти на Різдво й Новий рік у Києві 2026–2027 — Поряд</title>"));
 assert.ok(holidays.includes("Снігова королева") && holidays.includes("Christmas Jazz") && holidays.includes("Вертеп") && holidays.includes("Стендап у новорічну ніч") && !holidays.includes("Гамлет"), "святкове — за назвою");
 assert.equal(discoverBody.p_to, "2027-01-08T22:00:00.000Z", "до кінця сезону");
 assert.ok(holidays.includes('href="/afisha/kyiv/novorichni-vystavy"') && holidays.includes('href="/afisha/lviv/svyata">Львів'));
@@ -199,7 +199,7 @@ assert.equal(discoverBody.p_category, "kids");
 const offSeason = new Date("2026-06-01T09:00:00Z");
 const calls = discoverBody;
 const summer = await (await cityResponse("kyiv", "svyata", env, offSeason)).text();
-assert.ok(discoverBody === calls && summer.includes("Тут поки тихо") && summer.includes('content="noindex, follow"') && summer.includes("<title>Куди піти на новорічні свята в Києві — Поряд</title>"), "поза сезоном — без бази, порожньо й noindex");
+assert.ok(discoverBody === calls && summer.includes("Тут поки тихо") && summer.includes('content="noindex, follow"') && summer.includes("<title>Куди піти на Різдво й Новий рік у Києві — Поряд</title>"), "поза сезоном — без бази, порожньо й noindex");
 assert.ok(!(await (await cityResponse("kyiv", "", env, offSeason)).text()).includes("/afisha/kyiv/svyata"), "поза сезоном святкових чипів нема");
 assert.equal((await worker.fetch(new Request("https://poriad.app/afisha/odesa/rizdviani-kontserty"), env, ctx)).status, 200, "розділ з дефісом");
 

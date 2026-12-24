@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker, { fillPage, sitemap } from "./index.mjs";
 import { base, env } from "./fixtures.mjs";
+import { holidayEnd } from "../site/js/poriad.js";
 
 const html = readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
 const store = new Map();
@@ -40,6 +41,8 @@ assert.ok(!/<!--ssr:head-->/.test(text), "заголовок програми в
 [, text] = await get("/");
 assert.ok(/data-count>\d/.test(text), "число подій тижня вже в готовій сторінці");
 assert.ok(/data-pg>[\s\S]*?\/e\/00000000/.test(text), "програма вечора — посиланнями на сторінки подій");
+// Святкові сторінки кожного міста — посиланнями з головної, але лише в сезон.
+for (const c of ["kyiv", "lviv", "odesa", "dnipro", "kharkiv"]) assert.equal(text.includes(`<li><a href="/afisha/${c}/novorichni-vystavy">`), !!holidayEnd(new Date()), c);
 
 // Карта сайту: міста, лише справжні id подій; святкові розділи — лише в сезон; неповну не кешуємо.
 own = 500;
