@@ -2,9 +2,9 @@
 // (js/sky.js), камера, телефон, квитки й мітки стоять у спільному 3D-просторі `.world` і переходять зі сцени в сцену без
 // склейок. Пози — таблиці keys нижче: [момент, поза]; між ними інтерполяція, відсутнє поле лишається з попередньої пози.
 // Дрібні події всередині сцен (натиск, сповіщення) вмикає cue() класом, рух у них — у film.css.
-import { track } from "./poriad.js?v=59";
-import { $, $$, calm } from "./week.js?v=59";
-import { sky } from "./sky.js?v=59";
+import { track } from "./poriad.js?v=60";
+import { $, $$, calm } from "./week.js?v=60";
+import { sky } from "./sky.js?v=60";
 
 const film = $("[data-film]"), set = $("[data-set]"), world = $("[data-world]");
 /** Скільки часу `s` триває весь кадр. Скільки для цього гортати, каже висота .film у film.css. */
@@ -34,7 +34,7 @@ export function clearFilm() { tracks.length = cues.length = frames.length = 0; b
 /** Слова, небо й камера працюють одразу; предмети стають у кадр, коли готові. `again` — екран став вузьким чи широким. */
 export function start(stops, again) {
   mess();
-  $$("[data-beat] :is(h1, h2)").forEach(words);
+  $$("[data-beat]:not(.b-first) :is(h1, h2)").forEach(words); // перший екран стоїть одразу, без скрипта: від нього залежить LCP
   if (!cues.length) beats();
   roll(stops);
   leave();
@@ -68,18 +68,17 @@ function apply(now, dt) {
 }
 
 function layout() {
-  tall = innerWidth < 760 || innerWidth / innerHeight < .8;
+  tall = root.contains("tall"); // js/boot.js
   vh = parseFloat(document.documentElement.style.getPropertyValue("--vh")) * 100; // не висота вікна: див. js/boot.js
   u = tall ? Math.min(innerWidth / 390, vh / 780) : Math.min(innerWidth / 1360, vh / 860);
   set.style.setProperty("--u", u.toFixed(4));
   // Низький екран (телефон із панелями браузера): слова не стискаються, тож предмети відступають нижче.
   set.style.setProperty("--low", `${tall ? (Math.max(0, 740 - vh) * .42).toFixed(0) : 0}px`);
-  set.classList.toggle("tall", tall);
 }
 // Зі «зменшити рух» камера не їде: кадр стрибає до середини тих слів, що зараз на екрані.
 const stops = calm ? $$("[data-beat]").map((b) => b.dataset.beat.split(",").map(Number)).map(([a, b]) => [Math.max(0, a), (Math.max(0, a) + Math.min(b, 10.6)) / 2]) : [];
 const still = (at) => stops.length ? stops.filter(([from]) => from <= at).at(-1)[1] : at;
-const follow = () => { const run = film.offsetHeight - vh; goal = run > 1 ? still(clamp((scrollY - film.offsetTop) / run) * LONG) : 0; const end = film.getBoundingClientRect().bottom; seen = end > -80; below ||= end < vh / 2; document.body.classList.toggle("aloft", scrollY < film.offsetTop + film.offsetHeight - vh + 40); };
+const follow = () => { const run = film.offsetHeight - vh; goal = run > 1 ? still(clamp((scrollY - film.offsetTop) / run) * LONG) : 0; const end = film.getBoundingClientRect().bottom; seen = end > -80; below ||= end < vh / 2; document.body.classList.toggle("aloft", scrollY < film.offsetTop + Math.max(0, film.offsetHeight - vh) + 40); };
 
 /** `stops` — палітри неба. */
 function roll(stops) {
@@ -112,10 +111,10 @@ function roll(stops) {
   requestAnimationFrame(tick);
 }
 
-// ---- Вихід із кадру. Хто вже почав його дивитись або перестрибнув, наступного разу бачить лише перший екран, а під ним
-// одразу сторінку (клас brief ставить boot.js ще до першого кадру); кнопка вертає кадр. На якій сцені люди йдуть —
-// `web_film` (docs/analytics.md): найдальша сцена в ту мить, коли сторінку сховали чи закрили.
-let deep = 0, leapt = 0, below = false, told = "";
+// ---- Вихід із кадру. Згорнутий кадр (клас brief ставить boot.js ще до першого кадру) — лише перший екран, а під ним одразу
+// сторінка; розгортає його кнопка. На якій сцені люди йдуть — `web_film` (docs/analytics.md): найдальша сцена в ту мить,
+// коли сторінку сховали чи закрили.
+let deep = 0, leapt = 0, below = false, played = false, told = "";
 const again = root.contains("brief");
 const scene = (at) => $$("[data-beat]").filter((b) => parseFloat(b.dataset.beat) <= at).length;
 let saw = () => { saw = () => {}; try { localStorage.setItem(SEEN, "1"); } catch { /* приватне вікно */ } };
@@ -128,15 +127,17 @@ function leave() {
     const to = $(click.currentTarget.getAttribute("href")), go = () => { to.scrollIntoView({ behavior: "instant" }); to.focus({ preventScroll: true }); follow(); s = goal; };
     if (document.startViewTransition && !calm) document.startViewTransition(go); else go();
   });
-  $("[data-play]").addEventListener("click", () => {
+  for (const button of $$("[data-play]")) button.addEventListener("click", () => {
+    played = true;
     root.remove("brief");
-    try { sessionStorage.removeItem(SEEN); } catch { /* приватне вікно */ }
+    try { sessionStorage.setItem(SEEN, ""); } catch { /* приватне вікно */ }
     layout();
+    scrollTo({ top: film.offsetTop, behavior: "instant" }); // друга кнопка стоїть нижче кадру
     if (calm) scrollTo({ top: at(1.5), behavior: "instant" }); else play();
   });
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) return;
-    const props = { from: page, scene: scene(deep), below, again, ...(leapt && { skip: leapt }) }, line = JSON.stringify(props);
+    const props = { from: page, scene: scene(deep), below, again, ...(played && { play: true }), ...(leapt && { skip: leapt }) }, line = JSON.stringify(props);
     if (line !== told) track("web_film", props);
     told = line;
   });

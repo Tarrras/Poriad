@@ -1,7 +1,7 @@
 // Правила сайту, що мають збігатися із застосунком: node tools/site_test.mjs
 import assert from "node:assert/strict";
 import { displayTitle, overline, inWhen, fold, soonFirst, tierFirst, otherDays, plural, EVENTS, price, qrPath, icsFile, googleCalendarUrl, SUPABASE, onMap, addressLocked, sourceNote,
-  cardWhen, cardUntil, cardText, aboutHtml, street, shownDescription, seatWords, nearWords, eventCard, similar } from "../site/js/poriad.js";
+  cardWhen, cardUntil, cardText, aboutHtml, street, shownDescription, seatWords, nearWords, eventCard, similar, eveOf } from "../site/js/poriad.js";
 
 // Проєкт Supabase: node-скрипти й poriad.app — prod, локальний сайт, емулятор і LAN — dev (кожен ?host — окремий
 // екземпляр модуля).
@@ -221,6 +221,22 @@ assert.equal(sourceNote({ origin: "import", source_name: "Instagram", canonical_
     assert.ok(statSync(new URL(`../site/img/og${name}.png`, import.meta.url)).size < 300e3, `og${name}.png: node tools/store_creative.mjs og`);
 }
 
+// ---- Вихід із сайту (js/out.js, web_out): стори, /app, канал і каса. Чужі адреси, маршрут і розділи сайту — не вихід.
+{
+  const { outbound } = await import("../site/js/out.js");
+  const { CITIES, channelOf, APP_STORE_URL, PLAY_URL } = await import("../site/js/poriad.js");
+  const { readFileSync } = await import("node:fs");
+  const home = "https://poriad.app/?x=1", id = "4D391F01-4906-51c4-ba64-01d0981bad2b", event = `https://poriad.app/e/${id}`;
+  assert.deepEqual([APP_STORE_URL, PLAY_URL, "app?from=site", channelOf(CITIES[1])].map((href) => outbound(href, home)),
+    ["appstore", "play", "app", "telegram"].map((to) => ({ to, from: "home" })));
+  assert.deepEqual(outbound("https://www.concert.ua/uk/event/x?utm_source=poriad", event, true), { to: "ticket", from: "event", event_id: id.toLowerCase(), seller: "concert-ua" });
+  assert.deepEqual(["/afisha.html", "/afisha/kyiv/sohodni", "/organizatoram", "/p/x"].map((path) => outbound("/app?from=x", `https://poriad.app${path}`).from), ["afisha", "city", "org", "other"]);
+  for (const href of ["/afisha/kyiv", "https://t.me/someone", "https://www.google.com/maps/dir/", "https://example.com/app", "mailto:hello@poriad.app", "http://["]) assert.equal(outbound(href, home), null, href);
+  // Канал кожного міста є і в питаннях головної, і в schema.org.
+  const page = readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
+  for (const city of CITIES) assert.ok(page.includes(`href="${channelOf(city)}"`) && page.includes(`"${channelOf(city)}"`), city.name);
+}
+
 // ---- /app: комп’ютер лишається на сторінці з кодом і сторами. Колись звідси вело на якір лендингу, якого вже не було.
 {
   const { readFileSync } = await import("node:fs");
@@ -228,12 +244,13 @@ assert.equal(sourceNote({ origin: "import", source_name: "Instagram", canonical_
   const targets = [...read("js/app.js").matchAll(/location\.replace\(([^\n]*)/g)].map((m) => m[1]);
   assert.ok(targets.length === 2 && targets[0].startsWith('"https://apps.apple.com/') && targets[1].startsWith("m.playUrl(ct)"), "/app веде лише в стори");
   assert.match(read("app.html"), /<h1.*data-store href="https:\/\/apps\.apple\.com.*<span data-qr>/s);
-  assert.equal(read("index.html").match(/href="app\?from=site"/g).length, 3, "кнопки сайту мають мітку сайту, а не QR");
+  assert.equal(read("index.html").match(/href="app\?from=site"/g).length, 4, "кнопки сайту мають мітку сайту, а не QR");
 }
 
 // ---- День на головній: заголовок називає той день, чиї події під ним (js/program.js).
 {
-  const { tonight, dayProgram, dayWord } = await import("../site/js/program.js");
+  const { tonight, dayProgram, dayWord, allText } = await import("../site/js/program.js");
+  for (const page of ["sohodni", "zavtra", "vykhidni", ""]) assert.ok(/^Афіша /.test(allText(page)) && !/\d/.test(allText(page)), "на сторінці дня інше число: у програмі лише вечір");
   const now = new Date("2026-12-22T21:30:00+02:00"), tz = "Europe/Kyiv"; // вівторок, пізній вечір
   const at = (id, startsAt, category = "music") => ({ id, startsAt, tz, category, title: id, origin: "import", count: 0 });
   const late = at("а", "2026-12-22T22:00:00+02:00"), wed = [at("б", "2026-12-23T18:00:00+02:00"), at("в", "2026-12-23T19:00:00+02:00", "comedy"), at("г", "2026-12-23T11:00:00+02:00")];
@@ -289,6 +306,13 @@ assert.equal(sourceNote({ origin: "import", source_name: "Instagram", canonical_
     const { rows, stamp } = eventCard(room, { now: at, ...closed });
     assert.ok(rows.includes("5 з 8 місць") && !rows.includes("вільн") && stamp?.[0] !== "Лишилось 3", `${Object.keys(closed)}: вільних місць не обіцяємо`);
   }
+  // Афіша віку не знає: 18 там — значення бази за замовчуванням, і «18+» стояло навіть на дитячих виставах. Як hasAgeLimit (Event.kt).
+  const chips = (extra) => eventCard(event(extra), { now: at }).chips;
+  assert.equal(chips({ origin: "import", min_age: 18 }), "");
+  assert.ok(chips({ origin: "import", min_age: 21 }).includes("21+") && chips({ origin: "import", min_age: 18, max_age: 35 }).includes("18–35 років"));
+  assert.ok(chips({ origin: "community", min_age: 18 }).includes("18+"), "до людей записуються з 18: це справжнє обмеження");
+  // Нагадування про збережене — як savedEventsGetADayBeforeReminderAtSix (ReminderRulesTest).
+  assert.equal(new Date(eveOf({ starts_at: "2026-09-17T16:00:00Z", time_zone: "Europe/Kyiv" })).toISOString(), "2026-09-16T15:00:00.000Z");
   assert.equal(nearWords([{ kind: "metro", distance_m: 66 }, { kind: "shelter", distance_m: 240 }, { kind: "shelter", distance_m: 24 }]), "Укриття за 24 м");
   assert.equal(nearWords([{ kind: "metro", distance_m: 66 }]), "Метро за 66 м");
   assert.equal(nearWords(null), "");

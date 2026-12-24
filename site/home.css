@@ -162,6 +162,11 @@ header.bar .get.quiet { background: var(--brand-container); color: var(--ink); }
 .flight .cta:hover { background: #FFFFFF; }
 .flight .cta.quiet { background: #302B24; color: #F6F0E4; }
 .flight .cta.quiet:hover { background: #3F382F; }
+/* Після програми: ліворуч що далі з вибраною подією, праворуч приклади сповіщень, унизу на всю ширину — канал міста. */
+.flight .next { padding-top: 0; align-items: center; }
+.next-say { grid-column: 1 / 8; }
+.next > .pushes { grid-column: 8 / -1; }
+.tg { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; margin-top: clamp(36px, 4vw, 56px); padding-top: 18px; border-top: 1px solid var(--hairline); font: 400 17px/1.45 var(--font); }
 .pick { display: flex; gap: 2px; margin-top: 28px; }
 .pick:empty { min-height: 76px; visibility: hidden; }
 .pick button { flex: 1 1 auto; display: grid; justify-items: center; align-content: center; gap: 7px; min-width: 0; min-height: min(76px, 10 * var(--vh)); padding: 6px 4px; border-radius: 13px; color: #F6F0E4; font: 600 14px/1 var(--font); transition: background .2s, color .2s; }
@@ -251,8 +256,13 @@ header.bar .get.quiet { background: var(--brand-container); color: var(--ink); }
   .l-sec > * { grid-column: 1 / -1 !important; }
   .skyline header.bar { gap: 8px; }
   .skyline header.bar .get { padding: 11px 13px; font-size: 16px; white-space: nowrap; }
+  .skyline header.bar .get.quiet { display: none; }
   .skyline header.bar .get + .get { margin-left: 0; }
   .flight .l-text { margin-top: 14px; font-size: 17px; }
+  .next .acts { gap: 12px 10px; }
+  .next .acts .cta { padding: 0 12px; font-size: 16px; white-space: nowrap; }
+  .next .far { display: none; }
+  .next > .pushes { margin-top: 32px; }
   .pick { margin-top: 12px; }
   .pick button { min-height: 58px; font-size: 13px; }
   .pick button b { font-size: 24px; }
@@ -274,7 +284,6 @@ header.bar .get.quiet { background: var(--brand-container); color: var(--ink); }
   .mk-kinds > * { flex: none; }
   .skyline header.bar .brand { font-size: 21px; gap: 7px; }
 }
-@media (max-width: 374px) { .skyline header.bar .get.quiet { display: none; } .skyline header.bar .get.quiet + .get { margin-left: auto; } }
 
 /* ================= Афіша міста /afisha/{місто} (worker/index.mjs, cityPage) =================
    Сюди приходять із пошуку: та сама мапа міста вгорі (знімок, без WebGL) і та сама програма квитками. */

@@ -1,10 +1,10 @@
 // Сцени головної: що стоїть у кадрі «Одного вечора» і як воно рухається (рушій — js/film.js). Квитки, мітки, ціни й числа
 // справжні, з афіші вибраного міста. Імена й переписка — приклад, і підпис про це стоїть у самому кадрі.
-import { CATEGORIES, displayTitle, esc, price, timeOf, EVENTS } from "./poriad.js?v=59";
-import { forEvening, moodDay, unit } from "./program.js?v=59";
-import { icon, cards, ensureCards } from "./ui.js?v=59";
-import { $, $$, calm, inCity } from "./week.js?v=59";
-import { start, pose, cue, each, clearFilm, sample, css, tall } from "./film.js?v=59";
+import { CATEGORIES, displayTitle, esc, price, timeOf, EVENTS } from "./poriad.js?v=60";
+import { forEvening, moodDay, unit } from "./program.js?v=60";
+import { icon, cards, ensureCards } from "./ui.js?v=60";
+import { $, $$, calm, inCity } from "./week.js?v=60";
+import { start, pose, cue, each, clearFilm, sample, css, tall } from "./film.js?v=60";
 
 export const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const clock = (e) => timeOf(new Date(e.startsAt), e.tz);

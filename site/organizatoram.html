@@ -10,7 +10,7 @@
 <meta property="og:locale" content="uk_UA">
 <meta property="og:title" content="Запис на вашу подію за одним посиланням">
 <meta property="og:description" content="Опишіть подію реченням і отримайте сторінку із записом, списком гостей і чергою. Безкоштовно, без комісії.">
-<meta property="og:image" content="https://poriad.app/img/og-org.png?v=59">
+<meta property="og:image" content="https://poriad.app/img/og-org.png?v=60">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Перетворіть хаос на список гостей. Сторінка події з кнопкою «Йду» і гості, що записались.">
@@ -22,15 +22,16 @@
 <link rel="preconnect" href="https://tzdogzdvctlumsqlqskr.supabase.co" crossorigin>
 <link rel="preload" href="fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/source-serif-4-display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=59">
-<link rel="stylesheet" href="web.css?v=59">
-<link rel="stylesheet" href="home.css?v=59">
-<link rel="stylesheet" href="film.css?v=59">
-<link rel="stylesheet" href="org.css?v=59">
+<link rel="stylesheet" href="tokens.css?v=60">
+<link rel="stylesheet" href="web.css?v=60">
+<link rel="stylesheet" href="home.css?v=60">
+<link rel="stylesheet" href="film.css?v=60">
+<link rel="stylesheet" href="org.css?v=60">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script src="js/boot.js?v=59"></script>
-<script type="module" src="js/org.js?v=59"></script>
+<script src="js/boot.js?v=60"></script>
+<script type="module" src="js/org.js?v=60"></script>
+<script type="module" src="js/out.js?v=60"></script>
 </head>
 <body class="week-page skyline org-page dusk">
 <!-- «Організаторам» (DESIGN.md, «Сайт»): створити подію можна з першого екрана. Лише те, що вже працює на prod. -->
@@ -62,9 +63,9 @@
       </div>
     </div>
   </div>
-  <div class="beat b-make" data-beat="-1,.55"><div>
+  <div class="beat b-make b-first on" data-beat="-1,.55"><div>
     <h1><span class="nw">Перетворіть <em data-mess>хаос</em></span> <span class="nw">на&nbsp;список гостей</span></h1>
-    <p class="b-lead">Досить вручну рахувати, хто йде, а&nbsp;хто передумав. Надішліть одне посилання: запис, чергу й&nbsp;листи гостям веде «Поряд».</p>
+    <p class="b-lead">Надішліть одне посилання, і&nbsp;«Поряд» сам порахує, хто йде, а&nbsp;хто передумав. Запис, чергу й&nbsp;листи гостям теж веде він.</p>
     <form class="maker" data-maker novalidate>
       <div class="mk-box">
         <label for="mk-text">Що, коли й&nbsp;де</label><button class="city" type="button" popovertarget="cities" aria-haspopup="true" data-city-name>Київ</button>
@@ -161,7 +162,7 @@
 
 <section class="fin" data-fin aria-label="Створити подію">
   <div class="fin-say">
-    <h2 class="l-h2">Наступна подія <span class="nw">вже без <em>хаосу</em></span></h2>
+    <h2 class="l-h2">Наступна подія <span class="nw">вже зі&nbsp;<em>списком</em></span></h2>
     <p class="l-text">Заведіть найближчу зустріч і&nbsp;надішліть посилання тим, хто й&nbsp;так приходить. Побачите, скільки роботи лишилось вам.</p>
     <div class="acts"><a class="cta pop" href="#start" data-start>Створити подію безкоштовно</a></div>
   </div>

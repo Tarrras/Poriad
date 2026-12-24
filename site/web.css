@@ -222,7 +222,8 @@ header.bar nav { display: flex; gap: 28px; margin-left: auto; }
 header.bar nav a { font: 700 18px/1 var(--cond); color: inherit; padding: 12px 0; }
 header.bar nav a:hover, header.bar nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 header.bar .get { padding: 12px 18px; border-radius: 12px; background: var(--ink); color: var(--canvas); font: 800 17px/1 var(--cond); }
-@media (max-width: 900px) { header.bar nav { display: none; } header.bar .get { margin-left: auto; } }
+/* Вузький екран: з розділів лишається афіша — по неї приходять із пошуку. «Організаторам» є в підвалі. */
+@media (max-width: 900px) { header.bar nav a:not(:first-child), header.bar nav a[aria-current="page"] { display: none; } header.bar nav a { padding: 14px 6px; } }
 @media (max-width: 640px) { header.bar { padding-block: 12px 10px; } }
 footer.site { margin-top: 120px; background: var(--surface-muted); }
 footer.site .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px 24px; padding-top: 28px; padding-bottom: 36px; font: 400 14px/20px var(--font); color: var(--ink-secondary); }
@@ -467,7 +468,7 @@ a.row:hover { background: var(--surface-muted); }
 .install-box li .ico { width: 20px; height: 20px; }
 .install-box .get { display: flex; gap: 20px; align-items: center; justify-content: space-between; }
 .install-box .stores { flex-direction: column; align-items: flex-start; gap: 8px; }
-.install-box .stores small { font: 400 13px/17px var(--font); color: var(--ink-secondary); }
+.install-box .stores > small { font: 400 13px/17px var(--font); color: var(--ink-secondary); }
 .install-box .qr { gap: 8px; }
 .install-box .qr svg { width: 120px; height: 120px; padding: 10px; border: 1px solid var(--hairline); }
 .install-box .qr small { font-size: 13px; line-height: 17px; max-width: 140px; color: var(--ink-secondary); opacity: 1; }
@@ -478,6 +479,7 @@ a.row:hover { background: var(--surface-muted); }
 .install-box .cal { display: flex; flex-wrap: wrap; gap: 10px; margin-top: -4px; }
 .install-box .cal .btn { flex: 1 1 auto; height: 48px; padding: 0 18px; font-size: 15px; }
 .install-box .cal ~ .get { padding-top: 18px; border-top: 1px solid var(--hairline); }
+.tg-link { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; font: 600 15px/20px var(--font); text-decoration: underline; text-underline-offset: 3px; }
 .install-box .scan { max-width: 200px; font: 400 13px/17px var(--font); color: var(--ink-secondary); text-align: right; }
 /* Квиток події в шторці «У застосунку»: на сірому папері, перфорація й вирізи пробиті до шторки; на корінці над часом — QR події. */
 .pass { --stub-w: 152px; --r: var(--r-lg); --ground: var(--surface-raised); background: var(--canvas); flex: none; }

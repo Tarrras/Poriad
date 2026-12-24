@@ -27,6 +27,13 @@ export const CITIES = [
   { name: "Харків", lat: 49.9935, lng: 36.2304, in: "Харкові", of: "Харкова", slug: "kharkiv" },
 ];
 export const cityOf = (name) => CITIES.find((c) => c.name === name) ?? CITIES[0];
+/** Коли застосунок нагадає про збережену афішу: напередодні о 18:00 за годинником міста (`ReminderRules.plan`), мс. */
+export function eveOf({ starts_at, time_zone }) {
+  const start = new Date(starts_at), [h, m] = timeOf(start, time_zone || "Europe/Kyiv").split(":").map(Number);
+  return +start - ((h + 6) * 60 + m) * 6e4;
+}
+/** Канал міста з добіркою дня (tools/telegram.md). */
+export const channelOf = ({ slug }) => `https://t.me/poriad_${slug}`;
 
 /** Святкова назва: так продавці підписують новорічні вистави, різдвяні концерти, вертепи. */
 export const HOLIDAY = /новоріч|новий рік|нового року|new year|різдв|christmas|xmas|коляд|щедрів|вертеп|святий миколай|святого миколая|ялин|санта|santa|сніго|грінч|grinch|дід мороз|зимов/i;
@@ -814,7 +821,8 @@ export function eventCard(e, { now = new Date(), tag = "h1", past = false, cance
   const where = locked ? e.city : street(e) || e.address || e.place_name || (lacks ? "" : e.city);
   const { lead, text } = cardText(e), until = cardUntil(e, now), left = (Number(e.capacity) || 0) - (Number(e.attendee_count) || 0);
   const scarce = live && seats && e.attendee_count > 0 && left > 0 && left <= Math.max(Math.floor(e.capacity / 5), 3); // Event.isScarce
-  const min = Number(e.min_age) || 0, max = Number(e.max_age) || 0;
+  // 18 — значення бази за замовчуванням: в афіші воно означає «невідомо», а до людей записуються справді з 18.
+  const asked = Number(e.min_age) || 0, max = Number(e.max_age) || 0, min = room || asked > 18 || max ? asked : 0;
   const age = min && max ? `${min}–${max} років` : min ? `${min}+` : max ? `до ${max} років` : "";
   const artist = live && !room ? (Array.isArray(e.artists) ? e.artists : []).find((a) => a?.name && a.role !== "host") : null;
   const note = !live ? "" : room ? (cost && !e.is_free ? `${payWhen(e)} <button class="info" type="button" popovertarget="fact-info" aria-label="Як платити">${glyph("info")}</button><span class="info-pop" id="fact-info" popover>${esc(payNote(e))}</span>`

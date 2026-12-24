@@ -1,6 +1,6 @@
 // Програма міста для головної: чисті рядки HTML з живої афіші. Один код на два місця: воркер вставляє Київ у готову
 // сторінку для пошуковиків (worker/index.mjs, homeRoute), браузер перемальовує його для вибраного міста (js/home.js).
-import { CATEGORIES, dayLabel, displayTitle, esc, inWhen, plural, price, timeOf, EVENTS } from "./poriad.js?v=59";
+import { CATEGORIES, dayLabel, displayTitle, esc, inWhen, plural, price, timeOf, EVENTS } from "./poriad.js?v=60";
 
 const DAY = 864e5;
 const ahead = (e, now) => Date.parse(e.startsAt) > +now;
@@ -56,7 +56,8 @@ export const programRows = (events, cards, now = new Date(), sub = under) => eve
     + `<span class="pg-f"><b>${esc(displayTitle(e.title))}</b><span>${esc(card.place_name || card.address || CATEGORIES[e.category] || "")}</span><em>${esc(price(card) ?? "")}</em></span></a></li>`;
 }).join("");
 
-export const allText = (page, all) => page ? `Усі ${plural(all, EVENTS)}` : "Уся програма міста";
+/** Посилання на сторінку дня — без числа: там увесь день, а в програмі лише вечір, і різні числа поруч читались як помилка. */
+export const allText = (page) => ({ sohodni: "Афіша на сьогодні", zavtra: "Афіша на завтра", vykhidni: "Афіша на вихідні" })[page] ?? "Афіша міста";
 /** Слово до числа без самого числа: «подій», «події». */
 export const unit = (n, forms) => plural(n, forms).replace(/^[\d\s]+/, "");
 // Жанри з власною сторінкою міста; решта веде у веб-афішу з фільтром.
