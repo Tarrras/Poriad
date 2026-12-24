@@ -10,7 +10,7 @@
 <meta property="og:locale" content="uk_UA">
 <meta property="og:title" content="Усі події міста на одній мапі">
 <meta property="og:description" content="Концерти, театр, стендап і зустрічі у Києві, Львові, Одесі, Дніпрі й Харкові. Оновлюємо щодня.">
-<meta property="og:image" content="https://poriad.app/img/og.png?v=59">
+<meta property="og:image" content="https://poriad.app/img/og.png?v=60">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Досить гадати, куди піти. Квитки на стендап, концерти, театр, кіно й ігри.">
@@ -19,17 +19,19 @@
 <meta name="apple-itunes-app" content="app-id=6813543772, affiliate-data=ct=banner&amp;pt=129478154">
 <meta name="theme-color" content="#2B1E4F">
 <link rel="canonical" href="https://poriad.app/">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://poriad.app/#org","name":"Поряд","alternateName":"Poriad","url":"https://poriad.app/","logo":"https://poriad.app/icon.png","email":"hello@poriad.app","areaServed":["Київ","Львів","Одеса","Дніпро","Харків"]},{"@type":"WebSite","@id":"https://poriad.app/#site","name":"Поряд","alternateName":"Poriad","url":"https://poriad.app/","inLanguage":"uk","publisher":{"@id":"https://poriad.app/#org"}},{"@type":"MobileApplication","name":"Поряд","operatingSystem":"iOS 17, Android 8","applicationCategory":"LifestyleApplication","inLanguage":"uk","installUrl":"https://poriad.app/app","offers":{"@type":"Offer","price":"0","priceCurrency":"UAH"},"publisher":{"@id":"https://poriad.app/#org"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://poriad.app/#org","name":"Поряд","alternateName":"Poriad","url":"https://poriad.app/","logo":"https://poriad.app/icon.png","email":"hello@poriad.app","founder":{"@type":"Person","name":"Тарас Вовченко"},"sameAs":["https://t.me/poriad_kyiv","https://t.me/poriad_lviv","https://t.me/poriad_odesa","https://t.me/poriad_dnipro","https://t.me/poriad_kharkiv"],"areaServed":["Київ","Львів","Одеса","Дніпро","Харків"]},{"@type":"WebSite","@id":"https://poriad.app/#site","name":"Поряд","alternateName":"Poriad","url":"https://poriad.app/","inLanguage":"uk","publisher":{"@id":"https://poriad.app/#org"}},{"@type":"MobileApplication","name":"Поряд","operatingSystem":"iOS 17, Android 8","applicationCategory":"LifestyleApplication","inLanguage":"uk","installUrl":"https://poriad.app/app","sameAs":["https://apps.apple.com/app/id6813543772","https://play.google.com/store/apps/details?id=app.poriad.android"],"offers":{"@type":"Offer","price":"0","priceCurrency":"UAH"},"publisher":{"@id":"https://poriad.app/#org"}}]}</script>
 <link rel="preconnect" href="https://tzdogzdvctlumsqlqskr.supabase.co" crossorigin>
+<link rel="preload" href="fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/source-serif-4-display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=59">
-<link rel="stylesheet" href="web.css?v=59">
-<link rel="stylesheet" href="home.css?v=59">
-<link rel="stylesheet" href="film.css?v=59">
+<link rel="stylesheet" href="tokens.css?v=60">
+<link rel="stylesheet" href="web.css?v=60">
+<link rel="stylesheet" href="home.css?v=60">
+<link rel="stylesheet" href="film.css?v=60">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script src="js/boot.js?v=59"></script>
-<script type="module" src="js/home.js?v=59"></script>
+<script src="js/boot.js?v=60"></script>
+<script type="module" src="js/home.js?v=60"></script>
+<script type="module" src="js/out.js?v=60"></script>
 </head>
 <body class="week-page skyline dusk">
 <!-- Головна (DESIGN.md, «Сайт»): вечір, тому завжди темна тема. Живі дані Києва між мітками ssr: вставляє воркер (homeRoute), щоб пошуковик бачив події в
@@ -50,9 +52,9 @@
 <div class="set" data-set>
   <canvas class="sky" data-sky aria-hidden="true"></canvas>
   <div class="world" data-world></div>
-  <div class="beat b-hero" data-beat="-1,.6"><div>
+  <div class="beat b-hero b-first on" data-beat="-1,.6"><div>
     <h1><span class="nw">Досить <em data-mess>гадати</em>,</span> <span class="nw">куди піти <span data-city-at>у</span> <button class="city" type="button" popovertarget="cities" aria-haspopup="true" data-city-name="in">Києві</button></span></h1>
-    <p>Не&nbsp;збирайте вечір по&nbsp;сайтах, каналах і&nbsp;сторіз. <b data-count><!--ssr:count-->Сотні подій<!--/ssr--></b> на&nbsp;сім днів уже на&nbsp;одній мапі.</p>
+    <p><b data-count><!--ssr:count-->Сотні подій<!--/ssr--></b> на&nbsp;сім днів на&nbsp;одній мапі. Збережіть свою, і&nbsp;застосунок нагадає напередодні, скаже, якщо її перенесли, і&nbsp;порахує час до&nbsp;комендантської.</p>
     <div class="acts"><a class="cta pop" href="app?from=site"><span>Завантажити<span class="far"> застосунок</span></span></a><button class="cta pop alt" type="button" data-play><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.2v7.6l6-3.8z"/></svg>Як це працює</button></div>
     <ul class="ticks"><li>Безкоштовно й&nbsp;без реклами</li><li>Афіша без&nbsp;входу</li></ul>
   </div></div>
@@ -65,8 +67,8 @@
     <p>Оберіть район, день або&nbsp;жанр, і&nbsp;на&nbsp;мапі лишиться тільки ваше. Наприклад, <span data-found-like>стендап</span>.</p>
   </div></div>
   <div class="beat right" data-beat="5,6.3"><div>
-    <h2>Нема з&nbsp;ким&nbsp;піти? <em>Знайдеться</em></h2>
-    <p>Натисніть «Хочу піти з&nbsp;компанією» й&nbsp;побачте, хто ще шукає пару на&nbsp;цю подію. З&nbsp;ким іти, вирішуєте ви. Лише&nbsp;18+.</p>
+    <h2>Нема з&nbsp;ким&nbsp;піти? <em>Покличте</em></h2>
+    <p>Надішліть другові запрошення на&nbsp;подію або&nbsp;натисніть «Хочу піти з&nbsp;компанією»: побачать ті, хто теж шукає. З&nbsp;ким іти, вирішуєте ви. Лише&nbsp;18+.</p>
   </div></div>
   <div class="beat" data-beat="6.92,7.85"><div>
     <h2>Раптом забудете? <span class="nw">Ми&nbsp;<em>нагадаємо</em></span></h2>
@@ -100,9 +102,23 @@
 
 <div class="flight">
 <section class="l-sec" id="tonight" tabindex="-1">
-  <div class="l-head"><h2 class="l-h2" data-pg-head><!--ssr:head-->Сьогодні ввечері<!--/ssr--></h2><a class="l-link" href="/afisha/kyiv" data-pg-all><span><!--ssr:all-->Уся програма міста<!--/ssr--></span><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></a></div>
-  <div class="pick" data-pick role="group" aria-label="День"></div>
+  <div class="l-head"><h2 class="l-h2" data-pg-head><!--ssr:head-->Сьогодні ввечері<!--/ssr--></h2><a class="l-link" href="/afisha/kyiv" data-pg-all><span><!--ssr:all-->Афіша міста<!--/ssr--></span><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></a></div>
+  <div class="pick" data-pick role="group" aria-label="День і кількість подій"></div>
   <ol class="pg" data-pg><!--ssr:program--><!--/ssr--></ol>
+</section>
+<!-- Що далі з вибраною подією: застосунок, а хто ще не готовий його ставити — щоденна добірка міста в Telegram (tools/telegram.md). -->
+<section class="l-sec next" id="dali">
+  <div class="next-say">
+    <h2 class="l-h2">Вибрали подію? Далі <em>нагадаємо</em> ми</h2>
+    <p class="l-text">Застосунок напише напередодні, а&nbsp;якщо додали квиток, ще&nbsp;й за&nbsp;годину. Скаже, якщо подію перенесли чи&nbsp;скасували.</p>
+    <div class="acts"><a class="cta pop" href="app?from=site"><span>Завантажити<span class="far"> застосунок</span></span></a><button class="cta pop alt" type="button" data-play><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.2v7.6l6-3.8z"/></svg>Як це працює</button></div>
+  </div>
+  <ul class="pushes" data-cycle aria-label="Приклади сповіщень застосунку">
+    <li class="g-comedy"><img src="icon.png" alt="" width="36" height="36"><p><small><i>Напередодні</i>Поряд</small><b>Завтра о&nbsp;19:00</b><span>Подія, яку ви зберегли</span></p></li>
+    <li class="g-music"><img src="icon.png" alt="" width="36" height="36"><p><small><i>За&nbsp;годину</i>Поряд</small><b>Початок о&nbsp;19:00</b><span>Квиток, який ви додали, вже на&nbsp;екрані</span></p></li>
+    <li class="g-art"><img src="icon.png" alt="" width="36" height="36"><p><small><i>Зміни</i>Поряд</small><b>Перенесено на&nbsp;п’ятницю, 19:30</b><span>Не&nbsp;доведеться дізнаватися під дверима</span></p></li>
+  </ul>
+  <p class="tg"><span>Застосунок потім? Добірка подій виходить і&nbsp;в&nbsp;Telegram, щодня близько&nbsp;12:00.</span><a class="l-link" href="https://t.me/poriad_kyiv" rel="noopener" data-tg><span>Канал про&nbsp;події <span data-tg-of>Києва</span></span><svg class="ico" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></a></p>
 </section>
 </div>
 <div class="cities-pop" id="cities" popover data-cities></div>
@@ -110,7 +126,7 @@
 <section class="l-sec org band g-comedy" id="podiia" data-slide>
   <div class="l-side">
     <div>
-      <h2 class="l-h2">Проводите події? <span class="nw">Досить <em>хаосу</em></span></h2>
+      <h2 class="l-h2">Проводите події? Список гостей <em>на&nbsp;нас</em></h2>
       <p class="l-text">Ігри, майстер-класи, концерти: надсилайте своїм одне посилання. Гості записуються в&nbsp;браузері, а&nbsp;список, чергу й&nbsp;листи про зміни веде «Поряд».</p>
     </div>
     <form class="maker" data-maker novalidate>
@@ -171,10 +187,12 @@
   <dl class="qa">
     <div><dt>Звідки події в&nbsp;афіші?</dt><dd>З&nbsp;кас, сайтів театрів, клубів і&nbsp;музеїв та&nbsp;від організаторів, які додають їх самі. Афіша оновлюється щодня. Квиток купуєте на&nbsp;сайті продавця, за його ціною.</dd></div>
     <div><dt>Скільки коштує «Поряд»?</dt><dd>Нічого. Афіша, застосунок, запис на&nbsp;події й&nbsp;кабінет організатора безкоштовні. Реклами в&nbsp;застосунку нема.</dd></div>
+    <div><dt>Чи можна без застосунку?</dt><dd>Так. Афіша на&nbsp;сайті відкрита без входу, а&nbsp;щодня близько&nbsp;12:00 добірка подій виходить у&nbsp;Telegram: <a href="https://t.me/poriad_kyiv" rel="noopener">Київ</a>, <a href="https://t.me/poriad_lviv" rel="noopener">Львів</a>, <a href="https://t.me/poriad_odesa" rel="noopener">Одеса</a>, <a href="https://t.me/poriad_dnipro" rel="noopener">Дніпро</a>, <a href="https://t.me/poriad_kharkiv" rel="noopener">Харків</a>.</dd></div>
     <div><dt>У&nbsp;яких містах працює афіша?</dt><dd>У&nbsp;Києві, Львові, Одесі, Дніпрі й&nbsp;Харкові. Місто перемикається в&nbsp;заголовку сторінки.</dd></div>
     <div><dt>Як додати свою подію?</dt><dd>Опишіть її реченням <a href="#podiia" data-start>тут, на&nbsp;сторінці</a>, перевірте дату й&nbsp;адресу та&nbsp;опублікуйте. Подія отримає сторінку із&nbsp;записом і&nbsp;місце на&nbsp;мапі. Докладніше&nbsp;— <a href="organizatoram">організаторам</a>.</dd></div>
     <div><dt>Що видно іншим людям?</dt><dd>Імена тих, хто записався, бачать організатор і&nbsp;підтверджені учасники, решта&nbsp;— лише кількість. Геолокація в&nbsp;застосунку приблизна, профіль&nbsp;— з&nbsp;18&nbsp;років.</dd></div>
     <div><dt>Чи враховано тривоги й&nbsp;комендантську?</dt><dd>Так. У&nbsp;застосунку видно, скільки часу лишиться від кінця події до&nbsp;комендантської, а&nbsp;в&nbsp;Києві&nbsp;— ще&nbsp;й&nbsp;укриття біля події за&nbsp;відкритими даними КМДА (CC&nbsp;BY).</dd></div>
+    <div><dt>Хто робить «Поряд»?</dt><dd>Тарас Вовченко, Україна. Пишіть на&nbsp;<a href="mailto:hello@poriad.app">hello@poriad.app</a>, відповідаємо протягом 24&nbsp;годин. Що робимо з&nbsp;даними, сказано в&nbsp;<a href="privacy.html">політиці конфіденційності</a>.</dd></div>
   </dl>
 </section>
 

@@ -2,10 +2,10 @@
 // Сайт — режим перегляду: дивитися, ділитися й купувати квиток можна тут, а піти, зберегти, нагадати й знайти
 // компанію — у застосунку. Кожна така кнопка відкриває шторку з тим, що саме дасть застосунок.
 import {
-  APP_STORE_URL, PLAY_URL, CATEGORIES, cardsByIds, eventSafety, displayTitle, cardTitle, overline, dayLabel, timeOf, stubParts,
+  APP_STORE_URL, PLAY_URL, CATEGORIES, CITIES, channelOf, eveOf, cardsByIds, eventSafety, displayTitle, cardTitle, overline, dayLabel, timeOf, stubParts,
   price, sourceNote, httpsOrNull, ticketHref, esc, otherDays, plural, qrPath, eventUrl, icsFile, googleCalendarUrl, addressLocked, lockedAddressText,
   eventCard, cardTicket, cardRow, cardRows, cardSheet, similarCard, similar, street, aboutHtml, nearWords, discoverWeek, fold, mapStyle,
-} from "./poriad.js?v=59";
+} from "./poriad.js?v=60";
 
 const ua = navigator.userAgent;
 export const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -197,13 +197,13 @@ function renderEvent(card, entry) {
   <div class="card-foot"><p>${esc(sourceNote(card))}</p><a href="mailto:hello@poriad.app?subject=${esc(encodeURIComponent(`Скарга на подію: ${eventUrl(card)}`))}">Поскаржитись</a></div>
   <div class="ticket app-only" data-ui>
     <div class="face"><b>У застосунку ця подія — не просто сторінка</b>
-      <ul><li>${icon("bell")}Нагадування за годину до початку</li><li>${icon("people")}«Шукаю компанію» — знайдіть, з ким піти</li>
+      <ul><li>${icon("bell")}Збережіть, і ми нагадаємо напередодні</li><li>${icon("people")}«Шукаю компанію» — знайдіть, з ким піти</li>
         <li>${icon("bookmark")}«Мої події» й експорт у календар</li><li>${icon("map")}Мапа: що ще відбувається поряд</li></ul>
       <button class="btn primary" type="button" data-lock="app">Завантажити «Поряд»</button></div>
     <div class="stub">${icon("ticket")}</div>
   </div>
   <div class="card-bar"><div class="say"><b>${words.word}</b>${words.note ? `<p>${words.note}</p>` : ""}</div>
-    ${cancelled && !ticket ? "" : ticket ? `<a class="btn primary" href="${esc(ticketHref(ticket))}" target="_blank" rel="noopener nofollow">${cancelled ? "Повернути квиток" : "Купити квиток"}</a>`
+    ${cancelled && !ticket ? "" : ticket ? `<a class="btn primary" data-ticket href="${esc(ticketHref(ticket))}" target="_blank" rel="noopener nofollow">${cancelled ? "Повернути квиток" : "Купити квиток"}</a>`
       : card.origin === "partner" ? `<p class="closed">Вхід без запису</p>`
       : `<button class="btn primary" type="button" data-lock="join">${card.approval_required ? "Подати заявку" : "Приєднатися"}</button>`}</div>
   ${about ? cardSheet({ id: "card-about", category, title: "Про подію", body: about }) : ""}
@@ -265,7 +265,7 @@ export function enliven(root) {
 }
 
 async function placeMap(box) {
-  const { loadLibre } = await import("./city.js?v=59");
+  const { loadLibre } = await import("./city.js?v=60");
   await loadLibre();
   const at = [Number(box.dataset.lng), Number(box.dataset.lat)];
   const theme = document.documentElement.dataset.theme;
@@ -331,8 +331,8 @@ export function toast(text) {
 // ---- «У застосунку»: що саме дасть застосунок у цю мить, і як його поставити.
 
 const REASONS = {
-  save: ["Збережіть на потім", "Подія чекатиме в «Моїх подіях», а за годину до початку прийде нагадування."],
-  remind: ["Нагадаємо вчасно", "Застосунок нагадає за годину до початку й додасть подію в календар одним дотиком."],
+  save: ["Збережіть на потім", "Подія чекатиме в «Моїх подіях», а напередодні о 18:00 прийде нагадування."],
+  remind: ["Нагадаємо вчасно", "Збережіть подію в застосунку, і він нагадає напередодні о 18:00."],
   company: ["Шукаєте, з ким піти?", "Зберіть невелику компанію на цю подію: хто хоче долучитися, надсилає запит, а ви вирішуєте, кого взяти."],
   join: ["Приєднатися — в застосунку", "Одна кнопка, і ви в списку. Немає місць — станете в чергу, і звільнене місце дістанеться першому."],
   follow: ["Стежте за цим місцем", "Скажемо, щойно тут з’явиться нова подія. Так само — за артистами й організаторами."],
@@ -345,7 +345,7 @@ const REASONS = {
 function stateAfter(reason, card) {
   if (card.status === "cancelled") return ["Скасовано", "danger"];
   if (reason === "join") return card.approval_required ? ["Запит надіслано", "accent", "queue"] : ["Ви йдете", "success", "check"];
-  return { remind: ["Нагадаємо за годину", "", "bell"], company: ["Шукаю компанію", "", "people"], follow: ["Ви стежите", "", "check"], artist: ["Ви стежите", "", "check"] }[reason];
+  return { remind: eveOf(card) > Date.now() ? ["Нагадаємо напередодні", "", "bell"] : null, company: ["Шукаю компанію", "", "people"], follow: ["Ви стежите", "", "check"], artist: ["Ви стежите", "", "check"] }[reason];
 }
 
 /** Квиток події в шторці: штамп стану, назва, місце; на корінці — QR на poriad.app/e/{id} (на телефоні — лише час). */
@@ -374,8 +374,13 @@ export function openInstall(reason = "app", card = null, name = null) {
   let [title, lead] = REASONS[reason] || REASONS.app;
   if (reason === "follow" && card?.place_name) title = `Стежте за «${card.place_name}»`;
   if (reason === "artist" && name) title = `Стежте за ${name}`;
-  const calendar = reason === "remind" && card && card.status !== "cancelled";
-  if (calendar) lead = "Додайте подію у свій календар: нагадування спрацює за годину до початку. А застосунок нагадає сам.";
+  const calendar = (reason === "remind" || reason === "save") && card && card.status !== "cancelled";
+  // «Напередодні» на сьогоднішню подію вже минуло: застосунок не нагадає, тож і не обіцяємо.
+  const eve = card && eveOf(card) > Date.now();
+  if (card && !eve && reason === "save") lead = "Подія чекатиме в «Моїх подіях».";
+  if (calendar && reason === "remind") lead = `Додайте подію у свій календар: нагадування спрацює за годину до початку.${eve ? " А застосунок нагадає напередодні." : ""}`;
+  if (calendar && reason === "save") lead += " Без застосунку можна додати її в календар.";
+  const city = !["join", "create"].includes(reason) && CITIES.find((c) => c.name === card?.city);
   installDialog.innerHTML = `<div class="install-box">
   <button class="round" type="button" data-close aria-label="Закрити">${icon("close")}</button>
   ${card ? "" : `<img class="app-icon" src="icon.png" alt="">`}
@@ -387,6 +392,7 @@ export function openInstall(reason = "app", card = null, name = null) {
   ${card && isIOS ? `<a class="btn secondary open-app" href="poriad://event/${esc(card.id)}">Уже є застосунок? Відкрити подію</a>` : ""}
   <div class="get"><div class="stores">${storeLink()}<small>${PLATFORMS.long.slice(0, -1)}</small></div>
     ${card ? `<small class="scan">Наведіть камеру ${PLATFORMS.camera} на корінець, і подія відкриється на телефоні</small>` : qr(`Наведіть камеру ${PLATFORMS.camera}`)}</div>
+  ${city ? `<a class="tg-link" href="${channelOf(city)}" target="_blank" rel="noopener">Застосунок потім? Події ${esc(city.of)} щодня в Telegram</a>` : ""}
 </div>`;
   installDialog.querySelector("[data-close]").onclick = () => installDialog.close();
   if (!installDialog.open) installDialog.showModal();

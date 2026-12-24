@@ -115,7 +115,7 @@ assert.equal(curfewNote({ ...base, ends_at: null }, curfew, now), null, "без 
 assert.equal(curfewNote(base, { starts: "x", ends: "05:00" }, now), null, "зламані години — без рядка");
 // «Шукаю компанію» — друга дія афішної події, шторкою з event.js; на зустрічі людей і минулій — нема.
 const company = eventPage({ ...base, origin: "import", canonical_url: "https://concert.ua/x", source_name: "Concert.ua" }, now);
-assert.ok(company.includes('data-lock="company">') && company.includes('<script type="module" src="/js/event.js?v=59"></script>'));
+assert.ok(company.includes('data-lock="company">') && company.includes('<script type="module" src="/js/event.js?v=60"></script>'));
 assert.ok(bar(company).includes(">Купити квиток</a>") && !bar(company).includes("data-lock") && company.includes('<button class="card-row" type="button" data-lock="company">'), "квитки — головна дія, компанія — рядком картки");
 assert.ok(!community.includes('data-lock="company"') && community.includes('popovertarget="card-people"'), "зустріч людей — без неї, там «Хто йде»");
 assert.ok(!eventPage({ ...base, origin: "import", canonical_url: "https://concert.ua/x" }, new Date("2026-10-05T00:00:00Z")).includes('data-lock="company"'), "минула — ні");
@@ -126,7 +126,11 @@ assert.ok(companion.includes('Разом на: <a href="/e/b2000000-0000-4000-80
 assert.ok(!eventPage({ ...base, companion_of: "javascript:alert(1)" }, now).includes("Разом на"), "лише uuid у href");
 assert.ok(!community.includes("Разом на"), "звичайна подія без рядка");
 assert.ok(eventPage({ ...base, title: "СТЕНДАП \"ПЕРЕВІРКА\"" }, now).includes("<h1>Стендап «Перевірка»</h1>"), "назва — як у застосунку");
-assert.ok(bar(imported).includes('href="https://concert.ua/x?utm_source=poriad" rel="nofollow noopener">Купити квиток</a>'), "головна дія афіші — квитки в джерела");
+// Нагадування про афішу приходить напередодні: сьогоднішній події його вже не обіцяємо.
+const today = eventPage({ ...base, origin: "import", canonical_url: "https://concert.ua/x", source_name: "Concert.ua", starts_at: new Date(+now + 36e5).toISOString() }, now);
+assert.ok(imported.includes("<i>Напередодні</i>") && !imported.includes("<i>За годину</i>") && !today.includes("<i>Напередодні</i>") && !today.includes("нагадаємо"));
+assert.ok(community.includes("<i>За годину</i>"), "про свій запис — за годину");
+assert.ok(bar(imported).includes('href="https://concert.ua/x?utm_source=poriad" rel="nofollow noopener" data-ticket>Купити квиток</a>'), "головна дія афіші — квитки в джерела");
 assert.ok(community.includes("data-join>Йду</button>") && !community.includes("Приєднатися в застосунку"), "зустріч людей — запис просто на сторінці (1.5)");
 // База без фази 4: знята — «не знайшли в продажу», без тривоги й без кнопки квитків.
 const withdrawn = eventPage({ ...base, origin: "import", canonical_url: "https://concert.ua/x", source_name: "Concert.ua", import_status: "withdrawn" }, now, shelters);
@@ -229,7 +233,7 @@ assert.ok(promoted.includes('<div class="ticket promo cat-music"><div class="fac
 assert.ok(promoted.includes("<b>PORIAD15</b> · −15% на квитки &lt;b&gt;</p>"), "код і що дає, текст екранований");
 assert.ok(promoted.includes('data-promo="PORIAD15" data-event=') && promoted.includes("Скопіювати</button>"));
 assert.ok(promoted.indexOf("data-promo=") > promoted.indexOf('class="card-rows"') && promoted.indexOf("data-promo=") < promoted.indexOf('class="card-bar"'), "під рядками, над панеллю з квитками");
-assert.ok(promoted.includes('<script type="module" src="/js/promo.js?v=59"></script>'), "кнопка — файлом з домену, без inline");
+assert.ok(promoted.includes('<script type="module" src="/js/promo.js?v=60"></script>'), "кнопка — файлом з домену, без inline");
 assert.ok(eventPage({ ...base, promo_code: "PORIAD15" }, now).includes("<b>PORIAD15</b></p>"), "без «що дає» — лише код, і на події від людей");
 for (const [why, e, at] of [["без коду", afisha, now], ["минула", { ...afisha, promo_code: "X1" }, new Date("2026-10-05T00:00:00Z")],
   ["скасована", { ...afisha, promo_code: "X1", status: "cancelled" }, now]]) {

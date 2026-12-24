@@ -1,17 +1,19 @@
 // Головна (DESIGN.md, «Сайт»): «Один вечір» (js/evening.js), програма вечора, подія організатора одним реченням
 // (js/maker.js) і святковий сезон. Кожна цифра й кожен рядок — з живої афіші; Київ у готовій сторінці вже вставив воркер.
-import { cityOf, displayTitle, stubParts, esc, plural, EVENTS, HOLIDAY, holidayEnd } from "./poriad.js?v=59";
-import { ensureCards, openEvent, applyStores, qr, reveal } from "./ui.js?v=59";
-import { tonight, weekOf, dayProgram, programRows, genreLinks, allText, unit, OFF_BRAND } from "./program.js?v=59";
-import { maker } from "./maker.js?v=59";
-import { $, $$, calm, slides, entries, ahead, cityIndex, state, cityPicker, markCity, inCity, days, dayKey, weekday } from "./week.js?v=59";
-import { startEvening, setEvening } from "./evening.js?v=59";
+import { cityOf, channelOf, displayTitle, stubParts, esc, plural, EVENTS, HOLIDAY, holidayEnd } from "./poriad.js?v=60";
+import { ensureCards, openEvent, applyStores, qr, reveal } from "./ui.js?v=60";
+import { tonight, weekOf, dayProgram, programRows, genreLinks, allText, unit, OFF_BRAND } from "./program.js?v=60";
+import { maker } from "./maker.js?v=60";
+import { $, $$, calm, slides, entries, ahead, cityIndex, state, cityPicker, markCity, inCity, days, dayKey, weekday } from "./week.js?v=60";
+import { startEvening, setEvening } from "./evening.js?v=60";
+import { alive } from "./live.js?v=60";
 
 applyStores();
 reveal();
 const seasonEnd = holidayEnd(new Date());
 $("#svyata").hidden = !seasonEnd;
 slides();
+alive();
 startEvening();
 const event = maker({ from: "home", city: () => state.city });
 
@@ -31,11 +33,11 @@ document.addEventListener("click", (click) => {
 let shown = null;
 async function paintProgram(program, city) {
   shown = program;
-  const { label, page, all, events } = program;
+  const { label, page, events } = program;
   const cards = await ensureCards(events.map((e) => e.id)).catch(() => []);
   if (shown !== program) return;
   $("[data-pg-head]").textContent = `${label} ${inCity(city)}`;
-  $("[data-pg-all]").firstElementChild.textContent = allText(page, all);
+  $("[data-pg-all]").firstElementChild.textContent = allText(page);
   $("[data-pg-all]").href = `/afisha/${city.slug}${page ? `/${page}` : ""}`;
   $("[data-pg]").innerHTML = programRows(events, cards) || `<li class="oops">На найближчі дні в афіші міста поки порожньо.</li>`;
 }
@@ -206,6 +208,8 @@ async function load() {
   event.repaint();
   $("[data-city-at]").textContent = inCity(city).split(" ")[0];
   $$("[data-city-in]").forEach((el) => { el.textContent = inCity(city); });
+  $("[data-tg]").href = channelOf(city);
+  $("[data-tg-of]").textContent = city.of;
   $$("[data-all]").forEach((a) => { a.href = `afisha.html${city.name === "Київ" ? "" : `?city=${encodeURIComponent(city.name)}`}`; });
   let folded;
   // Запит афіші на prod іде ~3 с і зрідка падає за таймаутом (500) — одна тиха повторна спроба.

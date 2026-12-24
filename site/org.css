@@ -25,14 +25,14 @@ html:not(.js) .b-make h1 { font-size: clamp(34px, 5.9vw, 88px); }
 .film .mk-error { margin: 0; color: #FFD0C4; font: 600 16px/1.4 var(--font); }
 .mk-go { position: relative; display: flex; flex-wrap: wrap; gap: 14px; margin-top: 4px; }
 /* На телефоні «Одразу до питань» стоїть унизу посередині: головне в екранах телефонів тримаємо вище за неї. */
-.tall .ct-in { align-content: start; height: auto; padding-top: 14px; } .tall .ct-in > .then + .then { display: none; } .tall .bb.lk .mp { height: 180px; } .tall .sc-page .mp { height: 330px; } .tall .pg-go { bottom: 112px; }
-@media (max-height: 700px) { .tall .sc-page dl { display: none; } .tall .sc-page .mp { height: 285px; } .tall .pg-go { bottom: 232px; } }
+.tall .set .ct-in { align-content: start; height: auto; padding-top: 14px; } .tall .set .ct-in > .then + .then { display: none; } .tall .set .bb.lk .mp { height: 180px; } .tall .set .sc-page .mp { height: 330px; } .tall .set .pg-go { bottom: 112px; }
+@media (max-height: 700px) { .tall .set .sc-page dl { display: none; } .tall .set .sc-page .mp { height: 285px; } .tall .set .pg-go { bottom: 232px; } }
 @media (min-width: 901px) and (max-width: 1340px) { .film .mk-kinds button:last-child { display: none; } }
 @media (min-width: 901px) and (max-width: 1180px) { .mk-go .cta { padding: 0 14px; font-size: 15px; } .film .mk-kinds button:nth-last-child(2) { display: none; } }
 .film .maker { grid-template-columns: minmax(0, 1fr); }
-.tall .mk-go { flex-wrap: nowrap; gap: 10px; margin-top: 0; }
-.tall .mk-go .cta { flex: auto; padding: 0 6px; gap: 5px; font-size: clamp(13px, 3.75vw, 17px); }
-.tall .mk-go svg { width: 19px; height: 19px; }
+.tall .set .mk-go { flex-wrap: nowrap; gap: 10px; margin-top: 0; }
+.tall .set .mk-go .cta { flex: auto; padding: 0 6px; gap: 5px; font-size: clamp(13px, 3.75vw, 17px); }
+.tall .set .mk-go svg { width: 19px; height: 19px; }
 /* Поле, що пішло з кадру, виносимо з екрана: приклади перестають друкуватись, а смужка «Продовжити» бачить, що поля нема. */
 .js .beat:not(.on) .maker { transform: translateY(200vh); transition: transform 0s .5s; }
 
@@ -137,15 +137,15 @@ html:not(.js) .b-make h1 { font-size: clamp(34px, 5.9vw, 88px); }
 .fin .cta:hover { background: #FFF; }
 
 /* ---- Вузький екран */
-.js .tall .b-make { padding-top: min(74px, 9.500 * var(--vh)); }
-.js .tall .b-make > div { width: auto; padding: 0; }
-.tall .b-make h1 { font-size: min(9.200vw, 5.700 * var(--vh)); }
-.tall .beat h2 { font-size: min(10.600vw, 5.400 * var(--vh)); }
-.tall .beat .b-lead { font-size: clamp(14px, 2.050 * var(--vh), 16px); margin-top: min(10px, 1.200 * var(--vh)); }
-.tall .maker { gap: 10px; margin-top: min(14px, 1.600 * var(--vh)); }
-.tall .mk-box label { padding: 13px 18px 0; } .tall .mk-box textarea { min-height: 60px; padding: 4px 18px 8px; font-size: 18px; } .tall .mk-box .city { top: 3px; }
-.tall .mk-box .cta { min-height: 50px; font-size: 17px; margin: 0 8px 8px; }
-.tall .l-fine { display: none; }
+.js.tall .set .b-make { padding-top: min(74px, 9.500 * var(--vh)); }
+.js.tall .set .b-make > div { width: auto; padding: 0; }
+.tall .set .b-make h1 { font-size: min(9.200vw, 5.700 * var(--vh)); }
+.tall .set .beat h2 { font-size: min(10.600vw, 5.400 * var(--vh)); }
+.tall .set .beat .b-lead { font-size: clamp(14px, 2.050 * var(--vh), 16px); margin-top: min(10px, 1.200 * var(--vh)); }
+.tall .set .maker { gap: 10px; margin-top: min(14px, 1.600 * var(--vh)); }
+.tall .set .mk-box label { padding: 13px 18px 0; } .tall .set .mk-box textarea { min-height: 60px; padding: 4px 18px 8px; font-size: 18px; } .tall .set .mk-box .city { top: 3px; }
+.tall .set .mk-box .cta { min-height: 50px; font-size: 17px; margin: 0 8px 8px; }
+.tall .set .l-fine { display: none; }
 @media (max-width: 900px) {
   .among .l-h2, .among .l-text { grid-column: 1 / -1; }
   .among .l-text { margin-top: 16px; }
