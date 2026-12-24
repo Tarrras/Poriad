@@ -1,6 +1,6 @@
 {
  "city": "Київ",
- "updated": "2026-12-23",
+ "updated": "2026-12-24",
  "threads_match": "київ|киев|kyiv|kiev",
  "media_query": "site:suspilne.media/kyiv куди піти",
  "demand": {
@@ -95,7 +95,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DhAVhO3oDC7",
-   "events_checked": "2026-12-22"
+   "events_checked": "2026-12-24"
   },
   "q4u_kyiv": {
    "net": "ig",
@@ -114,14 +114,14 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
    "last_event_post": "Dg7DCbKoTSq",
-   "events_checked": "2026-12-22"
+   "events_checked": "2026-12-24"
   },
   "quiztime.kyiv": {
    "net": "ig",
    "kind": "club",
    "priority": "A",
    "followers": 3331,
-   "last_post": "2026-12-16",
+   "last_post": "2026-12-22",
    "what": "Квіз QuizTime для компаній друзів; кіно- й тематичні квізи кожні 1–2 тижні в ШELTER Stand-Up Club, запис у Direct; також корпоративи",
    "formats": [
     "quiz"
@@ -132,15 +132,15 @@
    "source": "google: \"Київ\" квіз: «Перший квіз 2026 року, КІНОКВІЗ»",
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
-   "last_event_post": "DhAbgNPhq8g",
-   "events_checked": "2026-12-22"
+   "last_event_post": "DhQVfSrIpKZ",
+   "events_checked": "2026-12-24"
   },
   "geekach_center": {
    "net": "ig",
    "kind": "venue",
    "priority": "A",
    "followers": 3052,
-   "last_post": "2026-12-19",
+   "last_post": "2026-12-21",
    "what": "Клуб настільних ігор Geekach, Січових Стрільців 77, пт–нд; турніри (Unmatched), рольові ігри «Поклик Ктулху», ігротеки щотижня",
    "formats": [
     "boardgames"
@@ -152,7 +152,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
    "last_event_post": "DhOAc3QoXCU",
-   "events_checked": "2026-12-22"
+   "events_checked": "2026-12-24"
   },
   "cbgames_kyiv": {
    "net": "ig",
@@ -172,7 +172,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DgneOq7uLpY",
-   "events_checked": "2026-12-22"
+   "events_checked": "2026-12-24"
   },
   "book_gossips": {
    "net": "ig",
@@ -191,14 +191,14 @@
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
    "last_event_post": "DhGS1WljYNp",
-   "events_checked": "2026-12-22"
+   "events_checked": "2026-12-24"
   },
   "thekyivhills": {
    "net": "ig",
    "kind": "venue",
    "priority": "B",
    "followers": 1597,
-   "last_post": "2026-12-18",
+   "last_post": "2026-12-22",
    "what": "Сіті-кафе «Київські пагорби», Вавилових 11 і Олени Теліги 25; щоп'ятниці о 19:00 перегляд «Холостяка» на проєкторі (з 27.11 нових анонсів нема)",
    "formats": [
     "screening"
@@ -209,8 +209,8 @@
    "source": "google: \"Київ\" \"щочетверга\" OR \"щоп'ятниці\": «налаштували проєктор, щоп'ятниці о 19:00»",
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
-   "last_event_post": "DhGQ1SpCK8B",
-   "events_checked": "2026-12-22"
+   "last_event_post": "DhQbSt4oKJC",
+   "events_checked": "2026-12-24"
   },
   "mafclub_kiev": {
    "net": "ig",
@@ -229,14 +229,14 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DhAdW_og1Tf",
-   "events_checked": "2026-12-22"
+   "events_checked": "2026-12-24"
   },
   "lysytsia.bg": {
    "net": "ig",
    "kind": "venue",
    "priority": "A",
    "followers": 4828,
-   "last_post": "2026-12-19",
+   "last_post": "2026-12-22",
    "what": "Клуб-кав'ярня «Кульгава Лисиця», пров. Кріпосний 2; щотижня мафія й настолки ср–нд, спортивний покер щоп'ятниці; запис у Telegram-бот",
    "formats": [
     "boardgames",
@@ -248,8 +248,8 @@
    "source": "google: \"Київ\" \"настільні ігри\": Кульгава Лисиця - клуб настільних ігор та мафії, кав'ярня",
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
-   "last_event_post": "DhI4TehoDnw",
-   "events_checked": "2026-12-22"
+   "last_event_post": "DhPzqk2oA5Q",
+   "events_checked": "2026-12-24"
   },
   "igromag_club": {
    "net": "ig",
@@ -268,7 +268,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
    "last_event_post": "DhBCUlfoBie",
-   "events_checked": "2026-12-22"
+   "events_checked": "2026-12-24"
   },
   "kyivbookclub": {
    "net": "ig",
@@ -333,7 +333,7 @@
    "kind": "venue",
    "priority": "B",
    "followers": 14700,
-   "last_post": "2026-11-27",
+   "last_post": "2026-12-23",
    "what": "Кафе-кулінарія «КУЛДІМ» з українською кухнею; час від часу винні вечори й дегустації (22.11 з VITICCIO), переважно доставка страв",
    "formats": [
     "food_wine"
@@ -344,15 +344,15 @@
    "source": "google: \"Київ\" \"винна вечеря\" OR дегустація: «Дегустація вина в KULDIM! Ідеальний вечір п'ятниці»",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-22",
-   "last_event_post": "DhNxbtVAbYA"
+   "events_checked": "2026-12-24",
+   "last_event_post": "DhTBR9Ql0VM"
   },
   "wekyivcafe": {
    "net": "ig",
    "kind": "venue",
    "priority": "B",
    "followers": 17200,
-   "last_post": "2026-12-18",
+   "last_post": "2026-12-22",
    "what": "Ресторан WE.KYIVCAFE, Дніпровська набережна 21 (ще Саксаганського 117); у грудні щоп'ятниці о 19:00 вечори живої музики (саксофон, скрипка), бронь столика",
    "formats": [
     "music"
@@ -363,8 +363,8 @@
    "source": "google: \"Київ\" \"винна вечеря\" OR дегустація: «Винна дегустація «Ігристе як мистецтво»»",
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
-   "last_event_post": "DhNu70eIuuj",
-   "events_checked": "2026-12-22"
+   "last_event_post": "DhPuPCDt570",
+   "events_checked": "2026-12-24"
   },
   "secret.quiz": {
    "net": "ig",
@@ -473,13 +473,13 @@
    "signup": "site",
    "evidence": "https://www.instagram.com/p/DhIODSMNE3S/ — швидкі побачення по неділях 20.12, 27.12, 10.01 «у ресторані в центрі Києва», адреса після реєстрації на tetatet.kyiv.ua",
    "followers": 11200,
-   "last_post": "2026-12-19",
+   "last_post": "2026-12-23",
    "priority": "B",
    "source": "google: \"Київ\" \"вечір знайомств\" OR \"speed dating\"",
    "first_seen": "2026-12-20",
    "checked": "2026-12-21",
-   "last_event_post": "DhNweegjeVJ",
-   "events_checked": "2026-12-22"
+   "last_event_post": "DhS_qmagE5J",
+   "events_checked": "2026-12-24"
   },
   "cult.motive": {
    "net": "ig",
@@ -494,13 +494,13 @@
    "signup": "site",
    "evidence": "https://www.instagram.com/p/DgvPg03txAy/ — «Культ знайомств» 16.12 і 24.12 18:30–22:00, 650 грн",
    "followers": 34200,
-   "last_post": "2026-12-19",
+   "last_post": "2026-12-23",
    "priority": "A",
    "source": "google: site:instagram.com Київ «події тижня»: «Події тижня. Квитки на події за посиланням в шапці»",
    "first_seen": "2026-12-20",
    "checked": "2026-12-20",
-   "last_event_post": "DhOSOmZPr7p",
-   "events_checked": "2026-12-22"
+   "last_event_post": "DhSJjfjjcsD",
+   "events_checked": "2026-12-24"
   },
   "guanyin_cha": {
    "net": "ig",
@@ -513,13 +513,13 @@
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/DhDBP5MstEx/ — 20.12 19:00 «Тибетська варка чаю на молоці», 600 грн",
    "followers": 1791,
-   "last_post": "2026-12-19",
+   "last_post": "2026-12-22",
    "priority": "A",
    "source": "google 20.12 (ніша, food): \"Одеса\" чайна церемонія — збіг з київським постом",
    "first_seen": "2026-12-20",
    "checked": "2026-12-21",
-   "last_event_post": "DhItv4ZINCj",
-   "events_checked": "2026-12-22"
+   "last_event_post": "DhQMV5piGjh",
+   "events_checked": "2026-12-24"
   },
   "underwu.vinyl": {
    "net": "ig",
@@ -571,13 +571,13 @@
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/Dfz-M4RoBQ4/ — «Дегустація вина Київ» 16.11; постери дегустацій щотижня (9.11, 23.11, 30.11, 8.12, Google: щонеділі)",
    "followers": 1006,
-   "last_post": "2026-12-08",
+   "last_post": "2026-12-22",
    "priority": "A",
    "source": "google: \"Київ\" дегустація: Faino Wine, Гусовського 11/11, «місце винних подій», постер дегустації щонеділі",
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
-   "last_event_post": "DhOE55-AGDR",
-   "events_checked": "2026-12-22"
+   "last_event_post": "DhQywVsAMNh",
+   "events_checked": "2026-12-24"
   },
   "fainoquiz": {
    "net": "ig",
@@ -596,7 +596,7 @@
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
    "last_event_post": "DhLKtEvIQ4V",
-   "events_checked": "2026-12-22"
+   "events_checked": "2026-12-24"
   },
   "gamenights.kyiv": {
    "net": "ig",
@@ -1294,16 +1294,16 @@
    "post": "https://www.instagram.com/p/DgkU5lqI70i/",
    "title": "Спортивний покер у «Кульгавій Лисиці»",
    "day": "2026-12-25",
-   "starts_at": null,
+   "starts_at": "2026-12-25T18:00",
    "ends_at": null,
    "place": "Кульгава Лисиця, пров. Кріпосний, 2",
    "price": null,
    "category": "games",
-   "description": "Турнір зі спортивного покеру в клубі настільних ігор: лише рейтинг і фішки, без грошових ставок. Грають щоп'ятниці; час і запис — у Telegram-боті клубу.",
+   "description": "Турнір зі спортивного покеру в клубі настільних ігор: лише рейтинг і фішки, без грошових ставок. Грають щоп'ятниці, запис через Telegram-бот клубу або в Direct.",
    "recurring": "щоп'ятниці",
    "contact_url": null,
    "on_prod": false,
-   "extracted": "2026-12-21",
+   "extracted": "2026-12-24",
    "review": null
   },
   "knyzhkovyi.tsvit/Dg8MnPjN6wW": {
@@ -1331,13 +1331,13 @@
    "starts_at": "2026-12-27T16:00",
    "ends_at": null,
    "place": "ШELTER Stand-Up Club, вул. Петра Сагайдачного, 41",
-   "price": null,
+   "price": "300 грн",
    "category": "games",
    "description": "Різдвяна гра мультимедійного квізу для компаній друзів у стендап-клубі на Подолі. Реєстрація команди в директ або за посиланням у профілі.",
    "recurring": null,
    "contact_url": null,
    "on_prod": false,
-   "extracted": "2026-12-22",
+   "extracted": "2026-12-24",
    "review": null
   },
   "fainoquiz/DhLKtEvIQ4V": {
@@ -1593,6 +1593,91 @@
    "contact_url": null,
    "on_prod": false,
    "extracted": "2026-12-23",
+   "review": null
+  },
+  "lysytsia.bg/DhPzqk2oA5Q": {
+   "account": "lysytsia.bg",
+   "post": "https://www.instagram.com/p/DhPzqk2oA5Q/",
+   "title": "D&D «У колі рідних» у «Кульгавій Лисиці»",
+   "day": "2026-12-25",
+   "starts_at": "2026-12-25T14:00",
+   "ends_at": null,
+   "place": "Кульгава Лисиця, пров. Кріпосний, 2",
+   "price": null,
+   "category": "games",
+   "description": "Рольова гра за D&D у клубі настільних ігор біля метро «Арсенальна». Місце за столом бронюють через Telegram-бот клубу або в Direct.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-24",
+   "review": null
+  },
+  "lysytsia.bg/DhPzqk2oA5Q#2": {
+   "account": "lysytsia.bg",
+   "post": "https://www.instagram.com/p/DhPzqk2oA5Q/",
+   "title": "Класична «нявчальна» мафія в «Кульгавій Лисиці»",
+   "day": "2026-12-26",
+   "starts_at": "2026-12-26T16:00",
+   "ends_at": null,
+   "place": "Кульгава Лисиця, пров. Кріпосний, 2",
+   "price": null,
+   "category": "games",
+   "description": "Суботня гра в класичну мафію в клубі настільних ігор, а за сусіднім столом о тій самій годині грають у «Немезиду». Запис через Telegram-бот клубу або в Direct.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-24",
+   "review": null
+  },
+  "lysytsia.bg/DhPzqk2oA5Q#3": {
+   "account": "lysytsia.bg",
+   "post": "https://www.instagram.com/p/DhPzqk2oA5Q/",
+   "title": "Blood on the Clocktower у «Кульгавій Лисиці»",
+   "day": "2026-12-27",
+   "starts_at": "2026-12-27T16:00",
+   "ends_at": null,
+   "place": "Кульгава Лисиця, пров. Кріпосний, 2",
+   "price": null,
+   "category": "games",
+   "description": "Недільна гра Blood on the Clocktower у клубі настільних ігор, а за іншим столом о тій самій годині — Root. Запис через Telegram-бот клубу або в Direct.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-24",
+   "review": null
+  },
+  "fainowine.kyiv/DhQywVsAMNh": {
+   "account": "fainowine.kyiv",
+   "post": "https://www.instagram.com/p/DhQywVsAMNh/",
+   "title": "Французьке Різдво у Faino Wine: устриці та ігристе",
+   "day": "2026-12-25",
+   "starts_at": "2026-12-25T14:00",
+   "ends_at": "2026-12-25T22:00",
+   "place": "Faino Wine, вул. Гусовського, 11/11",
+   "price": null,
+   "category": "food",
+   "description": "Десять видів устриць із Франції, України й Португалії та ігристе келихами, без сценарію й церемоній. Підібрати пару допоможуть винний експерт Араік Манукян і устрична сомельє.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-24",
+   "review": null
+  },
+  "guanyin_cha/DhQMV5piGjh": {
+   "account": "guanyin_cha",
+   "post": "https://www.instagram.com/p/DhQMV5piGjh/",
+   "title": "Танська чайна церемонія з Їцзіном",
+   "day": "2026-12-25",
+   "starts_at": "2026-12-25T19:00",
+   "ends_at": null,
+   "place": "Чайна студія «Ґуаньїнь», вул. Боричів Узвіз, 5",
+   "price": "500 грн",
+   "category": "food",
+   "description": "Чай Любао 2009 року варять на вогні за стародавнім способом, а потім ворожать за китайською «Книгою змін»: ставлять запитання й складають гексаграму. Запис у Direct студії.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-24",
    "review": null
   }
  }

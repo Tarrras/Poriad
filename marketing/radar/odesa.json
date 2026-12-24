@@ -84,14 +84,14 @@
   }
  },
  "city": "Одеса",
- "updated": "2026-12-23",
+ "updated": "2026-12-24",
  "accounts": {
   "mainstream.jazz.club": {
    "net": "ig",
    "kind": "venue",
    "what": "Джаз-клуб-ресторан, Аркадійська алея 1А (Spatium Hotel); жива музика й шоу чт–нд, DJ-вечірки; бронь столика",
    "followers": 5107,
-   "last_post": "2026-11-26",
+   "last_post": "2026-12-23",
    "priority": "A",
    "source": "threads-пошук",
    "first_seen": "2026-11-27",
@@ -103,8 +103,8 @@
    "cadence": "weekly",
    "signup": "direct",
    "evidence": "біо: «26.11 NANA BAND | 27.11 CABARET NIGHT SHOW | 28.11 ELERIA»; https://www.instagram.com/p/DgNFi9Bskab/ — 30.11 Staff Party з DJ, бронь у Direct",
-   "last_event_post": "DhIujD_t8h-",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhThgNpioyZ",
+   "events_checked": "2026-12-24"
   },
   "bar_my_winebar": {
    "net": "ig",
@@ -131,7 +131,7 @@
    "kind": "venue",
    "what": "Книгарня-кав'ярня «Паперове життя», Грецька 7; щомісячні книжкові клуби з МК, ярмарки, вечори від різних організаторів",
    "followers": 3796,
-   "last_post": "2026-11-26",
+   "last_post": "2026-12-21",
    "priority": "A",
    "source": "threads: відповіді",
    "first_seen": "2026-11-27",
@@ -145,7 +145,7 @@
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/DgLbh6hINbd/ — 19.12 12:00 книжковий клуб «More сторінок» у книгарні, МК з гірлянди, 500 грн",
    "last_event_post": "DhNF3LVoaBI",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-24"
   },
   "bryk.space": {
    "net": "ig",
@@ -183,7 +183,7 @@
    "cadence": "irregular",
    "signup": "walk-in",
    "evidence": "https://www.instagram.com/p/DgGQqsbM_fC/ — сб 28.11 18:00 вінілова вечірка Vinyla Nice (DJ Boore, Svyato) у пабі на Грецькій",
-   "events_checked": "2026-12-21",
+   "events_checked": "2026-12-24",
    "last_event_post": "Dg8UYCdiwtr"
   },
   "starylev.yevropeiska": {
@@ -292,7 +292,7 @@
    "kind": "venue",
    "what": "Психологічний простір у кав'ярні, Канатна 100/4; мафія, зустрічі з психологами й сексологом, виставки",
    "followers": 1600,
-   "last_post": "2026-12-03",
+   "last_post": "2026-12-24",
    "priority": "B",
    "source": "odesa.for.you",
    "first_seen": "2026-11-27",
@@ -305,8 +305,8 @@
    "cadence": "irregular",
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/DgegizZSNnj/ — 11.12 о 18:00 мафія; DgexvIwt0re — повторна зустріч із сексологом",
-   "events_checked": "2026-12-21",
-   "last_event_post": "DhNNjSuA5GS"
+   "events_checked": "2026-12-24",
+   "last_event_post": "DhUjkCYqNXq"
   },
   "gastro_pub_odesa": {
    "net": "ig",
@@ -334,7 +334,7 @@
    "kind": "club",
    "what": "Стендап-клуб «Вирій», Пасаж; стендап-вечірки, імпро й сольні концерти кілька разів на тиждень, від 350 грн",
    "followers": 4492,
-   "last_post": "2026-12-09",
+   "last_post": "2026-12-23",
    "priority": "A",
    "source": "odesa.for.you",
    "first_seen": "2026-11-27",
@@ -345,16 +345,16 @@
    "cadence": "weekly",
    "signup": "site",
    "evidence": "https://www.instagram.com/p/DgKQRXMxhMq/ — 12.12 18:00 сольний стендап Івана Голованенка в клубі «Вирій», Пасаж, від 350 грн",
-   "last_event_post": "DhQSVinRocF",
+   "last_event_post": "DhSUpSeR-_U",
    "consent": "2026-11-30: відповіли на лист — дозволили самим додавати їхні події з Instagram",
-   "events_checked": "2026-12-23"
+   "events_checked": "2026-12-24"
   },
   "048standup": {
    "net": "ig",
    "kind": "club",
    "what": "Стендап-команда; відкриті мікрофони й шоу «Соціальна мережа» щомісяця на різних локаціях, вхід за донат",
    "followers": 575,
-   "last_post": "2026-11-27",
+   "last_post": "2026-12-23",
    "priority": "B",
    "source": "threads: відповіді",
    "first_seen": "2026-11-27",
@@ -365,15 +365,15 @@
    "cadence": "monthly",
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/DgPsNtYtE_r/ — нд 29.11 18:00 шоу «Соціальна мережа» (коміки розбирають треди), фрі донат, бронь місць",
-   "events_checked": "2026-12-21",
-   "last_event_post": "DhAdlhDtVsb"
+   "events_checked": "2026-12-24",
+   "last_event_post": "DhS1eJTBAd2"
   },
   "thequiz_odessa": {
    "net": "ig",
    "kind": "club",
    "what": "The Quiz Odesa: командні тематичні квізи в UNIT CAFE, Тираспольська 22, і онлайн; команди 2–8, запис формою",
    "followers": 1715,
-   "last_post": "2026-12-20",
+   "last_post": "2026-12-22",
    "priority": "A",
    "source": "ig-пошук",
    "first_seen": "2026-11-27",
@@ -384,8 +384,8 @@
    "cadence": "weekly",
    "signup": "form",
    "evidence": "https://www.instagram.com/p/DgPC-enpdfE/ — 27.11 квіз за «Гаррі Поттером» у UNIT CAFE, реєстрація формою чи телефоном",
-   "last_event_post": "DhLZ2zUSC4N",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhPul4goYAD",
+   "events_checked": "2026-12-24"
   },
   "odesa.mafia": {
    "net": "ig",
@@ -404,7 +404,7 @@
    "signup": "direct",
    "evidence": "біо: «Середа @panoramadeluxe | Субота @stella_residence_club | Неділя @maman.rest»; https://www.instagram.com/p/DfsOjumxn8q/ — 13.11 запрошення новачків",
    "last_event_post": "Dgw5q5DxrSr",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-24"
   },
   "we_mafia_odesa": {
    "net": "ig",
@@ -422,7 +422,7 @@
    "cadence": "weekly",
    "signup": "form",
    "evidence": "біо: «Пн • Ср • Сб | Ігри для новачків і досвідчених | Запис на гру»; https://www.instagram.com/p/DgC4GzxItO8/ — 22.11 «Граємо вже завтра»",
-   "events_checked": "2026-12-21",
+   "events_checked": "2026-12-24",
    "last_event_post": "Dg8S1YGolGi"
   },
   "moriartis_mafia.od": {
@@ -468,7 +468,7 @@
    "kind": "club",
    "what": "Talk Talk, розмовний клуб англійської від A2; зустрічі щосуботи по 2 години у Frenchi 29 (Французький бульвар 41), 350 грн",
    "followers": 946,
-   "last_post": "2026-12-14",
+   "last_post": "2026-12-23",
    "priority": "A",
    "source": "odesa.for.you",
    "first_seen": "2026-11-27",
@@ -479,8 +479,8 @@
    "cadence": "weekly",
    "signup": "form",
    "evidence": "https://www.instagram.com/p/DgKJyzgRG2Z/ — 28.11 14:00, Frenchi 29 (Французький б-р 41), 350 грн, реєстрація в шапці",
-   "last_event_post": "Dg7ZzPdA7sX",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhSpZYaxFKG",
+   "events_checked": "2026-12-24"
   },
   "fresh_look_at_a_book": {
    "net": "ig",
@@ -563,7 +563,7 @@
    "kind": "club",
    "what": "DVIZH run club; ранкові пробіжки о 7:00 біля кафе «Крим» щотижня, безкоштовно, нові знайомства",
    "followers": 177,
-   "last_post": "2026-12-16",
+   "last_post": "2026-12-23",
    "priority": "B",
    "source": "ig-пошук",
    "first_seen": "2026-11-27",
@@ -574,8 +574,8 @@
    "cadence": "weekly",
    "signup": "walk-in",
    "evidence": "https://www.instagram.com/p/DgrsfUkOy5G/ — «в цей четвер 10.12 о 7:00 біля кафе «Крим» збираємось»",
-   "last_event_post": "DhBgWTToVr9",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhS_42qIdpp",
+   "events_checked": "2026-12-24"
   },
   "poskotrunclub": {
    "net": "ig",
@@ -620,7 +620,7 @@
    "kind": "community",
    "what": "Жіноче ком'юніті: арттерапія, зустрічі й івенти в просторі @lighthouse_as уже 7 років; кілька подій на місяць, платно",
    "followers": 4003,
-   "last_post": "2026-11-27",
+   "last_post": "2026-12-23",
    "priority": "A",
    "source": "threads: відповіді",
    "first_seen": "2026-11-27",
@@ -632,15 +632,15 @@
    "cadence": "monthly",
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/DgPaoylkaYN/ — арттерапія 26.12 12:00–15:00, 1250 грн; біо: «7 років проводимо заходи в @lighthouse_as»",
-   "last_event_post": "DhnDYeFh6Kb",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhSWvlXIPT5",
+   "events_checked": "2026-12-24"
   },
   "designers.odesa": {
    "net": "ig",
    "kind": "community",
    "what": "Дизайн-спільнота Одеси; воркшопи, зустрічі, візити до художників; кілька разів на місяць, для дизайнерів",
    "followers": 374,
-   "last_post": "2026-12-09",
+   "last_post": "2026-12-22",
    "priority": "B",
    "source": "odesa.for.you",
    "first_seen": "2026-11-27",
@@ -652,8 +652,8 @@
    "cadence": "monthly",
    "signup": "unknown",
    "evidence": "https://www.instagram.com/p/DgQEn3YtJgV/ — 24.11 воркшоп з Event Storming у Дія.Бізнес; https://www.instagram.com/p/DghL-ucjcwv/ — календар грудня 04.12",
-   "events_checked": "2026-12-21",
-   "last_event_post": "DhBGv7NTsf6"
+   "events_checked": "2026-12-24",
+   "last_event_post": "DhPx7V7yDGG"
   },
   "esnodesa": {
    "net": "ig",
@@ -672,7 +672,7 @@
    "cadence": "irregular",
    "signup": "unknown",
    "evidence": "https://www.instagram.com/p/DguRO7fMSMk/ — Social Impact Days (09.12); https://www.instagram.com/p/DgKC3wst5HJ/ — подія з @americahouse_odesa 25.11",
-   "events_checked": "2026-12-21",
+   "events_checked": "2026-12-24",
    "last_event_post": "DhLu8mmNXx0"
   },
   "eleven.club.ua": {
@@ -713,7 +713,7 @@
    "cadence": "monthly",
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/Dgrf7INNRzN/ — «повторюємо наш затишний артсніданок» перед Новим роком (08.12); https://www.instagram.com/p/DgNc46OgdQd/ — різдвяні артсніданки в грудні",
-   "events_checked": "2026-12-21",
+   "events_checked": "2026-12-24",
    "last_event_post": "DhKeCD9gNNf"
   },
   "theeunoiaart": {
@@ -721,7 +721,7 @@
    "kind": "community",
    "what": "Жіночі бранчі, творчі МК, книжковий клуб",
    "followers": 410,
-   "last_post": "2026-12-07",
+   "last_post": "2026-12-19",
    "priority": "B",
    "source": "threads: відповіді",
    "first_seen": "2026-11-27",
@@ -735,7 +735,7 @@
    "cadence": "monthly",
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/DgpA8mvCI4T/ — результати різдвяного МК з живопису 06.12, запис у Direct",
-   "events_checked": "2026-12-23"
+   "events_checked": "2026-12-24"
   },
   "tilesne_odesa": {
    "net": "ig",
@@ -780,7 +780,7 @@
    "kind": "person",
    "what": "Сергій, «оповідач української музики»: «Музикограй» щомісяця, слухання й обговорення нових українських релізів, безкоштовно в America House",
    "followers": 21500,
-   "last_post": "2026-11-27",
+   "last_post": "2026-12-23",
    "priority": "A",
    "source": "odesa.for.you",
    "first_seen": "2026-11-27",
@@ -792,8 +792,8 @@
    "cadence": "monthly",
    "signup": "form",
    "evidence": "https://www.instagram.com/p/DgNXK5-MKxG/ — «Музикограй» 4.12 18:00, America House, Грецька 1А, безкоштовно з реєстрацією",
-   "last_event_post": "DhLL_50NEDs",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhShVpvtbFy",
+   "events_checked": "2026-12-24"
   },
   "sexydeephouse": {
    "net": "ig",
@@ -805,7 +805,7 @@
    "source": "теги bryk.space",
    "first_seen": "2026-11-27",
    "checked": "2026-11-27",
-   "events_checked": "2026-12-21",
+   "events_checked": "2026-12-24",
    "last_event_post": "DhA1yhPCDDn"
   },
   "psy.oleksa": {
@@ -839,7 +839,7 @@
    "kind": "space",
    "what": "Майстерня в центрі: артвечори за донат, МК",
    "followers": 1034,
-   "last_post": "2026-11-17",
+   "last_post": "2026-12-21",
    "priority": "B",
    "source": "odesa.for.you",
    "first_seen": "2026-11-27",
@@ -850,8 +850,8 @@
    ],
    "cadence": "irregular",
    "signup": "unknown",
-   "events_checked": "2026-12-21",
-   "last_event_post": "DhL55RijQgD"
+   "events_checked": "2026-12-24",
+   "last_event_post": "DhOMS93SH55"
   },
   "krynytsya": {
    "net": "ig",
@@ -877,7 +877,7 @@
    "kind": "culture",
    "what": "Артфестиваль; 19–20.12 «Різдвяний Затишок» в Union",
    "followers": 7084,
-   "last_post": "2026-11-25",
+   "last_post": "2026-12-23",
    "priority": "B",
    "source": "odesa.for.you",
    "first_seen": "2026-11-27",
@@ -890,15 +890,15 @@
    ],
    "cadence": "irregular",
    "signup": "walk-in",
-   "events_checked": "2026-12-21",
-   "last_event_post": "DhLBjpeo_RX"
+   "events_checked": "2026-12-24",
+   "last_event_post": "DhSLwMWCOXY"
   },
   "americahouse_odesa": {
    "net": "ig",
    "kind": "culture",
    "what": "Американський культурний центр, усі події безкоштовні",
    "followers": 3674,
-   "last_post": "2026-11-24",
+   "last_post": "2026-12-22",
    "priority": "B",
    "source": "odesa.for.you",
    "first_seen": "2026-11-27",
@@ -912,7 +912,7 @@
     "talk_club",
     "lecture"
    ],
-   "events_checked": "2026-12-23"
+   "events_checked": "2026-12-24"
   },
   "ryba_lab": {
    "net": "ig",
@@ -951,7 +951,7 @@
    "kind": "space",
    "what": "Майстерня кераміки «Світло», Успенська 83; кіно-вечори з ліпкою й вином у групах до 6 людей кілька разів на тиждень, 1550 грн",
    "followers": 13100,
-   "last_post": "2026-11-26",
+   "last_post": "2026-12-22",
    "priority": "A",
    "source": "threads: пошук «Одеса залишилось місць»",
    "first_seen": "2026-11-27",
@@ -963,15 +963,15 @@
    "cadence": "weekly",
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/DgGP2gmkfo5/ — розклад кіно-ліпки: 27.11 16:00, 29.11 18:30, 1.12 16:00; 1550 грн, до 6 учасників",
-   "last_event_post": "DhGwxEjjUHp",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhQ9z1xRQ8U",
+   "events_checked": "2026-12-24"
   },
   "galina_odesavibe": {
    "net": "ig",
    "kind": "person",
    "what": "Авторські жіночі бранчі й атмосферні заходи в закладах міста; подієвий акаунт @odesavibe_event",
    "followers": 9300,
-   "last_post": "2026-11-26",
+   "last_post": "2026-12-23",
    "priority": "A",
    "source": "threads: @svitlana_lavrinova/post/Ddn270cjF43",
    "first_seen": "2026-11-27",
@@ -983,15 +983,15 @@
    "cadence": "irregular",
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/DgLkXy7OjcT/ — 12.12 16:00 МК з кераміки з фуршетом і ігристим, центр Одеси, 1500 грн, 8 місць, бронь у дірект",
-   "last_event_post": "DhLlbBzxx3K",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhTbgbTFXU8",
+   "events_checked": "2026-12-24"
   },
   "msmo.odesa": {
    "net": "ig",
    "kind": "culture",
    "what": "Музей сучасного мистецтва Одеси, Європейська 31/33; виставки, відкриття й розмови з митцями щомісяця, квиток 200 грн",
    "followers": 9478,
-   "last_post": "2026-12-18",
+   "last_post": "2026-12-23",
    "priority": "B",
    "source": "queue",
    "first_seen": "2026-11-27",
@@ -1002,8 +1002,8 @@
    "cadence": "monthly",
    "signup": "walk-in",
    "evidence": "https://www.instagram.com/p/Dg-o_NABMf3/ — виставка «Ненадійний оповідач» Юлії Данилевської, 4 проєкти, триває",
-   "events_checked": "2026-12-21",
-   "last_event_post": "DhGB2SGtdy0"
+   "events_checked": "2026-12-24",
+   "last_event_post": "DhTJmw4uKG-"
   },
   "nachasi.space": {
    "net": "ig",
@@ -1030,20 +1030,20 @@
    "kind": "culture",
    "what": "Музей західного і східного мистецтва, вул. Італійська 9; виставки, лекції",
    "followers": 8380,
-   "last_post": "2026-11-25",
+   "last_post": "2026-12-23",
    "priority": "B",
    "source": "queue",
    "first_seen": "2026-11-27",
    "checked": "2026-11-27",
-   "events_checked": "2026-12-21",
-   "last_event_post": "DhNC3aUCqit"
+   "events_checked": "2026-12-24",
+   "last_event_post": "DhSSlZ2ilp8"
   },
   "12monkeys.odesa": {
    "net": "ig",
    "kind": "venue",
    "what": "Ресторан-коктейль-бар; тематичні вечірки (OOPS 2000 5.12, Witches Ball, Новий рік)",
    "followers": 27400,
-   "last_post": "2026-12-07",
+   "last_post": "2026-12-22",
    "priority": "B",
    "source": "queue",
    "first_seen": "2026-11-27",
@@ -1054,8 +1054,8 @@
    ],
    "cadence": "monthly",
    "signup": "direct",
-   "events_checked": "2026-12-21",
-   "last_event_post": "DhGmE01oL60"
+   "events_checked": "2026-12-24",
+   "last_event_post": "DhQD6ICRA-p"
   },
   "art.space_od": {
    "net": "ig",
@@ -1086,7 +1086,7 @@
    "source": "threads: @svitlana_lavrinova/post/Ddn270cjF43",
    "first_seen": "2026-11-27",
    "checked": "2026-11-27",
-   "events_checked": "2026-12-21",
+   "events_checked": "2026-12-24",
    "last_event_post": "DhAV2rxiAvT"
   },
   "gesheftgaragesale": {
@@ -1106,7 +1106,7 @@
    "cadence": "irregular",
    "signup": "walk-in",
    "evidence": "https://www.instagram.com/p/DfRkjGHxvq8/ — 12–13.12 святковий маркет подарунків «Гешефт», два дні живих концертів",
-   "events_checked": "2026-12-21",
+   "events_checked": "2026-12-24",
    "last_event_post": "DhGfq-iEysq"
   },
   "arthur_euphoria": {
@@ -1133,7 +1133,7 @@
    "kind": "community",
    "what": "Жіноче ком'юніті Odesa Vibe (подієвий акаунт @galina_odesavibe); щомісячні релакс-вечірки, бранчі, винні вечори й МК щотижня",
    "followers": 722,
-   "last_post": "2026-12-20",
+   "last_post": "2026-12-22",
    "priority": "B",
    "source": "galina_odesavibe",
    "first_seen": "2026-11-27",
@@ -1146,8 +1146,8 @@
    "cadence": "weekly",
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/Dg5jmPzxPEb/ — 13.12 щомісячна жіноча релакс-вечірка в @skycamp_ua; DhLlbBzxx3K — 20.12 МК зі створення Дідуха",
-   "last_event_post": "DhL72z9Rxmn",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhQe4Takd5B",
+   "events_checked": "2026-12-24"
   },
   "tredsyata.od": {
    "net": "ig",
@@ -1242,7 +1242,7 @@
    "source": "теги paper_life_od",
    "first_seen": "2026-11-27",
    "checked": "2026-11-27",
-   "events_checked": "2026-12-21",
+   "events_checked": "2026-12-24",
    "last_event_post": "DgflNW5hBVd"
   },
   "fakultat": {
@@ -1275,7 +1275,7 @@
    "signup": "form",
    "evidence": "біо: «Наступна гра 29.11 16:00 @beerteka.craft»; https://www.instagram.com/p/DgMwY4DMAIh/ — квіз у Реберні на Дерибасівській у п'ятницю, 6 раундів",
    "followers": 4685,
-   "last_post": "2026-11-23",
+   "last_post": "2026-12-22",
    "priority": "A",
    "net": "ig",
    "source": "google: \"Одеса\" квіз: QUIZ TIME / КВІЗИ ОДЕСА",
@@ -1283,7 +1283,7 @@
    "checked": "2026-12-10",
    "last_event_post": "DhQTE2lCzdu",
    "consent": "2026-11-30: відповіли на лист — дали зелене світло самим додавати їхні ігри з Instagram",
-   "events_checked": "2026-12-23"
+   "events_checked": "2026-12-24"
   },
   "odesamafia": {
    "kind": "club",
@@ -1302,7 +1302,7 @@
    "first_seen": "2026-11-27",
    "checked": "2026-11-27",
    "last_event_post": "DfxKYQGqXUs",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-24"
   },
   "mafia_odessa1": {
    "kind": "club",
@@ -1320,7 +1320,7 @@
    "source": "google: \"Одеса\" мафія: приватні ігри й відкриті столи («чекаємо за нашим столом»)",
    "first_seen": "2026-11-27",
    "checked": "2026-11-27",
-   "events_checked": "2026-12-21",
+   "events_checked": "2026-12-24",
    "last_event_post": "Dg-fRzMt9m3"
   },
   "black.sea.odesa.mwg": {
@@ -1359,7 +1359,7 @@
    "first_seen": "2026-11-27",
    "checked": "2026-11-27",
    "last_event_post": "Dg_x6LgBy9f",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-24"
   },
   "music.brave.od": {
    "kind": "club",
@@ -1448,13 +1448,13 @@
    "signup": "telegram",
    "evidence": "https://www.instagram.com/reel/DgZrurzNeFJ/ — 1.12: 12 грудня VECHIRKA × REEF відкриває зимовий сезон; біо «Next date → 12.12, Одеса, REEF»",
    "followers": 7340,
-   "last_post": "2026-12-02",
+   "last_post": "2026-12-22",
    "priority": "A",
    "source": "google: \"Одеса\" вечірка бар: Vechirka Od",
    "first_seen": "2026-12-02",
    "checked": "2026-12-02",
-   "events_checked": "2026-12-21",
-   "last_event_post": "Dg7-nNpNzl5"
+   "events_checked": "2026-12-24",
+   "last_event_post": "DhQT_KSIJBQ"
   },
   "happy_wine_store": {
    "net": "ig",
@@ -1475,7 +1475,7 @@
    "first_seen": "2026-12-02",
    "checked": "2026-12-20",
    "last_event_post": "DgwysoGtg51",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-24"
   },
   "bookishtea.club": {
    "net": "ig",
@@ -1494,7 +1494,7 @@
    "first_seen": "2026-12-02",
    "checked": "2026-12-02",
    "last_event_post": "DgXtlj9NX0T",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-24"
   },
   "_localpub": {
    "net": "ig",
@@ -1512,7 +1512,7 @@
    "source": "google: \"Одеса\" джем OR \"жива музика\" бар: Local Pub. 27.11: 3.1K, пост 19.11 про DJ-вечірки й футбол без дати; потрібен анонс з датою",
    "first_seen": "2026-12-02",
    "checked": "2026-12-02",
-   "events_checked": "2026-12-21",
+   "events_checked": "2026-12-24",
    "last_event_post": "DhI7dpnI6d7"
   },
   "cadre.25": {
@@ -1532,7 +1532,7 @@
    "source": "google: \"Одеса\" кінопоказ OR кіноклуб: «кіноклуб & івенти, Одеса», 4.5K",
    "first_seen": "2026-12-02",
    "checked": "2026-12-02",
-   "events_checked": "2026-12-21",
+   "events_checked": "2026-12-24",
    "last_event_post": "Dg96uXIgGcI"
   },
   "hey_odesa": {
@@ -1568,13 +1568,13 @@
    "signup": "unknown",
    "evidence": "https://www.instagram.com/reel/DgCgpEJMkSu/ — 22.11 «BEERTEKA — 6 років!», запрошення на святкову вечірку; квіз QUIZ TIME 29.11 16:00 (біо @quiztime.odesa)",
    "followers": 20700,
-   "last_post": "2026-12-01",
+   "last_post": "2026-12-23",
    "priority": "B",
    "source": "біо quiztime.odesa: квіз 29.11 16:00",
    "first_seen": "2026-12-02",
    "checked": "2026-12-02",
-   "events_checked": "2026-12-21",
-   "last_event_post": "DhCwuKsodOx"
+   "events_checked": "2026-12-24",
+   "last_event_post": "DhS-FXloDxj"
   },
   "bunker.club.odesa": {
    "net": "ig",
@@ -1592,7 +1592,7 @@
    "source": "коментар під постом we_mafia_odesa 22.11: можливо, заклад, де грають у мафію",
    "first_seen": "2026-12-02",
    "checked": "2026-12-02",
-   "events_checked": "2026-12-21",
+   "events_checked": "2026-12-24",
    "last_event_post": "Dgfa8iQI8kl"
   },
   "musicalspace.ua": {
@@ -1685,13 +1685,13 @@
    "signup": "telegram",
    "evidence": "https://www.instagram.com/reel/DgKX6g2of-R/ — 25.11 оголошення повторної Quiz-вечірки клубу (дату не прочитано); травень — LC Networking 3.0",
    "followers": 1218,
-   "last_post": "2026-12-02",
+   "last_post": "2026-12-23",
    "priority": "B",
    "source": "google: \"Одеса\" нетворкінг OR знайомства: «ІВЕНТИ | НЕТВОРКІНГ | ОДЕСА»",
    "first_seen": "2026-12-02",
    "checked": "2026-12-02",
-   "events_checked": "2026-12-21",
-   "last_event_post": "DhKxtCfoHYC"
+   "events_checked": "2026-12-24",
+   "last_event_post": "DhS921nCIwZ"
   },
   "liampazal": {
    "net": "ig",
@@ -1802,14 +1802,14 @@
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/DgZ8CFRxgKc/ — 5.12 15:00 квіз «Епоха 10-х років», BEERTEKA, 250 грн, реєстрація в Direct",
    "followers": 2783,
-   "last_post": "2026-12-17",
+   "last_post": "2026-12-22",
    "priority": "A",
    "source": "google: \"Одеса\" квіз: «Квіз \"Епоха 10-х років\"…»",
    "net": "ig",
    "first_seen": "2026-12-03",
    "checked": "2026-12-20",
-   "last_event_post": "DhLdAKsR-0B",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhP-lriywSO",
+   "events_checked": "2026-12-24"
   },
   "cinevibe_odesa": {
    "kind": "club",
@@ -1828,7 +1828,7 @@
    "first_seen": "2026-12-03",
    "checked": "2026-12-20",
    "last_event_post": "Dg5Qg_7oG4N",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-24"
   },
   "vdh.od": {
    "kind": "venue",
@@ -1861,14 +1861,14 @@
    "signup": "telegram",
    "evidence": "біо: «Неділя 17:00, Середа 18:30»; https://www.instagram.com/p/Df6UpGGNdNV/ — 19.11 нова гра «Перевертень»",
    "followers": 451,
-   "last_post": "2026-12-19",
+   "last_post": "2026-12-23",
    "priority": "B",
    "source": "google: \"Одеса\" \"настільні ігри\": «нова гра в GAME CLUB ODESA»",
    "net": "ig",
    "first_seen": "2026-12-03",
    "checked": "2026-12-20",
-   "last_event_post": "DhIS3eyNSKR",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhSylSBtqS-",
+   "events_checked": "2026-12-24"
   },
   "timelearn_go": {
    "kind": "community",
@@ -1906,7 +1906,7 @@
    "net": "ig",
    "first_seen": "2026-12-03",
    "checked": "2026-12-03",
-   "events_checked": "2026-12-21",
+   "events_checked": "2026-12-24",
    "last_event_post": "DhK-xsiN968"
   },
   "alliance_francaise_odessa": {
@@ -1958,14 +1958,14 @@
    "signup": "direct",
    "evidence": "біо: «Організаторка атмосферних зустрічей в Одесі», наступна 6.12; https://www.instagram.com/p/DgIyMT1R_1z/ — партнер анонсує бранч Ірини",
    "followers": 1201,
-   "last_post": "2026-12-12",
+   "last_post": "2026-12-23",
    "priority": "B",
    "source": "google: \"Одеса\" нетворкінг OR знайомства: Serbina Community, нетворкінги й бранчі, 22.11 12:00, 1.2K",
    "net": "ig",
    "first_seen": "2026-12-03",
    "checked": "2026-12-18",
-   "events_checked": "2026-12-21",
-   "last_event_post": "DhJLsiCNe3Z"
+   "events_checked": "2026-12-24",
+   "last_event_post": "DhSBdPaCBgz"
   },
   "oounb.grushevsky": {
    "kind": "culture",
@@ -2490,13 +2490,13 @@
    "signup": "walk-in",
    "evidence": "https://www.instagram.com/p/DhM8hebEU_2/ — 27.12 16:00 і 18:30 трансляції матчів АПЛ; квіз 22.12 19:00 «Фінальні квізерунки» (debude.in.ua)",
    "followers": 7370,
-   "last_post": "2026-12-21",
+   "last_post": "2026-12-22",
    "priority": "B",
    "source": "сайт debude.in.ua 20.12 (ніша, games): 22.12 19:00 «Фінальні квізерунки», TREF Beer Hub",
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
-   "last_event_post": "DhM8hebEU_2",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhQaGH_I-c6",
+   "events_checked": "2026-12-24"
   },
   "di.harma": {
    "net": "ig",
@@ -3928,7 +3928,7 @@
    "recurring": null,
    "contact_url": null,
    "on_prod": false,
-   "extracted": "2026-12-17",
+   "extracted": "2026-12-24",
    "review": null,
    "price": "250 грн",
    "title": "Гумористично-детективне шоу «Крайм Тайм»",
@@ -3945,7 +3945,7 @@
    "recurring": null,
    "contact_url": null,
    "on_prod": false,
-   "extracted": "2026-12-17",
+   "extracted": "2026-12-24",
    "review": null,
    "price": "250 грн",
    "title": "Гумористичне шоу «Перший раз»",
@@ -4334,7 +4334,7 @@
    "post": "https://www.instagram.com/p/Dg_x6LgBy9f/",
    "title": "Різдвяні мелодії: Гаваї, Новий Орлеан, Чикаго, Неаполь",
    "day": "2026-12-26",
-   "starts_at": null,
+   "starts_at": "2026-12-26T18:00",
    "ends_at": null,
    "place": "Горище джаз-клубу «Перон №7», пр-т Українських Героїв 16",
    "price": null,
@@ -4343,7 +4343,7 @@
    "recurring": null,
    "contact_url": null,
    "on_prod": false,
-   "extracted": "2026-12-21",
+   "extracted": "2026-12-24",
    "review": null
   },
   "paper_life_od/DhDsZ-ytaDw": {
@@ -4657,16 +4657,16 @@
    "post": "https://www.instagram.com/quiztime.odesa/",
    "title": "Квіз Quiz Time: Christmas Game",
    "day": "2026-12-27",
-   "starts_at": "2026-12-27T16:00",
+   "starts_at": "2026-12-27T15:00",
    "ends_at": null,
    "place": "BEERTEKA, вул. Генуезька, 5/2",
-   "price": null,
+   "price": "300 грн",
    "category": "games",
-   "description": "Різдвяна гра квізу Quiz Time для компаній друзів у Beerteka: питання, музика й подарунки від партнерів. Реєстрація команди за посиланням у профілі @quiztime.odesa.",
+   "description": "Новорічна гра Quiz Time для команд від 2 до 8 гравців: легкі питання, інтерактиви, Таємний Санта між командами й подарунки від партнерів. Реєстрація за посиланням у профілі або в Direct.",
    "recurring": null,
    "contact_url": null,
    "on_prod": false,
-   "extracted": "2026-12-22",
+   "extracted": "2026-12-24",
    "review": null
   },
   "shibbar.odesa/DhNY0qQIFfo": {
@@ -5382,6 +5382,227 @@
    "on_prod": false,
    "extracted": "2026-12-23",
    "review": null
+  },
+  "lampquiz/DhP-lriywSO": {
+   "account": "lampquiz",
+   "post": "https://www.instagram.com/p/DhP-lriywSO/",
+   "title": "Новорічний квіз про все на світі",
+   "day": "2026-12-26",
+   "starts_at": "2026-12-26T14:30",
+   "ends_at": null,
+   "place": "BEERTEKA, вул. Генуезька, 5/2",
+   "price": "250 грн",
+   "category": "games",
+   "description": "Остання гра року від «Лампового квізу»: підсумки 2026-го, новорічні традиції й раунди про все на світі. Команди від 2 до 8 гравців, реєстрація в Direct, половина внесків — авторові гри в ЗСУ.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-24",
+   "review": null
+  },
+  "secret_kava/DhNNjSuA5GS": {
+   "account": "secret_kava",
+   "post": "https://www.instagram.com/p/DhNNjSuA5GS/",
+   "title": "Карта бажань у супроводі психолога",
+   "day": "2026-12-27",
+   "starts_at": "2026-12-27T14:00",
+   "ends_at": null,
+   "place": "Secret kava, вул. Канатна, 100/4",
+   "price": "безкоштовно",
+   "category": "social",
+   "description": "Творча зустріч із психологом: говорять про справжні потреби, визначають важливі напрямки й роблять власну карту бажань. Участь безкоштовна, місць обмаль, запис у Direct кав’ярні.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-24",
+   "review": null
+  },
+  "secret_kava/DhS0ruqI8dg": {
+   "account": "secret_kava",
+   "post": "https://www.instagram.com/p/DhS0ruqI8dg/",
+   "title": "Різдвяний кіновечір для жінок: «Хто в домі тато 2»",
+   "day": "2026-12-25",
+   "starts_at": "2026-12-25T17:00",
+   "ends_at": null,
+   "place": "Secret kava, вул. Канатна, 100/4",
+   "price": null,
+   "category": "social",
+   "description": "Жіночий вечір у кав’ярні: святкові сукні, розмови про підсумки року, смаколики й різдвяна комедія. Потрібна попередня реєстрація за посиланням у профілі організаторів, місць обмаль.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-24",
+   "review": null
+  },
+  "048standup/DhS1eJTBAd2": {
+   "account": "048standup",
+   "post": "https://www.instagram.com/p/DhS1eJTBAd2/",
+   "title": "Святковий стендап: розгони, прецедент і просмажка",
+   "day": "2026-12-27",
+   "starts_at": "2026-12-27T18:00",
+   "ends_at": null,
+   "place": "Тактіль, вул. Канатна, 39",
+   "price": null,
+   "category": "comedy",
+   "description": "Команда 048 збирає три свої формати в один вечір: імпровізовані історії, кумедні судові справи й жартівлива просмажка одне одного. Місця бронюють повідомленням у Direct.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-24",
+   "review": null
+  },
+  "12monkeys.odesa/DhNR3j5ii9-": {
+   "account": "12monkeys.odesa",
+   "post": "https://www.instagram.com/p/DhNR3j5ii9-/",
+   "title": "Святвечір із живим джазом у 12 Monkeys",
+   "day": "2026-12-24",
+   "starts_at": "2026-12-24T19:00",
+   "ends_at": null,
+   "place": "12 Monkeys, вул. Дерибасівська, 12",
+   "price": null,
+   "category": "music",
+   "description": "Різдвяний вечір при свічках у ресторані-коктейль-барі: живий джаз, святкові страви й напої. Столик бронюють у Direct або за телефоном ресторану.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-24",
+   "review": null
+  },
+  "weartmuseum/DhQN_fRimZd": {
+   "account": "weartmuseum",
+   "post": "https://www.instagram.com/p/DhQN_fRimZd/",
+   "title": "Різдвяний концерт хору «Спів для всіх»: «Різдвяна подорож»",
+   "day": "2026-12-26",
+   "starts_at": "2026-12-26T16:30",
+   "ends_at": null,
+   "place": "Музей західного та східного мистецтва, вул. Італійська, 9",
+   "price": "за вхідним квитком музею",
+   "category": "music",
+   "description": "Хорова спільнота співає давні колядки й сучасні різдвяні пісні різних країн. Серед гостей — флейта, саксофон і джазовий вокал. Вхід за звичайним квитком музею.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-24",
+   "review": null
+  },
+  "weartmuseum/DhSSlZ2ilp8": {
+   "account": "weartmuseum",
+   "post": "https://www.instagram.com/p/DhSSlZ2ilp8/",
+   "title": "Відкриття виставки «Магія азербайджанського килима»",
+   "day": "2026-12-27",
+   "starts_at": "2026-12-27T14:00",
+   "ends_at": null,
+   "place": "Музей західного та східного мистецтва, вул. Італійська, 9",
+   "price": "вхід вільний",
+   "category": "art",
+   "description": "Близько 30 старовинних килимів XIX — початку XX століття з приватної колекції Сеймура Абушова: Карабах, Ширван, Куба, Тебріз. На відкриття вхід вільний, далі музей чекає щодня, крім середи.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-24",
+   "review": null
+  },
+  "msmo.odesa/DhGB2SGtdy0": {
+   "account": "msmo.odesa",
+   "post": "https://www.instagram.com/p/DhGB2SGtdy0/",
+   "title": "Малювання оголеної натури в музеї",
+   "day": "2026-12-26",
+   "starts_at": "2026-12-26T18:00",
+   "ends_at": "2026-12-26T20:00",
+   "place": "Музей сучасного мистецтва Одеси, вул. Європейська, 31/33",
+   "price": "300 грн",
+   "category": "art",
+   "description": "Останнє цьогоріч малювання з натури в музеї, для будь-якого рівня. Олівці, пастель, папір і планшети входять у вартість. Подія 18+, реєстрація обов’язкова, посилання в профілі музею.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-24",
+   "review": null
+  },
+  "msmo.odesa/DhDFIBNtlnL": {
+   "account": "msmo.odesa",
+   "post": "https://www.instagram.com/p/DhDFIBNtlnL/",
+   "title": "Сімейний майстер-клас: розпис ялинкової прикраси",
+   "day": "2026-12-27",
+   "starts_at": "2026-12-27T13:00",
+   "ends_at": "2026-12-27T15:00",
+   "place": "Музей сучасного мистецтва Одеси, вул. Європейська, 31/33",
+   "price": "450 грн",
+   "category": "art",
+   "description": "Діти з батьками розписують дерев’яне янголятко чи кульку разом з Ольгою Котовою й забирають прикрасу додому. Досвід не потрібен, реєстрація за посиланням у профілі музею.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-24",
+   "review": null
+  },
+  "beerteka.craft/DhN_5IWogRR": {
+   "account": "beerteka.craft",
+   "post": "https://www.instagram.com/p/DhN_5IWogRR/",
+   "title": "NANA KRITSAK: різдвяний концерт у BEERTEKA",
+   "day": "2026-12-25",
+   "starts_at": "2026-12-25T19:00",
+   "ends_at": null,
+   "place": "BEERTEKA, вул. Генуезька, 5/2",
+   "price": null,
+   "category": "music",
+   "description": "Танцювальний вечір на Різдво з живим гуртом NANA KRITSAK у ресторані пива. Столик варто забронювати заздалегідь за телефоном закладу.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-24",
+   "review": null
+  },
+  "beerteka.craft/DhS-FXloDxj": {
+   "account": "beerteka.craft",
+   "post": "https://www.instagram.com/p/DhS-FXloDxj/",
+   "title": "MARYMEN BAND: танцювальні хіти у BEERTEKA",
+   "day": "2026-12-26",
+   "starts_at": "2026-12-26T19:00",
+   "ends_at": null,
+   "place": "BEERTEKA, вул. Генуезька, 5/2",
+   "price": null,
+   "category": "music",
+   "description": "Суботній музичний вечір із гуртом MARYMEN BAND: живий вокал і знайомі танцювальні хіти в ресторані пива. Столик бронюють за телефоном закладу.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-24",
+   "review": null
+  },
+  "odesavibe_event/Dg-kscDDdiE": {
+   "account": "odesavibe_event",
+   "post": "https://www.instagram.com/p/Dg-kscDDdiE/",
+   "title": "Майстер-клас: новорічна композиція з екзотичних рослин",
+   "day": "2026-12-26",
+   "starts_at": "2026-12-26T15:00",
+   "ends_at": "2026-12-26T17:00",
+   "place": "Ботанічний сад",
+   "price": "1700 грн",
+   "category": "art",
+   "description": "Жіноча зустріч у Ботанічному саду: створюють композицію на новорічний стіл із живих екзотичних рослин. Матеріали, ігристе й закуски входять у вартість, запис у Direct.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-24",
+   "review": "помилка: нема адреси"
+  },
+  "odesavibe_event/DgmP-R0lR09": {
+   "account": "odesavibe_event",
+   "post": "https://www.instagram.com/p/DgmP-R0lR09/",
+   "title": "Святковий парфумерний бранч",
+   "day": "2026-12-26",
+   "starts_at": "2026-12-26T12:00",
+   "ends_at": "2026-12-26T14:00",
+   "place": null,
+   "price": "1700 грн",
+   "category": "art",
+   "description": "Жіночий бранч, де кожна складає власний аромат. Ігристе й закуски входять у вартість, місце в анонсі не назване, його уточнюють в організаторки.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-24",
+   "review": "помилка: нема адреси"
   }
  }
 }
