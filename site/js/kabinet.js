@@ -3,15 +3,15 @@
 // організатора. Вхід (Google або пошта з паролем, docs/web-auth.md) — auth.js, дані —
 // ті самі функції бази, що в застосунку; сторінка перевіряє лише очевидне, решту каже сервер. Чисті правила вгорі (дати,
 // тривалість, медіа, текст для Threads) перевіряє `node tools/kabinet_test.mjs`; DOM — нижче, лише в браузері.
-import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, PAY_ONLINE_FINE, eventCard, cardRow, aboutHtml, track, offerFacts, offerPeople, nightDay, nightTime, nightTerms } from "./poriad.js?v=60";
-import { threadFeed, composer, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=60";
-import { alive, still } from "./live.js?v=60";
-import { sky } from "./sky.js?v=60";
-import { parseEvent } from "./announce.js?v=60";
-import { loadLibre } from "./city.js?v=60";
-import { addressAt, findAddress } from "./geo.js?v=60";
+import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, PAY_ONLINE_FINE, eventCard, cardRow, aboutHtml, track, offerFacts, offerPeople, nightDay, nightTime, nightTerms } from "./poriad.js?v=61";
+import { threadFeed, composer, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=61";
+import { alive, still } from "./live.js?v=61";
+import { sky } from "./sky.js?v=61";
+import { parseEvent } from "./announce.js?v=61";
+import { loadLibre } from "./city.js?v=61";
+import { addressAt, findAddress } from "./geo.js?v=61";
 import { session, verifyCode, google, completeRedirect, rpc, upload, signOut, inAppBrowser, browserLink, signInWithPassword, signUp, resendSignup,
-  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=60";
+  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=61";
 
 // ---- Дати. Усі п'ять міст в одному поясі; подія з іншим поясом (з застосунку) редагується у своєму.
 export const TZ = "Europe/Kyiv";
@@ -166,7 +166,7 @@ export function priceProblem(price) {
 export const priceParam = (price) => String(price ?? "").trim() ? Math.round(Number(price)) : 0;
 
 // ---- «Пост для Threads» (1.5) — у poriad.js: той самий текст ділить і сторінка події (1.6).
-export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=60";
+export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=61";
 
 // ---- Анімації публікації (1.6, design/lottie/LICENSES.md): корінець запечений кольором музики — фарбуємо в жанр.
 const MUSIC_STUB = [0x60, 0x41, 0xb1].map((v) => v / 255);
@@ -4240,7 +4240,7 @@ function setupScenes() {
 }
 
 async function start() {
-  ui = await import("./ui.js?v=60");
+  ui = await import("./ui.js?v=61");
   window.poriadReady = true;
   setupAuth();
   setupAccount();

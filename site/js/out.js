@@ -1,7 +1,7 @@
 // Куди люди йдуть із сайту: стори, /app, канал міста, каса (`web_out`, docs/analytics.md). Один слухач на сторінку, бо шторки
 // й картки малюються пізніше; перехід не затримуємо (keepalive у track). Каса — лише посилання з data-ticket: решта чужих адрес
 // (маршрут, опис організатора) — не покупка.
-import { track } from "./poriad.js?v=60";
+import { track } from "./poriad.js?v=61";
 
 const PAGES = [[/^\/(index\.html)?$/, "home"], [/^\/organizatoram/, "org"], [/^\/afisha\/[^/]+/, "city"], [/^\/afisha/, "afisha"], [/^\/e\//, "event"]];
 

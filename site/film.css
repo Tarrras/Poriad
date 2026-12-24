@@ -133,10 +133,10 @@ html:not(.js) .acts { justify-content: flex-start; }
 .who p { flex: 1; min-width: 0; }
 .who p b { font: 700 20px/1.1 var(--cond); }
 .who p small { display: block; margin-top: 3px; font: 400 12px/1.25 var(--font); color: #625B50; }
-.go { position: relative; flex: none; display: grid; overflow: hidden; height: 42px; border-radius: 14px; background: #1B1712; color: var(--paper); font: 700 16px/42px var(--cond); transition: background .4s; }
-.go span { grid-area: 1 / 1; padding: 0 14px; text-align: center; transition: transform .5s var(--ease); }
-.go span + span { transform: translateY(110%); }
-.go span + span + span { transform: translateY(220%); }
+.who > .go { position: relative; flex: none; display: grid; overflow: hidden; height: 42px; border-radius: 14px; background: #1B1712; color: var(--paper); font: 700 16px/42px var(--cond); transition: background .4s; }
+.who > .go span { grid-area: 1 / 1; padding: 0 14px; text-align: center; transition: transform .5s var(--ease); }
+.who > .go span + span { transform: translateY(110%); }
+.who > .go span + span + span { transform: translateY(220%); }
 .asked .w0 .go { background: #E9E1D2; color: #1B1712; }
 .asked .w0 .go span { transform: translateY(-110%); } .asked .w0 .go span + span { transform: none; } .asked .w0 .go span + span + span { transform: translateY(110%); }
 .yes .w0 .go { background: #2BAA8E; color: #0B1512; }

@@ -5,7 +5,7 @@ import {
   APP_STORE_URL, PLAY_URL, CATEGORIES, CITIES, channelOf, eveOf, cardsByIds, eventSafety, displayTitle, cardTitle, overline, dayLabel, timeOf, stubParts,
   price, sourceNote, httpsOrNull, ticketHref, esc, otherDays, plural, qrPath, eventUrl, icsFile, googleCalendarUrl, addressLocked, lockedAddressText,
   eventCard, cardTicket, cardRow, cardRows, cardSheet, similarCard, similar, street, aboutHtml, nearWords, discoverWeek, fold, mapStyle,
-} from "./poriad.js?v=60";
+} from "./poriad.js?v=61";
 
 const ua = navigator.userAgent;
 export const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -265,7 +265,7 @@ export function enliven(root) {
 }
 
 async function placeMap(box) {
-  const { loadLibre } = await import("./city.js?v=60");
+  const { loadLibre } = await import("./city.js?v=61");
   await loadLibre();
   const at = [Number(box.dataset.lng), Number(box.dataset.lat)];
   const theme = document.documentElement.dataset.theme;

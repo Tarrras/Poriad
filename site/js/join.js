@@ -2,10 +2,10 @@
 // кешує зі сторінкою, а цей скрипт входить (auth.js), записує, показує стан запису й «Після запису». Він же робить
 // `?unfollow` з листа. На сторінці без шторки (афіша) нічого не робить. Правила без DOM — експорти, перевірка —
 // `node tools/join_test.mjs`.
-import { session, sendCode, verifyCode, google, completeRedirect, rpc, signOut, inAppBrowser, browserLink } from "./auth.js?v=60";
-import { SUPABASE, discover, fold, cardsByIds, esc, displayTitle, stubParts, timeOf, CATEGORIES, price, priceText, seatWords, threadsPost, threadsIntent, plural, POST_MONTHS, track } from "./poriad.js?v=60";
-import { threadFeed, composer, sendProof, forgetProofs, openProof, payStage } from "./chat.js?v=60";
-import { alive } from "./live.js?v=60";
+import { session, sendCode, verifyCode, google, completeRedirect, rpc, signOut, inAppBrowser, browserLink } from "./auth.js?v=61";
+import { SUPABASE, discover, fold, cardsByIds, esc, displayTitle, stubParts, timeOf, CATEGORIES, price, priceText, seatWords, threadsPost, threadsIntent, plural, POST_MONTHS, track } from "./poriad.js?v=61";
+import { threadFeed, composer, sendProof, forgetProofs, openProof, payStage } from "./chat.js?v=61";
+import { alive } from "./live.js?v=61";
 
 /** Відповідь бази на запис → стан шторки (таблиця «Інші відповіді на запис»). Невідома — null: показуємо помилку. */
 const OUTCOMES = {

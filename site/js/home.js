@@ -1,12 +1,12 @@
 // Головна (DESIGN.md, «Сайт»): «Один вечір» (js/evening.js), програма вечора, подія організатора одним реченням
 // (js/maker.js) і святковий сезон. Кожна цифра й кожен рядок — з живої афіші; Київ у готовій сторінці вже вставив воркер.
-import { cityOf, channelOf, displayTitle, stubParts, esc, plural, EVENTS, HOLIDAY, holidayEnd } from "./poriad.js?v=60";
-import { ensureCards, openEvent, applyStores, qr, reveal } from "./ui.js?v=60";
-import { tonight, weekOf, dayProgram, programRows, genreLinks, allText, unit, OFF_BRAND } from "./program.js?v=60";
-import { maker } from "./maker.js?v=60";
-import { $, $$, calm, slides, entries, ahead, cityIndex, state, cityPicker, markCity, inCity, days, dayKey, weekday } from "./week.js?v=60";
-import { startEvening, setEvening } from "./evening.js?v=60";
-import { alive } from "./live.js?v=60";
+import { cityOf, channelOf, displayTitle, stubParts, esc, plural, EVENTS, HOLIDAY, holidayEnd } from "./poriad.js?v=61";
+import { ensureCards, openEvent, applyStores, qr, reveal } from "./ui.js?v=61";
+import { tonight, weekOf, dayProgram, programRows, genreLinks, allText, unit, OFF_BRAND } from "./program.js?v=61";
+import { maker } from "./maker.js?v=61";
+import { $, $$, calm, slides, entries, ahead, cityIndex, state, cityPicker, markCity, inCity, days, dayKey, weekday } from "./week.js?v=61";
+import { startEvening, setEvening } from "./evening.js?v=61";
+import { alive } from "./live.js?v=61";
 
 applyStores();
 reveal();

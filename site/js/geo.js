@@ -1,7 +1,7 @@
 // Адреси для кабінету — публічний Photon (komoot), той самий геокодер, що в застосунку (PhotonGeoSearchRepository).
 // Питаємо просто з браузера, а не через воркер: запити з Cloudflare Workers Photon відхиляє (521).
 // Тест — tools/geo_test.mjs.
-import { cityOf } from "./poriad.js?v=60";
+import { cityOf } from "./poriad.js?v=61";
 
 const LIMIT = 6;
 const EXCLUDED = new Set(["RU"]);

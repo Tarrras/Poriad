@@ -463,10 +463,10 @@ ${ticketUrl && imported ? `<link rel="canonical" href="${esc(ticketUrl)}">` : ""
   ${groups.length ? companySheet(groups, category, now) : ""}
   ${tickets ? ticketsSheet(live ? liveOffers : offers, !live, e, category) : ""}
 </article>
-<script type="module" src="/js/event.js?v=60"></script>${listed ? "" : `
+<script type="module" src="/js/event.js?v=61"></script>${listed ? "" : `
 ${joinSheet(e, ct, now)}
-<script type="module" src="/js/join.js?v=60"></script>`}${promo ? `
-<script type="module" src="/js/promo.js?v=60"></script>` : ""}`,
+<script type="module" src="/js/join.js?v=61"></script>`}${promo ? `
+<script type="module" src="/js/promo.js?v=61"></script>` : ""}`,
   });
 }
 
@@ -1212,8 +1212,8 @@ export function profilePage(kind, who, cards, now, services = [], nights = []) {
       : "«Стежити» за закладами й артистами: про нову подію прийде сповіщення"}</li><li>${icon("people")}«Шукаю компанію», якщо нема з ким піти</li><li>${icon("map")}Що ще відбувається поряд — на мапі</li></ul>
     <div class="stores">${storeButtons(ct)}</div></div>
 </div></article>
-<script type="module" src="/js/live.js?v=60"></script>${services.length ? `${orderSheet(name)}
-<script type="module" src="/js/order.js?v=60"></script>` : ""}`,
+<script type="module" src="/js/live.js?v=61"></script>${services.length ? `${orderSheet(name)}
+<script type="module" src="/js/order.js?v=61"></script>` : ""}`,
   });
 }
 
@@ -1302,7 +1302,7 @@ const icon = (name, cls = "ico") => `<svg class="${cls}" aria-hidden="true"><use
 const pageTitle = (title) => (title.length > 52 ? title : `${title} — Поряд`);
 
 // Картки-прев'ю посилань (tools/store_creative.mjs og): загальна, міст і «Вас запрошують» для подій від людей без фото.
-const og = (name) => "https://poriad.app/img/og" + (name ? `-${name}` : "") + ".png?v=60";
+const og = (name) => "https://poriad.app/img/og" + (name ? `-${name}` : "") + ".png?v=61";
 
 function layout({ title, description, image, url, head, body, from = "event", week = false, seo = null, afisha = "/afisha.html" }) {
   return `<!doctype html>
@@ -1325,10 +1325,10 @@ function layout({ title, description, image, url, head, body, from = "event", we
 <meta name="theme-color" content="#14110D" media="(prefers-color-scheme: dark)">
 ${head}
 <link rel="preload" href="/fonts/sofia-sans-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/tokens.css?v=60">
-<link rel="stylesheet" href="/web.css?v=60">${week ? '\n<link rel="stylesheet" href="/home.css?v=60">' : ""}
+<link rel="stylesheet" href="/tokens.css?v=61">
+<link rel="stylesheet" href="/web.css?v=61">${week ? '\n<link rel="stylesheet" href="/home.css?v=61">' : ""}
 <link rel="icon" href="/icon.png">
-<script type="module" src="/js/out.js?v=60"></script>
+<script type="module" src="/js/out.js?v=61"></script>
 </head>
 <body class="${week ? "week-page city-page" : "event-page"}">
 <header class="bar"><a class="brand" href="/"><img src="/icon.png" alt="">Поряд</a>

@@ -164,6 +164,12 @@ console.log("ok");
 }
 console.log("csp ok");
 
+// film.css лежить на сторінках разом із табло й карткою події, де теж є стан чи стрілка «go»: голе .go щосекунди стискало цифру.
+{
+  const { readFileSync } = await import("node:fs");
+  assert.doesNotMatch(readFileSync(new URL("../site/film.css", import.meta.url), "utf8"), /(^|[},])\s*\.go\b/m, "film.css: .go лише всередині .who");
+}
+
 // Подія з кабінету без запису — від організатора, а не з афіші.
 assert.equal(sourceNote({ origin: "partner", organizer_name: "Клуб" }), "Організатор · Клуб");
 assert.equal(sourceNote({ origin: "import", source_name: "Concert.ua", organizer_name: "Concert.ua" }), "Афіша · Concert.ua");

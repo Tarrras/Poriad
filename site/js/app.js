@@ -6,9 +6,9 @@ var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && n
 if (ios) location.replace("https://apps.apple.com/app/apple-store/id6813543772?pt=129478154&mt=8&ct=" + ct);
 // Android — у Google Play, щойно його ввімкнено в poriad.js (PLAY_LIVE). Звичайний скрипт, щоб iOS пішов у стор, не чекаючи
 // модуля; import() — відносно цього файлу.
-else import("./poriad.js?v=60").then(function (m) {
+else import("./poriad.js?v=61").then(function (m) {
   if (/Android/.test(ua) && m.playUrl(ct)) return location.replace(m.playUrl(ct));
-  return import("./ui.js?v=60").then(function (ui) {
+  return import("./ui.js?v=61").then(function (ui) {
     function fill() {
       ui.applyStores();
       document.querySelectorAll(".store").forEach(function (a) { a.href = a.href.replace(/(ct=|utm_campaign%3D)[a-z]+/, "$1" + ct); });
