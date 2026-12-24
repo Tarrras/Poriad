@@ -40,7 +40,7 @@
  "gap_queries": {
   "food": {
    "\"Львів\" дегустація": "2026-11-30",
-   "\"Львів\" \"винна вечеря\" OR гастровечеря": "2026-12-20",
+   "\"Львів\" \"винна вечеря\" OR гастровечеря": "2026-12-24",
    "\"Львів\" \"кулінарний майстер-клас\"": "2026-12-20",
    "\"Львів\" \"сирна дегустація\" OR \"кавова дегустація\" OR \"чайна церемонія\"": "2026-12-20"
   },
@@ -1618,6 +1618,201 @@
    "priority": "B",
    "last_event_post": "DhSAtKasGtq",
    "events_checked": "2026-12-23"
+  },
+  "zhyttia.lviv": {
+   "net": "ig",
+   "kind": "venue",
+   "what": "Кав'ярня «життя» на площі Ринок 32, 3 поверх; безкоштовні кіновечори щосереди о 19:00, щоп'ятниці з 17:00 вечір при свічках, без запису",
+   "formats": [
+    "screening",
+    "book_club"
+   ],
+   "cadence": "weekly",
+   "signup": "walk-in",
+   "evidence": "https://www.instagram.com/p/DguwlLYjD31/ — щосереди о 19:00 фільми, вхід вільний; вечір свічок щоп'ятниці (DgyHbCfsKpC)",
+   "followers": 1968,
+   "last_post": "2026-12-20",
+   "priority": "A",
+   "source": "теги turtle.bookclub і @midnght_bookclub_lviv 21.12: «Життя», площа Ринок 32 — місце книжкових зустрічей (17.12 «Клуб вечірніх історій», постери 10.12, 24.11)",
+   "first_seen": "2026-12-24",
+   "checked": "2026-12-24",
+   "events_checked": "2026-12-24",
+   "last_event_post": "DhK4pn0tp80"
+  },
+  "selyam.lviv": {
+   "net": "ig",
+   "kind": "venue",
+   "what": "Ресторан кримськотатарської кухні «Селям», Джерельна 20; концерти при свічках у вихідні грудня, поп-ап вечері; стіл на сайті",
+   "formats": [
+    "music",
+    "food_wine"
+   ],
+   "cadence": "weekly",
+   "signup": "site",
+   "evidence": "https://www.instagram.com/p/DhCp6MXRHv3/ — джаз при свічках 19 і 26.12 о 19:30; концерти 12–13.12 (Dg5CXNlCGjR)",
+   "followers": 19900,
+   "last_post": "2026-12-21",
+   "priority": "A",
+   "source": "google 24.12 (заклади): \"pop-up вечеря\"",
+   "first_seen": "2026-12-24",
+   "checked": "2026-12-24",
+   "events_checked": "2026-12-24",
+   "last_event_post": "DhCp6MXRHv3"
+  },
+  "spiro.pasta.bar": {
+   "net": "ig",
+   "kind": "venue",
+   "what": "SPIRO Pasta Bar, Стрийська 200А; гастровечори з учасниками «МастерШефа» (6 страв і 6 вин, 3500 грн), кухонні поп-апи; запис у Direct",
+   "formats": [
+    "food_wine"
+   ],
+   "cadence": "monthly",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/DgplOxaOYc2/ — 18.12 19:00 гастровечір Гусара, Буй і Музики; 12–13.12 бургерний поп-ап (DguifxFRlWO)",
+   "followers": 7161,
+   "last_post": "2026-12-20",
+   "priority": "A",
+   "source": "google 20.12 (ніша, київська черга): гастровечеря",
+   "first_seen": "2026-12-24",
+   "checked": "2026-12-24",
+   "events_checked": "2026-12-24",
+   "last_event_post": "DhK8yHtBg3q"
+  },
+  "laluce.lviv": {
+   "net": "ig",
+   "kind": "venue",
+   "what": "Італійський ресторан La Luce, Підстригача 1; гастровечори раз на місяць: трюфель, Сицилія, 5000 грн; одна група з @zwin.lviv",
+   "formats": [
+    "food_wine"
+   ],
+   "cadence": "monthly",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/DgK7BI9o4w8/ — 30.11 19:00 трюфельний гастровечір; у жовтні вечір Сицилії (DfC9YoNIOpP)",
+   "followers": 19200,
+   "last_post": "2026-12-22",
+   "priority": "A",
+   "source": "google: \"Львів\" \"дегустація вина\": дегустація шампані з Іваном Бачуріним (22.05); одна група з @zwin.lviv, @shoco.bakery, @dailydose.lviv",
+   "first_seen": "2026-12-24",
+   "checked": "2026-12-24",
+   "events_checked": "2026-12-24",
+   "last_event_post": "DgmePVaKJ19"
+  },
+  "lvivarnia": {
+   "net": "ig",
+   "kind": "culture",
+   "what": "Музей пивоваріння «Львіварня», Клепарівська 18; кіновечори «Кіногостини», вертепи, вечорниці; вхід за квитком або донатом",
+   "formats": [
+    "screening",
+    "music",
+    "food_wine"
+   ],
+   "cadence": "irregular",
+   "signup": "site",
+   "evidence": "https://www.instagram.com/p/DhF5BaLiLHj/ — 27.12 17:00 «На Різдво до Львіварні»; 12.12 17:15 перші «Кіногостини» (DgsE909K2aO)",
+   "followers": 5759,
+   "last_post": "2026-12-24",
+   "priority": "B",
+   "source": "google 24.12 (заклади): кіновечір",
+   "first_seen": "2026-12-24",
+   "checked": "2026-12-24",
+   "events_checked": "2026-12-24",
+   "last_event_post": "DhOBvfTINug"
+  },
+  "lepetit.restaurant.lviv": {
+   "net": "ig",
+   "kind": "venue",
+   "what": "Французький ресторан Le Petit, Катедральна пл. 5; винні вечори із сомельє Альбіною Чайковською, стіл через Direct",
+   "formats": [
+    "food_wine"
+   ],
+   "cadence": "irregular",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/DhDil1BgTXW/ — 18.12 вечір французьких вин і закусок",
+   "followers": 2358,
+   "last_post": "2026-12-22",
+   "priority": "B",
+   "source": "google 24.12 (заклади): \"винний вечір\"",
+   "first_seen": "2026-12-24",
+   "checked": "2026-12-24",
+   "events_checked": "2026-12-24",
+   "last_event_post": "DhQg0wlgRHJ"
+  },
+  "heech.restaurant": {
+   "net": "ig",
+   "kind": "venue",
+   "what": "Ресторан HEECH на Сихові, просп. Червоної Калини 52А; дегустації українських вин із закусками шефа (1500 грн), вечірки",
+   "formats": [
+    "food_wine"
+   ],
+   "cadence": "irregular",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/DgzfjdzIAF0/ — 17.12 19:00 шість українських вин, веде @albina_chaikovska",
+   "followers": 4708,
+   "last_post": "2026-12-21",
+   "priority": "B",
+   "source": "google 20.12 (ніша, food): гастровечеря з @bigwines.bigart",
+   "first_seen": "2026-12-24",
+   "checked": "2026-12-24",
+   "events_checked": "2026-12-24",
+   "last_event_post": "DgzfjdzIAF0"
+  },
+  "senses.chef.table": {
+   "net": "ig",
+   "kind": "venue",
+   "what": "SENSES Chef Table у Львівській гастростудії, Галицька 15; тематичні вечері за спільним столом (італійська, тайська), 2750 грн, запис Direct",
+   "formats": [
+    "food_wine"
+   ],
+   "cadence": "irregular",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/DhFk6pQxcfu/ — 19.12 19:00 Inverno Italiano, збір на UA Lifeline",
+   "followers": 530,
+   "last_post": "2026-12-18",
+   "priority": "B",
+   "source": "google 24.12 (заклади): \"chef's table\"",
+   "first_seen": "2026-12-24",
+   "checked": "2026-12-24",
+   "events_checked": "2026-12-24",
+   "last_event_post": "DhFk6pQxcfu"
+  },
+  "gastrobureau.lviv": {
+   "net": "ig",
+   "kind": "venue",
+   "what": "«Гастробюро», Коперника 3; тематичні гастровечері на п'ять подач («Україна. Код нації»), решта часу — сніданки й пекарня",
+   "formats": [
+    "food_wine"
+   ],
+   "cadence": "irregular",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/Dgz3G73AFIy/ — звіт 11.12 про гастровечерю «Україна. Код нації»; анонс 2.12 (Dgcw3zqojXN)",
+   "followers": 2705,
+   "last_post": "2026-12-23",
+   "priority": "B",
+   "source": "google 20.12 (ніша, food): гастровечеря «Україна. Код нації» (reel Dgz3G73AFIy) — раніше no_open_events, перевірити ще раз",
+   "first_seen": "2026-12-24",
+   "checked": "2026-12-24",
+   "events_checked": "2026-12-24",
+   "last_event_post": "Dgz3G73AFIy"
+  },
+  "pizzeria_osteria_": {
+   "net": "ig",
+   "kind": "venue",
+   "what": "Італійська остерія в с. Поршна, Озерна 2, за 10 км від Львова; винна дегустація 12–13.12, запис за телефоном",
+   "formats": [
+    "food_wine"
+   ],
+   "cadence": "one-off",
+   "signup": "direct",
+   "evidence": "https://www.instagram.com/p/Dg0GJCDIYpj/ — винна дегустація 12–13.12",
+   "followers": 3232,
+   "last_post": "2026-12-23",
+   "priority": "C",
+   "source": "google 24.12 (заклади): \"дегустаційний вечір\"",
+   "first_seen": "2026-12-24",
+   "checked": "2026-12-24",
+   "events_checked": "2026-12-24",
+   "last_event_post": "Dg0GJCDIYpj",
+   "note": "сумнів: село за 10 км від Львова; чи беремо передмістя на мапу Львова"
   }
  },
  "curators": {},
@@ -1634,7 +1829,6 @@
   "moment_upa": "біо @moment_lviv: друга локація «Моменту», Антоновича 112А; тут МК @molbert_art.therapy 29.11",
   "marymo.virmenska": "google: \"Львів\" \"дегустація вина\": 7.10 19:00 заключна дегустація (пост 29.09)",
   "garage.79": "google: \"Львів\" \"дегустація вина\": дегустація кількох сортів вина, 500 грн (пост 10.06)",
-  "laluce.lviv": "google: \"Львів\" \"дегустація вина\": дегустація шампані з Іваном Бачуріним (22.05); одна група з @zwin.lviv, @shoco.bakery, @dailydose.lviv",
   "futurahub": "google: \"Львів\" \"дегустація вина\": вертикальна дегустація в @zwin.lviv (03.12.2025); хаб на Кульпарківській 200а",
   "skver_citycafe": "google: \"Львів\" \"дегустація вина\": «запрошуємо на особливий вечір» (25.09.2025) — можливо, старе",
   "cheese_and_wine_fest_lviv": "google: \"Львів\" \"дегустація вина\": фестиваль сиру й вина — можливо, разовий",
@@ -1659,11 +1853,9 @@
   "khrystyna_semenovych": "threads fullofenegry 22.01: творча зустріч у суботу 15:00 (аромасвічки, гіпс, ігристе)",
   "kstudiya.lavr": "google 20.12 (ніша, food): Різдвяний кулінарний майстер-клас (DgnWmJtOL78)",
   "krushelnytskamuseum": "google 20.12 (ніша, food): музей, чайні церемонії в салоні музею (DgcbUnUInhJ); перевірити дати",
-  "heech.restaurant": "google 20.12 (ніша, food): гастровечеря з @bigwines.bigart",
   "padel_federation_of_ukraine": "google 20.12 (ніша, sport): календар рейтингових турнірів, грудень — Київ і Львів",
   "roleplayer_workshop": "google 20.12 (ніша, games): «Майстерня рольовика», НРІ у Львові",
   "zhaba_igor": "google 20.12 (ніша, games): набір у гурток НРІ у Львові",
-  "gastrobureau.lviv": "google 20.12 (ніша, food): гастровечеря «Україна. Код нації» (reel Dgz3G73AFIy) — раніше no_open_events, перевірити ще раз",
   "otawara.lviv": "сайт ttrpg.otawara.org 20.12 (ніша, games): клуб ККІ й НРІ «ōтавара», Винниченка 12, ~30 сесій на місяць, 300 грн. 21.12: Instagram 339, останній пост 26.02.2026 — анонси, мабуть, лише на сайті; шукати інший акаунт",
   "culinar_academy": "агент 20.12 (ніша, food): кулінарна академія, Героїв УПА 73; розклад лише через форму",
   "lvivart.center": "google: \"Львів\" \"авторська екскурсія\": Палац мистецтв? 15:00 авторська екскурсія «Музеєм…» (DgcvmajoMrg), 18:00 лекції Ігоря Жука, кіноклуб 22.11",
@@ -1675,8 +1867,15 @@
   "tviyspace_": "google: \"Львів\" кінопоказ: простір; кінопоказ «Будинок «Слово»» (DfUbK_wEiLc)",
   "artbrunch.lviv": "google: \"Львів\" бранч: «арт-зустрічі у Львові»",
   "mama.brunch.lviv": "google: \"Львів\" бранч: «Мама Бранч Львів»",
-  "zhyttia.lviv": "теги turtle.bookclub і @midnght_bookclub_lviv 21.12: «Життя», площа Ринок 32 — місце книжкових зустрічей (17.12 «Клуб вечірніх історій», постери 10.12, 24.11)",
-  "confidance.cmmnty": "теги kinoklub.lviv 21.12: «Конфіденс», вул. Євгена Петрушевича 2 — простір, де проходить кіноклуб"
+  "confidance.cmmnty": "теги kinoklub.lviv 21.12: «Конфіденс», вул. Євгена Петрушевича 2 — простір, де проходить кіноклуб",
+  "chapter.lviv": "google 24.12 (заклади): CHAPTER, Краківська 7, 45.7K; лише зустріч із бренд-шефом 2.12, решта — меню. Нема нової події до лютого — no_open_events",
+  "albina_chaikovska": "google 24.12 (заклади): сомельє, веде винні вечори в @lepetit.restaurant.lviv і @heech.restaurant; чи має власні події",
+  "oserdya_project": "google 24.12 (заклади): листопадові кіновечори в «Осерді»; місто й адресу перевірити",
+  "karaokelviv": "google 24.12 (заклади): караоке щодня з 18:00, Винники, Хмельницького 9 (DgQZi5fI9_6); передмістя",
+  "arthall.lviv": "google 24.12 (заклади): Art Hall, пров. Крива Липа 6: караоке й банкети (DggBRCqiNo5); перевірити, чи є відкриті вечори з датою",
+  "garage_wine_fest": "google 24.12 (заклади): винний фестиваль «Виноход», дегустація в LUMEN (DglD0mzI2VC); місто перевірити",
+  "temo_restaurant": "google 24.12 (заклади): грузинський ресторан, поп-ап вечеря наприкінці листопада (DgLGzg-uMjz); чи регулярно",
+  "i_sho_kuda_lviv": "google 24.12 (заклади): фудпаблік, пише про гастровечори закладів (DgPXXsCjapD) — кандидат у куратори"
  },
  "rejected": {
   "pandoroom_games": "shop_service: сімейний магазин настолок; ігри проводить у @tysovka.lviv",
@@ -1757,7 +1956,10 @@
   "walkative.tours": "not_city: міжнародна мережа турів (Барселона, Рим, Афіни, Краків, Париж); Львів лише на сайті freewalkingtour.com, в Instagram його нема",
   "bigwines.bigart": "shop_service: виробник вина; гастровечері — у закладах різних міст, анонси в їхніх акаунтах (@vinotecaprahalviv)",
   "lubovunit": "not_events: благодійна роздача обідів (щочетверга 13:00), частина — Київ",
-  "la.brunch_ua": "dead: останній пост 04.05.2025"
+  "la.brunch_ua": "dead: останній пост 04.05.2025",
+  "17_75_restobar": "not_city: Кривий Ріг",
+  "vertelbar": "not_city: Суми",
+  "28vprava": "not_city: Хорол, Полтавщина"
  },
  "threads_seen": [
   "@mrvolodymyrivna/post/De_7G8Mjdnj",
@@ -1787,7 +1989,12 @@
   "\"Львов\" \"настольные игры\"": null,
   "\"куди піти\" Львів афіша": "2026-11-29",
   "\"Львів\" \"жіночі зустрічі\" OR \"жіночий клуб\"": null,
-  "\"Львів\" квартирник": "2026-11-30"
+  "\"Львів\" квартирник": "2026-11-30",
+  "\"Львів\" \"вечеря з шефом\" OR \"chef's table\" OR \"pop-up вечеря\" OR \"supper club\"": "2026-12-24",
+  "\"Львів\" бар \"кіновечір\" OR \"кіноніч\" OR \"показ фільму\"": "2026-12-24",
+  "\"Львів\" ресторан OR кав'ярня \"квіз\" OR \"вечір настолок\" OR \"ігровий вечір\"": "2026-12-24",
+  "\"Львів\" бар \"музичне бінго\" OR \"open mic\" OR \"квартирник\"": "2026-12-24",
+  "\"Львів\" \"винний вечір\" OR \"вечір вина\" OR \"дегустаційний вечір\"": "2026-12-24"
  },
  "events": {
   "lelekan.com.ua/DgSrxGioQSi": {
@@ -2753,6 +2960,91 @@
    "price": null,
    "category": "social",
    "description": "Остання цьогорічна зустріч американського читацького клубу: обговорюють роман Луїзи Мей Олкотт про чотирьох сестер Марч. Потрібна реєстрація за посиланням у профілі центру.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-24",
+   "review": null
+  },
+  "zhyttia.lviv/DguwlLYjD31": {
+   "account": "zhyttia.lviv",
+   "post": "https://www.instagram.com/p/DguwlLYjD31/",
+   "title": "Кіновечір у кав'ярні «життя»",
+   "day": "2026-12-30",
+   "starts_at": "2026-12-30T19:00",
+   "ends_at": null,
+   "place": "Кав'ярня «життя», площа Ринок, 32",
+   "price": "вхід вільний",
+   "category": "social",
+   "description": "Щосереди в кав'ярні на третьому поверсі разом дивляться фільм. Реєстрації нема, можна прийти самому чи з друзями. Коктейль і попкорн — 220 грн.",
+   "recurring": "щосереди 19:00",
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-24",
+   "review": null
+  },
+  "selyam.lviv/DhCp6MXRHv3": {
+   "account": "selyam.lviv",
+   "post": "https://www.instagram.com/p/DhCp6MXRHv3/",
+   "title": "Джазовий концерт при свічках",
+   "day": "2026-12-26",
+   "starts_at": "2026-12-26T19:30",
+   "ends_at": null,
+   "place": "Ресторан «Селям», вул. Джерельна, 20",
+   "price": null,
+   "category": "music",
+   "description": "Живий джаз при свічках у ресторані кримськотатарської кухні. Можна повечеряти й послухати музику. Стіл бронюють за посиланням у профілі ресторану.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-24",
+   "review": null
+  },
+  "lvivarnia/DhOBvfTINug": {
+   "account": "lvivarnia",
+   "post": "https://www.instagram.com/p/DhOBvfTINug/",
+   "title": "Різдвяний вертеп театру «Під мостом»",
+   "day": "2026-12-25",
+   "starts_at": "2026-12-25T17:30",
+   "ends_at": null,
+   "place": "Львіварня, вул. Клепарівська, 18",
+   "price": "донат",
+   "category": "art",
+   "description": "Театр «Під мостом» показує вертеп у музеї пивоваріння. Замість квитка — добровільний внесок у благодійну банку, усі зібрані гроші йдуть на благодійність.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-24",
+   "review": null
+  },
+  "lvivarnia/DhOBvfTINug#2": {
+   "account": "lvivarnia",
+   "post": "https://www.instagram.com/p/DhOBvfTINug/",
+   "title": "Різдвяний вертеп театру «Під мостом», другий показ",
+   "day": "2026-12-26",
+   "starts_at": "2026-12-26T17:30",
+   "ends_at": null,
+   "place": "Львіварня, вул. Клепарівська, 18",
+   "price": "донат",
+   "category": "art",
+   "description": "Другий вечір вертепу від театру «Під мостом» у музеї пивоваріння. Замість квитка — добровільний внесок у благодійну банку, усі гроші йдуть на благодійність.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-24",
+   "review": null
+  },
+  "lvivarnia/DhF5BaLiLHj": {
+   "account": "lvivarnia",
+   "post": "https://www.instagram.com/p/DhF5BaLiLHj/",
+   "title": "На Різдво до Львіварні: коляда й концерт",
+   "day": "2026-12-27",
+   "starts_at": "2026-12-27T17:00",
+   "ends_at": null,
+   "place": "Львіварня, вул. Клепарівська, 18",
+   "price": null,
+   "category": "music",
+   "description": "Спільна коляда, вікторини й жива музика: Ірина Доля, Петро Радейко, дует «Голосні», а танцтеатр «Життя» покаже постановку. Квитки на gastroli.ua.",
    "recurring": null,
    "contact_url": null,
    "on_prod": false,
