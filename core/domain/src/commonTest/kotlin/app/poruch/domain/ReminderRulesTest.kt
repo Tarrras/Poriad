@@ -22,8 +22,8 @@ class ReminderRulesTest {
         listing = if (room) null else Listing(sourceName = "Karabas")
     )
 
-    private fun plan(events: List<Event>, saved: List<String> = emptyList(), user: String? = me, enabled: Boolean = true) =
-        ReminderRules.plan(events, saved, user, enabled, now, kyiv)
+    private fun plan(events: List<Event>, saved: List<String> = emptyList(), user: String? = me, enabled: Boolean = true, at: Instant = now, covered: Set<String> = emptySet()) =
+        ReminderRules.plan(events, saved, user, enabled, at, kyiv, covered)
 
     @Test fun ownAndJoinedEventsGetAReminderAnHourBefore() {
         val mine = event("own", "2026-09-15T18:00:00Z", organizer = me)
@@ -49,11 +49,42 @@ class ReminderRulesTest {
         assertEquals("19:00", reminder.tomorrowAt)
     }
 
-    @Test fun savedTooSoonOrCancelledGetsNothing() {
+    @Test fun savedForTodayGetsTheHourBefore() {
         // Сьогодні о 21:00: «напередодні о 18:00» вже вчора.
         val tonight = event("tonight", "2026-09-15T18:00:00Z", room = false)
+        val reminder = plan(listOf(tonight), saved = listOf("tonight")).single()
+        assertEquals(Instant.parse("2026-09-15T17:00:00Z").toEpochMilliseconds(), reminder.fireAtEpochMillis)
+        assertNull(reminder.tomorrowAt, "текст — «за годину», а не «завтра»")
+    }
+
+    @Test fun savedForTomorrowAfterSixGetsTheHourBefore() {
+        // Завтра о 23:00, а зараз за Києвом рівно 18:00.
+        val late = event("late", "2026-09-16T20:00:00Z", room = false)
+        val six = Instant.parse("2026-09-15T15:00:00Z")
+        val reminder = plan(listOf(late), saved = listOf("late"), at = six).single()
+        assertEquals(Instant.parse("2026-09-16T19:00:00Z").toEpochMilliseconds(), reminder.fireAtEpochMillis)
+        assertNull(reminder.tomorrowAt)
+        assertEquals("23:00", plan(listOf(late), saved = listOf("late")).single().tomorrowAt, "до 18:00 — ще напередодні")
+    }
+
+    @Test fun savedAndAlreadyToldTheEveningBeforeGetsNoSecondReminder() {
+        val tonight = event("tonight", "2026-09-15T18:00:00Z", room = false)
+        assertTrue(plan(listOf(tonight), saved = listOf("tonight"), covered = setOf("tonight")).isEmpty())
+        // Перенесли на пізніше: вечір напередодні знову попереду.
+        val moved = event("tonight", "2026-09-17T16:00:00Z", room = false)
+        assertEquals("19:00", plan(listOf(moved), saved = listOf("tonight"), covered = setOf("tonight")).single().tomorrowAt)
+    }
+
+    @Test fun toldAreTheEvesThatHaveFiredLately() {
+        val at = now.toEpochMilliseconds()
+        val eves = mapOf("fired" to at, "ahead" to at + 1, "old" to at - 2.days.inWholeMilliseconds)
+        assertEquals(setOf("fired"), ReminderRules.told(eves, now).keys)
+    }
+
+    @Test fun savedWithinTheLeadOrCancelledGetsNothing() {
+        val soon = event("soon", "2026-09-15T12:30:00Z", room = false)
         val cancelled = event("cancelled", "2026-09-18T16:00:00Z", room = false, status = EventStatus.CANCELLED)
-        assertTrue(plan(listOf(tonight, cancelled), saved = listOf("tonight", "cancelled")).isEmpty())
+        assertTrue(plan(listOf(soon, cancelled), saved = listOf("soon", "cancelled")).isEmpty())
     }
 
     @Test fun savedAndJoinedGetsOnlyTheHourBefore() {

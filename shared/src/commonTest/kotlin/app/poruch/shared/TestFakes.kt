@@ -278,6 +278,9 @@ internal class Reminders(var on: Boolean = false, var digest: Boolean = true): R
     var asks = DigestAsks()
     override fun digestAsks() = asks
     override fun setDigestAsks(asks: DigestAsks) { this.asks = asks }
+    var evening = emptyMap<String, Long>()
+    override fun eves() = evening
+    override fun setEves(eves: Map<String, Long>) { evening = eves }
 }
 
 internal class GuestSaves(var stored:List<String> = emptyList()): GuestSavedStore {

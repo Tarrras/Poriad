@@ -26,4 +26,14 @@ class LocalReminderPreferenceTest {
         LocalReminderPreference(database).setDigestAsks(DigestAsks(2, 1_700_000_000_000))
         assertEquals(DigestAsks(2, 1_700_000_000_000), LocalReminderPreference(database).digestAsks())
     }
+
+    @Test
+    fun evesSurviveRestart() {
+        assertEquals(emptyMap(), LocalReminderPreference(database).eves())
+        val eves = mapOf("7f1c" to 1_700_000_000_000, "a2b3" to 1_700_000_100_000)
+        LocalReminderPreference(database).setEves(eves)
+        assertEquals(eves, LocalReminderPreference(database).eves())
+        LocalReminderPreference(database).setEves(emptyMap())
+        assertEquals(emptyMap(), LocalReminderPreference(database).eves())
+    }
 }

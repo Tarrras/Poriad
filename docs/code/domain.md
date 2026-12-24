@@ -185,8 +185,11 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
 
 ### Reminders, digest, deck
 
-- Own events and approved participation: one hour before. Saved events: the day before at 18:00 in the phone's zone.
-  One reminder per event, "going" wins over "saved". Guests get only saved reminders. At most 52 are scheduled
+- Own events and approved participation: one hour before. Saved events: the day before at 18:00 in the phone's zone;
+  if that moment has already passed, one hour before with the same "in an hour" text (`tomorrowAt` is null).
+  One reminder per event, "going" wins over "saved". The plan is recomputed on every app open, so the evening reminders
+  of the last plan are kept on the device (`ReminderPreferenceStore.eves`): those that have fired (`ReminderRules.told`)
+  get no second one an hour before. Neither do saved events with a wallet ticket: the ticket reminds by itself. Guests get only saved reminders. At most 52 are scheduled
   because iOS keeps 64 local notifications per app and up to 8 go to digests.
 - Ticket reminders use ids prefixed `ticket:` and show the start time instead of "in an hour" (inexact Android alarms).
 - Digest ([digest-bell.md](../digest-bell.md)): one or two bells (`DigestBell`, 14 stops from Sunday evening to Sunday
