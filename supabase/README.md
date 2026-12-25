@@ -466,3 +466,7 @@ R6–R7).
 - `20261222180000_digest_bells.sql` — «Дзвоник на тижні» (docs/digest-bell.md): `private.devices.days` → `bells`, `bell_from` / `bell_period`
   (дзеркало `DigestPeriod`), `digest_due(дзвоник, коли)`, крон `send-digests` о 10:14 і 18:14 за Києвом. Спершу функція `push`, потім
   міграція. На dev 2026-12-22: `tests/digest.sql`, `winback`, `artist_radar`, `my_places` — PASS; пуш на обраний дзвоник дійшов на Android.
+- `20261224180000_no_place_no_revival.sql` — подія, яку імпорт зняв через `NO_GEO`, не повертається на мапу зі старою точкою лише
+  тому, що сторінка продавця жива (docs/event-ingestion.md, «Ручне зняття»). Змінено одну умову в `private.sync_event`, додано
+  частковий індекс на `private.ingest_items`. На dev 2026-12-24: `tests/event_changes.sql` (п. 4б), `event_state`,
+  `event_state_client`, `event_offers`, `offer_cleanup`, `companion_decisions` — PASS. На prod ще не застосовано.

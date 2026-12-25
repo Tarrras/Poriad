@@ -174,6 +174,29 @@ do $$ declare l bigint; begin
  assert private.apply_event_change(l, true) = 0 and pg_temp.q('alive') = '{}', 'guard: strong evidence or silence';
 end $$;
 
+-- ── 4б. Імпорт бачить подію, але місця більше не знає (NO_GEO): жива сторінка не повертає її на мапу зі старою
+-- точкою (badseller, Київ, 2026-12-23). Подія, що просто зникла зі списку, повертається, як і раніше; нова адреса — теж.
+select pg_temp.ingest(jsonb_build_array(pg_temp.w('test_chg_a','lost','Без місця',pg_temp.t()),
+ pg_temp.w('test_chg_a','poor','Низька якість',pg_temp.t()), pg_temp.w('test_chg_a','found','Місце було невідоме раніше',pg_temp.t())));
+create function pg_temp.review(p_uid text, p_reason text, p_at timestamptz) returns void language sql as $$
+ with r as (insert into private.ingest_runs(source_id) select source_id from pg_temp.offer(p_uid) returning id)
+ insert into private.ingest_items(run_id, source_id, source_uid, raw, stage, reject_reason, created_at)
+ select r.id, o.source_id, o.source_uid, '{}', 'review', p_reason, p_at from r, pg_temp.offer(p_uid) o $$;
+select pg_temp.review('lost','NO_GEO',now() + interval '1 minute'), pg_temp.review('poor','LOW_QUALITY 0.4',now() + interval '1 minute'),
+ pg_temp.review('found','NO_GEO',now() - interval '1 day');
+update public.event_offers set status = 'withdrawn', ingest_run_id = current_setting('test.run')::uuid, updated_at = now()
+where id in ((pg_temp.offer('lost')).id, (pg_temp.offer('poor')).id, (pg_temp.offer('found')).id);
+select pg_temp.chk(x,'scheduled','{"raw":"EventScheduled"}') from unnest(array['lost','poor','found']) x;
+do $$ begin
+ assert pg_temp.import_status('lost') = 'withdrawn', 'no place: a live page does not bring back the old point';
+ assert pg_temp.import_status('poor') = 'live', 'other review reasons keep the place: live page wins';
+ assert pg_temp.import_status('found') = 'live', 'published after NO_GEO, then vanished: live page wins';
+end $$;
+select pg_temp.ingest(jsonb_build_array(pg_temp.w('test_chg_a','lost','Без місця',pg_temp.t())));
+do $$ begin
+ assert pg_temp.import_status('lost') = 'live', 'the import found the place: back on the map';
+end $$;
+
 -- ── 5. Виправлення: лише тим, хто отримав помилкове. e зберегла вже після пуша; невідправлене — скасовується.
 select pg_temp.save('e','one');
 select pg_temp.chk('one','scheduled','{"raw":"EventScheduled"}');
