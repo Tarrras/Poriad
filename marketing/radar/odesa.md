@@ -1,6 +1,6 @@
 # Радар організаторів: Одеса
 
-Оновлено 2026-12-24. Живих акаунтів 161, кураторів 2, у черзі на перевірку 31, відкинуто 173. Файл генерує скіл organizer-radar з `odesa.json`, руками не правити.
+Оновлено 2026-12-25. Живих акаунтів 161, кураторів 2, у черзі на перевірку 31, відкинуто 173. Файл генерує скіл organizer-radar з `odesa.json`, руками не правити.
 
 ## Чернетки подій
 
@@ -8,13 +8,6 @@
 
 | Коли | Подія | Де | Ціна | Хто | Повна | На prod |
 |---|---|---|---|---|---|---|
-| 2026-12-24 18:00 | [Різдвяний вечір: колядки, ігри й солом’яний павук](https://www.instagram.com/p/DhIlDRLB7l8/) | Простір «Іскріно», вул. Канатна, 6 (3 поверх) | вхід вільний | @tilesne_odesa | так | ні |
-| 2026-12-24 18:00 | [Виставка пам’яті Юрія Плісса «Це був я нещодавно — це був я давно»](https://www.instagram.com/p/DhDkErVNEB_/) | Галерея «Тонкі матерії», вул. Європейська, 24 | — | @tonki_materii | так | ні |
-| 2026-12-24 18:00 | [Майстер-клас «Святкова композиція»](https://www.instagram.com/p/DgXT6XNDSAi/) | Творчий простір M56, вул. Європейська, 56 | 2000 грн | @m56_art.space | так | ні |
-| 2026-12-24 19:00 (щовечора 21–24 грудня 19:00) | [Новорічна програма в SHIB: BAYSLA](https://www.instagram.com/p/DhNY0qQIFfo/) | SHIB, вул. Генуезька, 5/2 (ТРЦ Gagarinn Plaza, 10 поверх) | — | @shibbar.odesa | так | ні |
-| 2026-12-24 19:00 | [Святвечір із живим джазом у 12 Monkeys](https://www.instagram.com/p/DhNR3j5ii9-/) | 12 Monkeys, вул. Дерибасівська, 12 | — | @12monkeys.odesa | так | ні |
-| 2026-12-24 19:15 | [Різдвяний квіз для початківців](https://www.instagram.com/p/DhLdAKsR-0B/) | Кафе Unit, вул. Тираспольська, 22 | 250 грн | @lampquiz | так | ні |
-| 2026-12-24 20:00 | [Різдвяний гала-концерт](https://www.instagram.com/p/DgfCBqXNVVx/) | Porto-Franco, вул. Рішельєвська, 9а (заклад акаунта) | — | @porto.franco.odesa | так | ні |
 | 2026-12-25, час ? | [Відкриття караоке Stereo на Поскоті](https://www.instagram.com/p/DhUsofDi4JX/) | Клуб Stereo, просп. Добровольського, 118А | — | @stereo_club_odessa | ні | ні |
 | 2026-12-25, час ? | [Різдвяний ярмарок Ski Drive на Ланжероні](https://www.instagram.com/p/DhPys2-o9y_/) | Terrace. Sea View, пляж Ланжерон, 1Б | — | @terraceseaview | ні | ні |
 | 2026-12-25 13:00 | [Спільна коляда](https://www.instagram.com/p/Dgcd9uWiAhE/) | перетин вул. Ланжеронівської та Рішельєвської | — | @uzberezhzhia.svobody | так | ні |
@@ -133,7 +126,6 @@
 
 | Акаунт | Що | Як часто | Підп. | Останній пост | | Доказ |
 |---|---|---|---|---|---|---|
-| [@porto.franco.odesa](https://instagram.com/porto.franco.odesa) | Італійський ресторан Porto-Franco, Рішельєвська 9а; жива музика чт–сб, різдвяний джаз у неділю, тематичні вечори; вхід — бронь столу | щотижня · music | 33 700 | 2026-12-16 | A | [пост](https://www.instagram.com/p/DgfCBqXNVVx/) |
 | [@terraceseaview](https://instagram.com/terraceseaview) | Ресторан Terrace. Sea View на Ланжероні (Synergy Group); жива музика у вихідні, гастрошоу з гостьовими шефами, ярмарок; стіл через Direct | щотижня · music, food_wine, market | 27 500 | 2026-12-22 | A | [пост](https://www.instagram.com/p/DhF9GpDokoo/) |
 | [@theroasterybyodesa](https://instagram.com/theroasterybyodesa) | Бістро The Roastery, Аркадійська алея 1 (Synergy Group); гастровечері із запрошеними шефами, вечори рок-н-ролу, чайні церемонії й дегустації | щомісяця · food_wine, music | 15 600 | 2026-12-22 | A | [пост](https://www.instagram.com/p/DgxN2QPIAwf/) |
 | [@pivnoy.bar_](https://instagram.com/pivnoy.bar_) | Пивний бар-броварня в укритті, Павла Зеленого 20; кавер-гурти щоп'ятниці й щосуботи, вхід безкоштовний, стіл за депозитом | щотижня · music, dj_party | 8 519 | 2026-12-20 | A | [пост](https://www.instagram.com/p/DgdFhAWIIlt/) |
@@ -145,7 +137,6 @@
 | [@odesarunning](https://instagram.com/odesarunning) | Спільнота бігунів Odesa Running; безкоштовні суботні пробіжки, найближча о 10:00 від кав'ярні Salute, після — кава разом | щотижня · sport | 1 127 | 2026-12-23 | A | [пост](https://www.instagram.com/p/DhTJ66mMLNb/) |
 | [@union_culture](https://instagram.com/union_culture) | Культурний центр UNION, Троїцька 43; концерти при свічках, ярмарки й фестивалі (Різдвяний Затишок), лекції, вхід за квитками | щотижня · music, market, lecture | 21 900 | 2026-12-20 | B | [пост](https://www.instagram.com/p/Dg-JZCRoG9L/) |
 | [@odesa.tudoy.sudoy.excursions](https://instagram.com/odesa.tudoy.sudoy.excursions) | Екскурсійне бюро «Тудой-Сюдой», Гоголя 10; збірні пішохідні екскурсії Одесою кілька разів на тиждень, 500 грн, розклад на сайті | щотижня · lecture | 13 000 | 2026-12-07 | B | [пост](https://tudoy-sudoy.od.ua/) |
-| [@rabbit_handmade](https://instagram.com/rabbit_handmade) | Творча студія, Базарна 15; групові МК (кераміка, свічки, вінки), зараз різдвяні, від 1100 грн | щотижня · workshop | 12 400 | 2026-12-14 | B | [пост](https://www.instagram.com/p/DgvLLsyNmNz/) |
 | [@marzimafia](https://instagram.com/marzimafia) | Клуб авторської мафії Marzi Mafia, Італійська 54; відкриті ігри в середу, п'ятницю й неділю о 18:00, решта — свята й корпоративи | щотижня · mafia | 8 650 | 2026-12-17 | B | [пост](https://www.instagram.com/p/DKM0n3QI7I3/) |
 | [@noy__restaurant](https://instagram.com/noy__restaurant) | Ресторан у комплексі «Ковчег», Сахарова 1Г; 18 і 25 грудня вечори живої музики, решта стрічки — бенкети | нерегулярно · music | 8 120 | 2026-12-23 | B | [пост](https://www.instagram.com/p/DhTAHdNohRc/) |
 | [@tref_beer_hub](https://instagram.com/tref_beer_hub) | Ресторан-пивоварня Tref Beer Hub, Люстдорфська дорога 55з; трансляції футболу АПЛ, квізи, новорічні вечори; бронь столу телефоном | нерегулярно · screening, quiz | 7 370 | 2026-12-22 | B | [пост](https://www.instagram.com/p/DhM8hebEU_2/) |
@@ -153,11 +144,9 @@
 | [@latelier_merci](https://instagram.com/latelier_merci) | Квіткова кав'ярня Mercí, Ніжинська 43; групові МК разом з @ira_merci кілька разів за сезон, вінок — 2800 грн | нерегулярно · workshop | 5 097 | 2026-12-23 | B | [пост](https://www.instagram.com/p/DgkwfouI-zY/) |
 | [@seaside_runners_ods](https://instagram.com/seaside_runners_ods) | Бігова спільнота Seaside Runners; забіги-серії й марафони в місті (Christmas Run біля стадіону «Чорноморець»), реєстрація на сайті | щомісяця · sport | 4 612 | 2026-12-21 | B | [пост](https://www.instagram.com/p/DhNA_RDyELS/) |
 | [@fest_kirche](https://instagram.com/fest_kirche) | Ярмарки у дворику Кірхи, Новосельського 68: Різдво, Великдень, врожай; фудкорт, хендмейд, поруч органні концерти | нерегулярно · market, music | 3 761 | 2026-12-19 | B | [пост](https://www.instagram.com/p/DhFg7vstOwj/) |
-| [@vip_mafia_odessa](https://instagram.com/vip_mafia_odessa) | Клуб мафії; «психологічна гра для дорослих» щочетверга, щосуботи й щонеділі, також дитяча мафія й корпоративи | щотижня · mafia | 3 315 | 2026-12-14 | B | біо |
 | [@salute_od](https://instagram.com/salute_od) | Кав'ярня Salute, пров. Луценка 3/7; приймає обмін книжками, пробіжки Odesa Running, зустрічі про каву | нерегулярно · book_club, sport | 2 846 | 2026-12-15 | B | [пост](https://www.instagram.com/p/DhNbgunt0cW/) |
 | [@yellowpadelclub](https://instagram.com/yellowpadelclub) | Падел-клуб Yellow Padel, Заболотного 74, 7 кортів; аматорські турніри (мікст, жіночі, чоловічі) кілька разів на місяць, анонси в Telegram | щомісяця · sport | 2 690 | 2026-12-16 | B | [пост](https://www.instagram.com/p/Dg0VpTjRxW9/) |
 | [@vinologist_ua](https://instagram.com/vinologist_ua) | Крафтова виноробня Vinologist; дегустації авторських вин у барах міста (my Wine Bar, Гоголя 8) двічі на місяць, 1000 грн | щомісяця · food_wine | 2 508 | 2026-12-18 | B | [пост](https://www.instagram.com/p/Dg75frut08A/) |
-| [@7.40_events](https://instagram.com/7.40_events) | Івент-агенція фестивалів; сімейні фестивалі й різдвяні маркети в Пасажі з БФ «Тримай» (шоу, МК, ярмарок), кілька разів на сезон | нерегулярно · festival, market, kids | 2 192 | 2026-12-15 | B | [пост](https://www.instagram.com/p/Dg-e6yTiCE_/) |
 | [@platform_cafe_od](https://instagram.com/platform_cafe_od) | Кафе «Платформа 9¾» за «Гаррі Поттером», Змієнка (Дворянська) 8; кінопокази за бронюванням на 5 столиків, настолки; 1200–1500 грн | нерегулярно · screening, boardgames | 1 610 | 2026-12-17 | B | [пост](https://www.instagram.com/p/DhEI794PIEd/) |
 | [@michael.konik](https://instagram.com/michael.konik) | Репетитор Майк веде English Speaking Club в Одесі (у чайній @tozhun) і Миколаєві; тематичні розмовні вечори кілька разів на місяць | щотижня · talk_club | 914 | 2026-12-20 | B | [пост](https://www.instagram.com/p/DgzNhGBieCp/) |
 | [@book.zagovor](https://instagram.com/book.zagovor) | Книжковий клуб «Заговор» (пише російською); зустрічі раз на місяць у кафе Shiko, донат 200 грн, наступна — 10 січня 14:00 | щомісяця · book_club | 446 | 2026-12-15 | B | біо |
@@ -165,13 +154,11 @@
 | [@di.harma](https://instagram.com/di.harma) | Креативний простір Di:Harma, Канатна 6; вечірки з DJ по суботах і неділях, тілесні практики, чайні вечори | щотижня · dj_party, wellbeing | 270 | 2026-12-18 | B | [пост](https://www.instagram.com/p/Dg5E-hMti8Q/) |
 | [@speaking_for_soul](https://instagram.com/speaking_for_soul) | Англійський speaking club у кав'ярнях центру (Tefi Cafe, Єврейська 29); розмовні зустрічі англійською щотижня, запис у Direct | щотижня · talk_club | 167 | 2026-12-20 | B | [пост](https://www.instagram.com/p/DgakucfRwbT/) |
 | [@typubunker_odesa](https://instagram.com/typubunker_odesa) | Пивний бар «Типу Бункер», Мала Арнаутська 59; кіновечори щочетверга й щосуботи о 19:00, вхід вільний; мала аудиторія | щотижня · screening | 165 | 2026-11-21 | B | [пост](https://www.instagram.com/p/DfrXTSwsynO/) |
-| [@comic_wave_odesa](https://instagram.com/comic_wave_odesa) | Comic Wave — фестиваль гік-культури, косплею й коміксів, раз на рік (серпень, Одеська кіностудія) | разово · festival | 3 948 | 2026-11-10 | C | біо |
 | [@kaya.restaurant.od](https://instagram.com/kaya.restaurant.od) | Rooftop-ресторан KAYA у Spatium Hotel, Аркадійська алея 1А, 14-й поверх; новорічна ніч з бендом, інших подій з датою не видно | разово · music, dj_party | 3 171 | 2026-12-23 | C | [пост](https://www.instagram.com/p/DhOBesKANFk/) |
 | [@nelya_shpilevaya](https://instagram.com/nelya_shpilevaya) | Продюсерка подій Неля Шпилева (Одеса, Львів, Київ); бранчі й гастровечері THE TABLE за квитками, в Одесі — раз на кілька тижнів | нерегулярно · food_wine, networking | 2 996 | 2026-12-20 | C | [пост](https://www.instagram.com/p/Dg-1qrUNPK9/) |
 | [@magicpill.mysteryhall](https://instagram.com/magicpill.mysteryhall) | Простір Mystery Hall, Успенська 55; медитації, розстановки, трансформаційні ігри й тематичні вечірки кілька разів на тиждень _(сумнів: езотерика (розстановки, «відьомські» вечірки) — чи це наш формат)_ | щотижня · wellbeing, workshop | 2 844 | 2026-12-20 | C | [пост](https://www.instagram.com/p/DhFdh70BkQA/) |
 | [@synergate_ua](https://instagram.com/synergate_ua) | Бізнес-клуб SYNERGATE, Канатна 22; нетворкінги, воркшопи й форуми підприємців, 20+ подій щомісяця, частина — для резидентів _(сумнів: не видно, чи події відкриті тим, хто не резидент клубу (членство))_ | щотижня · networking, lecture | 1 703 | 2026-12-24 | C | [пост](https://www.instagram.com/p/DhKz65YiED8/) |
 | [@3500_speakeasybar](https://instagram.com/3500_speakeasybar) | Прихований бар 3500, вхід за бронюванням, чт–нд 17:00–23:00; зрідка тематичні вечори («піжамний» 1–2 січня) | нерегулярно · food_wine | 1 620 | 2026-12-23 | C | [пост](https://www.instagram.com/p/DhThuzrAuIZ/) |
-| [@theater_lutyi](https://instagram.com/theater_lutyi) | «Лютий театр»: документальні вистави й читки сучасних українських п'єс у різних просторах, половина донатів на ЗСУ | нерегулярно · lecture | 486 | 2026-12-15 | C | [пост](https://www.instagram.com/p/DhAiTHoiJ78/) |
 | [@odesa.padel.squad](https://instagram.com/odesa.padel.squad) | Падел-спільнота Odesa Padel Squad; турніри різного рівня й ігри для знайомств, запис у Telegram-чаті | нерегулярно · sport | 166 | 2026-12-12 | C | [пост](https://www.instagram.com/p/Dfjdt5Eg_zS/) |
 | [@craftarea.ua](https://instagram.com/craftarea.ua) | Арт-зустрічі для дорослих у кав'ярнях центру: розпис і картини; кілька МК на місяць, близько 700 грн | щомісяця · workshop | 100 | 2026-12-24 | C | [пост](https://www.instagram.com/p/DhKiFCvCGPF/) |
 | [@048padel](https://instagram.com/048padel) | Падел-ком'юніті 048; відкриті ігри й турніри-серії (американо) щотижня на кортах міста, запис у Telegram | щотижня · sport | 71 | 2026-12-19 | C | [пост](https://www.instagram.com/p/Dg3MGhuxf6W/) |
