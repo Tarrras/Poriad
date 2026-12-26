@@ -627,7 +627,7 @@ PERFORMER_PAGES = 400
 
 def _enrich_performers(raw_events: list[dict], source: Source, now: dt.datetime, counters: dict) -> None:
     """Дописує `performer` і повний текст картки (для артистів і агента) з картки події, а опис — лише коли його
-    дає JSON-LD картки, а список ні.
+    дає JSON-LD картки, а список ні. Прокату, що вже триває, повертає справжній початок (`_real_start`).
 
     Кеш за посиланням: картка не міняється щодня, а сотня запитів із затримкою — це хвилини.
     Збій однієї картки подію не губить, лише лишає її без виконавців.
@@ -645,7 +645,8 @@ def _enrich_performers(raw_events: list[dict], source: Source, now: dt.datetime,
             continue
         entry = cache.get(url)
         if (not isinstance(entry, dict)
-                or str(entry.get("at", "")) < (fresh_after if entry.get("description") else empty_after)):
+                or str(entry.get("at", "")) < (fresh_after if entry.get("description") else empty_after)
+                or _run_changed(raw, entry, source)):
             if fetched >= PERFORMER_PAGES:
                 continue
             try:
@@ -664,9 +665,12 @@ def _enrich_performers(raw_events: list[dict], source: Source, now: dt.datetime,
             own = "" if _SELLER_STUB.search(own) else own
             text = max(own, extract.card_text(page.body), key=len)
             entry = cache[url] = fresh[url] = {"at": now.isoformat(), "performer": detail.get("performer"),
-                                               "description": text, "own": own, "sessions": sessions}
+                                               "description": text, "own": own, "sessions": sessions,
+                                               "start": detail.get("startDate") if len(same) == 1 else None,
+                                               "end": detail.get("endDate")}
         else:
             reused += 1
+        raw["startDate"] = _real_start(raw, entry, source)
         if entry.get("performer"):
             raw["performer"] = entry["performer"]
         # Текст із тіла картки — окреме поле, не `description`: опис у базі й quality від нього не мають мінятись.
@@ -687,6 +691,29 @@ def _enrich_performers(raw_events: list[dict], source: Source, now: dt.datetime,
     counters["performer_pages"] = {"fetched": fetched, "cached": reused, "failed": failed, "sessions": len(extra)}
     if fresh:
         _write_performers(fresh)
+
+
+def _moments(source: Source, *values) -> list[dt.datetime | None]:
+    return [normalize.parse_datetime(v, source.tz_policy, source.time_zone) for v in values]
+
+
+def _run_changed(raw: dict, entry: dict, source: Source) -> bool:
+    """Багатоденна подія, чий кінець у кеші картки інший (продовжили) чи невідомий: справжнього початку кеш не доведе."""
+    start, end, known_end = _moments(source, raw.get("startDate"), raw.get("endDate"), entry.get("end"))
+    return bool(start and end) and end - start > dt.timedelta(days=1) and end != known_end
+
+
+def _real_start(raw: dict, entry: dict, source: Source):
+    """Початок прокату з картки. Список Karabas багатоденній події щодня ставить «сьогодні», а час — у ключі сеансу, тож
+    кожен обхід заводив нову подію, і жодна не сягала `PERMANENT_RUN` («Океанаріум Львів», 2026-12: 66 копій).
+
+    Кінець має збігатися: картка вистави з кількома датами описує весь прокат, а список — один її сеанс. З тієї ж
+    причини картка з кількома сеансами (`start` порожній) нічого не доводить. Менше доби — перенос часу, його список
+    знає свіжіше за кеш."""
+    start, end, real, real_end = _moments(source, raw.get("startDate"), raw.get("endDate"),
+                                          entry.get("start"), entry.get("end"))
+    moved = start and real and end and end == real_end and start - real >= dt.timedelta(days=1)
+    return entry["start"] if moved else raw.get("startDate")
 
 
 # Скільки групових сторінок читати за місто: 2026-10-09 найбільше мала Одеса — 81 плитка на головній.

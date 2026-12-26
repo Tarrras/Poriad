@@ -24,6 +24,15 @@ from .venues import VenueIndex
 NOW = dt.datetime(2026, 9, 11, 12, tzinfo=dt.timezone.utc)
 
 
+def setUpModule():
+    # Кеш карток тепер несе й дати: рештки минулого прогону на диску міняли б початок подій у цих тестах.
+    tmp = tempfile.TemporaryDirectory()
+    unittest.addModuleCleanup(tmp.cleanup)
+    cache = patch("tools.ingest.pipeline.PERFORMER_CACHE", Path(tmp.name) / "performers.json")
+    cache.start()
+    unittest.addModuleCleanup(cache.stop)
+
+
 def raw_event(**overrides):
     return {"@type": "MusicEvent", "name": "Тестовий концерт",
             "url": "https://example.org/event", "startDate": "2026-10-17T18:00:00+03:00",
@@ -1434,6 +1443,41 @@ class PerformerDetails(unittest.TestCase):
             items, _ = pipeline.harvest(source, "Київ", VenueIndex([], "Київ"))
         self.assertEqual([(i.title, i.description, i.text) for i in sorted(items, key=lambda i: i.starts_at)],
                          [("Вечір 1", "Настільні ігри щоп’ятниці.", "Настільні ігри щоп’ятниці."), ("Вечір 2", "", "")])
+
+    def test_karabas_run_does_not_become_a_new_event_every_day(self):
+        """Багатоденній події список Karabas щодня ставить початок «сьогодні», справжній — лише на картці. «Океанаріум Львів»
+        (картка: з 01.02.2025) так став 66 подіями: ключ сеансу новий щодня, а «сьогодні → 31.12» коротше за 90 днів."""
+        source, index = by_slug("karabas"), VenueIndex([], "Київ", {"Зал": {"lat": 50.45, "lon": 30.53}})
+        event = lambda slug, start, end: {"@type": "Event", "name": slug, "url": f"https://kyiv.karabas.com/{slug}/",
+                                          "startDate": start, "endDate": end,
+                                          "location": {"name": "Зал", "address": {"addressLocality": "Київ"}}}
+        ocean, expo, play = "2026-10-31T21:30:00+02:00", "2026-10-01T21:00:00+03:00", "2026-10-20T22:00:00+03:00"
+        cards = {c["url"]: c for c in (event("okeanarium", "2025-02-01T13:00:00+02:00", ocean),
+                                       event("vystavka", "2026-09-01T13:00:00+03:00", expo),
+                                       # Вистава з кількома датами: картка про весь прокат, а в списку — один сеанс.
+                                       event("vystava", "2026-09-05T19:00:00+03:00", "2026-11-30T22:00:00+02:00"))}
+
+        def crawl(now):
+            today = f"{now:%Y-%m-%d}T14:00:00+03:00"
+            listed = [event("okeanarium", today, ocean), event("vystavka", today, expo),
+                      event("vystava", "2026-10-20T19:00:00+03:00", play)]
+            with patch("tools.ingest.pipeline.get", side_effect=lambda url, **_: Response(
+                    url, 200, html([cards[url]] if url in cards else listed))):
+                return pipeline.harvest(source, "Київ", index, now=now)
+
+        with tempfile.TemporaryDirectory() as tmp, patch("tools.ingest.pipeline.PERFORMER_CACHE", Path(tmp) / "p.json"):
+            # Кеш до виправлення дат не має: картку перечитуємо, а не чекаємо тиждень.
+            (Path(tmp) / "p.json").write_text(json.dumps({"https://kyiv.karabas.com/okeanarium/": {
+                "at": NOW.isoformat(), "performer": None, "description": "Акули.", "own": "", "sessions": []}}), "utf-8")
+            days = [crawl(NOW + dt.timedelta(days=n)) for n in (0, 1)]
+            last, last_day = crawl(dt.datetime(2026, 10, 31, 8, tzinfo=dt.timezone.utc))   # «сьогодні → кінець» — уже кілька годин
+        self.assertEqual([c["reasons"].get("PERMANENT_OFFER") for _, c in days], [1, 1])
+        self.assertEqual((last, last_day["reasons"].get("PERMANENT_OFFER")), ([], 1))
+        first, second = ({i.title: i for i in items} for items, _ in days)
+        self.assertEqual(sorted(first), ["vystava", "vystavka"])
+        self.assertEqual({t: i.source_uid for t, i in first.items()}, {t: i.source_uid for t, i in second.items()})
+        self.assertEqual(first["vystavka"].starts_at.isoformat(), "2026-09-01T10:00:00+03:00")
+        self.assertEqual(first["vystava"].starts_at.isoformat(), "2026-10-20T16:00:00+03:00")
 
 
 class Offers(unittest.TestCase):
