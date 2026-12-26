@@ -1,40 +1,25 @@
 # Радар організаторів: Київ
 
-Оновлено 2026-12-24. Живих акаунтів 45, кураторів 0, у черзі на перевірку 84, відкинуто 28. Файл генерує скіл organizer-radar з `kyiv.json`, руками не правити.
+Оновлено 2026-12-26. Живих акаунтів 45, кураторів 0, у черзі на перевірку 84, відкинуто 28. Файл генерує скіл organizer-radar з `kyiv.json`, руками не правити.
 
 ## Чернетки подій
 
-Усього 58, повних (назва, час, місце) 45, уже на prod 0, перевірено 1, з помилками 1. Позначайте в kyiv.json поле review: «ok» або «помилка: …».
+Усього 63, повних (назва, час, місце) 49, уже на prod 1, перевірено 2, з помилками 2. Позначайте в kyiv.json поле review: «ok» або «помилка: …».
 
 | Коли | Подія | Де | Ціна | Хто | Повна | На prod |
 |---|---|---|---|---|---|---|
-| 2026-12-24 14:00 | [Екскурсія «Два квартали Університетського бульвару»](https://www.instagram.com/p/DhPzbpRMlWe/) | Вестибюль станції метро «Університет» | 250 грн, пільгові 150–200 грн | @kyivcode | так | ні |
-| 2026-12-24 18:30 | [«Культ знайомств» — вечір швидких побачень](https://www.instagram.com/p/DgvPg03txAy/) | КультМотив, вул. Спаська, 36/31 | 650 грн | @cult.motive | так | ні |
-| 2026-12-24 19:00 | [Різдвяна вечеря й колядки з гуртом «Роксоланія»](https://www.instagram.com/p/DhNs04KoHLi/) | Ресторан «Степ», вул. Івана Мазепи, 6 | 1500 грн з людини, меню від 4 гостей | @steppe.ukraine | так | ні |
-| 2026-12-25, час ? | [Мар’яна Головко & Friends: New Winter](https://www.instagram.com/p/DhP1w8aI0-X/) | 32 Jazz Club, вул. Воздвиженська, 32 | — | @32jazzclub | ні | ні |
-| 2026-12-25, час ? (щоп'ятниці, щосуботи й щонеділі) | [Новорічне караоке в Osocor Residence](https://www.instagram.com/p/DhNOPcpObsk/) | Osocor Residence, вул. Виноградна, 2 | — | @osocor.residence | ні | ні |
-| 2026-12-25 11:30 | [Рольова гра «Поклик Ктулху»](https://www.instagram.com/p/DgKcVokR0Y1/) | Geekach, вул. Січових Стрільців, 77 | — | @geekach_center | так | ні |
-| 2026-12-25 14:00 | [D&D «У колі рідних» у «Кульгавій Лисиці»](https://www.instagram.com/p/DhPzqk2oA5Q/) | Кульгава Лисиця, пров. Кріпосний, 2 | — | @lysytsia.bg | так | ні |
-| 2026-12-25 14:00 | [Французьке Різдво у Faino Wine: устриці та ігристе](https://www.instagram.com/p/DhQywVsAMNh/) | Faino Wine, вул. Гусовського, 11/11 | — | @fainowine.kyiv | так | ні |
-| 2026-12-25 16:30 | [Рольова гра «Поклик Ктулху»: «Прадавній кошмар»](https://www.instagram.com/p/DhDKW6KR3_g/) | Клуб настільних ігор Geekach, вул. Січових Стрільців, 77 | 700 грн | @geekach_center | так | ні |
-| 2026-12-25 18:00 (щоп'ятниці) | [Спортивний покер у «Кульгавій Лисиці»](https://www.instagram.com/p/DgkU5lqI70i/) | Кульгава Лисиця, пров. Кріпосний, 2 | — | @lysytsia.bg | так | ні |
-| 2026-12-25 18:00 | [Мафія за спрощеними правилами: останній вечір у Geekach](https://www.instagram.com/p/DhOAc3QoXCU/) | Клуб настільних ігор Geekach, вул. Січових Стрільців, 77 | 300 грн | @geekach_center | так | ні |
-| 2026-12-25 18:00 | [Різдвяна дискотека 90–2000-х](https://www.instagram.com/p/DhQZDFWIZq7/) | PUB 154, вул. Борщагівська, 154 | — | @pub_154 | так | ні |
-| 2026-12-25 19:00 | [Jazz Hall Podil — святковий джазовий вечір](https://www.instagram.com/p/DhHvuiwtPlM/) | КультМотив, вул. Спаська, 36/31 | — | @cult.motive | так | ні |
-| 2026-12-25 19:00 | [Танська чайна церемонія з Їцзіном](https://www.instagram.com/p/DhQMV5piGjh/) | Чайна студія «Ґуаньїнь», вул. Боричів Узвіз, 5 | 500 грн | @guanyin_cha | так | ні |
-| 2026-12-25 19:00 | [Christmas Dinner з The Macallan](https://www.instagram.com/p/Dgwrb4zIYQc/) | CHEF's TABLE, вул. Мечникова, 9 | 6250 грн | @chefs.tbl | так | ні |
-| 2026-12-25 19:00 (щочетверга, щоп'ятниці, щосуботи й щонеділі 19:00) | [Караоке в Not Wild West](https://www.instagram.com/p/DhSJDBuBOFK/) | Not Wild West, вул. Дмитра Дорошенка, 18 | 500 грн | @nwwnotwildwest | так | ні |
-| 2026-12-25 19:30 | [Xmas Show на Veranda on the River](https://www.instagram.com/p/DhQZxLjOBsB/) | Veranda on the River, Набережне шосе, 11А | — | @veranda.on.the.river | так | ні |
-| 2026-12-25 20:00 | [Вечір музики від 90-х до сьогодні](https://www.instagram.com/p/DhN7H7NIN8r/) | Ресторан BeerЖа, вул. Регенераторна, 4а | — | @beerzha.kyiv | так | ні |
 | 2026-12-26, час ? | [Olena Salova Quintet: Christmas Mood](https://www.instagram.com/p/DhP1w8aI0-X/) | 32 Jazz Club, вул. Воздвиженська, 32 | — | @32jazzclub | ні | ні |
 | 2026-12-26 11:30 | [Рольова гра «Поклик Ктулху»: «Край мороку»](https://www.instagram.com/p/DhNim_poUOa/) | Geekach, вул. Січових Стрільців, 77 | 700 грн | @geekach_center | так | ні |
 | 2026-12-26 12:00 | [Різдвяна зустріч книжкового клубу «Книжковий цвіт»](https://www.instagram.com/p/Dg8MnPjN6wW/) | Книгарня-кав'ярня «Простір на Вознесенському», Вознесенський узвіз, 23-А | — | @knyzhkovyi.tsvit | так | ні |
+| 2026-12-26 12:30 | [Екскурсія Липками з відвідуванням «Шоколадного будинку»](https://www.instagram.com/p/DhVNGiRMLN5/) | вул. Пилипа Орлика, 8 (місце зустрічі) | 600 грн | @kyivcode | так | так |
+| 2026-12-26 13:30 | [Екскурсія «Дива і таємниці Володимирського собору»](https://www.instagram.com/p/DhVJY9es3qR/) | Володимирський собор | 400 грн | @kyivcode | так | ні |
 | 2026-12-26 15:00 | [Екскурсія «ВДНГ та його задвірки»](https://www.instagram.com/p/DhP5aE6MnAi/) | ВДНГ, центральний вхід, праворуч біля колон | — | @kyivcode | так | ні |
 | 2026-12-26 16:00 | [Новорічна вечірка «Книжкових пліткарок»](https://www.instagram.com/p/DgNu62GEe5h/) | — | — | @book_gossips | ні | ні |
 | 2026-12-26 16:00 | [Дегустація «Новорічні бульбашки по-іспанськи»](https://www.instagram.com/p/DhOE55-AGDR/) | Faino Wine, вул. Гусовського, 11/11 | 2600 грн | @fainowine.kyiv | так | ні |
 | 2026-12-26 16:00 | [Класична «нявчальна» мафія в «Кульгавій Лисиці»](https://www.instagram.com/p/DhPzqk2oA5Q/) | Кульгава Лисиця, пров. Кріпосний, 2 | — | @lysytsia.bg | так | ні |
 | 2026-12-26 16:30 | [Рольова гра «Вампіри: Маскарад»: «Бостонське чаювання»](https://www.instagram.com/p/DhIkmVLowEV/) | Клуб настільних ігор Geekach, вул. Січових Стрільців, 77 | 700 грн | @geekach_center | так | ні |
 | 2026-12-26 18:00 | [Різдвяний квартирник: «Блакитні Бегемотики»](https://www.instagram.com/p/Dg7ull4SYXP/) | UnderWu, вул. Велика Васильківська, 44а | донат 300 грн | @underwu.vinyl | так | ні |
+| 2026-12-26 19:00 | [Відкриття Sabotage Wine Bar](https://www.instagram.com/p/DhVJDnVJ5Rh/) | Sabotage Wine Bar у T.C.Pizza (−1 поверх), вул. Олеся Гончара, 15/3 | — | @sabotage.wine | так | ні |
 | 2026-12-27, час ? (щонеділі) | [Мафія українською на Золотих Воротах](https://www.instagram.com/p/DgmkFfbRlDk/) | Game Nights Kyiv, вул. Володимирська, 42 (з біо) | — | @gamenights.kyiv | ні | ні |
 | 2026-12-27, час ? | [Daryna Havryk Band: Christmas Is Coming Again](https://www.instagram.com/p/DhP1w8aI0-X/) | 32 Jazz Club, вул. Воздвиженська, 32 | — | @32jazzclub | ні | ні |
 | 2026-12-27 14:00 | [Літературно-музична вітальня «Жовтий ангел»](https://www.instagram.com/p/DhNfiwpsca-/) | Творчий простір музею Тичини, вул. Терещенківська, 5 | — | @kyivcode | так | ні |
@@ -42,10 +27,12 @@
 | 2026-12-27 16:00 (щонеділі 16:00) | [Недільна мафія MAFIA CLUB KYIV](https://www.instagram.com/p/DhQLVc1gcKP/) | центр Києва | — | @mafia_club_kyiv | так | ні |
 | 2026-12-27 16:00 | [Blood on the Clocktower у «Кульгавій Лисиці»](https://www.instagram.com/p/DhPzqk2oA5Q/) | Кульгава Лисиця, пров. Кріпосний, 2 | — | @lysytsia.bg | так | ні |
 | 2026-12-27 18:00 | [Jazz Hall Podil — святковий джазовий вечір](https://www.instagram.com/p/DhHvuiwtPlM/) | КультМотив, вул. Спаська, 36/31 | — | @cult.motive | так | ні |
+| 2026-12-29 13:00 | [Екскурсія «Історія і таємниці Видубицького монастиря»](https://www.instagram.com/p/DhVK7RTMb7H/) | Видубицький монастир (зустріч на зупинці «Міст ім. Патона») | 150–250 грн | @kyivcode | так | ні |
 | 2026-12-30, час ? | [Rats of Rhythm: Wonderful Christmas Time](https://www.instagram.com/p/DhP1w8aI0-X/) | 32 Jazz Club, вул. Воздвиженська, 32 | — | @32jazzclub | ні | ні |
 | 2026-12-31 22:00 | [Новорічна ейфорія 2027](https://www.instagram.com/p/DhNPQfsNH9W/) | Osocor Residence, вул. Виноградна, 2 | 2000 грн для дівчат, 4000 грн для чоловіків | @osocor.residence | так | ні |
 | 2027-01-09 16:00 | [Перша гастровечеря 2027 року](https://www.instagram.com/p/DhBACB1BkMW/) | 2085 Brewery, вул. Магнітогорська, 1-А | — | @2085brewery | так | ні |
 | 2027-01-09 17:00 | [Малан(-ко-)за: щедрівки, водіння кози й танці](https://www.instagram.com/p/DhOSOmZPr7p/) | КультМотив, вул. Спаська, 36/31 | — | @cult.motive | так | ні |
+| 2027-01-23, час ? | [Книжковий клуб: «Любий друг» Гі де Мопассана](https://www.instagram.com/kyivbookclub/) | — | — | @kyivbookclub | ні | ні |
 
 ## Нове за тиждень
 

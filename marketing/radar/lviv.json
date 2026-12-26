@@ -1,6 +1,6 @@
 {
  "city": "Львів",
- "updated": "2026-12-24",
+ "updated": "2026-12-26",
  "threads_match": "львів|львов|lviv",
  "media_query": "site:suspilne.media/lviv куди піти",
  "demand": {
@@ -248,7 +248,7 @@
    "source": "google: \"Львів\" квіз: Найатмосферніший квіз Львова",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-22",
+   "events_checked": "2026-12-26",
    "last_event_post": "DhBMdG_tvcQ"
   },
   "playlist_lviv": {
@@ -267,7 +267,7 @@
    "source": "google: \"Львів\" квіз: Квіз | Львів",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-22",
+   "events_checked": "2026-12-26",
    "last_event_post": "DgkffwWCLuw"
   },
   "smarttime_quiz": {
@@ -286,8 +286,8 @@
    "source": "google: \"Львів\" квіз: SmartTime (pub_quiz) Lviv",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-22",
-   "last_event_post": "DhDro2aNbAo"
+   "events_checked": "2026-12-26",
+   "last_event_post": "DhPwcNVjZE8"
   },
   "svitovaseriia_lviv": {
    "net": "ig",
@@ -324,8 +324,8 @@
    "source": "google: \"Львів\" мафія: Мафія Львів | Пограти в Мафію",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-22",
-   "last_event_post": "DhNwhwmBie4"
+   "events_checked": "2026-12-26",
+   "last_event_post": "DhTFR7mhlgp"
   },
   "blackberrymafia": {
    "net": "ig",
@@ -344,7 +344,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "Dg7IxiCCCND",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-26"
   },
   "tysovka.lviv": {
    "net": "ig",
@@ -364,7 +364,7 @@
    "source": "threads: відповіді (anastasiia_yaneva 03.11, olena_makarenko78 11.11)",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-22",
+   "events_checked": "2026-12-26",
    "last_event_post": "DgK14zaNRTs"
   },
   "kabanos_lviv": {
@@ -404,8 +404,8 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "note": "сумнів: пауза до лютого (біо «Повернемось у лютому»), останній пост 28.10 — після 26.01 стане dead, якщо не повернуться",
-   "last_event_post": "DfCWEZSNydr",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhSWomBlbuu",
+   "events_checked": "2026-12-26"
   },
   "probig.club": {
    "net": "ig",
@@ -481,8 +481,8 @@
    "source": "google: \"Львів\" \"настільні ігри\": Клуб настільних ігор ІНІК",
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
-   "last_event_post": "DgDNFEHjuJI",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhXbbChAHTH",
+   "events_checked": "2026-12-26"
   },
   "stargorodlviv": {
    "kind": "venue",
@@ -578,7 +578,7 @@
    "source": "google: \"Львів\" \"книжковий клуб\": Книжковий клуб «Нісенітниці»",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-22",
+   "events_checked": "2026-12-26",
    "last_event_post": "Df49EMeIqgC"
   },
   "iryna_hubarenko": {
@@ -871,7 +871,7 @@
    "source": "google: \"Львів\" мафія: MadMafia Lviv",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-22",
+   "events_checked": "2026-12-26",
    "last_event_post": "DhBRiZrCKV-"
   },
   "miracline_bookclub": {
@@ -890,7 +890,7 @@
    "source": "google: \"Львів\" \"книжковий клуб\": «затишний книжковий клуб, Львів | Вінниця»",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-22",
+   "events_checked": "2026-12-26",
    "last_event_post": "Dgu-u1wRkce"
   },
   "mediateka_lviv": {
@@ -970,7 +970,7 @@
    "source": "google: \"Львів\" \"біговий клуб\": Біговий клуб Ultra",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-22",
+   "events_checked": "2026-12-26",
    "last_event_post": "DgiG3UUAFWp"
   },
   "svitlo.standup": {
@@ -1008,7 +1008,7 @@
    "source": "@knyharnia_ye.lviv 25.11: «Перший український манґа клуб», зустріч у книгарні «Є»",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-22",
+   "events_checked": "2026-12-26",
    "last_event_post": "Dg9w5aLEcIT"
   },
   "english.ruslana": {
@@ -1379,7 +1379,7 @@
    "last_post": "2026-12-15",
    "priority": "B",
    "last_event_post": "Dg-29peonJV",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-26"
   },
   "networking_lviv": {
    "net": "ig",
@@ -1398,7 +1398,7 @@
    "last_post": "2026-12-01",
    "priority": "B",
    "last_event_post": "DgaaPaciC5k",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-26"
   },
   "turtle.bookclub": {
    "net": "ig",
@@ -1417,7 +1417,7 @@
    "last_post": "2026-12-20",
    "priority": "C",
    "last_event_post": "DhLmJTjjQV5",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-26"
   },
   "americahouse_lviv": {
    "net": "ig",
@@ -1457,8 +1457,8 @@
    "followers": 198,
    "last_post": "2026-12-19",
    "priority": "C",
-   "last_event_post": "DhIMLXthey5",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhX176MupFy",
+   "events_checked": "2026-12-26"
   },
   "lviv.library": {
    "net": "ig",
@@ -1479,8 +1479,8 @@
    "followers": 3247,
    "last_post": "2026-12-19",
    "priority": "B",
-   "last_event_post": "DhIOGJKpR-8",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhXkv1VMHTT",
+   "events_checked": "2026-12-26"
   },
   "gomazpan": {
    "net": "ig",
@@ -1500,7 +1500,7 @@
    "last_post": "2026-12-20",
    "priority": "C",
    "last_event_post": "DhKxAscIXIV",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-26"
   },
   "vinotecaprahalviv": {
    "net": "ig",
@@ -1538,7 +1538,7 @@
    "last_post": "2026-12-13",
    "priority": "B",
    "last_event_post": "Dg5kX9hDRyW",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-26"
   },
   "juliana_shomonka": {
    "net": "ig",
@@ -1557,8 +1557,8 @@
    "followers": 10100,
    "last_post": "2026-12-20",
    "priority": "C",
-   "last_event_post": "DhLYuKvn48Y",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhSk_kHCFob",
+   "events_checked": "2026-12-26"
   },
   "garni.ludy.rest": {
    "net": "ig",
@@ -1578,8 +1578,8 @@
    "followers": 6771,
    "last_post": "2026-12-20",
    "priority": "B",
-   "last_event_post": "DhKj5ceANib",
-   "events_checked": "2026-12-21"
+   "last_event_post": "DhXYp52AVKw",
+   "events_checked": "2026-12-26"
   },
   "runforfun_ua": {
    "net": "ig",
@@ -1598,7 +1598,7 @@
    "last_post": "2026-12-01",
    "priority": "C",
    "last_event_post": "DgaZrlSon0y",
-   "events_checked": "2026-12-21"
+   "events_checked": "2026-12-26"
   },
   "badboyliquorstore": {
    "net": "ig",
@@ -3049,6 +3049,40 @@
    "contact_url": null,
    "on_prod": false,
    "extracted": "2026-12-24",
+   "review": null
+  },
+  "garni.ludy.rest/DhSZDYltW-8": {
+   "account": "garni.ludy.rest",
+   "post": "https://www.instagram.com/p/DhSZDYltW-8/",
+   "title": "DJ ARTYM у «Гарних Людях»",
+   "day": "2026-12-27",
+   "starts_at": "2026-12-27T19:00",
+   "ends_at": "2026-12-27T21:00",
+   "place": "Ресторан «Гарні Люди», вул. Янева, 10",
+   "price": null,
+   "category": "music",
+   "description": "Недільний вечір у ресторані під сет DJ ARTYM: дві години музики, вечеря й компанія напередодні Нового року. Кількість місць обмежена, столики бронюють телефоном ресторану.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-26",
+   "review": null
+  },
+  "garni.ludy.rest/DhSCe-QtQAU": {
+   "account": "garni.ludy.rest",
+   "post": "https://www.instagram.com/p/DhSCe-QtQAU/",
+   "title": "Новорічна ніч у «Гарних Людях»",
+   "day": "2026-12-31",
+   "starts_at": null,
+   "ends_at": null,
+   "place": "Ресторан «Гарні Люди», вул. Янева, 10",
+   "price": null,
+   "category": "music",
+   "description": "Святкова ніч у ресторані: ведучий з інтерактивною програмою, діджеї до ранку, подарунки, авторське меню від шефа й просеко. Столів небагато, бронюйте заздалегідь телефоном.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-26",
    "review": null
   }
  }
