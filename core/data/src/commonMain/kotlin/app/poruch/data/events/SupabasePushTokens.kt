@@ -44,24 +44,32 @@ internal class SupabasePushTokens(private val rpc: EventRpc) : PushTokens {
         rpc.anonymous("release_push_token", buildJsonObject { put("p_token", token); put("p_user_id", userId) })
     }
 
-    /** Сервер до `20261222180000_digest_bells` дзвоників не знає: пристрій записуємо по-старому, дайджест лишається локальним. */
+    /**
+     * `p_trips` — цьому пристрою можна слати поїздку; сервер до `20261225150000_trip_digest` його не знає й шле дайджест
+     * без поїздок. Ще старіший, до `20261222180000_digest_bells`, не знає й дзвоників: пристрій записуємо по-старому,
+     * дайджест лишається локальним.
+     */
     override suspend fun touchDevice(
-        token: String, platform: PushPlatform, city: String?, interests: List<String>, slots: List<String>, bells: List<Int>, quiet: Boolean
+        token: String, platform: PushPlatform, city: String?, interests: List<String>, slots: List<String>, bells: List<Int>, quiet: Boolean,
+        trips: Boolean
     ): Boolean {
         suspend fun touch(extra: JsonObjectBuilder.() -> Unit) = rpc.call("touch_device", buildJsonObject {
             put("p_token", token); put("p_platform", platform.key); put("p_city", city)
             putJsonArray("p_interests") { interests.forEach { add(it) } }
             extra()
         })
-        try {
-            val stored = touch {
-                putJsonArray("p_slots") { slots.forEach { add(it) } }
-                putJsonArray("p_bells") { bells.forEach { add(it) } }
-                put("p_quiet", quiet)
+        for (known in setOf(trips, false)) {
+            try {
+                val stored = touch {
+                    putJsonArray("p_slots") { slots.forEach { add(it) } }
+                    putJsonArray("p_bells") { bells.forEach { add(it) } }
+                    put("p_quiet", quiet)
+                    if (known) put("p_trips", true)
+                }
+                return (stored as? JsonPrimitive)?.booleanOrNull == true
+            } catch (e: AppFailure) {
+                if (!e.isMissingFunction()) throw e
             }
-            return (stored as? JsonPrimitive)?.booleanOrNull == true
-        } catch (e: AppFailure) {
-            if (!e.isMissingFunction()) throw e
         }
         quiet { touch {} }
         return false

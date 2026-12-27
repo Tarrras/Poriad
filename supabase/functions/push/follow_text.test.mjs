@@ -1,6 +1,6 @@
 // Перевірка текстів пушів про підписки без Deno: node supabase/functions/push/follow_text.test.mjs
 import assert from "node:assert/strict";
-import { artistText, companionText, organizerText, placeText, plural, winbackText, zoneText, digestText, periodText, DIGEST_PERIOD } from "./follow_text.ts";
+import { artistText, companionText, organizerText, placeText, plural, winbackText, zoneText, digestText, isTrip, periodText, DIGEST_PERIOD } from "./follow_text.ts";
 
 const forms = (n) => plural(n, "подія", "події", "подій");
 assert.deepEqual([1, 2, 4, 5, 11, 12, 14, 21, 22, 25, 101, 111].map(forms),
@@ -94,5 +94,25 @@ assert.deepEqual(["weekend", "0", "13", "4-11", "14", "", "friday", "1-", "1-2-3
 const long = digestText({ angle: "city", kind: "weekend", city: "Київ", total: 4 }, "Я".repeat(400), "сб, 26 грудня о 12:00").body;
 assert.equal(long.length, 180);
 assert.equal(long.endsWith("… — сб, 26 грудня о 12:00 · і ще 3"), true, "довга назва не зʼїдає час і число");
+
+// Поїздка: куди й коли — у заголовку, потяги — у тексті; усі години київські, хоч у якому поясі сервер.
+const ride = { to_city: "Львів", saturday: "2027-01-09", out_departs: "2027-01-09T06:37:00+00:00", back: "night", lead: "3f2504e0-4f89-41d3-9a0c-0305e82c3301" };
+const trip = (extra = {}, title = "Rock Legends: Strings & Piano") =>
+  digestText({ angle: "trip", kind: "weekend", genre: "music", city: "Київ", total: 1, ...ride, ...extra }, title, "сб, 9 січня о 19:30");
+assert.deepEqual(trip(), { title: "Львів, 9–10 січня: Rock Legends: Strings & Piano", body: "Туди сб о 08:37, назад уночі. Потяги вже в продажу" });
+assert.equal(trip({ back: "saturday" }).body, "Туди сб о 08:37, назад у суботу. Потяги вже в продажу");
+assert.equal(trip({ back: "sunday", out_departs: "2027-01-08T19:10:00Z" }).body, "Туди пт о 21:10, назад у неділю. Потяги вже в продажу");
+assert.equal(trip({ back: "monday_night" }).body, "Туди сб о 08:37, назад у ніч на понеділок. Потяги вже в продажу");
+assert.equal(trip({ out_departs: "2027-04-03T05:37:00Z" }).body.startsWith("Туди сб о 08:37"), true, "улітку зсув три години");
+assert.equal(trip({ saturday: "2027-07-31" }).title, "Львів, 31 липня – 1 серпня: Rock Legends: Strings & Piano");
+assert.equal(trip({ saturday: "2027-01-02", to_city: "Івано-Франківськ" }).title.startsWith("Івано-Франківськ, 2–3 січня: "), true);
+const far = trip({ to_city: "Івано-Франківськ" }, "Я".repeat(200)).title;
+assert.equal(far.length, 180);
+assert.equal(far.startsWith("Івано-Франківськ, 9–10 січня: ЯЯ") && far.endsWith("Я…"), true, "довга назва не зʼїдає місто й дати");
+assert.equal(isTrip(ride), true);
+for (const broken of [{ lead: undefined }, { lead: "x" }, { saturday: undefined }, { saturday: "9 січня" }, { saturday: "2027-13-45" }, { back: "x" }, { back: "toString" }, { back: undefined },
+  { out_departs: undefined }, { out_departs: "вранці" }, { to_city: undefined }, { to_city: "" }, { to_city: "Л".repeat(61) }]) {
+  assert.equal(isTrip({ ...ride, ...broken }), false, JSON.stringify(broken));
+}
 
 console.log("follow_text: ok");

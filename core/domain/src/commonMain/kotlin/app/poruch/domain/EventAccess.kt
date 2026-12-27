@@ -32,7 +32,7 @@ interface EventDiscovery {
 
     suspend fun artistEvents(artistId: String): List<Event>
 
-    suspend fun artistRadar(ids: List<String>, city: String?): List<ArtistRadar> = emptyList()
+    suspend fun artistRadar(ids: List<String>, city: String?, home: String?): List<ArtistRadar> = emptyList()
 
     suspend fun popularArtists(city: String?): List<PopularArtist> = emptyList()
 

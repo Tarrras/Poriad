@@ -33,7 +33,7 @@ internal class PushSync(
 
     fun start() {
         store.scope.launch {
-            store.state.map { listOf(it.city.name, it.city.custom, it.taste.interests, it.taste.times, it.digestBells) }.distinctUntilChanged().collect { touch() }
+            store.state.map { listOf(it.city.name, it.city.custom, it.taste.interests, it.taste.times, it.digestBells, it.trips.home) }.distinctUntilChanged().collect { touch() }
         }
         store.scope.launch { store.state.map { Triple(radarCity(it), radarArtists(it), it.zones) }.distinctUntilChanged().collect { radar() } }
     }
@@ -102,13 +102,13 @@ internal class PushSync(
         val interests = state.taste.interests.filter { it != EventCategory.UNKNOWN }.map { it.key }.distinct().sorted()
         val slots = state.taste.times.map { it.key }.distinct().sorted()
         val bells = state.digestBells.map { it.stop }
-        val next = DeviceTouch(token, city, interests, now().epochSeconds, slots, quiet, bells = bells)
+        val next = DeviceTouch(token, city, interests, now().epochSeconds, slots, quiet, bells = bells, trips = city != null && state.trips.home == city)
         if (last != null && last.copy(at = next.at, served = false) == next && next.at - last.at < TOUCH_EVERY.inWholeSeconds) return
         touching = store.scope.launch {
             val done = attempt("touch") {
                 // Новий токен (перевстановлення, ротація FCM): інакше старий рядок отримав би ще й свій пуш.
                 if (last != null && last.token != token) tokens.forgetDevice(last.token)
-                val stored = tokens.touchDevice(token, platform, city, interests, slots, bells, next.quiet)
+                val stored = tokens.touchDevice(token, platform, city, interests, slots, bells, next.quiet, next.trips)
                 // Без міста з п'яти сервер набору не складе.
                 save(devices, next.copy(served = stored && city != null))
             }

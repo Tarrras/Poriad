@@ -4,6 +4,7 @@ import app.poruch.domain.RefundPolicy
 import app.poruch.domain.Artist
 import app.poruch.domain.ArtistHit
 import app.poruch.domain.ArtistRadar
+import app.poruch.domain.RadarTrip
 import app.poruch.domain.PopularArtist
 import app.poruch.domain.RadarCity
 import app.poruch.domain.RadarEvent
@@ -271,9 +272,15 @@ internal data class ArtistRadarDto(
     val kind: String? = null,
     val next: RadarEventDto? = null,
     @SerialName("in_city") val inCity: Int = 0,
-    val elsewhere: List<RadarCityDto> = emptyList()
+    val elsewhere: List<RadarCityDto> = emptyList(),
+    val trip: RadarTripDto? = null
 ) {
-    fun domain() = ArtistRadar(id, name, ArtistKind.fromKey(kind), next?.domain(), inCity, elsewhere.map { it.domain() })
+    fun domain() = ArtistRadar(id, name, ArtistKind.fromKey(kind), next?.domain(), inCity, elsewhere.map { it.domain() }, trip?.domain())
+}
+
+@Serializable
+internal data class RadarTripDto(val id: String, val city: String, @SerialName("starts_at") val startsAt: String) {
+    fun domain() = RadarTrip(id, city, startsAt)
 }
 
 @Serializable

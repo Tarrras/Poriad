@@ -55,6 +55,7 @@ sealed interface HomeIntent {
     data object OpenProfile : HomeIntent
     data object OpenMyEvents : HomeIntent
     data object OpenFollows : HomeIntent
+    data class OpenTrips(val saturday: String) : HomeIntent
     data object Refresh : HomeIntent
 }
 
@@ -62,4 +63,4 @@ sealed interface HomeEffect {
     data class Navigate(val destination: HomeDestination, val id: String = "") : HomeEffect
 }
 
-enum class HomeDestination { DETAIL, REQUESTS, CHAT, MAP, PROFILE, MINE, FOLLOWS, EDITOR, ARTIST, COLLECTION }
+enum class HomeDestination { DETAIL, REQUESTS, CHAT, MAP, PROFILE, MINE, FOLLOWS, EDITOR, ARTIST, COLLECTION, TRIPS }

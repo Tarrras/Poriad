@@ -1,23 +1,15 @@
 package app.poruch.android.feature.mine
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -25,12 +17,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -43,6 +37,7 @@ import app.poruch.android.R
 import app.poruch.android.feature.wallet.TicketsSection
 import app.poruch.android.feature.wallet.WalletUi
 import app.poruch.android.feature.detail.RatingSheet
+import app.poruch.android.feature.trip.SavedTripTicket
 import app.poruch.android.platform.openInMaps
 import app.poruch.android.ui.*
 import app.poruch.domain.GoingAction
@@ -59,64 +54,41 @@ import app.poruch.domain.MyEventsRules
 import app.poruch.domain.MyEventsSection
 import app.poruch.domain.MyEventsTab
 import app.poruch.domain.RatingRules
+import app.poruch.domain.SavedTrip
 import app.poruch.domain.SeatLayout
 import app.poruch.domain.ShareMode
 import app.poruch.domain.WalletTicket
 import app.poruch.shared.MyEventsScreenState
 import kotlin.time.Clock
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.State
 import androidx.compose.ui.platform.LocalResources
 
 @Composable
-fun MyEventsScreen(state: MyEventsState, onIntent: (MyEventsIntent) -> Unit) {
-    val colors = Poruch.colors
+fun MyEventsScreen(state: MyEventsState, remindable: Boolean, onIntent: (MyEventsIntent) -> Unit) {
     val reduced = Poruch.reducedMotion
-    val density = LocalDensity.current
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(colors.canvas)
+    val list = rememberLazyListState()
+    // Розріз роздається справа: новий вміст заходить на 28 dp і проявляється, старий зникає одразу. Перший показ не рухається.
+    val last = remember { arrayOf(state.tab) }
+    val dealt = remember(state.tab) { (last[0] != state.tab).also { last[0] = state.tab } }
+    val enter = remember(state.tab) { Animatable(if (dealt && !reduced) 0f else 1f) }
+    LaunchedEffect(enter) {
+        // Вкладку перемкнули не чипом (доданий квиток), коли шапка вже проїхала.
+        if (dealt && list.firstVisibleItemIndex > 0) list.scrollToItem(0)
+        enter.animateTo(1f, spring(0.75f, Spring.StiffnessLow))
+    }
+    PullToRefresh(
+        state.refreshing, { onIntent(MyEventsIntent.Refresh) }, Modifier.fillMaxSize().background(Poruch.colors.canvas), underStatusBar = true
     ) {
-        Column(
-            Modifier
-                .statusBarsPadding()
-                .padding(top = Spacing.xl, bottom = Spacing.md),
-            verticalArrangement = Arrangement.spacedBy(Spacing.lg)
+        LazyColumn(
+            Modifier.fillMaxSize(), list, contentPadding = tabBarClearancePadding(), verticalArrangement = Arrangement.spacedBy(ROW_GAP)
         ) {
-            Text(
-                stringResource(R.string.my_events), Modifier.padding(horizontal = Spacing.page).semantics { heading() },
-                style = heavy(40f, 40f, -0.8f), color = colors.ink
-            )
-            val chips = if (state.screen.signedIn) MyEventsTab.entries else MyEventsTab.guest
-            if (chips.size > 1) Row(
-                Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Spacing.page),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
-            ) {
-                chips.forEach { tab ->
-                    PoruchChip(
-                        stringResource(tab.label),
-                        state.tab == tab,
-                        { onIntent(MyEventsIntent.PickTab(tab)) },
-                        badge = when (tab) {
-                            MyEventsTab.GOING -> state.screen.board.goingBadge
-                            MyEventsTab.ORGANIZING -> state.screen.board.organizingBadge
-                            MyEventsTab.SAVED, MyEventsTab.TICKETS -> 0
-                        }
-                    )
-                }
-            }
+            // Шапка їде разом зі списком: на великому шрифті чи впоперек квитки поїздок не лишили б йому місця.
+            item(key = "header") { Header(state, remindable, onIntent) }
+            content(state, Modifier.graphicsLayer { translationX = (1f - enter.value) * 28.dp.toPx(); alpha = enter.value.coerceIn(0f, 1f) }, onIntent)
         }
-        // Розріз роздається справа: новий вміст заходить на 28 dp і проявляється, старий зникає одразу.
-        AnimatedContent(
-            state.tab, Modifier.fillMaxSize(),
-            transitionSpec = {
-                if (reduced) EnterTransition.None togetherWith ExitTransition.None
-                else (slideInHorizontally(spring(0.75f, Spring.StiffnessLow)) { with(density) { 28.dp.roundToPx() } } +
-                    fadeIn(tween(250))) togetherWith fadeOut(snap())
-            },
-            label = "mine_tab"
-        ) { tab -> MineContent(state, tab, onIntent) }
+        StatusBarBand()
     }
     state.rating?.let { event ->
         val mine = state.screen.myRatings[event.id]?.let { EventRating(it, null, "", true) }
@@ -133,12 +105,62 @@ fun MyEventsScreen(state: MyEventsState, onIntent: (MyEventsIntent) -> Unit) {
 }
 
 @Composable
-private fun MineContent(state: MyEventsState, tab: MyEventsTab, onIntent: (MyEventsIntent) -> Unit) {
-    val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + TabBarClearance
+private fun Header(state: MyEventsState, remindable: Boolean, onIntent: (MyEventsIntent) -> Unit) = Column(
+    Modifier.statusBarsPadding().padding(top = Spacing.xl, bottom = Spacing.md - ROW_GAP), verticalArrangement = Arrangement.spacedBy(Spacing.lg)
+) {
+    Text(
+        stringResource(R.string.my_events), Modifier.padding(horizontal = Spacing.page).semantics { heading() },
+        style = heavy(40f, 40f, -0.8f), color = Poruch.colors.ink
+    )
+    SavedTrips(state.trips, remindable) { onIntent(MyEventsIntent.OpenTrip(it)) }
+    val chips = if (state.screen.signedIn) MyEventsTab.entries else MyEventsTab.guest
+    if (chips.size > 1) Row(
+        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Spacing.page),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+    ) {
+        chips.forEach { tab ->
+            PoruchChip(
+                stringResource(tab.label),
+                state.tab == tab,
+                { onIntent(MyEventsIntent.PickTab(tab)) },
+                badge = when (tab) {
+                    MyEventsTab.GOING -> state.screen.board.goingBadge
+                    MyEventsTab.ORGANIZING -> state.screen.board.organizingBadge
+                    MyEventsTab.SAVED, MyEventsTab.TICKETS -> 0
+                }
+            )
+        }
+    }
+}
+
+/** Збережені поїздки над вкладками. Кілька — стрічкою вбік: стосом вони відсунули б вкладки за край екрана. */
+@Composable
+private fun SavedTrips(trips: List<MineTrip>, remindable: Boolean, onOpen: (SavedTrip) -> Unit) {
+    if (trips.isEmpty()) return
+    BoxWithConstraints {
+        val width = (maxWidth - Spacing.page * 2) * if (trips.size == 1) 1f else 0.88f
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Spacing.page).height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+        ) {
+            trips.forEach { (saved, remindsAt) ->
+                key(saved.trip.event.id) {
+                    SavedTripTicket(saved, remindsAt.takeIf { remindable }, Modifier.width(width).fillMaxHeight()) { onOpen(saved) }
+                }
+            }
+        }
+    }
+}
+
+/** Вміст вкладки — елементи того самого списку, що й шапка; [enter] — його заїзд. */
+private fun LazyListScope.content(state: MyEventsState, enter: Modifier, onIntent: (MyEventsIntent) -> Unit) {
+    val tab = state.tab
     val screen = state.screen
-    if (tab == MyEventsTab.TICKETS) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = bottom)) {
-        TicketsSection(screen.tickets, screen.pastTickets, category = screen::categoryOf)
-    } else if (!screen.signedIn && screen.board.savedAhead == 0) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    val board = screen.board
+    val sections = board.sections(tab)
+    fun whole(content: @Composable () -> Unit) = item(key = "whole:$tab") { Box(enter) { content() } }
+    if (tab == MyEventsTab.TICKETS) return whole { TicketsSection(screen.tickets, screen.pastTickets, category = screen::categoryOf) }
+    if (!screen.signedIn && board.savedAhead == 0) return whole {
         EmptyState(
             PoruchIcons.ticket,
             stringResource(R.string.guest_empty),
@@ -147,83 +169,67 @@ private fun MineContent(state: MyEventsState, tab: MyEventsTab, onIntent: (MyEve
             stringResource(R.string.login),
             { onIntent(MyEventsIntent.SignIn) }
         )
-    } else PullToRefresh(
-        state.refreshing,
-        { onIntent(MyEventsIntent.Refresh) },
-        Modifier.fillMaxSize()
-    ) {
-        val board = screen.board
-        val sections = board.sections(tab)
-        // Порожній стан теж прокручується: інакше потягу нема за що зачепитись.
-        if (sections.isEmpty()) Column(
+    }
+    if (sections.isEmpty()) return whole {
+        if (screen.offline && screen.myEvents.isEmpty()) OfflineState(
+            stringResource(R.string.offline_mine_hint),
+            actionLabel = stringResource(R.string.try_again), onAction = { onIntent(MyEventsIntent.Refresh) }
+        )
+        else if (screen.loading) Box(
             Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-        ) {
-            if (screen.offline && screen.myEvents.isEmpty()) OfflineState(
-                stringResource(R.string.offline_mine_hint),
-                actionLabel = stringResource(R.string.try_again), onAction = { onIntent(MyEventsIntent.Refresh) }
-            )
-            else if (screen.loading) Box(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(Spacing.section),
-                contentAlignment = Alignment.Center
-            ) { PoruchLoader() }
-            else Empty(tab, onIntent)
-        } else LazyColumn(
-            Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = Spacing.page, end = Spacing.page, top = Spacing.sm, bottom = bottom),
-            verticalArrangement = Arrangement.spacedBy(ROW_GAP)
-        ) {
-            // Рядки секції — окремі items із проміжком ROW_GAP; між блоками — Spacing.xxl, добираємо відступом зверху.
-            var blocks = 0
-            fun block(key: String, content: @Composable () -> Unit) {
-                val top = if (blocks++ == 0) 0.dp else Spacing.xxl - ROW_GAP
-                item(key = key) { Box(Modifier.padding(top = top)) { content() } }
-            }
-            val nothingAhead = board.nothingAhead(tab)
-            if (screen.offline) block("offline") { OfflineNote() }
-            if (!screen.signedIn) block("guest") { GuestNote { onIntent(MyEventsIntent.SignIn) } }
-            if (nothingAhead) block("ahead") { AheadCard(tab, onIntent) }
-            val hero = board.hero(tab)
-            sections.forEach { section ->
-                val events = section.events
-                val lead = events.firstOrNull()?.takeIf { it.id == hero }
-                val rest = if (lead == null) events else events.drop(1)
-                if (lead != null) block("panel:${lead.id}") {
-                    val unread = screen.unread[lead.id] ?: 0
-                    if (tab == MyEventsTab.ORGANIZING) {
-                        val declining = state.declining
-                        OrganizerPanel(
-                            lead, unread, screen.queueOf(lead.id),
-                            screen.requestsFor(lead.id).filter { !(declining?.eventId == it.eventId && declining.userId == it.userId) },
-                            declining?.takeIf { it.eventId == lead.id },
-                            screen.mutating, screen.shareMode(lead.id), onIntent
-                        )
-                    } else GoingPanel(lead, screen.tickets.firstOrNull { it.eventId == lead.id }, unread, onIntent)
-                }
-                val group = section.group.name
-                if (section.group == MyEventsGroup.PAST) {
-                    val shown = if (state.allPast) rest else rest.take(MyEventsRules.PAST_PREVIEW)
-                    block("past") { MineHeading(stringResource(R.string.section_past)) }
-                    items(shown, key = { "$group:${it.id}" }) { PastItem(it, state, tab, onIntent) }
-                    if (rest.size > shown.size) item(key = "past:more") {
-                        GhostButton(stringResource(R.string.show_all_past, rest.size), { onIntent(MyEventsIntent.ShowAllPast) })
-                    }
-                } else if (rest.isNotEmpty()) {
-                    block(group) { MineHeading(stringResource(if (lead != null) R.string.section_next else section.group.title)) }
-                    items(rest, key = { "$group:${it.id}" }) { RowItem(it, state, tab, onIntent) }
-                }
-            }
-            if (tab == MyEventsTab.ORGANIZING && !nothingAhead) block("create") {
-                CreateEventCard(
-                    stringResource(R.string.home_create_title),
-                    stringResource(R.string.create_banner_subtitle),
-                    { onIntent(MyEventsIntent.CreateEvent) }
+                .fillMaxWidth()
+                .padding(Spacing.section),
+            contentAlignment = Alignment.Center
+        ) { PoruchLoader() }
+        else Empty(tab, onIntent)
+    }
+    val row = enter.padding(horizontal = Spacing.page)
+    // Рядки секції — окремі items із проміжком ROW_GAP; між блоками — Spacing.xxl, добираємо відступом зверху.
+    var blocks = 0
+    fun block(key: String, content: @Composable () -> Unit) {
+        val top = if (blocks++ == 0) Spacing.sm else Spacing.xxl - ROW_GAP
+        item(key = key) { Box(row.padding(top = top)) { content() } }
+    }
+    val nothingAhead = board.nothingAhead(tab)
+    if (screen.offline) block("offline") { OfflineNote() }
+    if (!screen.signedIn) block("guest") { GuestNote { onIntent(MyEventsIntent.SignIn) } }
+    if (nothingAhead) block("ahead") { AheadCard(tab, onIntent) }
+    val hero = board.hero(tab)
+    sections.forEach { section ->
+        val events = section.events
+        val lead = events.firstOrNull()?.takeIf { it.id == hero }
+        val rest = if (lead == null) events else events.drop(1)
+        if (lead != null) block("panel:${lead.id}") {
+            val unread = screen.unread[lead.id] ?: 0
+            if (tab == MyEventsTab.ORGANIZING) {
+                val declining = state.declining
+                OrganizerPanel(
+                    lead, unread, screen.queueOf(lead.id),
+                    screen.requestsFor(lead.id).filter { !(declining?.eventId == it.eventId && declining.userId == it.userId) },
+                    declining?.takeIf { it.eventId == lead.id },
+                    screen.mutating, screen.shareMode(lead.id), onIntent
                 )
-            }
+            } else GoingPanel(lead, screen.tickets.firstOrNull { it.eventId == lead.id }, unread, onIntent)
         }
+        val group = section.group.name
+        if (section.group == MyEventsGroup.PAST) {
+            val shown = if (state.allPast) rest else rest.take(MyEventsRules.PAST_PREVIEW)
+            block("past") { MineHeading(stringResource(R.string.section_past)) }
+            items(shown, key = { "$group:${it.id}" }) { Box(row) { PastItem(it, state, tab, onIntent) } }
+            if (rest.size > shown.size) item(key = "past:more") {
+                Box(row) { GhostButton(stringResource(R.string.show_all_past, rest.size), { onIntent(MyEventsIntent.ShowAllPast) }) }
+            }
+        } else if (rest.isNotEmpty()) {
+            block(group) { MineHeading(stringResource(if (lead != null) R.string.section_next else section.group.title)) }
+            items(rest, key = { "$group:${it.id}" }) { Box(row) { RowItem(it, state, tab, onIntent) } }
+        }
+    }
+    if (tab == MyEventsTab.ORGANIZING && !nothingAhead) block("create") {
+        CreateEventCard(
+            stringResource(R.string.home_create_title),
+            stringResource(R.string.create_banner_subtitle),
+            { onIntent(MyEventsIntent.CreateEvent) }
+        )
     }
 }
 
@@ -500,13 +506,13 @@ private val ShareMode.label get() = if (this == ShareMode.PROMOTE) R.string.shar
 @Preview(heightDp = 900)
 @Composable
 private fun MineOrganizingPreview() = PoruchTheme(dark = true) {
-    MyEventsScreen(MyEventsState(PREVIEW_SCREEN, MyEventsTab.ORGANIZING, tabChosen = true)) {}
+    MyEventsScreen(MyEventsState(PREVIEW_SCREEN, MyEventsTab.ORGANIZING, tabChosen = true), remindable = true) {}
 }
 
 @Preview(heightDp = 900)
 @Composable
 private fun MineGoingDayPreview() = PoruchTheme(dark = false) {
-    MyEventsScreen(MyEventsState(PREVIEW_SCREEN, MyEventsTab.GOING, tabChosen = true)) {}
+    MyEventsScreen(MyEventsState(PREVIEW_SCREEN, MyEventsTab.GOING, tabChosen = true), remindable = true) {}
 }
 
 private fun previewEvent(id: String, title: String, category: EventCategory, at: String, address: String, room: Gathering) = Event(

@@ -113,6 +113,8 @@ fun LiveTicket(
     radius: Dp = Corner.ticket,
     notch: Dp = 10.dp,
     face: Color = Paper.face,
+    /** Обведення обраного квитка. */
+    edge: Color? = null,
     main: @Composable BoxScope.() -> Unit
 ) {
     val colors = Poruch.colors
@@ -121,7 +123,13 @@ fun LiveTicket(
     val shape = remember(length, vertical, radius, notch) { TicketShape(length, vertical, radius, notch, fromStart = !vertical) }
     val ticket = modifier
         // Уночі край кремового обличчя видно й так, а темному потрібна волосина.
-        .then(if (colors.dark && face != Paper.face) Modifier.border(1.dp, colors.hairline, shape) else Modifier)
+        .then(
+            when {
+                edge != null -> Modifier.border(2.dp, edge, shape)
+                colors.dark && face != Paper.face -> Modifier.border(1.dp, colors.hairline, shape)
+                else -> Modifier
+            }
+        )
         .clip(shape)
         .drawWithCache {
             val dot = 3.dp.toPx()

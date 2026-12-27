@@ -107,7 +107,7 @@ publishes by itself.
 ### Analytics `from` values
 
 Intents that open events carry a source used by `event_view`: `home_day`, `home_poster`, `home_your`, `home_people`,
-`home_company`, `home_post`, `home_search`, `collection`, `radar`, `artist`, `map`, `similar` (passed in the `Detail` route). Creation funnels use
+`home_company`, `home_post`, `home_search`, `collection`, `radar`, `artist`, `map`, `similar`, `trip` (passed in the `Detail` route). Creation funnels use
 `createStarted(from)` and `createStep`. See [analytics.md](../analytics.md).
 
 ## Packages
@@ -193,6 +193,10 @@ district picked on FOLLOW (the first one if none was picked), or says «пору
   - Search mode pins the field (local text, 250 ms debounce — the presenter's echo arrived a frame late and scrambled
     fast typing), filters, and results (districts, events with "On map" only for in-city search, places, artists). The
     search `BackHandler` sits at screen level.
+- **«Куди завгодно»** (`HomeTrip.kt`) sits between «Ваше» and the genres: the best trip and «N міст на …», one button
+  to the list on that weekend (`from=home`). No placeholder. A card that arrives late appears only when the list is at
+  the very top or its slot is below the visible area (`lateCardShown`), and otherwise waits for one of the two; once
+  shown, scrolling never removes it.
 - **Yours** (`PersonalSection`) packs plans, waiting requests, the weekly deck row, artist radar dates and follows into
   `HomeRules.YOURS_ROWS` rows. The lead plan is `NextPlanCard`: a horizontal live ticket (title, place · role, live
   countdown) with map, chat and requests buttons under it.
@@ -201,7 +205,7 @@ district picked on FOLLOW (the first one if none was picked), or says «пору
 - **DeckScreen** — "Your week" ([return-hooks.md](../return-hooks.md)): yes/no over upcoming "For you" events, swipe is
   only an accelerator, index and kept ids are saveable, `flying` blocks double taps. At the end it may ask for
   notifications when `digestAskDue` allows it; "Not now" is `digestPromptLater("deck")`.
-- **HomeRadar.kt** — `radarLine` (artist caption: next date in the city, tour elsewhere, or quiet), `RadarPickerSheet`
+- **HomeRadar.kt** — `radarLine` (artist caption: next date in the city, tour elsewhere, or quiet; with a trip it names the trip's city and date, and `FollowsScreen` adds «Поїхати»), `RadarPickerSheet`
   and `PopularArtistChips` ([artist-radar.md](../artist-radar.md)).
 
 ### `explore` (map)
@@ -333,7 +337,9 @@ and drops the "write first" empty state.
 ### `mine` (My events)
 
 Wraps `MyEventsPresenter` ([my-events.md](../my-events.md)). Tabs GOING / ORGANIZING / SAVED / TICKETS are all chips
-(guests: SAVED and TICKETS only, [guest-saves.md](../guest-saves.md)); a new tab deals in from 28 dp to the right. The
+(guests: SAVED and TICKETS only, [guest-saves.md](../guest-saves.md)). The whole page is one `LazyColumn` with one list
+state: the title, the saved trips and the chips are its first item and scroll away with the content. On a tab change only
+the items below that header deal in from 28 dp to the right; the header never moves. Pull to refresh works on every tab. The
 opening tab is chosen once from the first non-empty board. The first event ahead (GOING: first non-past section;
 ORGANIZING: first upcoming) becomes the «Найближча» panel (`MineLive.kt`): violet for GOING with the wallet ticket,
 route and chat (two of them, in that order), blue for ORGANIZING with seat dots and the queue from `queueOf`, the first
@@ -343,6 +349,46 @@ organizing rows; SAVED rows unsave from the long-press menu or the TalkBack acti
 «Оцінити» or «Повторити». Declining a request has a 5 s undo; a pending decline commits when another one starts or the
 model is cleared, and Undo sits on the left because the next request's Approve takes the right side. Repeat and Threads
 post go through `withMedia`. `countdownOverline` is shared with detail.
+
+Saved trips (`SavedTripTicket` from `trip`) sit above the chips, by departure, on every tab. Several become a horizontal
+strip of equal-height tickets, so the chips stay in the same place whatever their number.
+
+### `trip` («Куди завгодно»)
+
+Weekend trips by direct train ([domain.md](domain.md) "Weekend trips"). Routes: `TripsPage(source, saturday)` is the list,
+`TripPage(home, eventId, source)` one trip. Both ViewModels only forward to the shared `TripsPresenter` / `TripPresenter`.
+
+- **List.** Weekend chips, «Без ночівлі», the map and one ticket per city (`TripTicket` over `LiveTicket`; its stub keeps
+  72 dp at any font size, because the text needs the width). `TripMapView` draws `TripMap` in its own units: land, empty
+  cities as rings, trips as dots in the genre paint, the home city in ink, the dashed route to the chosen city. The nearest
+  trip dot within 24 dp takes the tap, selects its ticket and scrolls to it unless it is fully visible. The map is hidden
+  from TalkBack: the tickets say everything it shows. Reduced motion draws the route at once and scrolls without animation.
+  The venue line of a ticket stops at two lines; TalkBack reads it in full.
+- **Trip.** A broken saved trip says so first (`brokenText`, also on its ticket). Each train shows either «Продаж з …» or
+  «Знайти на УЗ» (`app.tripLink`, which allows only the UZ booking site); `canBuy` says whether a broken trip still offers
+  anything. «Не знайшли в продажу» is a neutral note, not a danger one: the ticket keeps its train and reminder under it. Times come from `Format.kt` (`tripClock`, `tripMoment`, `tripTimes`) and are always Kyiv time.
+  A day and its hour, a date and its month, «о» and the hour (in `strings.xml`) and a duration are glued with `NBSP`, so a
+  narrow screen never leaves an hour alone. The title moves into the header once it has scrolled away; the hairline under
+  the header (`HeaderLine`, also on the list) shows while something is under it.
+- **«Купити квиток»** is the event card's own «Квитки» sheet (`TripTickets` in `Routes.kt`) with `from=trip`. Its
+  `DetailViewModel` lives in a store of its own for as long as the sheet is open: a model left in the entry would share the
+  `detailState` slot with an event card opened above. Opening the sheet therefore counts one `event_view` with `from=trip`.
+  The store (`TripTicketsStore`) belongs to the navigation entry, so a rotation keeps the sheet and its model; leaving the
+  screen clears both, and Back does not open the sheet again.
+  If the sellers cannot be loaded the sheet closes with the failure's own words: the root notice, or a toast when the
+  notice does not already say it.
+- «Купили квиток?» is deliberately not asked after a seller opened from here: a saved trip has its own reminders.
+- **Reminder promise.** «Нагадаємо в …» shows only when `remindsAt` is set and notifications are allowed right now
+  (`rememberRemindable`, re-read on resume). Only the line under «Зберегти поїздку» about the sale day also shows while
+  the permission question is still ahead, because saving asks it.
+- **Notifications.** `EventReminder.tripText()` is asked before the ticket and event texts. A tap (`trip:` or `trip-sale:`)
+  opens `TripPage`, or the event card when the trip is no longer saved. A trip never fires an hour early without exact
+  alarms: the screen promised 18:00.
+- **Trip push** (digest angle `trip`): `MainActivity.openTripDigest` builds `Home → TripsPage("push", saturday) →
+  TripPage(home, id, "push")`, so «Назад» and «Куди ще поїхати» lead to the list of the same weekend.
+
+`TripTextTest` (`./gradlew :androidApp:testDevDebugUnitTest`) covers the words and the phone in another time zone. CI runs
+`jvmTest` only, so run it by hand.
 
 ### `wallet`
 

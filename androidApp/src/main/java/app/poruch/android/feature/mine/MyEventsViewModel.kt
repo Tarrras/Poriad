@@ -35,6 +35,12 @@ class MyEventsViewModel(private val app: PoruchApp) :
         }
     }
 
+    init {
+        observe(app) { shared ->
+            copy(trips = shared.trips.saved.sortedBy { it.trip.out.departsAt }.map { MineTrip(it, shared.tripReminderAt(it)) })
+        }
+    }
+
     // Попередній відхилений іде одразу: «Повернути» — лише для останнього.
     private fun commitDecline() {
         declineJob?.cancel()
@@ -65,6 +71,7 @@ class MyEventsViewModel(private val app: PoruchApp) :
                 app.selectEvent(intent.id)
                 send(MyEventsEffect.OpenDetail(intent.id))
             }
+            is MyEventsIntent.OpenTrip -> send(MyEventsEffect.OpenTrip(intent.trip.trip.home.city, intent.trip.trip.event.id))
             is MyEventsIntent.OpenChat -> send(MyEventsEffect.OpenChat(intent.id, intent.thread))
             MyEventsIntent.FindNearby -> send(MyEventsEffect.OpenMap)
             MyEventsIntent.ShowAllPast -> reduce { copy(allPast = true) }

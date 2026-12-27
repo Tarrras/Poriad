@@ -28,6 +28,7 @@ run as `./gradlew :core:data:jvmTest` (Ktor `MockEngine`, in-memory SQLite on th
 | [events/SupabaseEventDiscovery.kt](../../core/data/src/commonMain/kotlin/app/poruch/data/events/SupabaseEventDiscovery.kt) | Map index, cards, details, search, artists, places, districts, companions; the only cached reads. |
 | [events/EventCache.kt](../../core/data/src/commonMain/kotlin/app/poruch/data/events/EventCache.kt), [MineCache.kt](../../core/data/src/commonMain/kotlin/app/poruch/data/events/MineCache.kt) | Last discovery answer per map area; last "My events" for offline use. |
 | [events/EventDto.kt](../../core/data/src/commonMain/kotlin/app/poruch/data/events/EventDto.kt), [DiscoveryDto.kt](../../core/data/src/commonMain/kotlin/app/poruch/data/events/DiscoveryDto.kt), [AnnouncementDto.kt](../../core/data/src/commonMain/kotlin/app/poruch/data/events/AnnouncementDto.kt) | Wire formats and their mapping to domain models. |
+| [events/SupabaseTrips.kt](../../core/data/src/commonMain/kotlin/app/poruch/data/events/SupabaseTrips.kt), [TripDto.kt](../../core/data/src/commonMain/kotlin/app/poruch/data/events/TripDto.kt), [local/LocalTrips.kt](../../core/data/src/commonMain/kotlin/app/poruch/data/local/LocalTrips.kt) | Weekend trips: the three RPCs and the saved copies on the phone. |
 | `events/Supabase*.kt` | Saved events (table + RLS), participation, authoring, join requests, chat, follows, push tokens. |
 | [geo/PhotonGeoSearchRepository.kt](../../core/data/src/commonMain/kotlin/app/poruch/data/geo/PhotonGeoSearchRepository.kt) | City search, address search and reverse geocoding through Photon. |
 | [geo/PlatformTimeZoneLocator.kt](../../core/data/src/commonMain/kotlin/app/poruch/data/geo/PlatformTimeZoneLocator.kt), `geo/TimeZoneAtPlace*.kt` | Time zone of an event place; `Europe/Kiev` → `Europe/Kyiv`. |
@@ -79,8 +80,10 @@ database from a refusal (`Throwable.isMissingFunction()`).
 Production can lag behind the app, so the client degrades instead of failing:
 
 - Optional RPCs (`search_places`, `search_artists`, `artist_radar`, `popular_artists`, `city_districts`,
-  `company_teaser`, `my_chat_unread`, `event_questions`, `my_payment_details`, `my_join_requests`, push RPCs) answer
-  empty or silent on `PGRST202`.
+  `company_teaser`, `trips`, `trip`, `check_trips`, `my_chat_unread`, `event_questions`, `my_payment_details`, `my_join_requests`, push RPCs) answer
+  empty or silent on `PGRST202`. `artist_radar` with `p_home` is retried without it first: a server without that parameter
+  keeps the radar and just offers no trips.
+  `touch_device` with `p_trips` is retried without it the same way: the digest stays the server's, only without trips.
 - `discover_events` missing → falls back to `search_events_in_view` for the rest of the process
   (`hasIndexRpc`), without caching.
 - Optional parameters are sent only when set (`p_contact_url`, `p_thread`, `p_image`). Parameters that are always
@@ -160,6 +163,11 @@ interfaces are visible. `EventRpc.call` (writes, no retry), `read` / `readText` 
   an event without a threshold) decodes as a plain event.
 - Authoring (`draftParams`): `p_price` is always sent, 0 clears the price (null is read as an old client that keeps
   it); `p_media = null` keeps the server's media, a list must contain only files already in the event's folder.
+- Weekend trips (`SupabaseTrips`, DTOs in `TripDto.kt`): `trips`, `trip` and `check_trips` are open to guests. On a
+  server without them the board and the trip are `null` and the check answers nothing. `check_trips` is sent in chunks
+  of 20 (the server limit) with the chosen return train; an unknown state reads as `UNKNOWN`. Trips of the board are
+  decoded one by one: one this build cannot read, or one without a return train it knows, is dropped alone,
+  and the log says only how many.
 - Saved events go straight to the `saved_events` table (RLS owns the rule), with `ignore-duplicates`.
 - Push tokens: `register` sends `p_features` (which pushes this build can show) and retries without it on an older
   server; every push call is silent on `PGRST202`.
@@ -185,7 +193,8 @@ with two tables that have different promises:
   (`clearPrivateDevice` deletes every other key):
   `device:taste`, `device:city`, `device:reminders`, `device:reminder_eves`, `device:digest`, `device:digest_asks`, `device:analytics`, `device:winback`,
   `device:saved` and `device:artists` (guest data, moved to the account after sign-in), `device:zones`,
-  `device:tickets`, `device:push-unregister`.
+  `device:tickets`, `device:trips`, `device:trip-home` (`LocalTrips`: saved weekend trips are full copies and work offline; a broken record is dropped alone, an unknown state reads as `UNKNOWN`),
+  `device:push-unregister`.
   Account-scoped keys have no prefix and disappear on sign-out: `mine:events|saved|queued` (`MineCache`, offline
   "My events"), `requests-seen:<uid>`, `chat-seen:<uid>`, `bought-asked:<uid>`, `good-days:<uid>`
   (`LocalSeenRequests`), `pending-creation:<uid>` (`PersistentCreationIdentity`).

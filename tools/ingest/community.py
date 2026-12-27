@@ -140,8 +140,7 @@ def _event_city(event: dict) -> str:
 
 def _same_city(event: dict, city: str) -> bool:
     actual = _event_city(event).casefold()
-    wanted = city.casefold()
-    accepted = normalize.CITY_ALIASES.get(wanted, {wanted})
+    accepted = normalize.CITY_ALIASES.get(city, {city.casefold()})
     return any(name in actual for name in accepted)
 
 

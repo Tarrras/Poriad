@@ -10,7 +10,7 @@ class FollowsViewModel(private val app: PoruchApp) :
     init {
         // Знімок «нового» до `followsSeen()`: він гасить лічильники, а екран показує їх до виходу.
         val fresh = app.state.value.library.follows.associate { it.targetId to it.fresh }
-        observe(app) { shared -> copy(follows = shared.library.follows, person = shared.person, fresh = fresh, radar = shared.radar.associateBy { it.artistId }) }
+        observe(app) { shared -> copy(follows = shared.library.follows, person = shared.person, fresh = fresh, radar = shared.radar.associateBy { it.artistId }, tripHome = shared.trips.home) }
         app.followsSeen()
     }
 
@@ -26,6 +26,7 @@ class FollowsViewModel(private val app: PoruchApp) :
                     send(FollowsEffect.OpenArtist(targetId))
                 }
             }
+            is FollowsIntent.Go -> state.value.tripHome?.let { send(FollowsEffect.OpenTrip(it, intent.eventId)) }
             FollowsIntent.ClosePerson -> app.closePerson()
             is FollowsIntent.ToggleFollowPerson -> app.setFollowing(
                 FollowKind.ORGANIZER, intent.userId, intent.name,

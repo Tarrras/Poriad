@@ -161,7 +161,8 @@ def _insert(publishable: list[Item], run_id: str, replace_llm: bool = False) -> 
     повернута в афішу пропозиція знову `live`."""
     return (_adopt(publishable) + places_sql(publishable)
             + _ingest_call(run_id, [_offer_row(it) for it in publishable])
-            + artists_sql(publishable, replace_llm) + blurbs_sql(publishable) + pitches_sql(publishable))
+            + artists_sql(publishable, replace_llm) + blurbs_sql(publishable) + pitches_sql(publishable)
+            + trips_sql(publishable))
 
 
 def blurbs_sql(items: list[Item]) -> str:
@@ -189,6 +190,20 @@ def pitches_sql(items: list[Item]) -> str:
             "join public.event_sources s on s.slug = v.slug\n"
             "join public.event_offers o on o.source_id = s.id and o.source_uid = v.uid\n"
             "where e.id = o.event_id and e.pitch is distinct from v.pitch;\n")
+
+
+def trips_sql(items: list[Item]) -> str:
+    """«Чи варте це дороги» (`events.trip`, `trip_why`, 20261225120000), як `pitches_sql`. Лише подіям з імпорту."""
+    rows = [it for it in items if getattr(it, "trip", None) is not None]
+    if not rows:
+        return ""
+    values = ",\n".join(f"({_lit(it.source_slug)},{_lit(it.source_uid)},{it.trip[0]:d},{_lit(it.trip[1] or None)})"
+                        for it in rows)
+    return ("update public.events e set trip = v.trip, trip_why = v.why\n"
+            f"from (values\n{values}\n) v(slug,uid,trip,why)\n"
+            "join public.event_sources s on s.slug = v.slug\n"
+            "join public.event_offers o on o.source_id = s.id and o.source_uid = v.uid\n"
+            "where e.id = o.event_id and e.origin = 'import' and (e.trip, e.trip_why) is distinct from (v.trip, v.why);\n")
 
 
 def _offer_row(it: Item, winner: tuple | None = None) -> dict:

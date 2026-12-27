@@ -2,6 +2,7 @@ package app.poruch.android.platform
 
 import android.app.ActivityManager
 import android.content.Context
+import app.poruch.android.MainActivity
 import app.poruch.domain.ChatAlert
 import app.poruch.domain.PoruchLog
 import app.poruch.domain.PushPlatform
@@ -39,7 +40,11 @@ class PushService : FirebaseMessagingService() {
             return
         }
         if (kind == "digest") {
-            AlarmReminderScheduler.showServerDigest(this, data["title"].orEmpty(), data["body"].orEmpty(), data["digestId"] ?: return, data["period"].orEmpty(), data["angle"].orEmpty())
+            val digest = data["digestId"] ?: return
+            val trip = data["trip"]
+            val open = if (trip != null) MainActivity.openTripDigest(this, digest, data["period"].orEmpty(), data["home"] ?: return, trip, data["saturday"] ?: return)
+                else MainActivity.openServerDigest(this, digest, data["period"].orEmpty(), data["angle"].orEmpty())
+            AlarmReminderScheduler.showServerDigest(this, data["title"].orEmpty(), data["body"].orEmpty(), open)
             return
         }
         val eventId = data["eventId"]

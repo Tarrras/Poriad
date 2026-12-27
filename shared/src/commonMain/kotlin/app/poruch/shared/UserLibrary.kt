@@ -131,8 +131,9 @@ internal class UserLibrary(
                         detail { copy(mergedFrom = current) }
                         current = event.id
                     }
-                    detail { copy(event = event, loading = false) }
-                    if (event == null) store.failed(AppError.EventUnavailable)
+                    val gone = AppError.EventUnavailable.takeIf { event == null }
+                    detail { copy(event = event, loading = false, failure = gone) }
+                    gone?.let { store.failed(it) }
                 }
                 if (event?.listing != null && event.placeId == null) {
                     val withPlace = event.withPlaceOf(optional { events.cards(listOf(current)).firstOrNull() })
@@ -271,7 +272,8 @@ internal class UserLibrary(
 
     fun retryDetail() {
         val id = openEventId ?: return
-        if (store.value.detail.loading || store.value.detail.failure != null) select(id, full = openFull)
+        val detail = store.value.detail
+        if (detail.loading || (detail.failure != null && detail.failure != AppError.EventUnavailable)) select(id, full = openFull)
     }
 
     fun dismiss() {

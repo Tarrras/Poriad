@@ -130,6 +130,8 @@ internal class EventUseCases(
         }
     }
 
+    fun saveMade() = library.saveMade()
+
     private var awaitingSignIn: EventDraft? = null
 
     fun create(draft: EventDraft) = store.mutate {

@@ -104,12 +104,16 @@ internal class FollowUseCases(
 
     fun startRadar() {
         store.scope.launch {
-            store.state.map { s -> s.library.follows.filter { it.kind == FollowKind.ARTIST }.map { it.targetId }.sorted() to radarCity(s) }
+            var askedHome: String? = null
+            store.state.map { s -> Triple(s.library.follows.filter { it.kind == FollowKind.ARTIST }.map { it.targetId }.sorted(), radarCity(s), s.trips.home) }
                 .distinctUntilChanged()
-                .collectLatest { (ids, city) ->
+                .collectLatest { (ids, city, home) ->
+                    // Поїздки рахувались від старого дому: поки відповіді нема (чи вона не прийде), «Поїхати» не стоїть.
+                    if (home != askedHome) store.update { s -> s.copy(radar = s.radar.map { it.copy(trip = null) }) }
+                    askedHome = home
                     if (ids.isEmpty()) return@collectLatest store.update { it.copy(radar = emptyList()) }
                     try {
-                        val rows = events.artistRadar(ids, city)
+                        val rows = events.artistRadar(ids, city, home)
                         store.update { it.copy(radar = rows) }
                     } catch (e: CancellationException) {
                         throw e

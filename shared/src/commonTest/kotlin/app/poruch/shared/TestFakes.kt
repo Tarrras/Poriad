@@ -108,7 +108,8 @@ internal class Events: EventDiscovery, SavedEvents, EventAuthoring, EventPartici
     var failArtistEvents=false
     override suspend fun artistEvents(artistId:String):List<Event> { delay(50); if(failArtistEvents) fail(AppError.Network); return ofArtist[artistId].orEmpty() }
     var radar=emptyList<ArtistRadar>()
-    override suspend fun artistRadar(ids:List<String>,city:String?):List<ArtistRadar> { delay(50); return radar.filter { it.artistId in ids } }
+    val radarHomes=mutableListOf<String?>()
+    override suspend fun artistRadar(ids:List<String>,city:String?,home:String?):List<ArtistRadar> { delay(50); radarHomes+=home; return radar.filter { it.artistId in ids } }
     var atPlace=emptyMap<String,List<Event>>()
     var failPlaceEvents=false
     var placeEventCalls=0
@@ -307,13 +308,14 @@ internal fun testApp(
     events:Events, scope:CoroutineScope, auth:Auth=Auth(), creationIdentity:CreationIdentityStore?=null,
     safety:SafetyRepository?=Safety(), profiles:ProfileRepository?=Profiles(), taste:TasteStore?=Answers(), reminders:ReminderPreferenceStore?=Reminders(),
     cities:CityStore?=null, follows:Follows?=null, bought:SeenRequestStore?=null, guestSaves:GuestSavedStore?=null, goodDays:SeenRequestStore?=null,
-    tickets:TicketStore?=null, guestArtists:GuestArtistStore?=null, zones:ZoneStore?=null, push:PushTokens?=null, reminder:ReminderScheduler?=null, devices:DeviceTouchStore?=null
+    tickets:TicketStore?=null, guestArtists:GuestArtistStore?=null, zones:ZoneStore?=null, push:PushTokens?=null, reminder:ReminderScheduler?=null, devices:DeviceTouchStore?=null,
+    trips:TripRepository?=null, tripStore:TripStore?=null, tripNow:()->kotlin.time.Instant={ kotlin.time.Clock.System.now() }
 )=PoruchApp(
     events=events, saved=events, authoring=events, participation=events, requests=events, chat=events,
     auth=auth, cityStore=cities, follows=follows, boughtAsked=bought, guestSaves=guestSaves, goodDays=goodDays, tickets=tickets, guestArtists=guestArtists, zoneStore=zones, push=push, reminders=reminder, deviceTouch=devices,
     geo=object:GeoSearchRepository { override suspend fun search(query:String)=emptyList<CityResult>() },
     eventActions=EventActions(events,events,auth), accountActions=AccountActions(auth),
-    safety=safety, profiles=profiles, tasteStore=taste, reminderStore=reminders, creationIdentity=creationIdentity, scope=scope
+    safety=safety, profiles=profiles, tripRepository=trips, tripStore=tripStore, tripNow=tripNow, tasteStore=taste, reminderStore=reminders, creationIdentity=creationIdentity, scope=scope
 )
 
 internal class Identities: CreationIdentityStore {
@@ -338,3 +340,32 @@ internal fun page(events: List<Event>, inlineCards: Int = Int.MAX_VALUE) = Disco
     },
     total = events.size, truncated = false, cards = events.take(inlineCards)
 )
+
+internal class TripsFake: TripRepository {
+    var boards=mapOf<String,TripBoard>()
+    var missing=false
+    var error:AppError?=null
+    var rejects=emptySet<String>()
+    val rejectsOnce=mutableSetOf<String>()
+    var ones=0
+    var checkDelay=10L
+    var delays=mapOf<String,Long>()
+    val asked=mutableListOf<String>()
+    var one:Trip?=null
+    var states=emptyMap<String,TripState>()
+    var checkFails=false
+    val checked=mutableListOf<List<String>>()
+    override suspend fun trips(home:String,interests:List<String>):TripBoard? {
+        asked+=home; delay(delays[home]?:10); error?.let { fail(it) }; if(home in rejects || rejectsOnce.remove(home)) fail(AppError.Rejected)
+        return if(missing) null else boards[home]
+    }
+    override suspend fun trip(home:String,eventId:String):Trip? { ones++; delay(10); error?.let { fail(it) }; return one }
+    override suspend fun check(trips:List<SavedTrip>):Map<String,TripState> { checked+=trips.map { it.trip.event.id }; delay(checkDelay); if(checkFails) fail(AppError.Network); return states }
+}
+
+internal class TripStoreFake(var stored:List<SavedTrip> = emptyList(), var home:String?=null): TripStore {
+    override fun savedTrips()=stored
+    override fun saveTrips(trips:List<SavedTrip>) { stored=trips }
+    override fun tripHome()=home
+    override fun saveTripHome(city:String) { home=city }
+}

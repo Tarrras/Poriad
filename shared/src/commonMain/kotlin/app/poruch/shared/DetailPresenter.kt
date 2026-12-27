@@ -454,7 +454,8 @@ class DetailPresenter(
             othersHere = nearby,
             attendees = shared.detail.attendees,
             // Слот порожній після показу: його забрав інший екран деталей, `reopen` попросить назад. Це завантаження, не «недоступна».
-            loading = shared.detail.loading || (shown && event == null),
+            // Крім відповіді «такої події вже нема»: інакше подія з кешу крутила б завантаження без кінця.
+            loading = shared.detail.loading || (shown && event == null && shared.detail.failure != AppError.EventUnavailable),
             offline = event == null && !shown && !shared.detail.loading && shared.detail.failure is AppError.Network,
             mutating = shared.mutating,
             signedIn = shared.signedIn,

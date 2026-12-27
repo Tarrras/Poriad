@@ -1,0 +1,63 @@
+<!doctype html><html lang=uk><meta charset=utf8><title>Куди завгодно: екрани</title><meta name=viewport content="width=device-width,initial-scale=1"><link rel=stylesheet href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css"><style>body{margin:12px;font-family:system-ui}.sr-only{position:absolute;left:-9999px}button{font:inherit;background:none}</style><h2 class="sr-only">Прототип екранів «Куди завгодно»: мапа країни зі списком поїздок, картка поїздки, пуш, збережена поїздка й порожній стан.</h2>
+<style>
+.kz{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;color:#1B1712;font-size:14px;line-height:1.4}
+.kz p{margin:0}
+.kz *{box-sizing:border-box}
+.ph{background:#F3EEE4;border:0.5px solid #C9BEAA;border-radius:24px;padding:16px 14px}
+.mu{color:#625B50;font-size:12.5px}
+.kz button{color:#1B1712;border:0.5px solid #C9BEAA;background:#FFFDF8;border-radius:19px;min-height:38px;height:auto;padding:0 12px;font-size:13px}
+.kz button[aria-pressed=true]{background:#1B1712;color:#FFFDF8;border-color:#1B1712}
+.ch{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tk{display:flex;width:100%;text-align:left;background:#FFFDF8;border:0.5px solid #E2DACB;border-radius:14px;overflow:hidden;margin-top:8px;cursor:pointer}
+.tk[aria-pressed=true]{outline:2px solid #B93F1C}
+.st{width:62px;flex:none;color:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px}
+.st b{font-size:20px;font-weight:500;line-height:1.1}
+.bd{padding:9px 11px;min-width:0}
+.bd b,.ph b{font-weight:500}
+.cd{background:#FFFDF8;border:0.5px solid #E2DACB;border-radius:14px;padding:11px 13px;margin-top:10px}
+.tl{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:9px}
+.tl i{font-size:19px;color:#B93F1C;padding-top:1px}
+.tl>div{padding-bottom:11px}
+.rw{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.kz .go{width:100%;background:#1B1712;color:#FFFDF8;border:0;border-radius:14px;min-height:48px;font-size:15px;margin-top:10px}
+.kz .uz{color:#B93F1C;border:0;background:none;padding:0;min-height:32px;font-size:13px}
+</style>
+<div class="kz">
+<div class="ph">
+  <p style="font-size:22px;font-weight:500">Куди завгодно</p>
+  <p class="mu">з Києва <i class="ti ti-chevron-down" aria-hidden="true"></i></p>
+  <div class="ch"><button aria-pressed="false">26–27 гру</button><button aria-pressed="false">2–3 січ</button><button aria-pressed="true">9–10 січ</button><button aria-pressed="false">16–17 січ</button><button id="nn" aria-pressed="false">Без ночівлі</button></div>
+  <svg id="mp" viewBox="-8 0 616 407" style="display:block;width:100%" aria-hidden="true"><path d="M322 17L334 19L343 7L353 10L387 5L408 33L400 43L402 59L429 61L441 83L440 93L482 110L507 102L527 125L546 125L595 141L596 156L582 182L590 209L584 226L552 229L536 243L534 266L508 270L486 286L455 288L427 307L429 338L445 350L479 347L472 365L436 373L391 402L373 392L380 369L344 354L350 344L382 328L372 316L321 304L319 285L288 292L276 319L250 356L235 347L220 355L205 346L213 340L219 323L228 307L226 299L233 295L236 301L255 303L264 300L258 294L260 287L249 274L244 253L232 245L234 228L219 215L206 213L181 198L160 202L152 210L138 210L130 221L105 226L94 234L79 222L58 221L37 216L23 227L21 213L2 200L9 180L18 167L25 170L17 147L47 106L63 100L66 86L50 43L66 41L84 27L109 26L143 30L179 42L205 43L218 50L230 42L239 53L269 51L282 56L284 31L294 20Z" fill="#E9E1D2" stroke="#C9BEAA" stroke-width="1.5" stroke-linejoin="round"/><circle cx="213.3" cy="160.2" r="5" fill="none" stroke="#A79C88" stroke-width="2"/><circle cx="89.3" cy="175.6" r="5" fill="none" stroke="#A79C88" stroke-width="2"/><circle cx="129.9" cy="207.0" r="5" fill="none" stroke="#A79C88" stroke-width="2"/><circle cx="118.4" cy="144.3" r="5" fill="none" stroke="#A79C88" stroke-width="2"/><circle cx="109.8" cy="84.6" r="5" fill="none" stroke="#A79C88" stroke-width="2"/><circle cx="140.1" cy="91.0" r="5" fill="none" stroke="#A79C88" stroke-width="2"/><circle cx="9.9" cy="190.6" r="5" fill="none" stroke="#A79C88" stroke-width="2"/><circle cx="164.5" cy="150.8" r="5" fill="none" stroke="#A79C88" stroke-width="2"/><circle cx="219.6" cy="109.5" r="5" fill="none" stroke="#A79C88" stroke-width="2"/><circle cx="413.7" cy="142.3" r="5" fill="none" stroke="#A79C88" stroke-width="2"/><circle cx="331.6" cy="149.8" r="5" fill="none" stroke="#A79C88" stroke-width="2"/><path id="ln" fill="none" stroke="#B93F1C" stroke-width="3" stroke-dasharray="7 7"/><g id="ds"></g></svg>
+  <div id="ls"></div>
+</div>
+<div class="ph" id="tr" aria-live="polite" aria-atomic="true"></div>
+<div class="ph">
+  <p class="mu">Пуш у четвер, у вашу мить дзвоника</p>
+  <div class="cd" style="display:flex;gap:10px"><i class="ti ti-map-pin" style="font-size:22px;color:#B93F1C" aria-hidden="true"></i><div><b>Львів, 9–10 січня: Rock Legends в опері</b><br><span class="mu">Туди сб о 08:37, назад уночі. Потяги вже в продажу</span></div></div>
+  <p class="mu" style="margin-top:18px">Картка на «Афіші», одразу після «Вашого»</p>
+  <div class="cd"><b style="font-size:17px">Куди завгодно</b><br><span class="mu">Чотири міста на 9–10 січня. До Львова й Харкова без ночівлі</span></div>
+</div>
+<div class="ph">
+  <p class="mu">Збережена поїздка угорі «Моїх»</p>
+  <div class="tk" style="cursor:default"><div class="st" style="background:#6041B1"><b>9</b>січня</div><div class="bd"><b>Львів · Rock Legends</b><br><span class="mu">Потяг сб 08:37. Нагадаємо в пʼятницю о 18:00</span></div></div>
+  <p class="mu" style="margin-top:18px">Коли на вихідні нічого нема</p>
+  <div class="cd" style="text-align:center;padding:18px 14px"><b>На ці вихідні нічого вартого дороги</b><br><button style="margin-top:10px">Показати 9–10 січня</button></div>
+</div>
+</div>
+<script>
+(()=>{const K=[280.9,99.5],C=[
+{c:'Львів',g:'до Львова',l:'у Львові',p:[66.9,129.9],h:7,col:'#6041B1',e:'Rock Legends: Strings & Piano',v:'Дзеркальна зала опери',w:'сб 19:30',n:590,f:530,o:['сб 08:37 → 15:35','№9 · 6 год 58 хв'],gap:'3 год 55 хв на місто',b:['сб 23:30 → нд 06:08','№43 · спиш у вагоні'],s:['нд 16:25 → 22:22','№744 Інтерсіті+'],x:'Святкова органна музика · сб 19:00',lx:14,ly:-12},
+{c:'Харків',g:'до Харкова',l:'у Харкові',p:[469.1,122.4],h:5,col:'#AC345E',e:'Балет «Містерії Пандори»',v:'ХНАТОБ Loft Stage',w:'сб 16:00',n:200,o:['сб 08:43 → 13:45','№722 Інтерсіті+ · 5 год 2 хв'],gap:'2 год 15 хв на місто',b:['сб 22:00 → нд 06:55','№63 · спиш у вагоні'],s:['нд 16:55 → 23:39','№93'],lx:-52,ly:-16},
+{c:'Одеса',g:'до Одеси',l:'в Одесі',p:[287.5,297.0],h:9,col:'#AC345E',e:'Сільва',v:'Театр музкомедії',w:'сб 16:00',n:100,o:['пт 22:12 → сб 06:44','№105 · 8 год 32 хв'],gap:'9 год 16 хв на місто',s:['нд 21:00 → пн 06:00','№106 · спиш у вагоні'],lx:-150,ly:8},
+{c:'Дніпро',g:'до Дніпра',l:'у Дніпрі',p:[429.9,198.5],h:9,col:'#6041B1',e:'Gala New Year concert',v:'Обласна філармонія',w:'сб 16:00',n:300,o:['пт 22:56 → сб 08:00','№80 · 9 год 4 хв'],gap:'8 год на місто',s:['нд 20:10 → пн 06:22','№37 · спиш у вагоні'],lx:-60,ly:36}];
+const $=i=>document.getElementById(i);let cur=0,night=true,only=false;
+function draw(){const L=C.filter(c=>!only||c.b);if(!L.includes(C[cur]))cur=0;const c=C[cur];
+$('ds').innerHTML='<circle cx="'+K[0]+'" cy="'+K[1]+'" r="8" fill="#1B1712"/><text x="'+(K[0]+13)+'" y="'+(K[1]-8)+'" font-size="22" fill="#1B1712">Київ</text>'+L.map(q=>{const t=q===c;return '<g data-i="'+C.indexOf(q)+'" style="cursor:pointer"><circle cx="'+q.p[0]+'" cy="'+q.p[1]+'" r="'+(t?14:10)+'" fill="'+q.col+'" stroke="#FFFDF8" stroke-width="3"/><text x="'+(q.p[0]+q.lx)+'" y="'+(q.p[1]+q.ly)+'" font-size="22" font-weight="'+(t?500:400)+'" fill="#1B1712" stroke="#E9E1D2" stroke-width="7" stroke-linejoin="round" paint-order="stroke">'+q.c+' · '+q.h+' год</text></g>'}).join('');
+$('ln').setAttribute('d','M'+K+' Q'+[(K[0]+c.p[0])/2,Math.min(K[1],c.p[1])-(c.p[1]>250?-60:46)]+' '+c.p);
+$('ls').innerHTML=L.map(q=>'<div class="tk" role="button" tabindex="0" data-i="'+C.indexOf(q)+'" aria-pressed="'+(q===c)+'"><div class="st" style="background:'+q.col+'"><b>'+q.h+'</b>год</div><div class="bd"><b>'+q.e+'</b><br><span class="mu">'+q.c+' · '+q.w.replace(' ','\u00a0')+' · '+q.v+'<br>'+(q.b?'назад уночі':'назад у неділю')+' · квиток від '+q.n+' ₴</span></div></div>').join('');
+const nt=c.b&&night,b=nt?c.b:c.s,uz='<br><button class="uz">Знайти на УЗ <i class="ti ti-external-link" style="font-size:14px;color:inherit" aria-hidden="true"></i></button>';
+$('tr').innerHTML='<p class="mu"><i class="ti ti-arrow-left" aria-hidden="true"></i> Куди завгодно</p><p style="font-size:22px;font-weight:500;margin-top:4px">'+c.c+', 9–10 січня</p><p class="mu">'+(nt?'Без ночівлі: туди зранку, назад уночі':'З ночівлею')+'</p>'+(c.b?'<div class="ch"><button data-n="1" aria-pressed="'+night+'">Назад уночі</button><button data-n="0" aria-pressed="'+!night+'">У неділю</button></div>':'')+'<div class="cd"><div class="tl"><i class="ti ti-train" aria-hidden="true"></i><div><b>'+c.o[0]+'</b><br><span class="mu">Київ – '+c.c+' · '+c.o[1]+'</span>'+uz+'</div><i class="ti ti-walk" aria-hidden="true"></i><div class="mu">'+c.gap+'</div><i class="ti ti-ticket" aria-hidden="true"></i><div><b>'+c.w.slice(3)+' '+c.e+'</b><br><span class="mu">'+c.v+'</span><br><button class="uz">Купити квиток <i class="ti ti-external-link" style="font-size:14px;color:inherit" aria-hidden="true"></i></button></div><i class="ti ti-train" aria-hidden="true"></i><div style="padding-bottom:0"><b>'+b[0]+'</b><br><span class="mu">'+c.c+' – Київ · '+b[1]+'</span>'+uz+'</div></div></div><div class="cd"><div class="rw"><span>Квиток на подію</span><span>від '+c.n+' ₴</span></div><div class="rw"><span>Потяг в обидва боки</span><span>'+(c.f?'від '+c.f+' ₴':'ціну покаже УЗ')+'</span></div>'+(c.f?'<div class="rw"><b>Разом</b><b>від '+(c.n+c.f)+' ₴'+(nt?'':', без житла')+'</b></div>':'')+'<p class="mu">Точну ціну й місця покаже УЗ</p></div>'+(c.x?'<p class="mu" style="margin-top:10px">Ще '+c.l+' цими вихідними</p><p>'+c.x+'</p>':'')+'<button class="go">Зберегти поїздку</button><p class="mu" style="margin-top:8px">Розклад УЗ від 24 грудня. Перед виїздом перевірте час на сайті УЗ.</p>'}
+document.querySelector('.kz').addEventListener('click',e=>{const i=e.target.closest('[data-i]'),n=e.target.closest('[data-n]');if(i){cur=+i.dataset.i;night=true;draw()}else if(n){night=n.dataset.n==='1';draw()}else if(e.target.id==='nn'){only=!only;$('nn').setAttribute('aria-pressed',only);draw()}});
+document.querySelector('.kz').addEventListener('keydown',e=>{const i=e.target.closest('.tk[data-i]');if(i&&(e.key==='Enter'||e.key===' ')){e.preventDefault();cur=+i.dataset.i;night=true;draw()}});
+draw()})();
+</script>

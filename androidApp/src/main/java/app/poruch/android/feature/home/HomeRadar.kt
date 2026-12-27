@@ -20,6 +20,8 @@ import app.poruch.domain.ArtistRadar
 import app.poruch.domain.DiscoveryRules
 import app.poruch.domain.FollowKind
 import app.poruch.domain.PopularArtist
+import app.poruch.domain.RadarRules
+import app.poruch.domain.TripRules
 import app.poruch.shared.PoruchApp
 import java.time.OffsetDateTime
 import java.time.ZoneId
@@ -42,8 +44,9 @@ private fun date(iso: String, zone: String, format: DateTimeFormatter): String? 
 @Composable
 internal fun radarLine(row: ArtistRadar): String {
     row.next?.let { next -> date(next.startsAt, next.timeZone, WEEKDAY_DAY)?.let { return "$it · ${next.displayTitle}" } }
-    if (row.elsewhere.isNotEmpty()) {
-        val cities = row.elsewhere.joinToString(", ") { city -> date(city.startsAt, "Europe/Kyiv", DAY)?.let { "${city.city} $it" } ?: city.city }
+    val elsewhere = RadarRules.elsewhere(row)
+    if (elsewhere.isNotEmpty()) {
+        val cities = elsewhere.joinToString(", ") { city -> date(city.startsAt, TripRules.zoneId, DAY)?.let { "${city.city}\u00A0$it" } ?: city.city }
         return stringResource(R.string.radar_elsewhere, cities)
     }
     return stringResource(R.string.radar_quiet)

@@ -31,9 +31,11 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
 | [`EventUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/EventUseCases.kt) | Event actions: join, waitlist, rate, save, create/publish (with media upload), edit, companions, company intent. |
 | [`SessionUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/SessionUseCases.kt), [`IdentitySync`](../../shared/src/commonMain/kotlin/app/poruch/shared/IdentitySync.kt) | Sign-in/out, codes, passwords, account deletion; `IdentitySync.synchronize` is the single place that resets state on account change. |
 | [`ChatEngine`](../../shared/src/commonMain/kotlin/app/poruch/shared/ChatEngine.kt) | The open chat (event chat or "ask the organizer" thread): polling, sending, payment-proof images. |
-| [`PushSync`](../../shared/src/commonMain/kotlin/app/poruch/shared/PushSync.kt) | Push token registration per account, pending unregister retries, artist radar and zones. `touch()` tells the server the city, interests, free slots, digest bells and quiet iOS permission (at once when any of them changes, otherwise every 12 h); its answer decides who sends the digest: `AppState.digestServed` is true only when the device was stored and the city is one of the five ([digest-angles.md](../digest-angles.md)). |
-| [`FollowUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/FollowUseCases.kt), [`ZoneUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/ZoneUseCases.kt) | "Follow" for places, organizers and artists (guests can follow artists), artist screen, "My places" zones. |
+| [`PushSync`](../../shared/src/commonMain/kotlin/app/poruch/shared/PushSync.kt) | Push token registration per account, pending unregister retries, artist radar and zones. `touch()` tells the server the city, interests, free slots, digest bells, quiet iOS permission and whether a trip push fits (`trips`: the trips home is the device's city, because the server knows no other home). It is sent at once when any of them changes, also after an app update, otherwise every 12 h. The answer decides who sends the digest: `AppState.digestServed` is true only when the device was stored and the city is one of the five ([digest-angles.md](../digest-angles.md)). |
+| [`FollowUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/FollowUseCases.kt), [`ZoneUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/ZoneUseCases.kt) | "Follow" for places, organizers and artists (guests can follow artists), artist screen, "My places" zones. The radar is asked again when the followed artists, the feed city or the trips' home change; on a home change the old rows lose their `trip` at once. |
 | [`SafetyUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/SafetyUseCases.kt), [`ProfileUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/ProfileUseCases.kt), [`TasteUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/TasteUseCases.kt) | Reports/blocks/age, own profile and person cards, onboarding answers and device toggles. `choosePurpose` stores the purpose at once (the road depends on it) without finishing onboarding; `saveTaste` and `skipOnboarding` keep it. `finishOnboarding(answers)` takes the raw `OnboardingAnswers`: a seeker follows the picked artists and districts (already followed districts are left alone; these follows do not raise `library.followsMade`, so the platforms do not ask about notifications again after the onboarding push step), interests gain the templates' genres, and roles that end in creation put `AppState.createStart`: the platform opens the editor from it and calls `createStartTaken`. The four-argument `finishOnboarding` stays until both app branches switch. `chooseCity(city, located)` is the «Де шукаємо?» step: a located city is stored as not manual (the next location on the home screen may update it), a picked one as manual; it reloads popular artists for that city if it has events, otherwise for the whole country. `cityChosen()` is true once a city was picked by hand, in onboarding or on the map: then the home screen does not ask for location. Choosing a purpose does not re-rank the city: only interests, times and crowd change the order. Analytics: `onboarding_purpose`, `onboarding_step`, `onboarding_done`. |
+| [`TripUseCases`](../../shared/src/commonMain/kotlin/app/poruch/shared/TripUseCases.kt) | «Куди завгодно»: `AppState.trips` (device state, survives account changes). See "Weekend trips" below. |
+| [`TripsPresenter`](../../shared/src/commonMain/kotlin/app/poruch/shared/TripsPresenter.kt), [`TripPresenter`](../../shared/src/commonMain/kotlin/app/poruch/shared/TripPresenter.kt) | The trips list (weekend chips, "без ночівлі", map selection, `trip_list`) and one trip (return-train toggle, save/remove, `trip_open`). Words about trains are enums (`TripOutWhen`, `TripBackWhen`), times stay ISO strings the apps format in `TripRules.zoneId`. |
 | [`Reloader`](../../shared/src/commonMain/kotlin/app/poruch/shared/Reloader.kt) | What to re-read after a change or on resume; `awaitAll` for pull-to-refresh. Resume and the My Events / Profile presenters use `UserLibrary.loadIfStale`: no full re-read while one runs or within `RESUME_FRESH_MS` of the last one. Pull-to-refresh and changes still re-read in full. |
 | [`PlaceLookup`](../../shared/src/commonMain/kotlin/app/poruch/shared/PlaceLookup.kt) | Editor helpers (address search, reverse geocoding, time zone) that answer through callbacks, not state. |
 | [`ReminderSync`](../../shared/src/commonMain/kotlin/app/poruch/shared/ReminderSync.kt), [`RequestAlertSync`](../../shared/src/commonMain/kotlin/app/poruch/shared/RequestAlertSync.kt), [`ChatAlertSync`](../../shared/src/commonMain/kotlin/app/poruch/shared/ChatAlertSync.kt) | State collectors that keep OS reminders/digests in sync and raise local notifications when push is not registered. Digests use `AppState.feltTaste()` (chosen interests plus genres of saves and "going"), the same taste as «Підбірка» and its entry on Home. While `digestServed` is true the digest plan handed to the OS is empty, so the person never gets two. Reminder and digest plans run on `compute` and only when their inputs change. `AppState.digests()` is the same plan that `PoruchApp.nextDigest()` / `digestAsk()` show as the example when asking for consent (null when there is nothing to send). |
@@ -130,6 +132,48 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
 - `refreshIfStale()` does not restart an active search; `networkRestored()` replaces a search stuck on a dead
   connection. Only a full network answer marks results fresh (`RESUME_FRESH_MS`).
 
+### Weekend trips
+
+- **Home** (`trips.home`) is the city picked with `setTripHome`, otherwise the feed city (`city.name`, also while the
+  map shows a searched area). The app does not know the server's city list until a board arrives, so it just asks:
+  `INVALID_CITY` (`Rejected`) means "ask for home", and the board of the first covered city is read for its city list.
+  Once the list is known it is trusted: a feed city outside it needs no request, a city inside it is asked once more
+  after an odd refusal, and a second refusal is an ordinary failure. `needHome` needs a city list to choose from.
+- **Board**: read on the first `loadTrips` (both presenters call it, and `HomePresenter` on creation), again when older than an hour
+  (`loadTrips`, resume) or when home or interests change; `force` replaces a running request, and `reloadAll`
+  (pull-to-refresh) forces it once the board has been asked for. A request for another key
+  cancels the running one, so the last chosen home wins. A failed re-read keeps the old board; the board of another home
+  is dropped at once. The board is not stored: offline without one there are only the saved trips. A server without the
+  RPC gives `board == null` with no `failed`: no entry points.
+- **Home card** (`HomeScreenState.trip`, `HomeTripEntry`): the first trip in the board's own order on
+  `TripRules.defaultWeekend`, or on the next weekend with trips, plus that weekend's Saturday (the list opens on it) and
+  its number of cities. Null without a board or trips, which is also the case for a home outside the covered cities.
+- **Saved trips** live on the phone (`TripStore`), only live ones (`TripRules.live`), one per event. `saveTrip` also
+  bookmarks the event the usual way; `removeTrip` leaves the bookmark. Every new trip bumps `AppState.library.savesMade`,
+  also when the event was already bookmarked: that is what makes the apps ask for notifications, and a trip promises a
+  reminder. Trips are checked with one `check` on start,
+  resume, network return and after a change of the return train; a failed check or `UNKNOWN` changes nothing.
+  A broken trip is never re-saved as `OK` by the same trains, also after `removeTrip` or a switch of the return train
+  (remembered per train until restart). A stored return slot that the trip does not have is corrected on read and save.
+- **Trip screen** (`TripPresenter(home, eventId)`): the saved copy of that home, else the board, else a `trip` request.
+  Only the list has just shown a fresh board, so a trip opened from it (`source` `list`) makes no request; every other source
+  (`push`, `artist`, `mine`, `reminder`) asks the server too. The board copy stays on screen meanwhile and when the request
+  fails; an empty answer means the trip no longer works.
+  A saved trip is shown at once and re-read: the same trains (`sameTrains`) replace the copy quietly, a different
+  answer stays aside and is offered after `remove()`. A merged event answers with its live id; the saved copy is found by
+  either id. The screen reads again when the network returns, and by hand with `retry()` (offline state): the server can
+  refuse while the network is there.
+- **What a broken trip still offers** (`TripScreenState.canBuy`: the ticket, the sum and «Знайти на УЗ»). Only a cancelled or
+  postponed event takes them away, together with `outSaleFrom` / `backSaleFrom`. A gone train keeps its search: the link
+  opens every train of that day. `movedTo` is the new time of a moved event, set only while the server's answer in this
+  screen is at hand and only if the city is the same; the saved copy keeps its own time.
+- **`OFF_SALE` never replaces `OUT_GONE` or `BACK_GONE`** on the phone (`TripUseCases.check`): with a stale timetable the server
+  answers only `off_sale`, and that state would bring back the reminders for a train known to be gone.
+- **Trip push**: `tripPushOpened(kind, digest)` tracks `digest_open` with angle `trip` and calls `digest_set` only so that
+  the server counts the opening: «Підбірка», which normally asks for the set, is not opened.
+- **Reminders**: `ReminderSync` adds `ReminderRules.trips` to the plan; `tripCovers` decides which trips silence the
+  event's own reminder. Trip reminders are not written into the "eve told" map.
+
 ## Concurrency rules
 
 - **Main thread owns state.** `PoruchApp.scope` is `SupervisorJob() + Dispatchers.Main`; every engine shares it, so
@@ -183,6 +227,9 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
   `street` / `sessionDays` (from `EventCardRules`), `companyCount` (intents or companions, whichever is more), `companyOffer`
   and `companyOnCard` (kids' events offer company only in «Про подію» until somebody is looking),
   `mainArtist` (never a host), `nearestShelter`, `refundable`. `DetailBar.OwnTicket` puts "show the ticket" on the bar.
+  `DetailState.failure` is also set (`EventUnavailable`) when `event_details` answers null; with a cached card it ends
+  `DetailScreenState.loading`, so the card shows «unavailable» and «Квитки» opened from a trip can report it. `retryDetail` (network back) does not ask
+  for such an event again.
 - **Similar rail** (`DetailScreenState.similar`): `DetailPresenter` runs `SimilarRules` on the city or map index, asks for
   missing cards with `fetchCards` and shows cards up to the first one still loading. «Усі N» is
   `PoruchApp.showGenreOnMap`.

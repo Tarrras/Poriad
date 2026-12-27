@@ -20,6 +20,7 @@ import app.poruch.data.local.LocalReminderPreference
 import app.poruch.data.local.LocalSeenRequests
 import app.poruch.data.local.LocalTasteStore
 import app.poruch.data.local.LocalTicketStore
+import app.poruch.data.local.LocalTrips
 import app.poruch.data.local.LocalZones
 import app.poruch.data.local.PersistentCreationIdentity
 import app.poruch.data.platformDatabaseDriver
@@ -85,6 +86,8 @@ class AppGraph(
             guestArtists = LocalGuestArtists(database),
             zoneStore = LocalZones(database),
             goodDays = LocalSeenRequests(database, auth, "good-days"),
+            tripRepository = data.trips,
+            tripStore = LocalTrips(database),
             config = config,
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Main),
             compute = Dispatchers.Default

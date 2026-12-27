@@ -110,14 +110,16 @@ class FollowRulesTest {
     }
 
     private fun profile(organized: Int) = Profile("u", "Олена", null, null, null, organized, 0)
-    private fun event(placeId: String?) = Event(
-        "e", "Концерт", "", EventCategory.MUSIC, "Київ", "Поділ", "2026-10-04T16:00:00Z", "2026-10-04T19:00:00Z", "Europe/Kyiv",
+    private fun event(placeId: String?, city: String = "Київ") = Event(
+        "e", "Концерт", "", EventCategory.MUSIC, city, "Поділ", "2026-10-04T16:00:00Z", "2026-10-04T19:00:00Z", "Europe/Kyiv",
         EventStatus.PUBLISHED, 50.45, 30.52, listing = Listing("Concert.ua", placeId = placeId)
     )
 
     @Test fun whoAndWhatCanBeFollowed() {
         assertTrue(FollowRules.canFollowPlace(event("p1")))
         assertFalse(FollowRules.canFollowPlace(event(null)), "no place, nothing to follow")
+        for (home in HomeLocation.covered) assertTrue(FollowRules.canFollowPlace(event("p1", home.city)), home.city)
+        assertFalse(FollowRules.canFollowPlace(event("p1", "Луцьк")), "a city only trips show: news about its venue never come")
         assertTrue(FollowRules.canFollowOrganizer(profile(organized = 2), isMe = false))
         assertFalse(FollowRules.canFollowOrganizer(profile(organized = 0), isMe = false), "not an organizer yet")
         assertFalse(FollowRules.canFollowOrganizer(profile(organized = 2), isMe = true), "not yourself")

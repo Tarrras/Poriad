@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 import UserNotifications
 import Shared
 
@@ -32,6 +32,16 @@ enum NotificationPermission {
                 if granted { PushDelegate.registerIfAllowed() }
             }
         }
+    }
+}
+
+extension View {
+    /// Дозвіл на сповіщення: читаємо при появі, після повернення в застосунок (і з системного питання) та зі зміною [again].
+    func readsPermission(_ status: Binding<UNAuthorizationStatus?>, again: Bool = false) -> some View {
+        task(id: again) { status.wrappedValue = await NotificationPermission.status() }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                Task { status.wrappedValue = await NotificationPermission.status() }
+            }
     }
 }
 
@@ -123,7 +133,10 @@ final class LocalReminderScheduler: NSObject, ReminderScheduler, RequestNotifier
                 guard interval > 0 else { continue }
                 let content = UNMutableNotificationContent()
                 content.title = reminder.title
-                if let start = reminder.startsAt {
+                if let text = reminder.tripText {
+                    content.body = text
+                    content.userInfo = ["eventId": reminder.eventId, "trip": true]
+                } else if let start = reminder.startsAt {
                     content.body = [Copy.reminder_ticket_start(start), reminder.address].filter { !$0.isEmpty }.joined(separator: " · ")
                     content.userInfo = ["eventId": reminder.eventId]
                 } else if let at = reminder.tomorrowAt {
@@ -220,7 +233,13 @@ final class LocalReminderScheduler: NSObject, ReminderScheduler, RequestNotifier
             }
         } else if info["kind"] as? String == "digest", let digest = info["digestId"] as? String {
             let kind = info["period"] as? String ?? DigestPeriod.companion.WEEKEND.key, angle = info["angle"] as? String ?? ""
+            let trip = info["trip"] as? String, home = info["home"] as? String, saturday = info["saturday"] as? String
             DispatchQueue.main.async {
+                if let trip, let home, let saturday {
+                    PushDelegate.tripPushOpened(kind: kind, digest: digest)
+                    PushDelegate.open(eventId: tripDigestPrefix + [saturday, home, trip].joined(separator: ":"), chat: false)
+                    return
+                }
                 PushDelegate.digestPushOpened(kind: kind, angle: angle)
                 PushDelegate.open(eventId: collectionPrefix + kind + ":" + digest, chat: false)
             }
@@ -235,7 +254,7 @@ final class LocalReminderScheduler: NSObject, ReminderScheduler, RequestNotifier
             let id = request.identifier
             let reason = info["kind"] as? String
                 ?? (id.hasPrefix(chatPrefix) ? "chat" : id.hasPrefix(requestPrefix) ? "request"
-                    : id.hasPrefix(prefix) ? (info["saved"] != nil ? "saved" : "reminder") : nil)
+                    : id.hasPrefix(prefix) ? (info["trip"] != nil ? "trip" : info["saved"] != nil ? "saved" : "reminder") : nil)
             let eventId = info["eventId"] as? String, placeId = info["placeId"] as? String, artistId = info["artistId"] as? String
             // `question`: `threadId` — хто питає.
             let thread = info["kind"] as? String == "question" ? info["threadId"] as? String : nil

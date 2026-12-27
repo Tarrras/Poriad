@@ -152,21 +152,39 @@ def normalize_title(raw) -> str | None:
 
 # Наша назва міста -> як його пишуть джерела (укр., рос., лат.).
 CITY_ALIASES = {
-    "київ": {"київ", "киев", "kyiv", "kiev"},
-    "львів": {"львів", "львов", "lviv"},
-    "харків": {"харків", "харьков", "kharkiv", "kharkov"},
-    "одеса": {"одеса", "одесса", "odesa", "odessa"},
-    "дніпро": {"дніпро", "днепр", "dnipro", "dnepr"},
+    "Київ": {"київ", "киев", "kyiv", "kiev"},
+    "Львів": {"львів", "львов", "lviv"},
+    "Харків": {"харків", "харьков", "kharkiv", "kharkov"},
+    "Одеса": {"одеса", "одесса", "odesa", "odessa"},
+    "Дніпро": {"дніпро", "днепр", "dnipro", "dnepr"},
+    "Вінниця": {"вінниця", "винница", "vinnytsia", "vinnytsya", "vinnitsa"},
+    "Івано-Франківськ": {"івано-франківськ", "ивано-франковск", "ivano-frankivsk", "ivano-frankovsk"},
+    "Чернівці": {"чернівці", "черновцы", "chernivtsi"},
+    "Тернопіль": {"тернопіль", "тернополь", "ternopil", "ternopol"},
+    "Луцьк": {"луцьк", "луцк", "lutsk"},
+    "Рівне": {"рівне", "ровно", "rivne", "rovno"},
+    "Ужгород": {"ужгород", "uzhhorod", "uzhgorod"},
+    "Хмельницький": {"хмельницький", "хмельницкий", "khmelnytskyi", "khmelnytsky", "khmelnitsky", "khmelnitskiy"},
+    "Житомир": {"житомир", "zhytomyr", "zhitomir"},
+    "Полтава": {"полтава", "poltava"},
+    "Черкаси": {"черкаси", "черкассы", "cherkasy"},
 }
+
+# Міста лише для поїздок (`private.trip_cities.trips_only`), назви — літера в літеру як там.
+TRIP_CITIES = ("Вінниця", "Івано-Франківськ", "Чернівці", "Тернопіль", "Луцьк", "Рівне", "Ужгород",
+               "Хмельницький", "Житомир", "Полтава", "Черкаси")
 
 
 def canonical_city(raw: str) -> str:
     """Місто з розмітки джерела в нашому написанні, якщо воно відоме («Lviv» → «Львів»);
     інакше текст як є. Окреме слово, а не входження: «Lviv, Ukraine» — так, «Київська область» — ні."""
-    words = set(re.findall(r"[^\W\d_]+", clean_text(raw).casefold()))
+    text = clean_text(raw).casefold()
+    words = set(re.findall(r"[^\W\d_]+", text))                        # «Київ-Центр» — Київ
+    # Для міст поїздок дефіс — частина слова: «Переяслав-Хмельницький» — не Хмельницький.
+    whole = set(re.findall(r"[^\W\d_]+(?:-[^\W\d_]+)*", text))
     for ours, names in CITY_ALIASES.items():
-        if words & names:
-            return ours.capitalize()
+        if names & (whole if ours in TRIP_CITIES else words):
+            return ours
     return clean_text(raw)
 
 

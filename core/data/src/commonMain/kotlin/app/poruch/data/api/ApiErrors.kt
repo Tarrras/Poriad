@@ -82,6 +82,8 @@ private val SERVER_ERRORS: Map<String, AppError> = mapOf(
     "INVALID_MEET_NOTE" to AppError.InvalidDraft(listOf(DraftField.DESCRIPTION)),
     "FOLLOW_UNAVAILABLE" to AppError.Rejected,
     "INVALID_FOLLOW" to AppError.Rejected,
+    // Місто поза списком поїздок — звичайна відповідь, а не баг для звіту.
+    "INVALID_CITY" to AppError.Rejected,
     "TOO_MANY_FOLLOWS" to AppError.Rejected
 )
 

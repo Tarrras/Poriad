@@ -1517,6 +1517,65 @@ enum PoruchIcons {
         }
     )
 
+    /// Потяг збоку на колії: поїздка в інше місто.
+    static let train = PoruchGlyph(
+        stroke: { path, s in
+            path.move(to: point(3.5, 6, s))
+            path.addLine(to: point(11, 6, s))
+            path.addCurve(to: point(21, 13, s), control1: point(17.6, 6, s), control2: point(21, 9.1, s))
+            path.addCurve(to: point(19, 15, s), control1: point(21, 14.1, s), control2: point(20.1, 15, s))
+            path.addLine(to: point(3.5, 15, s))
+            path.closeSubpath()
+            path.move(to: point(3.5, 11, s))
+            path.addLine(to: point(20.5, 11, s))
+            path.move(to: point(8.3, 6, s))
+            path.addLine(to: point(8.3, 11, s))
+            path.move(to: point(13.2, 6.2, s))
+            path.addLine(to: point(13.2, 11, s))
+            path.move(to: point(3.5, 19, s))
+            path.addLine(to: point(20.5, 19, s))
+        }
+    )
+
+    /// Пішохід: час на місто.
+    static let walk = PoruchGlyph(
+        stroke: { path, s in
+            path.move(to: point(11.8, 4.5, s))
+            path.addCurve(to: point(13, 3.3, s), control1: point(11.8, 3.837, s), control2: point(12.337, 3.3, s))
+            path.addCurve(to: point(14.2, 4.5, s), control1: point(13.663, 3.3, s), control2: point(14.2, 3.837, s))
+            path.addCurve(to: point(13, 5.7, s), control1: point(14.2, 5.163, s), control2: point(13.663, 5.7, s))
+            path.addCurve(to: point(11.8, 4.5, s), control1: point(12.337, 5.7, s), control2: point(11.8, 5.163, s))
+            path.closeSubpath()
+            path.move(to: point(7, 21, s))
+            path.addLine(to: point(10, 17, s))
+            path.move(to: point(16, 21, s))
+            path.addLine(to: point(14, 17, s))
+            path.addLine(to: point(11, 14, s))
+            path.addLine(to: point(12, 8.5, s))
+            path.move(to: point(6, 12.5, s))
+            path.addLine(to: point(8, 9.5, s))
+            path.addLine(to: point(12, 8.5, s))
+            path.addLine(to: point(15, 11.5, s))
+            path.addLine(to: point(18, 12.5, s))
+        }
+    )
+
+    /// Стрілка з рамки: відкриється інший сайт.
+    static let external = PoruchGlyph(
+        stroke: { path, s in
+            path.move(to: point(11.5, 6, s))
+            path.addLine(to: point(4.5, 6, s))
+            path.addLine(to: point(4.5, 19.5, s))
+            path.addLine(to: point(18, 19.5, s))
+            path.addLine(to: point(18, 12.5, s))
+            path.move(to: point(11, 13, s))
+            path.addLine(to: point(20, 4, s))
+            path.move(to: point(14.5, 4, s))
+            path.addLine(to: point(20, 4, s))
+            path.addLine(to: point(20, 9.5, s))
+        }
+    )
+
     /// Фотоапарат: обкладинка події.
     static let camera = PoruchGlyph(
         stroke: { path, s in

@@ -15,7 +15,7 @@ level up in [docs/](..), e.g. [design-system.md](../design-system.md), [analytic
 | --- | --- |
 | [App/](../../iosApp/Poruch/App) | `PoruchApplication` (`@main`), `RootView` (tab bar, four `NavigationStack`s, root sheets), `AppModel` (bridge to the Kotlin store), `RootScreenModel`, `KeychainSessionStore`, `Copy` (generated strings), `Wording` (`AppNotice`/`AppError` → text). |
 | [DesignSystem/](../../iosApp/Poruch/DesignSystem) | Tokens (`Palette`, `PoruchFont`, `Space`, `Corner`, `Elevation`, `Motion`), ticket shapes, buttons, chips, fields, rows, cards, banners, coach marks, generated icons, date/price formatting helpers. |
-| [Features/](../../iosApp/Poruch/Features) | One folder per area: `Home`, `Discovery` (map tab), `Detail` (event, chat, media), `Editor`, `MyEvents`, `Wallet` (tickets), `Account` (auth, profile, follows, places), `Artist`, `Onboarding`. |
+| [Features/](../../iosApp/Poruch/Features) | One folder per area: `Home`, `Discovery` (map tab), `Detail` (event, chat, media), `Editor`, `MyEvents`, `Wallet` (tickets), `Account` (auth, profile, follows, places), `Artist`, `Trips` («Куди завгодно»), `Onboarding`. |
 | [Platform/](../../iosApp/Poruch/Platform) | Wrappers over OS services: push and local notifications, MapLibre map and snapshots, location, image cache, calendar/share/maps hand-off, Apple/Google sign-in, `onSettled` debounce. |
 
 Generated files — edit the generator, not the output:
@@ -184,6 +184,10 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
   price shows where tickets come from (`badge`), otherwise the state hint (`seatsSummary`), as on Android.
   `similarRail` («Схоже цими днями») draws `GridTicketFace`, shared with the city grid, with price and source and a calmer, tinted stub (`priced`). Each
   ticket's zoom id includes the opened event, since one event can be in the rails of several stacked cards.
+- **«Куди завгодно» on Home** (`HomeTrip.swift`): between «Ваше» and the genres, one button to the list on the card's
+  weekend. `ScrollView` does not anchor the position, so `HomeTripSlot` shows a late card only when the page is at the
+  very top or its slot is below the visible area, and otherwise waits for one of the two; once shown, scrolling never
+  removes it.
 - **Home** (`HomeWorlds.swift`): two worlds. Both big counts are `BigCount`: the number shares its baseline with the
   caption's last line, and each caption line is its own `Text` in a frame one line high (0.98 / 1.02 of the size, as in
   the preview), since iOS 17 cannot set line height below the font's own. «Афіша» is the day panel (`dayChips`, `day`, `dayCount` from the core)
@@ -202,7 +206,10 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
 - **My Events** ([MineLive.swift](../../iosApp/Poruch/Features/MyEvents/MineLive.swift)): the nearest event is a big
   panel (violet if you go, blue if you organize, with `MyEventsScreenState.queueOf` for queue seats and the first join
   request), the rest are stub rows, past ones are cards with one action, wallet tickets are a stack that spreads on
-  touch.
+  touch. The title, the saved trips and the chips are the top of the same `ScrollView` as the list, so they scroll away
+  with it. If the tab changes when they have all scrolled away (`ticketAdded`, `showOrganizing`), the screen returns to the
+  top, as on Android; while any part of them is visible, it stays where it is. Saved trips (`RootScreenModel.savedTrips`, by
+  departure) sit above the chips on every tab: one takes the full width, several are a horizontal strip.
 - **Organizer detail** ([OrgDetail.swift](../../iosApp/Poruch/Features/Detail/OrgDetail.swift)): when
   `DetailScreenState.organizer` and the event is not a listing, `EventDetailView` shows `orgSections` instead of the
   guest sections: the hall (`HallSeats` from `seats`: via Poriad = paint + initial, or a person glyph when the name
@@ -244,6 +251,42 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
   does not close by itself: the last step is «Готово» with «Далі». The new-password sheet is held by local state, so
   it stays open after saving and prints its own «Готово» ticket.
 
+### «Куди завгодно» (`Features/Trips`)
+
+Weekend trips by direct train ([domain.md](domain.md) "Weekend trips"). `TripsRoute(source, saturday)` is the list,
+`TripRoute(home, eventId, source)` one trip; `.tripDestinations(app:path:)` registers both on the home, «Мої» and profile stacks (the profile one for «Поїхати» in `FollowsView`).
+The screen models only forward to the shared `TripsPresenter` / `TripPresenter`; what each state means is in
+[android-features.md](android-features.md) (`trip`), and the two apps show the same thing.
+
+- **List.** `TripTicket` keeps its stub at 72 pt, because the words need the width; at accessibility sizes the stub moves to
+  the bottom (`Ticket(vertical: true)`), or long words would break by letters. The header is pinned, so its text stops growing
+  at `accessibility2`. A tap on a map dot selects the city and calls `scrollTo` *without* an anchor, which moves the list only
+  when the ticket is not fully visible. The city is the `id` of its ticket; the map has an `id` of its own.
+- **Map.** `TripMapView` draws `TripMap` in a `Canvas`. Swift gets no Kotlin default arguments, so `captions` takes the
+  measured label sizes, the dots, the empty cities and the route; a null box means the label is not drawn. `Canvas` cannot
+  stroke letters: the halo is the same label drawn twelve times around in the land colour, clipped to the land. The route
+  and the chosen dot animate through `Animatable`; a new city is a new view identity, so its route starts from zero.
+  VoiceOver skips the map, the tickets say everything it shows.
+- **Trip.** `canBuy` says whether a broken trip still offers anything and `SavedTrip.stands` whether it still reminds; do not
+  test `broken` for that. «Не знайшли в продажу» is a neutral note, not a danger one.
+  A UZ address is opened only after `app.tripLink` has returned it. `scrolled` and `passed` are flags from
+  `onGeometryChange`, not offsets, so scrolling does not re-render the screen. At accessibility sizes the poster stands above the
+  event's words, sums go under their labels, and a chip wider than the row shrinks its words.
+- **«Купити квиток»** is the event card's own «Квитки» sheet: `TicketsSheet` and `YourTickets` (`DetailListing.swift`) with
+  `from=trip`. `TripTickets` owns a `DetailScreenModel` exactly while the sheet is needed, because the opened event has one
+  shared slot and an event card pushed from here needs it. So each opening counts one `event_view`. If the screen goes away
+  while the sellers load, the sheet never appears; if they are gone, the event card opens; a failed load shows its reason.
+  An empty `event_details` answer is a failure too («Подія недоступна»). The root notice and the screen's own never show
+  the same text twice: `TripTickets` raises its notice only when the root one says something else.
+  «Купили квиток?» is deliberately not asked here: a saved trip has its own reminders.
+- **Time and dates** come from `Wording.swift` (`tripClock`, `tripMoment`, `tripTimes`, `tripWeekend`, `tripRemind`), always in
+  `TripRules.zoneId`. They glue a day with its hour and a number with its month with `U+00A0`; a range of days also has word joiners
+  (`U+2060`) around the dash, where iOS would break the line.
+- **Reminder promise.** `.readsPermission` reads the permission on appearance, on return to the app (the system question
+  included) and after a save. «Нагадаємо в …» needs `.authorized`; provisional permission delivers silently and promises nothing.
+  Only the line under «Зберегти поїздку» about the sale day also shows while the question is still ahead, because
+  saving asks it.
+
 ### Onboarding with roles
 
 `OnboardingView` takes its path from the core: `OnboardingFlow.steps(purpose, canFollow, askPush)`. «Що вас сюди
@@ -278,7 +321,8 @@ the system's own scroll to the field wins).
 `LocalReminderScheduler.shared` implements the Kotlin `ReminderScheduler`, `RequestNotifier` and
 `ChatNotifier`; Kotlin decides what and when, Swift only talks to `UNUserNotificationCenter`. It holds no UI
 references. It is also the centre's delegate (set in `didFinishLaunching`, otherwise a launch tap is lost; without a
-delegate iOS shows no foreground banners). Identifiers: `poruch.event.<id>`, `poruch.chat.<id>`,
+delegate iOS shows no foreground banners). Identifiers: `poruch.event.<id>` (`<id>` may carry a `ReminderRules` prefix:
+`trip:` and `trip-sale:` open the trip, or the event card when the trip is no longer saved), `poruch.chat.<id>`,
 `poruch.request.<id>`, `poruch.digest.<id>` (bare `poruch.digest` from old versions is cleared by prefix). The
 last plan is cached and re-applied by `reschedule()` when permission appears, because iOS drops requests
 without permission. First launch asks for *provisional* permission (no prompt); the real prompt comes from the
@@ -287,7 +331,10 @@ first follow or first save. Provisional permission does not count as consent for
 push step already asked.
 `PushDelegate` (the `UIApplicationDelegate`) is created before `AppModel`: the APNs token and a cold-start tap
 are buffered in statics until `PushDelegate.app` / `PushDelegate.openEvent` are set by the root. Tokens are
-registered only with permission. The Apple-silicon simulator receives real APNs tokens.
+registered only with permission. The Apple-silicon simulator receives real APNs tokens, but they are 60 bytes long and
+`touch_device` takes only 32: a server digest reaches a real iPhone only. A digest about a trip (angle `trip`) goes through
+`openEvent` with `tripDigestPrefix` (`trip-push:<saturday>:<home>:<event id>`): the root puts `TripsRoute` under `TripRoute`,
+both with source `push`, and «Куди ще поїхати» dismisses to that list.
 
 **Maps** ([EventMap.swift](../../iosApp/Poruch/Platform/EventMap.swift)). MapLibre (`MLNMapView` in a
 `UIViewRepresentable`) with a style generated in Kotlin from palette tokens (`poruchMapStyle`); tiles and glyphs

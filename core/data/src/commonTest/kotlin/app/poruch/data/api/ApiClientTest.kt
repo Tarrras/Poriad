@@ -94,6 +94,7 @@ class ApiClientTest {
         assertEquals(AppError.CapacityBelowAttendance, error("CAPACITY_BELOW_ATTENDANCE"))
         assertEquals(AppError.EventFull, error("EVENT_FULL"))
         assertEquals(AppError.TooManyAttempts, error("TOO_MANY_MOVES"))
+        assertEquals(AppError.Rejected, error("INVALID_CITY"))
         assertEquals(AppError.InvalidDraft(listOf(DraftField.DESCRIPTION)), error("INVALID_DESCRIPTION"))
         assertEquals(AppError.SessionRequired, error("AUTH_REQUIRED", 403))
         // Слова «blocked» чи «capacity» деінде в тексті — не блокування й не заповнена подія.

@@ -1,9 +1,31 @@
 import SwiftUI
 import Shared
 
-extension EventDetailView {
+/// Вміст шторки «Квитки» — у картці події й у поїздці. [from] — звідки йдуть до продавця; [leave] закриває шторку й робить
+/// крок після неї.
+struct TicketsSheet: View {
+    let event: Event
+    let view: DetailScreenState
+    let actions: EventActionsModel
+    var from = "sellers"
+    let leave: (@escaping () -> Void) -> Void
+    let addTicket: () -> Void
+    @Environment(\.appModel) private var appModel
+
+    var body: some View {
+        if !view.myTickets.isEmpty {
+            YourTickets(tickets: view.myTickets) { id in leave { appModel?.root.shownTicket = TicketRoute(id: id) } }
+        }
+        if let listing = view.listing { sellers(listing) }
+        if view.canAddTicket {
+            CardRows {
+                CardRow(glyph: PoruchIcons.ticket, title: Copy.wallet_have, subtitle: Copy.wallet_have_hint, action: { leave(addTicket) })
+            }
+        }
+    }
+
     /// Продавці з цінами; скасованій чи знятій — де повертають квиток.
-    @ViewBuilder func sellers(_ event: Event, _ listing: Listing, _ view: DetailScreenState) -> some View {
+    @ViewBuilder private func sellers(_ listing: Listing) -> some View {
         let refund = view.refundable || listing.isWithdrawn
         let sellers = refund ? listing.sellers : listing.sellers.filter { $0.live }
         if refund, !sellers.isEmpty {
@@ -18,7 +40,7 @@ extension EventDetailView {
         } else if !sellers.isEmpty {
             VStack(spacing: 10) {
                 ForEach(Array(sellers.enumerated()), id: \.offset) { _, offer in
-                    Button { actions.openSeller(offer, of: event, from: "sellers") } label: { SellerTicket(offer: offer, event: event) }
+                    Button { actions.openSeller(offer, of: event, from: from) } label: { SellerTicket(offer: offer, event: event) }
                         .buttonStyle(PressableStyle())
                 }
             }
@@ -27,17 +49,23 @@ extension EventDetailView {
             Text(checkedText(checked)).font(PoruchFont.caption).foregroundStyle(Palette.inkTertiary)
         }
     }
+}
 
-    func yourTickets(_ tickets: [WalletTicket]) -> some View {
+struct YourTickets: View {
+    let tickets: [WalletTicket]
+    let open: (String) -> Void
+    var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
             SectionHeader(title: tickets.count == 1 ? Copy.wallet_yours_one : Copy.wallet_yours)
             ForEach(tickets, id: \.id) { ticket in
-                Button { leaveSheet { model.root.shownTicket = TicketRoute(id: ticket.id) } } label: { WalletTicketCard(ticket: ticket) }
+                Button { open(ticket.id) } label: { WalletTicketCard(ticket: ticket) }
                     .buttonStyle(PressableStyle())
             }
         }
     }
+}
 
+extension EventDetailView {
     func boughtCard(_ event: Event, _ view: DetailScreenState) -> some View {
         VStack(alignment: .leading, spacing: Space.md) {
             HStack(alignment: .top, spacing: Space.sm) {

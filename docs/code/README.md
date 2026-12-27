@@ -4,6 +4,7 @@ English notes on how the code is put together. They replace the long explanatory
 to live in the sources: code keeps only the comments whose removal could lead someone to break it
 (ordering and concurrency invariants, platform workarounds, privacy rules, `ponytail:` markers).
 Product docs, specs and audits stay in [`docs/`](../) (mostly Ukrainian).
+Weekend trips («Куди завгодно») have one Ukrainian page for rules, data and rollout: [trips.md](../trips.md).
 
 | Doc | Covers |
 | --- | --- |

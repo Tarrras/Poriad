@@ -1,7 +1,8 @@
 -- Запускати адміністратором бази. Усе відкочується. Радар артистів (20261113120000, docs/artist-radar.md): перевірки
 -- `set_radar`, «нове» від появи артиста в списку пристрою, лише місто пристрою, раз на добу, пристрій з акаунтом мовчить,
 -- пуш акаунту лише про його місто (і без фільтра, коли міста не знаємо), «Ваші артисти», «Кого слухаєте?», забуття й
--- чистка за 120 днів.
+-- чистка за 120 днів. «Поїхати» (20261225140000): міста лише для поїздок в `elsewhere`, поїздка на найближчі вихідні,
+-- що складаються.
 begin;
 
 -- Ізоляція: справжні пристрої й підписки на базі обробило б зведення. Усе відкотиться.
@@ -57,7 +58,8 @@ begin
  begin perform public.set_radar(current_setting('test.g'),'ios','Київ',array(select gen_random_uuid() from generate_series(1,201))); raise exception '201 accepted';
  exception when sqlstate '22023' then assert sqlerrm='INVALID_ARTISTS'; end;
  assert has_function_privilege('anon','public.set_radar(text,text,text,uuid[])','execute'),'guest can set radar';
- assert has_function_privilege('anon','public.artist_radar(uuid[],text)','execute'),'guest can read radar';
+ assert has_function_privilege('anon','public.artist_radar(uuid[],text,text)','execute'),'guest can read radar';
+ assert to_regprocedure('public.artist_radar(uuid[],text)') is null,'one signature: PostgREST must not have to choose';
  assert not has_function_privilege('anon','private.notify_radar_devices()','execute'),'guest cannot push';
 
  -- Гість у Києві стежить за Іксом; невідомий id відкинуто.
@@ -151,6 +153,81 @@ begin
  update private.radar_devices set updated_at=now()-interval '121 days' where token=current_setting('test.h');
  perform private.notify_radar_devices();
  assert not exists (select 1 from private.radar_devices where token=current_setting('test.h')),'120 days cleanup';
+end $$;
+
+-- ---- «Поїхати». Субота — не ближче за тиждень; розклад свій, щоб не залежати від того, що нині в базі.
+create function pg_temp.sat(p_week integer default 0) returns date language sql stable as $$
+ select d + ((13 - extract(isodow from d)::integer) % 7) + 7 + 7 * p_week from (select (now() at time zone 'Europe/Kyiv')::date as d) x $$;
+create function pg_temp.at(p_day date, p_time time) returns timestamptz language sql stable as $$
+ select (p_day + p_time) at time zone 'Europe/Kyiv' $$;
+insert into public.artists(name,key,kind,source) values ('Радар Луцьк','радар луцьк','group','manual'),
+ ('Радар Пара','радар пара','group','manual');
+select set_config('test.l',(select id::text from public.artists where key='радар луцьк'),true),
+ set_config('test.p',(select id::text from public.artists where key='радар пара'),true);
+select pg_temp.ev('lutsk','l','Луцьк','Луцький вечір',pg_temp.at(pg_temp.sat(),'19:00')-now());
+select pg_temp.ev('wed','p','Львів','Пара в середу',pg_temp.at(pg_temp.sat()-3,'19:00')-now());
+select pg_temp.ev('notrain','p','Одеса','Пара без потяга',pg_temp.at(pg_temp.sat()-7,'19:00')-now());
+select pg_temp.ev('satur','p','Львів','Пара в суботу',pg_temp.at(pg_temp.sat(),'19:00')-now());
+select pg_temp.ev('later','p','Львів','Пара пізніше',pg_temp.at(pg_temp.sat(1),'19:00')-now());
+update public.events set trip=0 where source_id=(select id from public.event_sources where slug='test_radar');
+
+delete from private.train_runs where from_city in ('Київ','Львів','Одеса','Луцьк') and to_city in ('Київ','Львів','Одеса','Луцьк');
+insert into private.train_routes(from_city,to_city,loaded_at,runs)
+select a,b,now(),1 from (values ('Київ','Львів'),('Львів','Київ')) v(a,b)
+on conflict (from_city,to_city) do update set loaded_at=excluded.loaded_at, skipped=0;
+insert into private.train_runs(from_city,to_city,departs_at,arrives_at,number,fast)
+select x.a,x.b,pg_temp.at(pg_temp.sat(w)+x.d1,x.t1),pg_temp.at(pg_temp.sat(w)+x.d2,x.t2),'1',false
+from generate_series(0,1) w cross join (values ('Київ','Львів',0,time '08:37',0,time '15:35'),
+ ('Львів','Київ',0,time '23:30',1,time '06:08')) x(a,b,d1,t1,d2,t2);
+
+do $$
+declare r jsonb; l jsonb; p jsonb; v_ids uuid[] := array[current_setting('test.l')::uuid, current_setting('test.p')::uuid];
+begin
+ assert (select link_only from public.events where id=current_setting('test.lutsk')::uuid),'Lutsk is a trip-only city';
+ assert not exists (select 1 from private.radar_events(v_ids) x where x.city='Луцьк'),'pushes and «next» do not see Lutsk';
+ assert not exists (select 1 from jsonb_array_elements(public.popular_artists(null,60)) x where x->>'id'=current_setting('test.l')),
+  'picker does not see Lutsk';
+
+ r := public.artist_radar(v_ids,'Київ','Київ');
+ l := (select x from jsonb_array_elements(r) x where x->>'id'=current_setting('test.l'));
+ p := (select x from jsonb_array_elements(r) x where x->>'id'=current_setting('test.p'));
+ assert l->'elsewhere'->0->>'city'='Луцьк','elsewhere shows a trip-only city: '||l::text;
+ assert not l ? 'trip','no trains to Lutsk — no trip: '||l::text;
+ -- Відбір 0 поїздці не заважає; середа й вихідні без потяга пропускаються, з двох вихідних — ближчі.
+ assert p->'trip'->>'id'=current_setting('test.satur') and p->'trip'->>'city'='Львів'
+  and (p->'trip'->>'starts_at')::timestamptz=pg_temp.at(pg_temp.sat(),'19:00'),'nearest weekend that makes a trip: '||p::text;
+ assert public.trip('Київ',(p->'trip'->>'id')::uuid)->'event'->>'id'=current_setting('test.satur'),'the opened trip is the same one';
+
+ -- Старий виклик із двома аргументами; дім невідомий чи поза 16 містами — без поїздки й без помилки.
+ assert (select bool_and(not x ? 'trip') from jsonb_array_elements(public.artist_radar(v_ids,'Київ')) x),'two arguments';
+ assert public.artist_radar(v_ids,'Київ')->0->>'id' is not null,'two arguments still answer';
+ assert (select bool_and(not x ? 'trip') from jsonb_array_elements(public.artist_radar(v_ids,'Київ','Суми')) x),'unknown home';
+end $$;
+
+-- Подія «лише за посиланням» поза містом поїздок і подія організатора «за посиланням» у ньому лишаються прихованими.
+insert into public.artists(name,key,kind,source) values ('Радар Тінь','радар тінь','group','manual');
+select set_config('test.s',(select id::text from public.artists where key='радар тінь'),true);
+select pg_temp.ev('hidden','s','Одеса','Прихована в Одесі',pg_temp.at(pg_temp.sat(),'19:00')-now());
+update public.events set link_only=true where id=current_setting('test.hidden')::uuid;
+insert into public.events(id,organizer_id,title,description,category,city,address,latitude,longitude,starts_at,ends_at,
+  time_zone,capacity,link_only)
+select gen_random_uuid(),current_setting('test.u')::uuid,'Своє в Луцьку','Опис тестової події','music','Луцьк','Buoy',-41.1,-31.1,
+  pg_temp.at(pg_temp.sat(),'19:00'),pg_temp.at(pg_temp.sat(),'21:00'),'Europe/Kyiv',10,true;
+insert into public.event_artists(event_id,artist_id,role,position,how,confidence)
+select id,current_setting('test.s')::uuid,'headliner',0,'rules',0.9 from public.events where title='Своє в Луцьку';
+do $$
+declare r jsonb;
+begin
+ assert (select count(*) from public.events e join public.event_artists a on a.event_id=e.id
+   where a.artist_id=current_setting('test.s')::uuid and e.link_only and e.status='published')=2,'both are by link';
+ r := public.artist_radar(array[current_setting('test.s')::uuid],'Київ','Київ')->0;
+ assert not r ? 'elsewhere' and not r ? 'trip','by-link events stay private: '||r::text;
+end $$;
+
+-- Виступає і вдома — кнопки нема, хоч яка з двох дат раніше.
+select pg_temp.ev('athome','p','Київ','Пара вдома',pg_temp.at(pg_temp.sat(2),'19:00')-now());
+do $$ begin
+ assert not public.artist_radar(array[current_setting('test.p')::uuid],'Київ','Київ')->0 ? 'trip','plays at home too';
 end $$;
 
 rollback;

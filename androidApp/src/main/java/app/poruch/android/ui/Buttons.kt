@@ -121,7 +121,7 @@ fun GhostButton(
         verticalAlignment = Alignment.CenterVertically
     ) {
         icon?.let { Icon(it, null, Modifier.size(18.dp), tint = color) }
-        Text(text, style = MaterialTheme.typography.labelLarge, color = color)
+        Text(text, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge, color = color)
         trailingIcon?.let { Icon(it, null, Modifier.size(14.dp), tint = color) }
     }
 }

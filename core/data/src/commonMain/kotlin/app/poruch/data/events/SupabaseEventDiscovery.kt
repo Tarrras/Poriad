@@ -125,12 +125,15 @@ internal class SupabaseEventDiscovery(
         }.also { PoruchLog.d("discovery") { "${it.size} events of artist ${artistId.shortId()}" } }
     }
 
-    override suspend fun artistRadar(ids: List<String>, city: String?): List<ArtistRadar> {
+    override suspend fun artistRadar(ids: List<String>, city: String?, home: String?): List<ArtistRadar> {
         if (ids.isEmpty()) return emptyList()
-        val response = readIfPresent("artist_radar", buildJsonObject {
+        suspend fun ask(from: String?) = readIfPresent("artist_radar", buildJsonObject {
             putJsonArray("p_ids") { ids.forEach { add(it) } }
             put("p_city", city?.let(::JsonPrimitive) ?: JsonNull)
-        }) ?: return emptyList()
+            if (from != null) put("p_home", from)
+        })
+        // Сервер без 20261225140000 параметра `p_home` не знає: радар старший за поїздки й без них не зникає.
+        val response = ask(home) ?: home?.let { ask(null) } ?: return emptyList()
         return withContext(compute) { rpc.json.decodeFromJsonElement<List<ArtistRadarDto>>(response).map { it.domain() } }
     }
 

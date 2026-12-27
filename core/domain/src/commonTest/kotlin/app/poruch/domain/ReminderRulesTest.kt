@@ -121,4 +121,71 @@ class ReminderRulesTest {
         assertEquals("19:00", reminder.tomorrowAt)
         assertTrue(plan(listOf(joined, concert), user = null).isEmpty())
     }
+
+    private fun at(iso: String) = Instant.parse(iso).toEpochMilliseconds()
+
+    @Test fun aSavedTripSaysWhenItWillRemind() {
+        val before = Instant.parse("2027-01-01T00:00:00Z")
+        assertEquals(at("2027-01-08T16:00:00Z"), ReminderRules.tripEve(saved(), true, before))
+        assertNull(ReminderRules.tripEve(saved(), false, before))
+        assertNull(ReminderRules.tripEve(saved(), true, Instant.parse("2027-01-08T16:00:00Z")))
+        assertNull(ReminderRules.tripEve(saved(state = TripState.MOVED), true, before))
+        assertNull(ReminderRules.tripEve(saved().copy(savedAt = "2027-01-08T16:30:00Z"), true, before))
+    }
+
+    @Test fun onlyATripThatRemindsSilencesTheEvent() {
+        assertTrue(ReminderRules.tripCovers(saved()))
+        assertTrue(ReminderRules.tripCovers(saved(state = TripState.UNKNOWN)))
+        assertTrue(ReminderRules.tripCovers(saved(state = TripState.OFF_SALE)))
+        assertFalse(ReminderRules.tripCovers(saved(state = TripState.CANCELLED)))
+        assertFalse(ReminderRules.tripCovers(saved(state = TripState.POSTPONED)))
+        assertFalse(ReminderRules.tripCovers(saved().copy(savedAt = "2027-01-08T16:30:00Z")), "напередодні вже минуло")
+    }
+
+    @Test fun trips_eve() {
+        val reminder = ReminderRules.trips(listOf(saved()), true, now).single()
+        assertEquals("trip:e", reminder.eventId)
+        assertEquals(at("2027-01-08T16:00:00Z"), reminder.fireAtEpochMillis)
+        assertEquals("до Львова", reminder.tripTo)
+        assertEquals("08:37", reminder.tomorrowAt)
+        assertEquals("19:30", reminder.startsAt)
+        assertNull(reminder.eventDay)
+    }
+
+    @Test fun trips_eve_friday_night() {
+        val night = trip(out = run("2027-01-08T20:34:00Z", "2027-01-09T04:00:00Z"))
+        val reminder = ReminderRules.trips(listOf(saved(night)), true, now).single()
+        assertEquals(at("2027-01-07T16:00:00Z"), reminder.fireAtEpochMillis)
+        assertEquals("у суботу", reminder.eventDay)
+        val sunday = trip(startsAt = "2027-01-10T10:00:00Z")
+        assertEquals("у неділю", ReminderRules.trips(listOf(saved(sunday)), true, now).single().eventDay)
+    }
+
+    @Test fun trips_sale() {
+        val closed = trip(
+            out = run("2027-01-09T06:37:00Z", "2027-01-09T13:35:00Z", saleFrom = "2026-12-27"),
+            back = run("2027-01-09T21:30:00Z", "2027-01-10T04:08:00Z", saleFrom = "2026-12-28")
+        )
+        val before = Instant.parse("2026-12-20T12:00:00Z")
+        val sale = ReminderRules.trips(listOf(saved(closed)), true, before).single { it.eventId == "trip-sale:e" }
+        assertEquals(at("2026-12-28T07:00:00Z"), sale.fireAtEpochMillis)
+        assertEquals("до Львова", sale.tripTo)
+        assertNull(sale.tomorrowAt)
+        assertNull(sale.startsAt)
+        val after = ReminderRules.trips(listOf(saved(closed)), true, Instant.parse("2026-12-28T07:00:00Z"))
+        assertEquals(listOf("trip:e"), after.map { it.eventId })
+        for (state in listOf(TripState.UNKNOWN, TripState.OFF_SALE))
+            assertEquals(2, ReminderRules.trips(listOf(saved(closed, state)), true, before).size, state.name)
+        for (state in TripState.entries - TripState.OK - TripState.UNKNOWN - TripState.OFF_SALE)
+            assertEquals(emptyList(), ReminderRules.trips(listOf(saved(closed, state)), true, before), state.name)
+        assertEquals(emptyList(), ReminderRules.trips(listOf(saved(closed)), false, before))
+    }
+
+    @Test fun aTripReplacesTheUsualReminders() {
+        val tomorrow = event("concert", "2026-09-17T16:00:00Z", room = false)
+        val tonight = event("tonight", "2026-09-15T18:00:00Z", room = false)
+        val ids = listOf("concert", "tonight")
+        assertEquals(2, plan(listOf(tomorrow, tonight), saved = ids).size)
+        assertTrue(ReminderRules.plan(listOf(tomorrow, tonight), ids, me, true, now, kyiv, trips = ids.toSet()).isEmpty())
+    }
 }

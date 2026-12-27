@@ -29,7 +29,9 @@ extension EventDetailView {
             if let code = event.activePromo(now: nowInstant()) {
                 PromoTicket(event: event, code: code) { model.app.promoCopied(eventId: event.id) }.id(event.id)
             }
-            if !view.myTickets.isEmpty, !(view.guestBar is DetailBarOwnTicket) { yourTickets(view.myTickets) }
+            if !view.myTickets.isEmpty, !(view.guestBar is DetailBarOwnTicket) {
+                YourTickets(tickets: view.myTickets) { model.root.shownTicket = TicketRoute(id: $0) }
+            }
             if let rail = view.similar {
                 similarRail(rail, genre: event.category, instead: event.isCalledOff).padding(.top, 18)
             }

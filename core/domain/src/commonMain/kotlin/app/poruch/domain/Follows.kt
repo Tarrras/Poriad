@@ -111,7 +111,8 @@ object FollowRules {
         )
     }
 
-    fun canFollowPlace(event: Event) = event.placeId != null
+    /** Новини закладу беруться з афіші, а вона є лише в [HomeLocation.covered]: деінде «Стежити» обіцяло б те, чого не буде. */
+    fun canFollowPlace(event: Event) = event.placeId != null && HomeLocation.covered.any { it.city == event.city }
 
     fun canFollowOrganizer(profile: Profile, isMe: Boolean) = !isMe && profile.organized > 0
 

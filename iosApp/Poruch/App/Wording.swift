@@ -134,3 +134,115 @@ extension PostMood {
         }
     }
 }
+
+// MARK: - «Куди завгодно»
+
+// Час потяга й події поїздки — завжди в поясі `TripRules.zoneId`, хоч де телефон. День з годиною й число з місяцем
+// склеєні нерозривним пробілом: на вузькому екрані час не йде на інший рядок сам.
+
+private func tripFormat(_ date: Date, _ pattern: String) -> String {
+    formatter(zone: TripRules.shared.zoneId, pattern).string(from: date)
+}
+
+private func tripDay(_ day: String) -> Date? { formatter(zone: TripRules.shared.zoneId, "yyyy-MM-dd").date(from: day) }
+
+/// «19:30».
+func tripClock(_ raw: String) -> String { parseEventDate(raw).map { tripFormat($0, "HH:mm") } ?? raw }
+
+/// «сб 19:30».
+func tripMoment(_ raw: String) -> String { parseEventDate(raw).map { tripFormat($0, "EE\u{a0}HH:mm") } ?? raw }
+
+/// Новий час перенесеної події: «сб 9 січня о 18:00».
+func tripWhen(_ raw: String) -> String { parseEventDate(raw).map { tripFormat($0, "EE\u{a0}d\u{a0}MMMM 'о'\u{a0}HH:mm") } ?? raw }
+
+/// Година, а не в день [after] — з днем: «15:35», «нд 14:00».
+private func tripClock(_ raw: String, after: String) -> String {
+    guard let from = parseEventDate(after), let to = parseEventDate(raw),
+          calendar(zone: TripRules.shared.zoneId).isDate(from, inSameDayAs: to) else { return tripMoment(raw) }
+    return tripClock(raw)
+}
+
+/// Виїзд і прибуття: «сб 08:37» і «15:35», через північ — «пт 22:12» і «сб 06:44».
+func tripTimes(_ run: TripRun) -> (departs: String, arrives: String) {
+    (tripMoment(run.departsAt), tripClock(run.arrivesAt, after: run.departsAt))
+}
+
+/// Година події, а не в день прибуття потяга — з днем.
+func tripEventTime(_ trip: Trip) -> String { tripClock(trip.event.startsAt, after: trip.out.arrivesAt) }
+
+/// «9–10 січня» за суботою «2027-01-09», [short] — «9–10 січ», через місяць — «31 жовтня – 1 листопада».
+func tripWeekend(_ saturday: String, short: Bool = false) -> String {
+    guard let from = tripDay(saturday),
+          let to = calendar(zone: TripRules.shared.zoneId).date(byAdding: .day, value: 1, to: from) else { return saturday }
+    // Не `MMM`: воно дає «січ.» із крапкою.
+    func month(_ day: Date) -> String { let word = tripFormat(day, "MMMM"); return short ? String(word.prefix(3)) : word }
+    let (first, last) = (month(from), month(to))
+    let end = "\(tripFormat(to, "d"))\u{a0}\(last)"
+    // Склейки навколо тире: «9–» не лишається на своєму рядку без «10 січня».
+    return first == last ? "\(tripFormat(from, "d"))\u{2060}–\u{2060}\(end)" : "\(tripFormat(from, "d"))\u{a0}\(first) – \(end)"
+}
+
+/// «28 грудня» за днем «2026-12-28».
+func tripDate(_ day: String) -> String { tripDay(day).map { tripFormat($0, "d\u{a0}MMMM") } ?? day }
+
+/// «6 год 58 хв» одним цілим.
+func tripSpan(_ minutes: Int) -> String { durationWords(minutes).replacingOccurrences(of: " ", with: "\u{a0}") }
+
+func durationWords(_ minutes: Int) -> String {
+    let hours = minutes / 60, rest = minutes % 60
+    if hours == 0 { return Copy.duration_minutes("\(rest)") }
+    return rest == 0 ? Copy.duration_hours("\(hours)") : Copy.duration_hours("\(hours)") + " " + Copy.duration_minutes("\(rest)")
+}
+
+/// «Нагадаємо в пʼятницю о 18:00.» Напередодні буває лише чт–сб: виїзд — з пʼятниці по неділю.
+func tripRemind(_ ms: Int64) -> String {
+    let at = Date(timeIntervalSince1970: Double(ms) / 1000)
+    let day = switch calendar(zone: TripRules.shared.zoneId).component(.weekday, from: at) {
+    case 5: Copy.trip_remind_thursday
+    case 6: Copy.trip_remind_friday
+    default: Copy.trip_remind_saturday
+    }
+    return Copy.trip_remind(day, tripFormat(at, "HH:mm"))
+}
+
+/// «квиток від 400 ₴»; nil — ціни не знаємо.
+func tripTicketPrice(_ event: TripEvent) -> String? {
+    event.free ? Copy.trips_ticket_free : event.priceFrom.map { Copy.trips_ticket_from("\($0.intValue)") }
+}
+
+extension TripBackWhen {
+    /// «уночі», «у неділю».
+    var word: String {
+        switch self {
+        case .night: Copy.trip_back_night
+        case .saturday: Copy.trip_back_saturday
+        case .mondayNight: Copy.trip_back_monday
+        default: Copy.trip_back_sunday
+        }
+    }
+}
+
+extension TripState {
+    /// Що сталося зі збереженою. [backAt] — виїзд обраного потяга назад, [movedTo] — новий час перенесеної, якщо сервер
+    /// його щойно сказав.
+    func brokenText(_ trip: Trip, backAt: String?, movedTo: String? = nil) -> String {
+        switch self {
+        case .cancelled: Copy.trip_broken_cancelled
+        case .postponed: Copy.trip_broken_postponed
+        case .offSale: Copy.trip_broken_off_sale
+        case .outGone: Copy.trip_broken_out(tripClock(trip.out.departsAt))
+        case .backGone: Copy.trip_broken_back(tripClock(backAt ?? ""))
+        default: movedTo.map { Copy.trip_broken_moved_to(tripWhen($0)) } ?? Copy.trip_broken_moved
+        }
+    }
+}
+
+extension EventReminder {
+    /// Слова нагадування про поїздку; nil — звичайна подія чи квиток. Питати першим: напередодні поїздка теж має
+    /// `startsAt` і `tomorrowAt`.
+    var tripText: String? {
+        guard let to = tripTo else { return nil }
+        guard let train = tomorrowAt else { return Copy.reminder_trip_sale(to) }
+        return eventDay.map { Copy.reminder_trip_day(train, to, $0, startsAt ?? "") } ?? Copy.reminder_trip(train, to, startsAt ?? "")
+    }
+}

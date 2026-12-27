@@ -1659,6 +1659,71 @@ object PoruchIcons {
             .build()
     }
 
+    /** Потяг збоку на колії: поїздка в інше місто. */
+    val train: ImageVector by lazy {
+        builder("train")
+            .stroke {
+                moveTo(3.5f, 6f)
+                lineTo(11f, 6f)
+                curveTo(17.6f, 6f, 21f, 9.1f, 21f, 13f)
+                curveTo(21f, 14.1f, 20.1f, 15f, 19f, 15f)
+                lineTo(3.5f, 15f)
+                close()
+                moveTo(3.5f, 11f)
+                lineTo(20.5f, 11f)
+                moveTo(8.3f, 6f)
+                lineTo(8.3f, 11f)
+                moveTo(13.2f, 6.2f)
+                lineTo(13.2f, 11f)
+                moveTo(3.5f, 19f)
+                lineTo(20.5f, 19f)
+            }
+            .build()
+    }
+
+    /** Пішохід: час на місто. */
+    val walk: ImageVector by lazy {
+        builder("walk")
+            .stroke {
+                moveTo(11.8f, 4.5f)
+                curveTo(11.8f, 3.837f, 12.337f, 3.3f, 13f, 3.3f)
+                curveTo(13.663f, 3.3f, 14.2f, 3.837f, 14.2f, 4.5f)
+                curveTo(14.2f, 5.163f, 13.663f, 5.7f, 13f, 5.7f)
+                curveTo(12.337f, 5.7f, 11.8f, 5.163f, 11.8f, 4.5f)
+                close()
+                moveTo(7f, 21f)
+                lineTo(10f, 17f)
+                moveTo(16f, 21f)
+                lineTo(14f, 17f)
+                lineTo(11f, 14f)
+                lineTo(12f, 8.5f)
+                moveTo(6f, 12.5f)
+                lineTo(8f, 9.5f)
+                lineTo(12f, 8.5f)
+                lineTo(15f, 11.5f)
+                lineTo(18f, 12.5f)
+            }
+            .build()
+    }
+
+    /** Стрілка з рамки: відкриється інший сайт. */
+    val external: ImageVector by lazy {
+        builder("external")
+            .stroke {
+                moveTo(11.5f, 6f)
+                lineTo(4.5f, 6f)
+                lineTo(4.5f, 19.5f)
+                lineTo(18f, 19.5f)
+                lineTo(18f, 12.5f)
+                moveTo(11f, 13f)
+                lineTo(20f, 4f)
+                moveTo(14.5f, 4f)
+                lineTo(20f, 4f)
+                lineTo(20f, 9.5f)
+            }
+            .build()
+    }
+
     /** Фотоапарат: обкладинка події. */
     val camera: ImageVector by lazy {
         builder("camera")

@@ -72,6 +72,7 @@ import app.poruch.android.feature.wallet.WalletUi
 import app.poruch.android.platform.TicketFiles
 import app.poruch.domain.ReminderRules
 import app.poruch.domain.DeckRules
+import app.poruch.domain.DigestAngle
 import app.poruch.domain.DigestPeriod
 import app.poruch.domain.WeekendDigest
 import app.poruch.domain.Event
@@ -162,6 +163,14 @@ class MainActivity : ComponentActivity(), AndroidScopeComponent {
             val digest = intent.getStringExtra(EXTRA_DIGEST)
             if (digest != null) {
                 val kind = intent.getStringExtra(EXTRA_PERIOD).orEmpty()
+                val home = intent.getStringExtra(EXTRA_HOME)
+                val trip = intent.getStringExtra(EXTRA_EVENT_ID)
+                if (home != null && trip != null) {
+                    app.tripPushOpened(kind, digest)
+                    navigator.open(TripsPage("push", intent.getStringExtra(EXTRA_SATURDAY)))
+                    navigator.open(TripPage(home, trip, "push"))
+                    return
+                }
                 app.digestPushOpened(kind, intent.getStringExtra(EXTRA_ANGLE).orEmpty())
                 navigator.open(CollectionPage(kind, "push", digest))
                 return
@@ -200,6 +209,14 @@ class MainActivity : ComponentActivity(), AndroidScopeComponent {
             return
         }
         val navigator = scope.get<Navigator>()
+        val trip = listOf(ReminderRules.TRIP_PREFIX, ReminderRules.TRIP_SALE_PREFIX).firstOrNull(eventId::startsWith)?.let(eventId::removePrefix)
+        if (trip != null) {
+            // Поїздку вже прибрали — лишається подія.
+            val home = app.state.value.trips.saved.firstOrNull { it.trip.event.id == trip }?.trip?.home?.city
+            navigator.reset(Home)
+            navigator.open(if (home != null) TripPage(home, trip, "reminder") else Detail(trip))
+            return
+        }
         val target = if (ours?.getStringExtra(EXTRA_TARGET) == TARGET_CHAT) Chat(eventId, ours.getStringExtra(EXTRA_THREAD)) else Detail(eventId)
         // Та сама подія вже зверху: запис стека й модель лишаються, тож деталі перепитуємо самі — пуш
         // про зміну саме цієї події інакше показував би старі дату й стан.
@@ -220,6 +237,8 @@ class MainActivity : ComponentActivity(), AndroidScopeComponent {
         private const val EXTRA_DIGEST = "digest"
         private const val EXTRA_PERIOD = "period"
         private const val EXTRA_ANGLE = "angle"
+        private const val EXTRA_HOME = "home"
+        private const val EXTRA_SATURDAY = "saturday"
         private const val EXTRA_KEY = "key"
         private const val TARGET_CHAT = "chat"
         private const val EXTRA_THREAD = "thread"
@@ -280,6 +299,11 @@ class MainActivity : ComponentActivity(), AndroidScopeComponent {
                 .putExtra(EXTRA_DIGEST, digest).putExtra(EXTRA_PERIOD, period).putExtra(EXTRA_ANGLE, angle)
                 .putExtra(EXTRA_KEY, launchKey(context))
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
+        /** Привід `trip`: на поїздку [trip] з міста [home], під нею — список тих самих вихідних. */
+        fun openTripDigest(context: Context, digest: String, period: String, home: String, trip: String, saturday: String): Intent =
+            openServerDigest(context, digest, period, DigestAngle.TRIP.key)
+                .putExtra(EXTRA_HOME, home).putExtra(EXTRA_EVENT_ID, trip).putExtra(EXTRA_SATURDAY, saturday)
     }
 }
 

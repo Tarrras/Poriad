@@ -23,7 +23,7 @@ import threading
 import uuid
 from concurrent.futures import Future
 
-from . import artists, emit, karabas_status, normalize, report
+from . import artists, emit, karabas_status, normalize, report, trip
 from .agent import Agent, DEFAULT_PROVIDER, PROVIDERS
 from .fetch import get
 from .geocode import CITY_BBOX, Geocoder
@@ -202,9 +202,9 @@ def settle_artists(items: list, agent: Agent | None = None) -> None:
           f"{sum(settled['dropped_as_venue'].values())}")
 
 
-def settle_blurbs(items: list, agent: Agent | None = None) -> None:
-    """Речення «що це» й опис, що чіпляє, для опублікованих подій. Без `--agent` базу не чіпаємо: `item.blurb` і
-    `item.pitch` лишаються None."""
+def settle_blurbs(items: list, agent: Agent | None = None, now=None) -> None:
+    """Речення «що це», опис, що чіпляє, і «чи варте дороги» для опублікованих подій. Без `--agent` базу не чіпаємо:
+    `item.blurb`, `item.pitch` і `item.trip` лишаються None."""
     if agent is None:
         return
     s = agent.describe(items)
@@ -217,6 +217,13 @@ def settle_blurbs(items: list, agent: Agent | None = None) -> None:
     print(f"  Опис, що чіпляє: є {p['written']} з {p['targets']}, порожніх {p['empty']}, з кешу {p['cached']}, "
           f"запитів {p['asked']}, на наступні прогони {p['left']}, відкинуто запобіжником {len(agent.pitch_refused)}")
     for title, text, why in agent.pitch_refused[:5]:
+        print(f"      {why}: «{title[:40]}» → {text[:90]}")
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    t = agent.trip(items, now)
+    unanswered = sum(i.stage == "published" and i.trip is None and trip.fits(i, now) for i in items)
+    print(f"  Варте дороги: двійок {t['twos']}, без відповіді {unanswered} "
+          f"(з кешу {t['cached']}, запитів {t['asked']}), речень відкинуто запобіжником {len(agent.trip_refused)}")
+    for title, text, why in agent.trip_refused[:5]:
         print(f"      {why}: «{title[:40]}» → {text[:90]}")
 
 
@@ -301,7 +308,7 @@ def run_city(city: str, sources: list, run_id: str, *, agent: Agent | None = Non
     if run is None:
         return [], []
     settle_artists(run.items, agent)
-    settle_blurbs(run.items, agent)
+    settle_blurbs(run.items, agent, now)
     parts, retire = emit_city(run, run_id, agent=agent, statement_bytes=statement_bytes, now=now)
     return run.items, parts + retire
 

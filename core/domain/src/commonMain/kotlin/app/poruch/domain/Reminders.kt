@@ -6,6 +6,7 @@ import kotlin.time.Instant
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.isoDayNumber
@@ -22,7 +23,11 @@ data class EventReminder(
     val fireAtEpochMillis: Long,
     val tomorrowAt: String? = null,
     /** Квиток: «19:40». Текст «Початок о …», а не «за годину»: без точних будильників Android ставить його раніше. */
-    val startsAt: String? = null
+    val startsAt: String? = null,
+    /** Поїздка: «до Львова». */
+    val tripTo: String? = null,
+    /** «у суботу», коли подія не в день виїзду. */
+    val eventDay: String? = null
 )
 
 /** Отримує повний список і сама вирішує, що скасувати; порожній — нічого не нагадувати. */
@@ -67,8 +72,8 @@ data class DigestAsks(val count: Int = 0, val lastAtEpochMillis: Long = 0) {
     }
 }
 
-/** Привід, з яким сервер обрав набір (docs/digest-angles.md). */
-enum class DigestAngle(val key: String) { RARE("rare"), NEAR("near"), FRESH("fresh"), GENRE("genre"), CITY("city") }
+/** Привід, з яким сервер обрав набір (docs/digest-angles.md). [TRIP] — поїздка: пуш веде на неї, а не в «Підбірку». */
+enum class DigestAngle(val key: String) { RARE("rare"), NEAR("near"), FRESH("fresh"), GENRE("genre"), CITY("city"), TRIP("trip") }
 
 /** Набір із пуша `digest`: [ids] — сеанси, які порахував сервер, [lead] — той, що названо. */
 data class DigestSet(
@@ -384,12 +389,14 @@ object ReminderRules {
         enabled: Boolean,
         now: Instant,
         zone: TimeZone,
-        covered: Set<String> = emptySet()
+        covered: Set<String> = emptySet(),
+        /** Події збережених поїздок: їм нагадує поїздка ([trips]). */
+        trips: Set<String> = emptySet()
     ): List<EventReminder> {
         if (!enabled) return emptyList()
         val saved = savedIds.toSet()
         return events.asSequence()
-            .filter { it.isPublished }
+            .filter { it.isPublished && it.id !in trips }
             .mapNotNull { event ->
                 val start = event.startInstant ?: return@mapNotNull null
                 // Одне нагадування на подію: «йду» сильніше за закладку.
@@ -399,7 +406,7 @@ object ReminderRules {
                     event.id in saved -> {
                         val local = start.toLocalDateTime(zone)
                         val fireAt = local.date.minus(1, DateTimeUnit.DAY).atTime(SAVED_HOUR, 0).toInstant(zone)
-                        val at = "${local.hour.toString().padStart(2, '0')}:${local.minute.toString().padStart(2, '0')}"
+                        val at = clock(local)
                         if (fireAt > now) hourBefore.copy(fireAtEpochMillis = fireAt.toEpochMilliseconds(), tomorrowAt = at)
                         else hourBefore.takeIf { event.id !in covered }
                     }
@@ -427,13 +434,62 @@ object ReminderRules {
         return tickets.mapNotNull { ticket ->
             val start = ticket.startInstant ?: return@mapNotNull null
             val local = start.toLocalDateTime(zone)
-            val at = "${local.hour.toString().padStart(2, '0')}:${local.minute.toString().padStart(2, '0')}"
+            val at = clock(local)
             EventReminder(TICKET_PREFIX + ticket.id, ticket.title, ticket.place.orEmpty(), (start - LEAD).toEpochMilliseconds(), startsAt = at)
                 .takeIf { it.fireAtEpochMillis > now.toEpochMilliseconds() }
         }
     }
 
     const val TICKET_PREFIX = "ticket:"
+
+    /** Напередодні виїзду о 18:00 і в день відкриття продажу о 09:00, за Києвом. Без [SavedTrip.stands] мовчить. */
+    fun trips(saved: List<SavedTrip>, enabled: Boolean, now: Instant): List<EventReminder> {
+        if (!enabled) return emptyList()
+        return saved.filter { it.stands }.flatMap { item ->
+            val trip = item.trip
+            val departs = tripTime(trip.out.departsAt) ?: return@flatMap emptyList()
+            val start = tripTime(trip.event.startsAt) ?: return@flatMap emptyList()
+            fun reminder(prefix: String, day: LocalDate, hour: Int) = EventReminder(
+                prefix + trip.event.id, trip.event.title, trip.event.place.orEmpty(),
+                day.atTime(hour, 0).toInstant(TRIP_ZONE).toEpochMilliseconds(), tripTo = trip.city.to
+            )
+            val eve = reminder(TRIP_PREFIX, departs.date.minus(1, DateTimeUnit.DAY), SAVED_HOUR).copy(
+                tomorrowAt = clock(departs), startsAt = clock(start),
+                eventDay = if (start.date == departs.date) null else when (start.dayOfWeek) {
+                    DayOfWeek.SATURDAY -> "у суботу"
+                    DayOfWeek.SUNDAY -> "у неділю"
+                    else -> null
+                }
+            )
+            // Пізніший із двох днів: квитки потрібні в обидва боки.
+            val sale = listOfNotNull(trip.out.saleFrom, item.chosenBack?.run?.saleFrom)
+                .mapNotNull { runCatching { LocalDate.parse(it) }.getOrNull() }.maxOrNull()
+            listOfNotNull(eve, sale?.let { reminder(TRIP_SALE_PREFIX, it, SALE_HOUR) })
+        }.filter { it.fireAtEpochMillis > now.toEpochMilliseconds() }
+    }
+
+    /** Коли поїздка нагадає напередодні («Нагадаємо в пʼятницю о 18:00»); null — вже не нагадає. */
+    fun tripEve(saved: SavedTrip, enabled: Boolean, now: Instant): Long? =
+        eveMoment(saved.trip)?.takeIf { enabled && it > now && tripCovers(saved) }?.toEpochMilliseconds()
+
+    /**
+     * Поїздка глушить звичайні нагадування про подію, лише якщо її власне напередодні було чи буде показане: вона жива
+     * й збережена раніше за той момент.
+     */
+    fun tripCovers(saved: SavedTrip): Boolean {
+        if (!saved.stands) return false
+        val eve = eveMoment(saved.trip) ?: return false
+        return runCatching { Instant.parse(saved.savedAt) < eve }.getOrDefault(false)
+    }
+
+    private fun eveMoment(trip: Trip): Instant? =
+        tripTime(trip.out.departsAt)?.date?.minus(1, DateTimeUnit.DAY)?.atTime(SAVED_HOUR, 0)?.toInstant(TRIP_ZONE)
+
+    const val TRIP_PREFIX = "trip:"
+    const val TRIP_SALE_PREFIX = "trip-sale:"
+    private const val SALE_HOUR = 9
+
+    private fun clock(time: LocalDateTime) = "${time.hour.toString().padStart(2, '0')}:${time.minute.toString().padStart(2, '0')}"
 
     private fun Event.concerns(userId: String): Boolean {
         val room = gathering ?: return false

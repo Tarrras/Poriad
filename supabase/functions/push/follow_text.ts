@@ -111,8 +111,8 @@ export function winbackText(step: 1 | 2, city: string, total: number, titles: st
   };
 }
 
-export type DigestAngle = "rare" | "near" | "fresh" | "genre" | "city";
-export const DIGEST_ANGLES: readonly string[] = ["rare", "near", "fresh", "genre", "city"];
+export type DigestAngle = "rare" | "near" | "fresh" | "genre" | "city" | "trip";
+export const DIGEST_ANGLES: readonly string[] = ["rare", "near", "fresh", "genre", "city", "trip"];
 
 const IN_CITY: Record<string, string> = { "Київ": "в Києві", "Харків": "в Харкові", "Одеса": "в Одесі", "Дніпро": "в Дніпрі", "Львів": "у Львові" };
 // «Музика в Києві», але «Спорт у Києві»: як у шапці «Підбірки» (`CollectionScreenState.placed`).
@@ -139,13 +139,37 @@ export function periodText(kind: string): string {
   return bell === 0 ? "на тиждень" : bell < 8 ? "цього тижня" : bell < 11 ? "на вихідних" : ["сьогодні й завтра", "завтра", "сьогодні"][bell - 11];
 }
 
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Поїздка (`trip`): куди, субота тих вихідних, виїзд, слово про потяг назад (його обирає база) і подія, на яку їдуть. */
+export type Trip = { to_city: string; saturday: string; out_departs: string; back: string; lead: string };
+const BACKS = new Map([["night", "уночі"], ["saturday", "у суботу"], ["sunday", "у неділю"], ["monday_night", "у ніч на понеділок"]]);
+export function isTrip(o: Record<string, unknown>): boolean {
+  return typeof o.to_city === "string" && o.to_city.length >= 1 && o.to_city.length <= 60
+    && typeof o.saturday === "string" && /^\d{4}-\d{2}-\d{2}$/.test(o.saturday) && Number.isFinite(Date.parse(o.saturday))
+    && typeof o.out_departs === "string" && Number.isFinite(Date.parse(o.out_departs))
+    && typeof o.back === "string" && BACKS.has(o.back) && typeof o.lead === "string" && UUID.test(o.lead);
+}
+
+/** «Потяги вже в продажу» — правда за побудовою: база бере лише вихідні, на які УЗ уже продає й понеділок. */
+function tripText(t: Trip, eventTitle: string): { title: string; body: string } {
+  const say = (at: Date, timeZone: string, o: Intl.DateTimeFormatOptions) => at.toLocaleString("uk-UA", { timeZone, ...o });
+  const saturday = new Date(t.saturday), sunday = new Date(saturday.getTime() + 86_400_000);
+  const date = (at: Date) => say(at, "UTC", { day: "numeric", month: "long" });
+  const days = saturday.getUTCMonth() === sunday.getUTCMonth() ? `${saturday.getUTCDate()}–${date(sunday)}` : `${date(saturday)} – ${date(sunday)}`;
+  const out = new Date(t.out_departs);
+  const departs = `${say(out, "Europe/Kyiv", { weekday: "short" })} о ${say(out, "Europe/Kyiv", { hour: "2-digit", minute: "2-digit" })}`;
+  return { title: clip(`${t.to_city}, ${days}: ${eventTitle}`), body: `Туди ${departs}, назад ${BACKS.get(t.back)}. Потяги вже в продажу` };
+}
+
 /**
  * Дайджест (docs/digest-angles.md): заголовок — привід, з яким база обрала цей набір, текст — справжня подія з нього й
  * скільки ще. [total] — рівно стільки, скільки покаже «Підбірка».
  */
 export function digestText(
-  d: { angle: DigestAngle; kind: string; genre?: string; city: string; total: number }, eventTitle: string, when: string,
+  d: { angle: DigestAngle; kind: string; genre?: string; city: string; total: number } & Partial<Trip>, eventTitle: string, when: string,
 ): { title: string; body: string } {
+  if (d.angle === "trip") return tripText(d as Trip, eventTitle);
   const count = `${d.total} ${plural(d.total, "подія", "події", "подій")}`;
   // «Одеса в будні», але «Київ у будні».
   const span = (before: string) => `${before} ${"аеєиіїоуюя".includes(before.slice(-1)) ? periodText(d.kind).replace(/^у /, "в ") : periodText(d.kind)}`;

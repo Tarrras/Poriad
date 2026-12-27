@@ -10,9 +10,9 @@ from html.parser import HTMLParser
 import re
 from urllib.parse import parse_qs, urljoin, urlsplit, urlunsplit
 
-from .normalize import zone
+from .normalize import CITY_ALIASES, zone
 
-CITIES = frozenset({'Київ', 'Дніпро', 'Харків', 'Львів', 'Одеса'})
+CITIES = frozenset(CITY_ALIASES)
 STATUSES = {'Скасовано': 'EventCancelled', 'Перенесено': 'EventRescheduled',
             'Перенесено з відкритою датою': 'EventPostponed'}
 

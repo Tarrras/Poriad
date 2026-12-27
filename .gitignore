@@ -12,6 +12,7 @@ supabase/.temp/
 
 # Кеш дампу OSM і байткод: регенеруються, у git їм місця немає
 tools/ingest/cache/
+tools/timetable/cache/
 __pycache__/
 *.pyc
 

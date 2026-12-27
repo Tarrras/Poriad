@@ -8,12 +8,16 @@ import app.poruch.domain.Event
 import app.poruch.domain.EventSession
 import app.poruch.domain.Listing
 import app.poruch.domain.Offer
+import app.poruch.domain.Trip
+import app.poruch.domain.TripRules
+import app.poruch.domain.TripRun
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -408,3 +412,45 @@ fun collectionRange(from: Long, to: Long): String {
     return if (start.month == end.month) "${start.dayOfMonth}–${end.format(pattern("d MMMM"))}"
     else "${start.format(pattern("d MMMM"))} – ${end.format(pattern("d MMMM"))}"
 }
+
+// «Куди завгодно»: потяги й події поїздок — завжди в поясі [TripRules.zoneId], хоч де телефон. День з годиною й число з
+// місяцем склеєні [NBSP]: на вузькому екрані час не йде на інший рядок сам.
+
+/** Нерозривний пробіл. */
+internal const val NBSP = '\u00a0'
+
+private fun tripAt(raw: String) = zonedAt(raw, TripRules.zoneId)
+
+/** «19:30». */
+fun tripClock(raw: String): String = tripAt(raw)?.format(pattern(HOUR)) ?: raw
+
+/** «сб 19:30». */
+fun tripMoment(raw: String): String = tripAt(raw)?.format(pattern("EE${NBSP}HH:mm")) ?: raw
+
+/** Новий час перенесеної події: «сб 9 січня о 18:00». */
+fun tripWhen(raw: String): String = tripAt(raw)?.format(pattern("EE${NBSP}d${NBSP}MMMM 'о'${NBSP}HH:mm")) ?: raw
+
+/** Виїзд і прибуття: «сб 08:37» і «15:35», через північ — «пт 22:12» і «сб 06:44». */
+fun tripTimes(run: TripRun): Pair<String, String> =
+    tripMoment(run.departsAt) to if (sameDay(run.departsAt, run.arrivesAt, TripRules.zoneId)) tripClock(run.arrivesAt) else tripMoment(run.arrivesAt)
+
+/** Година події, а не в день прибуття потяга — з днем: «19:30», «нд 14:00». */
+fun tripEventTime(trip: Trip): String =
+    if (sameDay(trip.out.arrivesAt, trip.event.startsAt, TripRules.zoneId)) tripClock(trip.event.startsAt) else tripMoment(trip.event.startsAt)
+
+/** «9–10 січня» за суботою «2027-01-09», [short] — «9–10 січ», через місяць — «31 жовтня – 1 листопада». */
+fun tripWeekend(saturday: String, short: Boolean = false): String {
+    val from = runCatching { java.time.LocalDate.parse(saturday) }.getOrNull() ?: return saturday
+    val to = from.plusDays(1)
+    // Не `MMM`: воно дає «січ.» із крапкою.
+    fun month(day: java.time.LocalDate) = day.format(pattern("d MMMM")).substringAfter(' ').let { if (short) it.take(3) else it }
+    return if (from.month == to.month) "${from.dayOfMonth}–${to.dayOfMonth}$NBSP${month(to)}"
+    else "${from.dayOfMonth}$NBSP${month(from)} – ${to.dayOfMonth}$NBSP${month(to)}"
+}
+
+/** «28 грудня» ([NBSP]) за днем «2026-12-28». */
+fun tripDate(day: String): String = runCatching { java.time.LocalDate.parse(day).format(pattern("d${NBSP}MMMM")) }.getOrDefault(day)
+
+/** Нагадування напередодні: день тижня за Києвом і «18:00». */
+fun tripEve(ms: Long): Pair<DayOfWeek, String> =
+    Instant.ofEpochMilli(ms).atZone(ZoneId.of(TripRules.zoneId)).let { it.dayOfWeek to it.format(pattern(HOUR)) }

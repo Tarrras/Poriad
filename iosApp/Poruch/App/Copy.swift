@@ -954,6 +954,8 @@ enum Copy {
     static let a11y_close_notice = "Закрити сповіщення"
     static func a11y_unfollow_name(_ a0: String) -> String { "Не стежити: \(a0)" }
     static func a11y_follow_name(_ a0: String) -> String { "Стежити: \(a0)" }
+    static let radar_go = "Поїхати"
+    static func a11y_radar_go_name(_ a0: String) -> String { "Поїхати: \(a0)" }
     static let a11y_route_shelter = "Маршрут до укриття"
     static let a11y_change_city = "Змінити місто"
     static let a11y_sheet_full = "Розгорнути список на весь екран"
@@ -1359,6 +1361,71 @@ enum Copy {
     static func card_curfew(_ a0: String) -> String { "Комендантська з \(a0)" }
     static let card_instead = "Натомість цими днями"
     static let card_refund = "Повернути квиток"
+    static let trips_title = "Куди завгодно"
+    static let trips_change_home = "Змінити місто виїзду"
+    static let trips_home_title = "Звідки їдемо?"
+    static let trips_home_hint = "Покажемо події, до яких на вихідні довезе прямий потяг."
+    static let trips_no_overnight = "Без ночівлі"
+    static let trips_hours = "год"
+    static func trips_map_label(_ a0: String, _ a1: String) -> String { "\(a0) · \(a1) год" }
+    static func trips_trains(_ a0: String, _ a1: String) -> String { "Туди \(a0) · назад \(a1)" }
+    static func trips_ticket_from(_ a0: String) -> String { "квиток від \(a0) ₴" }
+    static let trips_ticket_free = "вхід безкоштовний"
+    static let trips_empty = "На ці вихідні нічого вартого дороги"
+    static func trips_empty_show(_ a0: String) -> String { "Показати \(a0)" }
+    static let trips_none = "Поки нічого вартого дороги"
+    static let trips_none_hint = "Поїздка зʼявиться тут, щойно подія й потяги зійдуться."
+    static let offline_trips_hint = "Покажемо поїздки, щойно повернеться мережа. Збережені чекають у «Моїх»."
+    static func trip_no_overnight(_ a0: String, _ a1: String) -> String { "Без ночівлі: туди \(a0), назад \(a1)" }
+    static let trip_overnight = "З ночівлею"
+    static let trip_out_morning = "зранку"
+    static let trip_out_day = "вдень"
+    static let trip_out_evening = "увечері"
+    static let trip_out_night = "нічним"
+    static let trip_back_night = "уночі"
+    static let trip_back_saturday = "у суботу"
+    static let trip_back_sunday = "у неділю"
+    static let trip_back_monday = "у ніч на понеділок"
+    static func trip_back(_ a0: String) -> String { "Назад \(a0)" }
+    static func trip_train(_ a0: String) -> String { "№\(a0)" }
+    static func trip_train_fast(_ a0: String) -> String { "№\(a0) Інтерсіті+" }
+    static let trip_sleeps = "спиш у вагоні"
+    static func trip_run(_ a0: String, _ a1: String) -> String { "Виїзд \(a0), прибуття \(a1)" }
+    static let trip_find = "Знайти на УЗ"
+    static func trip_sale_from(_ a0: String) -> String { "Продаж з \(a0)" }
+    static func trip_city_time(_ a0: String) -> String { "\(a0) на місто" }
+    static let trip_sum_ticket = "Квиток на подію"
+    static let trip_sum_trains = "Потяг в обидва боки"
+    static let trip_sum_trains_unknown = "ціну покаже УЗ"
+    static let trip_sum_ticket_unknown = "ціну покаже продавець"
+    static let trip_sum_total = "Разом"
+    static func trip_sum_no_stay(_ a0: String) -> String { "\(a0), без житла" }
+    static let trip_sum_note = "Точну ціну й місця покаже УЗ"
+    static func trip_spares(_ a0: String) -> String { "Ще \(a0) цими вихідними" }
+    static let trip_save = "Зберегти поїздку"
+    static let trip_save_sale = "Збережіть, і нагадаємо в день, коли відкриють продаж."
+    static let trip_remove = "Прибрати поїздку"
+    static let trip_saved = "Збережено в «Моїх»."
+    static func trip_remind(_ a0: String, _ a1: String) -> String { "Нагадаємо \(a0) о \(a1)." }
+    static let trip_remind_thursday = "в четвер"
+    static let trip_remind_friday = "в пʼятницю"
+    static let trip_remind_saturday = "в суботу"
+    static func trip_timetable(_ a0: String) -> String { "Розклад УЗ від \(a0). Перед виїздом перевірте час на сайті УЗ." }
+    static func trip_saved_train(_ a0: String) -> String { "Потяг \(a0)." }
+    static let trip_broken_cancelled = "Подію скасовано"
+    static let trip_broken_postponed = "Подію відкладено, нової дати ще нема"
+    static let trip_broken_off_sale = "Не знайшли в продажу. Перевірте в продавця, перш ніж їхати"
+    static let trip_broken_moved = "Подію перенесли на інший час"
+    static func trip_broken_moved_to(_ a0: String) -> String { "Подію перенесли: тепер \(a0)" }
+    static func trip_broken_out(_ a0: String) -> String { "Потяга о \(a0) більше нема в розкладі" }
+    static func trip_broken_back(_ a0: String) -> String { "Потяга назад о \(a0) більше нема в розкладі" }
+    static let trip_gone = "Ця поїздка вже не складається"
+    static let trip_gone_hint = "Подія або потяги змінились."
+    static let trip_gone_action = "Куди ще поїхати"
+    static let offline_trip_hint = "Покажемо поїздку, щойно повернеться мережа."
+    static func reminder_trip(_ a0: String, _ a1: String, _ a2: String) -> String { "Завтра о \(a0) — \(a1). Подія о \(a2). Звірте час на квитку" }
+    static func reminder_trip_day(_ a0: String, _ a1: String, _ a2: String, _ a3: String) -> String { "Завтра о \(a0) — \(a1). Подія \(a2) о \(a3). Звірте час на квитку" }
+    static func reminder_trip_sale(_ a0: String) -> String { "Потяги \(a0) вже в продажу" }
 
     // ---- Множини: `one` / `few` / `many` за українським правилом, число підставляється замість %d.
     static func media_failed(_ n: Int) -> String { ukrainianPlural(n, "Не вдалося додати \(n) файл. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файли. Спробуйте ще раз у редагуванні.", "Не вдалося додати \(n) файлів. Спробуйте ще раз у редагуванні.") }
@@ -1418,4 +1485,5 @@ enum Copy {
     static func post_mood_count(_ n: Int) -> String { ukrainianPlural(n, "\(n) анонс", "\(n) анонси", "\(n) анонсів") }
     static func card_sellers(_ n: Int) -> String { ukrainianPlural(n, "\(n) продавець", "\(n) продавці", "\(n) продавців") }
     static func card_others(_ n: Int) -> String { ukrainianPlural(n, "Ще \(n) подія тут", "Ще \(n) події тут", "Ще \(n) подій тут") }
+    static func trips_cities(_ n: Int, _ a1: String) -> String { ukrainianPlural(n, "\(n) місто на \(a1)", "\(n) міста на \(a1)", "\(n) міст на \(a1)") }
 }

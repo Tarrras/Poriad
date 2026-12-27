@@ -10,6 +10,7 @@ import app.poruch.domain.ReminderRules
 import app.poruch.domain.ReminderScheduler
 import app.poruch.domain.Taste
 import app.poruch.domain.TasteRanking
+import app.poruch.domain.TripRules
 import app.poruch.domain.WeekendDigest
 import app.poruch.domain.ZoneRules
 import kotlinx.coroutines.CoroutineScope
@@ -35,10 +36,12 @@ internal class ReminderSync(
             // Лише на нові входи: стан міняється на кожен символ і кожну пачку карток.
             state.distinctUntilChanged { a, b ->
                 a.library.myEvents === b.library.myEvents && a.library.savedIds === b.library.savedIds &&
-                    a.session.userId == b.session.userId && a.remindersEnabled == b.remindersEnabled && a.tickets === b.tickets
+                    a.session.userId == b.session.userId && a.remindersEnabled == b.remindersEnabled && a.tickets === b.tickets &&
+                    a.trips.saved === b.trips.saved
             }.map {
                 val now = Clock.System.now()
                 val told = ReminderRules.told(store?.eves().orEmpty(), now)
+                val trips = TripRules.live(it.trips.saved, now)
                 val plan = (ReminderRules.plan(
                     it.library.myEvents,
                     it.library.savedIds,
@@ -46,10 +49,13 @@ internal class ReminderSync(
                     it.remindersEnabled,
                     now,
                     TimeZone.currentSystemDefault(),
-                    told.keys + it.tickets.mapNotNull { ticket -> ticket.eventId }
-                ) + ReminderRules.tickets(it.tickets, it.remindersEnabled, now, TimeZone.currentSystemDefault()))
+                    told.keys + it.tickets.mapNotNull { ticket -> ticket.eventId },
+                    // Лише ті, кому нагадає сама поїздка: перенесена чи без потяга лишає звичайне нагадування.
+                    trips.filter(ReminderRules::tripCovers).mapTo(HashSet()) { trip -> trip.trip.event.id }
+                ) + ReminderRules.tickets(it.tickets, it.remindersEnabled, now, TimeZone.currentSystemDefault()) +
+                    ReminderRules.trips(trips, it.remindersEnabled, now))
                     .sortedBy { reminder -> reminder.fireAtEpochMillis }.take(ReminderRules.MAX_SCHEDULED)
-                store?.setEves(told + plan.filter { reminder -> reminder.tomorrowAt != null }.associate { reminder -> reminder.eventId to reminder.fireAtEpochMillis })
+                store?.setEves(told + plan.filter { reminder -> reminder.tomorrowAt != null && reminder.tripTo == null }.associate { reminder -> reminder.eventId to reminder.fireAtEpochMillis })
                 plan
             }
                 .flowOn(compute)

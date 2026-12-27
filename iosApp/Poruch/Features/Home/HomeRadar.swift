@@ -5,9 +5,10 @@ func radarLine(_ row: ArtistRadar) -> String {
     if let next = row.next, let date = parseEventDate(next.startsAt) {
         return formatter(zone: next.timeZone, "EE d.MM").string(from: date) + " · " + next.displayTitle
     }
-    if !row.elsewhere.isEmpty {
-        let cities = row.elsewhere.map { city in
-            parseEventDate(city.startsAt).map { city.city + " " + formatter(zone: "Europe/Kyiv", "d.MM").string(from: $0) } ?? city.city
+    let elsewhere = RadarRules.shared.elsewhere(row: row)
+    if !elsewhere.isEmpty {
+        let cities = elsewhere.map { city in
+            parseEventDate(city.startsAt).map { city.city + "\u{00A0}" + formatter(zone: TripRules.shared.zoneId, "d.MM").string(from: $0) } ?? city.city
         }
         return Copy.radar_elsewhere(cities.joined(separator: ", "))
     }

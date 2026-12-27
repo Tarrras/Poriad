@@ -86,6 +86,17 @@ class NotificationPermission(private val context: Context) {
     fun exactAlarms(): Boolean = context.getSystemService(AlarmManager::class.java).exactAllowed()
 }
 
+/**
+ * Слова нагадування про поїздку й те, що в них підставити; null — звичайна подія чи квиток. Питати першим: напередодні
+ * поїздка теж має [EventReminder.startsAt] і [EventReminder.tomorrowAt].
+ */
+internal fun EventReminder.tripText(): Pair<Int, List<String>>? {
+    val to = tripTo ?: return null
+    val train = tomorrowAt ?: return R.string.reminder_trip_sale to listOf(to)
+    val start = startsAt.orEmpty()
+    return eventDay?.let { R.string.reminder_trip_day to listOf(train, to, it, start) } ?: (R.string.reminder_trip to listOf(train, to, start))
+}
+
 /** До Android 12 точний будильник дозволу не потребує; з 12 — SCHEDULE_EXACT_ALARM, який з 14 людина дає сама. */
 internal fun AlarmManager.exactAllowed(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || canScheduleExactAlarms()
 
@@ -123,10 +134,10 @@ class AlarmReminderScheduler(private val context: Context) : ReminderScheduler {
 
         /**
          * Квиток без точних будильників — на годину раніше: неточний спізнюється до години, і «за годину» прийшло б на
-         * початок сеансу. Текст тоді каже годину початку ([EventReminder.startsAt]).
+         * початок сеансу. Текст тоді каже годину початку ([EventReminder.startsAt]). Поїздка обіцяє рівно 18:00.
          */
         private fun AlarmManager.alarmAt(reminder: EventReminder): Long {
-            if (reminder.startsAt == null || exactAllowed()) return reminder.fireAtEpochMillis
+            if (reminder.startsAt == null || reminder.tripTo != null || exactAllowed()) return reminder.fireAtEpochMillis
             val early = reminder.fireAtEpochMillis - INEXACT_DELAY
             return if (early > System.currentTimeMillis()) early else reminder.fireAtEpochMillis
         }
@@ -156,11 +167,8 @@ class AlarmReminderScheduler(private val context: Context) : ReminderScheduler {
             notifyDigest(context, MainActivity.openWinback(context, step), title, body)
         }
 
-        /** Дайджест сервера: на місці локального, набір — за [digest]. */
-        fun showServerDigest(system: Context, title: String, body: String, digest: String, period: String, angle: String) {
-            val context = system.inAppLanguage()
-            notifyDigest(context, MainActivity.openServerDigest(context, digest, period, angle), title, body)
-        }
+        /** Дайджест сервера: на місці локального. */
+        fun showServerDigest(system: Context, title: String, body: String, open: Intent) = notifyDigest(system.inAppLanguage(), open, title, body)
 
         private fun notifyDigest(context: Context, intent: Intent, title: String, body: String) {
             if (!NotificationPermission(context).granted()) return
@@ -232,16 +240,18 @@ class AlarmReminderScheduler(private val context: Context) : ReminderScheduler {
             )
             val open = PendingIntent.getActivity(
                 context, reminder.eventId.hashCode(),
-                MainActivity.open(context, reminder.eventId, reason = if (reminder.tomorrowAt != null) "saved" else "reminder"),
+                MainActivity.open(context, reminder.eventId, reason = when { reminder.tripTo != null -> "trip"; reminder.tomorrowAt != null -> "saved"; else -> "reminder" }),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            val text = reminder.startsAt?.let { listOf(context.getString(R.string.reminder_ticket_start, it), reminder.address).filter(String::isNotBlank).joinToString(" · ") }
+            val text = reminder.tripText()?.let { (words, parts) -> context.getString(words, *parts.toTypedArray()) }
+                ?: reminder.startsAt?.let { listOf(context.getString(R.string.reminder_ticket_start, it), reminder.address).filter(String::isNotBlank).joinToString(" · ") }
                 ?: reminder.tomorrowAt?.let { context.getString(R.string.reminder_saved_body, it, reminder.address) }
                 ?: context.getString(R.string.reminder_body, reminder.address)
             val notification = Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(reminder.title)
                 .setContentText(text)
+                .setStyle(Notification.BigTextStyle().bigText(text))
                 .setContentIntent(open).setAutoCancel(true).build()
             manager.notify(reminder.eventId.hashCode(), notification)
         }
@@ -256,7 +266,8 @@ class AlarmReminderScheduler(private val context: Context) : ReminderScheduler {
                 ).setAction("app.poruch.REMIND.${reminder.eventId}")
                     .putExtra(EXTRA_ID, reminder.eventId).putExtra(EXTRA_TITLE, reminder.title)
                     .putExtra(EXTRA_ADDRESS, reminder.address).putExtra(EXTRA_TOMORROW, reminder.tomorrowAt)
-                    .putExtra(EXTRA_START, reminder.startsAt),
+                    .putExtra(EXTRA_START, reminder.startsAt).putExtra(EXTRA_TRIP_TO, reminder.tripTo)
+                    .putExtra(EXTRA_EVENT_DAY, reminder.eventDay),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
@@ -274,7 +285,9 @@ class AlarmReminderScheduler(private val context: Context) : ReminderScheduler {
                     it.optString("address"),
                     it.getLong("time"),
                     if (it.isNull("tomorrow")) null else it.getString("tomorrow"),
-                    if (it.isNull("start")) null else it.getString("start")
+                    if (it.isNull("start")) null else it.getString("start"),
+                    if (it.isNull("trip")) null else it.getString("trip"),
+                    if (it.isNull("day")) null else it.getString("day")
                 )
             }
         }
@@ -285,7 +298,8 @@ class AlarmReminderScheduler(private val context: Context) : ReminderScheduler {
                 array.put(
                     JSONObject().put("id", it.eventId).put("title", it.title)
                         .put("address", it.address).put("time", it.fireAtEpochMillis).put("tomorrow", it.tomorrowAt ?: JSONObject.NULL)
-                        .put("start", it.startsAt ?: JSONObject.NULL)
+                        .put("start", it.startsAt ?: JSONObject.NULL).put("trip", it.tripTo ?: JSONObject.NULL)
+                        .put("day", it.eventDay ?: JSONObject.NULL)
                 )
             }
             prefs(context).edit().putString(KEY, array.toString()).apply()
@@ -296,6 +310,8 @@ class AlarmReminderScheduler(private val context: Context) : ReminderScheduler {
         const val EXTRA_ADDRESS = "address"
         const val EXTRA_TOMORROW = "tomorrow"
         const val EXTRA_START = "start"
+        const val EXTRA_TRIP_TO = "trip"
+        const val EXTRA_EVENT_DAY = "day"
         const val EXTRA_WEEK = "week"
         const val DIGEST_ACTION = "app.poruch.DIGEST"
         private const val DIGESTS_KEY = "digests"
@@ -482,7 +498,9 @@ class ReminderReceiver : BroadcastReceiver() {
                 intent.getStringExtra(AlarmReminderScheduler.EXTRA_ADDRESS).orEmpty(),
                 0,
                 intent.getStringExtra(AlarmReminderScheduler.EXTRA_TOMORROW),
-                intent.getStringExtra(AlarmReminderScheduler.EXTRA_START)
+                intent.getStringExtra(AlarmReminderScheduler.EXTRA_START),
+                intent.getStringExtra(AlarmReminderScheduler.EXTRA_TRIP_TO),
+                intent.getStringExtra(AlarmReminderScheduler.EXTRA_EVENT_DAY)
             )
         )
     }

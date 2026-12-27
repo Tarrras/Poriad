@@ -134,4 +134,5 @@ dependencies {
     // Amplitude: лише prod має ключ (gradle.properties); без ключа SDK не стартує.
     implementation("com.amplitude:analytics-android:1.34.0")
     implementation("com.amplitude:plugin-session-replay-android:0.32.0")
+    testImplementation(kotlin("test-junit"))
 }

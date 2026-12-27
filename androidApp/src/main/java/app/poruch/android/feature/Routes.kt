@@ -3,16 +3,19 @@ package app.poruch.android.feature
 import android.os.SystemClock
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.NotificationManager
 import android.content.Context
 import android.location.Geocoder
 import android.location.LocationManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import app.poruch.android.ui.Poruch
 import app.poruch.android.ui.Unfold
 import androidx.compose.runtime.LaunchedEffect
@@ -23,9 +26,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,8 +49,11 @@ import app.poruch.android.feature.editor.*
 import app.poruch.android.feature.explore.*
 import app.poruch.android.feature.home.*
 import app.poruch.android.feature.mine.*
+import app.poruch.android.feature.trip.*
 import app.poruch.android.feature.wallet.WalletUi
 import app.poruch.android.feature.onboarding.*
+import app.poruch.android.PROMPTS
+import app.poruch.android.SAVE_ASKED
 import app.poruch.android.mvi.activityStoreOwner
 import app.poruch.android.navigation.*
 import app.poruch.android.platform.*
@@ -62,7 +72,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
 import app.poruch.domain.PoruchLog
+import android.widget.Toast
+import app.poruch.android.ui.text
+import app.poruch.domain.AppError
+import app.poruch.shared.AppNotice
+import app.poruch.shared.PoruchApp
 import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
 import java.util.Locale
 import kotlin.concurrent.thread
@@ -127,6 +143,7 @@ fun HomeRoute(navigator: Navigator) {
                 HomeDestination.MINE -> navigator.open(Mine)
                 HomeDestination.EDITOR -> navigator.createEvent()
                 HomeDestination.COLLECTION -> navigator.open(CollectionPage(effect.id, "home"))
+                HomeDestination.TRIPS -> navigator.open(TripsPage("home", effect.id))
             }
         }
     }
@@ -188,6 +205,7 @@ fun MyEventsRoute(navigator: Navigator) {
     model.effects.handle { effect ->
         when (effect) {
             is MyEventsEffect.OpenDetail -> navigator.openDetail(effect.id)
+            is MyEventsEffect.OpenTrip -> navigator.open(TripPage(effect.home, effect.id, "mine"))
             is MyEventsEffect.OpenChat -> navigator.open(Chat(effect.id, effect.thread))
             MyEventsEffect.OpenMap -> navigator.open(Explore())
             MyEventsEffect.SignIn -> navigator.open(Auth())
@@ -206,7 +224,7 @@ fun MyEventsRoute(navigator: Navigator) {
         WalletUi.added = false
         model.dispatch(MyEventsIntent.PickTab(MyEventsTab.TICKETS))
     }
-    MyEventsScreen(model.state.collectAsStateWithLifecycle().value, model::dispatch)
+    MyEventsScreen(model.state.collectAsStateWithLifecycle().value, rememberRemindable(), model::dispatch)
 }
 
 // Запит дозволу шле модель лише коли NotificationPermission.required (API 33+).
@@ -309,6 +327,112 @@ private fun BellRoute(period: DigestPeriod?, onClose: () -> Unit) {
     BellSheet(model.state.collectAsStateWithLifecycle().value, model::dispatch, { done ->
         if (NotificationPermission(context).granted()) { model.dispatch(BellIntent.Save); done() } else { close = done; allow() }
     }, onClose)
+}
+
+@Composable
+fun TripsRoute(route: TripsPage, navigator: Navigator) {
+    val model = koinViewModel<TripsViewModel> { parametersOf(route) }
+    model.effects.handle { effect ->
+        when (effect) {
+            TripsEffect.Back -> navigator.back()
+            is TripsEffect.OpenTrip -> navigator.open(TripPage(effect.home, effect.eventId, "list"))
+        }
+    }
+    TripsScreen(model.state.collectAsStateWithLifecycle().value, model::dispatch)
+}
+
+@Composable
+fun TripRoute(route: TripPage, navigator: Navigator) {
+    val context = LocalContext.current
+    val model = koinViewModel<TripViewModel> { parametersOf(route) }
+    model.effects.handle { effect ->
+        when (effect) {
+            TripEffect.Back -> navigator.back()
+            is TripEffect.OpenEvent -> navigator.openDetail(effect.id, from = "trip")
+            // Прийшли зі списку — назад до нього, а не друга копія в стосі.
+            TripEffect.OpenTrips -> if (navigator.stack.getOrNull(navigator.stack.lastIndex - 1) is TripsPage) navigator.back() else navigator.open(TripsPage("trip"))
+            is TripEffect.OpenLink -> if (effect.url?.let(context::openLink) != true) context.toast(R.string.link_unavailable)
+        }
+    }
+    val state = model.state.collectAsStateWithLifecycle().value
+    var ready by remember { mutableStateOf(false) }
+    TripScreen(state, rememberRemindable(offer = state.screen.saved == null), ticketsLoading = state.buying && !ready, model::dispatch)
+    val eventId = state.screen.trip?.event?.id
+    // Тут, а не в [TripTickets]: файл обирають, коли шторка вже закрита.
+    val app = koinInject<PoruchApp>()
+    var source by rememberSaveable { mutableStateOf("bought") }
+    val pickTicket = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let { WalletUi.intake(context, app) { TicketFiles.load(it, uri, app, source, eventId) } }
+    }
+    if (state.buying && eventId != null) TripTickets(
+        eventId, navigator, { ready = true }, addTicket = { source = it; pickTicket.launch(arrayOf("application/pdf", "image/*")) }
+    ) { ready = false; model.dispatch(TripIntent.Buy(false)) }
+}
+
+/**
+ * Продавці квитка — та сама шторка «Квитки», що в картці події, лише `from=trip`. Модель картки живе рівно стільки,
+ * скільки вибір: спільний слот деталей не можна тримати під карткою події, яку відкриють звідси далі. Поворот вибору не
+ * закриває: нова модель порахувала б другий `event_view`.
+ */
+@Composable
+private fun TripTickets(eventId: String, navigator: Navigator, onReady: () -> Unit, addTicket: (String) -> Unit, onClose: () -> Unit) {
+    val context = LocalContext.current
+    val activity = LocalActivity.current
+    val owner = viewModel { TripTicketsStore() }
+    DisposableEffect(owner) {
+        onDispose { if (activity?.isChangingConfigurations != true) { owner.viewModelStore.clear(); onClose() } }
+    }
+    val model = koinViewModel<DetailViewModel>(viewModelStoreOwner = owner) { parametersOf(Detail(eventId, from = "trip")) }
+    model.effects.handle { if (it is DetailEffect.OpenLink && !context.openLink(it.url)) context.toast(R.string.link_unavailable) }
+    val state = model.state.collectAsStateWithLifecycle().value
+    val event = state.screen.event
+    val app = koinInject<PoruchApp>()
+    val failure = app.state.value.detail.failure ?: AppError.EventUnavailable
+    val reason = failure.text()
+    val sellers = event?.listing?.sellers.orEmpty().any { it.live }
+    LaunchedEffect(state.detailed, state.screen.loading) {
+        when {
+            state.detailed && sellers -> onReady()
+            // Продавців уже нема: картка події скаже, чому.
+            state.detailed -> { onClose(); navigator.openDetail(eventId, from = "trip") }
+            // Здебільшого про збій уже каже банер кореня: друге повідомлення поверх нього зайве.
+            !state.screen.loading -> {
+                onClose()
+                if (app.state.value.notice != AppNotice.Failed(failure)) Toast.makeText(context, reason, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+    if (event != null && state.detailed && sellers) CardSheets(
+        CardSheet.TICKETS, event, state,
+        onIntent = { intent ->
+            when (intent) {
+                is DetailIntent.ShowSheet -> onClose()
+                is DetailIntent.OpenSeller -> model.dispatch(if (intent.from == "refund") intent else intent.copy(from = "trip"))
+                else -> model.dispatch(intent)
+            }
+        },
+        follow = { _, _ -> }, addTicket = addTicket
+    )
+}
+
+/** Модель карток продавців: живе із записом поїздки, а не з композицією. */
+private class TripTicketsStore : ViewModel(), ViewModelStoreOwner {
+    override val viewModelStore = ViewModelStore()
+    override fun onCleared() = viewModelStore.clear()
+}
+
+/**
+ * Чи можна обіцяти нагадування: лише коли сповіщення дозволені. [offer] — поїздку ще не збережено, і про дозвіл спитають
+ * одразу після збереження.
+ */
+@Composable
+private fun rememberRemindable(offer: Boolean = false): Boolean {
+    val context = LocalContext.current
+    fun check() = context.getSystemService(NotificationManager::class.java).areNotificationsEnabled() ||
+        offer && !NotificationPermission(context).granted() && !context.getSharedPreferences(PROMPTS, Context.MODE_PRIVATE).getBoolean(SAVE_ASKED, false)
+    var allowed by remember(offer) { mutableStateOf(check()) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = check() }
+    return allowed
 }
 
 @Composable
@@ -433,6 +557,7 @@ fun FollowsRoute(navigator: Navigator) {
             FollowsEffect.Back -> navigator.back()
             FollowsEffect.OpenMap -> navigator.open(Explore())
             is FollowsEffect.OpenArtist -> navigator.open(ArtistPage(effect.id))
+            is FollowsEffect.OpenTrip -> navigator.open(TripPage(effect.home, effect.eventId, "artist"))
         }
     }
     FollowsScreen(model.state.collectAsStateWithLifecycle().value, model::dispatch)

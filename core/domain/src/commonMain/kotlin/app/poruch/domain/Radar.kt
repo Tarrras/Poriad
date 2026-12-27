@@ -12,13 +12,17 @@ data class RadarEvent(
 
 data class RadarCity(val city: String, val startsAt: String)
 
+/** Найближчі вихідні з датою артиста в іншому місті, що складаються в поїздку з дому поїздок. */
+data class RadarTrip(val eventId: String, val city: String, val startsAt: String)
+
 data class ArtistRadar(
     val artistId: String,
     val name: String,
     val kind: ArtistKind?,
     val next: RadarEvent?,
     val inCity: Int,
-    val elsewhere: List<RadarCity>
+    val elsewhere: List<RadarCity>,
+    val trip: RadarTrip? = null
 )
 
 data class RadarDate(val event: RadarEvent, val artists: List<String>)
@@ -41,6 +45,12 @@ object RadarRules {
             .groupBy { it.first.eventId }
             .map { (_, pairs) -> RadarDate(pairs.first().first, pairs.map { it.second }.distinct()) }
             .sortedBy { it.event.startsAt }
+
+    /** «Поїхати» — лише в рядку «Поки не у вашому місті»: є дата в місті «Афіші» — рядок про неї. */
+    fun trip(row: ArtistRadar): RadarTrip? = row.trip?.takeIf { row.next == null }
+
+    /** Міста й дати того рядка. З поїздкою — лише її: рядок і екран поїздки мають називати те саме. */
+    fun elsewhere(row: ArtistRadar): List<RadarCity> = trip(row)?.let { listOf(RadarCity(it.city, it.startsAt)) } ?: row.elsewhere
 
     const val PICKER = 24
 }

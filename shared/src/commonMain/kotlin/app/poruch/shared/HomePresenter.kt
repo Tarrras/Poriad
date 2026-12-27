@@ -24,6 +24,8 @@ import app.poruch.domain.HomeRules
 import app.poruch.domain.PostMood
 import app.poruch.domain.Place
 import app.poruch.domain.RequestRules
+import app.poruch.domain.TripRules
+import app.poruch.domain.TripWeekend
 import app.poruch.domain.YoursSlots
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -54,6 +56,9 @@ data class CompanyEntry(val event: Event, val count: Int)
 /** Плитка настрою «Від людей»: [fan] — до трьох найближчих карток віялом, [count] — усі анонси настрою в місті.
  *  [priceFrom] — найменша з відомих цін, лише коли картки настрою вже всі тут; [free] — серед них є безкоштовні. */
 data class PostMoodTile(val mood: PostMood, val count: Int, val fan: List<Event>, val priceFrom: Double?, val free: Boolean)
+
+/** Картка «Куди завгодно»: [card] — перша (за порядком сервера) поїздка вихідних [saturday], [cities] — скільки там міст. */
+data class HomeTripEntry(val card: TripCard, val cities: Int, val saturday: String)
 
 data class HomeScreenState(
     val signedIn: Boolean = false,
@@ -115,7 +120,8 @@ data class HomeScreenState(
      */
     val collections: List<CollectionTicket> = emptyList(),
     val genres: List<GenreShare> = emptyList(),
-    val genresPicked: List<EventCategory> = emptyList()
+    val genresPicked: List<EventCategory> = emptyList(),
+    val trip: HomeTripEntry? = null
 ) {
     val searching: Boolean get() = searchText.isNotBlank()
     val resultsIndexed: Int get() = resultIds.size
@@ -163,6 +169,9 @@ class HomePresenter(
     private val districtSearch = DistrictSearch()
     private val minutes = flow { while (true) { emit(Unit); delay(MINUTE_MS) } }
 
+    // Стрічку міста вже просить сам [PoruchApp] на старті: поїздки йдуть за нею й її не чекають.
+    init { app.loadTrips(force = false) }
+
     private val choice = combine(time, filter, day, postMood, ::Choice)
 
     val state: StateFlow<HomeScreenState> = combine(
@@ -197,7 +206,7 @@ class HomePresenter(
     private fun sameInputs(old: AppState, new: AppState): Boolean =
         old.home === new.home && old.cards === new.cards && old.cardsMissing === new.cardsMissing && old.library === new.library && old.chatUnread === new.chatUnread &&
             old.city === new.city && old.session === new.session && old.tickets === new.tickets && old.radar === new.radar &&
-            old.taste === new.taste && old.zones == new.zones
+            old.taste === new.taste && old.zones == new.zones && old.trips.board === new.trips.board
 
     /** Радар із сервера може відставати від щойно знятої підписки. */
     private fun radarDates(shared: AppState): List<RadarDate> {
@@ -336,8 +345,16 @@ class HomePresenter(
                 )
             },
             genres = HomeRules.genres(home.index, felt, now).map { (category, count) -> GenreShare(category, count) },
-            genresPicked = shared.taste.interests
+            genresPicked = shared.taste.interests,
+            trip = homeTrip(shared.trips.board?.weekends.orEmpty(), now)
         )
+    }
+
+    private fun homeTrip(weekends: List<TripWeekend>, now: Instant): HomeTripEntry? {
+        var index = TripRules.defaultWeekend(weekends, now)
+        if (weekends.getOrNull(index)?.trips?.isEmpty() == true) index = TripRules.nextWithTrips(weekends, index) ?: return null
+        val weekend = weekends.getOrNull(index) ?: return null
+        return HomeTripEntry(tripCard(weekend.trips.first()), weekend.trips.size, weekend.saturday)
     }
 
     /** До першої картки, що ще їде: [HomeFeed.found] її пропускає, і нижні картки стрибали б. */

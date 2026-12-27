@@ -55,7 +55,7 @@ class StatusTests(unittest.TestCase):
         self.assertEqual(len(notices), 2)
 
     def test_unrelated_city_and_missing_exact_date_are_not_notices(self):
-        for r in [row(city='Чернівці'), row(old='-'), row('Скасовано', '-', '-')]:
+        for r in [row(city='Суми'), row(old='-'), row('Скасовано', '-', '-')]:
             self.assertEqual(self.collect(page(r))[0], [])
 
     def test_pagination_is_bounded_and_reports_partial(self):

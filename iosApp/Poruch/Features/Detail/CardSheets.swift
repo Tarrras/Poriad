@@ -13,7 +13,9 @@ extension EventDetailView {
                 if let room = view.room { people(room, view) } else { companySection(view) }
             }, view, inSheet: true)
         case .dates: CardSheetFrame(title: Copy.sessions_title, event: event) { datesSheet(event, view) }
-        case .tickets: CardSheetFrame(title: Copy.listing_price_label, event: event) { ticketsSheet(event, view) }
+        case .tickets: CardSheetFrame(title: Copy.listing_price_label, event: event) {
+            TicketsSheet(event: event, view: view, actions: actions, leave: leaveSheet) { ticketSource = "detail"; addingTicket = true }
+        }
         }
     }
 
@@ -123,20 +125,6 @@ extension EventDetailView {
         }
         if !event.isCancelled {
             OutlineButton(title: Copy.calendar_short, glyph: PoruchIcons.calendarAdd) { leaveSheet { actions.openCalendar() } }
-        }
-    }
-
-    // MARK: - Квитки
-
-    @ViewBuilder private func ticketsSheet(_ event: Event, _ view: DetailScreenState) -> some View {
-        if !view.myTickets.isEmpty { yourTickets(view.myTickets) }
-        if let listing = view.listing { sellers(event, listing, view) }
-        if view.canAddTicket {
-            CardRows {
-                CardRow(glyph: PoruchIcons.ticket, title: Copy.wallet_have, subtitle: Copy.wallet_have_hint, action: {
-                    leaveSheet { ticketSource = "detail"; addingTicket = true }
-                })
-            }
         }
     }
 }

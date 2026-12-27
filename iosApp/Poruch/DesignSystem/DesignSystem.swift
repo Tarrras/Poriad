@@ -98,6 +98,8 @@ enum Palette {
     static let paperInk = Color(light: 0x140F1F, dark: 0x140F1F)
     /// Другорядний друк на кремовому обличчі (місце, «Ваша зустріч»).
     static let paperInkSoft = Color(light: 0x5A5248, dark: 0x5A5248)
+    /// Відмова й скасування на папері: він світлий і вночі.
+    static let paperDanger = Color(light: 0xC0392B, dark: 0xC0392B)
     /// Малярний скотч на оголошенні «Від людей»: напівпрозорий крафт, однаковий в обох темах.
     static let tape = Color(light: 0xDED0B4, dark: 0xDED0B4, lightAlpha: 0.82, darkAlpha: 0.82)
     /// Тиха кнопка на кремовому обличчі («Відхилити»).
@@ -562,6 +564,9 @@ extension View {
             .contentMargins(.vertical, spread, for: .scrollContent)
             .padding(.vertical, -spread)
     }
+
+    /// Стрічка вбік усередині сторінки з `refreshable`: він дістається і їй, і без цього вона гойдалась би вертикально.
+    func sideways() -> some View { scrollBounceBehavior(.basedOnSize, axes: .vertical) }
 }
 
 /// Не з `GeometryReader` (ламав горизонтальний скрол стрічок) і не з `body` («AttributeGraph: cycle detected»):

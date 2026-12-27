@@ -29,7 +29,7 @@ Models and interfaces
 | [Profile.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Profile.kt) | `Profile`, `ProfileRules`, `ProfileRepository`. |
 | [Pass.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Pass.kt) | The profile game: `Stub`, `PassLevel`, `PassStamp`, `ProfilePass`, `PassRules` (see "Profile" below). |
 | [Media.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Media.kt) | `EventMedia`, `DraftMedia` (remote, copied, local), `MediaBytes`, `MediaRules`. |
-| [Artist.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Artist.kt), [Radar.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Radar.kt) | Artists in events and the "your artists" radar (`RadarRules.dates`). |
+| [Artist.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Artist.kt), [Radar.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Radar.kt) | Artists in events and the "your artists" radar (`RadarRules.dates`; `RadarTrip`, `RadarRules.trip` / `elsewhere` decide when a followed artist's row offers a trip). |
 | [Place.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Place.kt) | Venue from `public.places` and the count that matches its map pin. |
 | [Legal.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Legal.kt) | Site, store and event links; deep link parsing (`EventLinks.eventId`, `invite`); ticket `utm_source`. |
 | [DescriptionLinks.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/DescriptionLinks.kt) | Clickable links in an event description: `DescriptionLinks.parts` splits the text into plain parts and links. |
@@ -45,6 +45,7 @@ Rules
 | [Taste.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Taste.kt) | Onboarding answers (`Taste`, `TimeSlot`, `Crowd`, `Taste.purpose`) and `TasteRanking`. `Taste.ranksLike` says whether two answers give the same order (interests, times, crowd): only then is the city re-ranked. |
 | [Onboarding.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Onboarding.kt) | «Що вас сюди привело?»: `Purpose` (find, first meetup, host, organize; only `FIND` ends on the home screen), `OnboardingStep`, `Frequency` (only weekly offers the cabinet series; `previewDates` / `previewEveryDays` are the dates drawn under the choice: 12 weekly, 3 every 28 days, 1), `OrganizerKind`, `CreateStart` (template, seats, address hidden, approval for the editor after onboarding; no recurrence — the series lives only in the site cabinet; `applyTo(capacity, addressHidden, approvalRequired)` gives the new draft's `DraftStart`: the editor picks the template at once, as a tap would, then sets the answer's seats over the template's, and the answers only switch the hidden address and approval on, never off), `CityChoice` (how «Де шукаємо?» was answered: located, picked a city with events, searched another, kept the default; only for analytics), and `OnboardingFlow`: the steps of each road (the seeker's road until a purpose is picked; every road asks for the city right after the purpose, so districts and artists on the follow step are that city's; follow only with artists or districts; push only if not yet allowed), first-meetup seats 3/4/6/8 with 4 by default, and `interestsOf(templates)` — what a host gathers becomes their interests; `toggle` (one template for a first meetup, several for a host); `firstStep(taste)` (someone who already answered starts at the purpose); `districts(all)` (the follow step lists districts with borders, by name). `OnboardingAnswers.from(taste)` starts a retake from the saved taste without cinema while its tile is hidden. `OnboardingAnswers` holds the raw answers; its `allInterests`, `start` and `detail(step)` (analytics) are the only place these are decided. Why the roads differ: [docs/audience-2026-12.md](../audience-2026-12.md). |
 | [Reminders.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Reminders.kt) | Local reminders (`ReminderRules`) and the digest ladder (`DigestRules`); the bells themselves are in [DigestBell.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/DigestBell.kt). |
+| [Trip.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Trip.kt) | Weekend trips by train: models, `TripRepository`, `TripStore`, `TripRules` and the tile-less map `TripMap` (see "Weekend trips" below). |
 | [Wallet.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Wallet.kt) | Phone tickets: `WalletTicket`, text parser `TicketReader`, `TicketMatch` to a listing session. |
 | [MyEvents.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/MyEvents.kt) | "My events" tabs and sections (`MyEventsRules.board`). |
 | [Live.kt](../../core/domain/src/commonMain/kotlin/app/poruch/domain/Live.kt) | Live scenes shared with the site: `Event.countdown` and `Event.isUnderway` / `EventIndexEntry.isUnderway` (one "on now" rule: start to end, two hours without an end), `Countdown.TICKET_DAYS` (the big ticket counts days a week ahead), `CatchWindow` (the map's «Встигнути з» bar: next 10 minutes to 23:30), seat dots `SeatLayout`, ticket readiness `DraftPart` (`ready` takes a `List`, so Swift sees `[DraftField]`). |
@@ -218,6 +219,41 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
   stay among the tiles so they can be undone).
 - Deck: next seven days, no cinema, at most three of one category in a row, fewer than four events means no deck.
 
+### Weekend trips
+
+Which trips exist is the database's call (`private.trip_matches`, see [how-it-works.md](how-it-works.md)). The phone
+only decides how to show and keep them:
+
+- Every trip time is Europe/Kyiv, whatever the phone's zone (`Europe/Kiev` where the phone's tzdata predates 2022b). The apps format with
+  `TripRules.zoneId`.
+- The default weekend is the first one whose Saturday is still at least a day away.
+- «Потяг в обидва боки від» (`trainsFare`) needs both fares; «Разом від» (`total`) also the event price (0 for free
+  entry).
+- `nightRide`: the train is on the way between 00:00 and 05:00 Kyiv («спиш у вагоні»). `outWhen` names the way there:
+  night if it is a night ride, else morning before 12:00, day before 17:00, evening after.
+- `saturday` is the weekend of a Saturday or Sunday event. `saleFrom` returns a run's sale day only while it is after
+  today in Kyiv: a stored copy of a trip keeps the day after sale has opened.
+- `sameTrains` / `sameBack`: same event and time, home, way there and chosen way back. The chosen run is looked for in
+  every slot: after a Sunday event the slot depends on the arrival day. A train is the same as in `check_trips`: the
+  same departure and an arrival within 30 minutes. Only such an answer may replace a saved copy. `SavedTrip.broken` is the state worth telling (not `OK`, not `UNKNOWN`);
+  `stands` says whether the person can still go (`OK`, `UNKNOWN`, `OFF_SALE`: no seller has the event, but a ticket may already be bought).
+- `TripRules.link` is the only gate for an address opened from a trip: it must start with
+  `https://booking.uz.gov.ua/`, so no other host, userinfo or port gets through.
+- `TripBackKind` is only the slot of the toggle. The word comes from the real departure (`backWhen`): a «night» slot
+  leaving between 05:00 and 21:00 says Saturday or Sunday, a «Sunday» train leaving on Monday says «у ніч на понеділок».
+- A saved trip lives until its chosen train is home (`live`).
+- Reminders (`ReminderRules.trips`): `trip:<eventId>` at 18:00 the day before departure (`eventDay` is set when the
+  event is not on the departure day), `trip-sale:<eventId>` at 09:00 on the day both directions are on sale. Only for
+  trips that `stand`. Events passed to `plan(trips = …)` get neither the «tomorrow» nor the «in an hour» reminder.
+  A trip silences them (`tripCovers`) only if its eve reminder was or will be shown: it was saved before that moment.
+  `tripEve` is that moment while it is still ahead and reminders are on («Нагадаємо в пʼятницю о 18:00»).
+- `TripMap` draws the outline from the approved mockup in a 600 × 408 box with an equirectangular projection;
+  `labels` keeps the labels that overlap neither each other nor another city's dot, earlier ones first. `way` is the
+  route curve as a polyline, so both apps draw the same one. `captions` places the measured labels: right, left, above or
+  below the dot, the first side that `labels` accepts inside the box. Empty cities and the route are avoided when there is a
+  choice and covered when there is none; the first label (the chosen city) is always placed, the others may get null.
+  `rings` are the empty cities worth drawing: a ring under a placed label is left out.
+
 ### Safety, legal, money
 
 - Minimum age 18 everywhere; organizers may narrow the range, never below that. Age math matches the database `age()`.
@@ -283,6 +319,8 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
   not recompute it.
 - `EventDraft.toString()` is the creation idempotency fingerprint (`PersistentCreationIdentity`), so every field,
   including future ones, counts.
+- `FollowRules.canFollowPlace`: news about a venue come from the listings, and those exist only in `HomeLocation.covered`,
+  so a card from a trip-only city has no «Стежити» for its venue.
 - `FollowRules.placePush`, `isNew` and `mayPushPlaces` are not called by the app; they describe the server's
   `private.notify_place_follows` and are kept in sync by `FollowRulesTest` and `supabase/tests/follows.sql`.
 - `HomeLocation.around` uses a 25 km circle from the city centre (`ponytail:` marked), and `mentioned` matches city

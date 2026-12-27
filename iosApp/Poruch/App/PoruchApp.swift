@@ -254,7 +254,8 @@ struct RootView: View {
                         openEvent: { homePath.append(EventRoute(id: $0, morph: $1, requests: $2)) },
                         openChat: { homePath.append(ChatRoute(id: $0.id)) },
                         openFollows: { homePath.append(FollowsRoute()) },
-                        openCollection: { homePath.append(CollectionRoute(kind: $0.key, from: "home")) }
+                        openCollection: { homePath.append(CollectionRoute(kind: $0.key, from: "home")) },
+                        openTrips: { homePath.append(TripsRoute(source: "home", saturday: $0)) }
                     )
                     .equatable()
                     .environment(\.homeCovered, deck != nil || (newcomer && !deckDone) || digestAsking || creating || choosingCreate
@@ -269,6 +270,7 @@ struct RootView: View {
                     .navigationDestination(for: CollectionRoute.self) {
                         CollectionView(route: $0, app: model.app, open: { homePath.append(EventRoute(id: $0)) }, openMap: showMap)
                     }
+                    .tripDestinations(app: model.app, path: $homePath)
                 }.tag(0)
                 NavigationStack(path: $mapPath) {
                     DiscoveryView(
@@ -282,13 +284,15 @@ struct RootView: View {
                 NavigationStack(path: $minePath) {
                     MyEventsView(
                         openEvent: { minePath.append(EventRoute(id: $0, morph: $1)) }, openChat: { minePath.append(ChatRoute(id: $0)) },
-                        openThread: { minePath.append(ChatRoute(id: $0, thread: $1)) }
+                        openThread: { minePath.append(ChatRoute(id: $0, thread: $1)) },
+                        openTrip: { minePath.append(TripRoute(home: $0.home.city, eventId: $0.event.id, source: "mine")) }
                     )
                         .equatable()
                         .safeAreaPadding(.bottom, 92).toolbar(.hidden, for: .tabBar)
                         .navigationDestination(for: EventRoute.self) { EventScreen(route: $0) }
                         .navigationDestination(for: ChatRoute.self) { ChatView(eventID: $0.id, thread: $0.thread, fromDetail: $0.fromDetail) }
                         .navigationDestination(for: ArtistRoute.self) { ArtistView(route: $0) }
+                        .tripDestinations(app: model.app, path: $minePath)
                 }.tag(2)
                 NavigationStack(path: $profilePath) {
                     ProfileView(
@@ -304,6 +308,7 @@ struct RootView: View {
                         .navigationDestination(for: BlockedRoute.self) { _ in BlockedView() }
                         .navigationDestination(for: ArtistRoute.self) { ArtistView(route: $0) }
                         .navigationDestination(for: EventRoute.self) { EventScreen(route: $0) }
+                        .tripDestinations(app: model.app, path: $profilePath)
                 }.tag(3)
             }
             .toolbar(.hidden, for: .tabBar)
@@ -343,8 +348,30 @@ struct RootView: View {
                     homePath = path
                     return
                 }
+                if let id, id.hasPrefix(tripDigestPrefix) {
+                    let parts = id.dropFirst(tripDigestPrefix.count).split(separator: ":").map(String.init)
+                    guard parts.count == 3 else { homePath = NavigationPath(); return }
+                    var path = NavigationPath()
+                    path.append(TripsRoute(source: "push", saturday: parts[0]))
+                    path.append(TripRoute(home: parts[1], eventId: parts[2], source: "push"))
+                    homePath = path
+                    return
+                }
                 if let id, id.hasPrefix(ReminderRules.shared.TICKET_PREFIX) {
                     root.shownTicket = TicketRoute(id: String(id.dropFirst(ReminderRules.shared.TICKET_PREFIX.count)))
+                    return
+                }
+                if let id, let prefix = [tripPrefix, ReminderRules.shared.TRIP_SALE_PREFIX].first(where: id.hasPrefix) {
+                    let event = String(id.dropFirst(prefix.count))
+                    var path = NavigationPath()
+                    if let saved = (model.app.state.value as? AppState)?.trips.saved.first(where: { $0.trip.event.id == event }) {
+                        path.append(TripRoute(home: saved.trip.home.city, eventId: event, source: "reminder"))
+                    } else {
+                        // Поїздку вже прибрали — лишається подія.
+                        model.app.selectEvent(id: event)
+                        path.append(EventRoute(id: event))
+                    }
+                    homePath = path
                     return
                 }
                 if id == nil, let artistId {

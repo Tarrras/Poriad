@@ -1,6 +1,7 @@
 package app.poruch.shared
 
 import app.poruch.domain.*
+import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 
@@ -15,6 +16,8 @@ data class AppState(
     val detail: DetailState = DetailState(),
     val library: LibraryState = LibraryState(),
     val tickets: List<WalletTicket> = emptyList(),
+    /** Живе на телефоні, тож [forAccount] не чистить. */
+    val trips: TripsState = TripsState(),
     val radar: List<ArtistRadar> = emptyList(),
     val popularArtists: List<PopularArtist>? = null,
     val artistMatches: List<PopularArtist>? = null,
@@ -63,6 +66,9 @@ data class AppState(
         library.myEvents, session.userId, library.savedIds, library.waitlistedIds, library.pendingRequests,
         chatUnread.map { it.eventId }, now, TimeZone.currentSystemDefault(), tickets
     )
+
+    /** Для квитка збереженої в «Моїх»: коли нагадаємо; null — не обіцяємо. */
+    fun tripReminderAt(saved: SavedTrip): Long? = ReminderRules.tripEve(saved, remindersEnabled, Clock.System.now())
 
     fun myScore(eventId: String): Int? = library.myRatings[eventId]
 
@@ -132,6 +138,19 @@ data class PublishedEvent(
 enum class PublishAction(val key: String) { SHARE("share"), COPY("copy"), CALENDAR("calendar"), CABINET("cabinet"), DONE("done") }
 
 data class MediaUpload(val current: Int, val total: Int)
+
+/**
+ * «Куди завгодно». [board] — поїздки з [home]; null без [loading] і [failed] — сервер їх не вміє (чи ще не питали), і входів
+ * нема. [home] null — спитати «Звідки їдемо?». [cities] — міста з сервера. [saved] — живі збережені, за часом виїзду.
+ */
+data class TripsState(
+    val board: TripBoard? = null,
+    val home: String? = null,
+    val loading: Boolean = false,
+    val failed: Boolean = false,
+    val saved: List<SavedTrip> = emptyList(),
+    val cities: List<TripCity> = emptyList()
+)
 
 data class DetailState(
     val event: Event? = null,

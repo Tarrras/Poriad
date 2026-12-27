@@ -147,7 +147,7 @@ private fun Header(state: CollectionScreenState) {
         DigestAngle.GENRE -> listOfNotNull(events, genre, periodWords(state.words, state.period.untilDay))
         DigestAngle.NEAR -> listOf(events, stringResource(R.string.digest_reason_near), periodWords(state.words, state.period.untilDay))
         DigestAngle.FRESH -> listOfNotNull(pluralStringResource(R.plurals.collection_fresh, state.count), stringResource(R.string.collection_for_you), state.where)
-        DigestAngle.CITY, null -> listOfNotNull(
+        DigestAngle.CITY, DigestAngle.TRIP, null -> listOfNotNull(
             when {
                 !state.personal -> events
                 state.later -> stringResource(R.string.collection_later)

@@ -4,6 +4,7 @@ import app.poruch.account.AccountActions
 import app.poruch.domain.*
 import app.poruch.events.EventActions
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlin.coroutines.CoroutineContext
@@ -50,6 +51,9 @@ class PoruchApp internal constructor(
     guestArtists: GuestArtistStore? = null,
     zoneStore: ZoneStore? = null,
     goodDays: SeenRequestStore? = null,
+    tripRepository: TripRepository? = null,
+    tripStore: TripStore? = null,
+    tripNow: () -> Instant = { Clock.System.now() },
     config: AppConfig = AppConfig("", ""),
     /** Стан живе на головному потоці: його читають і Compose, і SwiftUI. */
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main),
@@ -97,6 +101,7 @@ class PoruchApp internal constructor(
         events, saved, authoring, participation, requests, eventActions, creationIdentity, store, library, reloader,
         followUseCases, goodDays, compute
     )
+    private val tripUseCases = TripUseCases(tripRepository, tripStore, store, eventUseCases, tripNow)
     private val identity = IdentitySync(auth, store, discovery, library, chatEngine, pushSync, eventUseCases)
     private val sessionUseCases = SessionUseCases(auth, accountActions, store, identity, pushSync, safety, profiles)
     private val safetyUseCases = SafetyUseCases(safety, store, library, reloader)
@@ -112,6 +117,8 @@ class PoruchApp internal constructor(
         profileUseCases.onNamed = eventUseCases::publishPending
         sessionUseCases.confirmAdult = { safetyUseCases.confirmed(tell = false) }
         identity.start()
+        // Перед `pushSync`: дім поїздок наздоганяє місто афіші, а пристрій пишеться з обома — навпаки писався б двічі.
+        tripUseCases.start()
         pushSync.retryPending()
         pushSync.start()
         followUseCases.startRadar()
@@ -155,6 +162,9 @@ class PoruchApp internal constructor(
 
     private var offline = false
 
+    /** Росте з кожним поверненням мережі: екран поїздки перечитує себе. */
+    internal val networkRestores = MutableStateFlow(0)
+
     fun networkChanged(available: Boolean) {
         scope.launch {
             val restored = available && offline
@@ -162,6 +172,8 @@ class PoruchApp internal constructor(
             if (restored) {
                 discovery.networkRestored(); library.retryDetail(); chatEngine.pollNow()
                 if (state.value.library.offline) library.load()
+                tripUseCases.networkRestored()
+                networkRestores.value++
             }
         }
     }
@@ -287,11 +299,12 @@ class PoruchApp internal constructor(
     internal fun loadMyEventsIfStale() = library.loadIfStale()
 
     fun resume() {
-        reloader.resumed(); pushSync.retryPending()
+        reloader.resumed(); pushSync.retryPending(); tripUseCases.resumed()
     }
 
     /** Повертається, коли відповіді приїхали. Збій не кидає: він уже в [AppState.notice]. */
     suspend fun reloadAll() {
+        tripUseCases.reload()
         reloader.all(); reloader.awaitAll()
     }
 
@@ -497,6 +510,12 @@ class PoruchApp internal constructor(
     fun digestPushOpened(kind: String, angle: String) =
         PoruchAnalytics.track("digest_open", "kind" to kind, "source" to "server", "angle" to angle)
 
+    /** Поїздка з пуша «Підбірки» не відкриває, а відкриття сервер рахує за `digest_set`: питаємо набір [digest] лише для цього. */
+    fun tripPushOpened(kind: String, digest: String) {
+        digestPushOpened(kind, DigestAngle.TRIP.key)
+        scope.launch { pushSync.digestSet(digest) }
+    }
+
     internal suspend fun digestSet(id: String): DigestSet? = pushSync.digestSet(id)
 
     /** «Усе місто» з «Підбірки»: мапа з днями вікна; у будніх фільтра дати нема. */
@@ -572,6 +591,24 @@ class PoruchApp internal constructor(
         PoruchAnalytics.track("wallet_send", "count" to ticket.count)
     }
 
+    /** Дошка поїздок: при першому показі й коли їй понад годину; [force] — перечитати зараз. */
+    fun loadTrips(force: Boolean) = tripUseCases.load(force)
+
+    fun setTripHome(city: String) = tripUseCases.setHome(city)
+
+    /** Ставить і звичайну закладку на подію. */
+    fun saveTrip(trip: Trip, back: TripBackKind) = tripUseCases.save(trip, back)
+
+    /** Закладка на подію лишається. */
+    fun removeTrip(eventId: String) = tripUseCases.remove(eventId)
+
+    /** Відкривати треба повернуту адресу; null — не з `booking.uz.gov.ua`. [what] — `out` чи `back`. */
+    fun tripLink(url: String, what: String): String? = tripUseCases.link(url, what)
+
+    internal suspend fun tripFor(home: String, eventId: String): Trip? = tripUseCases.trip(home, eventId)
+
+    internal fun refreshSavedTrip(fresh: Trip) = tripUseCases.refresh(fresh)
+
     private fun writeTickets(all: List<WalletTicket>) {
         val sorted = all.sortedBy { it.startsAt }
         tickets?.write(sorted)
@@ -583,6 +620,7 @@ class PoruchApp internal constructor(
     /** Відкривати треба повернутий URL: з `utm_source=poriad`. */
     fun ticketOpened(eventId: String, source: String, from: String, url: String): String {
         PoruchAnalytics.track("ticket_open", "source" to source, "from" to from)
+        if (from == "trip") PoruchAnalytics.track("trip_buy", "what" to "event")
         leftForTickets = eventId.takeIf { from != "refund" }
         return EventLinks.ticket(url)
     }

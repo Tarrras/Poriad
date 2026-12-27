@@ -71,6 +71,7 @@ extension EnvironmentValues {
     private(set) var taste: Taste?
     private(set) var followedArtists: Set<String> = []
     private(set) var createStart: CreateStart?
+    private(set) var savedTrips: [MineTrip] = []
 
     func apply(_ state: AppState) {
         if !ready { ready = true }
@@ -96,6 +97,8 @@ extension EnvironmentValues {
         let artists = Set(state.library.follows.filter { $0.kind == .artist }.map(\.targetId))
         if followedArtists != artists { followedArtists = artists }
         if createStart != state.createStart { createStart = state.createStart }
+        let trips = state.trips.saved.map { MineTrip(saved: $0, remindsAt: state.tripReminderAt(saved: $0)?.int64Value) }
+        if savedTrips != trips { savedTrips = trips }
         // Kotlin-інтерфейс — протокол без `Equatable`: порівнюємо за посиланням.
         if (notice as AnyObject?) !== (state.notice as AnyObject?) { notice = state.notice }
     }

@@ -53,6 +53,49 @@ writes a report.
 A listing that is missing from one crawl is **not** removed: sources are often incomplete. Only an explicit
 cancellation or postponement changes it.
 
+**Trip cities.** `private.trip_cities` lists the 16 cities of weekend trips: name forms, coordinates, railway station
+codes. Eleven of them are `trips_only`. The `events_trip_city` trigger sets `link_only` on imported events there, on
+insert and on every re-import (it clears the flag if the source moves the event to a normal city). So the existing
+visibility rules hide these events from the map, search, lists, pages and pushes, while they still open by id and
+whoever saved one gets change pushes. Events created by people are not affected.
+
+**Timetable.** `tools/timetable` reads the public Ukrzaliznytsia timetable for every pair of these cities and stores
+ready Friday–Monday runs for the next 36 days (`private.train_routes`, `private.train_runs`); "from" fares are filled
+by hand in `fares.json` (`private.train_fares`). See [tools/timetable/README.md](../../tools/timetable/README.md).
+
+**Weekend trips («Куди завгодно»).** `private.trip_matches(home, saturday, interests, events, now)` puts a trip together:
+an imported event from Saturday 11:00 to Sunday 14:00, the latest direct train that arrives two hours before it, and the
+trains back. All the rules live there and nowhere else ([design](../superpowers/specs/2026-12-24-kudy-zavhodno-design.md),
+«Підбір»; one check per rule in `supabase/tests/trips.sql`); clients only draw the answer.
+
+- Without `events` it returns one trip per city, only for events with `trip = 2`, best first: a genre from the person's
+  interests, then no overnight stay, then fewer hours on the way there. Which event a city shows is a different order: a
+  start at 17:00 or later comes before the shorter ride, or a matinee with a faster train would hide the evening. With
+  `events` it returns a row for each of them that works out, whatever its `trip` is; `in_city` is the place of the event
+  in its city, and the push needs it to pick like the board does.
+- It takes time only from its `now` argument. Do not call `now()` or `private.is_listed` in it.
+- An event counts as over three hours after it starts, because `ends_at` of a listing is mostly a default. There is at
+  least one more hour before the train.
+- Nobody waits for a train after 01:30, on Saturday or Sunday night. `night_*` is the train after the event that gets home
+  earliest, and of two that arrive together the one that leaves later: a slow train can leave first and arrive nine hours
+  after the next one. `sunday_*` is the latest that gets home on Sunday, or else by Monday 08:00. A Sunday event has one way
+  back, chosen like `night_*`; it is in `night_*` when it arrives on Monday and in `sunday_*` otherwise.
+- Curfew comes with a margin: nobody leaves home, or the event city in the morning, earlier than 30 minutes after curfew
+  ends, and every arrival is at least 15 minutes before it starts. Both numbers are in the `w` part of the function. A city
+  without a row in `city_curfews` has neither curfew nor margin, but the Sunday-morning train back still leaves no earlier than 05:00.
+- `link_only` is ignored on purpose: that flag is what hides trip cities elsewhere.
+- A pair of cities gives no trips when the timetable of either direction is older than 7 days.
+
+`public.trips` returns four weekends, `public.trip` one trip for a chosen event or null, `public.check_trips` the state of up
+to 20 saved ones: `ok`, `cancelled`, `postponed`, `moved` (time or city), `out_gone`, `back_gone`, `off_sale`, `unknown`.
+Cancelled and postponed come from `private.event_client_state`, the function behind the state on the event card; an event a
+person hid is `cancelled`. Any other withdrawn or vanished event is `off_sale`, even while its `event_state` is still
+`scheduled`: then the card looks ordinary and only the trip says «Не знайшли в продажу». `off_sale` is a
+soft note which keeps the reminders, so it comes after `moved` and the gone trains and must not hide them. A train is `gone` only when the
+pair was crawled in the last 7 days, the departure date is within the 36 days that crawl covered (`DAYS` in
+`tools/timetable/crawl.py`; change both together) and the crawl understood every row of that direction
+(`train_routes.skipped = 0`); otherwise the answer is `unknown`. A saved train still exists when a run has the same departure and an arrival within 30 minutes of the saved one.
+
 More: [tools/ingest/README.md](../../tools/ingest/README.md), [event-ingestion.md](../event-ingestion.md),
 [event-offers.md](../event-offers.md).
 
@@ -122,7 +165,7 @@ Everything a client may do is decided in Postgres:
   for one event, and `search_places`, `place_events` and artist RPCs for search. `discover_events` is the heaviest
   call guests make (a city is ~1.5k index rows). `anon` has a `statement_timeout` of 3 s, but on the small
   instance the first query on a fresh connection can take longer, so the guest RPCs (`discover_events`,
-  `event_details`, `event_cards_by_ids`, `event_safety`, `indexed_event_ids`) set their own 8 s, the same as
+  `event_details`, `event_cards_by_ids`, `event_safety`, `indexed_event_ids`, `trips`) set their own 8 s, the same as
   `authenticated`. A new heavy RPC for guests should get the same setting. The per-row
   helpers are SQL functions Postgres cannot inline (`set search_path`, subqueries), about 10 µs a call, so
   `discover_index` filters on plain columns first (`ends_at > now()`, the first condition of `is_listed`) and calls
@@ -216,8 +259,9 @@ state (taste, city, tickets, places) survives sign-in and sign-out.
 on sign-out. When a push arrives, `PoruchApp.pushReceived` re-reads what it is about; an event change (`moved` /
 `cancelled`, including the threshold's `gathered` / `unmet` / `gather_short` in the `change` field) also reloads that
 event's card in the feed and on the map. `touch_device` records that the
-app was opened, the city, interests and free time. If it answers true, the server also picks and sends this device's
-digest, and the phone plans none itself ([digest-angles.md](../digest-angles.md)).
+app was opened, the city, interests, free time and whether trips may be pushed. If it answers true, the server also picks and sends this device's
+digest, and the phone plans none itself ([digest-angles.md](../digest-angles.md)). A digest about a weekend trip (angle
+`trip`) opens the trip with «Куди завгодно» under it instead of «Підбірка».
 
 **Sharing a link.**
 

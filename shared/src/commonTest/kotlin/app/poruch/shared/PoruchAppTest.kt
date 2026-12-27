@@ -1004,6 +1004,20 @@ class PoruchAppTest {
         app.close()
     }
 
+    @Test fun theRadarFollowsTheTripsHome()=runTest {
+        val trip=RadarTrip("e2","Львів",later)
+        val events=Events().apply { radar=listOf(ArtistRadar("a1","ТІК",ArtistKind.GROUP,null,0,emptyList(),trip)) }
+        val auth=Auth().apply { session.value=null }
+        val app=app(events,backgroundScope,auth,guestArtists=GuestArtists(listOf(GuestArtist("a1","ТІК")))); runCurrent(); advanceTimeBy(1000); runCurrent()
+        assertEquals("Київ",events.radarHomes.last(),"дім поїздок — місто афіші, доки не вибрали руками")
+        assertEquals(trip,app.state.value.radar.single().trip)
+        app.setTripHome("Одеса"); runCurrent()
+        assertNull(app.state.value.radar.single().trip,"поїздка з Києва не лишається під новим домом, поки чекаємо відповідь")
+        advanceTimeBy(1000); runCurrent()
+        assertEquals("Одеса",events.radarHomes.last())
+        app.close()
+    }
+
     @Test fun aTicketLivesOnThePhone()=runTest {
         val events=Events().apply { offFeedCards=listOf(event("e1",EventCategory.MUSIC,later)) }
         val guest=GuestSaves(); val store=Tickets(); val auth=Auth().apply { session.value=null }
@@ -2170,9 +2184,24 @@ class PoruchAppTest {
         override suspend fun register(token:String,platform:PushPlatform) {}
         override suspend fun unregister(token:String,accessToken:String?) {}
         override suspend fun release(token:String,userId:String) {}
-        override suspend fun touchDevice(token:String,platform:PushPlatform,city:String?,interests:List<String>,slots:List<String>,bells:List<Int>,quiet:Boolean)=true
+        override suspend fun touchDevice(token:String,platform:PushPlatform,city:String?,interests:List<String>,slots:List<String>,bells:List<Int>,quiet:Boolean,trips:Boolean)=true
         override suspend fun forgetDevice(token:String) {}
-        override suspend fun digestSet(id:String):DigestSet? { gate?.await(); return set }
+        val asked=mutableListOf<String>()
+        override suspend fun digestSet(id:String):DigestSet? { asked+=id; gate?.await(); return set }
+    }
+
+    /** Поїздка з пуша «Підбірки» не відкриває, а відкриття сервер рахує саме за `digest_set`. */
+    @Test fun aTripPushIsCountedAsAnOpenedDigest()=runTest {
+        val tracked=mutableListOf<Pair<String,Map<String,String>>>()
+        PoruchAnalytics.sink={ name,params -> tracked+=name to params }
+        try {
+            val sets=Sets(null)
+            val app=testApp(Events(),backgroundScope,push=sets)
+            app.tripPushOpened("weekend","set"); runCurrent()
+            assertEquals(listOf("set"),sets.asked)
+            assertEquals(mapOf("kind" to "weekend","source" to "server","angle" to "trip"),tracked.single { it.first=="digest_open" }.second)
+            app.close()
+        } finally { PoruchAnalytics.sink=null }
     }
 
     @Test fun aServerDigestOpensItsOwnSetAndWaitsForIt()=runTest {
@@ -2413,6 +2442,22 @@ class PoruchAppTest {
         assertEquals(listOf("Малевич","Опера"),state.followNames)
         assertEquals(listOf("kyiv" to "Малевич"),state.feed.map { it.event.id to it.followName })
         app.close()
+    }
+
+    /** Кешована картка є, а `event_details` її вже не віддає: «недоступна», а не вічне завантаження. */
+    @Test fun aCachedEventTheServerNoLongerHasStopsLoading()=runTest {
+        val events=Events().apply { results=listOf(event("r1",EventCategory.SOCIAL,(Clock.System.now()+1.hours).toString())) }
+        val app=app(events,backgroundScope); advanceTimeBy(20_000); runCurrent()
+        val screen=DetailPresenter(app,"r1",backgroundScope,StandardTestDispatcher(testScheduler))
+        advanceTimeBy(20_000); runCurrent()
+        assertNull(screen.state.value.event)
+        assertFalse(screen.state.value.loading)
+        assertEquals(AppError.EventUnavailable,app.state.value.detail.failure)
+        // Мережа повернулась: зниклу подію не питають знову й про неї не кажуть удруге.
+        val asked=events.detailsCalls; app.clearNotice()
+        app.networkChanged(false); app.networkChanged(true); advanceTimeBy(20_000); runCurrent()
+        assertEquals(asked,events.detailsCalls)
+        assertNull(app.state.value.notice)
     }
 
     @Test fun detailPresenterDrivesTheScreen()=runTest {

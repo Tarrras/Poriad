@@ -2,6 +2,7 @@ package app.poruch.domain
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class RadarRulesTest {
     private fun row(name: String, event: String? = null, at: String = "2026-11-08T17:00:00Z") = ArtistRadar(
@@ -17,6 +18,18 @@ class RadarRulesTest {
         )
         assertEquals(listOf("vechir", "obkatka"), dates.map { it.event.eventId })
         assertEquals(listOf("Пучков", "Редзель", "Скремінський"), dates[1].artists)
+    }
+
+    @Test fun aTripRowNamesTheTripsCityAndDate() {
+        val nearest = listOf(RadarCity("Дніпро", "2027-01-02T17:00:00Z"))
+        val trip = RadarTrip("e2", "Львів", "2027-01-09T17:00:00Z")
+        val away = row("Пара").copy(elsewhere = nearest, trip = trip)
+        assertEquals(trip, RadarRules.trip(away))
+        assertEquals(listOf(RadarCity("Львів", "2027-01-09T17:00:00Z")), RadarRules.elsewhere(away))
+        assertEquals(nearest, RadarRules.elsewhere(away.copy(trip = null)))
+        assertNull(RadarRules.trip(away.copy(trip = null)))
+        // Є дата у своєму місті афіші — рядок про неї, і «Поїхати» поруч не стоїть.
+        assertNull(RadarRules.trip(row("Пара", "e1").copy(trip = trip)))
     }
 
     @Test fun plansComeFirstAndHiddenDatesKeepTheFollowsRow() {

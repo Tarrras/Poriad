@@ -23,6 +23,10 @@ import app.poruch.android.navigation.ArtistPage
 import app.poruch.android.navigation.Auth
 import app.poruch.android.navigation.Chat
 import app.poruch.android.navigation.CollectionPage
+import app.poruch.android.navigation.TripPage
+import app.poruch.android.navigation.TripsPage
+import app.poruch.android.feature.trip.TripViewModel
+import app.poruch.android.feature.trip.TripsViewModel
 import app.poruch.domain.DigestPeriod
 import app.poruch.android.navigation.Detail
 import app.poruch.android.navigation.Editor
@@ -74,6 +78,8 @@ val appModule = module {
     viewModel { (route: CollectionPage) ->
         CollectionViewModel(get(), DigestPeriod.parse(route.kind) ?: DigestPeriod.WEEKEND, route.from, route.digest)
     }
+    viewModel { (route: TripsPage) -> TripsViewModel(get(), route.source, route.saturday) }
+    viewModel { (route: TripPage) -> TripViewModel(get(), route.home, route.eventId, route.source) }
     viewModel { (period: DigestPeriod?, allowed: Boolean) -> BellViewModel(get(), period, allowed) }
 }
 

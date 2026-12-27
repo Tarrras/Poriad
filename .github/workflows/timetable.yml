@@ -1,0 +1,38 @@
+# Розклад УЗ і ціни «від» для «Куди завгодно» (tools/timetable/README.md). Той самий Mac, що й імпорт афіш: з одного
+# домашнього інтернету, з тими самими секретами.
+# Графіка ще нема: його вмикає власник після першого обходу на prod (docs/trips.md, «Викладка»). Тоді під `on:` додати
+#   schedule:
+#     - cron: "37 0 * * 1,4"
+# Cron у UTC, GitHub запускає із запізненням на години: ніч на понеділок і четвер. Розклад старший за 7 діб ховає поїздки.
+name: timetable
+on:
+  workflow_dispatch:
+    inputs:
+      env:
+        description: "Куди писати"
+        type: choice
+        options: [prod, dev]
+        default: prod
+permissions:
+  contents: read
+# Своя група: у спільній з ingest два запуски в черзі (Mac спить) скасували б один одного. Паралельно однаково не йдуть.
+concurrency:
+  group: timetable
+  cancel-in-progress: false
+jobs:
+  timetable:
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 60
+    steps:
+      # clean: false — інакше checkout стер би ігнорований tools/ingest/cache, який потрібен імпорту. Свого між запусками
+      # тут нічого не треба: кеш сторінок потягів лише пришвидшує, без нього обхід іде довше.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          clean: false
+      - run: python3 -m unittest discover -s tools/timetable -p 'test_*.py' -t .
+      # Без --force: запобіжник від різкого падіння рейсів лишається. Розклад не має inputs — тоді prod.
+      - run: caffeinate -i python3 -m tools.timetable --env "$TARGET" --yes
+        env:
+          TARGET: ${{ inputs.env || 'prod' }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_DB_URL_DEV: ${{ secrets.SUPABASE_DB_URL_DEV }}

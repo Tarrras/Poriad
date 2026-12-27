@@ -18,6 +18,8 @@ struct HomeView: View, Equatable {
     var openChat: (Event) -> Void
     var openFollows: () -> Void
     var openCollection: (DigestPeriod) -> Void
+    /// Субота вихідних картки «Куди завгодно».
+    var openTrips: (String) -> Void
 
     private var view: HomeScreenState { model.homeScreen.state }
     @FocusState private var searchFocused: Bool
@@ -87,6 +89,7 @@ struct HomeView: View, Equatable {
                     Color.clear.frame(height: 0).id(homeTop)
                     content()
                 }
+                .coordinateSpace(name: homeContent)
                 .padding(.bottom, Space.section)
                 .motion(value: view.ready)
             }
@@ -138,6 +141,7 @@ struct HomeView: View, Equatable {
                     deck = DeckCards(events: view.deck)
                 }
             ).padding(.top, 30)
+            HomeTripSlot(entry: view.trip, open: openTrips)
             // Одразу над «У місті»: тап по жанру тут-таки міняє порядок карток під плитками.
             if !view.genres.isEmpty {
                 GenreSection(genres: view.genres, picked: view.genresPicked) { model.app.toggleInterest(category: $0) }
@@ -467,6 +471,7 @@ private struct CategoryPickerSheet: View {
 }
 
 private let homeTop = "home-top"
+let homeContent = "home-content"
 
 extension Notification.Name {
     /// Повторний тап «Головна», коли стос уже на корені.

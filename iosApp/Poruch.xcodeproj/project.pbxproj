@@ -67,6 +67,7 @@
 		73394C43F0108E271225D96C /* DeckView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80E22B135CF7A98B33AD7BC /* DeckView.swift */; };
 		3CC1A8EC49C91C997EF34BA5 /* HomePresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3E9C907316C7B582B4CD44F /* HomePresentation.swift */; };
 		4D0993EC3F0EAC5899607C8C /* HomeRadar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A689C4870144D7CB82ACF83 /* HomeRadar.swift */; };
+		56D9400CFF7441E32760E0CE /* HomeTrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 581F4B49EDA6A5F0C7F49AFF /* HomeTrip.swift */; };
 		0A174502FBD8AA659F92DC67 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F18A547F44E536F8A458AA57 /* HomeView.swift */; };
 		DFF1FEDCC26E641E2B43671F /* HomeWorlds.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BDD4C3E9B0CEF46B25DAADE /* HomeWorlds.swift */; };
 		8EAF545E372E38099A6A0A6C /* HomeYours.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99418B9CD3DAE0102F22312C /* HomeYours.swift */; };
@@ -76,6 +77,10 @@
 		1C88731EB2AC5D2A576D6CED /* OnboardingLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = C09826D739DA80A72173EF4B /* OnboardingLive.swift */; };
 		8D17ED5B5C225545B3FFDD2E /* OnboardingRoles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46BC07F11CABB7235B59EA5A /* OnboardingRoles.swift */; };
 		F964E02D3D84C3F3045221E6 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 839351932C693999DF84192A /* OnboardingView.swift */; };
+		1BF61F6DAF4F670623115EF0 /* SavedTripTicket.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7FC7FFEB1EEDF6229D9C7AF /* SavedTripTicket.swift */; };
+		C647ADB33A5653EDF55CB42C /* TripMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6552B7BF41295FC22ED91B7 /* TripMapView.swift */; };
+		24C25ABF2F090A83150A1D60 /* TripView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 181661D63F19741396AD3C5D /* TripView.swift */; };
+		5CEE4C9F21B292C2448B3734 /* TripsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 835B2029EAAB35365D837B84 /* TripsView.swift */; };
 		A82FD3F9A88C8484F90FEDBE /* TicketWallet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2544D15BE7C465136A272CAD /* TicketWallet.swift */; };
 		577FC7310D873E55FAF02F7A /* WalletSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56397B18FD685EE5EB78405D /* WalletSection.swift */; };
 		01F323049824D969157C428C /* CachedImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2A16662CB532CE098E794F7 /* CachedImage.swift */; };
@@ -164,6 +169,7 @@
 		E80E22B135CF7A98B33AD7BC /* DeckView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = DeckView.swift; path = Features/Home/DeckView.swift; sourceTree = "<group>"; };
 		D3E9C907316C7B582B4CD44F /* HomePresentation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = HomePresentation.swift; path = Features/Home/HomePresentation.swift; sourceTree = "<group>"; };
 		3A689C4870144D7CB82ACF83 /* HomeRadar.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = HomeRadar.swift; path = Features/Home/HomeRadar.swift; sourceTree = "<group>"; };
+		581F4B49EDA6A5F0C7F49AFF /* HomeTrip.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = HomeTrip.swift; path = Features/Home/HomeTrip.swift; sourceTree = "<group>"; };
 		F18A547F44E536F8A458AA57 /* HomeView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = HomeView.swift; path = Features/Home/HomeView.swift; sourceTree = "<group>"; };
 		5BDD4C3E9B0CEF46B25DAADE /* HomeWorlds.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = HomeWorlds.swift; path = Features/Home/HomeWorlds.swift; sourceTree = "<group>"; };
 		99418B9CD3DAE0102F22312C /* HomeYours.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = HomeYours.swift; path = Features/Home/HomeYours.swift; sourceTree = "<group>"; };
@@ -173,6 +179,10 @@
 		C09826D739DA80A72173EF4B /* OnboardingLive.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = OnboardingLive.swift; path = Features/Onboarding/OnboardingLive.swift; sourceTree = "<group>"; };
 		46BC07F11CABB7235B59EA5A /* OnboardingRoles.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = OnboardingRoles.swift; path = Features/Onboarding/OnboardingRoles.swift; sourceTree = "<group>"; };
 		839351932C693999DF84192A /* OnboardingView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = OnboardingView.swift; path = Features/Onboarding/OnboardingView.swift; sourceTree = "<group>"; };
+		A7FC7FFEB1EEDF6229D9C7AF /* SavedTripTicket.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SavedTripTicket.swift; path = Features/Trips/SavedTripTicket.swift; sourceTree = "<group>"; };
+		E6552B7BF41295FC22ED91B7 /* TripMapView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = TripMapView.swift; path = Features/Trips/TripMapView.swift; sourceTree = "<group>"; };
+		181661D63F19741396AD3C5D /* TripView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = TripView.swift; path = Features/Trips/TripView.swift; sourceTree = "<group>"; };
+		835B2029EAAB35365D837B84 /* TripsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = TripsView.swift; path = Features/Trips/TripsView.swift; sourceTree = "<group>"; };
 		2544D15BE7C465136A272CAD /* TicketWallet.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = TicketWallet.swift; path = Features/Wallet/TicketWallet.swift; sourceTree = "<group>"; };
 		56397B18FD685EE5EB78405D /* WalletSection.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = WalletSection.swift; path = Features/Wallet/WalletSection.swift; sourceTree = "<group>"; };
 		A2A16662CB532CE098E794F7 /* CachedImage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CachedImage.swift; path = Platform/CachedImage.swift; sourceTree = "<group>"; };
@@ -296,6 +306,7 @@
 				E80E22B135CF7A98B33AD7BC /* DeckView.swift */,
 				D3E9C907316C7B582B4CD44F /* HomePresentation.swift */,
 				3A689C4870144D7CB82ACF83 /* HomeRadar.swift */,
+				581F4B49EDA6A5F0C7F49AFF /* HomeTrip.swift */,
 				F18A547F44E536F8A458AA57 /* HomeView.swift */,
 				5BDD4C3E9B0CEF46B25DAADE /* HomeWorlds.swift */,
 				99418B9CD3DAE0102F22312C /* HomeYours.swift */,
@@ -305,6 +316,10 @@
 				C09826D739DA80A72173EF4B /* OnboardingLive.swift */,
 				46BC07F11CABB7235B59EA5A /* OnboardingRoles.swift */,
 				839351932C693999DF84192A /* OnboardingView.swift */,
+				A7FC7FFEB1EEDF6229D9C7AF /* SavedTripTicket.swift */,
+				E6552B7BF41295FC22ED91B7 /* TripMapView.swift */,
+				181661D63F19741396AD3C5D /* TripView.swift */,
+				835B2029EAAB35365D837B84 /* TripsView.swift */,
 				2544D15BE7C465136A272CAD /* TicketWallet.swift */,
 				56397B18FD685EE5EB78405D /* WalletSection.swift */,
 				A2A16662CB532CE098E794F7 /* CachedImage.swift */,
@@ -556,6 +571,7 @@
 				73394C43F0108E271225D96C /* DeckView.swift in Sources */,
 				3CC1A8EC49C91C997EF34BA5 /* HomePresentation.swift in Sources */,
 				4D0993EC3F0EAC5899607C8C /* HomeRadar.swift in Sources */,
+				56D9400CFF7441E32760E0CE /* HomeTrip.swift in Sources */,
 				0A174502FBD8AA659F92DC67 /* HomeView.swift in Sources */,
 				DFF1FEDCC26E641E2B43671F /* HomeWorlds.swift in Sources */,
 				8EAF545E372E38099A6A0A6C /* HomeYours.swift in Sources */,
@@ -565,6 +581,10 @@
 				1C88731EB2AC5D2A576D6CED /* OnboardingLive.swift in Sources */,
 				8D17ED5B5C225545B3FFDD2E /* OnboardingRoles.swift in Sources */,
 				F964E02D3D84C3F3045221E6 /* OnboardingView.swift in Sources */,
+				1BF61F6DAF4F670623115EF0 /* SavedTripTicket.swift in Sources */,
+				C647ADB33A5653EDF55CB42C /* TripMapView.swift in Sources */,
+				24C25ABF2F090A83150A1D60 /* TripView.swift in Sources */,
+				5CEE4C9F21B292C2448B3734 /* TripsView.swift in Sources */,
 				A82FD3F9A88C8484F90FEDBE /* TicketWallet.swift in Sources */,
 				577FC7310D873E55FAF02F7A /* WalletSection.swift in Sources */,
 				01F323049824D969157C428C /* CachedImage.swift in Sources */,

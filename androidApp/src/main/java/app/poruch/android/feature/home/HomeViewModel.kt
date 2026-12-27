@@ -84,6 +84,7 @@ class HomeViewModel(private val app: PoruchApp) : MviViewModel<HomeState, HomeIn
         HomeIntent.OpenProfile -> send(HomeEffect.Navigate(HomeDestination.PROFILE))
         HomeIntent.OpenMyEvents -> send(HomeEffect.Navigate(HomeDestination.MINE))
         HomeIntent.OpenFollows -> send(HomeEffect.Navigate(HomeDestination.FOLLOWS))
+        is HomeIntent.OpenTrips -> send(HomeEffect.Navigate(HomeDestination.TRIPS, intent.saturday))
         HomeIntent.Refresh -> refresh({ refreshing }, { copy(refreshing = it) }) { app.reloadAll() }
     }
 

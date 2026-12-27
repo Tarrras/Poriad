@@ -6,6 +6,12 @@ import Shared
 /// у дайджесту сервера за ним через «:» — id набору.
 let collectionPrefix = "collection:"
 
+/// Нагадування про поїздку ведуть на її екран: за цим префіксом чи `ReminderRules.TRIP_SALE_PREFIX` — id події.
+let tripPrefix = ReminderRules.shared.TRIP_PREFIX
+
+/// Поїздка з дайджесту сервера: за префіксом через «:» — субота, дім і id події.
+let tripDigestPrefix = "trip-push:"
+
 /// Симулятор на Apple silicon отримує справжні APNs-токени.
 final class PushDelegate: NSObject, UIApplicationDelegate {
     /// Делегат створюється раніше за `AppModel`, а токен APNs може прийти ще раніше: тримаємо його до появи стору.
@@ -41,6 +47,8 @@ final class PushDelegate: NSObject, UIApplicationDelegate {
     static func digestOpened(id: Int32, period: String) { metric { $0.digestOpened(id: id, period: period) } }
 
     static func digestPushOpened(kind: String, angle: String) { metric { $0.digestPushOpened(kind: kind, angle: angle) } }
+
+    static func tripPushOpened(kind: String, digest: String) { metric { $0.tripPushOpened(kind: kind, digest: digest) } }
 
     static func winbackOpened(step: Int32) { metric { $0.winbackOpened(step: step) } }
 

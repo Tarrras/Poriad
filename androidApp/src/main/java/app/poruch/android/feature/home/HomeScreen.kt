@@ -1,5 +1,9 @@
 package app.poruch.android.feature.home
 
+import androidx.compose.runtime.mutableStateOf
+import kotlinx.coroutines.flow.first
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.text.BasicText
@@ -113,6 +117,7 @@ private fun AfishaWorld(state: HomeState, onIntent: (HomeIntent) -> Unit, list: 
     val columns = (if (LocalWideLayout.current) 3 else 2) - if (stackedHome()) 1 else 0
     val day = screen.daySelected
     val dayEvents = remember(screen.day) { screen.day.map { it.event } }
+    val tripShown = lateCardShown(screen.trip != null, "trip", TRIP_ITEM, list)
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = tabBarClearancePadding(top = 0.dp)) {
         // Ключі верху сталі, навіть порожні: день приходить пізніше за «Ваше», і список, що тримається за перший
         // видимий ключ, лишив би його над екраном.
@@ -143,6 +148,14 @@ private fun AfishaWorld(state: HomeState, onIntent: (HomeIntent) -> Unit, list: 
                 )
             }
             item(key = "yours") { PersonalSection(state, onIntent) }
+            // Елемент є й порожній: дошка приходить пізніше, і сталий ключ не дає списку стрибнути.
+            item(key = "trip") {
+                screen.trip?.takeIf { tripShown }?.let { entry ->
+                    HomeTrip(entry, Modifier.padding(horizontal = Spacing.page).padding(top = 30.dp)) {
+                        onIntent(HomeIntent.OpenTrips(entry.saturday))
+                    }
+                }
+            }
             // Одразу над «У місті»: тап по жанру тут-таки міняє порядок карток під плитками.
             if (screen.genres.isNotEmpty()) item(key = "genres") {
                 GenreSection(screen.genres, screen.genresPicked, { onIntent(HomeIntent.ToggleInterest(it)) }, Modifier.padding(top = 30.dp))
@@ -150,6 +163,31 @@ private fun AfishaWorld(state: HomeState, onIntent: (HomeIntent) -> Unit, list: 
             cityFeed(state, onIntent, columns)
         }
     }
+}
+
+/** Місце картки поїздки: today-tickets, collections, day-chips, day, yours — перед нею. */
+private const val TRIP_ITEM = 5
+
+/**
+ * Картка, що приїхала після стрічки, зʼявляється лише коли список на самому верху або її місце нижче видимого:
+ * інакше вона зсуне те, на що людина дивиться. Показана вже не ховається від прокрутки.
+ */
+@Composable
+private fun lateCardShown(arrived: Boolean, key: String, index: Int, list: LazyListState): Boolean {
+    var shown by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(arrived, list) {
+        if (!arrived) shown = false
+        else if (!shown) {
+            snapshotFlow {
+                val info = list.layoutInfo
+                val last = info.visibleItemsInfo.lastOrNull()
+                last != null && (!list.canScrollBackward || last.index < index ||
+                    info.visibleItemsInfo.any { it.key == key && it.offset >= info.viewportEndOffset })
+            }.first { it }
+            shown = true
+        }
+    }
+    return shown && arrived
 }
 
 /**

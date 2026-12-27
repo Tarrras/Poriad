@@ -22,4 +22,5 @@ class EventData(
     val chat: EventChat = SupabaseEventChat(rpc, auth, storage)
     val push: PushTokens = SupabasePushTokens(rpc)
     val follows: Follows = SupabaseFollows(rpc)
+    val trips: TripRepository = SupabaseTrips(rpc)
 }

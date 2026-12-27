@@ -1,6 +1,6 @@
 -- Запускати адміністратором бази. Усе відкочується. Дайджест із сервера (docs/digest-angles.md): кожен привід, пороги,
 -- чергування, жодної головної події двічі, слоти, дитяче лише на вибір, сплячі й контрольна група, година й день за
--- Києвом, облік відкриттів, старі застосунки без дайджесту, нові — без `winback`.
+-- Києвом, облік відкриттів, старі застосунки без дайджесту, нові — без `winback`, поїздка (`trip`) замість решти приводів.
 begin;
 
 delete from private.devices;
@@ -152,6 +152,132 @@ begin
  assert public.digest_set(gen_random_uuid()) is null, 'чужий id — порожньо';
 end $$;
 
+-- Поїздка (docs/digest-angles.md): дім — Ocean, місто лише для поїздок Tides, тож справжні потяги й події сюди не входять.
+-- Вихідні — найдальші, чий понеділок уже в продажу: від четверга це за 16 днів.
+insert into private.trip_cities(city,to_form,in_form,from_form,latitude,longitude,stations,trips_only) values ('Tides','','','',-41,-31,'{}',true);
+insert into private.train_routes(from_city,to_city,loaded_at,runs) values ('Ocean','Tides',pg_temp.thu(),1),('Tides','Ocean',pg_temp.thu(),1);
+create function pg_temp.run(p_from text, p_to text, p_departs interval, p_arrives interval) returns void language sql as $$
+ insert into private.train_runs(from_city,to_city,departs_at,arrives_at,number,fast) values (p_from,p_to,pg_temp.at(p_departs),pg_temp.at(p_arrives),'1',false)
+$$;
+select pg_temp.run('Ocean','Tides','16 days 08:37','16 days 13:00'), pg_temp.run('Tides','Ocean','16 days 23:30','17 days 06:08');
+create function pg_temp.far(p_title text, p_category text, p_at interval, p_trip integer default 2) returns void language sql as $$
+ select pg_temp.ev('Tides',p_title,p_category,p_at);
+ update public.events set trip = p_trip where title = p_title and city = 'Tides'
+$$;
+-- Порядок `trip_matches` — вечір перед днем, потім за часом: перший — стендап, хоч що в людини в інтересах.
+select pg_temp.far('Орган','art','16 days 15:00'), pg_temp.far('Стендап у Tides','comedy','16 days 19:00'), pg_temp.far('Rock Legends','music','16 days 19:30');
+select pg_temp.far('Ляльки','games','16 days 16:00',1), pg_temp.far('Наступної суботи','art','23 days 15:00');
+create function pg_temp.rider(p_name text, p_interests text[], p_slots text[] default '{}', p_age interval default '3 days', p_holdout boolean default false,
+ p_bells integer[] default '{8}', p_city text default 'Ocean') returns void language sql as $$
+ select pg_temp.dev(p_name,p_city,p_interests,p_age,p_slots,p_holdout,p_bells);
+ update private.devices set trips = true where token = (select token from pg_temp.names where name = p_name)
+$$;
+select pg_temp.rider('ride','{food,music}'), pg_temp.rider('ride_blank','{}'), pg_temp.rider('ride_games','{games}'), pg_temp.rider('ride_food','{food}'),
+ pg_temp.rider('ride_day','{}','{weekend_day}'), pg_temp.rider('ride_evening','{}','{weekend_evening}'), pg_temp.rider('ride_day_music','{music}','{weekend_day}'),
+ pg_temp.rider('ride_weekdays','{}','{weekday_evening}'), pg_temp.rider('ride_nowhere','{music}',p_city => null), pg_temp.rider('ride_elsewhere','{comedy}',p_city => 'Bay'),
+ pg_temp.rider('ride_asleep','{}',p_age => '30 days'), pg_temp.rider('ride_hold','{}',p_age => '30 days',p_holdout => true),
+ pg_temp.rider('ride_sunday','{}',p_bells => '{0}'), pg_temp.dev('walk','Ocean','{food,music}'), pg_temp.dev('walk_blank','Ocean','{}');
+do $$ declare r record; begin
+ assert pg_temp.pick('ride') = 'trip music 1 «Rock Legends»', format('поїздка замість рідкісного, у своєму жанрі, хоч у місті є краща: %s', pg_temp.pick('ride'));
+ assert pg_temp.pick('walk') = 'rare food 1 «Дегустація»', format('без `trips` — як завжди: %s', pg_temp.pick('walk'));
+ assert pg_temp.pick('ride_blank') = 'trip comedy 1 «Стендап у Tides»', format('без інтересів — найкраща, і вечірня: %s', pg_temp.pick('ride_blank'));
+ assert coalesce(pg_temp.pick('ride_games'), '') not like 'trip%', format('у жанрі лише «якщо вже там»: %s', pg_temp.pick('ride_games'));
+ assert pg_temp.pick('ride_food') = 'rare food 1 «Дегустація»', format('у жанрі поїздки нема — наявні приводи: %s', pg_temp.pick('ride_food'));
+ assert pg_temp.pick('ride_day') = 'trip art 1 «Орган»', format('вільно вдень: %s', pg_temp.pick('ride_day'));
+ assert pg_temp.pick('ride_evening') = 'trip comedy 1 «Стендап у Tides»', format('вільно ввечері: %s', pg_temp.pick('ride_evening'));
+ assert pg_temp.pick('ride_day_music') like 'genre music %', format('концерт увечері, а вільно вдень: %s', pg_temp.pick('ride_day_music'));
+ assert pg_temp.pick('ride_weekdays') = 'trip comedy 1 «Стендап у Tides»', format('про вихідні не казала — годиться все: %s', pg_temp.pick('ride_weekdays'));
+ assert pg_temp.pick('ride_nowhere') is null, 'без міста — тиша, як тепер';
+ assert pg_temp.pick('ride_elsewhere') not like 'trip%', format('потягів звідси нема: %s', pg_temp.pick('ride_elsewhere'));
+ assert pg_temp.pick('ride_asleep') = 'trip comedy 1 «Стендап у Tides»', format('сплячому — теж: %s', pg_temp.pick('ride_asleep'));
+ assert (select holdout from private.digest_due(8, pg_temp.thu()) where token = pg_temp.t('ride_hold')), 'кожен пʼятий сплячий — контрольна група';
+ select * into r from private.digest_due(8, pg_temp.thu()) where token = pg_temp.t('ride');
+ assert r.saturday = (pg_temp.thu() at time zone 'Europe/Kyiv')::date + 16, format('вихідні за 16 днів: %s', r.saturday);
+ assert r.out_departs = pg_temp.at('16 days 08:37') and r.back = 'night' and r.event_ids = array[r.lead] and r.kind = 'weekend', format('поїздка: %s', r);
+ assert (select saturday is null and out_departs is null and back is null from private.digest_due(8, pg_temp.thu()) where token = pg_temp.t('walk')), 'в інших приводів поїздки нема';
+ -- Про ту саму суботу кажуть від вівторка (за 18 днів) до неділі (за 13). У понеділок її понеділок ще не продають.
+ assert (select saturday from private.digest_due(0, pg_temp.at('3 days 18:10')) where token = pg_temp.t('ride_sunday')) = (pg_temp.thu() at time zone 'Europe/Kyiv')::date + 16, 'від неділі — за 13 днів';
+ update private.devices set bells = '{2,3}' where token = pg_temp.t('ride_sunday');
+ assert (select saturday from private.digest_due(3, pg_temp.at('-2 days 10:10')) where token = pg_temp.t('ride_sunday')) = (pg_temp.thu() at time zone 'Europe/Kyiv')::date + 16, 'від вівторка — за 18 днів';
+ assert coalesce((select angle from private.digest_due(2, pg_temp.at('-3 days 18:10')) where token = pg_temp.t('ride_sunday')), '') <> 'trip', 'у понеділок — ще ні';
+end $$;
+
+-- Порядок — як на дошці: у місті вечірня перед ранковою, хоч до ранкової потяг швидший; між містами — за дорогою тієї події,
+-- яку людина справді отримає. На орган їхати 4:23, на вечірнє в Tides — 6:30, у Reef — 5 годин.
+insert into private.trip_cities(city,to_form,in_form,from_form,latitude,longitude,stations,trips_only) values ('Reef','','','',-42,-32,'{}',true);
+insert into private.train_routes(from_city,to_city,loaded_at,runs) values ('Ocean','Reef',pg_temp.thu(),1),('Reef','Ocean',pg_temp.thu(),1);
+select pg_temp.run('Ocean','Tides','16 days 10:00','16 days 16:30');
+do $$ begin
+ assert pg_temp.pick('ride_blank') = 'trip comedy 1 «Стендап у Tides»', format('до ранкової швидше, а кличемо на вечірню: %s', pg_temp.pick('ride_blank'));
+ assert pg_temp.pick('ride_day') = 'trip art 1 «Орган»', format('вільно лише вдень: %s', pg_temp.pick('ride_day'));
+ perform pg_temp.run('Ocean','Reef','16 days 08:00','16 days 13:00'), pg_temp.run('Reef','Ocean','16 days 23:30','17 days 06:08'),
+  pg_temp.ev('Reef','Прибій','comedy','16 days 18:00'), pg_temp.ev('Reef','Прибій удень','art','16 days 15:00');
+ update public.events set trip = 2 where city = 'Reef';
+ assert pg_temp.pick('ride_blank') = 'trip comedy 1 «Прибій»', format('5 годин до вечірньої — менше за 6:30: %s', pg_temp.pick('ride_blank'));
+ assert pg_temp.pick('ride_day') = 'trip art 1 «Орган»', format('удень 4:23 — менше за 5 годин: %s', pg_temp.pick('ride_day'));
+ delete from public.events where city = 'Reef';
+ delete from private.train_runs where from_city = 'Ocean' and departs_at = pg_temp.at('16 days 10:00') or 'Reef' in (from_city, to_city);
+end $$;
+
+-- Слово про потяг назад — за справжнім виїздом (`TripRules.backWhen`): колонка «night» — лише місце в перемикачі.
+create function pg_temp.back(p_event interval, p_departs interval, p_arrives interval) returns text language plpgsql as $$
+begin
+ delete from private.train_runs where from_city = 'Tides';
+ perform pg_temp.run('Tides','Ocean',p_departs,p_arrives);
+ update public.events set starts_at = pg_temp.at(p_event), ends_at = pg_temp.at(p_event) + interval '2 hours' where title = 'Rock Legends' and city = 'Tides';
+ return (select back from private.digest_due(8, pg_temp.thu()) where token = pg_temp.t('ride') and angle = 'trip');
+end $$;
+do $$ begin
+ assert pg_temp.back('16 days 19:30','17 days 00:40','17 days 07:00') = 'night', 'після півночі — теж «уночі»';
+ assert pg_temp.back('16 days 15:00','16 days 19:29','17 days 01:00') = 'saturday', 'після ранкової події — у суботу';
+ assert pg_temp.back('16 days 19:30','17 days 16:25','17 days 22:22') = 'sunday', 'нічного нема — у неділю';
+ assert pg_temp.back('17 days 13:00','17 days 20:00','18 days 05:30') = 'sunday', 'недільний потяг, удома вранці в понеділок';
+ assert pg_temp.back('17 days 13:00','17 days 21:05','18 days 05:30') = 'night', 'недільний нічний';
+ assert pg_temp.back('16 days 19:30','18 days 00:30','18 days 06:30') = 'monday_night', format('виїзд уже в понеділок: %s', pg_temp.back('16 days 19:30','18 days 00:30','18 days 06:30'));
+ assert pg_temp.back('16 days 19:30','16 days 23:30','17 days 06:08') = 'night', 'і назад до звичайного';
+end $$;
+
+-- Застарілий розклад — без поїздок.
+update private.train_routes set loaded_at = pg_temp.thu() - interval '7 days 1 minute' where from_city = 'Ocean';
+do $$ begin assert pg_temp.pick('ride') = 'rare food 1 «Дегустація»', format('розклад старший за 7 діб: %s', pg_temp.pick('ride')); end $$;
+update private.train_routes set loaded_at = pg_temp.thu() where from_city = 'Ocean';
+
+-- Раз на 14 днів і ніколи двічі про ту саму подію, хоч коли вона була й чи не була головною в іншому приводі.
+create function pg_temp.sent_trip(p_title text, p_ago interval, p_angle text default 'trip') returns text language plpgsql as $$
+begin
+ delete from private.digest_sends where token = pg_temp.t('ride_blank');
+ insert into private.digest_sends(token,kind,angle,lead,event_ids,asleep,holdout,sent_at)
+ select pg_temp.t('ride_blank'),'weekend',p_angle,e.id,array[e.id],false,false,pg_temp.thu()-p_ago from public.events e where e.title = p_title and e.city = 'Tides';
+ return pg_temp.pick('ride_blank');
+end $$;
+do $$ declare p jsonb; v_id uuid; begin
+ assert pg_temp.sent_trip('Наступної суботи','13 days') = pg_temp.pick('walk_blank'), format('13 днів тому вже була: %s', pg_temp.pick('ride_blank'));
+ assert pg_temp.sent_trip('Наступної суботи','14 days') = 'trip comedy 1 «Стендап у Tides»', format('14 днів — знову: %s', pg_temp.pick('ride_blank'));
+ -- Крон приходить із похибкою в секунди: рівно два тижні тому мало не стати «13 днів і 23 години».
+ assert pg_temp.sent_trip('Наступної суботи',interval '14 days' - interval '3 seconds') = 'trip comedy 1 «Стендап у Tides»', 'той самий день тижня';
+ assert pg_temp.sent_trip('Стендап у Tides','14 days') = 'trip music 1 «Rock Legends»', format('та сама подія — ні: %s', pg_temp.pick('ride_blank'));
+ assert pg_temp.sent_trip('Стендап у Tides','200 days') = 'trip music 1 «Rock Legends»', 'і через пів року';
+ assert pg_temp.sent_trip('Стендап у Tides','14 days','city') = 'trip music 1 «Rock Legends»', 'і коли була головною в іншому приводі';
+ -- Та сама вистава з іншого джерела: лапки й хвіст у дужках (`private.title_key`, як у `trip_matches`).
+ update public.events set title = '«Стендап у Tides» (НАДТ)' where title = 'Наступної суботи' and city = 'Tides';
+ assert pg_temp.sent_trip('«Стендап у Tides» (НАДТ)','14 days') = 'trip music 1 «Rock Legends»', format('те саме під іншим написанням — ні: %s', pg_temp.pick('ride_blank'));
+
+ perform private.send_digests(pg_temp.thu());
+ select payload into p from pg_temp.sent where payload->>'token' = pg_temp.t('ride');
+ assert p @> jsonb_build_object('type','digest','kind','weekend','angle','trip','genre','music','city','Ocean','to_city','Tides','total',1,'title','Rock Legends','back','night',
+  'saturday',(pg_temp.thu() at time zone 'Europe/Kyiv')::date + 16,'lead',(select id from public.events where title='Rock Legends' and city='Tides')), format('пейлоад: %s', p);
+ assert (p->>'out_departs')::timestamptz = pg_temp.at('16 days 08:37'), 'виїзд';
+ assert (select payload ?| array['saturday','out_departs','back','lead','to_city'] from pg_temp.sent where payload->>'token' = pg_temp.t('walk')) = false, 'інші приводи — той самий пейлоад';
+ assert not exists (select 1 from pg_temp.sent where payload->>'token' = pg_temp.t('ride_hold')), 'контрольній — без пушу';
+ assert (select angle = 'trip' and holdout from private.digest_sends where token = pg_temp.t('ride_hold')), 'але записано';
+ assert (select saturday = (pg_temp.thu() at time zone 'Europe/Kyiv')::date + 16 from private.digest_sends where token = pg_temp.t('ride')), 'вихідні записано';
+ v_id := (p->>'digest_id')::uuid;
+ assert public.digest_set(v_id) @> '{"angle":"trip","genre":"music"}' and jsonb_array_length(public.digest_set(v_id)->'event_ids') = 1, 'набір — одна подія';
+ assert (select opened_at is not null from private.digest_sends where id = v_id), 'відкриття поїздки записано';
+end $$;
+-- Далі — лише про решту приводів.
+delete from private.devices where token in (select token from pg_temp.names where name like 'ride%' or name like 'walk%');
+
 -- Чотири тижні поспіль: привід не повторюється двічі поспіль, та сама подія не буває головною двічі.
 select pg_temp.ev('Ocean',c || ' тижня ' || w || '.' || i, c, w * interval '7 days' + interval '2 days 12:00' + i * interval '1 hour', (6 - 7 * w) * interval '1 day')
  from generate_series(1,3) w, generate_series(1,5) i, unnest(array['music','comedy','food']) c;
@@ -213,11 +339,17 @@ do $$ begin
  assert pg_temp.rejected_bells('{14}') = 'INVALID_BELLS', 'такої зупинки нема';
  assert pg_temp.rejected_bells('{0,4,8}') = 'INVALID_BELLS', 'більше двох дзвоників';
  assert public.touch_device(repeat('ab', 32), 'ios', 'Київ', '{music}', '{weekend_day}', true, '{0,11}'), 'записано — так і каже';
+ assert public.touch_device(repeat('ef', 32), 'ios', 'Київ', '{music}', '{}', true, '{8}', true), 'збірка, що вміє поїздки';
+ perform public.touch_device(p_token => repeat('ee', 32), p_platform => 'ios', p_city => 'Київ', p_interests => '{music}', p_trips => null);
 end $$;
 reset role;
 do $$ begin
  assert (select slots is null and quiet is null from private.devices where token = repeat('cd', 32)), 'старий застосунок — без дайджесту';
- assert (select slots = '{weekend_day}' and bells = '{0,11}' and quiet from private.devices where token = repeat('ab', 32)), 'новий записано';
+ assert (select slots = '{weekend_day}' and bells = '{0,11}' and quiet and not trips from private.devices where token = repeat('ab', 32)), 'новий записано, поїздок не вміє';
+ assert (select trips from private.devices where token = repeat('ef', 32)), 'поїздки вміє';
+ perform public.touch_device(repeat('ef', 32), 'ios', 'Київ', '{music}', '{}', true, '{8}');
+ assert (select not trips from private.devices where token = repeat('ef', 32)), 'поставили старішу збірку — більше не вміє';
+ assert (select not trips from private.devices where token = repeat('ee', 32)), 'null — не вміє';
  assert not has_table_privilege('anon', 'private.digest_sends', 'select'), 'журнал публічний ключ не бачить';
  assert not has_function_privilege('anon', 'private.digest_due(integer,timestamptz)', 'execute'), 'вибір публічний ключ не кличе';
  insert into private.digest_sends(token,kind,angle,event_ids,asleep,holdout,sent_at) values (repeat('ab', 32),'weekend','city','{}',false,false,now() - interval '2 days');

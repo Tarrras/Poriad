@@ -5,12 +5,20 @@
 """
 from __future__ import annotations
 
+import datetime as dt
 import json
 import pathlib
+import tempfile
 import unittest
+from unittest.mock import patch
+from zoneinfo import ZoneInfo
 
+from . import trip
 from .agent import Agent, PROVIDERS, _parse, load_env
 from .normalize import CATEGORIES
+
+
+KYIV = ZoneInfo("Europe/Kyiv")
 
 
 class _Item:
@@ -147,6 +155,92 @@ class PitchWriting(unittest.TestCase):
         Agent(call=lambda p: prompts.append(p) or "{}", api_key="test").pitch([item], cache_path=pathlib.Path("/nonexistent/pitches.json"))
         self.assertEqual((prompts, item.pitch), ([], ""), "з самої назви опису не пишемо")
         self.assertIn("павук',null)", pitches_sql([item]), "і старий з бази прибираємо")
+
+
+class TripVerdict(unittest.TestCase):
+    """«Чи варте це дороги»: які події питаємо, в якому порядку і що з відповіді доходить до бази."""
+
+    NOW = dt.datetime(2027, 1, 4, 12, tzinfo=dt.timezone.utc)          # понеділок; суботи: 9, 16, 23, 30 січня
+
+    class _E:
+        def __init__(self, title, day, hour=18, minute=0, category="music", month=1):
+            self.title, self.category, self.stage = title, category, "published"
+            # У UTC, щоб перевірка ловила порівняння не за Києвом (взимку +2).
+            self.starts_at = dt.datetime(2027, month, day, hour, minute, tzinfo=KYIV).astimezone(dt.timezone.utc)
+            self.text, self.description, self.artists, self.trip = "Текст картки.", "", [], None
+            self.city, self.venue_name = "Львів", "Органний зал"
+            self.source_slug, self.source_uid = "karabas", title
+
+    def test_trip_fits(self):
+        e = self._E
+        for item, want in ((e("a", 9, 11), True), (e("b", 10, 14), True), (e("c", 9, 10, 59), False),
+                           (e("d", 10, 14, 1), False), (e("e", 30), True), (e("f", 6, month=2), False),
+                           (e("g", 8), False), (e("h", 9, category="kids"), False),
+                           (e("i", 9, category="cinema"), False), (e("Стендап (18+)", 9), False)):
+            self.assertEqual(trip.fits(item, self.NOW), want, f"{item.title} {item.starts_at}")
+        sunday = dt.datetime(2027, 1, 10, 9, tzinfo=KYIV)                 # з неділі лік від 16-го
+        self.assertFalse(trip.fits(e("j", 10, 12), sunday))
+        self.assertTrue(trip.fits(e("k", 6, month=2), sunday))
+
+    def test_trip_answers(self):
+        items = [self._E(str(n), 9) for n in range(6)]
+        replies = ["2|Орган у костелі XV століття", "1|щось", "0", "2|" + "а" * 161, "так"]
+        reply = json.dumps({"events": [{"n": n, "trip": v} for n, v in enumerate(replies, 1)]}, ensure_ascii=False)
+        prompts = []
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = pathlib.Path(tmp) / "trip.json"
+            agent = Agent(call=lambda p: prompts.append(p) or reply, api_key="test")
+            stats = agent.trip(items, self.NOW, cache_path=cache)
+            self.assertEqual([i.trip for i in items],
+                             [(2, "Орган у костелі XV століття"), (1, ""), (0, ""), (2, ""), None, None])
+            self.assertEqual((stats["asked"], stats["twos"]), (1, 2))
+            self.assertIn("Місто: Львів", prompts[0])
+            # Незрозумілу відповідь не кешуємо: наступний прогін спитає знову.
+            again = agent.trip(items, self.NOW, cache_path=cache)
+            self.assertEqual((again["cached"], len(prompts)), (4, 2))
+            self.assertNotIn("Назва: «0»", prompts[1])
+            items[0].title = "Інша програма"                            # змінилась подія, отже й оцінка
+            self.assertEqual(agent.trip(items, self.NOW, cache_path=cache)["cached"], 5)
+
+    def test_trip_why_is_checked(self):
+        """Текст картки чужий: у `trip_why` не проходять посилання, телефон, NUL і те, що відкинули б в описах."""
+        good = ["Органна програма 1720 року з Токатою BWV 565", "Фестиваль сезону 2026-2027, дата 09.01.2027"]
+        bad = ["Квитки на http://evil.example", "Деталі на evil.example", "Дзвоніть +380000000000",
+               "Бронь за номером 067 123 45 67", "Пишіть @organizer", "Орган\x00у костелі", "Такого ви ще не чули!"]
+        items = [self._E(str(n), 9) for n in range(len(good) + len(bad))]
+        reply = json.dumps({"events": [{"n": n, "trip": f"2|{why}"} for n, why in enumerate(good + bad, 1)]})
+        agent = Agent(call=lambda p: reply, api_key="test")
+        agent.trip(items, self.NOW, cache_path=pathlib.Path("/nonexistent/trip.json"))
+        self.assertEqual([i.trip for i in items], [(2, why) for why in good] + [(2, "")] * len(bad))
+        self.assertEqual(len(agent.trip_refused), len(bad))
+
+    def test_trip_why_needs_description(self):
+        item, prompts = self._E("Орган", 9), []
+        item.text = ""
+        reply = '{"events":[{"n":1,"trip":"2|Орган у костелі"}]}'
+        Agent(call=lambda p: prompts.append(p) or reply, api_key="test").trip(
+            [item], self.NOW, cache_path=pathlib.Path("/nonexistent/trip.json"))
+        self.assertEqual((len(prompts), item.trip), (1, (2, "")), "оцінку питаємо, речення без опису не беремо")
+
+    def test_trip_far_weekend_not_starved(self):
+        items = [self._E(f"ближня {n}", 9, 12, n) for n in range(10)] + [self._E(f"дальня {n}", 30, 12, n) for n in range(10)]
+        prompts = []
+        with patch("tools.ingest.agent.TRIP_NEW", 4):
+            stats = Agent(call=lambda p: prompts.append(p) or "{}", api_key="test").trip(
+                items, self.NOW, cache_path=pathlib.Path("/nonexistent/trip.json"))
+        self.assertEqual((prompts[0].count("Назва: «ближня"), prompts[0].count("Назва: «дальня")), (2, 2))
+        self.assertEqual(stats["left"], 16)
+
+    def test_trips_sql_skips_unanswered(self):
+        from .emit import trips_sql
+        items = [self._E("Нуль", 9), self._E("Двійка", 9), self._E("Мовчить", 9)]
+        items[0].trip, items[1].trip = (0, ""), (2, "Орган")
+        sql = trips_sql(items)
+        self.assertIn("('karabas','Нуль',0,null)", sql)
+        self.assertIn("('karabas','Двійка',2,'Орган')", sql)
+        self.assertNotIn("Мовчить", sql)
+        self.assertIn("e.origin = 'import'", sql)
+        self.assertEqual(trips_sql([items[2]]), "")
 
 
 class BlurbWriting(unittest.TestCase):

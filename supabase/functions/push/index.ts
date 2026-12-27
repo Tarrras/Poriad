@@ -26,7 +26,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import * as jose from "npm:jose@5.10.0";
-import { artistText, companionText, DIGEST_ANGLES, DIGEST_GENRES, DIGEST_PERIOD, digestText, organizerText, placeText, winbackText, zoneText, type ArtistLine, type DigestAngle, type EventLine, type PlaceLine } from "./follow_text.ts";
+import { artistText, companionText, DIGEST_ANGLES, DIGEST_GENRES, DIGEST_PERIOD, digestText, isTrip, organizerText, placeText, UUID, winbackText, zoneText, type ArtistLine, type DigestAngle, type EventLine, type PlaceLine, type Trip } from "./follow_text.ts";
 import { mailText, nightDecisionMail, nightRequestMail, reportMail, route, serviceRequestMails, type MailKind, type NightMail, type Report, type TokenRow } from "./mail.ts";
 
 type Payload =
@@ -52,7 +52,8 @@ type Payload =
   // `send_winbacks`: пристрій без пошуку людини, місто й події його вихідних уже вибрала база.
   | { type: "winback"; token: string; platform: Token["platform"]; step: 1 | 2; city: string; total: number; titles: string[] }
   // `send_digests` (docs/digest-angles.md): привід, головну подію й скільки їх уже вибрала база; digest_id — за чим застосунок питає набір.
-  | { type: "digest"; token: string; platform: Token["platform"]; digest_id: string; kind: string; angle: DigestAngle; genre?: string; city: string; total: number; title: string; starts_at: string; time_zone: string }
+  // Поїздка (`trip`) — ще й поля `Trip`: `city` тоді — дім, `lead` — подія, на яку веде тап.
+  | ({ type: "digest"; token: string; platform: Token["platform"]; digest_id: string; kind: string; angle: DigestAngle; genre?: string; city: string; total: number; title: string; starts_at: string; time_zone: string } & Partial<Trip>)
   // `notify_zone_devices`: нова подія від людей у зоні пристрою; event_id — найближча, total — скільки нових разом.
   | { type: "zone"; token: string; platform: Token["platform"]; event_id: string; total: number }
   // `send_organizer_reports`: кому звіт уже вибрала база; лист кожному свій.
@@ -75,7 +76,7 @@ type GatherChange = "gathered" | "unmet" | "gather_short";
 const GATHER_CHANGES: readonly string[] = ["gathered", "unmet", "gather_short"];
 
 // who — лише для листа: за ким стежить людина.
-type Push = { kind: "chat" | "question" | "request" | "joined" | "going" | "organizer" | "place" | "artist" | "companion" | "company" | "winback" | "digest" | "zone" | EventKind | Decision; digestId?: string; angle?: string; period?: string; eventId?: string; placeId?: string; artistId?: string; threadId?: string; change?: Change | GatherChange; step?: number; title: string; body: string; key: string; who?: string; mail?: ThreadMail; host?: string; note?: string };
+type Push = { kind: "chat" | "question" | "request" | "joined" | "going" | "organizer" | "place" | "artist" | "companion" | "company" | "winback" | "digest" | "zone" | EventKind | Decision; digestId?: string; angle?: string; period?: string; trip?: string; home?: string; saturday?: string; eventId?: string; placeId?: string; artistId?: string; threadId?: string; change?: Change | GatherChange; step?: number; title: string; body: string; key: string; who?: string; mail?: ThreadMail; host?: string; note?: string };
 type Token = { token: string; platform: "android" | "ios" };
 // Розмова на двох шле пуш виду `question` (застосунки його знають), а лист — за тим, хто кому написав (mail.ts).
 type ThreadMail = "question" | "answer" | "proof";
@@ -114,7 +115,8 @@ Deno.serve(async (req) => {
     list.push({ token: payload.token, platform: payload.platform });
   } else if (payload.type === "digest") {
     const text = digestText(payload, payload.title, when(payload.starts_at, payload.time_zone));
-    push = { kind: "digest", digestId: payload.digest_id, angle: payload.angle, period: payload.kind, title: text.title, body: text.body, key: "digest" };
+    push = { kind: "digest", digestId: payload.digest_id, angle: payload.angle, period: payload.kind, title: text.title, body: text.body, key: "digest",
+      ...(payload.angle === "trip" ? { trip: payload.lead, home: payload.city, saturday: payload.saturday } : {}) };
     list.push({ token: payload.token, platform: payload.platform });
   } else if (payload.type === "follow" && payload.kind === "artist" && "token" in payload) {
     // Радар гостя (docs/artist-radar.md): артисти пристрою без акаунта, токен уже в запиті.
@@ -451,8 +453,6 @@ function sameSecret(given: string, expected: string): boolean {
   return diff === 0;
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 const isUuid = (v: unknown): v is string => typeof v === "string" && UUID.test(v);
 const isText = (v: unknown): v is string => typeof v === "string" && v.length >= 1 && v.length <= 300;
 const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 100_000;
@@ -506,7 +506,8 @@ function isPayload(p: unknown): p is Payload {
   if (o.type === "digest") {
     return isDevice(o.token, o.platform) && isUuid(o.digest_id) && typeof o.kind === "string" && DIGEST_PERIOD.test(o.kind)
       && typeof o.angle === "string" && DIGEST_ANGLES.includes(o.angle)
-      && (o.angle === "rare" || o.angle === "genre" ? typeof o.genre === "string" && DIGEST_GENRES.includes(o.genre) : o.genre === undefined)
+      && (o.angle === "rare" || o.angle === "genre" || o.angle === "trip" ? typeof o.genre === "string" && DIGEST_GENRES.includes(o.genre) : o.genre === undefined)
+      && (o.angle !== "trip" || isTrip(o))
       && typeof o.city === "string" && CITIES.includes(o.city) && isCount(o.total)
       && typeof o.title === "string" && o.title.length >= 1 && o.title.length <= 200
       && typeof o.starts_at === "string" && Number.isFinite(Date.parse(o.starts_at)) && typeof o.time_zone === "string";
@@ -566,6 +567,7 @@ async function sendFcm(token: string, push: Push): Promise<boolean | "stale"> {
           ...(push.artistId ? { artistId: push.artistId } : {}), ...(push.threadId ? { threadId: push.threadId } : {}),
           ...(push.change ? { change: push.change } : {}),
           ...(push.step ? { step: String(push.step) } : {}), ...(push.digestId ? { digestId: push.digestId, angle: push.angle!, period: push.period! } : {}),
+          ...(push.trip ? { trip: push.trip, home: push.home!, saturday: push.saturday! } : {}),
         },
         android: { priority: "high" },
       },
@@ -621,7 +623,7 @@ async function sendApns(token: string, push: Push): Promise<boolean | "stale" | 
     },
     body: JSON.stringify({
       aps: { alert: { title: push.title, body: push.body }, sound: "default", "thread-id": push.kind === "winback" || push.kind === "digest" ? "digest" : push.kind === "question" ? `question:${push.eventId}:${push.threadId}` : push.eventId ?? (push.artistId ? `artist:${push.artistId}` : `place:${push.placeId}`) },
-      kind: push.kind, eventId: push.eventId, placeId: push.placeId, artistId: push.artistId, threadId: push.threadId, change: push.change, step: push.step, digestId: push.digestId, angle: push.angle, period: push.period, key: push.key,
+      kind: push.kind, eventId: push.eventId, placeId: push.placeId, artistId: push.artistId, threadId: push.threadId, change: push.change, step: push.step, digestId: push.digestId, angle: push.angle, period: push.period, trip: push.trip, home: push.home, saturday: push.saturday, key: push.key,
     }),
   });
   if (res.ok) return true;

@@ -4,6 +4,7 @@ import app.poruch.domain.Event
 import app.poruch.domain.JoinRequest
 import app.poruch.domain.MyEventsTab
 import app.poruch.domain.RatingTag
+import app.poruch.domain.SavedTrip
 import app.poruch.shared.MyEventsScreenState
 
 data class MyEventsState(
@@ -15,14 +16,19 @@ data class MyEventsState(
     // Розріз уже обрано — людиною чи першою дошкою: далі дошка його не перемикає.
     val tabChosen: Boolean = false,
     val beforeTickets: MyEventsTab = MyEventsTab.GOING,
-    val declining: JoinRequest? = null
+    val declining: JoinRequest? = null,
+    val trips: List<MineTrip> = emptyList()
 )
+
+/** [remindsAt] — коли нагадаємо; null — не обіцяємо. */
+data class MineTrip(val saved: SavedTrip, val remindsAt: Long?)
 
 sealed interface MyEventsIntent {
     data class PickTab(val tab: MyEventsTab) : MyEventsIntent
     data object ToggleTickets : MyEventsIntent
     data object Refresh : MyEventsIntent
     data class OpenEvent(val id: String) : MyEventsIntent
+    data class OpenTrip(val trip: SavedTrip) : MyEventsIntent
     data class OpenChat(val id: String, val thread: String? = null) : MyEventsIntent
     data object FindNearby : MyEventsIntent
     data object ShowAllPast : MyEventsIntent
@@ -42,6 +48,7 @@ sealed interface MyEventsIntent {
 
 sealed interface MyEventsEffect {
     data class OpenDetail(val id: String) : MyEventsEffect
+    data class OpenTrip(val home: String, val id: String) : MyEventsEffect
     data class OpenChat(val id: String, val thread: String? = null) : MyEventsEffect
     data object OpenMap : MyEventsEffect
     data object SignIn : MyEventsEffect

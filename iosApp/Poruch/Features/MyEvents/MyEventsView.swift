@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 import Shared
 
 /// Розклад рахує `MyEventsRules` у спільному коді; тут лише малюємо.
@@ -9,9 +10,11 @@ struct MyEventsView: View, Equatable {
     private var model: AppModel { appModel! }
     private var view: MyEventsScreenState { model.myEventsScreen.state }
     @Environment(\.openMap) private var openMap
+    @Environment(\.dynamicTypeSize) private var typeSize
     var openEvent: (String, String?) -> Void
     var openChat: (String) -> Void
     var openThread: (String, String) -> Void = { _, _ in }
+    var openTrip: (Trip) -> Void = { _ in }
     @State private var tab = MyEventsTab.going
     /// Розріз уже обрано (людиною чи першою дошкою): далі дошка його не перемикає.
     @State private var tabChosen = false
@@ -26,6 +29,9 @@ struct MyEventsView: View, Equatable {
     @State private var repeating: RepeatDraft?
     @State private var preparingRepeat: String?
     @State private var threadsEvent: Event?
+    @State private var permission: UNAuthorizationStatus?
+    /// Шапка вся поїхала вгору.
+    @State private var passed = false
     /// Одна підготовка за раз: «Повторити» й Threads обидві беруть деталі в єдиний слот відкритої події.
     private var preparing: Bool { preparingRepeat != nil || threadsEvent != nil }
 
@@ -50,16 +56,27 @@ struct MyEventsView: View, Equatable {
 
     var body: some View {
         let board = board
-        VStack(spacing: 0) {
-            header(board)
-            // Лише на вмісті: `refreshable` на всьому екрані діставався й ряду чипів, і той гойдався вертикально.
-            content(board).refreshable { await model.reloadMyEvents() }
-                // Розріз роздається справа: новий вміст заходить на 28 pt і проявляється.
-                .id(tab)
-                .transition(.asymmetric(insertion: .offset(x: 28).combined(with: .opacity), removal: .identity))
-                .motion(.spring(duration: 0.5, bounce: 0.2), value: tab)
+        // Шапка їде разом зі списком: на великому шрифті квитки поїздок не лишили б йому місця.
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: 0) {
+                    header(board).id("header")
+                        .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).maxY <= 0 } action: { passed = $0 }
+                    content(board)
+                        // Розріз роздається справа: новий вміст заходить на 28 pt і проявляється.
+                        .id(tab)
+                        .transition(.asymmetric(insertion: .offset(x: 28).combined(with: .opacity), removal: .identity))
+                        .motion(.spring(duration: 0.5, bounce: 0.2), value: tab)
+                }
+            }
+            // Вкладку перемкнули не чипом (доданий квиток), коли шапка вже проїхала.
+            .onChange(of: tab) { _, _ in if passed { proxy.scrollTo("header", anchor: .top) } }
         }
+        .refreshable { await model.reloadMyEvents() }
+        .morphScrollable()
+        .statusBarBand()
         .background(Palette.canvas)
+        .readsPermission($permission)
         .toolbar(.hidden, for: .navigationBar)
         .onChange(of: tab) { _, _ in allPast = false }
         .onChange(of: model.root.ticketAdded, initial: true) { _, added in
@@ -107,6 +124,7 @@ struct MyEventsView: View, Equatable {
             Text(Copy.my_events).font(PoruchFont.ticket(40, .largeTitle)).kerning(-0.8).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.horizontal, Space.page)
+            savedTrips
             // Значенням, не через `self`: вигляд `Equatable` без полів, тож замикання `ForEach`, що читає лише
             // `self.tab`, SwiftUI вважає незмінним і чипи не перемальовує.
             let current = tab
@@ -122,10 +140,31 @@ struct MyEventsView: View, Equatable {
                         }
                     }
                 }
-                .railContentPadding()
+                .railContentPadding().sideways()
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, Space.xl).padding(.bottom, Space.md)
+    }
+
+    /// Збережені поїздки над вкладками. Кілька — стрічкою вбік: стосом вони відсунули б вкладки за край екрана.
+    @ViewBuilder private var savedTrips: some View {
+        let trips = model.root.savedTrips
+        let remindable = permission == .authorized
+        if trips.count == 1, let trip = trips.first {
+            SavedTripTicket(trip: trip, remindable: remindable) { openTrip(trip.saved.trip) }.padding(.horizontal, Space.page)
+        } else if !trips.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: Space.sm) {
+                    ForEach(trips, id: \.saved.trip.event.id) { trip in
+                        SavedTripTicket(trip: trip, remindable: remindable) { openTrip(trip.saved.trip) }
+                            .containerRelativeFrame(.horizontal) { width, _ in typeSize.isAccessibilitySize ? width : width * 0.88 }
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .railContentPadding().sideways()
+        }
     }
 
     private func title(_ tab: MyEventsTab) -> String {
@@ -149,43 +188,31 @@ struct MyEventsView: View, Equatable {
     @ViewBuilder private func content(_ board: MyEventsBoard?) -> some View {
         if tab == .tickets {
             let screen = view
-            ScrollView {
-                TicketsSection(tickets: screen.tickets, past: screen.pastTickets) { screen.categoryOf(ticket: $0) }
-            }
-            .morphScrollable()
+            TicketsSection(tickets: screen.tickets, past: screen.pastTickets) { screen.categoryOf(ticket: $0) }
         } else if !signedIn, (board?.savedAhead ?? 0) == 0 {
             EmptyState(
                 glyph: PoruchIcons.ticket, title: Copy.guest_empty,
                 message: Copy.guest_saved_hint, actionLabel: Copy.login, action: { auth = true }
             )
-            Spacer()
         } else if let board, !board.isEmpty(tab: tab) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.xxl) {
-                    if view.offline { OfflineNote() }
-                    if !signedIn { guestNote }
-                    if board.nothingAhead(tab: tab) { aheadCard }
-                    let hero = board.hero(tab: tab)
-                    ForEach(board.sections(tab: tab), id: \.group) { section in
-                        sectionView(section, hero: hero)
-                    }
-                    if tab == .organizing, !board.nothingAhead(tab: tab) {
-                        CreateEventCard(title: Copy.home_create_title, subtitle: Copy.create_banner_subtitle) { startCreating() }
-                    }
-                }.padding(.horizontal, Space.page).padding(.vertical, Space.md)
-            }
-            .morphScrollable()
+            VStack(alignment: .leading, spacing: Space.xxl) {
+                if view.offline { OfflineNote() }
+                if !signedIn { guestNote }
+                if board.nothingAhead(tab: tab) { aheadCard }
+                let hero = board.hero(tab: tab)
+                ForEach(board.sections(tab: tab), id: \.group) { section in
+                    sectionView(section, hero: hero)
+                }
+                if tab == .organizing, !board.nothingAhead(tab: tab) {
+                    CreateEventCard(title: Copy.home_create_title, subtitle: Copy.create_banner_subtitle) { startCreating() }
+                }
+            }.padding(.horizontal, Space.page).padding(.vertical, Space.md)
         } else if view.offline && view.myEvents.isEmpty {
-            ScrollView {
-                OfflineState(message: Copy.offline_mine_hint, actionLabel: Copy.try_again) { model.app.loadMyEvents() }
-            }
+            OfflineState(message: Copy.offline_mine_hint, actionLabel: Copy.try_again) { model.app.loadMyEvents() }
         } else if view.loading && view.myEvents.isEmpty {
-            PoruchLoader().frame(maxWidth: .infinity, maxHeight: .infinity)
+            PoruchLoader().frame(maxWidth: .infinity).containerRelativeFrame(.vertical) { height, _ in height * 0.8 }
         } else {
-            // У ScrollView, щоб `refreshable` мав за що зачепитись.
-            ScrollView {
-                emptyState
-            }
+            emptyState
         }
     }
 

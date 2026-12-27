@@ -9,9 +9,13 @@ interface PushTokens {
     /** Без сесії (роль anon): ключа доступу для повтору зберігати не треба. Токен уже в іншого акаунта — сервер нічого не чіпає. */
     suspend fun release(token: String, userId: String)
 
-    /** True — сервер записав пристрій і сам шле йому дайджест; старий сервер чи відмова — false, і планує застосунок. */
+    /**
+     * True — сервер записав пристрій і сам шле йому дайджест; старий сервер чи відмова — false, і планує застосунок.
+     * [trips] — чи можна кликати в поїздку: дім сервер бере з [city], іншого він не знає.
+     */
     suspend fun touchDevice(
-        token: String, platform: PushPlatform, city: String?, interests: List<String>, slots: List<String>, bells: List<Int>, quiet: Boolean
+        token: String, platform: PushPlatform, city: String?, interests: List<String>, slots: List<String>, bells: List<Int>, quiet: Boolean,
+        trips: Boolean
     ): Boolean
     suspend fun forgetDevice(token: String)
 
@@ -25,10 +29,14 @@ interface PushTokens {
     suspend fun setZones(token: String, platform: PushPlatform, city: String?, zones: List<Zone>) {}
 }
 
-/** [at] — epoch-секунди. [served] — дайджест цьому пристрою шле сервер ([PushTokens.touchDevice]), локального не плануємо. */
+/**
+ * [at] — epoch-секунди. [served] — дайджест цьому пристрою шле сервер ([PushTokens.touchDevice]), локального не плануємо.
+ * [trips] — поїздка з пуша годиться: збірка вміє її відкрити, а потяги людина шукає з [city].
+ */
 data class DeviceTouch(
     val token: String, val city: String?, val interests: List<String>, val at: Long,
-    val slots: List<String> = emptyList(), val quiet: Boolean = false, val served: Boolean = false, val bells: List<Int> = emptyList()
+    val slots: List<String> = emptyList(), val quiet: Boolean = false, val served: Boolean = false, val bells: List<Int> = emptyList(),
+    val trips: Boolean = false
 )
 
 /** Назви методів не `read`/`write`: Kotlin/Native інакше перейменував би `write(value:)` у протоколах, які вже реалізує iOS. */

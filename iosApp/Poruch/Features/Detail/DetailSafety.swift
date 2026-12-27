@@ -35,10 +35,4 @@ extension EventDetailView {
         }
     }
 
-    func durationWords(_ minutes: Int) -> String {
-        let hours = minutes / 60, rest = minutes % 60
-        if hours == 0 { return Copy.duration_minutes("\(rest)") }
-        return rest == 0 ? Copy.duration_hours("\(hours)") : Copy.duration_hours("\(hours)") + " " + Copy.duration_minutes("\(rest)")
-    }
-
 }

@@ -17,6 +17,7 @@ import random
 import re
 import threading
 import uuid
+from urllib.parse import urlsplit
 
 from . import artists, cinema, community, culture, extract, normalize, radar, sites
 from .fetch import get
@@ -85,6 +86,7 @@ class Item:
     llm_pending: bool = False     # модель мала відповісти про артистів, але не відповіла (збій транспорту)
     blurb: str | None = None      # речення «що це» від агента (events.blurb); None — не питали, базу не чіпаємо
     pitch: str | None = None      # опис, що чіпляє (events.pitch, docs/return-hooks.md); None — не питали
+    trip: tuple[int, str] | None = None   # «чи варте дороги» (events.trip, trip_why); None — не питали
     members: list = dataclasses.field(default_factory=list)   # (джерело, uid) копій, якщо це переможець групи
     linked: str = "rule"          # як копію зведено з переможцем: rule чи agent (event_offers.linked)
     single_session: bool = False  # на сторінці продавця в цьому обході один сеанс: перенос часу — той самий сеанс
@@ -139,6 +141,9 @@ def harvest(source: Source, city: str, index: VenueIndex,
         _rescheduled_details(status_notices, source, city, raw_events, counters)
     counters["parsed"] = len(raw_events)
     if not raw_events:
+        # У місті поїздок порожня афіша — звичайний день, а не зламана розмітка.
+        if city in normalize.TRIP_CITIES and not counters.get("challenge"):
+            counters["valid_empty"] = True
         if not counters.get("valid_empty"):
             counters["error"] = "NO_EVENTS: порожня афіша або зміна розмітки"
         return [], counters
@@ -186,8 +191,13 @@ def _jsonld_listing(source: Source, city: str, now: dt.datetime, counters: dict,
         if response.status != 200 or not response.body:
             counters["error"] = f"HTTP {response.status}"
             return None
+        # Зникла сторінка міста веде на загальну афішу (internet-bilet для Вінниці): чужі події не беремо.
+        if _host(response.final_url or url) != _host(url):
+            counters["error"] = f"REDIRECTED: {url} → {response.final_url}"
+            return None
         counters["fetched"] = 1
         body = response.body
+        counters["challenge"] = bool(_CHALLENGE.search(body[:20000]))
         raw_events = extract.events_from_html(body)
         _note_groups(groups, source, body, url)
         if source.paged:
@@ -198,6 +208,10 @@ def _jsonld_listing(source: Source, city: str, now: dt.datetime, counters: dict,
             return None
         raw_events.extend(details)
     return raw_events
+
+
+def _host(url: str) -> str:
+    return (urlsplit(url).hostname or "").removeprefix("www.")
 
 
 LIST_PAGES = 40

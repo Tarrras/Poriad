@@ -11,6 +11,8 @@ from __future__ import annotations
 import datetime as dt
 import json
 import sys
+import unittest
+from unittest.mock import patch
 
 from . import extract, normalize
 from .venues import VenueIndex
@@ -544,7 +546,7 @@ def test_source_registry() -> None:
     # Політика часу джерела виміряна, а не успадкована.
     check("internet_bilet читає час як є (8 із 8 сторінок звірено)", ib.tz_policy, "source")
     check("internet_bilet увімкнено", ib.enabled, True)
-    check("покриває пʼять міст", len(ib.listing_urls), 5)
+    check("пʼять міст і дев'ять міст поїздок (без Вінниці й Чернівців)", len(ib.listing_urls), 14)
 
     # Порядок ваг вирішує, чия копія переживе дедуплікацію.
     check("karabas < internet_bilet < concert_ua",
@@ -859,6 +861,58 @@ def test_catalog_rung() -> None:
              patch("tools.ingest.extract.events_from_html", return_value=[quiz]):
             items, _ = harvest(one, "Київ", index)
         check(f"квіз з каталогу {stamp}", (items[0].category, items[0].category_how), want)
+
+
+# ---- Міста поїздок: unittest, щоб `discover` і CI їх бачили
+
+class TripCityTests(unittest.TestCase):
+    def _harvest(self, city: str, final_url: str | None = None, body: str = "<html></html>"):
+        from .fetch import Response
+        from .pipeline import harvest
+        from .sources import by_slug
+        source = by_slug("internet_bilet")
+        url = source.listing_urls[city]
+        with patch("tools.ingest.pipeline.get", return_value=Response(url, 200, body, final_url=final_url or url)):
+            return harvest(source, city, VenueIndex([], city))
+
+    def test_canonical_trip_city(self):
+        for raw, ours in (("Ivano-Frankivsk, Ukraine", "Івано-Франківськ"), ("м. Івано-Франківськ", "Івано-Франківськ"),
+                          ("Vinnytsia", "Вінниця"), ("Вінницька область", "Вінницька область"), ("Lviv", "Львів"),
+                          ("Київ-Центр", "Київ"), ("Lviv-city", "Львів"), ("м.Одеса-порт", "Одеса"),
+                          ("Дніпро-Арена", "Дніпро"), ("Переяслав-Хмельницький", "Переяслав-Хмельницький")):
+            self.assertEqual(normalize.canonical_city(raw), ours)
+
+    def test_trip_cities_are_wired(self):
+        from .geocode import CITY_BBOX
+        from .sources import by_slug
+        self.assertEqual(len(normalize.TRIP_CITIES), 11)
+        for city in normalize.TRIP_CITIES:
+            self.assertIn(city, CITY_BBOX)
+            self.assertIn(city, by_slug("karabas").listing_urls)
+            self.assertNotIn(city, by_slug("badseller").listing_urls)
+
+    def test_redirected_city_page_is_not_this_city(self):
+        import json
+        event = {"@context": "https://schema.org", "@type": "MusicEvent", "name": "Чужий концерт",
+                 "startDate": "2099-01-01T19:00:00+02:00", "url": "https://internet-bilet.ua/uk/x"}
+        body = f'<script type="application/ld+json">{json.dumps(event)}</script>'
+        items, counters = self._harvest("Луцьк", "https://internet-bilet.ua/uk", body)
+        self.assertEqual(items, [])
+        self.assertTrue(counters.get("error", "").startswith("REDIRECTED"), counters.get("error"))
+        # `www.` — та сама сторінка.
+        _, counters = self._harvest("Луцьк", "https://www.lutsk.internet-bilet.ua/uk")
+        self.assertNotIn("error", counters)
+
+    def test_empty_trip_city_is_valid(self):
+        items, counters = self._harvest("Луцьк")
+        self.assertEqual(items, [])
+        self.assertTrue(counters.get("valid_empty"))
+        self.assertNotIn("error", counters)
+        _, counters = self._harvest("Київ")
+        self.assertTrue(counters["error"].startswith("NO_EVENTS"))
+        # Сторінка перевірки на бота — не порожня афіша.
+        _, counters = self._harvest("Луцьк", body="<title>Just a moment...</title>")
+        self.assertTrue(counters["error"].startswith("NO_EVENTS"))
 
 
 def main() -> int:

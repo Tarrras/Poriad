@@ -27,10 +27,12 @@ class PushSyncTest {
         /** (слоти, тихий дозвіл) кожного дотику. */
         val told = mutableListOf<Pair<List<String>, Boolean>>()
         val bells = mutableListOf<List<Int>>()
+        val trips = mutableListOf<Boolean>()
         var stores = true
         override suspend fun touchDevice(
-            token: String, platform: PushPlatform, city: String?, interests: List<String>, slots: List<String>, bells: List<Int>, quiet: Boolean
-        ): Boolean { if (fail) fail(AppError.Network); this.bells += bells; touched += Triple(token, city, interests); told += slots to quiet; return stores }
+            token: String, platform: PushPlatform, city: String?, interests: List<String>, slots: List<String>, bells: List<Int>, quiet: Boolean,
+            trips: Boolean
+        ): Boolean { if (fail) fail(AppError.Network); this.bells += bells; this.trips += trips; touched += Triple(token, city, interests); told += slots to quiet; return stores }
         override suspend fun forgetDevice(token: String) { forgotten += token }
         val zoned = mutableListOf<List<String>>()
         val forgottenRadar = mutableListOf<String>()
@@ -65,6 +67,59 @@ class PushSyncTest {
         assertEquals(1, tokens.touched.size, "друге відкриття за 11 годин — без запиту")
         seconds += 1.hours.inWholeSeconds; sync.notificationsAllowed(true); runCurrent()
         assertEquals(2, tokens.touched.size, "минуло 12 годин — знову")
+    }
+
+    /** Інакше перший пуш про поїздку чекав би, доки мине пів доби від останнього дотику старої збірки. */
+    @Test fun anUpdatedAppIsRecordedAgainAtOnce() = runTest {
+        val tokens = Tokens(); val devices = Devices()
+        val app = testApp(Events(), backgroundScope, push = tokens, devices = devices, trips = TripsFake(), tripStore = TripStoreFake())
+        app.pushTokenChanged("t1", PushPlatform.IOS); app.notificationsAllowed(true); runCurrent()
+        assertTrue(devices.value!!.trips, "ця збірка вміє відкрити поїздку")
+        devices.value = devices.value!!.copy(trips = false)
+        app.notificationsAllowed(true); runCurrent()
+        assertEquals(2, tokens.touched.size, "запис старої збірки — одразу знову")
+        app.notificationsAllowed(true); runCurrent()
+        assertEquals(2, tokens.touched.size, "але лише раз")
+        app.close()
+    }
+
+    /** Дім поїздок сервер не знає: з іншим домом він кликав би в потяги не звідти. */
+    @Test fun tripsArePushedOnlyFromTheCityOfTheListings() = runTest {
+        val tokens = Tokens()
+        fun app(home: String?, devices: Devices = Devices()) = testApp(
+            Events(), backgroundScope, push = tokens, devices = devices, trips = TripsFake(), tripStore = TripStoreFake(home = home)
+        ).also { it.pushTokenChanged("t1", PushPlatform.ANDROID); it.notificationsAllowed(true); runCurrent() }
+
+        val devices = Devices(); val app = app(home = "Полтава", devices)
+        assertEquals(listOf(false), tokens.trips, "потяги з Полтави, а афіша Києва")
+        app.setTripHome("Київ"); runCurrent()
+        assertEquals(listOf(false, true), tokens.trips, "дім став містом афіші — одразу, хоч 12 годин не минуло")
+        app.locatedCity(CityResult("Львів", 49.8, 24.0)); runCurrent()
+        assertEquals(listOf(false, true, false), tokens.trips, "афіша поїхала, дім лишився")
+        app.setTripHome("Одеса"); runCurrent()
+        assertEquals(3, tokens.trips.size, "і так не звідти — писати нічого")
+        app.close()
+
+        app(home = "Полтава", devices.apply { value = value!!.copy(city = "Київ") }).close()
+        assertEquals(3, tokens.trips.size, "перезапуск із тим самим — без запиту")
+    }
+
+    @Test fun aHomeThatFollowsTheListingsIsWrittenOnce() = runTest {
+        val tokens = Tokens()
+        val cities = listOf("Київ", "Львів").map { TripCity(it, "до $it", "у $it", "зі $it", 50.0, 30.0) }
+        val fake = TripsFake().apply { boards = cities.associate { it.city to TripBoard(it, cities, emptyList()) }; delays = mapOf("Київ" to 5_000L) }
+        val app = testApp(Events(), backgroundScope, push = tokens, devices = Devices(), trips = fake, tripStore = TripStoreFake())
+        app.pushTokenChanged("t1", PushPlatform.ANDROID); app.notificationsAllowed(true); app.loadTrips(false); runCurrent()
+        assertEquals(listOf(true), tokens.trips, "дошка ще в дорозі, а дім уже відомий")
+        advanceTimeBy(10_000); runCurrent()
+        assertEquals(1, tokens.trips.size)
+        app.locatedCity(CityResult("Львів", 49.8, 24.0)); app.notificationsAllowed(true); runCurrent()
+        assertEquals(listOf(true, true), tokens.trips, "дім їде за афішею разом із нею")
+        assertEquals("Львів", tokens.touched.last().second)
+        app.locatedCity(CityResult("Бровари", 50.5, 30.8)); runCurrent()
+        assertNull(app.state.value.trips.home)
+        assertFalse(tokens.trips.last(), "нема ні дому, ні міста — це не «той самий дім»")
+        app.close()
     }
 
     @Test fun aCityOrInterestChangeIsSentAtOnce() = runTest {
