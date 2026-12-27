@@ -1,6 +1,6 @@
 {
  "city": "Київ",
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "threads_match": "київ|киев|kyiv|kiev",
  "media_query": "site:suspilne.media/kyiv куди піти",
  "demand": {
@@ -95,7 +95,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DhAVhO3oDC7",
-   "events_checked": "2026-12-24"
+   "events_checked": "2026-12-27"
   },
   "q4u_kyiv": {
    "net": "ig",
@@ -114,7 +114,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
    "last_event_post": "Dg7DCbKoTSq",
-   "events_checked": "2026-12-24"
+   "events_checked": "2026-12-27"
   },
   "quiztime.kyiv": {
    "net": "ig",
@@ -132,8 +132,8 @@
    "source": "google: \"Київ\" квіз: «Перший квіз 2026 року, КІНОКВІЗ»",
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
-   "last_event_post": "DhQVfSrIpKZ",
-   "events_checked": "2026-12-24"
+   "last_event_post": "DhY01NnHANK",
+   "events_checked": "2026-12-27"
   },
   "geekach_center": {
    "net": "ig",
@@ -151,8 +151,8 @@
    "source": "google: \"Київ\" \"настільні ігри\": Клуб настільних ігор Geekach",
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
-   "last_event_post": "DhOAc3QoXCU",
-   "events_checked": "2026-12-24"
+   "last_event_post": "DhVv8syiLIy",
+   "events_checked": "2026-12-27"
   },
   "cbgames_kyiv": {
    "net": "ig",
@@ -172,7 +172,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DgneOq7uLpY",
-   "events_checked": "2026-12-24"
+   "events_checked": "2026-12-27"
   },
   "book_gossips": {
    "net": "ig",
@@ -191,7 +191,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
    "last_event_post": "DhGS1WljYNp",
-   "events_checked": "2026-12-24"
+   "events_checked": "2026-12-27"
   },
   "thekyivhills": {
    "net": "ig",
@@ -209,8 +209,8 @@
    "source": "google: \"Київ\" \"щочетверга\" OR \"щоп'ятниці\": «налаштували проєктор, щоп'ятниці о 19:00»",
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
-   "last_event_post": "DhQbSt4oKJC",
-   "events_checked": "2026-12-24"
+   "last_event_post": "DhVwO61CKN6",
+   "events_checked": "2026-12-27"
   },
   "mafclub_kiev": {
    "net": "ig",
@@ -229,7 +229,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DhAdW_og1Tf",
-   "events_checked": "2026-12-24"
+   "events_checked": "2026-12-27"
   },
   "lysytsia.bg": {
    "net": "ig",
@@ -248,8 +248,8 @@
    "source": "google: \"Київ\" \"настільні ігри\": Кульгава Лисиця - клуб настільних ігор та мафії, кав'ярня",
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
-   "last_event_post": "DhPzqk2oA5Q",
-   "events_checked": "2026-12-24"
+   "last_event_post": "DhVv-dAI_HC",
+   "events_checked": "2026-12-27"
   },
   "igromag_club": {
    "net": "ig",
@@ -268,7 +268,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
    "last_event_post": "DhBCUlfoBie",
-   "events_checked": "2026-12-24"
+   "events_checked": "2026-12-27"
   },
   "kyivbookclub": {
    "net": "ig",
@@ -344,8 +344,8 @@
    "source": "google: \"Київ\" \"винна вечеря\" OR дегустація: «Дегустація вина в KULDIM! Ідеальний вечір п'ятниці»",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-24",
-   "last_event_post": "DhTBR9Ql0VM"
+   "events_checked": "2026-12-27",
+   "last_event_post": "DhYgHpXCpoc"
   },
   "wekyivcafe": {
    "net": "ig",
@@ -478,8 +478,8 @@
    "source": "google: \"Київ\" \"вечір знайомств\" OR \"speed dating\"",
    "first_seen": "2026-12-20",
    "checked": "2026-12-21",
-   "last_event_post": "DhS_qmagE5J",
-   "events_checked": "2026-12-24"
+   "last_event_post": "DhaaJ_AhAhB",
+   "events_checked": "2026-12-27"
   },
   "cult.motive": {
    "net": "ig",
@@ -499,8 +499,8 @@
    "source": "google: site:instagram.com Київ «події тижня»: «Події тижня. Квитки на події за посиланням в шапці»",
    "first_seen": "2026-12-20",
    "checked": "2026-12-20",
-   "last_event_post": "DhSJjfjjcsD",
-   "events_checked": "2026-12-24"
+   "last_event_post": "DhaTW29jT_z",
+   "events_checked": "2026-12-27"
   },
   "guanyin_cha": {
    "net": "ig",
@@ -519,7 +519,7 @@
    "first_seen": "2026-12-20",
    "checked": "2026-12-21",
    "last_event_post": "DhQMV5piGjh",
-   "events_checked": "2026-12-24"
+   "events_checked": "2026-12-27"
   },
   "underwu.vinyl": {
    "net": "ig",
@@ -577,7 +577,7 @@
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
    "last_event_post": "DhQywVsAMNh",
-   "events_checked": "2026-12-24"
+   "events_checked": "2026-12-27"
   },
   "fainoquiz": {
    "net": "ig",
@@ -596,7 +596,7 @@
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
    "last_event_post": "DhLKtEvIQ4V",
-   "events_checked": "2026-12-24"
+   "events_checked": "2026-12-27"
   },
   "gamenights.kyiv": {
    "net": "ig",
@@ -732,7 +732,7 @@
    "source": "google 24.12 (заклади): ресторан квіз",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
+   "events_checked": "2026-12-27",
    "last_event_post": "DhQZDFWIZq7"
   },
   "osocor.residence": {
@@ -2165,6 +2165,108 @@
    "on_prod": false,
    "extracted": "2026-12-26",
    "review": "помилка: нема адреси"
+  },
+  "quiztime.kyiv/DhY01NnHANK": {
+   "account": "quiztime.kyiv",
+   "post": "https://www.instagram.com/p/DhY01NnHANK/",
+   "title": "Quiz Time: похмільний квіз",
+   "day": "2027-01-03",
+   "starts_at": "2027-01-03T15:00",
+   "ends_at": null,
+   "place": "ШELTER Stand-Up Club, вул. Петра Сагайдачного, 41",
+   "price": null,
+   "category": "games",
+   "description": "Перша гра Quiz Time у новому році: легкий квіз після свят для компаній друзів у стендап-клубі на Подолі. Команду реєструють на сайті гри або в Direct.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-27",
+   "review": null
+  },
+  "quiztime.kyiv/DhY01NnHANK#2": {
+   "account": "quiztime.kyiv",
+   "post": "https://www.instagram.com/p/DhY01NnHANK/",
+   "title": "Quiz Time: гра про все потрошки",
+   "day": "2027-01-10",
+   "starts_at": "2027-01-10T15:00",
+   "ends_at": null,
+   "place": "ШELTER Stand-Up Club, вул. Петра Сагайдачного, 41",
+   "price": null,
+   "category": "games",
+   "description": "Квіз із запитаннями на різні теми для компаній друзів у стендап-клубі на Подолі. Спеціальної підготовки не треба. Команду реєструють на сайті гри або в Direct.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-27",
+   "review": null
+  },
+  "quiztime.kyiv/DhY01NnHANK#3": {
+   "account": "quiztime.kyiv",
+   "post": "https://www.instagram.com/p/DhY01NnHANK/",
+   "title": "Quiz Time: мілленіальський квіз",
+   "day": "2027-01-17",
+   "starts_at": "2027-01-17T16:00",
+   "ends_at": null,
+   "place": "ШELTER Stand-Up Club, вул. Петра Сагайдачного, 41",
+   "price": null,
+   "category": "games",
+   "description": "Тематичний квіз для тих, хто памʼятає плеєри, тамагочі й розкладні телефони. Грають командами у стендап-клубі на Подолі, реєстрація на сайті гри або в Direct.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-27",
+   "review": null
+  },
+  "quiztime.kyiv/DhY01NnHANK#4": {
+   "account": "quiztime.kyiv",
+   "post": "https://www.instagram.com/p/DhY01NnHANK/",
+   "title": "Quiz Time: гра про все потрошки",
+   "day": "2027-01-24",
+   "starts_at": "2027-01-24T15:00",
+   "ends_at": null,
+   "place": "ШELTER Stand-Up Club, вул. Петра Сагайдачного, 41",
+   "price": null,
+   "category": "games",
+   "description": "Недільний квіз із запитаннями на різні теми для компаній друзів у стендап-клубі на Подолі. Команду реєструють на сайті гри або в Direct, можна наперед.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-27",
+   "review": null
+  },
+  "cult.motive/DhITz6DB9Qq": {
+   "account": "cult.motive",
+   "post": "https://www.instagram.com/p/DhITz6DB9Qq/",
+   "title": "Podil Jazz Weekend: новорічний джазовий вечір",
+   "day": "2027-01-02",
+   "starts_at": "2027-01-02T18:00",
+   "ends_at": null,
+   "place": "КультМотив, вул. Спаська, 36/31",
+   "price": null,
+   "category": "music",
+   "description": "Живий джаз Jazz Hall Podil у культурному просторі на Подолі: вечеря, вино та святкові коктейлі. Кількість місць обмежена, квитки купують заздалегідь онлайн.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-27",
+   "review": null
+  },
+  "cult.motive/DhITz6DB9Qq#2": {
+   "account": "cult.motive",
+   "post": "https://www.instagram.com/p/DhITz6DB9Qq/",
+   "title": "Podil Jazz Weekend: новорічний джазовий вечір",
+   "day": "2027-01-03",
+   "starts_at": "2027-01-03T18:00",
+   "ends_at": null,
+   "place": "КультМотив, вул. Спаська, 36/31",
+   "price": null,
+   "category": "music",
+   "description": "Живий джаз Jazz Hall Podil у культурному просторі на Подолі: вечеря, вино та святкові коктейлі. Кількість місць обмежена, квитки купують заздалегідь онлайн.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-27",
+   "review": null
   }
  }
 }
