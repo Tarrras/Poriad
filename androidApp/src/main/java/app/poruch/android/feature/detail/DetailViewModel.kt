@@ -163,10 +163,10 @@ class DetailViewModel(
                 app.moveCompanion(eventId, intent.meetAt)
             }
 
-            is DetailIntent.BoughtPromptAnswered -> if (state.value.boughtPrompt) {
-                reduce { copy(boughtPrompt = false) }
-                app.boughtPromptAnswered(intent.saved, intent.ticket)
-                if (intent.saved && !intent.ticket && !screen.saved) app.toggleSaved(eventId)
+            is DetailIntent.RemindPromptAnswered -> if (state.value.remindPrompt) {
+                reduce { copy(remindPrompt = false) }
+                app.remindPromptAnswered(eventId, intent.yes)
+                if (intent.yes) offerReminders()
             }
 
             DetailIntent.ToggleSaved -> app.toggleSaved(eventId)
@@ -216,10 +216,10 @@ class DetailViewModel(
             DetailIntent.WantCompany -> { companyAsked = !screen.signedIn; app.wantCompany(); authenticated(AuthReason.COMPANY) { offerReminders() } }
             DetailIntent.DropCompany -> app.dropCompany()
             is DetailIntent.SayCompanyYes -> authenticated { app.sayCompanyYes(intent.userId) }
-            // ON_RESUME — і повернення з сайту продавця: тоді, можливо, «Купили?» (раз на подію).
+            // ON_RESUME — і повернення з сайту продавця: тоді, можливо, «Нагадати за день?» (раз на подію).
             DetailIntent.Reopen -> {
                 presenter.reopen()
-                if (app.takeBoughtPrompt(eventId)) reduce { copy(boughtPrompt = true) }
+                if (app.takeRemindPrompt(eventId)) reduce { copy(remindPrompt = true) }
             }
 
             is DetailIntent.FollowArtist -> intent.artist.let {

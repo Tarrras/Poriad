@@ -981,10 +981,9 @@
   <string name="checked_yesterday">Перевірено вчора о %1$s</string>
   <string name="checked_date">Перевірено %1$s</string>
   <string name="sellers_refund_title">Якщо купили квиток</string>
-  <!-- Обіцянка «Зберегти» (R9): зберегти = стежити за змінами, з квитком чи без. -->
-  <string name="bought_prompt">Купили квиток?</string>
-  <string name="bought_prompt_hint">Додайте PDF чи фото: покажемо на вході й стежитимемо за змінами</string>
-  <string name="bought_prompt_save">Зберегти</string>
+  <!-- Після повернення від продавця; кнопка — deck_remind. Без «о 18:00»: читали як час самої події (docs/guest-saves.md). -->
+  <string name="remind_prompt">Нагадати за день?</string>
+  <string name="remind_prompt_hint">Збережемо подію, а ввечері напередодні надішлемо час і адресу</string>
   <!-- Збір після переносу афіші (R7а) і зміна його часу (R7б). -->
   <string name="meet_decision_ask">Подію перенесли на %1$s. Ваш збір о %2$s — перенести на %3$s?</string>
   <string name="meet_decision_wait">Подію перенесли на %1$s. Організатор вирішує, о котрій тепер збір.</string>

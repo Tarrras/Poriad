@@ -78,7 +78,7 @@ class AppGraph(
             chatNotifier = chatNotifier,
             analyticsStore = LocalAnalyticsPreference(database),
             pendingPush = LocalPendingUnregister(database),
-            boughtAsked = LocalSeenRequests(database, auth, "bought-asked"),
+            remindAsked = LocalSeenRequests(database, auth, "bought-asked"),
             deviceTouch = LocalDeviceTouch(database),
             guestSaves = LocalGuestSaves(database),
             tickets = LocalTicketStore(database),

@@ -776,9 +776,8 @@ enum Copy {
     static func checked_yesterday(_ a0: String) -> String { "Перевірено вчора о \(a0)" }
     static func checked_date(_ a0: String) -> String { "Перевірено \(a0)" }
     static let sellers_refund_title = "Якщо купили квиток"
-    static let bought_prompt = "Купили квиток?"
-    static let bought_prompt_hint = "Додайте PDF чи фото: покажемо на вході й стежитимемо за змінами"
-    static let bought_prompt_save = "Зберегти"
+    static let remind_prompt = "Нагадати за день?"
+    static let remind_prompt_hint = "Збережемо подію, а ввечері напередодні надішлемо час і адресу"
     static func meet_decision_ask(_ a0: String, _ a1: String, _ a2: String) -> String { "Подію перенесли на \(a0). Ваш збір о \(a1) — перенести на \(a2)?" }
     static func meet_decision_wait(_ a0: String) -> String { "Подію перенесли на \(a0). Організатор вирішує, о котрій тепер збір." }
     static func meet_decision_deadline(_ a0: String, _ a1: String) -> String { "Не вирішите до \(a0) — перенесемо на \(a1) самі." }

@@ -18,7 +18,7 @@ data class DetailState(
     val confirmingBlock: Boolean = false,
     val confirmingContact: Boolean = false,
     val seekingCompany: Boolean = false,
-    val boughtPrompt: Boolean = false,
+    val remindPrompt: Boolean = false,
     val movingMeet: String? = null,
     val inviting: Boolean = false,
     val askingBirthDate: Boolean = false,
@@ -65,7 +65,7 @@ sealed interface DetailIntent {
     data object Claim : DetailIntent
     data class OpenSeller(val offer: Offer, val from: String) : DetailIntent
     data object PromoCopied : DetailIntent
-    data class BoughtPromptAnswered(val saved: Boolean, val ticket: Boolean = false) : DetailIntent
+    data class RemindPromptAnswered(val yes: Boolean) : DetailIntent
     data class ShowMeetTime(val from: String?) : DetailIntent
     data class MoveMeet(val meetAt: String) : DetailIntent
     data object Edit : DetailIntent

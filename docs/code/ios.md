@@ -302,8 +302,8 @@ a source id throws; the coordinator's change keys must be cheap because `updateU
 (`MLNMapSnapshotter`, released as soon as the image is ready) instead of a live map. Keep data attribution
 visible. `LocationFinder` wraps `CLLocationManager` (reduced accuracy) and the system geocoder. `settled` (city,
 denial or failure) is `@Published` so the onboarding city step can await it. After onboarding `RootView` calls
-`skip()` instead of `request()` when `cityChosen()`: a city picked by hand means no system prompt, and the first
-deck and coach marks stop waiting for one (`undecided` is false after `skip()`).
+`skip()` instead of `request()` when `cityChosen()`: a city picked by hand means no system prompt, and
+coach marks stop waiting for one (`undecided` is false after `skip()`).
 
 **Calendar & hand-offs** ([SystemActions.swift](../../iosApp/Poruch/Platform/SystemActions.swift)).
 `EKEventEditViewController` runs out of process since iOS 17, so no calendar permission is requested. Share

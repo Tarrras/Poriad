@@ -43,7 +43,7 @@ class PoruchApp internal constructor(
     chatNotifier: ChatNotifier? = null,
     analyticsStore: AnalyticsPreferenceStore? = null,
     pendingPush: PendingUnregisterStore? = null,
-    private val boughtAsked: SeenRequestStore? = null,
+    private val remindAsked: SeenRequestStore? = null,
     deviceTouch: DeviceTouchStore? = null,
     guestSaves: GuestSavedStore? = null,
     private val tickets: TicketStore? = null,
@@ -484,10 +484,6 @@ class PoruchApp internal constructor(
     /** «Не зараз» чи змахнули: спитаємо ще. */
     fun digestPromptLater(from: String? = null) = tasteUseCases.digestPromptAnswered(null, from, Clock.System.now())
 
-    fun deckCards(): List<Event> = DeckRules.pick(store.value.home.suggested, Clock.System.now(), DeckRules.FIRST)
-
-    fun deckWeek(): String = DeckRules.week(Clock.System.now(), TimeZone.currentSystemDefault())
-
     fun deckAnswered(id: String, yes: Boolean, position: Int) {
         val category = store.value.home.let { it.suggested + it.events }.firstOrNull { it.id == id }?.category
         PoruchAnalytics.track("deck_answer", "yes" to yes, "position" to position, "category" to category?.key)
@@ -596,19 +592,25 @@ class PoruchApp internal constructor(
         return EventLinks.ticket(url)
     }
 
-    /** Питання вважається поставленим, щойно віддали `true`. */
-    fun takeBoughtPrompt(eventId: String): Boolean {
+    /** «Нагадати за день?» після повернення від продавця. Питання вважається поставленим, щойно віддали `true`. */
+    fun takeRemindPrompt(eventId: String): Boolean {
         if (leftForTickets != eventId) return false
         leftForTickets = null
-        val asked = boughtAsked ?: return false
-        if (state.value.tickets.any { it.eventId == eventId } || eventId in asked.seen()) return false
+        val asked = remindAsked ?: return false
+        val current = state.value
+        // Квиток у телефоні нагадує сам, а без вечора напередодні обіцянка «за день» була б неправдою.
+        if (!current.remindersEnabled || current.isSaved(eventId) || current.tickets.any { it.eventId == eventId } || eventId in asked.seen()) return false
+        val start = current.knownEvent(eventId)?.startInstant ?: return false
+        if (ReminderRules.eve(start, Clock.System.now(), TimeZone.currentSystemDefault()) == null) return false
         asked.markSeen(setOf(eventId))
-        PoruchLog.i("action") { "boughtPrompt ${eventId.shortId()}" }
+        PoruchLog.i("action") { "remindPrompt ${eventId.shortId()}" }
         return true
     }
 
-    fun boughtPromptAnswered(saved: Boolean, ticket: Boolean = false) =
-        PoruchAnalytics.track("bought_prompt", "saved" to saved, "ticket" to ticket)
+    fun remindPromptAnswered(eventId: String, yes: Boolean) {
+        PoruchAnalytics.track("remind_prompt", "yes" to yes)
+        if (yes && !store.value.isSaved(eventId)) toggleSaved(eventId)
+    }
 
     /** Id події — виняток зі словника аналітики: подія публічна, а звіт партнеру рахує саме його код. */
     fun promoCopied(eventId: String) = PoruchAnalytics.track("promo_copy", "event_id" to eventId)

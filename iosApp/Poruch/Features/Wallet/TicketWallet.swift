@@ -13,7 +13,7 @@ struct TicketImport: Identifiable {
     let draft: TicketDraft
     let count: Int
     let preview: UIImage?
-    /// `share` — прийшов з «Поділитися», `picker` — обрано в «Моїх подіях», `bought` — з «Купили квиток?».
+    /// `share` — прийшов з «Поділитися», `picker` — обрано в «Моїх подіях», `detail` — зі сторінки події.
     let source: String
     /// SHA-256 файлу: той самий квиток удруге не додається.
     let fingerprint: String

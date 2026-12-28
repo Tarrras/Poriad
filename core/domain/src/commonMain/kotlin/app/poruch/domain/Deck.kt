@@ -11,8 +11,6 @@ import kotlinx.datetime.toLocalDateTime
 object DeckRules {
     const val MAX = 10
 
-    const val FIRST = 5
-
     const val MIN = 4
 
     private val HORIZON = 7.days
@@ -20,7 +18,7 @@ object DeckRules {
     const val SAME_IN_ROW = 3
 
     /** [events] — уже ранжовані за смаком, по одній на серію. */
-    fun pick(events: List<Event>, now: Instant, limit: Int = MAX): List<Event> {
+    fun pick(events: List<Event>, now: Instant): List<Event> {
         val until = now + HORIZON
         val rest = events.distinctBy { it.id }.filter { event ->
             // Кіно не йде в стос навіть за інтересом.
@@ -28,7 +26,7 @@ object DeckRules {
                 event.startInstant?.let { it in now..until } == true
         }.toMutableList()
         val deck = ArrayList<Event>()
-        while (deck.size < limit && rest.isNotEmpty()) {
+        while (deck.size < MAX && rest.isNotEmpty()) {
             val tail = deck.takeLast(SAME_IN_ROW)
             val streak = tail.size == SAME_IN_ROW && tail.all { it.category == tail.first().category }
             val next = if (streak) rest.firstOrNull { it.category != tail.first().category } ?: break else rest.first()

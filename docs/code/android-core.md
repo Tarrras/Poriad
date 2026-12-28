@@ -76,13 +76,12 @@ event card or from the second launch, only at a stack root, and counts a swipe a
 `DigestAsks` in the core, not a flag here.
 "Asked once" flags live in the `prompts` SharedPreferences file (`PROMPTS`), shared with `CoachMarks`. The
 location prompt is the fallback for people who skipped onboarding: when the city was chosen by hand (`app.cityChosen()`,
-the onboarding step «Де шукаємо?» or the map), it asks nothing and reports answered and settled at once, so the
-first-session deck still opens.
+the onboarding step «Де шукаємо?» or the map), it asks nothing and reports answered at once, so the «+» tour can start.
 
 `RootLayout` switches to a navigation rail from 600 dp of window width (not device type), shows onboarding *instead*
 of the app while `needsOnboarding`, and hosts `NavDisplay`, the tab bar, coach marks, the create-choice sheet, the
 notice banner and the mutation progress bar. Overlays that must cover every tab (`TicketOverlay`, `UnfoldLayer`, the
-first-session deck dialog, the ticket intake sheet) sit above it in `PoruchRoot`.
+ticket intake sheet) sit above it in `PoruchRoot`.
 
 The splash is a Compose overlay over the already-loading app; the system splash uses the same canvas colour, so there
 is no seam. Data does not wait for it: `PoruchApp` is created in `PoruchApplication.onCreate`, and its `init` launches
@@ -306,7 +305,4 @@ androidApp/release.sh --no-upload   # prodRelease AAB without bumping the build 
   read the screen underneath.
 - `Unfold` and `WalletUi` are process-wide objects. Anything they hold must not capture an Activity beyond the
   current composition (`Unfold.detach()` drops the pending ticket lambda for this reason).
-- The first-session deck waits for the location answer and the first results for that city for at most
-  `DECK_PATIENCE_MS`; a location callback that arrives after the Activity was recreated sets state on the old
-  composition, so in that rare case the deck is skipped.
 - `SessionStore.write` uses `apply()`: it is called on the main thread and the in-memory prefs update immediately.

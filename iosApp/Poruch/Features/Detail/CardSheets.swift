@@ -134,7 +134,7 @@ extension EventDetailView {
         if view.canAddTicket {
             CardRows {
                 CardRow(glyph: PoruchIcons.ticket, title: Copy.wallet_have, subtitle: Copy.wallet_have_hint, action: {
-                    leaveSheet { ticketSource = "detail"; addingTicket = true }
+                    leaveSheet { addingTicket = true }
                 })
             }
         }

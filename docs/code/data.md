@@ -230,7 +230,7 @@ with two tables that have different promises:
   `device:saved` and `device:artists` (guest data, moved to the account after sign-in), `device:zones`,
   `device:tickets`, `device:push-unregister`.
   Account-scoped keys have no prefix and disappear on sign-out: `mine:events|saved|queued` (`MineCache`, offline
-  "My events"), `requests-seen:<uid>`, `chat-seen:<uid>`, `bought-asked:<uid>`, `good-days:<uid>`
+  "My events"), `requests-seen:<uid>`, `chat-seen:<uid>`, `bought-asked:<uid>` (events already asked "Remind me the day before?"), `good-days:<uid>`
   (`LocalSeenRequests`), `pending-creation:<uid>` (`PersistentCreationIdentity`).
 
 Stores never crash on corrupted JSON: they return defaults. `PersistentCreationIdentity` fingerprints the whole

@@ -163,8 +163,9 @@ internal fun PromoRow(event: Event, code: String, onCopied: () -> Unit) {
     }
 }
 
+/** Після повернення від продавця. Корисна й тому, хто ще не купив. */
 @Composable
-internal fun BoughtCard(saved: Boolean, onIntent: (DetailIntent) -> Unit, onAddTicket: () -> Unit, modifier: Modifier = Modifier) {
+internal fun RemindCard(onIntent: (DetailIntent) -> Unit, modifier: Modifier = Modifier) {
     val colors = Poruch.colors
     Column(
         modifier.fillMaxWidth().padding(horizontal = Spacing.md)
@@ -174,21 +175,14 @@ internal fun BoughtCard(saved: Boolean, onIntent: (DetailIntent) -> Unit, onAddT
     ) {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f).padding(top = Spacing.sm), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(R.string.bought_prompt), style = MaterialTheme.typography.titleSmall, color = colors.ink)
-                Text(stringResource(R.string.bought_prompt_hint), style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary)
+                Text(stringResource(R.string.remind_prompt), style = MaterialTheme.typography.titleSmall, color = colors.ink)
+                Text(stringResource(R.string.remind_prompt_hint), style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary)
             }
-            IconButton({ onIntent(DetailIntent.BoughtPromptAnswered(false)) }) {
+            IconButton({ onIntent(DetailIntent.RemindPromptAnswered(false)) }) {
                 Icon(PoruchIcons.close, stringResource(R.string.close), Modifier.size(18.dp), tint = colors.inkSecondary)
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-            // Закладку ставить сам квиток: збереження тут покликало б питання про оцінку поверх вибору файлу.
-            PrimaryButton(
-                stringResource(R.string.wallet_add_title), { onIntent(DetailIntent.BoughtPromptAnswered(true, ticket = true)); onAddTicket() },
-                tone = colors.ink, icon = PoruchIcons.ticket
-            )
-            if (!saved) GhostButton(stringResource(R.string.bought_prompt_save), { onIntent(DetailIntent.BoughtPromptAnswered(true)) }, tone = colors.ink)
-        }
+        PrimaryButton(stringResource(R.string.deck_remind), { onIntent(DetailIntent.RemindPromptAnswered(true)) }, tone = colors.ink)
     }
 }
 

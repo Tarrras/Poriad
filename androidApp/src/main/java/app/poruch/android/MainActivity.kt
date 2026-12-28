@@ -5,11 +5,8 @@ package app.poruch.android
 import app.poruch.android.platform.rememberNotificationAsk
 import app.poruch.android.feature.onboarding.digestNote
 import app.poruch.android.feature.onboarding.PushCard
-import androidx.compose.runtime.mutableLongStateOf
-import android.os.SystemClock
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.withTimeoutOrNull
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationManager
@@ -48,8 +45,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.airbnb.lottie.compose.*
 import androidx.core.content.edit
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -65,16 +60,13 @@ import app.poruch.android.navigation.*
 import app.poruch.android.platform.NotificationPermission
 import app.poruch.android.ui.*
 import app.poruch.android.feature.home.HomeScrollToTop
-import app.poruch.android.feature.home.DeckScreen
 import app.poruch.android.feature.wallet.TicketIntakeSheet
 import app.poruch.android.feature.wallet.TicketOverlay
 import app.poruch.android.feature.wallet.WalletUi
 import app.poruch.android.platform.TicketFiles
 import app.poruch.domain.ReminderRules
-import app.poruch.domain.DeckRules
 import app.poruch.domain.DigestPeriod
 import app.poruch.domain.WeekendDigest
-import app.poruch.domain.Event
 import app.poruch.domain.EventLinks
 import app.poruch.domain.PoruchLog
 import app.poruch.shared.AppNotice
@@ -283,11 +275,6 @@ class MainActivity : ComponentActivity(), AndroidScopeComponent {
     }
 }
 
-/** Стос першої сесії: на процес, а не на активність — поворот і зміна вікна його не гублять. */
-private object FirstDeck {
-    var cards by mutableStateOf<List<Event>?>(null)
-}
-
 @Composable
 fun PoruchRoot(navigator: Navigator, entryProvider: EntryProvider<NavKey>) {
     val context = LocalContext.current
@@ -298,11 +285,9 @@ fun PoruchRoot(navigator: Navigator, entryProvider: EntryProvider<NavKey>) {
 
     // Читаємо до того, як ефект дайджесту нижче порахує цей запуск, тож на першому тут 0.
     val newcomer = remember { context.getSharedPreferences(PROMPTS, Context.MODE_PRIVATE).getInt(LAUNCHES, 0) < 2 }
-    // [answeredAt] — коли людина відповіла про дозвіл (чи питати вже не треба), [located] — місто з відповіді вже
-    // поставлено (чи його не буде). Saveable: інакше після повороту стос і тур губились до кінця сесії.
-    var answeredAt by rememberSaveable { mutableLongStateOf(0L) }
-    var located by rememberSaveable { mutableStateOf(false) }
-    LocationPrompt(app, appState, onAnswered = { if (answeredAt == 0L) answeredAt = SystemClock.elapsedRealtime() }) { located = true }
+    // Тур — після відповіді про дозвіл (чи коли питати вже не треба). Saveable: інакше після повороту тур губився до кінця сесії.
+    var locationAnswered by rememberSaveable { mutableStateOf(false) }
+    LocationPrompt(app, appState) { locationAnswered = true }
     var digestAsk by remember { mutableStateOf<WeekendDigest?>(null) }
     DigestPrompt(app, appState, navigator, digestAsk) { digestAsk = it }
     NotificationPromptAfter(appState, FOLLOW_ASKED) { it.library.followsMade }
@@ -310,52 +295,13 @@ fun PoruchRoot(navigator: Navigator, entryProvider: EntryProvider<NavKey>) {
     NotificationPromptAfter(appState, TICKET_ASKED) { if (it.remindersEnabled) it.tickets.size else 0 }
     ReviewPrompt(app, appState)
     PasswordRecoveryEffect(navigator, appState)
-    // Стос першої сесії: після відповіді про геолокацію й першої видачі для визначеного міста, не довше [DECK_PATIENCE_MS]
-    // від відповіді, і лише якщо людина ще на головній. Картки — у [FirstDeck], а не в `remember`: поворот перестворює
-    // активність. [deckDecided] — стос показали й закрили чи його не буде: лише тоді тур.
-    val deck = FirstDeck.cards
-    val onboarding by remember { derivedStateOf { appState.value.needsOnboarding } }
-    var deckDecided by rememberSaveable { mutableStateOf(!newcomer) }
-    LaunchedEffect(onboarding, answeredAt) {
-        val prompts = context.getSharedPreferences(PROMPTS, Context.MODE_PRIVATE)
-        if (!newcomer || onboarding || FirstDeck.cards != null) return@LaunchedEffect
-        if (prompts.getBoolean(DECK_DONE, false)) return@LaunchedEffect run { deckDecided = true }
-        if (answeredAt == 0L) return@LaunchedEffect
-        val left = DECK_PATIENCE_MS - (SystemClock.elapsedRealtime() - answeredAt)
-        val cards = withTimeoutOrNull(left.coerceAtLeast(1)) {
-            snapshotFlow { located }.first { it }
-            // Зі спільного стану, а не з `appState`: та копія збирається з життєвим циклом і на кадр відстає зі старим
-            // «завантажено» попереднього міста.
-            app.state.first { it.home.loaded && !it.home.loading }
-            app.deckCards()
-        }
-        if (cards == null || cards.size < DeckRules.MIN || navigator.current != Home) {
-            prompts.edit { putBoolean(DECK_DONE, true) }
-            deckDecided = true
-            return@LaunchedEffect
-        }
-        // Про сповіщення питає кінець стосу, а не перша закладка в ньому.
-        prompts.edit { putString(DECK_WEEK, app.deckWeek()); putBoolean(SAVE_ASKED, true) }
-        FirstDeck.cards = cards
-    }
-    val closeDeck = {
-        context.getSharedPreferences(PROMPTS, Context.MODE_PRIVATE).edit { putBoolean(DECK_DONE, true) }
-        FirstDeck.cards = null
-        deckDecided = true
-    }
 
     CompositionLocalProvider(LocalSharedMapView provides sharedMap) {
         Box(Modifier.fillMaxSize()) {
             // Під квитком на весь екран застосунок для TalkBack мовчить, як було під окремим вікном.
             val covered = WalletUi.shown != null
             Box(Modifier.fillMaxSize().then(if (covered) Modifier.clearAndSetSemantics { } else Modifier)) {
-                RootLayout(navigator, entryProvider, app, appState, tourAllowed = newcomer && deckDecided && digestAsk == null && deck == null && !covered)
-            }
-            // Окреме вікно: шаром у Box TalkBack гортав головну під стосом.
-            deck?.let { cards ->
-                Dialog(closeDeck, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-                    DeckScreen(app, cards, closeDeck)
-                }
+                RootLayout(navigator, entryProvider, app, appState, tourAllowed = newcomer && locationAnswered && digestAsk == null && !covered)
             }
             TicketOverlay(app)
             UnfoldLayer()
@@ -366,35 +312,33 @@ fun PoruchRoot(navigator: Navigator, entryProvider: EntryProvider<NavKey>) {
 
 /**
  * Стартове місто з приблизного положення, раз після онбордингу, якщо місто не обрали руками (крок «Де шукаємо?» чи мапа):
- * лишилось для тих, хто пропустив онбординг. Відмову мовчки приймаємо. [onSettled] — місто з відповіді поставлено, або його
- * не буде.
+ * лишилось для тих, хто пропустив онбординг. Відмову мовчки приймаємо. [onAnswered] — людина відповіла чи питати не треба.
  */
 @Composable
-private fun LocationPrompt(app: PoruchApp, appState: State<AppState>, onAnswered: () -> Unit, onSettled: () -> Unit) {
+private fun LocationPrompt(app: PoruchApp, appState: State<AppState>, onAnswered: () -> Unit) {
     val context = LocalContext.current
     val state by appState
     val nearby = stringResource(R.string.nearby)
     val answered by rememberUpdatedState(onAnswered)
-    val settled by rememberUpdatedState(onSettled)
     val locate = {
         context.lastKnownPosition({ lat, lon, _ ->
-            context.cityAt(lat, lon, nearby) { city -> app.locatedCity(city); settled() }
-        }, { settled() })
+            context.cityAt(lat, lon, nearby) { city -> app.locatedCity(city) }
+        }, {})
     }
     val locationPermission =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { answered(); if (it) locate() else settled() }
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { answered(); if (it) locate() }
     var asked by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.needsOnboarding) {
         if (state.needsOnboarding || asked) return@LaunchedEffect
         asked = true
-        if (app.cityChosen()) return@LaunchedEffect run { answered(); settled() }
+        if (app.cityChosen()) return@LaunchedEffect answered()
         if (context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
             answered()
             return@LaunchedEffect locate()
         }
         // Системне питання — раз на установку; далі лише кнопкою «Поруч» на мапі.
         val prompts = context.getSharedPreferences(PROMPTS, Context.MODE_PRIVATE)
-        if (prompts.getBoolean(LOCATION_ASKED, false)) return@LaunchedEffect run { answered(); settled() }
+        if (prompts.getBoolean(LOCATION_ASKED, false)) return@LaunchedEffect answered()
         prompts.edit { putBoolean(LOCATION_ASKED, true) }
         locationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
     }
@@ -413,8 +357,8 @@ private fun DigestPrompt(app: PoruchApp, appState: State<AppState>, navigator: N
     suspend fun ask() {
         if (NotificationPermission(context).granted()) return
         val next = app.digestAsk() ?: return
-        // Видачу могли чекати кілька секунд: поверх іншого екрана чи стосу не питаємо, спитає наступний запуск.
-        if (navigator.stack.size == 1 && FirstDeck.cards == null) onDigest(next)
+        // Видачу могли чекати кілька секунд: поверх іншого екрана не питаємо, спитає наступний запуск.
+        if (navigator.stack.size == 1) onDigest(next)
     }
     var counted by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.needsOnboarding) {
@@ -722,8 +666,6 @@ private const val LAUNCHES = "launches"
 private const val FOLLOW_ASKED = "follow_asked"
 internal const val SAVE_ASKED = "save_asked"
 internal const val TICKET_ASKED = "ticket_asked"
-private const val DECK_DONE = "deck_done"
-private const val DECK_PATIENCE_MS = 5_000L
 internal const val DECK_WEEK = "deck_week"
 private const val REVIEW_ASKED_VERSION = "review_asked_version"
 private const val INFO_NOTICE_MS = 3_000L
