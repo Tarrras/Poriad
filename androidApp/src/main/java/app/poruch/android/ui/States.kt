@@ -211,10 +211,17 @@ fun EmptyState(
     }
 }
 
-/** Екран оновлюється сам, щойно мережа повернеться (`PoruchApp.networkChanged`). Збій сервера — банер, а не це. */
+/** Екран оновлюється сам, щойно мережа повернеться (`PoruchApp.networkChanged`). Збій сервера — [OutageState]. */
 @Composable
 fun OfflineState(message: String, modifier: Modifier = Modifier, actionLabel: String? = null, onAction: (() -> Unit)? = null) =
     EmptyState(PoruchIcons.wifiOff, stringResource(R.string.offline_title), message, modifier, actionLabel, onAction, animation = R.raw.offline)
+
+/** Збій сервера, коли показати нічого. Зі збереженим — банер. */
+@Composable
+fun OutageState(modifier: Modifier = Modifier, onRetry: () -> Unit) = EmptyState(
+    PoruchIcons.alert, stringResource(R.string.outage_title), stringResource(R.string.outage_hint), modifier,
+    stringResource(R.string.outage_retry), onRetry
+)
 
 @Composable
 fun OfflineNote(modifier: Modifier = Modifier) {

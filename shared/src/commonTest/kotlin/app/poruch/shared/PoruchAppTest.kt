@@ -2621,10 +2621,41 @@ class PoruchAppTest {
         app.networkChanged(false); app.networkChanged(true); advanceTimeBy(1000); runCurrent()
         assertFalse(app.state.value.map.offline); assertFalse(app.state.value.home.offline)
         assertEquals(listOf("a"),app.state.value.home.index.map { it.id },"asked again when the network came back")
-        events.discoverError=AppError.ServiceUnavailable
+        events.discoverError=AppError.ServiceUnavailable; events.cachedResults=events.results
         app.refresh(); advanceTimeBy(1000); runCurrent()
         assertFalse(app.state.value.map.offline)
+        assertFalse(app.state.value.map.outage,"є збережене — досить банера"); assertFalse(app.state.value.home.outage)
         assertEquals(AppNotice.Failed(AppError.ServiceUnavailable),app.state.value.notice)
+        app.close()
+    }
+    @Test fun aServerFailureIsNotAnEmptyCity()=runTest {
+        val events=Events()
+        events.results=listOf(listed("a",(Clock.System.now()+30.hours).toString()))
+        events.discoverError=AppError.ServiceUnavailable
+        val app=app(events,backgroundScope); runCurrent(); advanceTimeBy(1000); runCurrent()
+        assertTrue(app.state.value.map.outage); assertTrue(app.state.value.home.outage)
+        assertNull(app.state.value.notice,"the screen says it; no banner on top")
+        val home=HomePresenter(app,backgroundScope,StandardTestDispatcher(testScheduler)); runCurrent()
+        assertTrue(home.state.value.outage)
+        events.discoverError=null
+        app.refresh(); advanceTimeBy(1000); runCurrent()
+        assertFalse(app.state.value.map.outage); assertFalse(app.state.value.home.outage)
+        assertEquals(listOf("a"),app.state.value.home.index.map { it.id })
+        app.close()
+    }
+    @Test fun aSlowServerDoesNotHideTheSavedListing()=runTest {
+        val events=Events(); events.discoverDelay=30_000
+        val soon=(Clock.System.now()+30.hours).toString()
+        events.cachedResults=listOf(listed("old",soon)); events.results=listOf(listed("new",soon))
+        val app=app(events,backgroundScope); runCurrent()
+        advanceTimeBy(DiscoveryRules.CACHE_PATIENCE_MS-1); runCurrent()
+        assertTrue(app.state.value.home.index.isEmpty(),"швидка відповідь приходить одним оновленням")
+        advanceTimeBy(1000); runCurrent()
+        assertEquals(listOf("old"),app.state.value.home.index.map { it.id }); assertEquals(listOf("old"),app.state.value.map.index.map { it.id })
+        assertTrue(app.state.value.home.loaded); assertTrue(app.state.value.home.loading); assertTrue(app.state.value.map.loading)
+        assertFalse(app.state.value.home.offline)
+        advanceTimeBy(40_000); runCurrent()
+        assertEquals(listOf("new"),app.state.value.home.index.map { it.id }); assertFalse(app.state.value.home.loading)
         app.close()
     }
     @Test fun chatOfflineWaitsForTheNetwork()=runTest {

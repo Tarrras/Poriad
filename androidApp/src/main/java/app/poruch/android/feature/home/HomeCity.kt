@@ -68,6 +68,10 @@ internal fun LazyListScope.cityFeed(state: HomeState, onIntent: (HomeIntent) -> 
             }
         }
 
+        state.screen.outage -> item(key = "outage") {
+            OutageState(Modifier.padding(top = Spacing.xxl)) { onIntent(HomeIntent.Refresh) }
+        }
+
         state.screen.isEmpty -> item(key = "empty") {
             Box(Modifier.padding(top = Spacing.xxl)) {
                 EmptyState(

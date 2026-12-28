@@ -25,6 +25,8 @@ data class MapFeed(
     val dateFilter: DateFilter = DateFilter.ANY,
     val loading: Boolean = false,
     val offline: Boolean = false,
+    /** Сервер не відповів, і збереженого для цього запиту нема: порожня видача тут — не «тихо в місті». */
+    val outage: Boolean = false,
     val openCard: OpenCard? = null,
     /** Росте, коли мапа має поїхати до кільця відкритої картки: тап по самому кільцю її не рухає. */
     val cardFocus: Int = 0
@@ -50,12 +52,22 @@ data class CityState(
     val placeCardsOf: String? = null
 )
 
+/** Немає мережі — [HomeFeed.offline]; інший збій без збереженого — [HomeFeed.outage]; збій зі збереженим — банер. */
+internal fun outage(failure: AppError?, index: List<EventIndexEntry>) = failure != null && failure !is AppError.Network && index.isEmpty()
+
+internal fun HomeFeed.received(ranked: Ranked, failure: AppError?, loading: Boolean) = copy(
+    index = ranked.index, suggestedIndex = ranked.suggested, totalFound = ranked.total,
+    loading = loading, offline = failure is AppError.Network, outage = outage(failure, ranked.index), loaded = true
+)
+
 data class HomeFeed(
     val index: List<EventIndexEntry> = emptyList(),
     val suggestedIndex: List<EventIndexEntry> = emptyList(),
     val totalFound: Int = 0,
     val loading: Boolean = false,
     val offline: Boolean = false,
+    /** Див. [MapFeed.outage]. */
+    val outage: Boolean = false,
     val loaded: Boolean = false,
     val searchText: String = "",
     val results: List<EventIndexEntry> = emptyList(),

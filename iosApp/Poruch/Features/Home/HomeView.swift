@@ -155,6 +155,8 @@ struct HomeView: View, Equatable {
             PoruchLoader().frame(maxWidth: .infinity)
         } else if view.offline {
             OfflineState(message: Copy.offline_home_hint)
+        } else if view.outage {
+            OutageState { Task { await model.reloadAll() } }
         } else if view.isEmpty {
             EmptyState(
                 glyph: PoruchIcons.compass, title: Copy.nothing_here, message: Copy.nothing_here_hint,

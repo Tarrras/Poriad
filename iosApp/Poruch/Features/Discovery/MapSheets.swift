@@ -86,6 +86,7 @@ struct FiltersView: View {
 
     private var resultTitle: String {
         if explore.loading { return Copy.searching }
+        if explore.outage { return Copy.outage_title }
         if explore.placesInstead > 0 { return Copy.place_cards_show_count("\(explore.placesInstead)") }
         let count = Int(explore.listCount)
         let title = count == 0 ? Copy.show_nothing : Copy.show_events(count)

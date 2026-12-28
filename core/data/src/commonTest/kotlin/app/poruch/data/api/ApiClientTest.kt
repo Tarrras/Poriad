@@ -3,6 +3,7 @@ import app.poruch.domain.*
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.*
 import io.ktor.http.*
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonArray
 import kotlin.test.*
@@ -59,6 +60,18 @@ class ApiClientTest {
         val client = ApiClient(counting(HttpStatusCode.InternalServerError, HttpStatusCode.OK, calls = calls), "https://test.invalid", "public")
         assertFailsWith<AppFailure> { client.request("/rest/v1/events") }
         assertEquals(1, calls[0])
+        client.close()
+    }
+
+    @Test fun retriesAreSpreadInTime() = runTest {
+        val client = ApiClient(counting(HttpStatusCode.ServiceUnavailable, calls = IntArray(1)), "https://test.invalid", "public")
+        val waits = List(20) {
+            val started = currentTime
+            assertFailsWith<AppFailure> { client.request("/rest/v1/events") }
+            currentTime - started
+        }
+        assertTrue(waits.distinct().size > 5, "телефони не повторюють усі разом: $waits")
+        assertTrue(waits.all { it in 200..1000 }, "$waits")
         client.close()
     }
 

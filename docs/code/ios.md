@@ -151,7 +151,7 @@ Tokens mirror `androidApp/.../ui/Tokens.kt`; spec in [design-system.md](../desig
   to VoiceOver.
 - **Components**: tickets (`Ticket`, `TicketShape`, `StampDrop`), cards (`EventCard`, `EventHeroCard`,
   `EventMapCard`), rows, chips, fields (`DateTimeField`, `BirthDateField`), `PromptSheet` (every question is a
-  bottom sheet, never an `alert`), `NoticeBanner` (`.notice(_:)`), `EmptyState`/`OfflineState`, coach marks
+  bottom sheet, never an `alert`), `NoticeBanner` (`.notice(_:)`), `EmptyState`/`OfflineState`/`OutageState`, coach marks
   (`.coachTarget` + `.coachMarks`). Imported listings must always show their source.
 - Status-bar inset is measured from the window (`tracksStatusBarInset`), not with a `GeometryReader` wrapper
   (broke horizontal rails, caused AttributeGraph cycles).

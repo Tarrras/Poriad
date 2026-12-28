@@ -124,7 +124,7 @@ struct EmptyState: View {
     }
 }
 
-/// Лише без мережі (збій сервера — банер); екран оновлюється сам через `PoruchApp.networkChanged`.
+/// Лише без мережі (збій сервера — `OutageState`); екран оновлюється сам через `PoruchApp.networkChanged`.
 struct OfflineState: View {
     let message: String
     var actionLabel: String?
@@ -132,6 +132,14 @@ struct OfflineState: View {
     var body: some View {
         EmptyState(glyph: PoruchIcons.wifiOff, title: Copy.offline_title, message: message, animation: "Offline",
                    actionLabel: actionLabel, action: action)
+    }
+}
+
+/// Збій сервера, коли показати нічого. Зі збереженим — банер.
+struct OutageState: View {
+    let retry: () -> Void
+    var body: some View {
+        EmptyState(glyph: PoruchIcons.alert, title: Copy.outage_title, message: Copy.outage_hint, actionLabel: Copy.outage_retry, action: retry)
     }
 }
 

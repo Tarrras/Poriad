@@ -52,6 +52,7 @@ sealed interface ExploreIntent {
     data object Recenter : ExploreIntent
     data class MapFailed(val failed: Boolean) : ExploreIntent
     data object RetryMap : ExploreIntent
+    data object Retry : ExploreIntent
 
     data class SelectEvent(val id: String) : ExploreIntent
     data class FocusEvent(val id: String) : ExploreIntent
