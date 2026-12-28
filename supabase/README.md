@@ -476,3 +476,7 @@ R6–R7).
   імпортами: псевдонім Музею сучасного мистецтва в `aliases.json` веде на точку з картки, і якби імпорт зайняв її раніше,
   запис карток відкотився б. На dev 2026-12-27:
   `tests/place_cards.sql` — PASS, 50 карток Одеси записано. На prod ще не застосовано.
+- `20261228120000_listed_again_restores.sql` — подія зі станом `unknown` повертається на мапу, щойно обхід знову бачить її пропозицію
+  (docs/event-ingestion.md, «Ручне зняття»). Змінено лише `private.on_offer_changed`. На dev 2026-12-28: `tests/event_state.sql` (п. 7),
+  `event_changes`, `event_offers`, `event_state_client`, `event_change_push`, `offer_cleanup`, `companion_decisions` — PASS.
+  На prod ще не застосовано.
