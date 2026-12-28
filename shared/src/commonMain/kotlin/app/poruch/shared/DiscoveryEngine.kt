@@ -82,7 +82,10 @@ internal class DiscoveryEngine(
                         "text=${if (snapshot.text.isNullOrBlank()) "-" else "yes"} available=${snapshot.available}"
             }
             try {
-                val page = events.discover(snapshot)
+                val page = events.discover(snapshot, compute) { saved ->
+                    // Потяг униз по тій самій видачі: вона вже на екрані.
+                    if (store.value.map.run { index.isEmpty() || answered != queries }) publish(saved, failure = null, home = shared, loading = true)
+                }
                 PoruchLog.i("discovery") { "${page.total} events, ${page.cards.size} cards inline" }
                 reportEmptyCity(page.total)
                 publish(page, failure = null, home = shared)
@@ -330,10 +333,12 @@ internal class DiscoveryEngine(
      * Рахунок поза потоком, потім одне `update`, що читає лише свій аргумент: `store.value`, прочитаний до
      * `withContext`, загубив би паралельну закладку чи відповіді онбордингу.
      */
-    private suspend fun publish(page: DiscoveryPage, failure: AppError?, home: Boolean) {
+    /** [loading] — це збережене, поки сервер мовчить: свіжа відповідь ще в дорозі. */
+    private suspend fun publish(page: DiscoveryPage, failure: AppError?, home: Boolean, loading: Boolean = false) {
         val offline = failure is AppError.Network
         val ranked = rank(page, store.value.taste, compute)
-        if (home && !offline) homeFeed.awaitFirstCards(ranked, page.cards)
+        val outage = outage(failure, ranked.index)
+        if (home && !offline && !loading) homeFeed.awaitFirstCards(ranked, page.cards)
         store.update {
             // Картки старої області викидаємо, крім показаних головною: її видача від фільтрів мапи не залежить.
             val keep = (if (home) it.home.copy(index = ranked.index) else it.home).shownIds()
@@ -343,26 +348,21 @@ internal class DiscoveryEngine(
                     suggestedIndex = ranked.suggested,
                     indexVersion = it.map.indexVersion + 1,
                     totalFound = ranked.total,
-                    loading = false,
+                    loading = loading,
                     offline = offline,
+                    outage = outage,
                     placeFocus = it.map.placeFocus?.let { focus -> if (focus.eventIds == null) focus.resolved(ranked.index) else focus }
                 ),
                 cards = it.cards.filterKeys { id -> id in keep } + page.cards.associateBy { card -> card.id },
                 notice = when {
-                    failure != null && !offline -> AppNotice.Failed(failure)
+                    failure != null && !offline && !outage -> AppNotice.Failed(failure)
                     page.truncated -> AppNotice.Told(AppMessage.ZOOM_IN_FOR_MORE)
                     else -> it.notice
                 },
-                home = if (home) it.home.copy(
-                    index = ranked.index,
-                    suggestedIndex = ranked.suggested,
-                    totalFound = ranked.total,
-                    loading = false,
-                    offline = offline,
-                    loaded = true
-                ) else it.home
+                home = if (home) it.home.received(ranked, failure, loading) else it.home
             ).settled(ranked.taste)
         }
+        if (loading) return
         sharedPending = false
         // Свіжа лише повна відповідь мережі: після офлайну повернення в застосунок має перепитати.
         freshAt = if (failure != null) null else if (home) Clock.System.now() else freshAt

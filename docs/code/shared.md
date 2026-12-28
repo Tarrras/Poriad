@@ -58,6 +58,12 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
   `failed(error, byPerson = true)` additionally counts `auth_wall` when a guest hit `SessionRequired`; background
   re-reads pass `byPerson = false`. Network failures in feeds, "my events", chat and details are *not* bannered: those
   screens show their own offline state (`offline` flags) and re-read when `networkChanged(true)` arrives.
+  A server failure (anything but `AppError.Network`) with nothing saved for that query sets `outage` on `map`/`home`: the
+  screen says it with a retry button instead of "it's quiet here", and there is no banner. With a saved listing the banner
+  stays. There is no automatic retry on purpose: it would add load to a server that is already failing.
+- **Slow server.** `EventDiscovery.discover(query, compute, saved)` shows the saved listing after
+  `DiscoveryRules.CACHE_PATIENCE_MS` (2 s) while the request keeps going; the fresh answer replaces it. Faster answers still
+  arrive as one update.
 - **Optimistic changes.** Saves and follows change state first and roll back on failure. A `load()` that started
   before the change must not overwrite it, hence the edit counters (`savedEdits`, `followEdits`) and `followBusy` in
   `UserLibrary`. Requests for saves and follows are serialized with a `Mutex` so quick on/off taps reach the server in

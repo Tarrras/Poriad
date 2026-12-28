@@ -205,14 +205,30 @@ do $$ begin
  assert not exists (select 1 from private.winback_sends where token = pg_temp.t('d56')), 'кроки теж';
 end $$;
 
--- Стеля: на 100 000 новий пристрій не пишемо, наявний оновлюємо.
-insert into private.devices(token, platform) select 'ceiling' || i, 'android' from generate_series(1, 100000 - (select count(*) from private.devices)) i;
+-- Стеля: понад неї новий пристрій не пишемо, наявний оновлюємо. Рахуємо за оцінкою планувальника, тож `analyze`.
+do $$ begin assert private.device_ceiling() >= 1000000, 'стеля — мільйон'; end $$;
+create or replace function private.device_ceiling() returns integer language sql immutable set search_path='' as $$ select 500 $$;
+insert into private.devices(token, platform) select 'ceiling' || i, 'android' from generate_series(1, 500) i;
+analyze private.devices;
 select public.touch_device(repeat('cd', 32), 'ios', null, '{}');
 update private.devices set last_seen = now() - interval '1 day' where token = repeat('ab', 32);
 select public.touch_device(repeat('ab', 32), 'ios', null, '{}');
 do $$ begin
  assert not exists (select 1 from private.devices where token = repeat('cd', 32)), 'вище стелі новий не записано';
  assert (select last_seen = now() from private.devices where token = repeat('ab', 32)), 'наявний оновлено';
+end $$;
+
+-- Оператор ховає багатьох людей за однією адресою: двісті нових пристроїв за годину — ще не зловмисник, а триста — вже так.
+delete from private.devices;
+analyze private.devices;
+select set_config('request.headers', '{"cf-connecting-ip":"203.0.113.7"}', true);
+do $$
+declare v_kept integer;
+begin
+ select count(*) filter (where public.touch_device(md5('nat' || i) || md5('' || i), 'ios', null, '{}')) into v_kept from generate_series(1, 200) i;
+ assert v_kept = 200, format('двісті сусідів по адресі записано: %s', v_kept);
+ insert into private.device_ips(ip) select '203.0.113.7' from generate_series(1, 100);
+ assert not public.touch_device(repeat('ee', 32), 'ios', null, '{}'), 'понад триста за годину — ні';
 end $$;
 
 select 'PASS: winback' as result;

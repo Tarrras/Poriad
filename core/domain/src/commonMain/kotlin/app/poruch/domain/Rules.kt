@@ -99,6 +99,9 @@ object DiscoveryRules {
 
     const val HOME_FIRST_LOAD_PATIENCE_MS = 5_000L
 
+    /** Скільки чекаємо сервер, перш ніж показати збережену афішу; свіжа замінить її, щойно прийде. */
+    const val CACHE_PATIENCE_MS = 2_000L
+
     const val CARD_BATCH = 100
 
     const val CACHE_ENTRIES = 12

@@ -92,6 +92,7 @@ class ExploreViewModel(private val app: PoruchApp) :
                 reduce { copy(recenterToken = recenterToken + 1) }
             }
             is ExploreIntent.MapFailed -> reduce { copy(mapFailed = intent.failed) }
+            ExploreIntent.Retry -> app.refresh()
             ExploreIntent.RetryMap -> reduce { copy(mapFailed = false, retryToken = retryToken + 1) }
 
             is ExploreIntent.SelectEvent -> app.selectEvent(intent.id)

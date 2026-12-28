@@ -329,7 +329,7 @@ private fun SheetHeader(
                     if (state.screen.nearMe) Icon(PoruchIcons.myLocation, null, Modifier.size(14.dp), tint = colors.inkSecondary)
                     // Не влазить — лишається число, повний текст чує TalkBack. За шириною, як `ViewThatFits` на iOS, а не за `fontScale`.
                     val short = if (state.screen.offline) stringResource(R.string.offline_count, "${state.screen.listCount}")
-                    else "${state.screen.listCount}"
+                    else if (state.screen.outage) "—" else "${state.screen.listCount}"
                     var tight by remember(label) { mutableStateOf(false) }
                     Text(
                         if (tight && !state.screen.loading) short else label,
@@ -383,6 +383,7 @@ private fun Modifier.followSemantics(place: String, following: Boolean, toggle: 
 @Composable
 private fun countLabel(state: ExploreState): String {
     if (state.screen.loading) return stringResource(R.string.searching)
+    if (state.screen.outage) return stringResource(R.string.outage_title)
     val count = if (state.screen.stackFocused) stringResource(R.string.events_here, state.screen.listCount)
     else stringResource(R.string.events_found, state.screen.listCount)
     return if (state.screen.offline) stringResource(R.string.offline_count, count) else count
@@ -525,6 +526,7 @@ private fun SheetList(state: ExploreState, onIntent: (ExploreIntent) -> Unit) {
         ) {
             PoruchLoader()
         } else if (state.screen.offline) OfflineState(stringResource(R.string.offline_map_hint))
+        else if (state.screen.outage) OutageState { onIntent(ExploreIntent.Retry) }
         else QuietCard(Modifier.padding(Spacing.page), state, onIntent)
         return
     }
@@ -601,6 +603,7 @@ private fun QuietCard(modifier: Modifier, state: ExploreState, onIntent: (Explor
     val suggested = state.screen.districts.firstOrNull()
     val places = state.screen.placesInstead.takeIf { suggested == null } ?: 0
     val (action, intent) = when {
+        state.screen.outage -> R.string.outage_retry to ExploreIntent.Retry
         places > 0 -> R.string.place_cards_show to ExploreIntent.ShowSheet(ExploreSheet.PLACES)
         query.isNotEmpty() && suggested != null ->
             (if (suggested.district.isLocality) R.string.show_locality else R.string.show_district) to ExploreIntent.SelectDistrict(suggested)
@@ -619,9 +622,16 @@ private fun QuietCard(modifier: Modifier, state: ExploreState, onIntent: (Explor
     ) {
         val offline = state.screen.offline
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            if (offline) Icon(PoruchIcons.wifiOff, null, Modifier.size(18.dp), tint = colors.accent)
+            if (offline || state.screen.outage) Icon(if (offline) PoruchIcons.wifiOff else PoruchIcons.alert, null, Modifier.size(18.dp), tint = colors.accent)
             Text(
-                stringResource(if (offline) R.string.offline_title else if (places > 0) R.string.place_cards_no_events else R.string.nothing_here),
+                stringResource(
+                    when {
+                        offline -> R.string.offline_title
+                        state.screen.outage -> R.string.outage_title
+                        places > 0 -> R.string.place_cards_no_events
+                        else -> R.string.nothing_here
+                    }
+                ),
                 style = PoruchType.brandTitle3,
                 color = colors.ink,
                 modifier = Modifier.weight(1f)
@@ -631,6 +641,7 @@ private fun QuietCard(modifier: Modifier, state: ExploreState, onIntent: (Explor
         Text(
             when {
                 offline -> stringResource(R.string.offline_map_hint)
+                state.screen.outage -> stringResource(R.string.outage_hint)
                 places > 0 -> pluralStringResource(R.plurals.place_cards_instead, places, places)
                 query.isNotEmpty() && suggested != null ->
                     stringResource(R.string.nothing_for_query_district, query, suggested.district.name)

@@ -128,6 +128,14 @@ Everything a client may do is decided in Postgres:
   `discover_index` filters on plain columns first (`ends_at > now()`, the first condition of `is_listed`) and calls
   `sees_address` and `is_pinned` only when they can change the answer (`address_hidden` set, a row in `event_pins`).
   If either helper starts to depend on anything else, change these fast paths with it.
+  The first screen of the five cities is not computed per request. `pg_cron` runs `private.refresh_ready_answers()` every
+  minute and keeps the guest answers in `private.ready_answers` (`discover_events` each minute, `popular_artists` and
+  `city_districts` every 10 minutes); the RPCs return the stored row. `discover_events` does so only for the exact
+  `HomeLocation` box with no filters and the app's own limits, and never for a signed-in person who organizes, joined or
+  requested an upcoming event or has a block either way (`private.has_event_trace`): their answer differs from the guest one.
+  If the cards or the index start to depend on anything else about the caller, add it there. A row older than an hour is
+  ignored and the answer is computed live; shorter would send everyone back to live queries exactly when the database is
+  overloaded and cron is late. A new event is therefore visible to others within a minute, to its organizer at once.
   `events` has RLS with per-row helpers too, so an invoker RPC that finds the caller's rows (`my_events`) reads
   `auth.uid()` into a variable first: inline, it expands to `current_setting(...)`, which Postgres will not run before
   the policy, so `organizer_id = auth.uid()` becomes a scan of every event with `has_event_access` on each row.
@@ -136,7 +144,8 @@ Everything a client may do is decided in Postgres:
   quiet hours, then `pg_net` POSTs to the `push` edge function. That function picks the recipients and their tokens
   and sends to FCM (Android) and APNs (iOS). People with no device get an e-mail through Resend, but only for
   messages that need an answer or that are about their own event.
-- **Scheduled work** runs on `pg_cron`. For example, `offer-check` re-reads offer pages every 15 minutes.
+- **Scheduled work** runs on `pg_cron`. For example, `offer-check` re-reads offer pages every 15 minutes. The digest goes out in
+  batches during the bell's hour ([digest-angles.md](../digest-angles.md)).
 
 Schema changes are new files in `supabase/migrations`. They go to dev first, then to prod.
 `supabase/schema/current.sql` is a read-only snapshot for finding the current definition of a function.

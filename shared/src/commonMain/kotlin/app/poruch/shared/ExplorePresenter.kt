@@ -81,6 +81,7 @@ data class ExploreScreenState(
     val onlyAvailable: Boolean = false,
     val loading: Boolean = false,
     val offline: Boolean = false,
+    val outage: Boolean = false,
     val customArea: Boolean = false,
     val signedIn: Boolean = false,
     val stackIds: List<String> = emptyList(),
@@ -398,7 +399,7 @@ class ExplorePresenter(
             it.located { latitude, longitude -> maxOf(metersBetween(near.latitude, near.longitude, latitude, longitude), near.accuracy) }
                 ?: Double.MAX_VALUE
         }
-        val settled = !shared.map.loading && !shared.map.offline && shared.map.answered == shared.map.queries
+        val settled = !shared.map.loading && !shared.map.offline && !shared.map.outage && shared.map.answered == shared.map.queries
         val counted = if (stackFocused) area.filter { it.located { latitude, longitude -> (latitude to longitude) in local.stackPoints } == true } else area
         val cards = shared.cards
         val deckEvents = listEntries.mapNotNull { entry -> cards[entry.id] ?: focused?.takeIf { it.id == entry.id } }
@@ -443,6 +444,7 @@ class ExplorePresenter(
             onlyAvailable = shared.map.onlyAvailable,
             loading = shared.map.loading,
             offline = shared.map.offline,
+            outage = shared.map.outage,
             customArea = shared.city.custom,
             signedIn = shared.signedIn,
             stackIds = stack.map { it.id },
@@ -466,7 +468,7 @@ class ExplorePresenter(
             rings = rings,
             placesOnMap = local.placesOnMap,
             foundCards = foundCards,
-            placesInstead = if (listEntries.isEmpty() && !stackFocused && !shared.map.loading && !shared.map.offline) placeCards.size else 0,
+            placesInstead = if (listEntries.isEmpty() && !stackFocused && !shared.map.loading && !shared.map.offline && !shared.map.outage) placeCards.size else 0,
             openCard = openCard,
             cardFocus = shared.map.cardFocus,
             cardFollowing = openCard != null && shared.isFollowing(FollowKind.PLACE, openCard.card.id),

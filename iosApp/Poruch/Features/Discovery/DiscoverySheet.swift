@@ -211,6 +211,8 @@ struct DiscoverySheet: View {
     @ViewBuilder private func quietCard(compact: Bool) -> some View {
         if view.offline && !compact {
             OfflineState(message: Copy.offline_map_hint)
+        } else if view.outage && !compact {
+            OutageState { model.app.refresh() }
         } else {
             QuietCard(resetFilters: resetFilters, createEvent: createEvent, openPlaces: openPlaces)
         }
@@ -310,7 +312,7 @@ private struct PeekHeader: View {
                 // На великому шрифті чи зі «Стежити» лишається число; повний текст VoiceOver чує з підпису кнопки.
                 ViewThatFits(in: .horizontal) {
                     Text(countLabel(view)).lineLimit(1)
-                    Text(view.loading ? countLabel(view) : view.offline ? Copy.offline_count("\(view.listCount)") : "\(view.listCount)")
+                    Text(view.loading ? countLabel(view) : view.offline ? Copy.offline_count("\(view.listCount)") : view.outage ? "—" : "\(view.listCount)")
                         .lineLimit(1).minimumScaleFactor(0.75)
                 }
                 .font(PoruchFont.label).foregroundStyle(Palette.ink)
@@ -457,11 +459,15 @@ private struct QuietCard: View {
         let query = view.searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         VStack(alignment: .leading, spacing: Space.xs) {
             HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
-                if view.offline { PoruchIcon(glyph: PoruchIcons.wifiOff, size: 18).foregroundStyle(Palette.accent) }
-                Text(view.offline ? Copy.offline_title : places > 0 ? Copy.place_cards_no_events : Copy.nothing_here).font(PoruchFont.brandTitle3).kerning(-0.1).foregroundStyle(Palette.ink)
+                if view.offline || view.outage {
+                    PoruchIcon(glyph: view.offline ? PoruchIcons.wifiOff : PoruchIcons.alert, size: 18).foregroundStyle(Palette.accent)
+                }
+                Text(title).font(PoruchFont.brandTitle3).kerning(-0.1).foregroundStyle(Palette.ink)
                 Spacer(minLength: Space.sm)
                 if view.offline {
                     EmptyView()
+                } else if view.outage {
+                    quietAction(Copy.outage_retry) { model.app.refresh() }
                 } else if places > 0 {
                     quietAction(Copy.place_cards_show, action: openPlaces)
                 } else if !query.isEmpty, let hit = view.districts.first {
@@ -484,8 +490,15 @@ private struct QuietCard: View {
         .frame(maxWidth: .infinity, alignment: .leading).cardSurface()
     }
 
+    private var title: String {
+        if view.offline { return Copy.offline_title }
+        if view.outage { return Copy.outage_title }
+        return places > 0 ? Copy.place_cards_no_events : Copy.nothing_here
+    }
+
     private func hint(_ query: String) -> String {
         if view.offline { return Copy.offline_map_hint }
+        if view.outage { return Copy.outage_hint }
         if places > 0 { return Copy.place_cards_instead(places) }
         if !query.isEmpty, let hit = view.districts.first { return Copy.nothing_for_query_district(query, hit.district.name) }
         if !query.isEmpty { return Copy.nothing_for_query(query) }
@@ -507,6 +520,7 @@ private struct QuietCard: View {
 /// Лічильник шторки: з індексу, а не з `totalFound` чи завантажених карток.
 private func countLabel(_ view: ExploreScreenState) -> String {
     if view.loading { return Copy.searching }
+    if view.outage { return Copy.outage_title }
     let count = view.stackFocused ? Copy.events_here("\(view.listCount)") : Copy.events_found("\(view.listCount)")
     return view.offline ? Copy.offline_count(count) : count
 }

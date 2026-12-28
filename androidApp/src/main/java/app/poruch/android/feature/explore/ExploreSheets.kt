@@ -90,6 +90,7 @@ internal fun FilterSheet(state: ExploreState, onIntent: (ExploreIntent) -> Unit,
     }
         val result = when {
             screen.loading -> stringResource(R.string.searching)
+            screen.outage -> stringResource(R.string.outage_title)
             screen.placesInstead > 0 -> stringResource(R.string.place_cards_show_count, screen.placesInstead)
             screen.listCount == 0 -> stringResource(R.string.show_nothing)
             else -> pluralStringResource(R.plurals.show_events, screen.listCount, screen.listCount)

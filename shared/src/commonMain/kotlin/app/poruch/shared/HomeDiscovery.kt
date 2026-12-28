@@ -6,6 +6,20 @@ import kotlinx.datetime.TimeZone
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Clock
 
+/**
+ * [EventDiscovery.discover], але повільний сервер не ховає збережене: мовчить довше за [DiscoveryRules.CACHE_PATIENCE_MS] —
+ * [saved] показує кеш, а відповідь замінить його. Повертається вже після [saved]: пізній кеш свіжого не перекриє.
+ */
+internal suspend fun EventDiscovery.discover(query: EventQuery, compute: CoroutineContext, saved: suspend (DiscoveryPage) -> Unit): DiscoveryPage =
+    coroutineScope {
+        val slow = launch {
+            delay(DiscoveryRules.CACHE_PATIENCE_MS)
+            val page = withContext(compute) { cached(query) }
+            if (page.index.isNotEmpty()) saved(page)
+        }
+        try { discover(query) } finally { slow.cancel() }
+    }
+
 internal class HomeDiscovery(
     private val events: EventDiscovery,
     private val store: AppStore,
@@ -40,29 +54,30 @@ internal class HomeDiscovery(
         // До запуску: див. [DiscoveryEngine.refresh].
         store.update { it.copy(home = it.home.copy(loading = true)) }
         feedJob.launch {
-            var offline = false
+            var failure: AppError? = null
             val page = try {
-                events.discover(snapshot)
+                events.discover(snapshot, compute) { show(it, failure = null, loading = true) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 PoruchLog.w("discovery") { "home feed failed: ${e.asAppError()}" }
-                offline = e.asAppError() is AppError.Network
+                failure = e.asAppError()
                 withContext(compute) { events.cached(snapshot) }
             }
-            val ranked = rank(page, store.value.taste, compute)
-            if (!offline) awaitFirstCards(ranked, page.cards)
-            store.update {
-                it.copy(
-                    cards = it.cards + page.cards.associateBy { card -> card.id },
-                    home = it.home.copy(
-                        index = ranked.index, suggestedIndex = ranked.suggested,
-                        totalFound = ranked.total, loading = false, offline = offline, loaded = true
-                    )
-                ).settled(ranked.taste)
-            }
-            materialize()
+            show(page, failure, loading = false)
         }
+    }
+
+    private suspend fun show(page: DiscoveryPage, failure: AppError?, loading: Boolean) {
+        val ranked = rank(page, store.value.taste, compute)
+        if (failure !is AppError.Network && !loading) awaitFirstCards(ranked, page.cards)
+        store.update {
+            it.copy(
+                cards = it.cards + page.cards.associateBy { card -> card.id },
+                home = it.home.received(ranked, failure, loading)
+            ).settled(ranked.taste)
+        }
+        materialize()
     }
 
     fun cancelRefresh() = feedJob.cancel()

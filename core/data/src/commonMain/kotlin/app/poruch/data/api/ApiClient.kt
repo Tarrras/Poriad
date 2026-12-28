@@ -8,6 +8,7 @@ import io.ktor.http.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.*
+import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
@@ -103,6 +104,7 @@ class ApiClient(private val client: HttpClient, private val baseUrl: String, pri
         // Шлюз Supabase часом віддає 504 на щойно закрите з'єднання PostgREST. 500 — відповідь самої бази: не повторюємо.
         val TRANSIENT = setOf(502, 503, 504)
         const val RETRIES = 1
-        val RETRY_DELAY = 300.milliseconds
+        // Розкид: після збою сервера телефони не мають повторити всі разом і покласти його знову.
+        val RETRY_DELAY get() = Random.nextLong(200, 1000).milliseconds
     }
 }

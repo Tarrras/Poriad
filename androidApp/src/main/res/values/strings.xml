@@ -1190,6 +1190,9 @@
   <string name="offline_home_hint">Покажемо афішу міста, щойно повернеться мережа.</string>
   <string name="offline_map_hint">Покажемо події поруч, щойно повернеться мережа.</string>
   <string name="offline_chat_hint">Покажемо повідомлення, щойно повернеться мережа.</string>
+  <string name="outage_title">Сервіс не відповідає</string>
+  <string name="outage_hint">Це не ваш інтернет, а збій у нас. Спробуйте за хвилину.</string>
+  <string name="outage_retry">Повторити</string>
   <string name="offline_cached">Без мережі · показуємо збережене</string>
   <string name="event_unavailable_hint">Її могли скасувати, приховати або видалити.</string>
   <string name="cancel_event_confirm">Скасувати цю подію? Учасники бачитимуть її скасованою.</string>

@@ -49,7 +49,7 @@ Retries:
 - Only idempotent requests are retried: `GET` by default, and read RPCs, which are `POST` and opt in through
   `EventRpc.read` / `readText` (`idempotent = true`). Writes are never retried: a lost `join_event` answer retried
   would join twice.
-- One retry after 300 ms, on a transport failure or on 502/503/504 (the Supabase gateway sometimes answers 504 on a
+- One retry after a random 200–1000 ms (so that phones do not all come back at once after an outage), on a transport failure or on 502/503/504 (the Supabase gateway sometimes answers 504 on a
   freshly closed PostgREST connection). 500 comes from the database itself and is not retried.
 
 401 handling: if a request with a token gets 401, `ApiClient` calls `reauthorize(rejectedToken)` once (set by

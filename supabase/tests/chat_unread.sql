@@ -82,4 +82,17 @@ do $$ begin
  exception when insufficient_privilege then null; end;
 end $$;
 
+-- Кожен старт застосунку з акаунтом питає непрочитане, тож усю афішу тут перебирати не можна: лише свої події за індексами.
+set local role authenticated;
+select set_config('request.jwt.claim.sub',current_setting('test.member'),true);
+do $$
+declare v_before bigint; v_after bigint;
+begin
+ select coalesce(seq_scan,0) into v_before from pg_stat_xact_user_tables where relid='public.events'::regclass;
+ perform count(*) from public.my_chat_unread();
+ select coalesce(seq_scan,0) into v_after from pg_stat_xact_user_tables where relid='public.events'::regclass;
+ assert v_after=v_before,'my_chat_unread does not scan the whole events table';
+end $$;
+reset role;
+
 rollback;
