@@ -46,20 +46,23 @@ def build_report(conn) -> str:
            f"подій із цим run_id у events: {events}.",
            f"Попередній обхід: {f'run_id={prev}, {gap}' if prev else 'немає (порівняти нема з чим)'}.", ""]
 
-    out += ["== Джерело × місто: останній обхід проти попереднього («було» — попередній обхід)"]
+    out += ["== Джерело × місто: останній обхід проти попереднього обходу цієї ж пари («було», дата — «було коли», UTC)"]
     rows = q("select s.slug, coalesce(r.city,'(статуси Karabas)'), r.parsed, p.parsed, r.published, p.published,"
-             " r.merged, p.merged, r.review, p.review, r.error, p.error,"
+             " r.merged, p.merged, r.review, p.review, to_char(p.finished_at at time zone 'UTC', 'DD.MM HH24:MI'),"
+             " r.error, p.error,"
              # Зняття зниклих: скільки зникло зі скількох, скільки знято, чи спрацював запобіжник на частку.
              " concat_ws('/', r.report->>'retire_gone', r.report->>'retire_scope'), r.report->>'retired',"
              " case when (r.report->>'retire_blocked')::boolean then 'ЗАБЛОКОВАНО' end,"
              # Чому розібране не дійшло до публікації (PAST, NO_START, INCOMPLETE, скасування…).
              " nullif(r.report->>'reasons', '{}')"
              " from private.ingest_runs r join public.event_sources s on s.id = r.source_id"
-             " left join private.ingest_runs p on p.run_id = %s and p.source_id = r.source_id"
-             "   and p.city is not distinct from r.city"
-             " where r.run_id = %s order by s.slug, r.city", prev, last)
+             # Не «попередній run_id»: ним може бути частковий обхід одного джерела, і решті нема з чим порівнятись.
+             " left join lateral (select * from private.ingest_runs b where b.source_id = r.source_id"
+             "   and b.city is not distinct from r.city and b.run_id <> r.run_id and b.finished_at < r.finished_at"
+             "   order by b.finished_at desc limit 1) p on true"
+             " where r.run_id = %s order by s.slug, r.city", last)
     out += [_table(["джерело", "місто", "parsed", "було", "published", "було", "merged", "було", "review", "було",
-                    "error", "було error", "зникло/з", "знято", "запобіжник", "відсіяно"], rows), ""]
+                    "було коли", "error", "було error", "зникло/з", "знято", "запобіжник", "відсіяно"], rows), ""]
 
     out += ["== Черга перегляду за причинами (останній обхід)"]
     out += [_table(["причина", "подій"], q(

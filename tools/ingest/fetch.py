@@ -21,8 +21,10 @@ from dataclasses import dataclass
 USER_AGENT = "PoriadBot/0.1 (+https://poriad.app/bot; hello@poriad.app)"
 # Більше за будь-яку афішу в рази; межа і для розпакованого gzip, інакше 1 МБ стиснутих нулів — гігабайти.
 MAX_BYTES = 10 * 1024 * 1024
+ROBOTS_TRIES = 3
 
 _robots_cache: dict[str, urllib.robotparser.RobotFileParser | None] = {}
+_robots_errors: dict[str, str] = {}
 _last_hit: dict[str, float] = {}
 
 
@@ -80,15 +82,22 @@ def _robots_for(url: str) -> urllib.robotparser.RobotFileParser | None:
     root = "{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(url))
     if root in _robots_cache:
         return _robots_cache[root]
-    rp = _Robots()
-    rp.set_url(root + "/robots.txt")
-    try:
-        req = urllib.request.Request(root + "/robots.txt", headers={"User-Agent": USER_AGENT})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            rp.parse(r.read().decode("utf-8", "replace").splitlines())
-    except Exception:
-        # Недоступний robots.txt — не привід вважати, що все дозволено.
-        rp = None
+    rp = None                                # недоступний robots.txt — не привід вважати, що все дозволено
+    for attempt in range(ROBOTS_TRIES):
+        if attempt:
+            time.sleep(2 ** attempt)
+        try:
+            req = urllib.request.Request(root + "/robots.txt", headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                parsed = _Robots(root + "/robots.txt")
+                parsed.parse(r.read().decode("utf-8", "replace").splitlines())
+            rp = parsed
+            _robots_errors.pop(root, None)
+            break
+        except Exception as exc:
+            _robots_errors[root] = f"{type(exc).__name__}: {exc}"
+            if isinstance(exc, urllib.error.HTTPError) and exc.code != 429 and exc.code < 500:
+                break
     _robots_cache[root] = rp
     return rp
 
@@ -96,6 +105,12 @@ def _robots_for(url: str) -> urllib.robotparser.RobotFileParser | None:
 def allowed(url: str) -> bool:
     rp = _robots_for(url)
     return bool(rp and rp.can_fetch(USER_AGENT, url))
+
+
+def _refusal(url: str) -> str:
+    """Чому не йдемо: заборона сайту й тимчасовий збій читання robots.txt — різні новини для звіту."""
+    error = _robots_errors.get("{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(url)))
+    return f"robots.txt не прочитано ({error}): {url}" if error else f"robots.txt забороняє {url}"
 
 
 def crawl_delay(url: str, default: float) -> float:
@@ -122,7 +137,7 @@ class _Redirects(urllib.request.HTTPRedirectHandler):
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if getattr(req, "check_robots", True) and not allowed(newurl):
-            raise PermissionError(f"robots.txt забороняє переадресацію на {newurl}")
+            raise PermissionError(f"переадресація: {_refusal(newurl)}")
         # Python 3.9 на раннері не знає 308 (є лише з 3.11): для GET це той самий 307.
         new = super().redirect_request(req, fp, 307 if code == 308 else code, msg, headers, newurl)
         if new is not None:
@@ -148,7 +163,7 @@ def _get_once(url: str, *, delay: float = 2.0, etag: str | None = None,
         check_robots: bool = True) -> Response:
     """Умовний GET. 304 повертається як є — це найдешевший запуск із можливих."""
     if check_robots and not allowed(url):
-        raise PermissionError(f"robots.txt забороняє {url}")
+        raise PermissionError(_refusal(url))
     _throttle(url, crawl_delay(url, delay))
 
     headers = {
