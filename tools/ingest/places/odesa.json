@@ -775,8 +775,8 @@
   "link": "https://www.instagram.com/odgolf.club/",
   "phone": "+380681228442",
   "address": "вул. Чорноморська, 19а",
-  "latitude": 46.475998,
-  "longitude": 30.761244,
+  "latitude": 46.472121,
+  "longitude": 30.761864,
   "checked_at": "2026-12-17",
   "until": null,
   "events": [],
@@ -818,6 +818,11 @@
       "quote": "Старт - 09:00"
      }
     ]
+   },
+   "point": {
+    "url": "https://www.instagram.com/odgolf.club/",
+    "seen": "2026-12-28",
+    "note": "мітка з посилання на мапу в профілі клубу, Google за 26 м"
    }
   },
   "todo": [
@@ -902,8 +907,8 @@
   "link": "https://www.instagram.com/eskadron_odessa/",
   "phone": "+380675588898",
   "address": "вул. Левітана, 36а",
-  "latitude": 46.407536,
-  "longitude": 30.729567,
+  "latitude": 46.4035,
+  "longitude": 30.6899,
   "checked_at": "2026-12-24",
   "until": null,
   "events": [],
@@ -927,6 +932,11 @@
       "quote": "з 09:00 до 18:00"
      }
     ]
+   },
+   "point": {
+    "url": "https://www.google.com/maps/search/?api=1&query=46.4034996,30.6898994",
+    "seen": "2026-12-28",
+    "note": "Google за адресою клубу з його сайту, на супутнику манеж і стайні"
    }
   },
   "todo": [
@@ -1255,8 +1265,8 @@
   "link": "https://www.instagram.com/volanshut/",
   "phone": "+380683322110",
   "address": "вул. Балківська, 132",
-  "latitude": 46.45787,
-  "longitude": 30.70603,
+  "latitude": 46.456824,
+  "longitude": 30.706184,
   "checked_at": "2026-12-05",
   "until": null,
   "events": [],
@@ -1280,6 +1290,11 @@
       "quote": "Пн–Нд 07:00–22:00"
      }
     ]
+   },
+   "point": {
+    "url": "https://maps.app.goo.gl/jDECNWa4bniKoBUz9",
+    "seen": "2026-12-28",
+    "note": "посилання на мапу з профілю закладу"
    }
   },
   "todo": [
@@ -2389,8 +2404,8 @@
   "link": "https://igroland.com.ua/uk/odessa/",
   "phone": "+380671209456",
   "address": "просп. Небесної Сотні, 2 (ТРЦ City Center, 2 поверх)",
-  "latitude": 46.416729,
-  "longitude": 30.71063,
+  "latitude": 46.415733,
+  "longitude": 30.712483,
   "checked_at": "2026-12-19",
   "until": null,
   "events": [],
@@ -2436,6 +2451,11 @@
       "quote": "щодня з 10:00 до 21:00"
      }
     ]
+   },
+   "point": {
+    "url": "https://www.openstreetmap.org/node/4400432784",
+    "seen": "2026-12-28",
+    "note": "головний вхід ТРЦ, сам центр усередині"
    }
   },
   "todo": [
@@ -2643,8 +2663,8 @@
   "link": "https://www.mn.od.ua",
   "phone": "+380930868945",
   "address": "вул. Маразліївська, 1/20 (стадіон «Чорноморець», 2 поверх)",
-  "latitude": 46.48156,
-  "longitude": 30.7556,
+  "latitude": 46.480373,
+  "longitude": 30.753295,
   "checked_at": "2026-12-25",
   "until": null,
   "events": [
@@ -2855,6 +2875,11 @@
       "quote": "вівторок-неділя з 11:00 до 19:00 (понеділок вихідний)"
      }
     ]
+   },
+   "point": {
+    "url": "https://maps.app.goo.gl/QC5JNfzGhWWtA6sp7",
+    "seen": "2026-12-28",
+    "note": "посилання на мапу з сайту музею, центральний вхід на стадіон"
    }
   },
   "todo": [
@@ -4601,8 +4626,8 @@
   "link": "https://becraft.com.ua/",
   "phone": "+380675693073",
   "address": "пров. Івана Луценка, 3/7",
-  "latitude": 46.48386,
-  "longitude": 30.73496,
+  "latitude": 46.483708,
+  "longitude": 30.73481,
   "checked_at": "2026-12-15",
   "until": null,
   "events": [],
@@ -4660,6 +4685,11 @@
       "quote": "Виберіть зручну дату та час щоб відвідати майстерню"
      }
     ]
+   },
+   "point": {
+    "url": "https://maps.app.goo.gl/2QgYJ7zrvVyaoEYR6",
+    "seen": "2026-12-28",
+    "note": "посилання на мапу з сайту майстерні"
    }
   },
   "todo": [
@@ -8608,8 +8638,8 @@
   "link": "https://www.instagram.com/ice_age_odessa/",
   "phone": "+380982767575",
   "address": "вул. Євгена Танцюри, 17, парк Марка Твена",
-  "latitude": 46.4288,
-  "longitude": 30.712624,
+  "latitude": 46.429858,
+  "longitude": 30.714874,
   "checked_at": "2026-12-22",
   "until": "2027-02-28",
   "events": [],
@@ -8623,11 +8653,17 @@
    "checked_at": {
     "url": "https://www.instagram.com/ice_age_odessa/",
     "date": "2026-12-22"
+   },
+   "point": {
+    "url": "https://www.openstreetmap.org/way/744357467",
+    "seen": "2026-12-28",
+    "note": "каток на OpenStreetMap, мітка Google на ньому ж"
    }
   },
   "todo": [
    "Ціни й розклад зими 2026/27 є лише в збережених історіях Instagram, без входу їх не видно. Торік дорослий квиток коштував 250 грн, дитячий 200 грн, працювали 9:00–22:35.",
-   "Подзвонити: ціна, години, з якого віку дорослий квиток."
+   "Подзвонити: ціна, години, з якого віку дорослий квиток.",
+   "Телефон у картці з довідника top20.ua, а Google показує інший: 098 643 1661."
   ]
  },
  {
@@ -8700,8 +8736,8 @@
   "link": "https://www.instagram.com/nice_kovzanka/",
   "phone": null,
   "address": "вул. Давида Ойстраха, 32, ТРЦ City Center",
-  "latitude": 46.584151,
-  "longitude": 30.793707,
+  "latitude": 46.582671,
+  "longitude": 30.793068,
   "checked_at": "2026-12-24",
   "until": "2027-02-28",
   "events": [],
@@ -8732,11 +8768,17 @@
       "quote": "Відкриті щодня з 10:00 до 22:00"
      }
     ]
+   },
+   "point": {
+    "url": "https://www.google.com/maps/search/?api=1&query=46.5826709,30.7930681",
+    "seen": "2026-12-28",
+    "note": "мітка Google на парковці ТРЦ"
    }
   },
   "todo": [
    "Чи працює 31 грудня й 1 січня, не написано.",
-   "В Аркадії до 15:00 обіцяли знижку 400 грн, на Котовського про неї не пишуть."
+   "В Аркадії до 15:00 обіцяли знижку 400 грн, на Котовського про неї не пишуть.",
+   "Точку на парковці ТРЦ дає лише мітка Google з двома відгуками. Що ковзанка саме на парковці, пише й заклад, а в якому її кутку, не звірено."
   ]
  },
  {

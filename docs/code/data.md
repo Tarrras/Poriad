@@ -195,6 +195,8 @@ timeout (the client default of 30 s needs over 2 Mbit/s up for an 8 MB video); s
   Proofs of `price` and `hours` also need a day: `date` of the proof itself, or `seen`, the day we read an undated page. When it is
   too old (price 183 days, hours 365) the field is written as `null` with a warning, so one old price never blocks another
   change. `until` is only our own hiding date and is never shown, so it has no proof.
+- The point is where a visitor walks in, not what the geocoder returns for the address: a wrong house number once put a riding
+  club 3 km away. Take the map link the venue itself publishes, compare it with a second map, and note it in `proof.point`.
 - Every sentence of `about` has its own `proof`: the page and a literal quote of at most 15 words. Proofs stay in the JSON,
   they never reach the database. `python3 -m tools.ingest.place_cards --check [ref …]` opens those pages again and prints
   every quote that is no longer there. Run it before writing cards. It skips Instagram and pages closed by robots.txt:
