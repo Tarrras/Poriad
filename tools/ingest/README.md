@@ -543,11 +543,12 @@ dev — вручну, Run workflow → env: dev.
 
 ```sql
 -- Останній обхід проти попереднього: що просіло чи зламалось.
-with r as (select s.slug, i.city, i.run_id, i.finished_at, i.parsed, i.published, i.merged, i.review, i.error,
-                  dense_rank() over (order by date_trunc('minute', i.finished_at) desc) n
+-- «Було» — попередній обхід тієї ж пари: попередній run_id міг бути частковим (одне джерело).
+with r as (select s.slug, i.*, row_number() over (partition by i.source_id, i.city order by i.finished_at desc) n
            from private.ingest_runs i join public.event_sources s on s.id = i.source_id)
-select a.slug, a.city, a.parsed, b.parsed prev_parsed, a.published, a.merged, a.review, a.error
-from r a left join r b on b.slug = a.slug and b.city is not distinct from a.city and b.n = 2
+select a.slug, a.city, a.parsed, b.parsed prev_parsed, a.published, b.published prev_published,
+       b.finished_at prev_at, a.merged, a.review, a.error
+from r a left join r b on b.source_id = a.source_id and b.city is not distinct from a.city and b.n = 2
 where a.n = 1 order by a.error is null, a.slug, a.city;
 
 -- Черга ручного перегляду за причинами й найчастіші незіставлені майданчики (кандидати в aliases.json).

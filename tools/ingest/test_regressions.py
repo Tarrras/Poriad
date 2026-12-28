@@ -885,6 +885,27 @@ class FetchLimits(unittest.TestCase):
         ours = robots("User-agent: PoriadBot", "Disallow: /", "", "User-agent: *", "Allow: /")
         self.assertFalse(ours("https://example.org/afisha"))
 
+    def test_robots_outage_is_retried_and_named(self):
+        # lukl 2026-12-27: разовий збій читання robots.txt звітував як заборона сайту.
+        import io
+        import urllib.error
+        url = "https://example.org/events"
+        gone = urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+        for answers, calls, message in [
+            ([TimeoutError("timed out"), io.BytesIO(b"User-agent: *\nAllow: /")], 2, None),
+            ([TimeoutError("timed out")] * 3, 3, "не прочитано (TimeoutError"),
+            ([gone], 1, "не прочитано (HTTPError"),
+            ([io.BytesIO(b"User-agent: *\nDisallow: /")], 1, "robots.txt забороняє"),
+        ]:
+            with self.subTest(message=message, calls=calls), \
+                    patch.dict(fetch._robots_cache, clear=True), patch.dict(fetch._robots_errors, clear=True), \
+                    patch("tools.ingest.fetch.time.sleep"), \
+                    patch("tools.ingest.fetch.urllib.request.urlopen", side_effect=answers) as opened:
+                self.assertEqual(fetch.allowed(url), message is None)
+                self.assertEqual(opened.call_count, calls)
+                if message:
+                    self.assertIn(message, fetch._refusal(url))
+
     def test_bot_page_and_contact_in_every_user_agent(self):
         from . import geocode, venues
         self.assertIn("https://poriad.app/bot", fetch.USER_AGENT)
@@ -1008,15 +1029,17 @@ class RunStats(unittest.TestCase):
             ("group by run_id order by 2 desc limit 2", [last, ("run-1", dt.datetime(2026, 10, 5, 18, 3))]),
             ("extract(epoch", [(7,)]), ("count(*) from public.events", [(2219,)]),
             ("from private.ingest_runs r join public.event_sources", [
-                ("karabas", "Київ", 161, 160, 117, 116, 29, 28, 0, 1, None, None, "253/799", "0", "ЗАБЛОКОВАНО",
+                ("karabas", "Київ", 161, 160, 117, 116, 29, 28, 0, 1, "04.10 09:15", None, None, "253/799", "0", "ЗАБЛОКОВАНО",
                  '{"PAST": 3}')]),
             ("d.stage = 'duplicate'", [("Копія", "Переможець", "karabas", "2026-10-10",
                                          "https://dnipro.karabas.com/" + "a" * 70, "https://concert.ua/uk/event/b")])])
         text = build_report(conn)
         for part in ("run-2", "за 0.5 год до останнього", "7 хв тому", "2219", "karabas", "Черга перегляду", "без координат",
                      "категорію й майданчик", "злитих дублів", "посилання переможця", "було", "https://concert.ua/uk/event/b", "a" * 70,
-                     "253/799", "ЗАБЛОКОВАНО", "відсіяно", '{"PAST": 3}'):
+                     "253/799", "ЗАБЛОКОВАНО", "було коли", "04.10 09:15", "відсіяно", '{"PAST": 3}'):
             self.assertIn(part, text)
+        # База порівняння — попередній обхід тієї ж пари, а не попередній run_id (24.12 ним був сам Instagram).
+        self.assertTrue(any("left join lateral" in q and "b.finished_at < r.finished_at" in q for q in conn.sql))
         self.assertFalse([q for q in conn.sql if not q.lstrip().lower().startswith(("select", "with"))])
 
 
