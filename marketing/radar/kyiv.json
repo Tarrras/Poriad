@@ -1,6 +1,6 @@
 {
  "city": "Київ",
- "updated": "2026-12-27",
+ "updated": "2026-12-28",
  "threads_match": "київ|киев|kyiv|kiev",
  "media_query": "site:suspilne.media/kyiv куди піти",
  "demand": {
@@ -286,7 +286,7 @@
    "source": "google: \"Київ\" \"книжковий клуб\": Книжковий клуб у Києві",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-26",
+   "events_checked": "2026-12-28",
    "last_event_post": "DhLUc2FuyXk"
   },
   "delulu_community": {
@@ -306,7 +306,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DgsdRgwDbdN",
-   "events_checked": "2026-12-26"
+   "events_checked": "2026-12-28"
   },
   "onlybooksua": {
    "net": "ig",
@@ -326,7 +326,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "Dfpfw8oDh4f",
-   "events_checked": "2026-12-26"
+   "events_checked": "2026-12-28"
   },
   "kuldimibis": {
    "net": "ig",
@@ -363,8 +363,8 @@
    "source": "google: \"Київ\" \"винна вечеря\" OR дегустація: «Винна дегустація «Ігристе як мистецтво»»",
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
-   "last_event_post": "DhPuPCDt570",
-   "events_checked": "2026-12-24"
+   "last_event_post": "Dhc-tuGoB4i",
+   "events_checked": "2026-12-28"
   },
   "secret.quiz": {
    "net": "ig",
@@ -383,7 +383,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DgF7kdaRXca",
-   "events_checked": "2026-12-26"
+   "events_checked": "2026-12-28"
   },
   "mafia_club_kyiv": {
    "net": "ig",
@@ -402,7 +402,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DhQLVc1gcKP",
-   "events_checked": "2026-12-26"
+   "events_checked": "2026-12-28"
   },
   "uareadersclub": {
    "net": "ig",
@@ -422,7 +422,7 @@
    "checked": "2026-12-21",
    "last_event_post": "Det80-IAXRm",
    "note": "сумнів: останній пост 20.10; якщо до 18.01 нічого нового — dead",
-   "events_checked": "2026-12-26"
+   "events_checked": "2026-12-28"
   },
   "knyzhkovyi.tsvit": {
    "net": "ig",
@@ -440,8 +440,8 @@
    "source": "google: \"Київ\" \"книжковий клуб\": Книжковий цвіт | book club | Київ",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-26",
-   "last_event_post": "DhF-4KPApRR"
+   "events_checked": "2026-12-28",
+   "last_event_post": "DhdPO3lOMe4"
   },
   "32jazzclub": {
    "net": "ig",
@@ -711,7 +711,7 @@
    "source": "google 24.12 (заклади): \"chef's table\"",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
+   "events_checked": "2026-12-28",
    "last_event_post": "Dgwrb4zIYQc"
   },
   "pub_154": {
@@ -752,8 +752,8 @@
    "source": "google (одеська черга): \"щочетверга\", караоке щоп'ятниці, концерти",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
-   "last_event_post": "DhNPQfsNH9W"
+   "events_checked": "2026-12-28",
+   "last_event_post": "DhVQgBftacN"
   },
   "veranda.on.the.river": {
    "net": "ig",
@@ -772,8 +772,8 @@
    "source": "google 24.12 (заклади): гастровечеря",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
-   "last_event_post": "DhQZxLjOBsB"
+   "events_checked": "2026-12-28",
+   "last_event_post": "DhXXG18hWGI"
   },
   "winbarkyiv": {
    "net": "ig",
@@ -791,8 +791,8 @@
    "source": "google 24.12 (заклади): \"винний вечір\"",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
-   "last_event_post": "DhP5DtelkYj"
+   "events_checked": "2026-12-28",
+   "last_event_post": "DhadNptzwR9"
   },
   "biarritz.kyiv": {
    "net": "ig",
@@ -811,7 +811,7 @@
    "source": "google 20.12 (ніша): гастровечеря 17.12 19:00",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
+   "events_checked": "2026-12-28",
    "last_event_post": "DhN6Xj2oxvE"
   },
   "mamagochi.kyiv": {
@@ -830,7 +830,7 @@
    "source": "google 24.12 (заклади): \"винний вечір\"",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
+   "events_checked": "2026-12-28",
    "last_event_post": "DhFzgn2tXQf"
   },
   "pesto.cafe": {
@@ -850,8 +850,8 @@
    "source": "google 24.12 (заклади): \"гастрономічний вечір\"",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
-   "last_event_post": "Dgo4BLCCMum"
+   "events_checked": "2026-12-28",
+   "last_event_post": "DhS_SL4P81W"
   },
   "beerzha.kyiv": {
    "net": "ig",
@@ -871,8 +871,8 @@
    "source": "теги secret.quiz: пивний бар, де щомісяця квізи «Секрет»; перевірити власні вечори",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
-   "last_event_post": "DhN7H7NIN8r"
+   "events_checked": "2026-12-28",
+   "last_event_post": "DhYIAb-o9Rm"
   },
   "nwwnotwildwest": {
    "net": "ig",
@@ -890,8 +890,8 @@
    "source": "google 24.12 (заклади): ресторан караоке",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
-   "last_event_post": "DhSJDBuBOFK"
+   "events_checked": "2026-12-28",
+   "last_event_post": "DhcxBoiBRCs"
   },
   "galushka.kyiv": {
    "net": "ig",
@@ -909,8 +909,8 @@
    "source": "google 20.12 (ніша): гастровечеря «Україна на смак», Бессарабська пл. 5",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
-   "last_event_post": "Dgac8HlICJm"
+   "events_checked": "2026-12-28",
+   "last_event_post": "Dhdb4mngJc_"
   },
   "staremistokyivua": {
    "net": "ig",
@@ -929,7 +929,7 @@
    "source": "google 24.12 (заклади): ресторан караоке",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
+   "events_checked": "2026-12-28",
    "last_event_post": "DgIJqWvq9Y6"
   },
   "2085brewery": {
@@ -948,7 +948,7 @@
    "source": "google: \"Київ\" гастровечеря: пивоварня, Магнітогорська 1-А; гастровечеря 9.01 16:00 у пості @sozanovskiy reel/DhBACB1BkMW — чи пивоварня співорганізатор",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
+   "events_checked": "2026-12-28",
    "last_event_post": "DhBACB1BkMW",
    "note": "сумнів: гастровечеря 9.01 — єдина подія, і місця бронює @sozanovskiy; кому писати, пивоварні чи йому?"
   }
@@ -2266,6 +2266,91 @@
    "contact_url": null,
    "on_prod": false,
    "extracted": "2026-12-27",
+   "review": null
+  },
+  "beerzha.kyiv/DhYIAb-o9Rm": {
+   "account": "beerzha.kyiv",
+   "post": "https://www.instagram.com/p/DhYIAb-o9Rm/",
+   "title": "Вечір музики від 90-х до сьогодні",
+   "day": "2026-12-29",
+   "starts_at": "2026-12-29T19:30",
+   "ends_at": null,
+   "place": "Ресторан BeerЖа, вул. Регенераторна, 4а",
+   "price": null,
+   "category": "music",
+   "description": "Танцювальний вечір у пивному ресторані з хітами від 90-х до сучасних, зручно прийти компанією. Столик бронюють за телефоном 050 701 02 77 або 068 701 02 77.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-28",
+   "review": null
+  },
+  "veranda.on.the.river/DhVaHYpN_GN": {
+   "account": "veranda.on.the.river",
+   "post": "https://www.instagram.com/p/DhVaHYpN_GN/",
+   "title": "Новорічний вечір у Veranda on the River",
+   "day": "2026-12-31",
+   "starts_at": "2026-12-31T19:30",
+   "ends_at": "2026-12-31T22:00",
+   "place": "Veranda on the River, Набережне шосе, 11А",
+   "price": null,
+   "category": "music",
+   "description": "Музична й шоу-програма на двох поверхах ресторану над Дніпром: живі виконавці, саксофон, перкусія та балет. Стіл бронюють за телефоном +38 068 400 98 98.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-28",
+   "review": null
+  },
+  "osocor.residence/DhVQgBftacN": {
+   "account": "osocor.residence",
+   "post": "https://www.instagram.com/p/DhVQgBftacN/",
+   "title": "Похмільне караоке в Osocor Residence",
+   "day": "2027-01-01",
+   "starts_at": null,
+   "ends_at": null,
+   "place": "Osocor Residence, вул. Виноградна, 2",
+   "price": null,
+   "category": "music",
+   "description": "Караоке з шоу-програмою, діджеєм і танцями в перші дні року. На території є укриття й генератор. Стіл бронюють за телефоном +380 67 924 42 75.",
+   "recurring": "1–3 січня",
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-28",
+   "review": null
+  },
+  "osocor.residence/DhVQgBftacN#2": {
+   "account": "osocor.residence",
+   "post": "https://www.instagram.com/p/DhVQgBftacN/",
+   "title": "Похмільне караоке в Osocor Residence",
+   "day": "2027-01-02",
+   "starts_at": null,
+   "ends_at": null,
+   "place": "Osocor Residence, вул. Виноградна, 2",
+   "price": null,
+   "category": "music",
+   "description": "Караоке з шоу-програмою, діджеєм і танцями в перші дні року. На території є укриття й генератор. Стіл бронюють за телефоном +380 67 924 42 75.",
+   "recurring": "1–3 січня",
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-28",
+   "review": null
+  },
+  "osocor.residence/DhVQgBftacN#3": {
+   "account": "osocor.residence",
+   "post": "https://www.instagram.com/p/DhVQgBftacN/",
+   "title": "Похмільне караоке в Osocor Residence",
+   "day": "2027-01-03",
+   "starts_at": null,
+   "ends_at": null,
+   "place": "Osocor Residence, вул. Виноградна, 2",
+   "price": null,
+   "category": "music",
+   "description": "Караоке з шоу-програмою, діджеєм і танцями в перші дні року. На території є укриття й генератор. Стіл бронюють за телефоном +380 67 924 42 75.",
+   "recurring": "1–3 січня",
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-28",
    "review": null
   }
  }
