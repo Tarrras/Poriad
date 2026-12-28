@@ -254,8 +254,11 @@ do $$ begin
    'unknown, silently';
 end $$;
 update public.event_offers set seen_at = clock_timestamp() where id = (pg_temp.offer('s9b')).id;
-select private.refresh_event_state(pg_temp.ev('s9a'));
-do $$ begin assert (pg_temp.st('s9a')).state = 'scheduled', 'back in the listing'; end $$;
+do $$ begin
+ assert (pg_temp.st('s9a')).state = 'scheduled', 'back in the listing: the crawl alone restores it';
+ assert (select import_status from public.events where id = pg_temp.ev('s9a')) = 'live', 'and it is on the map';
+ assert not exists (select 1 from private.would_send where event_id = pg_temp.ev('s9a')), 'restored silently';
+end $$;
 
 -- ── 8. Хто стежить: зберегли, організатор і підтверджені учасники супутника.
 select pg_temp.ingest(jsonb_build_array(pg_temp.w('test_state_a','s10a','З компанією',pg_temp.t())));
