@@ -35,6 +35,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -401,7 +402,7 @@ private fun areaLabel(state: ExploreState): String {
 }
 
 @Composable
-private fun distanceLabel(km: Int, within: Int): String =
+internal fun distanceLabel(km: Int, within: Int): String =
     if (km == 0) stringResource(R.string.distance_within, within) else stringResource(R.string.distance_km, km)
 
 @Composable
@@ -514,7 +515,8 @@ private fun SheetList(state: ExploreState, onIntent: (ExploreIntent) -> Unit) {
     val places = if (state.screen.stackFocused) emptyList() else state.screen.places
     val artists = if (state.screen.stackFocused) emptyList() else state.screen.artists
     val districts = state.screen.districts
-    if (rows.isEmpty() && districts.isEmpty() && places.isEmpty() && artists.isEmpty()) {
+    val cards = state.screen.foundCards
+    if (rows.isEmpty() && districts.isEmpty() && places.isEmpty() && cards.isEmpty() && artists.isEmpty()) {
         if (state.screen.loading || state.screen.listEntries.isNotEmpty()) Box(
             Modifier
                 .fillMaxWidth()
@@ -558,8 +560,10 @@ private fun SheetList(state: ExploreState, onIntent: (ExploreIntent) -> Unit) {
                 onIntent(ExploreIntent.SelectDistrict(it))
             }
         }
-        if (places.isNotEmpty()) item(key = "places") {
-            PlacesGroup(places, withCity = false, Modifier.padding(bottom = Spacing.md)) { onIntent(ExploreIntent.FocusPlace(it)) }
+        if (places.isNotEmpty() || cards.isNotEmpty()) item(key = "places") {
+            PlacesGroup(
+                places, withCity = false, Modifier.padding(bottom = Spacing.md), cards, { onIntent(ExploreIntent.OpenCard(it.id, "search")) }
+            ) { onIntent(ExploreIntent.FocusPlace(it)) }
         }
         if (artists.isNotEmpty()) item(key = "artists") {
             ArtistsGroup(artists, Modifier.padding(bottom = Spacing.md)) { onIntent(ExploreIntent.OpenArtist(it)) }
@@ -595,7 +599,9 @@ private fun QuietCard(modifier: Modifier, state: ExploreState, onIntent: (Explor
     val query = state.screen.searchText.trim()
     val district = state.screen.district
     val suggested = state.screen.districts.firstOrNull()
+    val places = state.screen.placesInstead.takeIf { suggested == null } ?: 0
     val (action, intent) = when {
+        places > 0 -> R.string.place_cards_show to ExploreIntent.ShowSheet(ExploreSheet.PLACES)
         query.isNotEmpty() && suggested != null ->
             (if (suggested.district.isLocality) R.string.show_locality else R.string.show_district) to ExploreIntent.SelectDistrict(suggested)
         query.isNotEmpty() -> R.string.clear_search to ExploreIntent.Search("")
@@ -615,7 +621,7 @@ private fun QuietCard(modifier: Modifier, state: ExploreState, onIntent: (Explor
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             if (offline) Icon(PoruchIcons.wifiOff, null, Modifier.size(18.dp), tint = colors.accent)
             Text(
-                stringResource(if (offline) R.string.offline_title else R.string.nothing_here),
+                stringResource(if (offline) R.string.offline_title else if (places > 0) R.string.place_cards_no_events else R.string.nothing_here),
                 style = PoruchType.brandTitle3,
                 color = colors.ink,
                 modifier = Modifier.weight(1f)
@@ -625,6 +631,7 @@ private fun QuietCard(modifier: Modifier, state: ExploreState, onIntent: (Explor
         Text(
             when {
                 offline -> stringResource(R.string.offline_map_hint)
+                places > 0 -> pluralStringResource(R.plurals.place_cards_instead, places, places)
                 query.isNotEmpty() && suggested != null ->
                     stringResource(R.string.nothing_for_query_district, query, suggested.district.name)
                 query.isNotEmpty() -> stringResource(R.string.nothing_for_query, query)

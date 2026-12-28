@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -367,6 +368,9 @@ internal fun hryvnia(amount: Double): String =
 private fun local(ms: Long): ZonedDateTime = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault())
 
 private fun String.capital() = replaceFirstChar { it.titlecase(ukrainian) }
+
+/** «26 грудня» з `рррр-мм-дд`. */
+fun dayMonth(date: String): String = runCatching { LocalDate.parse(date).format(pattern("d MMMM")) }.getOrDefault(date)
 
 /** «18:00» сеансу. */
 fun collectionTime(ms: Long): String = local(ms).format(pattern(HOUR))

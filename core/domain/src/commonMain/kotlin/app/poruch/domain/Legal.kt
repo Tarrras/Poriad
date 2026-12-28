@@ -21,6 +21,8 @@ object StoreLinks {
 object EventLinks {
     fun url(eventId: String) = "${LegalLinks.SITE}/e/$eventId"
 
+    fun place(placeId: String) = "${LegalLinks.SITE}/p/$placeId"
+
     fun url(eventId: String, invite: String?) = url(eventId) + if (invite != null) "?by=$invite" else ""
 
     fun eventId(link: String): String? = PATTERN.matchEntire(link)?.groupValues?.get(1)?.lowercase()

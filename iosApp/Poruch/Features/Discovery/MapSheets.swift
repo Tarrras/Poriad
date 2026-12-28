@@ -2,6 +2,8 @@ import SwiftUI
 import Shared
 
 struct FiltersView: View {
+    /// Подій нема, а місця є: кнопка веде до них, щойно шторка закриється.
+    let openPlaces: () -> Void
     /// Без підписки на весь `AppModel`: шторка стежить лише за `ExploreScreenState`, як і мапа.
     @Environment(\.appModel) private var appModel
     private var model: AppModel { appModel! }
@@ -72,7 +74,10 @@ struct FiltersView: View {
 
     private var actions: some View {
         // Під час пошуку кнопка каже «Шукаємо…», але закриває: після кожного тапу у «Фільтрах» вона на мить глухла.
-        PrimaryButton(title: resultTitle) { dismiss() }
+        PrimaryButton(title: resultTitle) {
+            if explore.placesInstead > 0 { openPlaces() }
+            dismiss()
+        }
             .frame(maxWidth: .infinity)
             .padding(Space.page)
             .background(Palette.surface.ignoresSafeArea(edges: .bottom))
@@ -81,6 +86,7 @@ struct FiltersView: View {
 
     private var resultTitle: String {
         if explore.loading { return Copy.searching }
+        if explore.placesInstead > 0 { return Copy.place_cards_show_count("\(explore.placesInstead)") }
         let count = Int(explore.listCount)
         let title = count == 0 ? Copy.show_nothing : Copy.show_events(count)
         return explore.offline ? Copy.offline_count(title) : title

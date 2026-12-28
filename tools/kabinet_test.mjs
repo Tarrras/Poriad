@@ -378,6 +378,18 @@ console.log("kabinet ok");
   assert.equal(claimRows({ artists: [{ id: "m", name: "Мафія", kind: "club" }] })[0].detail, "Клуб", "клуб без закладу — сторінка /a/");
   assert.deepEqual(claimRows(null), []);
   assert.equal(claimRows({ places: [{ id: "p", name: "Сквер", city: "Львів" }] })[0].detail, "Львів", "без адреси — місто");
+  // «Заберіть сторінку» з /p/{id}: рівно той заклад, лише після згоди й не вдруге.
+  const { offerClaim } = await import("../site/js/kabinet.js");
+  const claimed = async (mine, name, yes) => {
+    const log = [];
+    await offerClaim("p1", { mine, nameOf: async (id) => (log.push(`назва ${id}`), name), ask: (text) => (log.push(text), yes), claim: async (id) => log.push(`заявка ${id}`) });
+    return log;
+  };
+  const question = "Забрати сторінку «Dynamica»? Її вестиме ваш акаунт.";
+  assert.deepEqual(await claimed({ places: [{ id: "p2" }] }, "Dynamica", true), ["назва p1", question, "заявка p1"]);
+  assert.deepEqual(await claimed({ places: [] }, "Dynamica", false), ["назва p1", question], "відмова — без заявки");
+  assert.deepEqual(await claimed({ places: [{ id: "p1" }] }, "Dynamica", true), [], "вже своя");
+  assert.deepEqual(await claimed(null, undefined, true), ["назва p1"], "такого закладу нема");
   // Знайдене першим, зайняте позначено, наприкінці — «додати»; точний збіг назви «додати» не показує.
   const found = [{ id: "1", name: "Кафе Атлас", city: "Київ", address: "Січових, 37" }, { id: "2", name: "Атлас Бар", city: "Київ", taken: true }];
   const choices = claimChoices("place", found, " атлас ");

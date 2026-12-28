@@ -122,6 +122,8 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
 - Felt taste (`TasteRanking.felt`, `Taste.with`): a genre with `FELT_MIN` = 2 or more saves or "going" counts as an
   interest for the digest push, «Підбірка» and its entry on Home (`AppState.feltTaste` in shared), so the push and the screen
   give the same number. It is never stored or sent to the server, and the city ranking, deck and map ignore it.
+- `Listing.fromVenueSite`: the event comes from the venue's own page (source `places`) and nobody sells tickets elsewhere, so
+  the main button says «Сайт закладу», not «Купити квиток»: many museums sell only at the door.
 - `Listing.fromInstagram`: the listing's canonical URL is an Instagram post (source `instagram`, often placed without
   the venue's consent). Detail shows "Це ваша подія?" with a mail to `hello@poriad.app`, and the main button reads
   "Анонс в Instagram" instead of "Купити квиток". The site page does the same (`INSTAGRAM` in `worker/index.mjs`).

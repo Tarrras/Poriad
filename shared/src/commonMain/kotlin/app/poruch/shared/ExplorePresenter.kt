@@ -11,6 +11,7 @@ import app.poruch.domain.EventCategory
 import app.poruch.domain.EventIndexEntry
 import app.poruch.domain.FollowKind
 import app.poruch.domain.Place
+import app.poruch.domain.PlaceCard
 import app.poruch.domain.PoruchAnalytics
 import app.poruch.domain.PoruchLog
 import app.poruch.domain.asIndexEntry
@@ -47,7 +48,8 @@ private data class ExploreLocal(
     val stackPoints: Set<Pair<Double, Double>> = emptySet(),
     val focusToken: Int = 0,
     val near: NearPoint? = null,
-    val catchFrom: Instant? = null
+    val catchFrom: Instant? = null,
+    val placesOnMap: Boolean = true
 )
 
 private data class NearPoint(val latitude: Double, val longitude: Double, val accuracy: Double) {
@@ -99,17 +101,39 @@ data class ExploreScreenState(
     /** «Встигнути з»: лише з «Сьогодні» гасить те, що закінчиться раніше. Null — від зараз. */
     val catchFrom: Instant? = null,
     /** Межі доріжки «Встигнути з» на час останньої згортки. Null — не «Сьогодні» або сьогодні вже пізно: доріжки нема. */
-    val catchWindow: CatchWindow? = null
+    val catchWindow: CatchWindow? = null,
+    /** У місті є місця, куди можна прийти без події: показуємо чип, хай що сховали фільтри. */
+    val hasPlaceCards: Boolean = false,
+    /** Місця під фільтрами мапи: з «Поруч зі мною» — від найближчого, інакше за назвою. */
+    val placeCards: List<PlaceCard> = emptyList(),
+    /** Кільця на мапі: без тих, де в тій самій точці вже стоїть мітка події. Відкрита картка — завжди. */
+    val rings: List<PlaceCard> = emptyList(),
+    val placesOnMap: Boolean = true,
+    /** Місця, знайдені текстом: ідуть у групу «Місця» перед [places]. */
+    val foundCards: List<PlaceCard> = emptyList(),
+    /** Скільки місць запропонувати замість «нічого нема». 0 — події є або місць теж нема. */
+    val placesInstead: Int = 0,
+    val openCard: OpenCard? = null,
+    val cardFocus: Int = 0,
+    val cardFollowing: Boolean = false,
+    internal val placeGenres: Set<EventCategory> = emptySet()
 ) {
     val activeFilters: Int get() = listOf(dateFilter != DateFilter.ANY, category != null, onlyAvailable).count { it }
     val hasMoreCards: Boolean get() = deckEvents.size < listEntries.size
     val listCount: Int get() = if (category == null && district == null && !stackFocused) totalFound else listEntries.size
 
-    fun countOf(category: EventCategory): Int? = categoryCounts?.let { it[category] ?: 0 }
+    /** Null — числа нема або подій нема, а місця є: плитка тоді не сіра й без нуля. */
+    fun countOf(category: EventCategory): Int? = eventsOf(category)?.takeIf { it > 0 || category !in placeGenres }
 
-    fun kmFromMe(event: Event): Int? {
-        if (!nearMe || event.addressLocked) return null
-        val meters = metersBetween(nearLatitude, nearLongitude, event.latitude, event.longitude)
+    internal fun eventsOf(category: EventCategory): Int? = categoryCounts?.let { it[category] ?: 0 }
+
+    fun kmFromMe(event: Event): Int? = if (event.addressLocked) null else kmTo(event.latitude, event.longitude)
+
+    fun kmTo(card: PlaceCard): Int? = kmTo(card.place.latitude, card.place.longitude)
+
+    private fun kmTo(latitude: Double, longitude: Double): Int? {
+        if (!nearMe) return null
+        val meters = metersBetween(nearLatitude, nearLongitude, latitude, longitude)
         return if (meters <= maxOf(nearAccuracy, 1000.0)) 0 else (meters / 1000).roundToInt()
     }
 
@@ -180,7 +204,17 @@ class ExplorePresenter(
         }
     }
 
+    /** Мітка на точці місця відкриває саме місце: виставка тримає її місяцями, і до картки з мапи інакше не дійти. */
     fun showStack(ids: List<String>) {
+        val shared = app.state.value
+        val under = ids.map { id -> shared.map.index.firstOrNull { id in it.representedIds } }
+        val card = if (!local.value.placesOnMap || under.isEmpty()) null else shared.city.placeCards.firstOrNull { card ->
+            under.all { it?.located(card.place::isAt) == true }
+        }
+        if (card != null) {
+            resetStack()
+            return app.openPlaceCard(card, "pin")
+        }
         if (ids.size <= 1) {
             resetStack()
             ids.firstOrNull()?.let { app.selectEvent(it) }
@@ -262,7 +296,7 @@ class ExplorePresenter(
     fun toggleCategory(category: EventCategory) {
         val picking = app.state.value.map.category != category
         val shown = state.value
-        if (picking && shown.countOf(category) == 0 && !shown.stackFocused && shown.district == null && shown.searchText.isBlank()) {
+        if (picking && shown.eventsOf(category) == 0 && !shown.stackFocused && shown.district == null && shown.searchText.isBlank()) {
             PoruchAnalytics.track(
                 "empty_category", "category" to category.key, "date" to shown.dateFilter.name.lowercase(),
                 "people" to shown.onlyAvailable
@@ -282,6 +316,33 @@ class ExplorePresenter(
         if (!current.signedIn) return false
         app.setFollowing(FollowKind.PLACE, place.id, place.name, !current.stackFollowing)
         return true
+    }
+
+    /** [from]: `map`, `list`, `search`; з мітки події — `pin`, його шле [showStack]. */
+    fun openCard(id: String, from: String) {
+        app.state.value.city.placeCards.firstOrNull { it.id == id }?.let { app.openPlaceCard(it, from) }
+    }
+
+    fun closeCard() = app.closePlaceCard()
+
+    fun showPlaces(on: Boolean) {
+        PoruchAnalytics.track("place_layer", "on" to on)
+        local.update { it.copy(placesOnMap = on) }
+    }
+
+    /** False — гість: екран веде на вхід. */
+    fun toggleFollowCard(): Boolean {
+        val shared = app.state.value
+        val card = shared.map.openCard?.card ?: return true
+        if (!shared.signedIn) return false
+        app.setFollowing(FollowKind.PLACE, card.id, card.place.name, !shared.isFollowing(FollowKind.PLACE, card.id), from = "place_card")
+        return true
+    }
+
+    /** [to]: `site`, `call` або `route`. */
+    fun cardLink(to: String) {
+        val card = app.state.value.map.openCard?.card ?: return
+        PoruchAnalytics.track("place_link", "to" to to, "genre" to card.genre.key, "city" to card.place.city)
     }
 
     fun observe(onChange: (ExploreScreenState) -> Unit): Subscription {
@@ -342,6 +403,19 @@ class ExplorePresenter(
         val cards = shared.cards
         val deckEvents = listEntries.mapNotNull { entry -> cards[entry.id] ?: focused?.takeIf { it.id == entry.id } }
         val stackPlace = if (stackFocused) shared.placeOfStack(local.stackIds) else null
+        // «З ким» — фільтр про людей, у закладу їх нема. Дату не чіпаємо: графік у нас текстом.
+        val inFilters = if (shared.map.onlyAvailable) emptyList() else shared.city.placeCards.filter {
+            (district == null || district.contains(it.place.latitude, it.place.longitude)) && it.matches(shared.map.searchText)
+        }
+        val ofGenre = inFilters.filter { category == null || it.genre == category }
+        val placeCards = if (near == null) ofGenre else ofGenre.sortedBy {
+            maxOf(metersBetween(near.latitude, near.longitude, it.place.latitude, it.place.longitude), near.accuracy)
+        }
+        val openCard = shared.map.openCard
+        val rings = placeCards.filter { card ->
+            card.id != openCard?.card?.id && local.placesOnMap && mapEvents.none { it.located(card.place::isAt) == true }
+        } + listOfNotNull(openCard?.card)
+        val foundCards = if (stackFocused || shared.map.searchText.isBlank()) emptyList() else placeCards
         val cityHits = cityDistricts.all(shared.city.districts, shared.home.index)
         return ExploreScreenState(
             mapEvents = mapEvents,
@@ -357,7 +431,8 @@ class ExplorePresenter(
             cityLongitude = shared.city.longitude,
             cities = shared.city.suggestions,
             searchText = shared.map.searchText,
-            places = if (stackFocused) emptyList() else shared.map.places.map { it.countedIn(shared.home.index) },
+            places = if (stackFocused) emptyList() else shared.map.places.filter { place -> foundCards.none { it.id == place.id } }
+                .map { it.countedIn(shared.home.index) },
             artists = if (stackFocused) emptyList() else shared.map.artists,
             districts = if (stackFocused) emptyList() else districtSearch.hits(shared.map.searchText, shared.city.districts, shared.home.index),
             cityDistricts = cityHits.filter { !it.district.isLocality },
@@ -385,7 +460,17 @@ class ExplorePresenter(
             nearWithinKm = near?.withinKm ?: 1,
             nearAccuracy = near?.accuracy ?: 0.0,
             catchFrom = catchFrom,
-            catchWindow = if (shared.map.dateFilter == DateFilter.TODAY) CatchWindow.of(Clock.System.now(), TimeZone.currentSystemDefault()) else null
+            catchWindow = if (shared.map.dateFilter == DateFilter.TODAY) CatchWindow.of(Clock.System.now(), TimeZone.currentSystemDefault()) else null,
+            hasPlaceCards = shared.city.placeCards.isNotEmpty(),
+            placeCards = placeCards,
+            rings = rings,
+            placesOnMap = local.placesOnMap,
+            foundCards = foundCards,
+            placesInstead = if (listEntries.isEmpty() && !stackFocused && !shared.map.loading && !shared.map.offline) placeCards.size else 0,
+            openCard = openCard,
+            cardFocus = shared.map.cardFocus,
+            cardFollowing = openCard != null && shared.isFollowing(FollowKind.PLACE, openCard.card.id),
+            placeGenres = if (stackFocused) emptySet() else inFilters.mapTo(HashSet()) { it.genre }
         )
     }
 }

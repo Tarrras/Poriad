@@ -217,6 +217,9 @@ district picked on FOLLOW (the first one if none was picked), or says «пору
   new results reset to the first card until the user drags or selects. Cards are the same `DayTicket` as the Home day
   rail (stub clock, countdown, title, place · source); unselected ones shrink to .94. The peek row has «3D» (only when
   `rememberMapDepth()`), recenter and near-me. `QuietCard` offers one action by priority.
+- **PlaceSheets.kt** — «Місця»: `PlacesSheet` (the list by name, or by distance after «Ближче до мене», and the layer toggle) and `PlaceCardSheet`. The primary
+  button is the first of the venue's own link, «Подзвонити» and «Маршрут» that exists; the others go two per row and one per row above font
+  scale 1.3. «Тут зачинено?» opens an email, nothing is sent from the app.
 - **ExploreScreen / ExploreSheets** — map, top controls (city, district, "With whom", category, date chips), filters,
   city search (shared with Home), districts with follow bells, near-me denial sheet. With «Сьогодні» a «Встигнути з»
   slider (10-minute steps from the next 10 minutes to 23:30, hour labels thinned to five) sends `CatchFrom` →

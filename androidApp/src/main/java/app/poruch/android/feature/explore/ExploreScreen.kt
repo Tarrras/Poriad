@@ -66,7 +66,9 @@ fun ExploreScreen(state: ExploreState, onIntent: (ExploreIntent) -> Unit) {
             onViewportChanged = { onIntent(ExploreIntent.Viewport(Area(it.south, it.west, it.north, it.east))) },
             onLoadFailed = { onIntent(ExploreIntent.MapFailed(it)) },
             shared = LocalSharedMapView.current,
-            hiddenFromAccessibility = covered
+            hiddenFromAccessibility = covered,
+            places = state.screen.rings, openPlace = state.screen.openCard?.card, placeFocus = state.screen.cardFocus,
+            onSelectPlace = { onIntent(ExploreIntent.OpenCard(it, "map")) }
         )
         Box(
             Modifier.fillMaxWidth().height(topInset)
@@ -85,14 +87,26 @@ fun ExploreScreen(state: ExploreState, onIntent: (ExploreIntent) -> Unit) {
             { onIntent(ExploreIntent.SelectCity(it)) }, { onIntent(ExploreIntent.ShowSheet(ExploreSheet.NONE)) }
         )
         ExploreSheet.FILTERS -> PoruchSheet({ onIntent(ExploreIntent.ShowSheet(ExploreSheet.NONE)) }) { sheet ->
-            FilterSheet(state, onIntent) { sheet.close() }
+            FilterSheet(state, onIntent, { sheet.close { onIntent(ExploreIntent.ShowSheet(ExploreSheet.PLACES)) } }) { sheet.close() }
         }
         ExploreSheet.DISTRICTS -> PoruchSheet({ onIntent(ExploreIntent.ShowSheet(ExploreSheet.NONE)) }) { sheet ->
             DistrictSheet(state, { hit -> sheet.close { onIntent(ExploreIntent.PickDistrict(hit)) } }) { hit ->
                 onIntent(ExploreIntent.ToggleDistrictZone(hit))
             }
         }
+        ExploreSheet.PLACES -> PoruchSheet({ onIntent(ExploreIntent.ShowSheet(ExploreSheet.NONE)) }) { sheet ->
+            PlacesSheet(state, onIntent) { card -> sheet.close { onIntent(ExploreIntent.OpenCard(card.id, "list")) } }
+        }
         ExploreSheet.NONE -> Unit
+    }
+    state.screen.openCard?.let { open ->
+        PoruchSheet({ onIntent(ExploreIntent.CloseCard) }) { sheet ->
+            // Події приїжджають, коли шторка вже стоїть на своїй висоті.
+            LaunchedEffect(open.events.size) { if (open.events.isNotEmpty()) sheet.expand() }
+            PlaceCardSheet(open, state.screen.cardFollowing, onIntent) { event ->
+                sheet.close { onIntent(ExploreIntent.OpenCardEvent(event.id)) }
+            }
+        }
     }
     if (state.nearDenied) PoruchSheet({ onIntent(ExploreIntent.DismissNearDenied) }) { sheet ->
         Column(
@@ -113,7 +127,7 @@ fun ExploreScreen(state: ExploreState, onIntent: (ExploreIntent) -> Unit) {
     }
     CoachMarks(
         listOf(CoachTip.SHEET),
-        enabled = state.detent == SheetDetent.PEEK && state.sheet == ExploreSheet.NONE && state.screen.deckEvents.isNotEmpty()
+        enabled = state.detent == SheetDetent.PEEK && state.sheet == ExploreSheet.NONE && state.screen.openCard == null && state.screen.deckEvents.isNotEmpty()
     )
 }
 
@@ -181,6 +195,10 @@ private fun TopControls(state: ExploreState, onIntent: (ExploreIntent) -> Unit) 
             PoruchChip(
                 stringResource(R.string.home_with_whom), state.screen.onlyAvailable,
                 { onIntent(ExploreIntent.OnlyAvailable(!state.screen.onlyAvailable)) }, PoruchIcons.social
+            )
+            if (state.screen.hasPlaceCards) PoruchChip(
+                stringResource(R.string.search_places_group), false,
+                { onIntent(ExploreIntent.ShowSheet(ExploreSheet.PLACES)) }, PoruchIcons.compass, trailingIcon = PoruchIcons.chevronDown
             )
             // Поруч із датами: коли ряд доїжджає до обраної дати, категорію ще видно.
             state.screen.category?.let { category ->

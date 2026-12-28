@@ -19,7 +19,7 @@ class FollowsViewModel(private val app: PoruchApp) :
             FollowsIntent.Back -> send(FollowsEffect.Back)
             is FollowsIntent.Unfollow -> app.setFollowing(intent.follow.kind, intent.follow.targetId, intent.follow.name, false)
             is FollowsIntent.Open -> when (intent.follow.kind) {
-                FollowKind.PLACE -> intent.follow.place?.let { app.focusPlace(it); send(FollowsEffect.OpenMap) }
+                FollowKind.PLACE -> { app.openPlace(intent.follow.targetId); send(FollowsEffect.OpenMap) }
                 FollowKind.ORGANIZER -> app.openPerson(intent.follow.targetId)
                 FollowKind.ARTIST -> with(intent.follow) {
                     app.openArtist(targetId, name, artistKind)

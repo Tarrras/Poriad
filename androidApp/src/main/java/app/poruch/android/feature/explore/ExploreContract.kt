@@ -34,7 +34,7 @@ data class FilterSnapshot(
 
 data class Area(val south: Double, val west: Double, val north: Double, val east: Double)
 
-enum class ExploreSheet { NONE, FILTERS, CITY, DISTRICTS }
+enum class ExploreSheet { NONE, FILTERS, CITY, DISTRICTS, PLACES }
 
 enum class SheetDetent { PEEK, HALF, FULL }
 
@@ -57,6 +57,16 @@ sealed interface ExploreIntent {
     data class FocusEvent(val id: String) : ExploreIntent
     data class SelectStack(val ids: List<String>) : ExploreIntent
     data class FocusPlace(val place: Place) : ExploreIntent
+    /** [from]: `map`, `list` або `search`. */
+    data class OpenCard(val id: String, val from: String) : ExploreIntent
+    data object CloseCard : ExploreIntent
+    data class ShowPlaces(val on: Boolean) : ExploreIntent
+    data object ToggleFollowCard : ExploreIntent
+    data class OpenCardEvent(val id: String) : ExploreIntent
+    data object CardSite : ExploreIntent
+    data object CardCall : ExploreIntent
+    data object CardRoute : ExploreIntent
+    data object CardClosed : ExploreIntent
     data class SelectDistrict(val hit: DistrictHit) : ExploreIntent
     data class PickDistrict(val hit: DistrictHit) : ExploreIntent
     data class ToggleDistrictZone(val hit: DistrictHit) : ExploreIntent
@@ -100,4 +110,8 @@ sealed interface ExploreEffect {
     data object AskLocationPermission : ExploreEffect
     data object LocateNear : ExploreEffect
     data object OpenLocationSettings : ExploreEffect
+    data class OpenLink(val url: String) : ExploreEffect
+    data class Dial(val phone: String) : ExploreEffect
+    data class OpenMaps(val place: Place) : ExploreEffect
+    data class ReportClosed(val place: Place) : ExploreEffect
 }

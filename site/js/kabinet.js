@@ -3,15 +3,15 @@
 // організатора. Вхід (Google або пошта з паролем, docs/web-auth.md) — auth.js, дані —
 // ті самі функції бази, що в застосунку; сторінка перевіряє лише очевидне, решту каже сервер. Чисті правила вгорі (дати,
 // тривалість, медіа, текст для Threads) перевіряє `node tools/kabinet_test.mjs`; DOM — нижче, лише в браузері.
-import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, PAY_ONLINE_FINE, eventCard, cardRow, aboutHtml, track, offerFacts, offerPeople, nightDay, nightTime, nightTerms } from "./poriad.js?v=61";
-import { threadFeed, composer, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=61";
-import { alive, still } from "./live.js?v=61";
-import { sky } from "./sky.js?v=61";
-import { parseEvent } from "./announce.js?v=61";
-import { loadLibre } from "./city.js?v=61";
-import { addressAt, findAddress } from "./geo.js?v=61";
+import { SUPABASE, CATEGORIES, CATEGORY_COLORS, CITIES, cityOf, displayTitle, esc, overline, mapStyle, threadsPost, threadsIntent, announceFacts, httpsOrNull, priceText, plural, EVENTS, POST_MONTHS, payWay, PAY_ONLINE_FINE, eventCard, cardRow, aboutHtml, track, offerFacts, offerPeople, nightDay, nightTime, nightTerms } from "./poriad.js?v=62";
+import { threadFeed, composer, openProof, forgetProofs, fit, jpeg, jpegFile, PHOTO, payStage } from "./chat.js?v=62";
+import { alive, still } from "./live.js?v=62";
+import { sky } from "./sky.js?v=62";
+import { parseEvent } from "./announce.js?v=62";
+import { loadLibre } from "./city.js?v=62";
+import { addressAt, findAddress } from "./geo.js?v=62";
 import { session, verifyCode, google, completeRedirect, rpc, upload, signOut, inAppBrowser, browserLink, signInWithPassword, signUp, resendSignup,
-  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=61";
+  requestRecovery, updatePassword, reauthenticate, verifyPassword, currentUser, updateMetadata, signInMethods, isEmail, MIN_PASSWORD, MAX_PASSWORD } from "./auth.js?v=62";
 
 // ---- Дати. Усі п'ять міст в одному поясі; подія з іншим поясом (з застосунку) редагується у своєму.
 export const TZ = "Europe/Kyiv";
@@ -166,7 +166,7 @@ export function priceProblem(price) {
 export const priceParam = (price) => String(price ?? "").trim() ? Math.round(Number(price)) : 0;
 
 // ---- «Пост для Threads» (1.5) — у poriad.js: той самий текст ділить і сторінка події (1.6).
-export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=61";
+export { threadsPost, threadsIntent, ABOUT_MAX } from "./poriad.js?v=62";
 
 // ---- Анімації публікації (1.6, design/lottie/LICENSES.md): корінець запечений кольором музики — фарбуємо в жанр.
 const MUSIC_STUB = [0x60, 0x41, 0xb1].map((v) => v / 255);
@@ -821,7 +821,7 @@ async function route() {
   const [, page, id, sub] = location.hash.split("/");
   try {
     if (page === "new") return await showEditor(null, /^\d{4}-\d{2}-\d{2}$/.test(id ?? "") ? id : "");
-    if (page === "account") return await showAccount();
+    if (page === "account") return await showAccount(UUID.test(id ?? "") ? id : null);
     if (page === "orders") return await showOrders();
     if (page === "scenes") return await showScenes(UUID.test(id ?? "") ? id : null);
     // Інша вкладка тієї самої події: дані вже на екрані.
@@ -845,11 +845,12 @@ async function ownEvent(id) {
 let photo = { blob: null, url: null, removed: false, preview: null }; // нове фото чекає «Зберегти профіль», як у застосунку
 let passwordAt = "set"; // passwordMode цієї сесії; після першого пароля — change
 
-async function showAccount() {
+/** `claim` — заклад зі сторінки /p/{id} («Заберіть сторінку»). */
+async function showAccount(claim = null) {
   view("account");
   const settings = $("[data-settings]"), note = $("[data-account-note]");
   settings.hidden = true;
-  if (!(await signedIn()) && !(await signIn({ lead: "Увійдіть, щоб відкрити налаштування акаунта." }))) return void (location.hash = "#/");
+  if (!(await signedIn()) && !(await signIn({ lead: claim ? "Увійдіть, щоб забрати сторінку закладу." : "Увійдіть, щоб відкрити налаштування акаунта." }))) return void (location.hash = "#/");
   note.textContent = "Завантажуємо…";
   const [user, current] = await Promise.all([currentUser().catch(() => me), session(), loadCard(true)]);
   me = user ?? me;
@@ -857,8 +858,24 @@ async function showAccount() {
   settings.hidden = false;
   paintAccount();
   passwordView(passwordMode(signInMethods(current)), signInMethods(current));
-  loadClaims();
+  loadClaims().then(() => claim && claimFromLink(claim)).catch(() => {});
   loadReport().catch(() => {});
+}
+
+/** Саме цей заклад, а не пошук: у пошуку людина не знайшла б його й додала б дубль. */
+export async function offerClaim(id, { mine, nameOf, ask, claim }) {
+  if (mine?.places?.some((p) => p.id === id)) return;
+  const name = await nameOf(id);
+  if (name && ask(`Забрати сторінку «${name}»? Її вестиме ваш акаунт.`)) await claim(id);
+}
+function claimFromLink(id) {
+  history.replaceState(null, "", "#/account"); // після відповіді чи оновлення сторінки не питаємо вдруге
+  $("[data-claims]").scrollIntoView({ block: "center" });
+  return offerClaim(id, {
+    mine: claims, ask: (text) => confirm(text),
+    nameOf: async () => (await (await authed(`/rest/v1/places?id=eq.${id}&select=name`)).json())[0]?.name,
+    claim: () => claimAct("place", false, () => rpc("claim_place", { p_place: id }), "Сторінка тепер ваша."),
+  });
 }
 
 /** «Звіт на пошту» — `user_preferences.organizer_report`; стара база без колонки ховає картку. */
@@ -4240,7 +4257,7 @@ function setupScenes() {
 }
 
 async function start() {
-  ui = await import("./ui.js?v=61");
+  ui = await import("./ui.js?v=62");
   window.poriadReady = true;
   setupAuth();
   setupAccount();

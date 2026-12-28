@@ -48,6 +48,8 @@ interface EventDiscovery {
 
     suspend fun districts(city: String): List<District>
 
+    suspend fun placeCards(city: String): List<PlaceCard> = emptyList()
+
     /** Викликати при зміні користувача. */
     fun clearPrivateCache()
 }

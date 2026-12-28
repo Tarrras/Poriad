@@ -29,6 +29,8 @@ class ExploreViewModel(private val app: PoruchApp) :
                 // Новий район: шторку вниз, щоб видно було його межу. Камеру ставить мапа.
                 val district = screen.district
                 val newDistrict = district != null && district != state.value.screen.district
+                // Картка зі списку, пошуку чи «Ви стежите»: мапа їде до кільця, шторка не має його накривати.
+                val toCard = screen.openCard != null && screen.cardFocus != state.value.screen.cardFocus
                 val window = if (screen.dateFilter == DateFilter.TODAY) state.value.catchWindow ?: screen.catchWindow else null
                 reduce {
                     if (arrived) copy(
@@ -36,7 +38,7 @@ class ExploreViewModel(private val app: PoruchApp) :
                         pendingArea = null, recenterToken = recenterToken + 1, catchWindow = window
                     ) else if (newDistrict) copy(
                         screen = screen, detent = SheetDetent.PEEK, sheet = ExploreSheet.NONE, pendingArea = null, catchWindow = window
-                    )
+                    ) else if (toCard) copy(screen = screen, detent = SheetDetent.PEEK, sheet = ExploreSheet.NONE, catchWindow = window)
                     else copy(screen = screen, pendingArea = if (freshIndex) null else pendingArea, catchWindow = window)
                 }
             }
@@ -102,6 +104,18 @@ class ExploreViewModel(private val app: PoruchApp) :
                 reduce { copy(detent = SheetDetent.PEEK, sheet = ExploreSheet.NONE) }
                 presenter.focusPlace(intent.place)
             }
+            is ExploreIntent.OpenCard -> presenter.openCard(intent.id, intent.from)
+            ExploreIntent.CloseCard -> presenter.closeCard()
+            is ExploreIntent.ShowPlaces -> presenter.showPlaces(intent.on)
+            ExploreIntent.ToggleFollowCard -> if (!presenter.toggleFollowCard()) send(ExploreEffect.SignIn)
+            is ExploreIntent.OpenCardEvent -> {
+                app.selectEvent(intent.id, "place_card")
+                send(ExploreEffect.OpenDetail(intent.id))
+            }
+            ExploreIntent.CardSite -> screen.openCard?.card?.link?.let { presenter.cardLink("site"); send(ExploreEffect.OpenLink(it)) }
+            ExploreIntent.CardCall -> screen.openCard?.card?.phone?.let { presenter.cardLink("call"); send(ExploreEffect.Dial(it)) }
+            ExploreIntent.CardRoute -> screen.openCard?.card?.let { presenter.cardLink("route"); send(ExploreEffect.OpenMaps(it.place)) }
+            ExploreIntent.CardClosed -> screen.openCard?.card?.let { send(ExploreEffect.ReportClosed(it.place)) }
             is ExploreIntent.SelectDistrict -> presenter.selectDistrict(intent.hit)
             is ExploreIntent.PickDistrict -> presenter.pickDistrict(intent.hit)
             is ExploreIntent.ToggleDistrictZone -> app.toggleDistrictZone(intent.hit.district, "map")

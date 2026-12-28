@@ -513,6 +513,7 @@ internal fun PrimaryAction(state: DetailState, onIntent: (DetailIntent) -> Unit,
                 when {
                     action == DetailAction.JOIN -> R.string.detail_go
                     action == DetailAction.TICKETS && state.screen.event?.listing?.fromInstagram == true -> R.string.listing_announcement
+                    action == DetailAction.TICKETS && state.screen.event?.listing?.fromVenueSite == true -> R.string.place_card_site
                     else -> action.label
                 }
             ), { onIntent(DetailIntent.PrimaryAction) },

@@ -24,8 +24,14 @@ data class MapFeed(
     val district: District? = null,
     val dateFilter: DateFilter = DateFilter.ANY,
     val loading: Boolean = false,
-    val offline: Boolean = false
+    val offline: Boolean = false,
+    val openCard: OpenCard? = null,
+    /** Росте, коли мапа має поїхати до кільця відкритої картки: тап по самому кільцю її не рухає. */
+    val cardFocus: Int = 0
 )
+
+/** Знімок, а не посилання на список міста: оновлення, що викинуло заклад, не закриває картку в людини під рукою. */
+data class OpenCard(val card: PlaceCard, val events: List<Event> = emptyList())
 
 data class PlaceFocus(val place: Place, val version: Int, val eventIds: List<String>? = null) {
     internal fun resolved(index: List<EventIndexEntry>) =
@@ -39,7 +45,9 @@ data class CityState(
     val custom: Boolean = false,
     val suggestions: List<CityResult> = emptyList(),
     val districts: List<District> = emptyList(),
-    val districtsOf: String? = null
+    val districtsOf: String? = null,
+    val placeCards: List<PlaceCard> = emptyList(),
+    val placeCardsOf: String? = null
 )
 
 data class HomeFeed(

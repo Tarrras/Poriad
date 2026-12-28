@@ -197,6 +197,9 @@ Reduce Motion shows the final frame. Screen transitions stay standard (`Navigati
   to wrapped text and grids to one column.
 - **Map** (`EventMap.swift`, pin bitmaps in `MapImages.swift`): stub pins, a glow per genre, 3D buildings in tilt only, light columns over events that
   are underway, the «Встигнути з» carousel.
+  Place cards («Місця») are rings in their own source under the pins, same tap order as Android: the exact point, then ±26 pt. `PlaceSheets.swift`
+  holds the list and the card. Only one sheet can be up, so opening a card from the list or filters waits for that sheet's
+  `onDismiss` (`afterSheet`); opening both at once loses the second one.
 - **Create** (`CreateLive.swift`): the choice sheet, the draft ticket above the form, template mini-tickets, the
   readiness bar.
 - **My Events** ([MineLive.swift](../../iosApp/Poruch/Features/MyEvents/MineLive.swift)): the nearest event is a big

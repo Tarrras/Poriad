@@ -34,6 +34,9 @@ struct DiscoveryView: View, Equatable {
     @State private var locating = false
     @State private var citySearch = false
     @State private var districtList = false
+    @State private var placeList = false
+    /// Наступна шторка чекає, поки закриється попередня: дві одразу SwiftUI не показує.
+    @State private var afterSheet: (() -> Void)?
     @State private var onScreen = false
     @State private var filters = false
     @State private var auth = false
@@ -65,6 +68,8 @@ struct DiscoveryView: View, Equatable {
                 selectedID: selectedID, eventsRevision: Int(view.indexVersion), filterKey: "\(category?.key ?? "")#\(view.district?.id ?? 0)",
                 retryToken: retryToken, centerToken: centerToken, district: view.district,
                 topInset: topControlsInset, bottomInset: carouselInset,
+                places: view.rings, openPlace: view.openCard?.card, placeFocus: Int(view.cardFocus),
+                selectedPlace: { explore.openCard($0, from: "map") },
                 loadFailed: { mapFailed = $0 },
                 selected: { model.app.selectEvent(id: $0.id); open(.peek) },
                 selectedStack: { ids in
@@ -80,7 +85,7 @@ struct DiscoveryView: View, Equatable {
             LinearGradient(colors: [Palette.canvas.opacity(0.94), Palette.canvas.opacity(0)], startPoint: .top, endPoint: .bottom)
                 .frame(height: 175).ignoresSafeArea(edges: .top).allowsHitTesting(false)
             VStack(spacing: Space.md) {
-                TopControls(openFilters: { filters = true }, openCitySearch: { citySearch = true }, openDistricts: { districtList = true })
+                TopControls(openFilters: { filters = true }, openCitySearch: { citySearch = true }, openDistricts: { districtList = true }, openPlaces: { placeList = true })
                 if view.dateFilter == .today { CatchFromBar() }
                 AreaPrompts(mapFailed: $mapFailed, retryToken: $retryToken, undoFilters: $undoFilters, region: $region, restore: restore)
             }
@@ -93,7 +98,7 @@ struct DiscoveryView: View, Equatable {
                 detent: detent, drag: drag, expanded: $expanded, screen: screen, centerToken: centerToken,
                 open: open, openDetail: openEvent,
                 recenter: { explore.clearStack(); centerToken += 1 }, locate: { location.request() },
-                askAuth: { auth = true }, resetFilters: resetFilters, createEvent: createEvent,
+                askAuth: { auth = true }, resetFilters: resetFilters, createEvent: createEvent, openPlaces: { placeList = true },
                 locating: locating, toggleNear: toggleNear,
                 pitched: mapController.pitched, toggle3D: { mapController.toggle3D(animated: !reduceMotion) }
             )
@@ -109,7 +114,7 @@ struct DiscoveryView: View, Equatable {
         }
         .motion(value: region == nil)
         .motion(value: undoFilters == nil)
-        .coachMarks([.sheet], enabled: !expanded && !shownEvents.isEmpty && onScreen && !filters && !citySearch && !auth)
+        .coachMarks([.sheet], enabled: !expanded && !shownEvents.isEmpty && onScreen && !filters && !citySearch && !auth && !placeList && view.openCard == nil)
         .onAppear { onScreen = true }
         .onDisappear { onScreen = false }
         .background(Palette.canvas)
@@ -132,8 +137,19 @@ struct DiscoveryView: View, Equatable {
         .onChange(of: category) { _, _ in loadHead(cardPage) }
         .onChange(of: view.indexVersion) { _, _ in loadHead(cardPage) }
         .sheet(isPresented: $citySearch) { CitySearchView().presentationDetents([.medium, .large]) }
-        .sheet(isPresented: $filters) { FiltersView().presentationDetents([.medium, .large]) }
+        .sheet(isPresented: $filters, onDismiss: runAfterSheet) {
+            FiltersView { afterSheet = { placeList = true } }.presentationDetents([.medium, .large])
+        }
         .sheet(isPresented: $districtList) { DistrictsView().presentationDetents([.medium, .large]) }
+        .sheet(isPresented: $placeList, onDismiss: runAfterSheet) {
+            PlacesView(resetFilters: resetFilters) { id in
+                afterSheet = { open(.peek); explore.openCard(id, from: "list") }
+            }
+            .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: Binding(get: { view.openCard != nil && onScreen }, set: { if !$0 { explore.closeCard() } }), onDismiss: runAfterSheet) {
+            PlaceCardView { id in afterSheet = { model.app.selectEvent(id: id, from: "place_card"); openEvent(id, nil) } }
+        }
         .sheet(isPresented: $auth) { NavigationStack { AuthView(reason: .follow) } }
         .onReceive(location.$city) { city in
             if let city {
@@ -214,12 +230,19 @@ struct DiscoveryView: View, Equatable {
     }
 
     private func loadHead(_ count: Int) { explore.loadHead(count) }
+
+    private func runAfterSheet() {
+        let next = afterSheet
+        afterSheet = nil
+        next?()
+    }
 }
 
 private struct TopControls: View {
     let openFilters: () -> Void
     let openCitySearch: () -> Void
     let openDistricts: () -> Void
+    let openPlaces: () -> Void
     @Environment(\.appModel) private var appModel
     private var model: AppModel { appModel! }
     private var view: ExploreScreenState { model.exploreScreen.state }
@@ -263,6 +286,10 @@ private struct TopControls: View {
                         }
                         Chip(label: Copy.home_with_whom, glyph: PoruchIcons.social, selected: view.onlyAvailable) {
                             model.app.setOnlyAvailable(available: !view.onlyAvailable)
+                        }
+                        if view.hasPlaceCards {
+                            Chip(label: Copy.search_places_group, glyph: PoruchIcons.compass, trailingGlyph: PoruchIcons.chevronDown,
+                                 selected: false, action: openPlaces)
                         }
                         if let category = view.category {
                             Chip(label: categoryName(category), dot: category, trailingGlyph: PoruchIcons.close, selected: true) {
@@ -385,6 +412,12 @@ let cardPage = 24
     func nearMeUnavailable() { presenter.nearMeUnavailable() }
     func clearNearMe() { presenter.clearNearMe() }
     func loadHead(_ count: Int) { presenter.loadHead(count: Int32(count)) }
+    func openCard(_ id: String, from: String) { presenter.openCard(id: id, from: from) }
+    func closeCard() { presenter.closeCard() }
+    func showPlaces(_ on: Bool) { presenter.showPlaces(on: on) }
+    /// False для гостя: його ведуть на вхід.
+    func toggleFollowCard() -> Bool { presenter.toggleFollowCard() }
+    func cardLink(_ to: String) { presenter.cardLink(to: to) }
     /// False для гостя: його ведуть на вхід.
     func toggleFollowStack() -> Bool { presenter.toggleFollowStack() }
     // Без `deinit`: модель живе стільки, скільки `AppModel`.

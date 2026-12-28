@@ -209,6 +209,9 @@ deliberately left out.
   pin layer's expression and redraws one `poruch-pin-selected` image with "HH:mm · title" in Sofia Sans; each feature
   stores its event ids as `,id1,id2,` so the layer can match `,id,` without substring false positives. The count badge
   uses `text-offset` (em), not `text-translate`, which shrank with the map plane when pitched.
+- **Rings** are place cards («Місця»): a separate unclustered source `poruch-places` with a `circle` layer under the
+  event pins, so an event always wins. A tap is checked at the exact point first and then within ±26 dp: without the
+  first step a ring next to a pin would take the pin's tap. `placeFocus` moves the camera to a card opened from a list.
 - **Depth.** Genre light is a blurred `circle` layer on the ground; `fill-extrusion` buildings (openmaptiles
   `render_height`, from zoom 14) and light pillars over events where `EventIndexEntry.isUnderway` (an octagon source,
   refreshed every minute) are visible only while the camera is pitched. No tilt or rotate gestures: the «3D» button

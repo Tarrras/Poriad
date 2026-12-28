@@ -67,6 +67,26 @@ internal fun clusterLayer(colors: PoruchColors) = SymbolLayer(ClusterLayer, Even
     PropertyFactory.textIgnorePlacement(true)
 ).withFilter(Expression.has("point_count"))
 
+/** Місце, куди можна прийти без події: порожнє кільце кольору жанру, завжди менше за мітку події. */
+internal fun ringLayer(colors: PoruchColors): CircleLayer {
+    // Обвід MapLibre малює назовні від радіуса, тож віднімаємо його: розміри в токенах — по зовнішньому краю.
+    fun radius(size: Float) = Expression.switchCase(
+        Expression.eq(Expression.get("open"), Expression.literal(true)),
+        Expression.literal(size * MapPaint.ringOpen - MapPaint.ringStroke), Expression.literal(size - MapPaint.ringStroke)
+    )
+    return CircleLayer(RingLayer, RingSource).withProperties(
+        PropertyFactory.circleColor(colors.surface.toArgb()),
+        PropertyFactory.circleRadius(
+            Expression.interpolate(
+                Expression.linear(), Expression.zoom(),
+                Expression.stop(11, radius(MapPaint.ringFar)), Expression.stop(15, radius(MapPaint.ringNear))
+            )
+        ),
+        PropertyFactory.circleStrokeColor(paintByCategory()),
+        PropertyFactory.circleStrokeWidth(MapPaint.ringStroke)
+    )
+}
+
 /**
  * Крапки межі району — символами, а не `line-dasharray`: пунктирний шар на Android часом не малювався зовсім. Під ними —
  * підкладка [districtCasingLayer], бо на вулицях і воді тонка лінія губилась.

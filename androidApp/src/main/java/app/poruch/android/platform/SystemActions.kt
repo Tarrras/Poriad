@@ -187,6 +187,9 @@ fun Context.writeEmail(address: String): Boolean {
     return runCatching { startActivity(intent) }.isSuccess
 }
 
+/** Відкриває набір номера, а не дзвонить: дозвіл не потрібен. */
+fun Context.dial(phone: String): Boolean = runCatching { startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone"))) }.isSuccess
+
 fun Context.openInMaps(event: Event): Boolean = openInMaps(event.latitude, event.longitude, event.title)
 
 fun Context.openInMaps(latitude: Double, longitude: Double, label: String): Boolean {

@@ -47,7 +47,8 @@ final class DetailScreenModel: ObservableObject {
 extension DetailScreenState {
     /// Подія з Instagram веде на пост, а не до продажу квитків.
     var actionTitle: String {
-        action == .tickets && event?.listing?.fromInstagram == true ? Copy.listing_announcement : action.title
+        guard action == .tickets, let listing = event?.listing else { return action.title }
+        return listing.fromInstagram ? Copy.listing_announcement : listing.fromVenueSite ? Copy.place_card_site : action.title
     }
 }
 

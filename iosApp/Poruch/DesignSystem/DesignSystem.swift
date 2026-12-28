@@ -670,6 +670,12 @@ func messageDay(_ iso: String) -> String {
     return formatter(zone: TimeZone.current.identifier, "d MMMM").string(from: date)
 }
 
+/// «26 грудня» з `рррр-мм-дд`.
+func dayMonth(_ date: String) -> String {
+    let utc = "UTC"
+    return formatter(zone: utc, "yyyy-MM-dd").date(from: date).map { formatter(zone: utc, "d MMMM").string(from: $0) } ?? date
+}
+
 /// Час останнього питання в списку розмов: сьогодні — годинник, вчора — «вчора», раніше — дата.
 func threadTime(_ iso: String) -> String {
     guard let date = parseEventDate(iso) else { return "" }

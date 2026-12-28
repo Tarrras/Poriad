@@ -237,6 +237,9 @@ digest, and the phone plans none itself ([digest-angles.md](../digest-angles.md)
     the cabinet preview use the same builder, see [design-live.md](../design-live.md), «Картка події») and venue/artist pages (`/p/`, `/a/`); the latter show the owner's private-event offers
     from `page_services`, and `site/js/order.js` sends guest requests (`request_service`) after an email-code
     sign-in;
+  - shows a place card («Місця», [data.md](data.md#place-cards)) on `/p/{id}` and opens that page to search engines even
+    without events or an owner; the city page lists the cards under «Куди прийти без події». «Заберіть сторінку» leads to
+    the cabinet with this venue already chosen (`#/account/{id}`);
   - serves `/api/week?city=` for the landing: the guest `discover_events` result from the edge cache (refreshed in
     the background once it is a minute old), because a cold call to the prod database takes 3+ s;
   - forwards site analytics from `/api/t` to Amplitude, from a closed list of event names, and counts event page

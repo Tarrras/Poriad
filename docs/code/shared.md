@@ -81,6 +81,15 @@ All paths are under [`shared/src/commonMain/kotlin/app/poruch/shared/`](../../sh
   activity has started. The rest of the store stays dispatched, so `observe` callbacks never run inside a caller.
 - While the map has no filters, the map request also carries the home feed (`sharedPending`), and `home.index` is the
   *same list instance* as `map.index` (`===`), so ranking runs once. A filtered map makes home issue its own request.
+- **Place cards** («Місця», [data.md](data.md#place-cards)) are a separate layer, never mixed into the event index: they
+  do not change event counts or the deck. `ExploreScreenState.rings` is what the map draws (the layer
+  toggle and the active filters applied, without venues whose event pin already stands on the same point), `foundCards` answers the text search, `placesInstead` is how many cards the
+  quiet card offers when there are no events. The date filter does not touch places (hours are
+  free text); «З ким піти» is about people, so it hides them all. `openCard(id, from)` loads the
+  venue's events after the card is already open; `cardFocus` grows only when the camera should move (opening from a list,
+  search or «Ви стежите», not from a tap on the ring itself). An event pin hides the ring under it, and an exhibition
+  keeps its pin for months, so `showStack` opens the card (`from = "pin"`) when every tapped event stands on the card's
+  point; with the layer off the pin opens the events as before.
 - Category and district are screen-side filters: they never go to the server, because one index serves every screen.
 - The date filter is the one that does go to the server: `dateRange` turns today, tomorrow or the weekend into
   device-local day bounds (`p_from`, `p_to`), and `private.discover_index` keeps an event that starts before `p_to`

@@ -508,7 +508,8 @@ def _build_items(raw_events: list[dict], source: Source, city: str, index: Venue
             # З адресою: агент-аналітик звірить зі сторінкою.
             counters.setdefault("dropped", []).append(str(raw.get("url") or raw.get("@id") or "?")[:200])
             continue
-        if item.ends_at - item.starts_at > PERMANENT_RUN:
+        # Кінець виставки назвав сам заклад, це не термін дії квитка; постійну експозицію відсікає place_cards.
+        if item.ends_at - item.starts_at > PERMANENT_RUN and source.slug != "places":
             counters["rejected"] += 1
             counters["reasons"]["PERMANENT_OFFER"] = counters["reasons"].get("PERMANENT_OFFER", 0) + 1
             continue
@@ -963,7 +964,10 @@ def _build(raw: dict, source: Source, city: str, index: VenueIndex,
     first_segment = address.split(",")[0].strip()
     if normalize.normalize_name(first_segment) == normalize.normalize_name(event_city):
         first_segment = ""
-    hit = (index.match(venue_name) or (index.match(first_segment) if first_segment else None)) \
+    # Точка картки «Місць» — раніше за пошук за назвою: інакше подія стане на інший майданчик і картка її не покаже.
+    point = place.get("_poruch_point")
+    hit = {"lat": point["lat"], "lon": point["lon"], "ref": None, "how": "source", "confidence": 0.98} if point \
+        else (index.match(venue_name) or (index.match(first_segment) if first_segment else None)) \
         if city_matches and not online else None
     # Мережа кінотеатрів (`Source.venues`): її назва в OSM збігається за входженням не з тим залом — лише псевдонім.
     if hit and getattr(source, "venues", None) and hit["how"] != "alias":

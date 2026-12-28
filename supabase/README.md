@@ -470,3 +470,9 @@ R6–R7).
   тому, що сторінка продавця жива (docs/event-ingestion.md, «Ручне зняття»). Змінено одну умову в `private.sync_event`, додано
   частковий індекс на `private.ingest_items`. На dev 2026-12-24: `tests/event_changes.sql` (п. 4б), `event_state`,
   `event_state_client`, `event_offers`, `offer_cleanup`, `companion_decisions` — PASS. На prod ще не застосовано.
+- `20261227120000_place_cards.sql` — «Місця» (docs/code/data.md, «Place cards»): картка закладу стовпцями в `public.places`, `place_card(places)` —
+  єдине правило видимості, `place_cards(p_city)` для мапи й сторінки міста. Дані пише `tools/ingest/place_cards.py` через
+  `apply_sql.py dump`. Порядок на prod: міграція → картки → воркер (він читає `place_card` на всіх `/p/`), усе між двома нічними
+  імпортами: псевдонім Музею сучасного мистецтва в `aliases.json` веде на точку з картки, і якби імпорт зайняв її раніше,
+  запис карток відкотився б. На dev 2026-12-27:
+  `tests/place_cards.sql` — PASS, 50 карток Одеси записано. На prod ще не застосовано.

@@ -353,7 +353,7 @@ fun StubTime(
     val numeral = (if (compact) PoruchType.numeralSmall else PoruchType.numeral).copy(color = print)
     // Довгий день («СБ, 25 ЖОВТ.») і «ЗАРАЗ» стискаються, а не обрізаються: ширина корінця стала.
     val bigText = @Composable {
-        BasicText(big, style = numeral, maxLines = 1, autoSize = TextAutoSize.StepBased(numeral.fontSize * 0.6f, numeral.fontSize))
+        BasicText(big, style = numeral, maxLines = 1, autoSize = TextAutoSize.StepBased(numeral.fontSize * 0.5f, numeral.fontSize))      // «ДО 28.02» на квитку 56 dp
     }
     val day = PoruchType.overline.copy(color = print, letterSpacing = 0.6.sp)
     val smallText = @Composable {

@@ -78,7 +78,7 @@ database from a refusal (`Throwable.isMissingFunction()`).
 
 Production can lag behind the app, so the client degrades instead of failing:
 
-- Optional RPCs (`search_places`, `search_artists`, `artist_radar`, `popular_artists`, `city_districts`,
+- Optional RPCs (`search_places`, `place_cards`, `search_artists`, `artist_radar`, `popular_artists`, `city_districts`,
   `company_teaser`, `my_chat_unread`, `event_questions`, `my_payment_details`, `my_join_requests`, push RPCs) answer
   empty or silent on `PGRST202`.
 - `discover_events` missing → falls back to `search_events_in_view` for the rest of the process
@@ -170,6 +170,49 @@ deletion removes the folder. `copy` duplicates our own file into the new event's
 `assert_media` folder check stays strict. `delete` ignores URLs that are not ours. Uploads get a 120 s request
 timeout (the client default of 30 s needs over 2 Mbit/s up for an 8 MB video); stalled sockets still hit the
 30 s socket timeout. Upload failures surface as `ImageUploadFailed`, download/delete transport failures as `Network`.
+
+## Place cards
+
+«Місця»: venues a person can visit without an event (a climbing gym, a padel court, a museum). The pilot city is Odesa.
+
+- A card is nine nullable columns on `public.places` (`genre, kind, about, price, hours, link, phone, checked_at,
+  until`). A row without `kind` is an ordinary venue. The check `places_card_whole` allows either all four required
+  fields or none at all, so there is no half-filled card.
+- `public.place_card(places)` is the only place that decides whether a card is visible: it must have been checked in the
+  last 120 days and `until` must not have passed. PostgREST exposes it as a computed field (`select=…,place_card`), and
+  `place_cards(p_city)` returns the list for the map. `upcoming` counts events by the same rules as `place_events`, so
+  a card never promises more events than it opens. Clients do not repeat any of this.
+- `about` is a JSON array of sentences, `[{"text", "until"?, "now"?}]`. `place_card()` joins them for the clients: ordinary
+  sentences become `about` (paragraphs split by an empty line), sentences with `now` become `now`, the block «Зараз тут»
+  (holiday hours, a closure, a group that recruits, an exhibition whose end nobody announced). Anything with a start and
+  an end is an event of the venue, never a sentence. After the day in `until` a sentence disappears by itself, so an old exhibition
+  never stays on a card. `now` needs `until`: when the venue
+  has not announced an end, we put a month, and the sentence is checked again by then. At least one sentence must have
+  neither mark.
+- The apps fold a long `about` (`PlaceCard.folds`, `ABOUT_OPEN`) behind «Читати далі»; «Зараз тут» is always open.
+- The source of truth is `tools/ingest/places/<city>.json`, not the database. `tools/ingest/place_cards.py` turns it into
+  SQL and refuses the whole file if a filled field that people see has no `proof`, or if two cards share a point.
+  Proofs of `price` and `hours` also need a day: `date` of the proof itself, or `seen`, the day we read an undated page. When it is
+  too old (price 183 days, hours 365) the field is written as `null` with a warning, so one old price never blocks another
+  change. `until` is only our own hiding date and is never shown, so it has no proof.
+- The point is where a visitor walks in, not what the geocoder returns for the address: a wrong house number once put a riding
+  club 3 km away. Take the map link the venue itself publishes, compare it with a second map, and note it in `proof.point`.
+- Every sentence of `about` has its own `proof`: the page and a literal quote of at most 15 words. Proofs stay in the JSON,
+  they never reach the database. `python3 -m tools.ingest.place_cards --check [ref …]` opens those pages again and prints
+  every quote that is no longer there. Run it before writing cards. It skips Instagram and pages closed by robots.txt:
+  check those by hand.
+- Events of a venue, exhibitions included, use the ingest source `places` ([event-ingestion.md](../event-ingestion.md)) and
+  stand on the card's own point, or on their own `point` when the venue holds them in another building. The daily CI import
+  skips this source (`Source.manual`): a scheduled Claude Code task finds the events in Chrome and writes them itself
+  (skill `places-events`). The card shows up to
+  `PlaceCardRules.EVENTS_SHOWN` of them right under the description: first what has not started yet, then running
+  exhibitions, because `place_events` alone would put four exhibitions before tomorrow's concert.
+- To remove a venue at its request, set `"off": true` and write the file again: the card goes, the venue, its events and
+  followers stay.
+- Never describe a venue from its name or type. `price` or `hours` without a source stays `null`, and the UI says
+  «Ціну уточніть у закладі».
+- The app loads the list per city and asks again after an hour (`EventDiscovery.placeCards`); an older server without the RPC gives an empty list and the
+  chip «Місця» does not appear.
 
 ## Caching and local stores
 

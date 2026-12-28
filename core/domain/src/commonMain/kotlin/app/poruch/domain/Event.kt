@@ -137,7 +137,7 @@ data class Event(
         /** «?» усередині назви («Що Нового?») не рахується: за ним «»», а не пробіл. */
         private val SELLER_HOOK = Regex("^[^.?!…]*[?!]+(?=\\s|$)\\s*")
 
-        private val RUN_FROM = 24.hours
+        internal val RUN_FROM = 24.hours
 
         private val DROP_IN_FROM = 4.hours
 
@@ -241,6 +241,10 @@ data class Listing(
      *  власнику показуємо, як забрати подію в кабінет або прибрати. */
     val fromInstagram get() = canonicalUrl?.let { INSTAGRAM.containsMatchIn(it) } == true
 
+    /** Подія зі сторінки самого закладу (джерело `places`), і квитків ніхто інший не продає: музей часто має лише касу,
+     *  тож «Купити квиток» було б неправдою. */
+    val fromVenueSite get() = sellers.isNotEmpty() && sellers.all { it.sourceName == VENUE_SITE }
+
     val isOpenEntry get() = !hasSource && isFree == true
 
     val sellers: List<Offer>
@@ -258,7 +262,10 @@ data class Listing(
         get() = offers.filter { it.live }.map { it.sourceName }.distinct().ifEmpty { listOf(sourceName) }.joinToString(", ")
 }
 
-private val INSTAGRAM = Regex("^https://(www\\.)?instagram\\.com/")
+/** `event_sources.name` джерела `places` (tools/ingest/sources.py). */
+private const val VENUE_SITE = "Сайт закладу"
+
+internal val INSTAGRAM = Regex("^https://(www\\.)?instagram\\.com/")
 
 data class Offer(
     val sourceName: String,
