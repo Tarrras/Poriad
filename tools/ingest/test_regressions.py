@@ -1683,6 +1683,30 @@ class PagedListingTest(unittest.TestCase):
         found, counters = self.read({1: self.page(names[:36], 2), 2: self.page(names[36:], 2)}, self.page(names[:40]))
         self.assertEqual((len(found), counters["pages"], counters["list_partial"]), (50, 2, False))
 
+    def test_show_page_returns_sessions_the_list_hides(self):
+        # Харків 2026-12-28: список дав 8 із 38 сеансів дельфінарію, решту знято, хоча квитки продавались.
+        from .__main__ import _may_retire
+        source = by_slug("internet_bilet")
+        base = source.listing_urls["Харків"]
+
+        def page(*paths):
+            return "".join('<script type="application/ld+json">' + json.dumps(
+                {"@type": "Event", "name": p, "url": f"{base}/{p}", "startDate": "2027-01-01T19:00:00+02:00"})
+                + "</script>" for p in paths)
+
+        listing = page("events/1/show", "events/3/gone", "solo")
+        for show, sessions, may in [((200, page("events/1/show", "events/2/show")), 1, True),
+                                    ((503, ""), 0, False)]:
+            answers = {base: (200, listing), f"{base}/show": show, f"{base}/gone": (404, ""),
+                       f"{base}/solo": (200, page("solo"))}
+            counters, groups = {"fetched": 0}, {}
+            with patch.object(pipeline, "get", lambda url, delay=0: types.SimpleNamespace(
+                    status=answers[url][0], body=answers[url][1])):
+                events = pipeline._jsonld_listing(source, "Харків", NOW, counters, groups)
+                pipeline._expand_groups(groups, source, events, counters)
+            self.assertEqual((len(events), counters["groups"]["sessions"]), (3 + sessions, sessions))
+            self.assertEqual(_may_retire(source, range(40), counters)[0], may)
+
     def test_unread_page_is_partial_coverage(self):
         names, counters = self.read({1: self.page("a", 3), 3: self.page("c", 3)})
         self.assertEqual((names, counters["error"]), (["a", "c"], "PARTIAL_DETAILS"))

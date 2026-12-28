@@ -192,6 +192,7 @@ def _jsonld_listing(source: Source, city: str, now: dt.datetime, counters: dict,
         _note_groups(groups, source, body, url)
         if source.paged:
             _read_pages(source, url, body, raw_events, counters)
+            _note_shows(groups, url, raw_events)
     if source.detail_path or source.sitemap_url:
         details = _read_details(source, city, body, status_links, status_ok, now, counters)
         if details is None:
@@ -428,6 +429,16 @@ def _note_groups(groups: dict, source: Source, body: str, page_url: str, categor
     if source.group_path:
         for link in extract.detail_links(body, page_url, source.group_path):
             groups[link] = groups.get(link) or category
+
+
+def _note_shows(groups: dict, base: str, raw_events: list[dict]) -> None:
+    """Сторінки шоу `/uk/<шоу>` для карток `/uk/events/<id>/<шоу>`. Посторінковий список Internet-Bilet показує не всі
+    сеанси навіть без суцільних відповідей (Харків 2026-12-28: 8 із 38 «Новорічних пригод дельфінів», решту знято
+    живими), а картка сеансу на інші не посилається. Ховаються й у шоу з однією карткою, тож читаємо всі."""
+    for raw in raw_events:
+        link = normalize.clean_url(raw.get("url") or "") if isinstance(raw, dict) else ""
+        if link.startswith(base + "/"):
+            groups.setdefault(re.sub(r"/events/\d+/", "/", link), None)
 
 
 def _crawl_catalogs(source: Source, city: str, raw_events: list[dict], counters: dict, groups: dict) -> None:
@@ -762,6 +773,10 @@ def _expand_groups(groups: dict[str, str | None], source: Source, raw_events: li
     for link, category in list(groups.items())[:GROUP_PAGES]:
         try:
             page = get(link, delay=source.crawl_delay)
+            # Адресу шоу виводимо самі (`_note_shows`), і сторінки може не бути: це не збій, інакше одне таке шоу
+            # назавжди вимкнуло б зняття в місті.
+            if page.status == 404 and source.paged:
+                continue
             if page.status != 200 or not page.body:
                 raise ValueError(f"HTTP {page.status}")
             counters["fetched"] += 1
