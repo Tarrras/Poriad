@@ -294,6 +294,23 @@ enum Copy {
     static func district_former(_ a0: String) -> String { "раніше \(a0)" }
     static let search_places_group = "Місця"
     static let search_artists_group = "Артисти"
+    static let place_cards_title = "Куди прийти без події"
+    static let place_cards_on_map = "Показувати на мапі"
+    static let place_cards_filtered_out = "Під ваші фільтри й пошук місць нема."
+    static let place_cards_show = "Показати місця"
+    static func place_cards_show_count(_ a0: String) -> String { "Показати місця: \(a0)" }
+    static let place_cards_no_events = "Подій нема"
+    static let place_card_about = "Про місце"
+    static let place_card_now = "Зараз тут"
+    static let place_card_about_more = "Читати далі"
+    static let place_card_price_unknown = "Ціну уточніть у закладі"
+    static let place_card_site = "Сайт закладу"
+    static let place_card_instagram = "Instagram закладу"
+    static let place_card_call = "Подзвонити"
+    static let place_card_events = "Події тут"
+    static func place_card_checked(_ a0: String) -> String { "Дані за \(a0)." }
+    static let place_card_closed = "Тут зачинено?"
+    static func place_card_closed_subject(_ a0: String) -> String { "Тут зачинено: \(a0)" }
     static let show_more = "Показати ще"
     static func nothing_found_city_hint(_ a0: String) -> String { "У місті \(a0) за цим запитом нічого. Пошукайте в усіх містах або спробуйте інше слово." }
     static let area_custom = "В області, яку ви обрали на мапі"
@@ -1366,6 +1383,7 @@ enum Copy {
     static func series_more_showings(_ n: Int) -> String { ukrainianPlural(n, "ще \(n) сеанс", "ще \(n) сеанси", "ще \(n) сеансів") }
     static func collection_events(_ n: Int) -> String { ukrainianPlural(n, "подія", "події", "подій") }
     static func collection_fresh(_ n: Int) -> String { ukrainianPlural(n, "нова подія", "нові події", "нових подій") }
+    static func place_cards_instead(_ n: Int) -> String { ukrainianPlural(n, "Є \(n) місце, куди можна прийти без події.", "Є \(n) місця, куди можна прийти без події.", "Є \(n) місць, куди можна прийти без події.") }
     static func place_upcoming(_ n: Int) -> String { ukrainianPlural(n, "\(n) подія", "\(n) події", "\(n) подій") }
     static func seats_short(_ n: Int) -> String { ukrainianPlural(n, "\(n) місце", "\(n) місця", "\(n) місць") }
     static func home_follows_more_artists(_ n: Int) -> String { ukrainianPlural(n, "та ще \(n) артист", "та ще \(n) артисти", "та ще \(n) артистів") }

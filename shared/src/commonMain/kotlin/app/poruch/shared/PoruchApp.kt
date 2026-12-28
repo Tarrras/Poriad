@@ -53,7 +53,8 @@ class PoruchApp internal constructor(
     config: AppConfig = AppConfig("", ""),
     /** Стан живе на головному потоці: його читають і Compose, і SwiftUI. */
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main),
-    private val compute: CoroutineContext = EmptyCoroutineContext
+    private val compute: CoroutineContext = EmptyCoroutineContext,
+    now: () -> kotlin.time.Instant = kotlin.time.Clock.System::now
 ) {
     private val startCity = cityStore?.read()?.let { HomeLocation(it.name, it.latitude, it.longitude) } ?: config.home
 
@@ -82,7 +83,7 @@ class PoruchApp internal constructor(
     )
     val state: StateFlow<AppState> get() = store.state
 
-    private val discovery = DiscoveryEngine(events, geo, store, scope, startCity, compute, cityStore)
+    private val discovery = DiscoveryEngine(events, geo, store, scope, startCity, compute, cityStore, now)
     private val library = UserLibrary(
         events, saved, participation, requests, chat, auth, preferences, safety, profiles, follows, tasteStore, store, scope,
         guestSaves, guestArtists, compute
@@ -183,6 +184,10 @@ class PoruchApp internal constructor(
     fun setSearchText(query: String) = discovery.setSearchText(query)
     fun focusPlace(place: Place) = discovery.focusPlace(place)
     fun placeFocusShown() = discovery.placeFocusShown()
+
+    /** [from]: `map`, `list`, `search` або `follow`. */
+    fun openPlaceCard(card: PlaceCard, from: String) = discovery.placeCards.open(card, from)
+    fun closePlaceCard() = discovery.placeCards.close()
     fun selectDistrict(hit: DistrictHit, fromHome: Boolean) =
         discovery.selectDistrict(hit.district, if (fromHome) "home" else "map", hit.upcoming)
     fun pickDistrict(hit: DistrictHit) = discovery.selectDistrict(hit.district, "picker", hit.upcoming)
@@ -376,9 +381,13 @@ class PoruchApp internal constructor(
     fun setFollowing(kind: FollowKind, targetId: String, name: String, following: Boolean) =
         followUseCases.set(kind, targetId, name, following)
 
+    internal fun setFollowing(kind: FollowKind, targetId: String, name: String, following: Boolean, from: String) =
+        followUseCases.set(kind, targetId, name, following, from)
+
     /** Платформа спершу запам'ятовує [Follow.fresh] для бейджів на екрані: цей виклик їх обнуляє. */
     fun followsSeen() = followUseCases.seen()
 
+    /** Є картка місця — відкриваємо її, нема — мапу з подіями в цій точці. */
     fun openPlace(placeId: String) = followUseCases.openPlace(placeId)
 
     fun openArtist(artistId: String, name: String? = null, kind: ArtistKind? = null) = followUseCases.openArtist(artistId, name, kind)

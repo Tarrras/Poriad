@@ -283,6 +283,26 @@ class EventDtoTest {
         assertFalse(place.isAt(49.8476, 24.0263))
     }
 
+    @Test fun aPlaceCardRowParses() {
+        val (hall, bare) = json.decodeFromString<List<PlaceCardDto>>(
+            """[{"id":"p1","kind":"скеледром і падл","link":"https://dynamica.od.ua/","name":"Dynamica","genre":"sport","hours":"щодня 8:00–22:00",
+                "phone":"+380507353535","price":"від 250 грн","address":"вул. Бугаївська, 35/1","latitude":46.472383,"upcoming":2,
+                "longitude":30.702507,"checked_at":"2026-12-26","about":"Стінки до 4,3 м, лазять без страховки.","now":"28 грудня турнір."},
+               {"id":"p2","kind":"клуб","link":null,"name":"Клуб","genre":"padel","hours":null,"phone":null,"price":null,"address":null,
+                "latitude":46.4,"upcoming":0,"longitude":30.7,"checked_at":"2026-12-26","about":"Клуб настільних ігор."}]"""
+        ).map { it.domain("Одеса") }
+        assertEquals("Одеса", hall.place.city)
+        assertEquals(2, hall.place.upcoming)
+        assertEquals("Стінки до 4,3 м, лазять без страховки.", hall.about)
+        assertEquals("28 грудня турнір.", hall.now)
+        assertNull(bare.now)
+        assertEquals(EventCategory.SPORT, hall.genre)
+        assertEquals("2026-12-26", hall.checkedAt)
+        assertEquals(listOf(null, null, null, null), listOf(bare.price, bare.hours, bare.link, bare.phone))
+        assertEquals("", bare.place.address)
+        assertEquals(EventCategory.UNKNOWN, bare.genre, "жанр новішого сервера не ламає список")
+    }
+
     @Test fun aDistrictRowParses() {
         val district = json.decodeFromString<List<DistrictDto>>(
             """[{"id":2944314,"name":"Оболонський район","former":null,"aliases":["Оболонь"],

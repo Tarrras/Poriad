@@ -29,6 +29,7 @@ import app.poruch.domain.ArtistHit
 import app.poruch.domain.DiscoveryRules
 import app.poruch.domain.DistrictHit
 import app.poruch.domain.Place
+import app.poruch.domain.PlaceCard
 
 @Composable
 fun ArtistRow(artist: ArtistHit, modifier: Modifier = Modifier, onClick: () -> Unit) {
@@ -114,6 +115,35 @@ fun PlaceRow(
             )
             Text(
                 subtitle, style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary,
+                maxLines = 2, overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+fun PlaceCardRow(card: PlaceCard, modifier: Modifier = Modifier, distance: String? = null, onClick: () -> Unit) {
+    val colors = Poruch.colors
+    Row(
+        modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) {}
+            .pressable(onClick = onClick)
+            .padding(horizontal = Spacing.lg, vertical = Spacing.md),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.size(40.dp).background(genrePaint(card.genre), Radius.xs), contentAlignment = Alignment.Center) {
+            Icon(categoryIcon(card.genre), null, Modifier.size(20.dp), tint = genrePrint(card.genre))
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                card.place.name, style = PoruchType.brandTitle3, color = colors.ink,
+                maxLines = 2, overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                listOfNotNull(distance, card.kind, card.price).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall, color = colors.inkSecondary,
                 maxLines = 2, overflow = TextOverflow.Ellipsis
             )
         }
@@ -278,13 +308,20 @@ fun PlacesGroup(
     places: List<Place>,
     withCity: Boolean,
     modifier: Modifier = Modifier,
+    /** Місця, куди можна прийти без події, — першими. */
+    cards: List<PlaceCard> = emptyList(),
+    onCard: (PlaceCard) -> Unit = {},
     onOpen: (Place) -> Unit
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         GroupLabel(stringResource(R.string.search_places_group))
         GroupedRows {
-            places.forEachIndexed { position, place ->
+            cards.forEachIndexed { position, card ->
                 if (position > 0) HairLine(Modifier.padding(start = Spacing.lg + 40.dp + Spacing.md))
+                PlaceCardRow(card) { onCard(card) }
+            }
+            places.forEachIndexed { position, place ->
+                if (position + cards.size > 0) HairLine(Modifier.padding(start = Spacing.lg + 40.dp + Spacing.md))
                 PlaceRow(place, withCity = withCity) { onOpen(place) }
             }
         }

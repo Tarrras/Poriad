@@ -166,7 +166,14 @@ internal class FollowUseCases(
                 PoruchLog.w("action") { "open place failed: ${e.asAppError()}" }
                 null
             }
-            if (place != null) discovery.focusPlace(place) else store.failed(AppError.EventUnavailable)
+            // Картка показує лише найближчі події: пуш «5 нових подій» веде до всіх, у стос закладу.
+            val card = place?.let { discovery.placeCards.find(it) }
+                ?.takeIf { maxOf(it.place.upcoming, place.upcoming) <= PlaceCardRules.EVENTS_SHOWN }
+            when {
+                card != null -> discovery.showPlaceCard(card, "follow")
+                place != null -> discovery.focusPlace(place)
+                else -> store.failed(AppError.EventUnavailable)
+            }
         }
     }
 
@@ -206,18 +213,18 @@ internal class FollowUseCases(
         if (store.value.artist != null) store.update { it.copy(artist = null) }
     }
 
-    /** Спершу дублі між продавцями, потім прокат: порядок обов'язковий, див. [EventSeries]. */
-    private fun List<Event>.foldedRuns(): List<Event> {
-        val byId = associateBy { it.id }
-        return EventSeries.fold(DuplicateEvents.fold(map { it.asIndexEntry() })).mapNotNull { entry ->
-            byId[entry.id]?.copy(sessions = entry.sessions)
-        }
-    }
-
     private fun placeFrom(placeId: String, cards: List<Event>): Place? =
         cards.firstOrNull { it.placeId == placeId }?.let {
             Place(placeId, it.placeName ?: it.placeLabel, it.city, it.address, it.latitude, it.longitude, cards.size)
         }
+}
+
+/** Спершу дублі між продавцями, потім прокат: порядок обов'язковий, див. [EventSeries]. */
+internal fun List<Event>.foldedRuns(): List<Event> {
+    val byId = associateBy { it.id }
+    return EventSeries.fold(DuplicateEvents.fold(map { it.asIndexEntry() })).mapNotNull { entry ->
+        byId[entry.id]?.copy(sessions = entry.sessions)
+    }
 }
 
 internal fun radarCity(state: AppState): String? =

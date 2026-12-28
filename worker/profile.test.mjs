@@ -24,7 +24,7 @@ const page = await profileResponse("p", id, env, now);
 const html = await page.text();
 assert.equal(page.status, 200);
 assert.deepEqual(calls.map(([url]) => url.replace(env.SUPABASE_URL, "")),
-  [`/rest/v1/places?id=eq.${id}&select=id,name,city,address,latitude,longitude,slug,owner_id`, "/rest/v1/rpc/place_events"]);
+  [`/rest/v1/places?id=eq.${id}&select=id,name,city,address,latitude,longitude,slug,owner_id,place_card`, "/rest/v1/rpc/place_events"]);
 assert.ok(html.includes(`property="og:url" content="https://poriad.app/p/${id}"`), "без короткої адреси — id");
 assert.equal(calls[1][1], JSON.stringify({ p_place_id: id }));
 assert.ok(html.includes("<h1>Кафе &lt;b&gt;</h1>") && html.includes("Заклад · Київ") && !html.includes("<b>\""), "назва екранована");
@@ -83,6 +83,24 @@ assert.ok(!calls.some(([url]) => url.includes("page_services")), "власник
 
 row = [{ ...row[0], owner_id: undefined }];
 assert.ok(html.includes('href="/afisha/kyiv"') && html.includes("destination=50.45,30.52") && html.includes("data-share"));
+
+// «Місця»: картка закладу — сторінка для пошуковиків навіть без подій і власника.
+const spot = { genre: "sport", kind: "скеледром <і> падл", about: "Спробувати <трасу>.\n\nЄ зал.", now: "До <31> грудня виставка.", price: "350 грн", hours: null, link: "https://www.instagram.com/x/?a=1&b=2", phone: "+380671234567", checked_at: "2026-10-26" };
+const events = cards.splice(0);
+row = [{ id, name: "Dynamica", city: "Одеса", address: "Дача, 1", latitude: 46.4, longitude: 30.7, place_card: spot }];
+const spotted = await (await profileResponse("p", id, env, now)).text();
+assert.ok(spotted.includes("<title>Dynamica: скеледром &lt;і&gt; падл, Одеса") && spotted.includes("Спробувати &lt;трасу&gt;.</p><p class=\"lead\">Є зал.</p><h2>Зараз тут</h2><p class=\"lead\">До &lt;31&gt; грудня"), "вид і опис екрановані");
+assert.ok(spotted.includes('content="index, follow"') && spotted.includes(`rel="canonical" href="https://poriad.app/p/${id}"`));
+assert.ok(spotted.includes('href="https://www.instagram.com/x/?a=1&amp;b=2"') && spotted.includes("Instagram закладу") && spotted.includes('href="tel:+380671234567">+380 67 123 45 67<'));
+assert.ok(spotted.includes("Дані за 26 жовтня.") && spotted.includes(`href="/kabinet?from=place#/account/${id}"`));
+assert.ok(!spotted.includes("Поки без подій") && !spotted.includes("Найближчих подій поки нема"));
+row = [{ ...row[0], owner_id: owner, place_card: { ...spot, link: "javascript:alert(1)", price: null, checked_at: "?" } }];
+const odd = await (await profileResponse("p", id, env, now)).text();
+assert.ok(!odd.includes("javascript:") && !odd.includes("Заберіть сторінку") && !odd.includes("Дані за") && odd.includes("Ціну уточніть у закладі"), "у власника забирати нічого, чужу схему не показуємо");
+row = [{ ...row[0], owner_id: null, place_card: null }];
+const plain = await (await profileResponse("p", id, env, now)).text();
+assert.ok(plain.includes("Поки без подій") && plain.includes('content="noindex, follow"') && !plain.includes("Про місце"), "без картки — як було");
+cards.push(...events);
 
 row = [{ id, name: "Гурт Тест", kind: "group" }];
 calls.length = 0;

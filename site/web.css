@@ -398,6 +398,12 @@ dialog[open]::backdrop { animation: fade .3s ease; }
 .actions a:active i, .actions button:active i { transform: scale(.94); }
 .block { display: flex; flex-direction: column; gap: 14px; }
 .block h3, .block h2 { font: 700 24px/28px var(--cond); }
+/* Картка місця на /p/ (worker/index.mjs, spotBlock). */
+.spot .facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font: 400 16px/23px var(--font); }
+.spot .facts li { display: flex; gap: 10px; overflow-wrap: anywhere; }
+.spot .facts .ico { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--ink-secondary); }
+.spot .btn { align-self: flex-start; }
+.spot .fine a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 /* Ⓘ біля ціни: як платити — у спливному вікні (popover), а не текстом під сумою. Ціль дотику — 44 px. */
 .info { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -14px -12px -14px -8px; vertical-align: middle;
   border: 0; background: none; color: var(--ink-secondary); cursor: pointer; border-radius: 50%; }

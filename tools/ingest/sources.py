@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from . import radar
+from . import place_cards, radar
 
 
 @dataclass(frozen=True)
@@ -33,6 +33,8 @@ class Source:
     city_slugs: dict | None = None          # наша назва міста -> сегмент у URL джерела
     time_zone: str = "Europe/Kyiv"
     enabled: bool = True
+    # true — щоденний обхід (CI) його не бере: пише окреме завдання через `--source <slug>`.
+    manual: bool = False
     note: str = ""
     detail_path: str | None = None
     # true — список буває розбитий на `?page=N` (pipeline._read_pages).
@@ -340,11 +342,24 @@ SOURCES: list[Source] = [
         adapter="radar",
         note="Усі акаунти радара без optout: факти й опис нашими словами. Скіл organizers, docs/event-ingestion.md.",
     ),
+    Source(
+        slug="places",
+        name="Сайт закладу",
+        base_url="https://poriad.app",       # події різних закладів: посилання в кожної своє
+        listing_urls=place_cards.files(),    # місто -> tools/ingest/places/<місто>.json
+        weight=1.0,                          # анонс від самого закладу
+        crawl_delay=0.0,
+        licence="agreed",
+        tz_policy="force_local",
+        adapter="radar",
+        manual=True,                         # CI відповідає лише за афіші; події місць шукає й пише завдання places-events
+        note="Події закладів з картками «Місць»: скіл places-events, доказ у файлі. docs/event-ingestion.md §2.",
+    ),
 ]
 
 
 def enabled_sources() -> list[Source]:
-    return [s for s in SOURCES if s.enabled]
+    return [s for s in SOURCES if s.enabled and not s.manual]
 
 
 def by_slug(slug: str) -> Source:

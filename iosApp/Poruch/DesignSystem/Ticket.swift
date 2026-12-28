@@ -119,7 +119,7 @@ struct StubTime: View {
     var body: some View {
         let parts = stubParts(event, compact: compact && !row, medium: row)
         let big = Text(parts.big).font(compact ? PoruchFont.numeralSmall : PoruchFont.numeral).monospacedDigit()
-            .lineLimit(1).minimumScaleFactor(0.6)
+            .lineLimit(1).minimumScaleFactor(0.5)      // «ДО 28.02» на квитку 56 pt
         let small = Text(parts.small).font(PoruchFont.overline).kerning(0.6).lineLimit(1).minimumScaleFactor(0.7)
         let seatsLine = seats.map { seats in
             HStack(spacing: 3) {

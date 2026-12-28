@@ -175,6 +175,16 @@ fun ExploreRoute(focusId: String, navigator: Navigator) {
             )
             ExploreEffect.LocateNear -> nearPermission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION))
             ExploreEffect.OpenLocationSettings -> if (!context.openAppSettings()) context.toast(R.string.link_unavailable)
+            is ExploreEffect.OpenLink -> if (!context.openLink(effect.url)) context.toast(R.string.link_unavailable)
+            is ExploreEffect.Dial -> if (!context.dial(effect.phone)) context.toast(R.string.link_unavailable)
+            is ExploreEffect.OpenMaps -> with(effect.place) {
+                if (!context.openInMaps(latitude, longitude, name)) context.toast(R.string.maps_unavailable)
+            }
+            is ExploreEffect.ReportClosed -> {
+                val subject = Uri.encode(context.getString(R.string.place_card_closed_subject, effect.place.name))
+                val body = Uri.encode(EventLinks.place(effect.place.id))
+                if (!context.writeEmail("${LegalLinks.SUPPORT_EMAIL}?subject=$subject&body=$body")) context.toast(R.string.link_unavailable)
+            }
         }
     }
     ExploreScreen(model.state.collectAsStateWithLifecycle().value, model::dispatch)

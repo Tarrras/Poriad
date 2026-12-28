@@ -133,6 +133,11 @@ internal class Events: EventDiscovery, SavedEvents, EventAuthoring, EventPartici
     var districts=emptyList<District>()
     val districtCalls=mutableListOf<String>()
     override suspend fun districts(city:String):List<District> { districtCalls+=city; return districts.filter { it.city==city } }
+    var placeCards=emptyMap<String,List<PlaceCard>>()
+    val placeCardCalls=mutableListOf<String>()
+    var placeCardsDelay=50L
+    var failPlaceCards=false
+    override suspend fun placeCards(city:String):List<PlaceCard> { placeCardCalls+=city; delay(placeCardsDelay); if(failPlaceCards) fail(AppError.Network); return placeCards[city].orEmpty() }
     val companionsCreated=mutableListOf<List<Any?>>()
     val companionsMoved=mutableListOf<Pair<String,String>>()
     override suspend fun moveCompanion(id:String,meetAt:String) { companionsMoved+=id to meetAt }
@@ -307,13 +312,13 @@ internal fun testApp(
     events:Events, scope:CoroutineScope, auth:Auth=Auth(), creationIdentity:CreationIdentityStore?=null,
     safety:SafetyRepository?=Safety(), profiles:ProfileRepository?=Profiles(), taste:TasteStore?=Answers(), reminders:ReminderPreferenceStore?=Reminders(),
     cities:CityStore?=null, follows:Follows?=null, bought:SeenRequestStore?=null, guestSaves:GuestSavedStore?=null, goodDays:SeenRequestStore?=null,
-    tickets:TicketStore?=null, guestArtists:GuestArtistStore?=null, zones:ZoneStore?=null, push:PushTokens?=null, reminder:ReminderScheduler?=null, devices:DeviceTouchStore?=null
+    tickets:TicketStore?=null, guestArtists:GuestArtistStore?=null, zones:ZoneStore?=null, push:PushTokens?=null, reminder:ReminderScheduler?=null, devices:DeviceTouchStore?=null, now:()->kotlin.time.Instant=kotlin.time.Clock.System::now
 )=PoruchApp(
     events=events, saved=events, authoring=events, participation=events, requests=events, chat=events,
     auth=auth, cityStore=cities, follows=follows, boughtAsked=bought, guestSaves=guestSaves, goodDays=goodDays, tickets=tickets, guestArtists=guestArtists, zoneStore=zones, push=push, reminders=reminder, deviceTouch=devices,
     geo=object:GeoSearchRepository { override suspend fun search(query:String)=emptyList<CityResult>() },
     eventActions=EventActions(events,events,auth), accountActions=AccountActions(auth),
-    safety=safety, profiles=profiles, tasteStore=taste, reminderStore=reminders, creationIdentity=creationIdentity, scope=scope
+    safety=safety, profiles=profiles, tasteStore=taste, reminderStore=reminders, creationIdentity=creationIdentity, scope=scope, now=now
 )
 
 internal class Identities: CreationIdentityStore {

@@ -19,19 +19,20 @@ const cityIndex = [
 ];
 const cityCards = Object.fromEntries(cityIndex.map(([id, , , category, starts_at, , title, origin]) => [id,
   { id, title, category, starts_at, time_zone: "Europe/Kyiv", city: "Київ", address: "Хрещатик, 1", place_name: "Палац", price_min: 300, canonical_url: "https://concert.ua/x", image_url: "https://storage.concert.ua/p.jpg", origin }]));
-let discoverBody = null, ownIds = [];
+let discoverBody = null, ownIds = [], spots = [];
 const urls = [];
 globalThis.fetch = async (url, init) => {
   urls.push(url);
   if (url.endsWith("/discover_events")) { discoverBody = JSON.parse(init.body); return new Response(JSON.stringify({ index: cityIndex, cards: [] }), { status: 200 }); }
   if (url.endsWith("/indexed_event_ids")) return new Response(JSON.stringify(ownIds), { status: 200 });
   if (url.endsWith("/event_cards_by_ids")) return new Response(JSON.stringify(JSON.parse(init.body).p_ids.map((id) => cityCards[id])), { status: 200 });
+  if (url.endsWith("/place_cards")) return new Response(JSON.stringify(spots), { status: spots ? 200 : 500 });
   return new Response("{}", { status: 404 });
 };
 const week = await cityResponse("kyiv", "", env, cityNow);
 const weekHtml = await week.text();
 assert.equal(week.status, 200);
-assert.ok(urls.length === 3 && urls.every((url) => url.startsWith(`${env.SUPABASE_URL}/rest/v1/rpc/`)), "база — з env воркера (dev чи prod), а не prod із poriad.js");
+assert.ok(urls.length === 4 && urls.every((url) => url.startsWith(`${env.SUPABASE_URL}/rest/v1/rpc/`)), "база — з env воркера (dev чи prod), а не prod із poriad.js");
 assert.ok(weekHtml.includes("<h1>Афіша <em>Києва</em></h1>") && weekHtml.includes("<title>Афіша Києва: події й заходи на тиждень — Поряд</title>"));
 const description = weekHtml.match(/<meta name="description" content="([^"]*)"/)[1];
 assert.ok(description.startsWith("3 події в Києві на найближчий тиждень") && description.endsWith("оновлюємо щодня.") && description.length <= 160, description);
@@ -53,6 +54,18 @@ assert.equal(items.itemListElement[0].item.offers.price, 300);
 assert.ok(!items.itemListElement.some(({ item }) => "image" in item), "постер продавця в розмітку для Google не віддаємо");
 assert.ok(!weekHtml.includes("</script><b>"), "назва в розмітці не закриває скрипт");
 assert.equal(discoverBody.p_cards, 0, "індекс без карток: картки — лише для показаних");
+
+// «Місця»: лише на головній міста; порожньо чи збій — без блоку.
+assert.ok(!weekHtml.includes("Куди прийти без події"));
+spots = [{ id: cityIds[0], name: "Скеля <1>", kind: "скеледром" }, { id: "../x", name: "Чуже", kind: "?" }];
+const withSpots = await (await cityResponse("kyiv", "", env, cityNow)).text();
+assert.ok(withSpots.includes("<h2>Куди прийти без події</h2>") && withSpots.includes(`<a href="/p/${cityIds[0]}">Скеля &lt;1&gt; <small>скеледром</small></a>`) && !withSpots.includes("Чуже"));
+urls.length = 0;
+assert.ok(!(await (await cityResponse("kyiv", "sohodni", env, cityNow)).text()).includes("Куди прийти без події") && !urls.some((url) => url.endsWith("/place_cards")));
+spots = null;
+const noSpots = await cityResponse("kyiv", "", env, cityNow);
+assert.ok(noSpots.status === 200 && !(await noSpots.text()).includes("Куди прийти без події"), "збій місць не валить афішу");
+spots = [];
 
 const today = await (await cityResponse("kyiv", "sohodni", env, cityNow)).text();
 assert.ok(today.includes("<h1>Куди піти в\u00a0Києві <em>сьогодні</em></h1>") && today.includes("<h2>Сьогодні, 30 жовтня</h2>") && today.includes("Стендап «Вечір»") && !today.includes("Вистава"));

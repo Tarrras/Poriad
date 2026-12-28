@@ -358,6 +358,30 @@
   <string name="district_former">раніше %1$s</string>
   <string name="search_places_group">Місця</string>
   <string name="search_artists_group">Артисти</string>
+  <!-- Місця, куди можна прийти без події (docs/superpowers/specs/2026-12-25-mistsia-odesa-design.md). Чип — search_places_group. -->
+  <string name="place_cards_title">Куди прийти без події</string>
+  <string name="place_cards_on_map">Показувати на мапі</string>
+  <string name="place_cards_filtered_out">Під ваші фільтри й пошук місць нема.</string>
+  <string name="place_cards_show">Показати місця</string>
+  <string name="place_cards_show_count">Показати місця: %1$d</string>
+  <string name="place_cards_no_events">Подій нема</string>
+  <plurals name="place_cards_instead">
+    <item quantity="one">Є %1$d місце, куди можна прийти без події.</item>
+    <item quantity="few">Є %1$d місця, куди можна прийти без події.</item>
+    <item quantity="many">Є %1$d місць, куди можна прийти без події.</item>
+    <item quantity="other">Є %1$d місця, куди можна прийти без події.</item>
+  </plurals>
+  <string name="place_card_about">Про місце</string>
+  <string name="place_card_now">Зараз тут</string>
+  <string name="place_card_about_more">Читати далі</string>
+  <string name="place_card_price_unknown">Ціну уточніть у закладі</string>
+  <string name="place_card_site">Сайт закладу</string>
+  <string name="place_card_instagram">Instagram закладу</string>
+  <string name="place_card_call">Подзвонити</string>
+  <string name="place_card_events">Події тут</string>
+  <string name="place_card_checked">Дані за %1$s.</string>
+  <string name="place_card_closed">Тут зачинено?</string>
+  <string name="place_card_closed_subject">Тут зачинено: %1$s</string>
   <plurals name="place_upcoming">
     <item quantity="one">%1$d подія</item>
     <item quantity="few">%1$d події</item>

@@ -56,6 +56,9 @@ data class EventIndexEntry(
 
     val endInstant: Instant? get() = minutes?.let { startInstant?.plus(it.minutes) }
 
+    /** [Event.isMultiDay]: година відкриття на мітці виставки, що йде місяць, лише плутає. */
+    val isMultiDay: Boolean get() = minutes?.let { it.minutes > Event.RUN_FROM } == true
+
     /** Як [Countdown.Underway]: стовп над міткою. Без тривалості (старий сервер) — дві години від початку. */
     fun isUnderway(now: Instant): Boolean {
         val start = startInstant ?: return false

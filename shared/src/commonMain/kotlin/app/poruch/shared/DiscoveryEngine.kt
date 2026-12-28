@@ -15,11 +15,14 @@ internal class DiscoveryEngine(
     private val scope: CoroutineScope,
     home: HomeLocation,
     private val compute: CoroutineContext,
-    private val cityStore: CityStore?
+    private val cityStore: CityStore?,
+    now: () -> kotlin.time.Instant
 ) {
     private var query = EventQuery(home.south, home.west, home.north, home.east)
 
     val homeFeed = HomeDiscovery(events, store, scope, compute, home, ::load)
+
+    val placeCards = PlaceCards(events, store, scope, now)
 
     private val searchJob = LatestJob(scope)
     private val cardsJob = LatestJob(scope)
@@ -64,6 +67,7 @@ internal class DiscoveryEngine(
         val snapshot = query
         searchPlaces(snapshot)
         loadDistricts()
+        placeCards.load()
         // До запуску, а не в ньому: інакше між зміною міста й першим кроком стан казав «видача готова», і стос брав старі картки.
         store.update {
             it.copy(
@@ -200,6 +204,13 @@ internal class DiscoveryEngine(
         queryChanged(); refresh(home = false)
     }
 
+    /** Як [focusPlace]: інше місто — перегляд, збережене не чіпаємо. */
+    fun showPlaceCard(card: PlaceCard, from: String) {
+        val place = card.place
+        if (place.city != store.value.city.name) showCity(CityResult(place.city, place.latitude, place.longitude))
+        placeCards.open(card, from)
+    }
+
     fun placeFocusShown() {
         if (store.value.map.placeFocus != null) store.update { it.copy(map = it.map.copy(placeFocus = null)) }
     }
@@ -214,6 +225,8 @@ internal class DiscoveryEngine(
 
     /** Активний пошук не перезапускаємо: на старті платформа кличе це одразу після першого пошуку. */
     fun refreshIfStale() {
+        // Першим: у карток місць власний строк, і свіжа стрічка його не відкладає.
+        placeCards.load()
         if (searchJob.active) return
         val fresh = freshAt
         if (fresh != null && Clock.System.now() - fresh < DiscoveryRules.RESUME_FRESH_MS.milliseconds) return
@@ -487,6 +500,7 @@ internal class DiscoveryEngine(
     private fun showCity(city: CityResult) {
         dropDistrict("city")
         districtsJob.cancel()
+        placeCards.cancel()
         store.update {
             it.copy(
                 city = it.city.copy(
@@ -495,7 +509,9 @@ internal class DiscoveryEngine(
                     longitude = city.longitude,
                     suggestions = emptyList(),
                     districts = emptyList(),
-                    districtsOf = null
+                    districtsOf = null,
+                    placeCards = emptyList(),
+                    placeCardsOf = null
                 )
             )
         }

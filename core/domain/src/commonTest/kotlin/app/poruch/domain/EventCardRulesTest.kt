@@ -75,4 +75,12 @@ class EventCardRulesTest {
         val days = EventCardRules.days(listOf(session("a", "2026-12-25T09:00:00Z"), late, session("c", "2026-12-25T22:30:00Z"), session("x", "?")))
         assertEquals(listOf(listOf("a", "b"), listOf("c"), listOf("x")), days.map { day -> day.map { it.id } })
     }
+
+    @Test fun aVenuePageIsNotATicketShop() {
+        val page = Listing("Сайт закладу", "https://m.example/a")
+        assertTrue(page.fromVenueSite)
+        assertFalse(page.copy(offers = listOf(Offer("Сайт закладу", "https://m.example/a", null, null, live = true), Offer("Karabas", "https://k.example/a", 200.0, false, live = true))).fromVenueSite, "квиток десь продають")
+        assertFalse(page.copy(canonicalUrl = null).fromVenueSite)
+        assertFalse(Listing("Karabas", "https://k.example/a").fromVenueSite)
+    }
 }

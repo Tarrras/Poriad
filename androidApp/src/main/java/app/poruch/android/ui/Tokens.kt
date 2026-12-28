@@ -262,6 +262,11 @@ object MapPaint {
     const val glowDay = 0.45f
     const val glowNight = 0.7f
     const val beam = 0.5f
+    /** Кільце місця, dp від центра до зовнішнього краю: усе місто, рівень вулиці, обвід і збільшення відкритого. */
+    const val ringFar = 4f
+    const val ringNear = 9f
+    const val ringStroke = 2f
+    const val ringOpen = 1.6f
 }
 
 /** Тони панелей (docs/design-live.md): кольорові однакові вдень і вночі, глибокий уночі світліший за полотно. */

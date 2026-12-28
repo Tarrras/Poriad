@@ -2,6 +2,7 @@ package app.poruch.android
 
 import android.app.ActivityManager
 import android.content.Context
+import android.graphics.PointF
 import android.graphics.RectF
 import android.os.Bundle
 import android.view.View
@@ -26,11 +27,13 @@ import app.poruch.domain.District
 import app.poruch.domain.EventCategory
 import app.poruch.domain.EventIndexEntry
 import app.poruch.domain.MapPins
+import app.poruch.domain.PlaceCard
 import app.poruch.domain.VenuePin
 import app.poruch.domain.PoruchLog
 import app.poruch.domain.shortId
 import app.poruch.shared.MapEndpoints
 import app.poruch.shared.MapTokens
+import app.poruch.shared.latitudeUnderCard
 import app.poruch.shared.poruchMapStyle
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
@@ -53,6 +56,7 @@ import org.maplibre.geojson.Point
 import org.maplibre.geojson.Polygon
 import kotlinx.coroutines.delay
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.sin
 import kotlin.time.Clock
 import app.poruch.android.ui.clockAt
@@ -60,6 +64,8 @@ import app.poruch.android.ui.clockAt
 data class MapBounds(val south: Double, val west: Double, val north: Double, val east: Double)
 
 internal const val EventSource = "poruch-events"
+internal const val RingSource = "poruch-places"
+internal const val RingLayer = "poruch-places"
 internal const val PointSource = "poruch-point"
 internal const val ClusterLayer = "poruch-cluster"
 internal const val PinLayer = "poruch-pin"
@@ -84,6 +90,8 @@ internal const val BuildingsZoom = 14.0
 internal val StackCategories = EventCategory.selectable
 /** Радіус кластера в dp, той самий, що на iOS: під ширину квитка-кластера (46 × до 1,3). */
 private const val ClusterRadius = 60
+/** Наскільки палець може схибити, dp: стільки ж на iOS. */
+private const val TapReach = 26f
 
 class MapController {
     internal var apply: ((Double) -> Unit)? = null
@@ -141,6 +149,12 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
     interactive: Boolean = true,
     /** Стовпи світла над тим, що йде зараз: лише велика «Мапа», не мініатюри деталей, редактора й «Моїх місць». */
     beams: Boolean = false,
+    /** Кільця місць без події, разом із [openPlace]: лише велика «Мапа». */
+    places: List<PlaceCard> = emptyList(),
+    openPlace: PlaceCard? = null,
+    /** Інкремент везе камеру до [openPlace]. */
+    placeFocus: Int = 0,
+    onSelectPlace: (String) -> Unit = {},
     onSelect: (String) -> Unit = {},
     onSelectStack: (List<String>) -> Unit = { ids -> ids.firstOrNull()?.let(onSelect) },
     onAreaChanged: (MapBounds) -> Unit = {},
@@ -172,6 +186,7 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
     var gestured by remember { mutableStateOf(false) }
     val latestSelect by rememberUpdatedState(onSelect)
     val latestStack by rememberUpdatedState(onSelectStack)
+    val latestPlace by rememberUpdatedState(onSelectPlace)
     val latestArea by rememberUpdatedState(onAreaChanged)
     val latestCenter by rememberUpdatedState(onCenterChanged)
     val latestViewport by rememberUpdatedState(onViewportChanged)
@@ -209,7 +224,7 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
             gestured = false
             latestArea(bounds)
         }
-        val click = MapLibreMap.OnMapClickListener { point -> ready?.let { tap(it, point, latestStack) } ?: false }
+        val click = MapLibreMap.OnMapClickListener { point -> ready?.let { tap(it, point, density, latestStack, latestPlace) } ?: false }
         val scale = { m: MapLibreMap ->
             m.cameraPosition.target?.let { latestScale?.invoke(m.projection.getMetersPerPixelAtLatitude(it.latitude)) }
         }
@@ -298,11 +313,13 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
             }
             style.addSource(GeoJsonSource(EventSource, FeatureCollection.fromFeatures(emptyList()), clustering))
             style.addSource(GeoJsonSource(BeamSource, FeatureCollection.fromFeatures(emptyList())))
+            style.addSource(GeoJsonSource(RingSource, FeatureCollection.fromFeatures(emptyList())))
             style.addSource(GeoJsonSource(PointSource, FeatureCollection.fromFeatures(emptyList())))
             style.addSource(GeoJsonSource(DistrictSource, FeatureCollection.fromFeatures(emptyList())))
             // Межа під пінами: піни району лишаються над нею.
             style.addLayer(districtCasingLayer(colors))
             style.addLayer(districtLayer())
+            style.addLayer(ringLayer(colors))
             style.addLayer(clusterLayer(colors))
             style.addLayer(pinLayer())
             style.addLayer(pinCountLayer(colors))
@@ -399,6 +416,12 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
         )
     }
 
+    LaunchedEffect(map, styleRevision, places, openPlace?.id) {
+        val source = map?.style?.getSourceAs<GeoJsonSource>(RingSource) ?: return@LaunchedEffect
+        source.setGeoJson(FeatureCollection.fromFeatures(places.map { it.toFeature(open = it.id == openPlace?.id) }))
+        PoruchLog.d("map") { "${places.size} places" }
+    }
+
     LaunchedEffect(map, topInset, bottomInset) {
         val ready = map ?: return@LaunchedEffect
         val top = (topInset.value * density).toInt()
@@ -440,28 +463,58 @@ val LocalSharedMapView = staticCompositionLocalOf<SharedMapView?> { null }
         gestured = false
     }
 
+    // Після міста й вибраної події: картка з «Ви стежите» могла щойно змінити місто, і останнє слово за нею.
+    LaunchedEffect(map, placeFocus) {
+        val ready = map ?: return@LaunchedEffect
+        val place = openPlace?.place?.takeIf { placeFocus > 0 } ?: return@LaunchedEffect
+        val zoom = maxOf(ready.cameraPosition.zoom, MapZoom.street)
+        val latitude = latitudeUnderCard(place.latitude, (ready.height / density).toDouble(), zoom)
+        val update = CameraUpdateFactory.newLatLngZoom(LatLng(latitude, place.longitude), zoom)
+        if (reducedMotion) ready.moveCamera(update) else ready.animateCamera(update, 420)
+        gestured = false
+    }
+
     Box(modifier.fillMaxSize()) {
         // Спільна мапа могла лишитись у попередньому контейнері.
         AndroidView(factory = { (view.parent as? ViewGroup)?.removeView(view); view }, modifier = Modifier.fillMaxSize())
     }
 }
 
-/**
- * Спершу пін, потім кластер; віддає всі події під пальцем. Події одного закладу стоять на одній точці й не розходяться за
- * жодного зуму, тож кластер, який зум не розділить, розкриваємо списком.
- */
-private fun tap(map: MapLibreMap, point: LatLng, selectStack: (List<String>) -> Unit): Boolean {
+/** Спершу точно під пальцем, потім довкола: інакше мітка перехоплювала б дотик до кільця поруч із нею. */
+private fun tap(
+    map: MapLibreMap, point: LatLng, density: Float, selectStack: (List<String>) -> Unit, selectPlace: (String) -> Unit
+): Boolean {
     val screen = map.projection.toScreenLocation(point)
-    val target = RectF(screen.x - 28f, screen.y - 28f, screen.x + 28f, screen.y + 28f)
+    val reach = TapReach * density
+    val around = RectF(screen.x - reach, screen.y - reach, screen.x + reach, screen.y + reach)
+    return hit(map, screen, selectStack, selectPlace) { map.queryRenderedFeatures(screen, it) } ||
+        hit(map, screen, selectStack, selectPlace) { map.queryRenderedFeatures(around, it) }
+}
 
-    val pins = map.queryRenderedFeatures(target, PinLayer)
+/**
+ * Пін, потім кластер, потім кільце місця; з пінів віддає всі події під пальцем. Події одного закладу стоять на одній точці й
+ * не розходяться за жодного зуму, тож кластер, який зум не розділить, розкриваємо списком.
+ */
+private fun hit(
+    map: MapLibreMap, screen: PointF, selectStack: (List<String>) -> Unit, selectPlace: (String) -> Unit, find: (String) -> List<Feature>
+): Boolean {
+    val pins = find(PinLayer)
     if (pins.isNotEmpty()) {
         val ids = pins.flatMap { it.idsProperty() }.distinct()
         PoruchLog.i("map") { "pin tapped: ${pins.size} place(s), ${ids.size} event(s)" }
         selectStack(ids); return true
     }
 
-    val cluster = map.queryRenderedFeatures(target, ClusterLayer).firstOrNull() ?: return false
+    val cluster = find(ClusterLayer).firstOrNull()
+    if (cluster == null) {
+        val ring = find(RingLayer).minByOrNull { ring ->
+            (ring.geometry() as? Point)?.let { map.projection.toScreenLocation(LatLng(it.latitude(), it.longitude())) }
+                ?.let { hypot(it.x - screen.x, it.y - screen.y) } ?: Float.MAX_VALUE
+        }
+        val id = ring?.getStringProperty("id") ?: return false
+        PoruchLog.i("map") { "place tapped: ${id.shortId()}" }
+        selectPlace(id); return true
+    }
     val source = map.style?.getSourceAs<GeoJsonSource>(EventSource) ?: return false
     val geometry = cluster.geometry() as? Point ?: return false
     val zoom = runCatching { source.getClusterExpansionZoom(cluster).toDouble() }.getOrNull()
@@ -503,9 +556,16 @@ private fun VenuePin.toFeature(): Feature =
         addNumberProperty("count", count)
     }
 
-/** «19:00 · Назва» вибраного піна; назва коротшає до 20 знаків. */
+private fun PlaceCard.toFeature(open: Boolean): Feature =
+    Feature.fromGeometry(Point.fromLngLat(place.longitude, place.latitude)).apply {
+        addStringProperty("id", id)
+        addStringProperty("category", genre.key)
+        addBooleanProperty("open", open)
+    }
+
+/** «19:00 · Назва» вибраного піна, у виставки лише назва; назва коротшає до 20 знаків. */
 private fun pinLabel(entry: EventIndexEntry): String {
-    val time = entry.startInstant?.let { clockAt(it, entry.timeZone) }
+    val time = entry.startInstant?.takeIf { !entry.isMultiDay }?.let { clockAt(it, entry.timeZone) }
     val title = if (entry.title.length > 20) entry.title.take(19).trimEnd() + "…" else entry.title
     return listOfNotNull(time, title).joinToString(" · ")
 }

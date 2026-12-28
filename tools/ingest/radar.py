@@ -13,6 +13,7 @@ import os
 import pathlib
 import re
 
+from . import place_cards
 from .geocode import _HOUSE_NUMBER, _STREET_KINDS, CITY_BBOX, canonical_street, looks_like_street
 from .normalize import normalize_name
 
@@ -81,6 +82,13 @@ def _street_key(raw, city: str) -> tuple[frozenset, str] | None:
     return (words, re.sub(r"\W", "", number.group(0).lower())) if number and words else None
 
 
+def _runs_for_days(event: dict) -> bool:
+    try:
+        return dt.datetime.fromisoformat(event["ends_at"]) - dt.datetime.fromisoformat(event["starts_at"]) > dt.timedelta(days=1)
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def same_event(a: dict, b: dict, city: str) -> bool:
     """Та сама подія у двох чернетках (її постять заклад, клуб і куратор) або в чернетці й на prod.
 
@@ -99,7 +107,9 @@ def same_event(a: dict, b: dict, city: str) -> bool:
         sa, sb = _street_key(a.get("place"), city), _street_key(b.get("place"), city)
         if not (sa and sb and sa[1] == sb[1] and (sa[0] <= sb[0] or sb[0] <= sa[0])):
             return False
-    return _titles_agree(_tokens(a.get("title") or ""), _tokens(b.get("title") or "")) or bool(ta and ta == tb and pa and pb)
+    # Дві виставки музей часто відкриває в одну хвилину: для них вирішує лише назва.
+    return _titles_agree(_tokens(a.get("title") or ""), _tokens(b.get("title") or "")) \
+        or bool(ta and ta == tb and pa and pb and not (_runs_for_days(a) or _runs_for_days(b)))
 
 
 # Хто лишається з дублів: зі згодою, далі сам організатор (клуб, спільнота), далі заклад, що приймає, далі простір.
@@ -141,6 +151,8 @@ def collect(path: str, city: str, now: dt.datetime | None = None,
     """Сирі події у вигляді JSON-LD і звіт: скільки й чому пропущено. `live_rows(city, days)` — опубліковані події
     цілі; чернетку, що збігається з такою (організатор завів її в кабінеті, прийшла з афіші), не беремо."""
     data = json.loads((ROOT / path).read_text(encoding="utf-8"))
+    if isinstance(data, list):         # картки «Місць» (places/<місто>.json), джерело `places`
+        data = place_cards.drafts(data)
     accounts = data.get("accounts", {})
     day = (now or dt.datetime.now(dt.timezone.utc)).date()
     today, fresh_since = day.isoformat(), (day - dt.timedelta(days=FRESH_DAYS)).isoformat()
@@ -150,11 +162,11 @@ def collect(path: str, city: str, now: dt.datetime | None = None,
         name, street = _place(event.get("place"), city)
         reason = ("OPT_OUT" if account.get("optout")
                   else "REVIEW_ERROR" if str(event.get("review") or "").startswith("помилка")
-                  else "PAST" if str(event.get("day") or "") < today
+                  else "PAST" if max(str(event.get("day") or ""), str(event.get("ends_at") or "")[:10]) < today
                   else "STALE" if event.get("review") != "ok" and str(event.get("extracted") or "") < fresh_since
                   else "INCOMPLETE" if not (event.get("title") and event.get("starts_at") and (name or street)
                                             and str(event.get("post") or "").startswith("https://"))
-                  else "NOT_INSTAGRAM" if not INSTAGRAM_POST.match(event["post"])
+                  else "NOT_INSTAGRAM" if not (event.get("point") or INSTAGRAM_POST.match(event["post"]))
                   # Уже є з афіші чи іншого джерела (`python3 -m tools.ingest.radar … --prod`): другий пін не ставимо.
                   else "ON_PROD" if event.get("on_prod") is True
                   else None)
@@ -185,6 +197,9 @@ def collect(path: str, city: str, now: dt.datetime | None = None,
                 "location": {"@type": "Place", "name": name,
                              "address": {"streetAddress": street, "addressLocality": city}},
                 "_poruch_category": event.get("category")}
+        if event.get("point"):
+            item["location"] |= {"name": event["point"]["name"], "_poruch_point": event["point"]}
+            item["location"]["address"]["streetAddress"] = event["point"]["street"]
         offers = _offers(event.get("price"))
         if offers:
             item["offers"] = offers

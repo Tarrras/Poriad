@@ -73,6 +73,7 @@ struct DiscoverySheet: View {
     let askAuth: () -> Void
     let resetFilters: () -> Void
     let createEvent: (String) -> Void
+    let openPlaces: () -> Void
     let locating: Bool
     let toggleNear: () -> Void
     var pitched = false
@@ -185,7 +186,7 @@ struct DiscoverySheet: View {
             }
             .railContentPadding()
             .fixedSize(horizontal: false, vertical: true)
-            if shownEvents.isEmpty && view.districts.isEmpty && view.places.isEmpty && view.artists.isEmpty {
+            if shownEvents.isEmpty && view.districts.isEmpty && view.places.isEmpty && view.foundCards.isEmpty && view.artists.isEmpty {
                 if view.loading || !listEntries.isEmpty {
                     PoruchLoader().frame(maxWidth: .infinity).padding(.vertical, Space.section)
                 } else {
@@ -194,7 +195,7 @@ struct DiscoverySheet: View {
                 Spacer(minLength: 0)
             } else {
                 ScrollView {
-                    SheetRows(open: { openEvent($0, from: "map_row") }, focusPlace: focusPlace, selectDistrict: { explore.selectDistrict($0) }, loadMore: loadMore(reaching:))
+                    SheetRows(open: { openEvent($0, from: "map_row") }, focusPlace: focusPlace, openCard: openCard, selectDistrict: { explore.selectDistrict($0) }, loadMore: loadMore(reaching:))
                 }
                 .listOffset(Binding(get: { drag.listOffset }, set: { drag.listOffset = $0 }))
                 .morphScrollable()
@@ -211,7 +212,7 @@ struct DiscoverySheet: View {
         if view.offline && !compact {
             OfflineState(message: Copy.offline_map_hint)
         } else {
-            QuietCard(resetFilters: resetFilters, createEvent: createEvent)
+            QuietCard(resetFilters: resetFilters, createEvent: createEvent, openPlaces: openPlaces)
         }
     }
 
@@ -223,6 +224,11 @@ struct DiscoverySheet: View {
     private func focusPlace(_ place: Place) {
         open(.peek)
         explore.focusPlace(place)
+    }
+
+    private func openCard(_ card: PlaceCard) {
+        open(.peek)
+        explore.openCard(card.id, from: "search")
     }
 
     private var listDragGesture: some Gesture {
@@ -395,6 +401,7 @@ private struct StackFollowButton: View {
 private struct SheetRows: View {
     let open: (String) -> Void
     let focusPlace: (Place) -> Void
+    let openCard: (PlaceCard) -> Void
     let selectDistrict: (DistrictHit) -> Void
     let loadMore: (Int) -> Void
     @Environment(\.appModel) private var appModel
@@ -411,8 +418,8 @@ private struct SheetRows: View {
             if !localities.isEmpty {
                 DistrictsGroup(districts: localities, title: Copy.search_localities_group) { selectDistrict($0) }.padding(.bottom, Space.md)
             }
-            if !view.places.isEmpty {
-                PlacesGroup(places: view.places) { focusPlace($0) }.padding(.bottom, Space.md)
+            if !view.places.isEmpty || !view.foundCards.isEmpty {
+                PlacesGroup(places: view.places, cards: view.foundCards, openCard: openCard) { focusPlace($0) }.padding(.bottom, Space.md)
             }
             if !view.artists.isEmpty { ArtistsGroup(artists: view.artists).padding(.bottom, Space.md) }
             ForEach(Array(view.deckEvents.enumerated()), id: \.element.id) { position, event in
@@ -440,19 +447,23 @@ private struct SheetRows: View {
 private struct QuietCard: View {
     let resetFilters: () -> Void
     let createEvent: (String) -> Void
+    let openPlaces: () -> Void
     @Environment(\.appModel) private var appModel
     private var model: AppModel { appModel! }
     private var view: ExploreScreenState { model.exploreScreen.state }
+    private var places: Int { view.districts.isEmpty ? Int(view.placesInstead) : 0 }
 
     var body: some View {
         let query = view.searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         VStack(alignment: .leading, spacing: Space.xs) {
             HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
                 if view.offline { PoruchIcon(glyph: PoruchIcons.wifiOff, size: 18).foregroundStyle(Palette.accent) }
-                Text(view.offline ? Copy.offline_title : Copy.nothing_here).font(PoruchFont.brandTitle3).kerning(-0.1).foregroundStyle(Palette.ink)
+                Text(view.offline ? Copy.offline_title : places > 0 ? Copy.place_cards_no_events : Copy.nothing_here).font(PoruchFont.brandTitle3).kerning(-0.1).foregroundStyle(Palette.ink)
                 Spacer(minLength: Space.sm)
                 if view.offline {
                     EmptyView()
+                } else if places > 0 {
+                    quietAction(Copy.place_cards_show, action: openPlaces)
                 } else if !query.isEmpty, let hit = view.districts.first {
                     quietAction(hit.district.isLocality ? Copy.show_locality : Copy.show_district) { model.exploreScreen.selectDistrict(hit) }
                 } else if !query.isEmpty {
@@ -475,6 +486,7 @@ private struct QuietCard: View {
 
     private func hint(_ query: String) -> String {
         if view.offline { return Copy.offline_map_hint }
+        if places > 0 { return Copy.place_cards_instead(places) }
         if !query.isEmpty, let hit = view.districts.first { return Copy.nothing_for_query_district(query, hit.district.name) }
         if !query.isEmpty { return Copy.nothing_for_query(query) }
         if view.stackFocused { return Copy.nothing_here_stack }
@@ -500,7 +512,7 @@ private func countLabel(_ view: ExploreScreenState) -> String {
 }
 
 /// `km` 0 — у межах похибки положення; nil — «Ближче до мене» вимкнено.
-private func distanceLabel(_ km: KotlinInt?, within: Int) -> String? {
+func distanceLabel(_ km: KotlinInt?, within: Int) -> String? {
     guard let km = km?.intValue else { return nil }
     return km == 0 ? Copy.distance_within("\(within)") : Copy.distance_km("\(km)")
 }

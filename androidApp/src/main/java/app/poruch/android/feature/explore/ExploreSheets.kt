@@ -29,7 +29,7 @@ import app.poruch.shared.DateFilter
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun FilterSheet(state: ExploreState, onIntent: (ExploreIntent) -> Unit, onDone: () -> Unit) {
+internal fun FilterSheet(state: ExploreState, onIntent: (ExploreIntent) -> Unit, onPlaces: () -> Unit, onDone: () -> Unit) {
     val colors = Poruch.colors
     val screen = state.screen
     // «Показати» прикріплене під прокруткою: з плитками вміст вищий за екран, і кнопка йшла за край.
@@ -90,6 +90,7 @@ internal fun FilterSheet(state: ExploreState, onIntent: (ExploreIntent) -> Unit,
     }
         val result = when {
             screen.loading -> stringResource(R.string.searching)
+            screen.placesInstead > 0 -> stringResource(R.string.place_cards_show_count, screen.placesInstead)
             screen.listCount == 0 -> stringResource(R.string.show_nothing)
             else -> pluralStringResource(R.plurals.show_events, screen.listCount, screen.listCount)
         }.let {
@@ -97,7 +98,7 @@ internal fun FilterSheet(state: ExploreState, onIntent: (ExploreIntent) -> Unit,
         }
         // Не вимикаємо під час пошуку: після кожного тапу у «Фільтрах» кнопка на мить глухла.
         PrimaryButton(
-            result, onDone,
+            result, if (screen.placesInstead > 0) onPlaces else onDone,
             Modifier.fillMaxWidth().padding(horizontal = Spacing.page).padding(top = Spacing.lg)
         )
     }

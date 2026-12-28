@@ -7,6 +7,15 @@ struct MapRegion { var south: Double; var west: Double; var north: Double; var e
 
 private let eventSourceID = "poruch-events"
 private let pointSourceID = "poruch-point"
+private let ringSourceID = "poruch-places"
+private let ringLayerID = "poruch-places"
+/// Кільце місця, pt від центра до зовнішнього краю: усе місто, рівень вулиці, обвід і збільшення відкритого. Те саме в `MapPaint` на Android.
+private let ringFar: Double = 4
+private let ringNear: Double = 9
+private let ringStroke: Double = 2
+private let ringOpen: Double = 1.6
+/// Наскільки палець може схибити.
+private let tapReach: CGFloat = 26
 private let districtSourceID = "poruch-district"
 private let districtCasingID = "poruch-district-casing"
 private let districtLineID = "poruch-district-line"
@@ -85,9 +94,9 @@ private func iconName(_ category: EventCategory, selected: Bool) -> String {
     "poruch-pin-\(category.key)" + (selected ? "-on" : "")
 }
 
-/// «19:00 · Назва» вибраного піна; назва коротшає до 20 знаків.
+/// «19:00 · Назва» вибраного піна, у виставки лише назва; назва коротшає до 20 знаків.
 private func pinLabel(_ entry: EventIndexEntry) -> String {
-    let time = parseEventDate(entry.startsAt).map { formatter(zone: entry.timeZone, "HH:mm").string(from: $0) }
+    let time = entry.isMultiDay ? nil : parseEventDate(entry.startsAt).map { formatter(zone: entry.timeZone, "HH:mm").string(from: $0) }
     let title = entry.title.count > 20 ? entry.title.prefix(19).trimmingCharacters(in: .whitespaces) + "…" : entry.title
     return [time, title].compactMap { $0 }.joined(separator: " · ")
 }
@@ -169,6 +178,12 @@ struct EventMap: UIViewRepresentable {
     var topInset: CGFloat = 0
     var bottomInset: CGFloat = 0
     var interactive: Bool = true
+    /// Кільця місць без події, разом із `openPlace`: лише велика «Мапа».
+    var places: [PlaceCard] = []
+    var openPlace: PlaceCard?
+    /// Інкремент везе камеру до `openPlace`.
+    var placeFocus = 0
+    var selectedPlace: (String) -> Void = { _ in }
     var loadFailed: (Bool) -> Void = { _ in }
     var selected: (Event) -> Void
     var selectedStack: ([String]) -> Void = { _ in }
@@ -247,6 +262,7 @@ struct EventMap: UIViewRepresentable {
             }
         }
         context.coordinator.updateFeatures(map)
+        context.coordinator.updatePlaces(map)
         context.coordinator.updateDistrict(map)
         context.coordinator.updateChosen(map)
         // Вибір, якого ще нема серед подій (індекс у дорозі), не вважаємо наведеним: шукаємо знову зі зміною складу.
@@ -262,6 +278,15 @@ struct EventMap: UIViewRepresentable {
                 )
             } else {
                 context.coordinator.focusedID = nil
+            }
+        }
+        // Після міста й вибраної події: картка з «Ви стежите» могла щойно змінити місто, і останнє слово за нею.
+        if context.coordinator.placeFocus != placeFocus {
+            context.coordinator.placeFocus = placeFocus
+            if let place = openPlace?.place {
+                let zoom = max(map.zoomLevel, focusZoom)
+                let latitude = PlaceCardsKt.latitudeUnderCard(latitude: place.latitude, height: map.bounds.height, zoom: zoom)
+                map.setCenter(CLLocationCoordinate2D(latitude: latitude, longitude: place.longitude), zoomLevel: zoom, animated: animated)
             }
         }
     }
@@ -292,6 +317,8 @@ struct EventMap: UIViewRepresentable {
         var parent: EventMap
         var centerKey = ""
         var featureKey = ""
+        var placesKey = ""
+        var placeFocus = 0
         var chosenKey = ""
         var districtKey = ""
         var focusedID: String?
@@ -332,8 +359,10 @@ struct EventMap: UIViewRepresentable {
                 cacheTiltLayers(style)
                 styleReady = true
                 featureKey = ""
+                placesKey = ""
                 districtKey = ""
                 updateFeatures(mapView)
+                updatePlaces(mapView)
                 updateDistrict(mapView)
                 return
             }
@@ -373,13 +402,7 @@ struct EventMap: UIViewRepresentable {
                 else { style.addLayer(buildings) }
                 let glow = MLNCircleStyleLayer(identifier: glowLayerID, source: events)
                 glow.predicate = NSPredicate(format: "cluster != YES")
-                glow.circleColor = NSExpression(
-                    forMLNMatchingKey: NSExpression(forKeyPath: "cat"),
-                    in: Dictionary(uniqueKeysWithValues: stackCategories.map {
-                        (NSExpression(forConstantValue: $0.key), NSExpression(forConstantValue: UIColor(paint($0))))
-                    }),
-                    default: NSExpression(forConstantValue: UIColor(paint(.unknown)))
-                )
+                glow.circleColor = paintByCategory()
                 glow.circleRadius = NSExpression(
                     format: "mgl_interpolate:withCurveType:parameters:stops:($zoomLevel, 'linear', nil, %@)", [11: 10, 14: 34, 17: 90]
                 )
@@ -419,6 +442,22 @@ struct EventMap: UIViewRepresentable {
             border.iconAllowsOverlap = NSExpression(forConstantValue: true)
             border.iconIgnoresPlacement = NSExpression(forConstantValue: true)
             style.addLayer(border)
+
+            let ringSource = MLNShapeSource(identifier: ringSourceID, shape: nil, options: nil)
+            style.addSource(ringSource)
+            let rings = MLNCircleStyleLayer(identifier: ringLayerID, source: ringSource)
+            rings.circleColor = NSExpression(forConstantValue: resolvedUIColor(Palette.surface, scheme))
+            // Обвід MapLibre малює назовні від радіуса, тож віднімаємо його: розміри вгорі — по зовнішньому краю.
+            func radius(_ size: Double) -> NSExpression {
+                NSExpression(format: "TERNARY(open == YES, %@, %@)", NSNumber(value: size * ringOpen - ringStroke), NSNumber(value: size - ringStroke))
+            }
+            rings.circleRadius = NSExpression(
+                format: "mgl_interpolate:withCurveType:parameters:stops:($zoomLevel, 'linear', nil, %@)",
+                [11: radius(ringFar), 15: radius(ringNear)]
+            )
+            rings.circleStrokeColor = paintByCategory()
+            rings.circleStrokeWidth = NSExpression(forConstantValue: ringStroke)
+            style.addLayer(rings)
 
             let cluster = MLNSymbolStyleLayer(identifier: clusterLayerID, source: events)
             let bits = stackCategories.map { "CAST(f_\($0.key), 'NSString')" }.joined(separator: ", ")
@@ -464,12 +503,24 @@ struct EventMap: UIViewRepresentable {
 
             styleReady = true
             featureKey = ""
+            placesKey = ""
             chosenKey = ""
             districtKey = ""
             updateFeatures(mapView)
+            updatePlaces(mapView)
             updateChosen(mapView)
             updateDistrict(mapView)
             DispatchQueue.main.async { self.parent.loadFailed(false) }
+        }
+
+        private func paintByCategory() -> NSExpression {
+            NSExpression(
+                forMLNMatchingKey: NSExpression(forKeyPath: "cat"),
+                in: Dictionary(uniqueKeysWithValues: stackCategories.map {
+                    (NSExpression(forConstantValue: $0.key), NSExpression(forConstantValue: UIColor(paint($0))))
+                }),
+                default: NSExpression(forConstantValue: UIColor(paint(.unknown)))
+            )
         }
 
         private func registerImages(_ style: MLNStyle) {
@@ -552,6 +603,20 @@ struct EventMap: UIViewRepresentable {
             updateBeams(map)
         }
 
+        func updatePlaces(_ map: MLNMapView) {
+            guard styleReady, let source = map.style?.source(withIdentifier: ringSourceID) as? MLNShapeSource else { return }
+            let open = parent.openPlace?.id
+            let key = "\(open ?? "")#" + parent.places.map(\.id).joined(separator: ",")
+            guard key != placesKey else { return }
+            placesKey = key
+            source.shape = MLNShapeCollectionFeature(shapes: parent.places.map { card in
+                let feature = MLNPointFeature()
+                feature.coordinate = CLLocationCoordinate2D(latitude: card.place.latitude, longitude: card.place.longitude)
+                feature.attributes = ["id": card.id, "cat": card.genre.key, "open": card.id == open]
+                return feature
+            })
+        }
+
         /// Квадрат 16 м навколо мітки: оновлюється разом з мітками, тож «йде зараз» свіже на кожне оновлення мапи.
         /// Стовпи видно лише в нахилі: пласка мапа подій не перебирає, а нахил перераховує їх сам (`syncPitch`).
         private func updateBeams(_ map: MLNMapView) {
@@ -583,26 +648,39 @@ struct EventMap: UIViewRepresentable {
             return pins
         }
 
+        /// Спершу точно під пальцем, потім довкола: інакше мітка перехоплювала б дотик до кільця поруч із нею.
         @objc func handleTap(_ gesture: UITapGestureRecognizer) {
             guard let map = gesture.view as? MLNMapView, map.style != nil else { return }
-            let location = gesture.location(in: map)
-            let target = CGRect(x: location.x - 26, y: location.y - 26, width: 52, height: 52)
-            let pins = map.visibleFeatures(in: target, styleLayerIdentifiers: [pinLayerID])
-            if !pins.isEmpty {
-                let ids = pins.flatMap { eventIDs(of: $0) }
-                if !ids.isEmpty { parent.selectedStack(ids); return }
+            let point = gesture.location(in: map)
+            let around = CGRect(x: point.x, y: point.y, width: 0, height: 0).insetBy(dx: -tapReach, dy: -tapReach)
+            if hit(map, point, { map.visibleFeatures(at: point, styleLayerIdentifiers: [$0]) }) { return }
+            _ = hit(map, point) { map.visibleFeatures(in: around, styleLayerIdentifiers: [$0]) }
+        }
+
+        /// Пін, потім кластер, потім кільце місця.
+        private func hit(_ map: MLNMapView, _ point: CGPoint, _ find: (String) -> [any MLNFeature]) -> Bool {
+            let ids = find(pinLayerID).flatMap { eventIDs(of: $0) }
+            if !ids.isEmpty { parent.selectedStack(ids); return true }
+            guard let cluster = find(clusterLayerID).first as? MLNPointFeatureCluster,
+                  let source = map.style?.source(withIdentifier: eventSourceID) as? MLNShapeSource else {
+                func distance(_ ring: any MLNFeature) -> CGFloat {
+                    let at = map.convert(ring.coordinate, toPointTo: map)
+                    return hypot(at.x - point.x, at.y - point.y)
+                }
+                guard let ring = find(ringLayerID).min(by: { distance($0) < distance($1) }),
+                      let id = ring.attribute(forKey: "id") as? String else { return false }
+                parent.selectedPlace(id)
+                return true
             }
-            let clusters = map.visibleFeatures(in: target, styleLayerIdentifiers: [clusterLayerID])
-            guard let cluster = clusters.first as? MLNPointFeatureCluster,
-                  let source = map.style?.source(withIdentifier: eventSourceID) as? MLNShapeSource else { return }
             let zoom = source.zoomLevel(forExpanding: cluster)
 
             if zoom <= map.zoomLevel + 0.1 || zoom > 19 {
                 let ids = source.leaves(of: cluster, offset: 0, limit: clusterLeafLimit)
                     .flatMap { eventIDs(of: $0) }
-                if !ids.isEmpty { parent.selectedStack(ids); return }
+                if !ids.isEmpty { parent.selectedStack(ids); return true }
             }
             map.setCenter(cluster.coordinate, zoomLevel: min(19, zoom > 0 ? zoom : map.zoomLevel + 2), animated: true)
+            return true
         }
 
         private func eventIDs(of feature: MLNFeature) -> [String] {

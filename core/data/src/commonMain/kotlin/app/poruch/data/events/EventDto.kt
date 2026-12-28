@@ -32,6 +32,7 @@ import app.poruch.domain.Offer
 import app.poruch.domain.Membership
 import app.poruch.domain.PendingMeet
 import app.poruch.domain.Place
+import app.poruch.domain.PlaceCard
 import app.poruch.domain.Curfew
 import app.poruch.domain.EventSafety
 import app.poruch.domain.Shelter
@@ -341,6 +342,30 @@ internal data class PlaceDto(
     val upcoming: Int = 0
 ) {
     fun domain() = Place(id, name, city, address, latitude, longitude, upcoming)
+}
+
+@Serializable
+internal data class PlaceCardDto(
+    val id: String,
+    val name: String,
+    val address: String? = null,
+    val latitude: Double,
+    val longitude: Double,
+    val upcoming: Int = 0,
+    val genre: String,
+    val kind: String,
+    val about: String,
+    val now: String? = null,
+    val price: String? = null,
+    val hours: String? = null,
+    val link: String? = null,
+    val phone: String? = null,
+    @SerialName("checked_at") val checkedAt: String
+) {
+    fun domain(city: String) = PlaceCard(
+        Place(id, name, city, address.orEmpty(), latitude, longitude, upcoming),
+        EventCategory.fromKey(genre), kind, about, now, price, hours, link, phone, checkedAt
+    )
 }
 
 @Serializable

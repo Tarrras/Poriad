@@ -173,6 +173,33 @@ struct PlaceRow: View {
     }
 }
 
+struct PlaceCardRow: View {
+    let card: PlaceCard
+    var distance: String?
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: Space.md) {
+                PoruchIcon(glyph: categoryGlyph(card.genre), size: 20).foregroundStyle(paintInk(card.genre))
+                    .frame(width: 40, height: 40)
+                    .background(paint(card.genre), in: RoundedRectangle(cornerRadius: Corner.xs, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(card.place.name).font(PoruchFont.brandTitle3).kerning(-0.1).foregroundStyle(Palette.ink).lineLimit(2)
+                    Text([distance, card.kind, card.price].compactMap { $0 }.joined(separator: " · "))
+                        .font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary).lineLimit(2)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, Space.lg).padding(.vertical, Space.md)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle(pressedScale: 1))
+        .accessibilityElement(children: .combine)
+    }
+}
+
 struct GroupLabel: View {
     let title: String
     var actionLabel: String?
@@ -192,13 +219,20 @@ struct GroupLabel: View {
 struct PlacesGroup: View {
     let places: [Place]
     var withCity = false
+    /// Місця, куди можна прийти без події, — першими.
+    var cards: [PlaceCard] = []
+    var openCard: (PlaceCard) -> Void = { _ in }
     let open: (Place) -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             GroupLabel(title: Copy.search_places_group)
             GroupedRows {
-                ForEach(Array(places.enumerated()), id: \.element.id) { position, place in
+                ForEach(Array(cards.enumerated()), id: \.element.id) { position, card in
                     if position > 0 { Divider().overlay(Palette.hairline).padding(.leading, Space.lg + 40 + Space.md) }
+                    PlaceCardRow(card: card) { openCard(card) }
+                }
+                ForEach(Array(places.enumerated()), id: \.element.id) { position, place in
+                    if position + cards.count > 0 { Divider().overlay(Palette.hairline).padding(.leading, Space.lg + 40 + Space.md) }
                     PlaceRow(place: place, withCity: withCity) { open(place) }
                 }
             }

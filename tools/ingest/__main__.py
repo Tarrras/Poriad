@@ -44,7 +44,8 @@ def _may_retire(source, items, counters) -> tuple[bool, str]:
     підстраховує запобіжник на частку в самому SQL (`emit.RETIRE_MAX_SHARE`).
     """
     # Кінотеатри: розклад усіх залів міста на весь горизонт; межу дає `_crawl_until`.
-    if source.adapter != "jsonld" and not source.adapter.startswith("cinema:"):
+    # Файл «Місць» — теж повний список: подія, яку завдання з нього прибрало, скасована або перенесена.
+    if source.adapter != "jsonld" and not source.adapter.startswith("cinema:") and source.slug != "places":
         return False, "адаптер читає вибірку, а не весь список"
     if source.detail_path:
         return False, "картки читаються вибірково"

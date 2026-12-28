@@ -3,9 +3,12 @@ import datetime as dt
 import json
 import pathlib
 import tempfile
+import types
 import unittest
 
-from . import radar
+from . import pipeline, place_cards, radar
+from .__main__ import _may_retire
+from .sources import by_slug, enabled_sources
 
 
 class RadarTests(unittest.TestCase):
@@ -127,6 +130,52 @@ class RadarTests(unittest.TestCase):
         pathlib.Path(f.name).unlink()
         assert report["skipped"] == {"ON_PROD": 1, "DUPLICATE": 3}, report
         assert sorted(r["url"].split("/")[-2] for r in raw) == ["bar", "bar", "party", "quiz", "quiz"], raw
+
+    def test_a_venue_event_lands_on_its_card(self):
+        """Картка показує події свого майданчика: точка події має бути точкою картки, навіть коли назву знає довідник."""
+        event = {"title": "Концерт хору", "starts_at": "2026-12-27T14:00", "ends_at": None, "price": "вхід вільний",
+                 "category": "music", "url": "https://museum.example/concert", "description": "Опис."}
+        card = {"ref": "D2", "name": "Музей", "address": "вул. Грецька, 7", "latitude": 46.47, "longitude": 30.74, "events": [event]}
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
+            json.dump([card, {**card, "ref": "D3", "off": True}], f, ensure_ascii=False)
+        raw, report = radar.collect(f.name, "Одеса", dt.datetime(2026, 12, 26, tzinfo=dt.timezone.utc))
+        pathlib.Path(f.name).unlink()
+        assert [(r["name"], r["startDate"], r["offers"]["price"]) for r in raw] == [("Концерт хору", "2026-12-27T14:00", "0")], raw
+        assert report["skipped"] == {}, report
+        other = types.SimpleNamespace(match=lambda name: {"lat": 46.4, "lon": 30.7, "ref": "x", "how": "osm", "confidence": 0.9})
+        item = pipeline._build(raw[0], by_slug("places"), "Одеса", other, dt.datetime(2026, 12, 26, tzinfo=dt.timezone.utc))
+        assert (item.latitude, item.longitude, item.venue_name) == (46.47, 30.74, "Музей"), item
+
+    def test_the_daily_import_leaves_places_to_their_own_task(self):
+        """CI обходить афіші; події місць пише завдання через `--source places`, і лише воно знімає прибране з файлу."""
+        assert "places" not in {s.slug for s in enabled_sources()}
+        source, items = by_slug("places"), [object()] * 10
+        assert source.enabled, "вимкнене джерело база не пише (emit.events_sql)"
+        assert _may_retire(source, items, {}) == (True, "")
+        assert not _may_retire(source, items, {"error": "база недоступна"})[0]
+        assert not _may_retire(by_slug("instagram"), items, {})[0]
+
+    def test_an_event_in_another_building_stands_there(self):
+        card = {"ref": "D15", "name": "Музей", "address": "вул. Гаванна, 4", "latitude": 46.48, "longitude": 30.73, "events": [
+            {"title": "Магія Різдва", "starts_at": "2026-12-24T11:00", "url": "https://m.example/a",
+             "point": {"lat": 46.49, "lon": 30.74, "name": "Степова Україна", "street": "вул. Ланжеронівська, 24-а"}}]}
+        (draft,) = place_cards.drafts([card])["events"].values()
+        assert draft["point"]["street"] == "вул. Ланжеронівська, 24-а", draft
+
+    def test_exhibitions_that_run_reach_the_import(self):
+        """Дві виставки, відкриті в одну хвилину, — не дубль; почались давно й тривають понад 90 днів — не минуле й не «постійна пропозиція»."""
+        run = {"starts_at": "2026-08-28T12:00", "ends_at": "2027-02-28T18:00", "price": None, "category": "art", "description": "Опис.", "image": "https://m.example/a.jpg"}
+        card = {"ref": "X", "name": "Музей", "address": "вул. Грецька, 7", "latitude": 46.47, "longitude": 30.74, "events": [
+            {**run, "title": "Виставка «Знайомі хвилі»", "url": "https://m.example/a"}, {**run, "title": "Виставка «Ненадійний оповідач»", "url": "https://m.example/b"},
+            {**run, "title": "Закрита", "url": "https://m.example/c", "ends_at": "2026-12-01T18:00"}]}
+        now = dt.datetime(2026, 12, 27, tzinfo=dt.timezone.utc)
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
+            json.dump([card], f, ensure_ascii=False)
+        raw, report = radar.collect(f.name, "Одеса", now)
+        pathlib.Path(f.name).unlink()
+        assert (len(raw), report["skipped"], raw[0]["image"]) == (2, {"PAST": 1}, "https://m.example/a.jpg"), (raw, report)
+        counters = {"rejected": 0, "reasons": {}, "withdrawals": []}
+        assert len(pipeline._build_items(raw, by_slug("places"), "Одеса", None, now, None, counters)) == 2, counters
 
 
 if __name__ == "__main__":

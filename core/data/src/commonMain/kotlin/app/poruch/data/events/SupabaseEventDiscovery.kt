@@ -188,6 +188,12 @@ internal class SupabaseEventDiscovery(
             .also { PoruchLog.d("discovery") { "${it.size} districts in $city" } }
     }
 
+    override suspend fun placeCards(city: String): List<PlaceCard> {
+        val response = readIfPresent("place_cards", buildJsonObject { put("p_city", city) }) ?: return emptyList()
+        return withContext(compute) { rpc.json.decodeFromJsonElement<List<PlaceCardDto>>(response).map { it.domain(city) } }
+            .also { PoruchLog.d("discovery") { "${it.size} place cards in $city" } }
+    }
+
     override fun clearPrivateCache() { cache.clearPrivate() }
 
     /** Null — на сервері нема функції [name] (`PGRST202`): prod ще без міграції. */
