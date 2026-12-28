@@ -1634,13 +1634,15 @@ class PagedListingTest(unittest.TestCase):
             + "</script>" for n in names)
         return blocks + "".join(f'<a href="/uk?page={n}">{n}</a>' for n in range(2, last + 1))
 
-    def read(self, pages):
+    def read(self, pages, first=None):
         source = types.SimpleNamespace(crawl_delay=0)
-        first, counters = pages[1], {"fetched": 1}
+        first, counters = first or pages[1], {"fetched": 1}
         events = extract.events_from_html(first)
 
         def get(url, delay=0):
-            body = pages.get(int(url.rsplit("=", 1)[1]))
+            body = pages.get(int(url.rsplit("=", 1)[1]) if "=" in url else 1)
+            if isinstance(body, list):                       # черга відповідей на ту саму адресу
+                body = body.pop(0) if len(body) > 1 else body[0]
             return types.SimpleNamespace(status=200 if body else 500, body=body)
 
         with patch.object(pipeline, "get", get):
@@ -1664,6 +1666,22 @@ class PagedListingTest(unittest.TestCase):
                            ({1: self.page(full[:36], 2), 2: self.page(full[36:], 2)}, True)]:
             names, counters = self.read(pages)
             self.assertEqual((sorted(names), _may_retire(source, names, counters)[0]), (sorted(full), may))
+
+    def test_whole_listing_with_a_link_to_itself_is_reread(self):
+        # Харків 2026-12-28: `?page=2` віддав усю афішу з посиланням `?page=2`, і обхід зняв 43 живі сеанси.
+        from .__main__ import _may_retire
+        source, names = by_slug("internet_bilet"), [f"n{i}" for i in range(50)]
+        whole, first, second = self.page(names[:40], 2), self.page(names[:36], 2), self.page(names[36:], 2)
+        for pages, got, may in [({1: first, 2: whole}, 40, False),               # так і не віддав свою сторінку
+                                ({1: first, 2: [whole, second]}, 50, True),
+                                ({1: first, 2: [whole, None]}, 40, False)]:      # повтор упав: прочитане лишається
+            found, counters = self.read(pages)
+            self.assertEqual((len(found), _may_retire(source, found, counters)[0]), (got, may))
+
+    def test_whole_first_page_is_reread_too(self):
+        names = [f"n{i}" for i in range(50)]
+        found, counters = self.read({1: self.page(names[:36], 2), 2: self.page(names[36:], 2)}, self.page(names[:40]))
+        self.assertEqual((len(found), counters["pages"], counters["list_partial"]), (50, 2, False))
 
     def test_unread_page_is_partial_coverage(self):
         names, counters = self.read({1: self.page("a", 3), 3: self.page("c", 3)})
