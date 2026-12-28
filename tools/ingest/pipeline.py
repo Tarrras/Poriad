@@ -202,6 +202,27 @@ def _jsonld_listing(source: Source, city: str, now: dt.datetime, counters: dict,
 
 LIST_PAGES = 40
 LIST_PAGE_SIZE = 36
+# Суцільні — до 45% відповідей (виміряно 2026-12-28): з трьома спробами в 3 містах із 4 якась сторінка лишалась
+# суцільною. Зайвих запитів мало: у середньому менш ніж дві спроби на сторінку.
+LIST_PAGE_TRIES = 6
+
+
+def _list_page(source: Source, url: str, counters: dict, tries: int = LIST_PAGE_TRIES) -> tuple[list[dict], str]:
+    """Сторінка списку; суцільну афішу замість неї перечитуємо. Ознака — розмір, а не брак посилань `?page=`:
+    суцільна відповідь на `?page=3` має посилання на саму себе (Харків 2026-12-28: так зняло 43 живі сеанси)."""
+    found, body = [], ""
+    for _ in range(tries):
+        page = get(url, delay=source.crawl_delay)
+        events = extract.events_from_html(page.body) if page.status == 200 and page.body else []
+        if not events:
+            if found:
+                break                            # збій повтору не відбирає вже прочитане
+            raise ValueError(f"HTTP {page.status}, подій 0")
+        counters["fetched"] += 1
+        found, body = events, page.body
+        if len(found) <= LIST_PAGE_SIZE:
+            break
+    return found, body
 
 
 def _read_pages(source: Source, url: str, body: str, raw_events: list[dict], counters: dict) -> None:
@@ -209,33 +230,39 @@ def _read_pages(source: Source, url: str, body: str, raw_events: list[dict], cou
     афішу, то 36 карток із пагінацією, а сторінка поза межею — знову першу. Тому номери беремо з посилань, а не до
     першої сторінки без нового: вона нічого не доводить. Непрочитана сторінка — часткове покриття, без зняття зниклих."""
     seen = {(str(r.get("url") or ""), str(r.get("startDate") or "")) for r in raw_events if isinstance(r, dict)}
-    last, number = extract.last_page(body), 1
-    counters["pages"] = 1
-    # Суцільна відповідь ховає сеанси, які є в посторінковій (Харків 2026-12-22: 13, без ціни чи із закритим
-    # продажем, не скасовані). Відсутність у ній не доводить скасування: `__main__._may_retire`.
-    counters["list_partial"] = last == 1 and len(raw_events) > LIST_PAGE_SIZE
-    while number < min(last, LIST_PAGES):
-        number += 1
-        try:
-            page = get(f"{url}?page={number}", delay=source.crawl_delay)
-            found = extract.events_from_html(page.body) if page.status == 200 and page.body else []
-            if not found:
-                raise ValueError(f"HTTP {page.status}, подій 0")
-        except (PermissionError, OSError, ValueError) as exc:
-            counters.setdefault("detail_errors", []).append(f"сторінка {number}: {exc}")
-            counters["error"] = "PARTIAL_DETAILS"
-            continue
-        counters["fetched"] += 1
-        counters["pages"] += 1
-        here = extract.last_page(page.body)
-        # На останній сторінці теж є посилання на попередні, тож відповідь без жодного — суцільна.
-        counters["list_partial"] |= here == 1 and len(found) > LIST_PAGE_SIZE
-        last = max(last, here)
+
+    def add(found: list[dict]) -> None:
         for raw in found:
             key = (str(raw.get("url") or ""), str(raw.get("startDate") or "")) if isinstance(raw, dict) else None
             if key and key not in seen:
                 seen.add(key)
                 raw_events.append(raw)
+
+    counters["pages"] = 1
+    whole = len(raw_events) > LIST_PAGE_SIZE
+    if whole:
+        try:
+            found, body = _list_page(source, url, counters, LIST_PAGE_TRIES - 1)
+            whole = len(found) > LIST_PAGE_SIZE
+            add(found)
+        except (PermissionError, OSError, ValueError):
+            pass                                 # перша відповідь уже є, лише суцільна
+    last, number = extract.last_page(body), 1
+    # Суцільна відповідь ховає сеанси, які є в посторінковій (Харків 2026-12-22: 13, без ціни чи із закритим
+    # продажем, не скасовані). Відсутність у ній не доводить скасування: `__main__._may_retire`.
+    counters["list_partial"] = whole
+    while number < min(last, LIST_PAGES):
+        number += 1
+        try:
+            found, body = _list_page(source, f"{url}?page={number}", counters)
+        except (PermissionError, OSError, ValueError) as exc:
+            counters.setdefault("detail_errors", []).append(f"сторінка {number}: {exc}")
+            counters["error"] = "PARTIAL_DETAILS"
+            continue
+        counters["pages"] += 1
+        counters["list_partial"] |= len(found) > LIST_PAGE_SIZE
+        last = max(last, extract.last_page(body))
+        add(found)
     if last > LIST_PAGES:
         counters.setdefault("detail_errors", []).append(f"PAGE_LIMIT: {last} сторінок")
         counters["error"] = "PARTIAL_DETAILS"
