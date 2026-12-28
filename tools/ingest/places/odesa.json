@@ -265,7 +265,8 @@
    "Сторінки цін на сайті й у бронюванні без дати, перевірено 27.12.2026.",
    "Не сказано, чи дають скельні туфлі напрокат і скільки коштує заняття з тренером.",
    "Турніри є тільки на PADO, це стороння платформа. Кількість зайнятих місць там змінюється."
-  ]
+  ],
+  "searched_at": "2026-12-28"
  },
  {
   "id": "c3188cec-8aa6-54de-b41f-bb5c3312780f",
@@ -1918,7 +1919,8 @@
   },
   "todo": [
    "Сторінка «Діти в місті» від 9.12 дає 400 грн у будні й вечірні години. Плакати ковзанки від 20–25 грудня новіші, взято їх."
-  ]
+  ],
+  "searched_at": "2026-12-28"
  },
  {
   "id": "8b1340f0-2afb-5b00-bc06-baee93c848bf",
@@ -1978,6 +1980,20 @@
       "quote": "навчання дітей з 3-х років"
      }
     ]
+   },
+   {
+    "text": "26 і 27 грудня тут показували новорічне льодове шоу «По хвилях часу» до 50-річчя школи.",
+    "proof": [
+     {
+      "url": "https://www.instagram.com/p/DhVYxtwpRMQ/",
+      "quote": "Новорічне льодове шоу «По хвилях часу»"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhVYxtwpRMQ/",
+      "quote": "Нашій школі — 50 років"
+     }
+    ],
+    "until": "2027-01-31"
    }
   ],
   "price": "200 грн за сеанс, ковзани в ціні",
@@ -2039,8 +2055,9 @@
    }
   },
   "todo": [
-   "Чи будуть масові катання 1–3 січня, не написано."
-  ]
+   "Чи будуть масові катання 1–3 січня, не написано (Instagram, 28.12.2026)."
+  ],
+  "searched_at": "2026-12-28"
  },
  {
   "id": "f072a7d2-7e8b-5f52-8bc6-a8136711f479",
@@ -2656,6 +2673,21 @@
       "quote": "Запис для груп обовʼязковий"
      }
     ]
+   },
+   {
+    "text": "31 грудня та 1 січня музей вихідний, в інші дні працює за звичайним графіком.",
+    "proof": [
+     {
+      "url": "https://www.instagram.com/p/DhX-iTWNCQ8/",
+      "quote": "31 грудня та 1 січня - вихідні"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhX-iTWNCQ8/",
+      "quote": "В інші дні працюємо за звичайним графіком"
+     }
+    ],
+    "until": "2027-01-01",
+    "now": true
    }
   ],
   "price": "вхід 400 грн, пільговий 350 грн, дітям до 3 років безкоштовно",
@@ -2670,171 +2702,323 @@
   "events": [
    {
     "title": "Новорічні свята в Музеї науки",
-    "starts_at": "2026-12-29T14:00",
-    "ends_at": "2026-12-29T17:00",
-    "price": "1000 грн з дитини",
+    "starts_at": "2026-12-29T15:00",
+    "ends_at": null,
+    "price": "500 грн",
     "category": "kids",
-    "description": "Година з аніматорами, челенджі на різдвяній локації та наукове шоу, решту часу досліджують експонати. Програма триває 3 години. Батьки купують вхідний квиток окремо, бронювання обов'язкове.",
-    "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
+    "description": "Різдвяні челенджі, новорічне наукове шоу та інтерактивні експонати, які можна чіпати самому. Початок о 15:00.",
+    "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+    "image": "https://www.mn.od.ua/wp-content/uploads/2026/12/novorichni-sviata-muzei-nauky-odesa-banner-v2.jpg",
     "proof": [
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Програма буде проходити з 24.12 по 04.01 о 14:00"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "з 25 грудня до 10 січня"
      },
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Вартість участі: 1000 грн / дитина"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "о 15:00 щодня, крім 31 грудня та 1 січня"
      },
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Батьки: оплачують вхідний квиток окремо"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "лише за 500 грн"
      },
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Тривалість: 3 години"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "Веселі різдвяні челенджі"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "Захопливе новорічне наукове шоу"
      }
-    ],
-    "image": "https://www.mn.od.ua/wp-content/uploads/2026/12/novorichni-sviata-muzei-nauky-odesa-banner-v2.jpg"
+    ]
    },
    {
     "title": "Новорічні свята в Музеї науки",
-    "starts_at": "2026-12-30T14:00",
-    "ends_at": "2026-12-30T17:00",
-    "price": "1000 грн з дитини",
+    "starts_at": "2026-12-30T15:00",
+    "ends_at": null,
+    "price": "500 грн",
     "category": "kids",
-    "description": "Година з аніматорами, челенджі на різдвяній локації та наукове шоу, решту часу досліджують експонати. Програма триває 3 години. Батьки купують вхідний квиток окремо, бронювання обов'язкове.",
-    "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
+    "description": "Різдвяні челенджі, новорічне наукове шоу та інтерактивні експонати, які можна чіпати самому. Початок о 15:00.",
+    "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+    "image": "https://www.mn.od.ua/wp-content/uploads/2026/12/novorichni-sviata-muzei-nauky-odesa-banner-v2.jpg",
     "proof": [
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Програма буде проходити з 24.12 по 04.01 о 14:00"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "з 25 грудня до 10 січня"
      },
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Вартість участі: 1000 грн / дитина"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "о 15:00 щодня, крім 31 грудня та 1 січня"
      },
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Батьки: оплачують вхідний квиток окремо"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "лише за 500 грн"
      },
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Тривалість: 3 години"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "Веселі різдвяні челенджі"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "Захопливе новорічне наукове шоу"
      }
-    ],
-    "image": "https://www.mn.od.ua/wp-content/uploads/2026/12/novorichni-sviata-muzei-nauky-odesa-banner-v2.jpg"
+    ]
    },
    {
     "title": "Новорічні свята в Музеї науки",
-    "starts_at": "2026-12-31T14:00",
-    "ends_at": "2026-12-31T17:00",
-    "price": "1000 грн з дитини",
+    "starts_at": "2027-01-02T15:00",
+    "ends_at": null,
+    "price": "500 грн",
     "category": "kids",
-    "description": "Година з аніматорами, челенджі на різдвяній локації та наукове шоу, решту часу досліджують експонати. Програма триває 3 години. Батьки купують вхідний квиток окремо, бронювання обов'язкове.",
-    "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
+    "description": "Різдвяні челенджі, новорічне наукове шоу та інтерактивні експонати, які можна чіпати самому. Початок о 15:00.",
+    "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+    "image": "https://www.mn.od.ua/wp-content/uploads/2026/12/novorichni-sviata-muzei-nauky-odesa-banner-v2.jpg",
     "proof": [
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Програма буде проходити з 24.12 по 04.01 о 14:00"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "з 25 грудня до 10 січня"
      },
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Вартість участі: 1000 грн / дитина"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "о 15:00 щодня, крім 31 грудня та 1 січня"
      },
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Батьки: оплачують вхідний квиток окремо"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "лише за 500 грн"
      },
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Тривалість: 3 години"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "Веселі різдвяні челенджі"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "Захопливе новорічне наукове шоу"
      }
-    ],
-    "image": "https://www.mn.od.ua/wp-content/uploads/2026/12/novorichni-sviata-muzei-nauky-odesa-banner-v2.jpg"
+    ]
    },
    {
     "title": "Новорічні свята в Музеї науки",
-    "starts_at": "2027-01-01T14:00",
-    "ends_at": "2027-01-01T17:00",
-    "price": "1000 грн з дитини",
+    "starts_at": "2027-01-03T15:00",
+    "ends_at": null,
+    "price": "500 грн",
     "category": "kids",
-    "description": "Година з аніматорами, челенджі на різдвяній локації та наукове шоу, решту часу досліджують експонати. Програма триває 3 години. Батьки купують вхідний квиток окремо, бронювання обов'язкове.",
-    "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
+    "description": "Різдвяні челенджі, новорічне наукове шоу та інтерактивні експонати, які можна чіпати самому. Початок о 15:00.",
+    "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+    "image": "https://www.mn.od.ua/wp-content/uploads/2026/12/novorichni-sviata-muzei-nauky-odesa-banner-v2.jpg",
     "proof": [
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Програма буде проходити з 24.12 по 04.01 о 14:00"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "з 25 грудня до 10 січня"
      },
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Вартість участі: 1000 грн / дитина"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "о 15:00 щодня, крім 31 грудня та 1 січня"
      },
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Батьки: оплачують вхідний квиток окремо"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "лише за 500 грн"
      },
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Тривалість: 3 години"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "Веселі різдвяні челенджі"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "Захопливе новорічне наукове шоу"
      }
-    ],
-    "image": "https://www.mn.od.ua/wp-content/uploads/2026/12/novorichni-sviata-muzei-nauky-odesa-banner-v2.jpg"
+    ]
    },
    {
     "title": "Новорічні свята в Музеї науки",
-    "starts_at": "2027-01-02T14:00",
-    "ends_at": "2027-01-02T17:00",
-    "price": "1000 грн з дитини",
+    "starts_at": "2027-01-05T15:00",
+    "ends_at": null,
+    "price": "500 грн",
     "category": "kids",
-    "description": "Година з аніматорами, челенджі на різдвяній локації та наукове шоу, решту часу досліджують експонати. Програма триває 3 години. Батьки купують вхідний квиток окремо, бронювання обов'язкове.",
-    "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
+    "description": "Різдвяні челенджі, новорічне наукове шоу та інтерактивні експонати, які можна чіпати самому. Початок о 15:00.",
+    "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+    "image": "https://www.mn.od.ua/wp-content/uploads/2026/12/novorichni-sviata-muzei-nauky-odesa-banner-v2.jpg",
     "proof": [
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Програма буде проходити з 24.12 по 04.01 о 14:00"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "з 25 грудня до 10 січня"
      },
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Вартість участі: 1000 грн / дитина"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "о 15:00 щодня, крім 31 грудня та 1 січня"
      },
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Батьки: оплачують вхідний квиток окремо"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "лише за 500 грн"
      },
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Тривалість: 3 години"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "Веселі різдвяні челенджі"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "Захопливе новорічне наукове шоу"
      }
-    ],
-    "image": "https://www.mn.od.ua/wp-content/uploads/2026/12/novorichni-sviata-muzei-nauky-odesa-banner-v2.jpg"
+    ]
    },
    {
     "title": "Новорічні свята в Музеї науки",
-    "starts_at": "2027-01-03T14:00",
-    "ends_at": "2027-01-03T17:00",
-    "price": "1000 грн з дитини",
+    "starts_at": "2027-01-06T15:00",
+    "ends_at": null,
+    "price": "500 грн",
     "category": "kids",
-    "description": "Година з аніматорами, челенджі на різдвяній локації та наукове шоу, решту часу досліджують експонати. Програма триває 3 години. Батьки купують вхідний квиток окремо, бронювання обов'язкове.",
-    "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
+    "description": "Різдвяні челенджі, новорічне наукове шоу та інтерактивні експонати, які можна чіпати самому. Початок о 15:00.",
+    "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+    "image": "https://www.mn.od.ua/wp-content/uploads/2026/12/novorichni-sviata-muzei-nauky-odesa-banner-v2.jpg",
     "proof": [
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Програма буде проходити з 24.12 по 04.01 о 14:00"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "з 25 грудня до 10 січня"
      },
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Вартість участі: 1000 грн / дитина"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "о 15:00 щодня, крім 31 грудня та 1 січня"
      },
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Батьки: оплачують вхідний квиток окремо"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "лише за 500 грн"
      },
      {
-      "url": "https://www.mn.od.ua/novorichni-sviata-muzei-nauky-odesa/",
-      "quote": "Тривалість: 3 години"
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "Веселі різдвяні челенджі"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "Захопливе новорічне наукове шоу"
      }
-    ],
-    "image": "https://www.mn.od.ua/wp-content/uploads/2026/12/novorichni-sviata-muzei-nauky-odesa-banner-v2.jpg"
+    ]
+   },
+   {
+    "title": "Новорічні свята в Музеї науки",
+    "starts_at": "2027-01-07T15:00",
+    "ends_at": null,
+    "price": "500 грн",
+    "category": "kids",
+    "description": "Різдвяні челенджі, новорічне наукове шоу та інтерактивні експонати, які можна чіпати самому. Початок о 15:00.",
+    "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+    "image": "https://www.mn.od.ua/wp-content/uploads/2026/12/novorichni-sviata-muzei-nauky-odesa-banner-v2.jpg",
+    "proof": [
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "з 25 грудня до 10 січня"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "о 15:00 щодня, крім 31 грудня та 1 січня"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "лише за 500 грн"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "Веселі різдвяні челенджі"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "Захопливе новорічне наукове шоу"
+     }
+    ]
+   },
+   {
+    "title": "Новорічні свята в Музеї науки",
+    "starts_at": "2027-01-08T15:00",
+    "ends_at": null,
+    "price": "500 грн",
+    "category": "kids",
+    "description": "Різдвяні челенджі, новорічне наукове шоу та інтерактивні експонати, які можна чіпати самому. Початок о 15:00.",
+    "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+    "image": "https://www.mn.od.ua/wp-content/uploads/2026/12/novorichni-sviata-muzei-nauky-odesa-banner-v2.jpg",
+    "proof": [
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "з 25 грудня до 10 січня"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "о 15:00 щодня, крім 31 грудня та 1 січня"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "лише за 500 грн"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "Веселі різдвяні челенджі"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "Захопливе новорічне наукове шоу"
+     }
+    ]
+   },
+   {
+    "title": "Новорічні свята в Музеї науки",
+    "starts_at": "2027-01-09T15:00",
+    "ends_at": null,
+    "price": "500 грн",
+    "category": "kids",
+    "description": "Різдвяні челенджі, новорічне наукове шоу та інтерактивні експонати, які можна чіпати самому. Початок о 15:00.",
+    "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+    "image": "https://www.mn.od.ua/wp-content/uploads/2026/12/novorichni-sviata-muzei-nauky-odesa-banner-v2.jpg",
+    "proof": [
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "з 25 грудня до 10 січня"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "о 15:00 щодня, крім 31 грудня та 1 січня"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "лише за 500 грн"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "Веселі різдвяні челенджі"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "Захопливе новорічне наукове шоу"
+     }
+    ]
+   },
+   {
+    "title": "Новорічні свята в Музеї науки",
+    "starts_at": "2027-01-10T15:00",
+    "ends_at": null,
+    "price": "500 грн",
+    "category": "kids",
+    "description": "Різдвяні челенджі, новорічне наукове шоу та інтерактивні експонати, які можна чіпати самому. Початок о 15:00.",
+    "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+    "image": "https://www.mn.od.ua/wp-content/uploads/2026/12/novorichni-sviata-muzei-nauky-odesa-banner-v2.jpg",
+    "proof": [
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "з 25 грудня до 10 січня"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "о 15:00 щодня, крім 31 грудня та 1 січня"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "лише за 500 грн"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "Веселі різдвяні челенджі"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhYAWSVt7Zy/",
+      "quote": "Захопливе новорічне наукове шоу"
+     }
+    ]
    }
   ],
   "proof": {
@@ -2883,14 +3067,15 @@
    }
   },
   "todo": [
-   "Понеділок вихідний, а новорічна програма заявлена «з 24.12 по 04.01» без винятків: понеділок 28.12 у події не внесено, 04.01 (теж понеділок) внесено, бо сторінка називає його останнім днем. Варто перепитати, як і роботу 31.12 та 01.01",
    "Розкладу Тесла-шоу й хімічних дослідів по годинах на сайті нема, квитки продають на касі",
    "Укриття: на головній «-1 поверх», на сторінці контактів «-2 поверх»",
    "На головній лишився старий рядок «Вхід + екскурсія 300 грн», він не сходиться з цінами 400 + 150 грн",
    "Квест «Петля часу» у шапці сторінки має 15–20 хвилин, унизу «2 години». Чи працює він у грудні, окремо не написано",
    "Стороння сторінка funtime.com.ua дає старі ціни 250 і 350 грн, їх не взято",
-   "4 січня понеділок: за графіком музей зачинений, а сторінка свят обіцяє програму. Подію не ставимо."
-  ]
+   "Новорічна програма: сайт дає 14:00, 1000 грн з дитини, 24.12–04.01, а новіший допис в Instagram від 25.12 дає 15:00, 500 грн, 25.12–10.01. Узято допис. Чи це одна програма, чи дві, музей не пояснює.",
+   "Понеділок 4 січня не внесено: допис обіцяє програму щодня, але графік свят каже, що музей працює як завжди, а понеділок вихідний."
+  ],
+  "searched_at": "2026-12-28"
  },
  {
   "id": "7b11ddf0-42b3-54bc-930c-24d805f318f4",
@@ -4114,9 +4299,41 @@
   "address": "вул. Ланжеронівська, 5",
   "latitude": 46.484472,
   "longitude": 30.743436,
-  "checked_at": "2026-12-25",
+  "checked_at": "2026-12-28",
   "until": null,
-  "events": [],
+  "events": [
+   {
+    "title": "Мафія: останній ігровий вечір року",
+    "starts_at": "2026-12-30T18:00",
+    "ends_at": "2026-12-30T23:00",
+    "price": "250 грн",
+    "category": "games",
+    "description": "Клуб кличе всіх охочих зіграти в мафію. Вечір веде пані Pokhilyanka, склад гравців у коментарях у Telegram.",
+    "url": "https://t.me/MafClubOdessa/5441",
+    "proof": [
+     {
+      "url": "https://t.me/s/mafclubodessa",
+      "quote": "🗓 30.12.2026 🕖 з 18:00 до 23:00"
+     },
+     {
+      "url": "https://t.me/s/mafclubodessa",
+      "quote": "Вартість вечора – 250 грн"
+     },
+     {
+      "url": "https://t.me/s/mafclubodessa",
+      "quote": "Чекаємо всіх охочих вже у середу"
+     },
+     {
+      "url": "https://t.me/s/mafclubodessa",
+      "quote": "Ведуча вечора – пані POKHILYANKA"
+     },
+     {
+      "url": "https://t.me/s/mafclubodessa",
+      "quote": "Склад гравців у коментарях"
+     }
+    ]
+   }
+  ],
   "proof": {
    "address": {
     "url": "https://t.me/s/mafclubodessa?before=5400"
@@ -4126,7 +4343,7 @@
    },
    "checked_at": {
     "url": "https://t.me/s/mafclubodessa",
-    "date": "2026-12-25"
+    "date": "2026-12-28"
    },
    "price": {
     "url": "https://t.me/s/mafclubodessa",
@@ -4154,11 +4371,12 @@
    }
   },
   "todo": [
-   "Станом на 27.12.2026 після вечірки 26 грудня нових вечорів не анонсовано, тому подій нема",
+   "Після вечора 30 грудня нових дат ще не анонсовано (Telegram, 28.12.2026).",
    "На сайті й у шапці каналу досі стара адреса Жуковського, 6 і старий розклад (пн, ср, чт, сб), свіжі анонси кажуть Ланжеронівська, 5",
    "Сторінки сайту без дати (© 2023): чи набирають зараз у школу мафії та скільки вона коштує, не сказано",
    "Мінімальний вік, поверх і вхід на Ланжеронівській, укриття не вказані"
-  ]
+  ],
+  "searched_at": "2026-12-28"
  },
  {
   "id": "dfff000c-3953-5009-bc99-5b096c6d589e",
@@ -6784,7 +7002,8 @@
    "На головній сторінці музей працює до 17:30, а в анонсах виставок до 17:00. Головна сторінка без дати.",
    "Про майстер-класи музей пише вже після них, дат наперед нема.",
    "Унизу головної сторінки згадано старі експозиції («Стара Одеса», Друга світова). У списку тих, що працюють, їх нема, тому в опис вони не потрапили.",
-   "Нових подій з датою й часом після 28 грудня не оголошено."
+   "Нових подій з датою й часом після 28 грудня не оголошено.",
+   "Фотовиставка «Імена, що не зникають в тиші» йшла з 9 до 28 грудня, сьогодні останній день, тому в події не внесено. Перевірено всі анонси з жовтня."
   ],
   "searched_at": "2026-12-28"
  },
@@ -7067,8 +7286,9 @@
    }
   },
   "todo": [
-   "Програми після 31 грудня ще не оголошено."
-  ]
+   "Програми після 31 грудня ще не оголошено (Instagram, 28.12.2026)."
+  ],
+  "searched_at": "2026-12-28"
  },
  {
   "id": "3c7d6284-665f-57e7-a1cd-ac1ffb29ae1f",
@@ -7284,9 +7504,10 @@
    }
   },
   "todo": [
-   "Анонсів подій після 27 грудня 2026 року на сайті ще немає (перевірено 27.12: новини, концерти, лекції, тематичні вечори, виставки, анонси).",
+   "Анонсів подій після 27 грудня 2026 року на сайті ще немає (перевірено 28.12: новини, концерти, лекції, тематичні вечори, виставки, анонси).",
    "Години у святкові дні музей радить уточнювати телефоном."
-  ]
+  ],
+  "searched_at": "2026-12-28"
  },
  {
   "id": "a58e56f4-cf8a-5a88-a502-64703ab906a4",
@@ -7533,13 +7754,13 @@
   "address": "вул. Польська, 20",
   "latitude": 46.478782,
   "longitude": 30.744097,
-  "checked_at": "2026-12-23",
-  "until": "2027-01-14",
+  "checked_at": "2026-12-26",
+  "until": "2027-01-17",
   "events": [
    {
     "title": "Виставка «Різдвяна палітра краю»",
     "starts_at": "2026-12-22T14:00",
-    "ends_at": "2027-01-14T16:00",
+    "ends_at": "2027-01-17T16:00",
     "price": "вхід вільний",
     "category": "art",
     "description": "Витинанки, розпис, кераміка й маски майстрів Одещини, різдвяний стіл із кутею й дідухом, звичаї різних громад краю. Відкрито пн–пт з 10:00 до 16:00.",
@@ -7549,10 +7770,6 @@
      {
       "url": "https://informer.od.ua/news/vystavka-rizdvyana-palitra-krayu-narodne-mystetstvo-odeshhyny-u-peredchutti-rizdva/",
       "quote": "22 грудня о 14:00"
-     },
-     {
-      "url": "https://informer.od.ua/news/vystavka-rizdvyana-palitra-krayu-narodne-mystetstvo-odeshhyny-u-peredchutti-rizdva/",
-      "quote": "працює з 22 грудня 2026 року до 14 січня 2027 року"
      },
      {
       "url": "https://informer.od.ua/news/vystavka-rizdvyana-palitra-krayu-narodne-mystetstvo-odeshhyny-u-peredchutti-rizdva/",
@@ -7585,6 +7802,14 @@
      {
       "url": "https://ukrinform.ua/rubric-regions/4198207-v-odesi-vidkrilasa-vistavka-prisvacena-rizdvanim-tradiciam-pivdna-ukraini.html",
       "quote": "традиція молдавського колядування Мошу"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhScA7lCN3P/",
+      "quote": "Виставка триватиме до 17 січня"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhSm5NaIQyj/",
+      "quote": "Виставка триватиме до 17 січня"
      }
     ]
    }
@@ -7594,8 +7819,8 @@
     "url": "https://informer.od.ua/news/vystavka-rizdvyana-palitra-krayu-narodne-mystetstvo-odeshhyny-u-peredchutti-rizdva/"
    },
    "checked_at": {
-    "url": "https://ukrinform.ua/rubric-regions/4198207-v-odesi-vidkrilasa-vistavka-prisvacena-rizdvanim-tradiciam-pivdna-ukraini.html",
-    "date": "2026-12-23"
+    "url": "https://www.instagram.com/p/DhaJmopCDJk/",
+    "date": "2026-12-26"
    },
    "price": {
     "url": "https://informer.od.ua/news/vystavka-rizdvyana-palitra-krayu-narodne-mystetstvo-odeshhyny-u-peredchutti-rizdva/",
@@ -7619,11 +7844,13 @@
    }
   },
   "todo": [
-   "Власного сайту не знайдено, тільки сторінка у Facebook. Увесь опис із новин informer.od.ua та ukrinform.ua.",
-   "Що буде після 14 січня, ніде не сказано, анонсів на січень і лютий 2027 року немає.",
+   "Сайт центру oocuk.com.ua 28.12.2026 не відкрився (помилка сертифіката). Свіже є у Facebook та Instagram (oocuk_odesa).",
+   "Кінець «Різдвяної палітри краю»: анонс від 19 грудня називав 14 січня, два дописи після відкриття (23 грудня) кажуть 17 січня. Узято новіше. 16 і 17 січня вихідні, тож останній робочий день, мабуть, 15 січня.",
+   "Анонсів після виставки 28.12.2026 нема ні в Instagram, ні у Facebook.",
    "Години відомі для виставки. Коли працює сам центр, гуртки й майстерні, не сказано.",
    "Не сказано, чи працює виставка 31 грудня та 1 січня. Телефону для відвідувачів немає."
-  ]
+  ],
+  "searched_at": "2026-12-28"
  },
  {
   "id": "c63b6291-879a-58c8-8873-cf8fbf3d5a08",
@@ -7860,33 +8087,6 @@
   "until": null,
   "events": [
    {
-    "title": "Презентація книги Ігоря Стамбола «Іван і Юрій Липи»",
-    "starts_at": "2026-12-28T15:00",
-    "ends_at": null,
-    "price": null,
-    "category": "kids",
-    "description": "Історик Ігор Стамбол розповість, як писав для юних читачів книгу про Івана та Юрія Лип, батька й сина. Чекають дітей, батьків і вчителів. Відділ соціокультурної діяльності, перший поверх.",
-    "url": "https://biblioteka.od.ua/prezentatsiya-knygy-igorya-stambola-ivan-i-yurij-lypy/",
-    "proof": [
-     {
-      "url": "https://biblioteka.od.ua/prezentatsiya-knygy-igorya-stambola-ivan-i-yurij-lypy/",
-      "quote": "28 грудня 2026 року о 15:00 в Одеській ОУНБ імені М. С. Грушевського"
-     },
-     {
-      "url": "https://biblioteka.od.ua/prezentatsiya-knygy-igorya-stambola-ivan-i-yurij-lypy/",
-      "quote": "автор книги, історик Ігор Стамбол, розповість про роботу над виданням"
-     },
-     {
-      "url": "https://biblioteka.od.ua/prezentatsiya-knygy-igorya-stambola-ivan-i-yurij-lypy/",
-      "quote": "Чекаємо юних читачів, батьків, педагогів"
-     },
-     {
-      "url": "https://biblioteka.od.ua/prezentatsiya-knygy-igorya-stambola-ivan-i-yurij-lypy/",
-      "quote": "відділ соціокультурної діяльності, 1-й поверх"
-     }
-    ]
-   },
-   {
     "title": "Український розмовний клуб",
     "starts_at": "2026-12-29T13:00",
     "ends_at": null,
@@ -7946,9 +8146,9 @@
    "Дат клубу на січень ще нема, останнє заняття в афіші 29 грудня.",
    "Як проходять зустрічі, розповідає лише інтерв’ю «Одеського життя» за вересень 2023 року. Сайт бібліотеки дає тільки назву, дату й час.",
    "У 2023 році починали о 13:30, у грудні 2026 року в афіші стоїть 13:00. Узято новіше.",
-   "Не сказано, у якій кімнаті збирається клуб, скільки триває зустріч і чи треба записуватися.",
-   "Для презентації 28 грудня умови входу не вказані, є лише реєстрація зі знижкою на книгу."
-  ]
+   "Не сказано, у якій кімнаті збирається клуб, скільки триває зустріч і чи треба записуватися."
+  ],
+  "searched_at": "2026-12-28"
  },
  {
   "id": "d4699e48-ad38-5bac-ad64-c579dcd07312",
@@ -9068,6 +9268,52 @@
       "quote": "В разі повітряної тривоги маємо безпечний простір під музеєм в залі «Жовті Велетні»"
      }
     ]
+   },
+   {
+    "text": "31 грудня музей працює до 15:00, 1 січня вихідний.",
+    "proof": [
+     {
+      "url": "https://www.instagram.com/p/DhVBwEKIZ8M/",
+      "quote": "31.12 — працюємо до 15:00"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhVBwEKIZ8M/",
+      "quote": "01.01 — вихідний"
+     }
+    ],
+    "until": "2027-01-01",
+    "now": true
+   },
+   {
+    "text": "До 8 січня музей набирає людей від 16 років на безкоштовний курс графіки: лекції й практика з монотипії, ліногравюри та сухої голки, наприкінці виставка робіт. Заявку подають онлайн, досвід не потрібен.",
+    "proof": [
+     {
+      "url": "https://www.instagram.com/p/Dhai7TNoyiR/",
+      "quote": "безкоштовний курс «Зимова лабораторія графіки»"
+     },
+     {
+      "url": "https://www.instagram.com/p/Dhai7TNoyiR/",
+      "quote": "віком від 16 років"
+     },
+     {
+      "url": "https://www.instagram.com/p/Dhai7TNoyiR/",
+      "quote": "до 8 січня 2027 року"
+     },
+     {
+      "url": "https://www.instagram.com/p/Dhai7TNoyiR/",
+      "quote": "експериментувати з монотипією, ліногравюрою та сухою голкою"
+     },
+     {
+      "url": "https://www.instagram.com/p/Dhai7TNoyiR/",
+      "quote": "Підсумком навчання стане виставка створених вами робіт"
+     },
+     {
+      "url": "https://www.instagram.com/p/Dhai7TNoyiR/",
+      "quote": "Чи потрібний досвід роботи з графікою? Ні!"
+     }
+    ],
+    "until": "2027-01-08",
+    "now": true
    }
   ],
   "price": "вхід 200 грн, пільговий 100 грн, до 7 років безкоштовно; збірна екскурсія 200 грн",
@@ -9077,7 +9323,7 @@
   "address": "вул. Софіївська, 5а",
   "latitude": 46.49317,
   "longitude": 30.728469,
-  "checked_at": "2026-12-24",
+  "checked_at": "2026-12-26",
   "until": null,
   "events": [
    {
@@ -9155,8 +9401,8 @@
     "url": "https://ofam.ua/visit"
    },
    "checked_at": {
-    "url": "https://www.instagram.com/onfam_ua/",
-    "date": "2026-12-24"
+    "url": "https://www.instagram.com/p/Dhai7TNoyiR/",
+    "date": "2026-12-26"
    },
    "price": {
     "url": "https://tickets.ofam.ua/tickets",
@@ -9205,7 +9451,7 @@
    "Екскурсії виставкою Стуса в касі є лише до 27 грудня, січневих дат ще немає.",
    "У підвалі сайту стоять інші години (ср–чт до 18:00, пт–нд до 19:00). Узято блок «Візит», його підтверджує новина від 12.12.2026.",
    "«Поміж предметів» сайт досі показує серед поточних, але на її сторінці дата закриття 29.11.2026, тому в опис не взято.",
-   "Не сказано, чи входить вхідний квиток у ціну екскурсії і як музей працює 31 грудня та 1 січня.",
+   "Не сказано, чи входить вхідний квиток у ціну екскурсії.",
    "З третіх сайтів: години й екскурсії виставкою Стуса (culturemeter.od.ua), перформанс 26 грудня (informer.od.ua, анонс)."
   ],
   "searched_at": "2026-12-28"
