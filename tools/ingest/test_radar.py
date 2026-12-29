@@ -131,6 +131,26 @@ class RadarTests(unittest.TestCase):
         assert report["skipped"] == {"ON_PROD": 1, "DUPLICATE": 3}, report
         assert sorted(r["url"].split("/")[-2] for r in raw) == ["bar", "bar", "party", "quiz", "quiz"], raw
 
+    def test_two_events_of_one_post_need_two_keys(self):
+        """29.12: київське «Винне казино» перезаписало львівську дегустацію — той самий пост і час, один source_uid."""
+        post = "https://www.instagram.com/p/DhgG7kCjNWJ/"
+        kyiv = {"title": "Винне казино", "post": post, "day": "2027-01-07", "starts_at": "2027-01-07T19:00", "review": None}
+        lviv = {**kyiv, "title": "Новинки з полиці Шампані"}
+
+        def clashes(other, today="2026-12-29"):
+            return radar.key_clashes({"a/X": kyiv, "lviv.json: a/X": other}, today)
+        assert clashes(lviv) == {"lviv.json: a/X": "a/X"}
+        assert clashes({**lviv, "review": "ok"}) == {"lviv.json: a/X": "a/X"}
+        assert clashes({**lviv, "post": post + "?img_index=2"}) == {}
+        assert clashes({**lviv, "starts_at": "2027-01-07T20:00"}) == {}
+        assert clashes({**lviv, "review": "помилка: нема адреси"}) == {}
+        assert clashes(lviv, today="2027-01-08") == {}, "минулі в імпорт не йдуть"
+        assert radar.key_clashes({"a/bio": {**kyiv, "starts_at": None}, "a/bio#2": {**lviv, "starts_at": None}}, "2026-12-29") == {}
+        # Порада з validate.py справді дає інший ключ, а голий пост лишається з тим самим.
+        start = dt.datetime(2027, 1, 7, 17, tzinfo=dt.timezone.utc)
+        assert pipeline.occurrence_uid(post, start) == post + "#poruch-start=2027-01-07T17:00:00+00:00"
+        assert pipeline.occurrence_uid(post + "?img_index=2", start) != pipeline.occurrence_uid(post, start)
+
     def test_a_venue_event_lands_on_its_card(self):
         """Картка показує події свого майданчика: точка події має бути точкою картки, навіть коли назву знає довідник."""
         event = {"title": "Концерт хору", "starts_at": "2026-12-27T14:00", "ends_at": None, "price": "вхід вільний",

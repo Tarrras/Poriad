@@ -132,6 +132,21 @@ def duplicates(events: dict, accounts: dict, city: str) -> dict[str, str]:
     return out
 
 
+def key_clashes(events: dict, today: str) -> dict[str, str]:
+    """Ключ чернетки -> ключ ранішої з тим самим постом і часом: в імпорті в них один `source_uid`, і одна
+    перезаписала б іншу. Самі ключі не розводимо: залежали б від сусідніх чернеток, а зміна ключа вже поставленої
+    події дає дубль на prod і губить учасників."""
+    seen, out = {}, {}
+    for key, event in events.items():
+        if (not event.get("starts_at") or str(event.get("review") or "").startswith("помилка")
+                or max(str(event.get("day") or ""), str(event.get("ends_at") or "")[:10]) < today):
+            continue
+        first = seen.setdefault((event.get("post"), event["starts_at"]), key)
+        if first != key:
+            out[key] = first
+    return out
+
+
 def prod_matches(events: dict, rows: list[dict], city: str) -> dict[str, str]:
     """Ключ чернетки -> назва тієї самої події на prod. `rows`: title, starts_at (місцевий YYYY-MM-DDTHH:MM),
     address, urls. Подію, яку імпорт уже поставив із цього самого поста, дублем не вважаємо."""
