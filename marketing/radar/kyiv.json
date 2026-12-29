@@ -1,6 +1,6 @@
 {
  "city": "Київ",
- "updated": "2026-12-28",
+ "updated": "2026-12-29",
  "threads_match": "київ|киев|kyiv|kiev",
  "media_query": "site:suspilne.media/kyiv куди піти",
  "demand": {
@@ -95,7 +95,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DhAVhO3oDC7",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-29"
   },
   "q4u_kyiv": {
    "net": "ig",
@@ -114,7 +114,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
    "last_event_post": "Dg7DCbKoTSq",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-29"
   },
   "quiztime.kyiv": {
    "net": "ig",
@@ -133,7 +133,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
    "last_event_post": "DhY01NnHANK",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-29"
   },
   "geekach_center": {
    "net": "ig",
@@ -152,7 +152,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
    "last_event_post": "DhVv8syiLIy",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-29"
   },
   "cbgames_kyiv": {
    "net": "ig",
@@ -172,7 +172,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DgneOq7uLpY",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-29"
   },
   "book_gossips": {
    "net": "ig",
@@ -191,7 +191,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
    "last_event_post": "DhGS1WljYNp",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-29"
   },
   "thekyivhills": {
    "net": "ig",
@@ -248,8 +248,8 @@
    "source": "google: \"Київ\" \"настільні ігри\": Кульгава Лисиця - клуб настільних ігор та мафії, кав'ярня",
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
-   "last_event_post": "DhVv-dAI_HC",
-   "events_checked": "2026-12-27"
+   "last_event_post": "DhaO_u3oAV6",
+   "events_checked": "2026-12-29"
   },
   "igromag_club": {
    "net": "ig",
@@ -459,8 +459,8 @@
    "source": "google: \"Київ\" джем OR \"жива музика\" бар: 32 Jazz Club / Old Fashioned Bar · Kyiv",
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
-   "last_event_post": "DhVAQADuzAA",
-   "events_checked": "2026-12-26"
+   "last_event_post": "Dhf7_XoOur9",
+   "events_checked": "2026-12-29"
   },
   "speed_dating_kiev_tetatet": {
    "net": "ig",
@@ -499,8 +499,8 @@
    "source": "google: site:instagram.com Київ «події тижня»: «Події тижня. Квитки на події за посиланням в шапці»",
    "first_seen": "2026-12-20",
    "checked": "2026-12-20",
-   "last_event_post": "DhaTW29jT_z",
-   "events_checked": "2026-12-27"
+   "last_event_post": "DhfBfBXjVbP",
+   "events_checked": "2026-12-29"
   },
   "guanyin_cha": {
    "net": "ig",
@@ -518,8 +518,8 @@
    "source": "google 20.12 (ніша, food): \"Одеса\" чайна церемонія — збіг з київським постом",
    "first_seen": "2026-12-20",
    "checked": "2026-12-21",
-   "last_event_post": "DhQMV5piGjh",
-   "events_checked": "2026-12-27"
+   "last_event_post": "DhhhwWWMqrT",
+   "events_checked": "2026-12-29"
   },
   "underwu.vinyl": {
    "net": "ig",
@@ -537,8 +537,8 @@
    "source": "радар Львова 21.12 (google щоп'ятниці): вініл-бар UnderWu, Велика Васильківська 44а, 14.2K; пт–нд 13–22, квартирники («Блакитні Бегемотики» 20.11 джаз, 26.12 різдвяний благодійний, Dg7ull4SYXP)",
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
-   "last_event_post": "DhXLLLfsBZo",
-   "events_checked": "2026-12-26"
+   "last_event_post": "DhfR7Nus_zH",
+   "events_checked": "2026-12-29"
   },
   "steppe.ukraine": {
    "net": "ig",
@@ -557,8 +557,8 @@
    "source": "google (Одеса бранч) 21.12: ресторан «Степ», Мазепи 6; концерти при свічках 18–19.12 19:00 (DhDVrgJI-5q), бранч вихідного, висвітлення «Події»",
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
-   "last_event_post": "DhVEyOgiMHV",
-   "events_checked": "2026-12-26"
+   "last_event_post": "DhV4k6Io2Z-",
+   "events_checked": "2026-12-29"
   },
   "fainowine.kyiv": {
    "net": "ig",
@@ -577,7 +577,7 @@
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
    "last_event_post": "DhQywVsAMNh",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-29"
   },
   "fainoquiz": {
    "net": "ig",
@@ -617,7 +617,7 @@
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
    "last_event_post": "DgmkFfbRlDk",
-   "events_checked": "2026-12-26"
+   "events_checked": "2026-12-29"
   },
   "kyivcode": {
    "net": "ig",
@@ -635,8 +635,8 @@
    "source": "google (gap tours: пішохідна екскурсія) 21.12: пішохідні екскурсії 2,5 год, 400–450 грн; 5 і 27.12 о 12:00",
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
-   "last_event_post": "DhVNGiRMLN5",
-   "events_checked": "2026-12-26"
+   "last_event_post": "DhgDTB2s_m9",
+   "events_checked": "2026-12-29"
   },
   "sabotage.wine": {
    "net": "ig",
@@ -654,8 +654,8 @@
    "source": "сайт sabotage.wine/events 20.12 (ніша, food): дегустації натурального вина, 27.12 18:30 Jura, Межигірська 82, 2850 грн",
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
-   "events_checked": "2026-12-26",
-   "last_event_post": "DhXu0gpo6kp"
+   "events_checked": "2026-12-29",
+   "last_event_post": "DhdGltyIyCy"
   },
   "reborn_kyiv": {
    "net": "ig",
@@ -674,7 +674,7 @@
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
    "last_event_post": "DgxlgutNjIm",
-   "events_checked": "2026-12-26"
+   "events_checked": "2026-12-29"
   },
   "badboyliquorstore": {
    "net": "ig",
@@ -693,7 +693,7 @@
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
    "last_event_post": "DhSAtKasGtq",
-   "events_checked": "2026-12-26"
+   "events_checked": "2026-12-29"
   },
   "chefs.tbl": {
    "net": "ig",
@@ -2351,6 +2351,40 @@
    "contact_url": null,
    "on_prod": false,
    "extracted": "2026-12-28",
+   "review": null
+  },
+  "underwu.vinyl/Dhc2zFWsjCa": {
+   "account": "underwu.vinyl",
+   "post": "https://www.instagram.com/p/Dhc2zFWsjCa/",
+   "title": "Євген Хмара презентує платівку «Різдвяні історії»",
+   "day": "2026-12-29",
+   "starts_at": "2026-12-29T18:00",
+   "ends_at": null,
+   "place": "UnderWu, вул. Велика Васильківська, 44а",
+   "price": "вхід вільний",
+   "category": "music",
+   "description": "Зустріч із композитором і піаністом Євгеном Хмарою у вініл-барі: його різдвяна музика тепер на платівці. Місця просять забронювати заздалегідь у Direct або телефоном.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-29",
+   "review": null
+  },
+  "kyivcode/DhgDTB2s_m9": {
+   "account": "kyivcode",
+   "post": "https://www.instagram.com/p/DhgDTB2s_m9/",
+   "title": "Екскурсія «Андріївська гора та таємниці Андріївської церкви»",
+   "day": "2026-12-30",
+   "starts_at": "2026-12-30T12:00",
+   "ends_at": null,
+   "place": "Пам’ятник Голохвастову і Проні Прокопівні, ріг Десятинної вул. та Андріївського узвозу",
+   "price": "250 грн, пільгові 150–200 грн",
+   "category": "tours",
+   "description": "Соціальна екскурсія з Аллою Бондаренко: Андріївська гора, оглядовий майданчик і церква зсередини. Для пенсіонерів, дітей, УБД і ВПО дешевше. Запис у Direct або телефоном.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-29",
    "review": null
   }
  }

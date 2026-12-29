@@ -1,6 +1,6 @@
 {
  "city": "Львів",
- "updated": "2026-12-28",
+ "updated": "2026-12-29",
  "threads_match": "львів|львов|lviv",
  "media_query": "site:suspilne.media/lviv куди піти",
  "demand": {
@@ -248,7 +248,7 @@
    "source": "google: \"Львів\" квіз: Найатмосферніший квіз Львова",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-26",
+   "events_checked": "2026-12-29",
    "last_event_post": "DhBMdG_tvcQ"
   },
   "playlist_lviv": {
@@ -267,7 +267,7 @@
    "source": "google: \"Львів\" квіз: Квіз | Львів",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-26",
+   "events_checked": "2026-12-29",
    "last_event_post": "DgkffwWCLuw"
   },
   "smarttime_quiz": {
@@ -286,7 +286,7 @@
    "source": "google: \"Львів\" квіз: SmartTime (pub_quiz) Lviv",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-26",
+   "events_checked": "2026-12-29",
    "last_event_post": "DhPwcNVjZE8"
   },
   "svitovaseriia_lviv": {
@@ -324,7 +324,7 @@
    "source": "google: \"Львів\" мафія: Мафія Львів | Пограти в Мафію",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-26",
+   "events_checked": "2026-12-29",
    "last_event_post": "DhTFR7mhlgp"
   },
   "blackberrymafia": {
@@ -344,7 +344,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "Dg7IxiCCCND",
-   "events_checked": "2026-12-26"
+   "events_checked": "2026-12-29"
   },
   "tysovka.lviv": {
    "net": "ig",
@@ -364,7 +364,7 @@
    "source": "threads: відповіді (anastasiia_yaneva 03.11, olena_makarenko78 11.11)",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-26",
+   "events_checked": "2026-12-29",
    "last_event_post": "DgK14zaNRTs"
   },
   "kabanos_lviv": {
@@ -405,7 +405,7 @@
    "checked": "2026-12-21",
    "note": "сумнів: пауза до лютого (біо «Повернемось у лютому»), останній пост 28.10 — після 26.01 стане dead, якщо не повернуться",
    "last_event_post": "DhSWomBlbuu",
-   "events_checked": "2026-12-26"
+   "events_checked": "2026-12-29"
   },
   "probig.club": {
    "net": "ig",
@@ -482,7 +482,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DhXbbChAHTH",
-   "events_checked": "2026-12-26"
+   "events_checked": "2026-12-29"
   },
   "stargorodlviv": {
    "kind": "venue",
@@ -578,7 +578,7 @@
    "source": "google: \"Львів\" \"книжковий клуб\": Книжковий клуб «Нісенітниці»",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-26",
+   "events_checked": "2026-12-29",
    "last_event_post": "Df49EMeIqgC"
   },
   "iryna_hubarenko": {
@@ -871,8 +871,8 @@
    "source": "google: \"Львів\" мафія: MadMafia Lviv",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-26",
-   "last_event_post": "DhBRiZrCKV-"
+   "events_checked": "2026-12-29",
+   "last_event_post": "DheCD3wK_aa"
   },
   "miracline_bookclub": {
    "net": "ig",
@@ -890,7 +890,7 @@
    "source": "google: \"Львів\" \"книжковий клуб\": «затишний книжковий клуб, Львів | Вінниця»",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-26",
+   "events_checked": "2026-12-29",
    "last_event_post": "Dgu-u1wRkce"
   },
   "mediateka_lviv": {
@@ -970,7 +970,7 @@
    "source": "google: \"Львів\" \"біговий клуб\": Біговий клуб Ultra",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-26",
+   "events_checked": "2026-12-29",
    "last_event_post": "DgiG3UUAFWp"
   },
   "svitlo.standup": {
@@ -1008,8 +1008,8 @@
    "source": "@knyharnia_ye.lviv 25.11: «Перший український манґа клуб», зустріч у книгарні «Є»",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-26",
-   "last_event_post": "Dg9w5aLEcIT"
+   "events_checked": "2026-12-29",
+   "last_event_post": "Dhf9m8WxtXY"
   },
   "english.ruslana": {
    "net": "ig",
@@ -1379,7 +1379,7 @@
    "last_post": "2026-12-15",
    "priority": "B",
    "last_event_post": "Dg-29peonJV",
-   "events_checked": "2026-12-26"
+   "events_checked": "2026-12-29"
   },
   "networking_lviv": {
    "net": "ig",
@@ -1398,7 +1398,7 @@
    "last_post": "2026-12-01",
    "priority": "B",
    "last_event_post": "DgaaPaciC5k",
-   "events_checked": "2026-12-26"
+   "events_checked": "2026-12-29"
   },
   "turtle.bookclub": {
    "net": "ig",
@@ -1438,8 +1438,8 @@
    "followers": 4563,
    "last_post": "2026-12-23",
    "priority": "B",
-   "last_event_post": "DhSubZpMew1",
-   "events_checked": "2026-12-24"
+   "last_event_post": "Dhdk465xmhl",
+   "events_checked": "2026-12-29"
   },
   "kuratrpg": {
    "net": "ig",
@@ -1480,7 +1480,7 @@
    "last_post": "2026-12-19",
    "priority": "B",
    "last_event_post": "DhXkv1VMHTT",
-   "events_checked": "2026-12-26"
+   "events_checked": "2026-12-29"
   },
   "gomazpan": {
    "net": "ig",
@@ -1518,8 +1518,8 @@
    "followers": 7455,
    "last_post": "2026-12-23",
    "priority": "B",
-   "last_event_post": "DhTEmuUsJcr",
-   "events_checked": "2026-12-24"
+   "last_event_post": "Dhf8PSfASY7",
+   "events_checked": "2026-12-29"
   },
   "kinoklub.lviv": {
    "net": "ig",
@@ -1538,7 +1538,7 @@
    "last_post": "2026-12-13",
    "priority": "B",
    "last_event_post": "Dg5kX9hDRyW",
-   "events_checked": "2026-12-26"
+   "events_checked": "2026-12-29"
   },
   "juliana_shomonka": {
    "net": "ig",
@@ -1578,8 +1578,8 @@
    "followers": 6771,
    "last_post": "2026-12-20",
    "priority": "B",
-   "last_event_post": "DhXYp52AVKw",
-   "events_checked": "2026-12-26"
+   "last_event_post": "DhaVFCDgI0r",
+   "events_checked": "2026-12-29"
   },
   "runforfun_ua": {
    "net": "ig",
@@ -1636,8 +1636,8 @@
    "source": "теги turtle.bookclub і @midnght_bookclub_lviv 21.12: «Життя», площа Ринок 32 — місце книжкових зустрічей (17.12 «Клуб вечірніх історій», постери 10.12, 24.11)",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
-   "last_event_post": "DhK4pn0tp80"
+   "events_checked": "2026-12-29",
+   "last_event_post": "DhVeLguKCkB"
   },
   "selyam.lviv": {
    "net": "ig",
@@ -1656,8 +1656,8 @@
    "source": "google 24.12 (заклади): \"pop-up вечеря\"",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
-   "last_event_post": "DhCp6MXRHv3"
+   "events_checked": "2026-12-29",
+   "last_event_post": "DhN6WkQI67h"
   },
   "spiro.pasta.bar": {
    "net": "ig",
@@ -1675,7 +1675,7 @@
    "source": "google 20.12 (ніша, київська черга): гастровечеря",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
+   "events_checked": "2026-12-29",
    "last_event_post": "DhK8yHtBg3q"
   },
   "laluce.lviv": {
@@ -1694,8 +1694,8 @@
    "source": "google: \"Львів\" \"дегустація вина\": дегустація шампані з Іваном Бачуріним (22.05); одна група з @zwin.lviv, @shoco.bakery, @dailydose.lviv",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
-   "last_event_post": "DgmePVaKJ19"
+   "events_checked": "2026-12-29",
+   "last_event_post": "Dhc-XK5tM1T"
   },
   "lvivarnia": {
    "net": "ig",
@@ -1715,7 +1715,7 @@
    "source": "google 24.12 (заклади): кіновечір",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
+   "events_checked": "2026-12-29",
    "last_event_post": "DhOBvfTINug"
   },
   "lepetit.restaurant.lviv": {
@@ -1734,7 +1734,7 @@
    "source": "google 24.12 (заклади): \"винний вечір\"",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
+   "events_checked": "2026-12-29",
    "last_event_post": "DhQg0wlgRHJ"
   },
   "heech.restaurant": {
@@ -1753,7 +1753,7 @@
    "source": "google 20.12 (ніша, food): гастровечеря з @bigwines.bigart",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
+   "events_checked": "2026-12-29",
    "last_event_post": "DgzfjdzIAF0"
   },
   "senses.chef.table": {
@@ -1772,7 +1772,7 @@
    "source": "google 24.12 (заклади): \"chef's table\"",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
+   "events_checked": "2026-12-29",
    "last_event_post": "DhFk6pQxcfu"
   },
   "gastrobureau.lviv": {
@@ -1791,8 +1791,8 @@
    "source": "google 20.12 (ніша, food): гастровечеря «Україна. Код нації» (reel Dgz3G73AFIy) — раніше no_open_events, перевірити ще раз",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
-   "last_event_post": "Dgz3G73AFIy"
+   "events_checked": "2026-12-29",
+   "last_event_post": "DhhlPdDAniW"
   },
   "pizzeria_osteria_": {
    "net": "ig",
@@ -1810,7 +1810,7 @@
    "source": "google 24.12 (заклади): \"дегустаційний вечір\"",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
+   "events_checked": "2026-12-29",
    "last_event_post": "Dg0GJCDIYpj",
    "note": "сумнів: село за 10 км від Львова; чи беремо передмістя на мапу Львова"
   }
@@ -3185,6 +3185,57 @@
    "contact_url": null,
    "on_prod": false,
    "extracted": "2026-12-28",
+   "review": null
+  },
+  "laluce.lviv/Dha18nzoOZg": {
+   "account": "laluce.lviv",
+   "post": "https://www.instagram.com/p/Dha18nzoOZg/",
+   "title": "Вечір alla Mafia в La Luce",
+   "day": "2027-01-03",
+   "starts_at": "2027-01-03T17:00",
+   "ends_at": null,
+   "place": "La Luce, вул. Академіка Підстригача, 1",
+   "price": "вхід вільний",
+   "category": "food",
+   "description": "Тематичний вечір у стилі італійської мафії в ресторані італійської кухні. Вхід вільний, але місць за столами небагато, тож про своє краще подбати заздалегідь телефоном.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-29",
+   "review": null
+  },
+  "madmafiia/DheCD3wK_aa": {
+   "account": "madmafiia",
+   "post": "https://www.instagram.com/p/DheCD3wK_aa/",
+   "title": "Мафія в MadMafia: перша гра 2027 року",
+   "day": "2027-01-02",
+   "starts_at": "2027-01-02T16:00",
+   "ends_at": null,
+   "place": null,
+   "price": null,
+   "category": "games",
+   "description": "Перша гра року у клубі MadMafia: «Балаган», весела версія мафії для нових знайомств. Щоб потрапити за стіл, треба написати клубу в Direct, там же підкажуть адресу.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-29",
+   "review": null
+  },
+  "lviv.library/DhffBU5s2je": {
+   "account": "lviv.library",
+   "post": "https://www.instagram.com/p/DhffBU5s2je/",
+   "title": "Літературно-музична зустріч «Магія зимових свят»",
+   "day": "2026-12-30",
+   "starts_at": "2026-12-30T15:00",
+   "ends_at": null,
+   "place": "Бібліотека-філія № 25, просп. Червоної Калини, 58",
+   "price": null,
+   "category": "social",
+   "description": "Святкова зустріч у бібліотеці на Сихові з літературою й музикою за участі Любові Шевчук. Подія з тижневої програми муніципальних бібліотек, цікава і дітям, і дорослим.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-29",
    "review": null
   }
  }

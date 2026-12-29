@@ -84,7 +84,7 @@
   }
  },
  "city": "Одеса",
- "updated": "2026-12-28",
+ "updated": "2026-12-29",
  "accounts": {
   "mainstream.jazz.club": {
    "net": "ig",
@@ -267,7 +267,7 @@
    "cadence": "weekly",
    "signup": "direct",
    "evidence": "біо @odesa.mafia: щонеділі гра в @maman.rest; у стрічці ресторану — фестиваль котлет, власних анонсів ігор нема",
-   "events_checked": "2026-12-26",
+   "events_checked": "2026-12-29",
    "last_event_post": "DhX4eSJNN8H"
   },
   "sad.bozhestvennoi_kavy": {
@@ -349,7 +349,7 @@
    "evidence": "https://www.instagram.com/p/DgKQRXMxhMq/ — 12.12 18:00 сольний стендап Івана Голованенка в клубі «Вирій», Пасаж, від 350 грн",
    "last_event_post": "DhdDywBxzHa",
    "consent": "2026-11-30: відповіли на лист — дозволили самим додавати їхні події з Instagram",
-   "events_checked": "2026-12-28"
+   "events_checked": "2026-12-29"
   },
   "048standup": {
    "net": "ig",
@@ -462,8 +462,8 @@
    "cadence": "weekly",
    "signup": "walk-in",
    "evidence": "біо: «Ігротеки… 14-22.00 ВТ-ПТ»; https://www.instagram.com/p/DfxgKf-DTvO/ — 17.11 звіт про ігровий вечір (7 Чудес, Магічні битви)",
-   "events_checked": "2026-12-26",
-   "last_event_post": "DgvHtVHDSa_"
+   "events_checked": "2026-12-29",
+   "last_event_post": "Dha2r2hNHw5"
   },
   "odesaspeaking": {
    "net": "ig",
@@ -500,7 +500,7 @@
    "cadence": "monthly",
    "signup": "direct",
    "evidence": "біо: «Книжкові зустрічі | Offline | щомісяця | Одеса»; https://www.instagram.com/p/Dff4fFpCY3f/ — 8.11 книга місяця",
-   "events_checked": "2026-12-26",
+   "events_checked": "2026-12-29",
    "last_event_post": "DhOMaPUC21Z"
   },
   "she.book.club": {
@@ -737,7 +737,7 @@
    "cadence": "monthly",
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/DgpA8mvCI4T/ — результати різдвяного МК з живопису 06.12, запис у Direct",
-   "events_checked": "2026-12-28"
+   "events_checked": "2026-12-29"
   },
   "tilesne_odesa": {
    "net": "ig",
@@ -755,7 +755,7 @@
    ],
    "cadence": "weekly",
    "signup": "unknown",
-   "events_checked": "2026-12-26",
+   "events_checked": "2026-12-29",
    "last_event_post": "DhVK7w3BiKT"
   },
   "amalgamaevents": {
@@ -934,7 +934,7 @@
     "talk_club",
     "lecture"
    ],
-   "events_checked": "2026-12-28"
+   "events_checked": "2026-12-29"
   },
   "ryba_lab": {
    "net": "ig",
@@ -1051,7 +1051,7 @@
    "cadence": "weekly",
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/DgsbD87BOUN/ — 08.12 майстерня маланкових масок від етногурту «Легіт»; DgZ5P_ghBlV — Школа належного врядування, відкрита розмова",
-   "events_checked": "2026-12-26",
+   "events_checked": "2026-12-29",
    "last_event_post": "DhYDCoiNlVU"
   },
   "weartmuseum": {
@@ -1201,7 +1201,7 @@
    "source": "queue",
    "first_seen": "2026-11-27",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
+   "events_checked": "2026-12-29",
    "formats": [
     "screening"
    ],
@@ -1342,9 +1342,9 @@
    "source": "google: \"Одеса\" квіз: QUIZ TIME / КВІЗИ ОДЕСА",
    "first_seen": "2026-11-27",
    "checked": "2026-12-10",
-   "last_event_post": "Dhc_WQ3o2cc",
+   "last_event_post": "DhgzQfppPsS",
    "consent": "2026-11-30: відповіли на лист — дали зелене світло самим додавати їхні ігри з Instagram",
-   "events_checked": "2026-12-28"
+   "events_checked": "2026-12-29"
   },
   "odesamafia": {
    "kind": "club",
@@ -1771,7 +1771,7 @@
    "source": "google: \"Одеса\" \"винна вечеря\" OR дегустація: Лямпа Дегустаційна",
    "first_seen": "2026-12-02",
    "checked": "2026-12-02",
-   "events_checked": "2026-12-24",
+   "events_checked": "2026-12-29",
    "last_event_post": "DhM9t8NCl5f"
   },
   "soup.station": {
@@ -1870,7 +1870,7 @@
    "first_seen": "2026-12-03",
    "checked": "2026-12-20",
    "last_event_post": "DhP-lriywSO",
-   "events_checked": "2026-12-24"
+   "events_checked": "2026-12-29"
   },
   "cinevibe_odesa": {
    "kind": "club",
@@ -1889,7 +1889,7 @@
    "first_seen": "2026-12-03",
    "checked": "2026-12-20",
    "last_event_post": "Dg5Qg_7oG4N",
-   "events_checked": "2026-12-24"
+   "events_checked": "2026-12-29"
   },
   "vdh.od": {
    "kind": "venue",
@@ -1928,8 +1928,8 @@
    "net": "ig",
    "first_seen": "2026-12-03",
    "checked": "2026-12-20",
-   "last_event_post": "DhSylSBtqS-",
-   "events_checked": "2026-12-24"
+   "last_event_post": "DhYalGVtYwK",
+   "events_checked": "2026-12-29"
   },
   "timelearn_go": {
    "kind": "community",
@@ -1967,7 +1967,7 @@
    "net": "ig",
    "first_seen": "2026-12-03",
    "checked": "2026-12-03",
-   "events_checked": "2026-12-24",
+   "events_checked": "2026-12-29",
    "last_event_post": "DhK-xsiN968"
   },
   "alliance_francaise_odessa": {
@@ -2025,7 +2025,7 @@
    "net": "ig",
    "first_seen": "2026-12-03",
    "checked": "2026-12-18",
-   "events_checked": "2026-12-24",
+   "events_checked": "2026-12-29",
    "last_event_post": "DhSBdPaCBgz"
   },
   "oounb.grushevsky": {
@@ -2083,8 +2083,8 @@
    "net": "ig",
    "first_seen": "2026-12-10",
    "checked": "2026-12-18",
-   "events_checked": "2026-12-26",
-   "last_event_post": "DhYKJKHIORJ"
+   "events_checked": "2026-12-29",
+   "last_event_post": "DhdaeQaJM16"
   },
   "p1_bar_restaurant": {
    "kind": "venue",
@@ -2103,7 +2103,7 @@
    "net": "ig",
    "first_seen": "2026-12-10",
    "checked": "2026-12-18",
-   "events_checked": "2026-12-26",
+   "events_checked": "2026-12-29",
    "last_event_post": "DhVSW6SRV-W"
   },
   "reef.restaurant": {
@@ -2123,7 +2123,7 @@
    "first_seen": "2026-12-10",
    "checked": "2026-12-18",
    "source": "vechirka_od 1.12: вечірки VECHIRKA × REEF; заклад, де щомісяця гуляє VECHIRKA",
-   "events_checked": "2026-12-26",
+   "events_checked": "2026-12-29",
    "last_event_post": "DhNqDgfNdsX"
   },
   "uzberezhzhia.svobody": {
@@ -2144,7 +2144,7 @@
    "net": "ig",
    "first_seen": "2026-12-10",
    "checked": "2026-12-18",
-   "events_checked": "2026-12-26",
+   "events_checked": "2026-12-29",
    "last_event_post": "DhYW6RDxbAN"
   },
   "bandol.odesa": {
@@ -2440,8 +2440,8 @@
    "net": "ig",
    "first_seen": "2026-12-17",
    "checked": "2026-12-18",
-   "last_event_post": "DhYHEj9NmNZ",
-   "events_checked": "2026-12-26"
+   "last_event_post": "DhfQoBQtYg-",
+   "events_checked": "2026-12-29"
   },
   "7.40_events": {
    "kind": "community",
@@ -2556,8 +2556,8 @@
    "source": "сайт debude.in.ua 20.12 (ніша, games): 22.12 19:00 «Фінальні квізерунки», TREF Beer Hub",
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
-   "last_event_post": "DhQaGH_I-c6",
-   "events_checked": "2026-12-24"
+   "last_event_post": "DhfxZRMkUt7",
+   "events_checked": "2026-12-29"
   },
   "di.harma": {
    "net": "ig",
@@ -2616,7 +2616,7 @@
    "source": "threads: відповіді (olgayermulenko «порадьте бізнес клуб»)",
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
-   "events_checked": "2026-12-24",
+   "events_checked": "2026-12-29",
    "last_event_post": "DhU3UC_EZQu"
   },
   "vinologist_ua": {
@@ -2888,8 +2888,8 @@
    "source": "google: \"Одеса\" вечірка бар: «Ельфійська вечірка в Lexus Bar»",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "last_event_post": "DhNQIg5NMK6",
-   "events_checked": "2026-12-24"
+   "last_event_post": "Dhg9Ea7MXvf",
+   "events_checked": "2026-12-29"
   },
   "odesarunning": {
    "net": "ig",
@@ -2907,8 +2907,8 @@
    "source": "google: \"Одеса\" забіг: «Суботні пробіжки з Odesa Running»",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "last_event_post": "DhTJ66mMLNb",
-   "events_checked": "2026-12-24"
+   "last_event_post": "Dha6HEMn6xS",
+   "events_checked": "2026-12-29"
   },
   "stereo_club_odessa": {
    "net": "ig",
@@ -2927,8 +2927,8 @@
    "source": "google: \"Одеса\" вечірка бар: «Tequila Boom Party»",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "last_event_post": "DhUsofDi4JX",
-   "events_checked": "2026-12-24"
+   "last_event_post": "DhgDnblgR5h",
+   "events_checked": "2026-12-29"
   },
   "noy__restaurant": {
    "net": "ig",
@@ -2947,7 +2947,7 @@
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
    "last_event_post": "DhTAHdNohRc",
-   "events_checked": "2026-12-24"
+   "events_checked": "2026-12-29"
   },
   "salute_od": {
    "net": "ig",
@@ -2967,7 +2967,7 @@
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
    "last_event_post": "DhNbgunt0cW",
-   "events_checked": "2026-12-24"
+   "events_checked": "2026-12-29"
   },
   "fest_kirche": {
    "net": "ig",
@@ -2987,7 +2987,7 @@
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
    "last_event_post": "DhFg7vstOwj",
-   "events_checked": "2026-12-24"
+   "events_checked": "2026-12-29"
   },
   "onemorechapter.od": {
    "net": "ig",
@@ -3007,7 +3007,7 @@
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
    "last_event_post": "DhNKbdxiLtS",
-   "events_checked": "2026-12-24"
+   "events_checked": "2026-12-29"
   },
   "decorative_toys.ua": {
    "net": "ig",
@@ -3027,7 +3027,7 @@
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
    "last_event_post": "DhDsZ-ytaDw",
-   "events_checked": "2026-12-24"
+   "events_checked": "2026-12-29"
   },
   "latelier_merci": {
    "net": "ig",
@@ -3046,7 +3046,7 @@
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
    "last_event_post": "DhTVnabiDsn",
-   "events_checked": "2026-12-24"
+   "events_checked": "2026-12-29"
   },
   "craftarea.ua": {
    "net": "ig",
@@ -3064,8 +3064,8 @@
    "source": "google: \"Одеса\" \"майстер-клас\" вечір: профіль «Майстер-класи Одеса»",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "last_event_post": "DhVATmGDOtI",
-   "events_checked": "2026-12-24"
+   "last_event_post": "DhgWTnDDH7T",
+   "events_checked": "2026-12-29"
   },
   "kaya.restaurant.od": {
    "net": "ig",
@@ -3085,7 +3085,7 @@
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
    "last_event_post": "DhQUzYrKU8k",
-   "events_checked": "2026-12-24"
+   "events_checked": "2026-12-29"
   },
   "3500_speakeasybar": {
    "net": "ig",
@@ -3104,7 +3104,7 @@
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
    "last_event_post": "DhThuzrAuIZ",
-   "events_checked": "2026-12-24"
+   "events_checked": "2026-12-29"
   },
   "elissarestaurant": {
    "net": "ig",
@@ -3123,8 +3123,8 @@
    "source": "google 24.12 (заклади): \"chef's table\": вечеря з п'ятьма шампанськими",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
-   "last_event_post": "DhAuO85MbOV"
+   "events_checked": "2026-12-29",
+   "last_event_post": "DhfS1GgsNdD"
   },
   "terraceseaview": {
    "net": "ig",
@@ -3144,8 +3144,8 @@
    "source": "google 24.12 (заклади): гастровечеря: Fujiwara Yoshi, Big Fish Cutting Show 18.12",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
-   "last_event_post": "DhPys2-o9y_"
+   "events_checked": "2026-12-29",
+   "last_event_post": "DhfpBtMlyBI"
   },
   "theroasterybyodesa": {
    "net": "ig",
@@ -3164,7 +3164,7 @@
    "source": "google 20.12 (ніша, київська черга): гастровечеря THE ROASTERY",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
+   "events_checked": "2026-12-29",
    "last_event_post": "DhPwqhbFle4"
   },
   "pivnoy.bar_": {
@@ -3184,8 +3184,8 @@
    "source": "google 24.12 (заклади): \"жива музика\" бар; раніше в rejected (no_open_events), у грудні з'явився розклад концертів",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
-   "last_event_post": "DhLd6-LB_EQ"
+   "events_checked": "2026-12-29",
+   "last_event_post": "DhbQeRNNzdx"
   },
   "platform_cafe_od": {
    "net": "ig",
@@ -3204,8 +3204,8 @@
    "source": "google 24.12 (заклади): кіновечір бар",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
-   "last_event_post": "DhEI794PIEd"
+   "events_checked": "2026-12-29",
+   "last_event_post": "Dhdf9_NvmsX"
   },
   "typubunker_odesa": {
    "net": "ig",
@@ -3223,7 +3223,7 @@
    "source": "google 24.12 (заклади): кіновечір бар",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
+   "events_checked": "2026-12-29",
    "last_event_post": "DgAJDl4xYBc"
   },
   "sorrymom.place": {
@@ -3242,8 +3242,8 @@
    "source": "google 24.12 (заклади): ресторан, вечір у вихідні",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-24",
-   "last_event_post": "DhS7aGixlyp"
+   "events_checked": "2026-12-29",
+   "last_event_post": "DhVjDi1sP7r"
   }
  },
  "curators": {
@@ -7541,6 +7541,210 @@
    "contact_url": null,
    "on_prod": false,
    "extracted": "2026-12-28",
+   "review": null
+  },
+  "quiztime.odesa/DhYzESKpDoQ": {
+   "account": "quiztime.odesa",
+   "post": "https://www.instagram.com/p/DhYzESKpDoQ/",
+   "title": "Quiz Time: похмільний квіз",
+   "day": "2027-01-03",
+   "starts_at": "2027-01-03T15:00",
+   "ends_at": null,
+   "place": "BEERTEKA, вул. Генуезька, 5/2",
+   "price": null,
+   "category": "games",
+   "description": "Перша гра Quiz Time у новому році: легкий недільний квіз після свят для компаній друзів у пивному ресторані BEERTEKA. Команду реєструють на сайті гри, посилання в профілі.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-29",
+   "review": null
+  },
+  "quiztime.odesa/DhYzESKpDoQ#2": {
+   "account": "quiztime.odesa",
+   "post": "https://www.instagram.com/p/DhYzESKpDoQ/",
+   "title": "Quiz Time: гра про все потрошки",
+   "day": "2027-01-10",
+   "starts_at": "2027-01-10T16:00",
+   "ends_at": null,
+   "place": "BEERTEKA, вул. Генуезька, 5/2",
+   "price": null,
+   "category": "games",
+   "description": "Недільний квіз на різні теми для компаній друзів: запитання про все потрошки, без вузької спеціалізації. Команду можна зареєструвати наперед на сайті гри, посилання в профілі.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-29",
+   "review": null
+  },
+  "quiztime.odesa/DhYzESKpDoQ#3": {
+   "account": "quiztime.odesa",
+   "post": "https://www.instagram.com/p/DhYzESKpDoQ/",
+   "title": "Quiz Time: мілленіальський квіз",
+   "day": "2027-01-17",
+   "starts_at": "2027-01-17T16:00",
+   "ends_at": null,
+   "place": "BEERTEKA, вул. Генуезька, 5/2",
+   "price": null,
+   "category": "games",
+   "description": "Тематичний недільний квіз для мілленіалів і всіх, хто пам’ятає плеєри, розкладні телефони й тамагочі. Команду можна зареєструвати наперед на сайті гри, посилання в профілі.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-29",
+   "review": null
+  },
+  "quiztime.odesa/DhYzESKpDoQ#4": {
+   "account": "quiztime.odesa",
+   "post": "https://www.instagram.com/p/DhYzESKpDoQ/",
+   "title": "Quiz Time: гра про все потрошки",
+   "day": "2027-01-24",
+   "starts_at": "2027-01-24T16:00",
+   "ends_at": null,
+   "place": "BEERTEKA, вул. Генуезька, 5/2",
+   "price": null,
+   "category": "games",
+   "description": "Недільний квіз на різні теми для компаній друзів: друга січнева гра про все потрошки в ресторані BEERTEKA. Команду реєструють на сайті гри, посилання в профілі.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-29",
+   "review": null
+  },
+  "stereo_club_odessa/DhdGQimg-_E": {
+   "account": "stereo_club_odessa",
+   "post": "https://www.instagram.com/p/DhdGQimg-_E/",
+   "title": "Новорічна ніч у клубі Stereo",
+   "day": "2026-12-31",
+   "starts_at": "2026-12-31T19:00",
+   "ends_at": "2027-01-01T05:00",
+   "place": "Клуб Stereo, просп. Добровольського, 118А",
+   "price": "2500 грн з особи",
+   "category": "music",
+   "description": "Новорічна ніч на Поскоті для дорослих 18+: три шоу-програми, DJ і ведучий, танці до ранку й конфеті-шоу. У ціні п’ять страв і пляшка алкоголю на стіл. Столик бронюють телефоном.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-29",
+   "review": null
+  },
+  "theroasterybyodesa/DhXwlOdsluT": {
+   "account": "theroasterybyodesa",
+   "post": "https://www.instagram.com/p/DhXwlOdsluT/",
+   "title": "BACK2SCHOOL: хіти 2000-х у The Roastery",
+   "day": "2027-01-01",
+   "starts_at": "2027-01-01T19:30",
+   "ends_at": null,
+   "place": "The Roastery, Аркадійська алея, 1",
+   "price": null,
+   "category": "music",
+   "description": "Перший вечір року в американському бістро в Аркадії: DJ Orlovsky ставить хіти двотисячних. Для тих, хто хоче продовжити свято. Столик бронюють за посиланням у профілі.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-29",
+   "review": null
+  },
+  "theroasterybyodesa/DhXwlOdsluT#2": {
+   "account": "theroasterybyodesa",
+   "post": "https://www.instagram.com/p/DhXwlOdsluT/",
+   "title": "New Year Afterparty у The Roastery",
+   "day": "2027-01-02",
+   "starts_at": "2027-01-02T19:30",
+   "ends_at": null,
+   "place": "The Roastery, Аркадійська алея, 1",
+   "price": null,
+   "category": "music",
+   "description": "Продовження новорічних свят в американському бістро в Аркадії: за пультом VAL, грають улюблені танцювальні треки. Столик бронюють за посиланням у профілі закладу.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-29",
+   "review": null
+  },
+  "lexus_bar_odesa/Dhg9Ea7MXvf": {
+   "account": "lexus_bar_odesa",
+   "post": "https://www.instagram.com/p/Dhg9Ea7MXvf/",
+   "title": "Сердючка Party у Lexus Bar",
+   "day": "2027-01-01",
+   "starts_at": "2027-01-01T13:00",
+   "ends_at": "2027-01-01T23:00",
+   "place": "Lexus Bar, вул. Ланжеронівська, 17",
+   "price": null,
+   "category": "music",
+   "description": "Вечірка першого січня в стилі Вірки Сердючки: хіти, танці, блискітки й зірки на голові. Дрескод — що яскравіше, то краще. Діє меню «Алко-реанімація», стіл бронюють телефоном.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-29",
+   "review": null
+  },
+  "porto.franco.odesa/DhfQoBQtYg-": {
+   "account": "porto.franco.odesa",
+   "post": "https://www.instagram.com/p/DhfQoBQtYg-/",
+   "title": "ABBA Tribute Show у Porto-Franco",
+   "day": "2026-12-30",
+   "starts_at": "2026-12-30T20:00",
+   "ends_at": null,
+   "place": "Porto-Franco, вул. Рішельєвська, 9а",
+   "price": null,
+   "category": "music",
+   "description": "Міжнародне триб’ют-шоу вперше на сцені італійського ресторану: хіти ABBA наживо, сценічні костюми й вечеря в центрі міста. Стіл бронюють у Direct або телефоном.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-29",
+   "review": null
+  },
+  "tref_beer_hub/DhfxZRMkUt7": {
+   "account": "tref_beer_hub",
+   "post": "https://www.instagram.com/p/DhfxZRMkUt7/",
+   "title": "Футбол на великому екрані: Арсенал – Ковентрі",
+   "day": "2027-01-02",
+   "starts_at": "2027-01-02T17:00",
+   "ends_at": null,
+   "place": "Tref Beer Hub, Люстдорфська дорога, 55з",
+   "price": null,
+   "category": "sport",
+   "description": "Трансляція матчу Англійської Прем’єр-ліги в ресторані-пивоварні: великий екран, крафтове пиво й уболівання компанією. Стіл краще забронювати заздалегідь телефоном.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-29",
+   "review": null
+  },
+  "tref_beer_hub/DhfxZRMkUt7#2": {
+   "account": "tref_beer_hub",
+   "post": "https://www.instagram.com/p/DhfxZRMkUt7/",
+   "title": "Футбольний вечір: два матчі Англійської Прем’єр-ліги",
+   "day": "2027-01-03",
+   "starts_at": "2027-01-03T16:00",
+   "ends_at": null,
+   "place": "Tref Beer Hub, Люстдорфська дорога, 55з",
+   "price": null,
+   "category": "sport",
+   "description": "Дві трансляції поспіль на великому екрані ресторану-пивоварні: о 16:00 Челсі – Ньюкасл, о 18:30 Манчестер Сіті – Тоттенхем. Стіл краще забронювати заздалегідь телефоном.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-29",
+   "review": null
+  },
+  "terraceseaview/DhfpBtMlyBI": {
+   "account": "terraceseaview",
+   "post": "https://www.instagram.com/p/DhfpBtMlyBI/",
+   "title": "Останній день року в Terrace. Sea View",
+   "day": "2026-12-31",
+   "starts_at": null,
+   "ends_at": null,
+   "place": "Terrace. Sea View, пляж Ланжерон, 1Б",
+   "price": null,
+   "category": "food",
+   "description": "Програма на цілий день у ресторані біля моря: сніданок під живий саксофон, оброблення осетра із шефом, а ввечері DJ Bandit. Стіл бронюють у Direct або телефоном.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-29",
    "review": null
   }
  }
