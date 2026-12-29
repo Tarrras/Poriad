@@ -971,7 +971,7 @@
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
    "events_checked": "2026-12-29",
-   "last_event_post": "DgiG3UUAFWp"
+   "last_event_post": "DhffWyOATyV"
   },
   "svitlo.standup": {
    "net": "ig",
@@ -1479,7 +1479,7 @@
    "followers": 3247,
    "last_post": "2026-12-19",
    "priority": "B",
-   "last_event_post": "DhXkv1VMHTT",
+   "last_event_post": "DhffBU5s2je",
    "events_checked": "2026-12-29"
   },
   "gomazpan": {
@@ -1617,7 +1617,7 @@
    "last_post": "2026-12-17",
    "priority": "B",
    "last_event_post": "DhSAtKasGtq",
-   "events_checked": "2026-12-28"
+   "events_checked": "2026-12-29"
   },
   "zhyttia.lviv": {
    "net": "ig",
@@ -1676,7 +1676,7 @@
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
    "events_checked": "2026-12-29",
-   "last_event_post": "DhK8yHtBg3q"
+   "last_event_post": "Dhcmm66FYnv"
   },
   "laluce.lviv": {
    "net": "ig",
@@ -1716,7 +1716,7 @@
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
    "events_checked": "2026-12-29",
-   "last_event_post": "DhOBvfTINug"
+   "last_event_post": "DhXUT2rKZ5x"
   },
   "lepetit.restaurant.lviv": {
    "net": "ig",
@@ -1754,7 +1754,7 @@
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
    "events_checked": "2026-12-29",
-   "last_event_post": "DgzfjdzIAF0"
+   "last_event_post": "DhaJ7poO-r-"
   },
   "senses.chef.table": {
    "net": "ig",
@@ -1811,7 +1811,7 @@
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
    "events_checked": "2026-12-29",
-   "last_event_post": "Dg0GJCDIYpj",
+   "last_event_post": "DhSkSzqI6SA",
    "note": "сумнів: село за 10 км від Львова; чи беремо передмістя на мапу Львова"
   }
  },
@@ -3232,6 +3232,57 @@
    "price": null,
    "category": "social",
    "description": "Святкова зустріч у бібліотеці на Сихові з літературою й музикою за участі Любові Шевчук. Подія з тижневої програми муніципальних бібліотек, цікава і дітям, і дорослим.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-29",
+   "review": null
+  },
+  "lviv.library/DhffBU5s2je#2": {
+   "account": "lviv.library",
+   "post": "https://www.instagram.com/p/DhffBU5s2je/",
+   "title": "Зимові читання біля книжкової полиці",
+   "day": "2027-01-02",
+   "starts_at": "2027-01-02T14:00",
+   "ends_at": null,
+   "place": "Бібліотека-філія № 22, вул. Симона Петлюри, 41",
+   "price": null,
+   "category": "social",
+   "description": "Літературні читання в міській бібліотеці на початку року: затишна зустріч серед книжок для дітей і дорослих. Подія з тижневої програми муніципальних бібліотек Львова.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-29",
+   "review": null
+  },
+  "lviv.library/DhffBU5s2je#3": {
+   "account": "lviv.library",
+   "post": "https://www.instagram.com/p/DhffBU5s2je/",
+   "title": "Вільний вертеп у Мистецькій бібліотеці",
+   "day": "2027-01-03",
+   "starts_at": "2027-01-03T17:00",
+   "ends_at": null,
+   "place": "Мистецька бібліотека (філія № 5), вул. Шота Руставелі, 8",
+   "price": null,
+   "category": "social",
+   "description": "Вертеп у міській бібліотеці на вулиці Руставелі: різдвяна традиція для дітей і дорослих на початку року. Подія з тижневої програми муніципальних бібліотек Львова.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-29",
+   "review": null
+  },
+  "badboyliquorstore/DhgG7kCjNWJ": {
+   "account": "badboyliquorstore",
+   "post": "https://www.instagram.com/p/DhgG7kCjNWJ/",
+   "title": "Дегустація «Новинки з полиці Шампані»",
+   "day": "2027-01-07",
+   "starts_at": "2027-01-07T19:00",
+   "ends_at": null,
+   "place": "Bad Boy Bar, вул. Стрийська, 200А",
+   "price": "3300 грн",
+   "category": "food",
+   "description": "Шість шампанських від двох малих виноробів, Remy Massin і Ch. Marin & Fils, два з них урожаю 2008 року. Веде сомельє Іван Лавриненко. Для повнолітніх, квитки на сайті Bad Boy.",
    "recurring": null,
    "contact_url": null,
    "on_prod": false,

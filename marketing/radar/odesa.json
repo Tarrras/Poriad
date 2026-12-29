@@ -268,7 +268,7 @@
    "signup": "direct",
    "evidence": "біо @odesa.mafia: щонеділі гра в @maman.rest; у стрічці ресторану — фестиваль котлет, власних анонсів ігор нема",
    "events_checked": "2026-12-29",
-   "last_event_post": "DhX4eSJNN8H"
+   "last_event_post": "Dhazr5CDcdg"
   },
   "sad.bozhestvennoi_kavy": {
    "net": "ig",
@@ -1968,7 +1968,7 @@
    "first_seen": "2026-12-03",
    "checked": "2026-12-03",
    "events_checked": "2026-12-29",
-   "last_event_post": "DhK-xsiN968"
+   "last_event_post": "Dha_7uRCu-U"
   },
   "alliance_francaise_odessa": {
    "kind": "culture",
@@ -2145,7 +2145,7 @@
    "first_seen": "2026-12-10",
    "checked": "2026-12-18",
    "events_checked": "2026-12-29",
-   "last_event_post": "DhYW6RDxbAN"
+   "last_event_post": "DhdfVhogyAb"
   },
   "bandol.odesa": {
    "kind": "venue",
@@ -2966,7 +2966,7 @@
    "source": "odesa.for.you 21.12: книжкова дзиґа 27.12 у Salute",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "last_event_post": "DhNbgunt0cW",
+   "last_event_post": "DhVnhM-oeQi",
    "events_checked": "2026-12-29"
   },
   "fest_kirche": {
@@ -3084,7 +3084,7 @@
    "source": "threads: відповіді (abricosikizdonbasa 03.11): KAYA Rooftop, 14-й поверх, «шукаємо цікаві події»; власних подій не видно",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "last_event_post": "DhQUzYrKU8k",
+   "last_event_post": "DhX6uPzPBOx",
    "events_checked": "2026-12-29"
   },
   "3500_speakeasybar": {
@@ -3165,7 +3165,7 @@
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
    "events_checked": "2026-12-29",
-   "last_event_post": "DhPwqhbFle4"
+   "last_event_post": "DhXwlOdsluT"
   },
   "pivnoy.bar_": {
    "net": "ig",
@@ -7741,6 +7741,40 @@
    "price": null,
    "category": "food",
    "description": "Програма на цілий день у ресторані біля моря: сніданок під живий саксофон, оброблення осетра із шефом, а ввечері DJ Bandit. Стіл бронюють у Direct або телефоном.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-29",
+   "review": null
+  },
+  "uzberezhzhia.svobody/DhdJ0MGMtjI": {
+   "account": "uzberezhzhia.svobody",
+   "post": "https://www.instagram.com/p/DhdJ0MGMtjI/",
+   "title": "Поетичні читання Андрія Хаєцького «Тонка лінія горизонту»",
+   "day": "2027-01-07",
+   "starts_at": "2027-01-07T18:00",
+   "ends_at": null,
+   "place": "Одеський обласний театр ляльок, вул. Пастера, 15-А",
+   "price": null,
+   "category": "social",
+   "description": "Літературна зустріч фестивалю PORT: поет Андрій Хаєцький читає вірші під живу музику Іллі Юрченка. Спокійний вечір на початку року, потрібна реєстрація за посиланням у профілі.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-29",
+   "review": null
+  },
+  "theroasterybyodesa/DhVWn7ZFq25": {
+   "account": "theroasterybyodesa",
+   "post": "https://www.instagram.com/p/DhVWn7ZFq25/",
+   "title": "Новий рік у The Roastery",
+   "day": "2026-12-31",
+   "starts_at": null,
+   "ends_at": null,
+   "place": "The Roastery, Аркадійська алея, 1",
+   "price": null,
+   "category": "music",
+   "description": "Новорічний вечір в американському бістро в Аркадії: за пультом Eva Stern, гостей зустрічають келихом просеко, діє святкове меню. Столик бронюють за посиланням у профілі.",
    "recurring": null,
    "contact_url": null,
    "on_prod": false,

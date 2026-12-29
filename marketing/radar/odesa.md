@@ -4,7 +4,7 @@
 
 ## Чернетки подій
 
-Усього 249, повних (назва, час, місце) 212, уже на prod 4, перевірено 36, з помилками 19. Позначайте в odesa.json поле review: «ok» або «помилка: …».
+Усього 251, повних (назва, час, місце) 213, уже на prod 4, перевірено 36, з помилками 19. Позначайте в odesa.json поле review: «ok» або «помилка: …».
 
 | Коли | Подія | Де | Ціна | Хто | Повна | На prod |
 |---|---|---|---|---|---|---|
@@ -27,6 +27,7 @@
 | 2026-12-31, час ? | [Козі вечір: Новий рік у БРИКу](https://www.instagram.com/p/DgvFJ1KiMLZ/) | Готель БРИК, пров. Футуристів, 7 | — | @bryk.space | ні | ні |
 | 2026-12-31, час ? | [Midnight Manhattan: новорічна ніч у Mainstream](https://www.instagram.com/p/DgS0ERsjCsJ/) | Mainstream Jazz Club, Аркадійська алея, 1А | — | @mainstream.jazz.club | ні | ні |
 | 2026-12-31, час ? | [Останній день року в Terrace. Sea View](https://www.instagram.com/p/DhfpBtMlyBI/) | Terrace. Sea View, пляж Ланжерон, 1Б | — | @terraceseaview | ні | ні |
+| 2026-12-31, час ? | [Новий рік у The Roastery](https://www.instagram.com/p/DhVWn7ZFq25/) | The Roastery, Аркадійська алея, 1 | — | @theroasterybyodesa | ні | ні |
 | 2026-12-31 11:30 (29 грудня – 3 січня) | [Екскурсія оперним театром «Краса та сенси»](https://www.instagram.com/p/DhZyCzgjG4i/) | Одеський оперний театр, пров. Чайковського, 1 | — | @odesa.tudoy.sudoy.excursions | так | ні |
 | 2026-12-31 12:00 | [Маланка на Поскоті](https://www.instagram.com/p/DhDEKTVDcr9/) | Кавова площа біля Сіті Центру | — | @legit_ethnicunion | так | ні |
 | 2026-12-31 13:00 | [Маланка на Таїрова](https://www.instagram.com/p/DhDEKTVDcr9/) | Площа Незалежності, навпроти «Панорами» | — | @legit_ethnicunion | так | ні |
@@ -73,6 +74,7 @@
 | 2027-01-03 19:30 (20 і 27 грудня, 3 січня 19:30) | [Різдвяний джазовий концерт у Porto-Franco](https://www.instagram.com/p/DhIRWkttXzb/) | Porto-Franco, вул. Рішельєвська, 9а | — | @porto.franco.odesa | так | ні |
 | 2027-01-06 12:00 (6.01 і 10.01) | [Зимовий майстер-клас з глини для дорослого й дитини](https://www.instagram.com/p/DhaJoTCtYTm/) | Майстерня кераміки «Світло», вул. Успенська, 83/85 | 1550 грн за дорослого з дитиною | @svitlo.ceramics.studio | так | ні |
 | 2027-01-06 19:00 | [Кіноквіз CineVibe за культовими фільмами](https://www.instagram.com/p/Dhc_WQ3o2cc/) | BEERTEKA, вул. Генуезька, 5/2 | 300 грн | @cinevibe_odesa | так | ні |
+| 2027-01-07 18:00 | [Поетичні читання Андрія Хаєцького «Тонка лінія горизонту»](https://www.instagram.com/p/DhdJ0MGMtjI/) | Одеський обласний театр ляльок, вул. Пастера, 15-А | — | @uzberezhzhia.svobody | так | ні |
 | 2027-01-08 16:00 (3.01, 8.01, 10.01, 15.01, 17.01, 29.01 і 31.01) | [Кіновечір з ліпкою з глини: «Один вдома 2»](https://www.instagram.com/p/DhbMFjCxKTe/) | Майстерня кераміки «Світло», вул. Успенська, 83/85 | 1550 грн | @svitlo.ceramics.studio | так | ні |
 | 2027-01-09 13:00 (26 і 27 грудня, 2, 3, 9 і 10 січня) | [Екскурсія «Залаштунки Оперного театру»](https://www.instagram.com/p/DhLmuHViJwm/) | Одеська опера, пров. Чайковського, 1 | 450 грн | @hey_odesa | так | ні |
 | 2027-01-10 11:00 (6.01 і 10.01) | [Зимовий майстер-клас з глини для дорослого й дитини](https://www.instagram.com/p/DhaJoTCtYTm/) | Майстерня кераміки «Світло», вул. Успенська, 83/85 | 1550 грн за дорослого з дитиною | @svitlo.ceramics.studio | так | ні |
