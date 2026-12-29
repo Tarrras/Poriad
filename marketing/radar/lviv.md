@@ -29,7 +29,7 @@
 | 2027-01-03 17:00 | [Вечір alla Mafia в La Luce](https://www.instagram.com/p/Dha18nzoOZg/) | La Luce, вул. Академіка Підстригача, 1 | вхід вільний | @laluce.lviv | так | ні |
 | 2027-01-03 17:00 | [Вільний вертеп у Мистецькій бібліотеці](https://www.instagram.com/p/DhffBU5s2je/) | Мистецька бібліотека (філія № 5), вул. Шота Руставелі, 8 | — | @lviv.library | так | ні |
 | 2027-01-06 19:00 (29.12, 6.01 і 9.01) | [Майстер-клас «Карта бажань»](https://www.instagram.com/p/DhI_s0yIWKz/) | Keep Club, вул. Парфановичів, 4 (з біо) | 1250 грн | @keep.club.ua | так | ні |
-| 2027-01-07 19:00 | [Дегустація «Новинки з полиці Шампані»](https://www.instagram.com/p/DhgG7kCjNWJ/) | Bad Boy Bar, вул. Стрийська, 200А | 3300 грн | @badboyliquorstore | так | ні |
+| 2027-01-07 19:00 | [Дегустація «Новинки з полиці Шампані»](https://www.instagram.com/p/DhgG7kCjNWJ/?img_index=2) | Bad Boy Bar, вул. Стрийська, 200А | 3300 грн | @badboyliquorstore | так | ні |
 | 2027-01-09 16:00 (29.12, 6.01 і 9.01) | [Майстер-клас «Карта бажань»](https://www.instagram.com/p/DhI_s0yIWKz/) | Keep Club, вул. Парфановичів, 4 (з біо) | 1250 грн | @keep.club.ua | так | ні |
 | 2027-01-15 18:30 | [Книжковий клуб: «Загублена» Ґіліян Флінн](https://www.instagram.com/litclub.lviv/) | Бібліотека ім. Романа Іваничука, площа Ринок, 9 (з біо) | — | @litclub.lviv | так | ні |
 | 2027-01-23 16:00 (6.01, 9.01 і 23.01) | [Майстер-клас «Карта бажань»](https://www.instagram.com/p/DhaS8jJILaK/) | Keep Club, вул. Парфановичів, 4 | 1250 грн | @keep.club.ua | так | ні |
