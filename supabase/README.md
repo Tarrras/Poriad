@@ -283,7 +283,7 @@ gist-індекс, бо межі приходять параметрами. Ви
 
 ## Аудит перед релізом (2026-09-17)
 
-Чотири міграції за звітом `docs/release-audit-2026-09-16.md`, застосовані до того самого проєкту (перші дві через Supabase MCP, решта — `tools/apply_sql.py migrations --apply`; локальні файли `20260917100000…100300`, у реєстрі перші дві під штампами сервера).
+Чотири міграції за аудитом від 2026-09-16 (звіт — в історії git), застосовані до того самого проєкту (перші дві через Supabase MCP, решта — `tools/apply_sql.py migrations --apply`; локальні файли `20260917100000…100300`, у реєстрі перші дві під штампами сервера).
 
 **`organizer_null_guard`.** Імпортовані події мають `organizer_id = null`, а перевірка власника `v.organizer_id <> v_user` з NULL не піднімала виняток: будь-хто з акаунтом міг редагувати й скасовувати всю афішу. Тепер `private.assert_organizer(event, user)` — `is distinct from` плюс нарешті задіяний `assert_event_editable` — стоїть у `cancel_event`, `update_event`, `decide_member`; retry-гілка `create_event` теж через `is distinct from`. Перевірено на проді під `authenticated`: обидва виклики на імпортовану подію → `NOT_ORGANIZER`.
 
