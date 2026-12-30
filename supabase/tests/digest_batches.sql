@@ -20,6 +20,19 @@ insert into private.devices(token,platform,city,interests,slots,bells,last_seen)
 select case when i<=10 then '0' else 'f' end||lpad(i::text,3,'0')||repeat('a',60),'ios',case when i<=10 then 'Desert' else 'Ocean' end,'{music}','{}',
  case when i=35 then '{0}'::integer[] else '{8}'::integer[] end,pg_temp.thu()-interval '3 days' from generate_series(1,35) i;
 
+-- Зони сорока чужих людей над тими самими подіями: «поруч» не читає всі зони на кожну подію (`enable_nestloop = off`).
+insert into private.radar_devices(token,platform,city) select 'e'||lpad(i::text,3,'0')||repeat('a',60),'ios','Ocean' from generate_series(1,40) i;
+insert into private.zone_areas(token,key,area) select token,'c:-41.100,-31.100,1000',
+ gis.st_buffer(gis.st_setsrid(gis.st_makepoint(-31.1,-41.1),4326)::gis.geography,1000) from private.radar_devices where token like 'e___aaaa%';
+do $$
+declare v_before bigint; v_read bigint;
+begin
+ select coalesce(seq_tup_read,0)+coalesce(idx_tup_fetch,0) into v_before from pg_stat_xact_user_tables where relid='private.zone_areas'::regclass;
+ perform count(*) from private.digest_due(8,pg_temp.thu());
+ select coalesce(seq_tup_read,0)+coalesce(idx_tup_fetch,0)-v_before into v_read from pg_stat_xact_user_tables where relid='private.zone_areas'::regclass;
+ assert v_read<=(select count(*) from private.devices)*(select count(*) from private.zone_areas),format('зон прочитано: %s',v_read);
+end $$;
+
 do $$
 declare v_all integer := (select count(*) from private.digest_due(8,pg_temp.thu()));
 begin
