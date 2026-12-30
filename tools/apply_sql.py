@@ -309,11 +309,12 @@ def _journal_read(files: list[pathlib.Path]) -> dict:
     return json.loads(path.read_text("utf-8")) if path.exists() else {}
 
 
-def _journal_mark(files: list[pathlib.Path], name: str, digest: str) -> None:
-    """Журнал поруч із файлами: після збою на девʼятому файлі повтор починається з девʼятого."""
+def _journal_mark(files: list[pathlib.Path], key: str, digest: str) -> None:
+    """Журнал поруч із файлами: після збою на девʼятому файлі повтор починається з девʼятого.
+    Ключ — `<ref проєкту>/<файл>`: той самий файл пишуть на dev, а потім на prod."""
     path = _journal_path(files)
     data = _journal_read(files)
-    data[name] = {"sha256": digest, "applied_at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+    data[key] = {"sha256": digest, "applied_at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2), "utf-8")
 
 
@@ -388,11 +389,12 @@ def cmd_dump(args) -> int:
         print("\nПеревірка. Повторіть із --apply, щоб записати в базу.")
         return 0
 
-    conn = connect(database_url(args, writing=True), args.statement_timeout)
-    return apply_dump_files(conn, files, force=args.force)
+    url = database_url(args, writing=True)
+    conn = connect(url, args.statement_timeout)
+    return apply_dump_files(conn, files, target=project_ref(url), force=args.force)
 
 
-def apply_dump_files(conn, files: list[pathlib.Path], *, force: bool = False) -> int:
+def apply_dump_files(conn, files: list[pathlib.Path], *, target: str | None, force: bool = False) -> int:
     journal = {} if force else _journal_read(files)
     print()
     before = _event_count(conn)
@@ -400,12 +402,13 @@ def apply_dump_files(conn, files: list[pathlib.Path], *, force: bool = False) ->
     for f in files:
         sql = read_sql(f)
         digest = _sha256(sql.encode("utf-8"))
-        if journal.get(f.name, {}).get("sha256") == digest:
-            print(f"  = {f.name}  вже застосовано (журнал {JOURNAL}); --force, щоб повторити")
+        key = f"{target}/{f.name}"
+        if journal.get(key, {}).get("sha256") == digest:
+            print(f"  = {f.name}  вже застосовано в {target} (журнал {JOURNAL}); --force, щоб повторити")
             skipped += 1
             continue
         seconds = run_sql(conn, sql, f.name)
-        _journal_mark(files, f.name, digest)
+        _journal_mark(files, key, digest)
         done += 1
         print(f"  ✓ {f.name}  ({seconds:.1f} с)")
     after = _event_count(conn)
@@ -432,7 +435,8 @@ def cmd_all(args) -> int:
         raise SystemExit(f"Немає SQL у {args.path}" + (f" за шаблоном {args.pattern}" if args.pattern else ""))
     _verify_manifest(files, manifest)
     print(f"Файлів даних: {len(files)} — {files[0].name} … {files[-1].name}\n")
-    conn = connect(database_url(args, writing=args.apply), args.statement_timeout)
+    url = database_url(args, writing=args.apply)
+    conn = connect(url, args.statement_timeout)
     print("── Міграції")
     apply_migrations(conn, apply=args.apply)
     print("\n── Дані")
@@ -441,7 +445,7 @@ def cmd_all(args) -> int:
             print(f"  · {f.name}")
         print("\nПеревірка. Повторіть із --apply, щоб записати в базу.")
         return 0
-    return apply_dump_files(conn, files, force=args.force)
+    return apply_dump_files(conn, files, target=project_ref(url), force=args.force)
 
 
 # ------------------------------------------------------------------- повний цикл
@@ -566,7 +570,7 @@ def cmd_run(args) -> int:
         print("\n── Міграції")
         apply_migrations(conn, apply=True)
     print("\n── Дані")
-    apply_dump_files(conn, data_files)
+    apply_dump_files(conn, data_files, target=project_ref(target_url))
 
     # 4. Прибирання — лише коли все вище пройшло; будь-який SystemExit раніше сюди не дійде.
     if args.keep:
