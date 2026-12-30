@@ -1,6 +1,6 @@
 {
  "city": "Львів",
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "threads_match": "львів|львов|lviv",
  "media_query": "site:suspilne.media/lviv куди піти",
  "demand": {
@@ -83,7 +83,7 @@
    "kind": "venue",
    "priority": "A",
    "followers": 791,
-   "last_post": "2026-11-25",
+   "last_post": "2026-12-27",
    "what": "Квартирник Бар, пл. Ангелів 1 (підвал); пізні концерти гуртів у пт і сб о 23:50, квитки в біо або на вході; тепер відкритий щодня",
    "formats": [
     "music"
@@ -92,17 +92,17 @@
    "signup": "site",
    "evidence": "https://www.instagram.com/p/DgKzsdEiZVa/ — пт 27.11 23:50 концерт жіночого гурту @seventheaven_band, квитки в біо або на вході; Df5wYEsI7Dq — 21.11 23:50 теж",
    "source": "google: \"Львів\" джем OR \"жива музика\" бар: Квартирник Бар",
-   "last_event_post": "DhIQuwvR6D_",
+   "last_event_post": "Dhd6vRYRn8w",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-30"
   },
   "lelekan.com.ua": {
    "net": "ig",
    "kind": "venue",
    "priority": "A",
    "followers": 2936,
-   "last_post": "2026-12-17",
+   "last_post": "2026-12-27",
    "what": "Магазин-клуб настільних ігор Lelekan; ігротека щодня за тижневим розкладом (Каркасон, Катан…), Warhammer і D&D-групи в Telegram",
    "formats": [
     "boardgames"
@@ -111,10 +111,10 @@
    "signup": "telegram",
    "evidence": "https://www.instagram.com/p/DgGBRM0I-1g/ — розклад ігротеки 26–29.11: чт Каркасон 18:30, пт Підземелля 18:00, сб Катан 16:00, нд Кам'яна доба 17:00; DgSrxGioQSi — 5.12 13:30 Warhammer",
    "source": "google: \"Львів\" \"настільні ігри\": Lelekan — магазин, клуб, ігротека, оренда",
-   "last_event_post": "DhU5SPphxSm",
+   "last_event_post": "DhdVs6ki6S-",
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-30"
   },
   "gluzdogerts": {
    "net": "ig",
@@ -133,7 +133,7 @@
    "last_event_post": "DhXciR0I3Bt",
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-30"
   },
   "wanna_more_bookclub": {
    "net": "ig",
@@ -152,7 +152,7 @@
    "last_event_post": "DhMbTlAhkuJ",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-30"
   },
   "midnght_bookclub_lviv": {
    "net": "ig",
@@ -171,7 +171,7 @@
    "last_event_post": "DgpRo1HotYF",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-30"
   },
   "litclub.lviv": {
    "net": "ig",
@@ -190,7 +190,7 @@
    "last_event_post": "Dg-ZZS2tpyc",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-30"
   },
   "nadia.maslova_ua": {
    "net": "ig",
@@ -210,14 +210,14 @@
    "last_event_post": "DgfOsV-oZNi",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-30"
   },
   "deluxe.lviv": {
    "net": "ig",
    "kind": "venue",
    "priority": "A",
    "followers": 28900,
-   "last_post": "2026-12-15",
+   "last_post": "2026-12-28",
    "what": "Ресторан De Luxe, Володимира Великого 2; щотижневе DE LUXE DINNER SHOW — співаки й DJ у вихідні, караоке; бронь столика",
    "formats": [
     "music",
@@ -227,10 +227,10 @@
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/Dg93cY3I6vU/ — DE LUXE DINNER SHOW тижня: 19.12 DUSHA live band і DJ Balu, 20.12 Ната Султан; Dgr5mWCIa2A — 12.12 20:00 «Українські заспіви» з Денисом Говоруном",
    "source": "google: \"Львів\" джем OR \"жива музика\" бар: «Неймовірні вечори в De Luxe. Жива…»",
-   "last_event_post": "DhXt_SFh1RW",
+   "last_event_post": "DhfvyB8Bgav",
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-30"
   },
   "liga_lviv": {
    "net": "ig",
@@ -528,7 +528,7 @@
    "kind": "person",
    "priority": "A",
    "followers": 553,
-   "last_post": "2026-11-29",
+   "last_post": "2026-12-28",
    "what": "Екскурсоводка Марія Хорняк; збірні екскурсії Львовом щотижня (вечірні, маловідомі місця), розклад у Telegram «Стежками світла»",
    "formats": [
     "lecture"
@@ -540,8 +540,8 @@
    "source": "threads (anastasiia_yaneva, ay.lonaaa): щотижневі збірні екскурсії «Стежками світла» маловідомими районами, розклад у TG",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "last_event_post": "DhYnROqthwb",
-   "events_checked": "2026-12-27"
+   "last_event_post": "DhfxOTPDou4",
+   "events_checked": "2026-12-30"
   },
   "mafia__lviv": {
    "kind": "club",
@@ -625,7 +625,7 @@
    "kind": "club",
    "priority": "A",
    "followers": 2137,
-   "last_post": "2026-11-27",
+   "last_post": "2026-12-29",
    "what": "Клуб «Мафія Львів»; відкриті ігри ср, чт, сб і нд за записом у Direct чи в Telegram; також корпоративи й дні народження",
    "formats": [
     "mafia"
@@ -634,17 +634,17 @@
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/Df4C50jI5QS/ — 18.11: «цієї неділі» (22.11) прощальна гра й вечірка, «залишилося зовсім мало місць», бронь у Direct; біо: «Граємо в середу, четвер, суботу і неділю»",
    "source": "google: \"Львів\" мафія: «ДНІ НАРОДЖЕННЯ — МАФІЯ ЛЬВІВ», схоже на свята під ключ",
-   "last_event_post": "DhNLaYSo--6",
+   "last_event_post": "Dhh-lleISQG",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-30"
   },
   "zabava_rest": {
    "net": "ig",
    "kind": "venue",
    "priority": "A",
    "followers": 10700,
-   "last_post": "2026-11-26",
+   "last_post": "2026-12-29",
    "what": "Ресторан «Забава», просп. Червоної Калини 41; жива музика пт–нд і тематичні вечірки (4.12 Dancing Queen), столики бронюють телефоном",
    "formats": [
     "music",
@@ -654,17 +654,17 @@
    "signup": "walk-in",
    "evidence": "https://www.instagram.com/p/DgNcmRuRaI6/ — 4.12 19:00 DANCING QUEEN PARTY від Оксани Караїм, бронь столиків; DgHrxVSRNfb — 24.11 «з пʼятниці по неділю» вечори з живою музикою",
    "source": "google: \"жива музика\" бар: ресторан, «жива музика, хітові сети»",
-   "last_event_post": "DhP2tzyxA3A",
+   "last_event_post": "Dhh6SQjozbE",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-30"
   },
   "gopak.rest": {
    "net": "ig",
    "kind": "venue",
    "priority": "A",
    "followers": 15000,
-   "last_post": "2026-11-30",
+   "last_post": "2026-12-29",
    "what": "Ресторан «Гопак», Наукова 2Б (одна мережа з @zabava_rest); жива музика, DJ-сети й вечірки щопʼятниці, також банкети",
    "formats": [
     "music",
@@ -674,17 +674,17 @@
    "signup": "walk-in",
    "evidence": "https://www.instagram.com/p/DgHq3TcsG4R/ — 24.11 «жива музика, запальні DJ-сети, вечірки щопʼятниці»; Df4MXgLOisa — пт 20.11 REWIND PARTY 80-90-00 у залі VIDEN'",
    "source": "google: \"жива музика\" бар: ресторан, «жива музика, хітові сети»",
-   "last_event_post": "DhPy604CJUg",
+   "last_event_post": "Dhh2BWImXqO",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-30"
   },
   "g.zone_project": {
    "net": "ig",
    "kind": "venue",
    "priority": "A",
    "followers": 9709,
-   "last_post": "2026-11-25",
+   "last_post": "2026-12-29",
    "what": "Нічний клуб G•Zone, просп. Свободи 16-18; диско-караоке й DJ-вечори чт–нд 19:00–23:30, вхід 250–350 грн, студентські четверги",
    "formats": [
     "dj_party"
@@ -693,17 +693,17 @@
    "signup": "walk-in",
    "evidence": "https://www.instagram.com/p/DgFf5euomh4/ — пт 27.11 19:00–23:30 Friday Vibe з DJ Minch, вхід 350/250 грн; DfuUI6PosTi — 17.11 День студента, вхід зі студентським вільний до 19:00",
    "source": "google: \"Львів\" вечірка бар: «вечірки, караоке, бар Львів»; є ще @g.zone.project — дубль?",
-   "last_event_post": "DhV265_oj5y",
+   "last_event_post": "DhitoRZoFrc",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-30"
   },
   "rafinad_people_tusa_bar": {
    "net": "ig",
    "kind": "venue",
    "priority": "A",
    "followers": 14700,
-   "last_post": "2026-11-27",
+   "last_post": "2026-12-29",
    "what": "Туса-бар Rafinad People («Квартира Белли»), Руданського 1; DJ-вечірки щопʼятниці й щосуботи, вхід вільний, бронь столиків телефоном",
    "formats": [
     "dj_party"
@@ -712,10 +712,10 @@
    "signup": "walk-in",
    "evidence": "https://www.instagram.com/p/DgMvqcxgc10/ — 29.11 (нд) 18:00–00:00 DJ Barberina, вхід вільний, частина коштів на ЗСУ; DgPpCe-gXQI — пт 27.11 вечірка «сьогодні»",
    "source": "threads lera_umanets 31.10: бар відповів «Я тут» на «куди сходити»",
-   "last_event_post": "DhVphlDgFtM",
+   "last_event_post": "DhiHVRjgCzl",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-30"
   },
   "newyou.lviv": {
    "net": "ig",
@@ -736,7 +736,7 @@
    "last_event_post": "DhbL2iZIIv9",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-30"
   },
   "moment_lviv": {
    "net": "ig",
@@ -1027,7 +1027,7 @@
    "source": "google: \"Львів\" \"speaking club\": «Розмовні клуби у Львові тепер за регулярним розкладом» (07.10)",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-27",
+   "events_checked": "2026-12-30",
    "last_event_post": "DgupTkjCPJ1"
   },
   "liha_dobroho_bihu": {
@@ -1104,7 +1104,7 @@
    "source": "google: \"Львів\" квіз: Quiz Stop. 29.11: 82 підписники, 5 постів, «квіз, який змінює назву»; наступна — спортивний квіз, 14.11 пост з @footballquiz_lviv; дати нема",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-27",
+   "events_checked": "2026-12-30",
    "last_event_post": "DhM6EFrDGUA"
   },
   "footballquiz_lviv": {
@@ -1208,7 +1208,7 @@
    "kind": "venue",
    "priority": "C",
    "followers": 3122,
-   "last_post": "2026-11-30",
+   "last_post": "2026-12-29",
    "what": "Кафе-соцпідприємство «Горіховий дім», просп. Шевченка 9; щомісячні розмови «Точки опертя» з гостем (чт 17:00), тут і чужі книжкові клуби",
    "formats": [
     "talk_club",
@@ -1220,8 +1220,8 @@
    "source": "@miracline_bookclub 14.10: обговорення 24.10 у Горіховому домі",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-27",
-   "last_event_post": "DhVLEn-jEj_"
+   "events_checked": "2026-12-30",
+   "last_event_post": "DhiVtpxsrXv"
   },
   "sdating.ua": {
    "net": "ig",
@@ -1241,7 +1241,7 @@
    "checked": "2026-12-20",
    "last_event_post": "DhBY_z2o-va",
    "note": "сумнів: особистий бренд свахи Тетяни (Svaha, публічна оферта й сайт svaha.in.ua); події лише в публічних закладах, тому kind club",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-30"
   },
   "mindgame_lviv": {
    "net": "ig",
@@ -1417,7 +1417,7 @@
    "last_post": "2026-12-20",
    "priority": "C",
    "last_event_post": "DhLmJTjjQV5",
-   "events_checked": "2026-12-26"
+   "events_checked": "2026-12-30"
   },
   "americahouse_lviv": {
    "net": "ig",
@@ -1458,7 +1458,7 @@
    "last_post": "2026-12-19",
    "priority": "C",
    "last_event_post": "DhX176MupFy",
-   "events_checked": "2026-12-26"
+   "events_checked": "2026-12-30"
   },
   "lviv.library": {
    "net": "ig",
@@ -1500,7 +1500,7 @@
    "last_post": "2026-12-20",
    "priority": "C",
    "last_event_post": "DhKxAscIXIV",
-   "events_checked": "2026-12-26"
+   "events_checked": "2026-12-30"
   },
   "vinotecaprahalviv": {
    "net": "ig",
@@ -1555,10 +1555,10 @@
    "signup": "telegram",
    "evidence": "https://www.instagram.com/p/Dgnqf0GMu-c/ — 06.12 банний день у Львові від @juliana_shomonka; threads 25.11: жіноча баня 27.11, Рясне",
    "followers": 10100,
-   "last_post": "2026-12-20",
+   "last_post": "2026-12-26",
    "priority": "C",
-   "last_event_post": "DhSk_kHCFob",
-   "events_checked": "2026-12-26"
+   "last_event_post": "DhacqJehALd",
+   "events_checked": "2026-12-30"
   },
   "garni.ludy.rest": {
    "net": "ig",
@@ -1598,7 +1598,7 @@
    "last_post": "2026-12-01",
    "priority": "C",
    "last_event_post": "DgaZrlSon0y",
-   "events_checked": "2026-12-26"
+   "events_checked": "2026-12-30"
   },
   "badboyliquorstore": {
    "net": "ig",
@@ -3287,6 +3287,159 @@
    "contact_url": null,
    "on_prod": false,
    "extracted": "2026-12-29",
+   "review": null
+  },
+  "khorniakmary/DhfwJ0-jmyv": {
+   "account": "khorniakmary",
+   "post": "https://www.instagram.com/p/DhfwJ0-jmyv/",
+   "title": "Екскурсія «Львів нетверезими очима»",
+   "day": "2027-01-02",
+   "starts_at": "2027-01-02T16:00",
+   "ends_at": "2027-01-02T18:00",
+   "place": "Львів, місце зустрічі повідомляють після запису",
+   "price": "400 грн, діти 100 грн",
+   "category": "tours",
+   "description": "Історії про львівські пиво, вино, шампанське й горілку, без дегустації. Триває півтори-дві години, вхід у Будинок вчених за бажанням ще 50 грн. Запис телефоном.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-30",
+   "review": "помилка: нема адреси"
+  },
+  "khorniakmary/DhfxOTPDou4": {
+   "account": "khorniakmary",
+   "post": "https://www.instagram.com/p/DhfxOTPDou4/",
+   "title": "Казкова екскурсія в пошуках єдинорогів та чар-зілля",
+   "day": "2027-01-03",
+   "starts_at": "2027-01-03T13:00",
+   "ends_at": "2027-01-03T16:00",
+   "place": "Львів, місце зустрічі повідомляють після запису",
+   "price": "400 грн, діти 200 грн",
+   "category": "tours",
+   "description": "Прогулянка з Марією Хорняк для дорослих і дітей: шукають єдинорогів і драконів на фасадах, складають орігамі, загадують бажання. До трьох годин, запис телефоном.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-30",
+   "review": "помилка: нема адреси"
+  },
+  "zabava_rest/Dhf121vxZuG": {
+   "account": "zabava_rest",
+   "post": "https://www.instagram.com/p/Dhf121vxZuG/",
+   "title": "Святкування Нового року в «Забаві»",
+   "day": "2027-01-01",
+   "starts_at": null,
+   "ends_at": null,
+   "place": "Ресторан «Забава», просп. Червоної Калини, 41",
+   "price": null,
+   "category": "music",
+   "description": "Вечір першого дня року в ресторані: жива музика, танці, конкурси, фотозона й вітальний напій. Столик бронюють телефоном закладу.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-30",
+   "review": null
+  },
+  "deluxe.lviv/DhfvyB8Bgav": {
+   "account": "deluxe.lviv",
+   "post": "https://www.instagram.com/p/DhfvyB8Bgav/",
+   "title": "De Luxe Dinner Show",
+   "day": "2027-01-01",
+   "starts_at": null,
+   "ends_at": null,
+   "place": "De Luxe, вул. Володимира Великого, 2",
+   "price": null,
+   "category": "music",
+   "description": "Вечеря з музичною програмою в ресторані: співає Sofia Di, далі DJ Profresh. Місць обмаль, столик бронюють телефоном закладу.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-30",
+   "review": null
+  },
+  "deluxe.lviv/DhfvyB8Bgav#2": {
+   "account": "deluxe.lviv",
+   "post": "https://www.instagram.com/p/DhfvyB8Bgav/",
+   "title": "De Luxe Dinner Show",
+   "day": "2027-01-02",
+   "starts_at": null,
+   "ends_at": null,
+   "place": "De Luxe, вул. Володимира Великого, 2",
+   "price": null,
+   "category": "music",
+   "description": "Вечеря з музичною програмою в ресторані: живий гурт Dusha, DJ Holiday і ведучий Денис Говорун. Місць обмаль, столик бронюють телефоном закладу.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-30",
+   "review": null
+  },
+  "deluxe.lviv/DhfvyB8Bgav#3": {
+   "account": "deluxe.lviv",
+   "post": "https://www.instagram.com/p/DhfvyB8Bgav/",
+   "title": "De Luxe Dinner Show",
+   "day": "2027-01-03",
+   "starts_at": null,
+   "ends_at": null,
+   "place": "De Luxe, вул. Володимира Великого, 2",
+   "price": null,
+   "category": "music",
+   "description": "Вечеря з музичною програмою в ресторані: DJ Abfaer. Місць обмаль, столик бронюють телефоном закладу.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-30",
+   "review": null
+  },
+  "rafinad_people_tusa_bar/DhiHVRjgCzl": {
+   "account": "rafinad_people_tusa_bar",
+   "post": "https://www.instagram.com/p/DhiHVRjgCzl/",
+   "title": "Перша туса року в Rafinad People",
+   "day": "2027-01-01",
+   "starts_at": "2027-01-01T18:00",
+   "ends_at": "2027-01-02T00:00",
+   "place": "Rafinad People Tusa Bar, вул. Руданського, 1",
+   "price": "300 грн для жінок, 400 грн для чоловіків",
+   "category": "music",
+   "description": "Вечірка першого дня року в тусабарі в центрі Львова: діджейські сети, танці й коктейлі до опівночі. Частина коштів іде на ЗСУ, столик бронюють телефоном.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-30",
+   "review": null
+  },
+  "rafinad_people_tusa_bar/DhiHVRjgCzl#2": {
+   "account": "rafinad_people_tusa_bar",
+   "post": "https://www.instagram.com/p/DhiHVRjgCzl/",
+   "title": "Січнева туса в Rafinad People: субота",
+   "day": "2027-01-02",
+   "starts_at": "2027-01-02T18:00",
+   "ends_at": "2027-01-03T00:00",
+   "place": "Rafinad People Tusa Bar, вул. Руданського, 1",
+   "price": "300 грн для жінок, 400 грн для чоловіків",
+   "category": "music",
+   "description": "Суботня вечірка в тусабарі в центрі Львова: діджейські сети, танці й коктейлі до опівночі. Частина коштів іде на ЗСУ, столик бронюють телефоном.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-30",
+   "review": null
+  },
+  "rafinad_people_tusa_bar/DhiHVRjgCzl#3": {
+   "account": "rafinad_people_tusa_bar",
+   "post": "https://www.instagram.com/p/DhiHVRjgCzl/",
+   "title": "Січнева туса в Rafinad People: неділя",
+   "day": "2027-01-03",
+   "starts_at": "2027-01-03T18:00",
+   "ends_at": "2027-01-04T00:00",
+   "place": "Rafinad People Tusa Bar, вул. Руданського, 1",
+   "price": "вхід вільний",
+   "category": "music",
+   "description": "Недільне завершення святкових вихідних у тусабарі: діджейські сети, танці й коктейлі до опівночі. У неділю вхід безкоштовний, столик бронюють телефоном.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-30",
    "review": null
   }
  }

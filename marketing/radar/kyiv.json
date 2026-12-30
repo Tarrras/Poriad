@@ -1,6 +1,6 @@
 {
  "city": "Київ",
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "threads_match": "київ|киев|kyiv|kiev",
  "media_query": "site:suspilne.media/kyiv куди піти",
  "demand": {
@@ -198,7 +198,7 @@
    "kind": "venue",
    "priority": "B",
    "followers": 1597,
-   "last_post": "2026-12-22",
+   "last_post": "2026-12-29",
    "what": "Сіті-кафе «Київські пагорби», Вавилових 11 і Олени Теліги 25; щоп'ятниці о 19:00 перегляд «Холостяка» на проєкторі (з 27.11 нових анонсів нема)",
    "formats": [
     "screening"
@@ -209,8 +209,8 @@
    "source": "google: \"Київ\" \"щочетверга\" OR \"щоп'ятниці\": «налаштували проєктор, щоп'ятниці о 19:00»",
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
-   "last_event_post": "DhVwO61CKN6",
-   "events_checked": "2026-12-27"
+   "last_event_post": "DhiU6GaiGy3",
+   "events_checked": "2026-12-30"
   },
   "mafclub_kiev": {
    "net": "ig",
@@ -229,7 +229,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DhAdW_og1Tf",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-30"
   },
   "lysytsia.bg": {
    "net": "ig",
@@ -268,7 +268,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
    "last_event_post": "DhBCUlfoBie",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-30"
   },
   "kyivbookclub": {
    "net": "ig",
@@ -333,7 +333,7 @@
    "kind": "venue",
    "priority": "B",
    "followers": 14700,
-   "last_post": "2026-12-23",
+   "last_post": "2026-12-29",
    "what": "Кафе-кулінарія «КУЛДІМ» з українською кухнею; час від часу винні вечори й дегустації (22.11 з VITICCIO), переважно доставка страв",
    "formats": [
     "food_wine"
@@ -344,8 +344,8 @@
    "source": "google: \"Київ\" \"винна вечеря\" OR дегустація: «Дегустація вина в KULDIM! Ідеальний вечір п'ятниці»",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-27",
-   "last_event_post": "DhYgHpXCpoc"
+   "events_checked": "2026-12-30",
+   "last_event_post": "Dhh-h6KJqmz"
   },
   "wekyivcafe": {
    "net": "ig",
@@ -364,7 +364,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "Dhc-tuGoB4i",
-   "events_checked": "2026-12-28"
+   "events_checked": "2026-12-30"
   },
   "secret.quiz": {
    "net": "ig",
@@ -473,13 +473,13 @@
    "signup": "site",
    "evidence": "https://www.instagram.com/p/DhIODSMNE3S/ — швидкі побачення по неділях 20.12, 27.12, 10.01 «у ресторані в центрі Києва», адреса після реєстрації на tetatet.kyiv.ua",
    "followers": 11200,
-   "last_post": "2026-12-23",
+   "last_post": "2026-12-29",
    "priority": "B",
    "source": "google: \"Київ\" \"вечір знайомств\" OR \"speed dating\"",
    "first_seen": "2026-12-20",
    "checked": "2026-12-21",
-   "last_event_post": "DhaaJ_AhAhB",
-   "events_checked": "2026-12-27"
+   "last_event_post": "Dhijr35JFK0",
+   "events_checked": "2026-12-30"
   },
   "cult.motive": {
    "net": "ig",
@@ -596,7 +596,7 @@
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
    "last_event_post": "DhLKtEvIQ4V",
-   "events_checked": "2026-12-27"
+   "events_checked": "2026-12-30"
   },
   "gamenights.kyiv": {
    "net": "ig",
@@ -711,7 +711,7 @@
    "source": "google 24.12 (заклади): \"chef's table\"",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-28",
+   "events_checked": "2026-12-30",
    "last_event_post": "Dgwrb4zIYQc"
   },
   "pub_154": {
@@ -732,7 +732,7 @@
    "source": "google 24.12 (заклади): ресторан квіз",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-27",
+   "events_checked": "2026-12-30",
    "last_event_post": "DhQZDFWIZq7"
   },
   "osocor.residence": {
@@ -747,13 +747,13 @@
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/DhNOPcpObsk/ — новорічне караоке 25, 26, 27.12; 31.12 22:00 вечірка з DJ (DhNPQfsNH9W)",
    "followers": 83800,
-   "last_post": "2026-12-24",
+   "last_post": "2026-12-29",
    "priority": "A",
    "source": "google (одеська черга): \"щочетверга\", караоке щоп'ятниці, концерти",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-28",
-   "last_event_post": "DhVQgBftacN"
+   "events_checked": "2026-12-30",
+   "last_event_post": "Dhic5rYuAPT"
   },
   "veranda.on.the.river": {
    "net": "ig",
@@ -871,7 +871,7 @@
    "source": "теги secret.quiz: пивний бар, де щомісяця квізи «Секрет»; перевірити власні вечори",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-28",
+   "events_checked": "2026-12-30",
    "last_event_post": "DhYIAb-o9Rm"
   },
   "nwwnotwildwest": {
@@ -885,13 +885,13 @@
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/DhSJDBuBOFK/ — караоке чт–нд о 19:00 (пост 23.12)",
    "followers": 734,
-   "last_post": "2026-12-24",
+   "last_post": "2026-12-28",
    "priority": "B",
    "source": "google 24.12 (заклади): ресторан караоке",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-28",
-   "last_event_post": "DhcxBoiBRCs"
+   "events_checked": "2026-12-30",
+   "last_event_post": "Dhfc2CPhiFJ"
   },
   "galushka.kyiv": {
    "net": "ig",

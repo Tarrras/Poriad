@@ -1,15 +1,13 @@
 # Радар організаторів: Львів
 
-Оновлено 2026-12-29. Живих акаунтів 89, кураторів 0, у черзі на перевірку 59, відкинуто 82. Файл генерує скіл organizer-radar з `lviv.json`, руками не правити.
+Оновлено 2026-12-30. Живих акаунтів 89, кураторів 0, у черзі на перевірку 59, відкинуто 82. Файл генерує скіл organizer-radar з `lviv.json`, руками не правити.
 
 ## Чернетки подій
 
-Усього 76, повних (назва, час, місце) 68, уже на prod 1, перевірено 5, з помилками 5. Позначайте в lviv.json поле review: «ok» або «помилка: …».
+Усього 85, повних (назва, час, місце) 73, уже на prod 1, перевірено 7, з помилками 7. Позначайте в lviv.json поле review: «ok» або «помилка: …».
 
 | Коли | Подія | Де | Ціна | Хто | Повна | На prod |
 |---|---|---|---|---|---|---|
-| 2026-12-29 17:00 | [Вертеп молодіжної організації «Містодій»](https://www.instagram.com/p/DhTNRI1Bi13/) | Львівська Медіатека, вул. Мулярська, 2а | — | @mediateka_lviv | так | ні |
-| 2026-12-29 19:00 (29.12, 6.01 і 9.01) | [Майстер-клас «Карта бажань»](https://www.instagram.com/p/DhI_s0yIWKz/) | Keep Club, вул. Парфановичів, 4 (з біо) | 1250 грн | @keep.club.ua | так | ні |
 | 2026-12-30 15:00 | [Літературно-музична зустріч «Магія зимових свят»](https://www.instagram.com/p/DhffBU5s2je/) | Бібліотека-філія № 25, просп. Червоної Калини, 58 | — | @lviv.library | так | ні |
 | 2026-12-30 19:00 (23.12, 27.12 і 30.12) | [Майстер-клас «Новорічні віночки»](https://www.instagram.com/p/DhI_s0yIWKz/) | Keep Club, вул. Парфановичів, 4 (з біо) | 1700 грн | @keep.club.ua | так | ні |
 | 2026-12-30 19:00 (щосереди 19:00) | [Кіновечір у кав'ярні «життя»](https://www.instagram.com/p/DguwlLYjD31/) | Кав'ярня «життя», площа Ринок, 32 | вхід вільний | @zhyttia.lviv | так | ні |
@@ -20,14 +18,23 @@
 | 2026-12-31 20:00 | [Новорічна ніч у De Luxe з Наталкою Карпою](https://www.instagram.com/p/Dfb1drcsYX-/) | De Luxe, вул. Володимира Великого, 2 | — | @deluxe.lviv | так | ні |
 | 2026-12-31 21:00 | [Маскарад 2027: новорічна ніч](https://www.instagram.com/p/De9EsG6tJvs/) | Ресторан «Грушевський», просп. Шевченка, 28 | — | @hrushevsky.restaurant | так | ні |
 | 2026-12-31 21:00 | [Новорічна ніч-маскарад у «Моменті»](https://www.instagram.com/p/DhOSBSioqhE/) | Кондитерська-бар «Момент», вул. Фурманська, 17 | 6500–7500 грн | @moment_lviv | так | ні |
+| 2027-01-01, час ? | [Святкування Нового року в «Забаві»](https://www.instagram.com/p/Dhf121vxZuG/) | Ресторан «Забава», просп. Червоної Калини, 41 | — | @zabava_rest | ні | ні |
+| 2027-01-01, час ? | [De Luxe Dinner Show](https://www.instagram.com/p/DhfvyB8Bgav/) | De Luxe, вул. Володимира Великого, 2 | — | @deluxe.lviv | ні | ні |
 | 2027-01-01 18:00 | [Перше січня у «Старгороді»: розважальна програма](https://www.instagram.com/p/DhTluPSKEEH/) | Старгород, вул. Римлянина, 1 | — | @stargorodlviv | так | ні |
 | 2027-01-01 18:00 | [«Паті на Хаті»: піжамна вечірка першого січня](https://www.instagram.com/p/DhOGl5SADsK/) | Винотека Прага, вул. Гнатюка, 8 | — | @vinotecaprahalviv | так | ні |
+| 2027-01-01 18:00 | [Перша туса року в Rafinad People](https://www.instagram.com/p/DhiHVRjgCzl/) | Rafinad People Tusa Bar, вул. Руданського, 1 | 300 грн для жінок, 400 грн для чоловіків | @rafinad_people_tusa_bar | так | ні |
 | 2027-01-01 19:00 | [Happy New Year: новорічна вечірка в G•Zone](https://www.instagram.com/p/DhV265_oj5y/) | G•Zone, просп. Свободи, 16-18 | 350 грн | @g.zone_project | так | ні |
+| 2027-01-02, час ? | [De Luxe Dinner Show](https://www.instagram.com/p/DhfvyB8Bgav/) | De Luxe, вул. Володимира Великого, 2 | — | @deluxe.lviv | ні | ні |
 | 2027-01-02 14:00 | [Зимові читання біля книжкової полиці](https://www.instagram.com/p/DhffBU5s2je/) | Бібліотека-філія № 22, вул. Симона Петлюри, 41 | — | @lviv.library | так | ні |
 | 2027-01-02 16:00 | [Мафія в MadMafia: перша гра 2027 року](https://www.instagram.com/p/DheCD3wK_aa/) | — | — | @madmafiia | ні | ні |
+| 2027-01-02 16:00 | [Екскурсія «Львів нетверезими очима»](https://www.instagram.com/p/DhfwJ0-jmyv/) | Львів, місце зустрічі повідомляють після запису | 400 грн, діти 100 грн | @khorniakmary | так | ні |
+| 2027-01-02 18:00 | [Січнева туса в Rafinad People: субота](https://www.instagram.com/p/DhiHVRjgCzl/) | Rafinad People Tusa Bar, вул. Руданського, 1 | 300 грн для жінок, 400 грн для чоловіків | @rafinad_people_tusa_bar | так | ні |
+| 2027-01-03, час ? | [De Luxe Dinner Show](https://www.instagram.com/p/DhfvyB8Bgav/) | De Luxe, вул. Володимира Великого, 2 | — | @deluxe.lviv | ні | ні |
+| 2027-01-03 13:00 | [Казкова екскурсія в пошуках єдинорогів та чар-зілля](https://www.instagram.com/p/DhfxOTPDou4/) | Львів, місце зустрічі повідомляють після запису | 400 грн, діти 200 грн | @khorniakmary | так | ні |
 | 2027-01-03 16:00 | [Майстер-клас «Карта бажань 2027»](https://www.instagram.com/p/DhShJ6ouI9A/) | Кафе «Гомін», вул. Лемківська, 15а | 1000 грн | @molbert_art.therapy | так | ні |
 | 2027-01-03 17:00 | [Вечір alla Mafia в La Luce](https://www.instagram.com/p/Dha18nzoOZg/) | La Luce, вул. Академіка Підстригача, 1 | вхід вільний | @laluce.lviv | так | ні |
 | 2027-01-03 17:00 | [Вільний вертеп у Мистецькій бібліотеці](https://www.instagram.com/p/DhffBU5s2je/) | Мистецька бібліотека (філія № 5), вул. Шота Руставелі, 8 | — | @lviv.library | так | ні |
+| 2027-01-03 18:00 | [Січнева туса в Rafinad People: неділя](https://www.instagram.com/p/DhiHVRjgCzl/) | Rafinad People Tusa Bar, вул. Руданського, 1 | вхід вільний | @rafinad_people_tusa_bar | так | ні |
 | 2027-01-06 19:00 (29.12, 6.01 і 9.01) | [Майстер-клас «Карта бажань»](https://www.instagram.com/p/DhI_s0yIWKz/) | Keep Club, вул. Парфановичів, 4 (з біо) | 1250 грн | @keep.club.ua | так | ні |
 | 2027-01-07 19:00 | [Дегустація «Новинки з полиці Шампані»](https://www.instagram.com/p/DhgG7kCjNWJ/?img_index=2) | Bad Boy Bar, вул. Стрийська, 200А | 3300 грн | @badboyliquorstore | так | ні |
 | 2027-01-09 16:00 (29.12, 6.01 і 9.01) | [Майстер-клас «Карта бажань»](https://www.instagram.com/p/DhI_s0yIWKz/) | Keep Club, вул. Парфановичів, 4 (з біо) | 1250 грн | @keep.club.ua | так | ні |
@@ -54,21 +61,21 @@
 | Акаунт | Що | Як часто | Підп. | Останній пост | | Доказ |
 |---|---|---|---|---|---|---|
 | [@moment_lviv](https://instagram.com/moment_lviv) | Кондитерська й коктейль-бар «Момент», Фурманська 17; щотижнева афіша вихідних: DJ і живий звук о 20:00, таро-бар, дартс | щотижня · music, dj_party | 31 800 | 2026-11-27 | A | [пост](https://www.instagram.com/p/DgITOMxCF_1/) |
-| [@deluxe.lviv](https://instagram.com/deluxe.lviv) | Ресторан De Luxe, Володимира Великого 2; щотижневе DE LUXE DINNER SHOW — співаки й DJ у вихідні, караоке; бронь столика | щотижня · music, dj_party | 28 900 | 2026-12-15 | A | [пост](https://www.instagram.com/p/Dg93cY3I6vU/) |
+| [@deluxe.lviv](https://instagram.com/deluxe.lviv) | Ресторан De Luxe, Володимира Великого 2; щотижневе DE LUXE DINNER SHOW — співаки й DJ у вихідні, караоке; бронь столика | щотижня · music, dj_party | 28 900 | 2026-12-28 | A | [пост](https://www.instagram.com/p/Dg93cY3I6vU/) |
 | [@selyam.lviv](https://instagram.com/selyam.lviv) | Ресторан кримськотатарської кухні «Селям», Джерельна 20; концерти при свічках у вихідні грудня, поп-ап вечері; стіл на сайті | щотижня · music, food_wine | 19 900 | 2026-12-21 | A | [пост](https://www.instagram.com/p/DhCp6MXRHv3/) |
 | [@laluce.lviv](https://instagram.com/laluce.lviv) | Італійський ресторан La Luce, Підстригача 1; гастровечори раз на місяць: трюфель, Сицилія, 5000 грн; одна група з @zwin.lviv | щомісяця · food_wine | 19 200 | 2026-12-22 | A | [пост](https://www.instagram.com/p/DgK7BI9o4w8/) |
 | [@keep.club.ua](https://instagram.com/keep.club.ua) | Арт-студія Keep Club, Парфановичів 4; відкриті групові МК (5, 16 і 19.12 «Карта бажань 2027», 1250 грн), також корпоративи й дні народження | щомісяця · workshop | 19 100 | 2026-12-22 | A | [пост](https://www.instagram.com/p/DgSOvqKI6Da/) |
-| [@gopak.rest](https://instagram.com/gopak.rest) | Ресторан «Гопак», Наукова 2Б (одна мережа з @zabava_rest); жива музика, DJ-сети й вечірки щопʼятниці, також банкети | щотижня · music, dj_party | 15 000 | 2026-11-30 | A | [пост](https://www.instagram.com/p/DgHq3TcsG4R/) |
-| [@rafinad_people_tusa_bar](https://instagram.com/rafinad_people_tusa_bar) | Туса-бар Rafinad People («Квартира Белли»), Руданського 1; DJ-вечірки щопʼятниці й щосуботи, вхід вільний, бронь столиків телефоном | щотижня · dj_party | 14 700 | 2026-11-27 | A | [пост](https://www.instagram.com/p/DgMvqcxgc10/) |
+| [@gopak.rest](https://instagram.com/gopak.rest) | Ресторан «Гопак», Наукова 2Б (одна мережа з @zabava_rest); жива музика, DJ-сети й вечірки щопʼятниці, також банкети | щотижня · music, dj_party | 15 000 | 2026-12-29 | A | [пост](https://www.instagram.com/p/DgHq3TcsG4R/) |
+| [@rafinad_people_tusa_bar](https://instagram.com/rafinad_people_tusa_bar) | Туса-бар Rafinad People («Квартира Белли»), Руданського 1; DJ-вечірки щопʼятниці й щосуботи, вхід вільний, бронь столиків телефоном | щотижня · dj_party | 14 700 | 2026-12-29 | A | [пост](https://www.instagram.com/p/DgMvqcxgc10/) |
 | [@zwin.lviv](https://instagram.com/zwin.lviv) | Винний бар і крамниця Zwin, пл. Парубія 9; фестиваль українського вина, дегустації й зустрічі з письменниками щомісяця, запис у Direct | щомісяця · food_wine, lecture | 10 800 | 2026-11-24 | A | [пост](https://www.instagram.com/p/Dfh0cpONXMa/) |
-| [@zabava_rest](https://instagram.com/zabava_rest) | Ресторан «Забава», просп. Червоної Калини 41; жива музика пт–нд і тематичні вечірки (4.12 Dancing Queen), столики бронюють телефоном | щотижня · music, dj_party | 10 700 | 2026-11-26 | A | [пост](https://www.instagram.com/p/DgNcmRuRaI6/) |
-| [@g.zone_project](https://instagram.com/g.zone_project) | Нічний клуб G•Zone, просп. Свободи 16-18; диско-караоке й DJ-вечори чт–нд 19:00–23:30, вхід 250–350 грн, студентські четверги | щотижня · dj_party | 9 709 | 2026-11-25 | A | [пост](https://www.instagram.com/p/DgFf5euomh4/) |
+| [@zabava_rest](https://instagram.com/zabava_rest) | Ресторан «Забава», просп. Червоної Калини 41; жива музика пт–нд і тематичні вечірки (4.12 Dancing Queen), столики бронюють телефоном | щотижня · music, dj_party | 10 700 | 2026-12-29 | A | [пост](https://www.instagram.com/p/DgNcmRuRaI6/) |
+| [@g.zone_project](https://instagram.com/g.zone_project) | Нічний клуб G•Zone, просп. Свободи 16-18; диско-караоке й DJ-вечори чт–нд 19:00–23:30, вхід 250–350 грн, студентські четверги | щотижня · dj_party | 9 709 | 2026-12-29 | A | [пост](https://www.instagram.com/p/DgFf5euomh4/) |
 | [@tutti.soborna](https://instagram.com/tutti.soborna) | Італійське кафе Tutti, Соборна 2; вечори «б'ємо тарілки» щочетверга, вхід вільний, коктейлі й vin brulé | щотижня · food_wine | 9 431 | 2026-12-19 | A | [пост](https://www.instagram.com/p/DhH5Hp0NxS7/) |
 | [@spiro.pasta.bar](https://instagram.com/spiro.pasta.bar) | SPIRO Pasta Bar, Стрийська 200А; гастровечори з учасниками «МастерШефа» (6 страв і 6 вин, 3500 грн), кухонні поп-апи; запис у Direct | щомісяця · food_wine | 7 161 | 2026-12-20 | A | [пост](https://www.instagram.com/p/DgplOxaOYc2/) |
 | [@hrushevsky.restaurant](https://instagram.com/hrushevsky.restaurant) | Ресторан «Грушевський» при Modern Art Hotel, просп. Шевченка 28; гастровечері, кіновечори на великому екрані, арт-бранчі, 31.12 маскарад | щотижня · food_wine, screening, music | 5 976 | 2026-12-17 | A | [пост](https://www.instagram.com/p/DguTBUuNNk9/) |
-| [@lelekan.com.ua](https://instagram.com/lelekan.com.ua) | Магазин-клуб настільних ігор Lelekan; ігротека щодня за тижневим розкладом (Каркасон, Катан…), Warhammer і D&D-групи в Telegram | щотижня · boardgames | 2 936 | 2026-12-17 | A | [пост](https://www.instagram.com/p/DgGBRM0I-1g/) |
+| [@lelekan.com.ua](https://instagram.com/lelekan.com.ua) | Магазин-клуб настільних ігор Lelekan; ігротека щодня за тижневим розкладом (Каркасон, Катан…), Warhammer і D&D-групи в Telegram | щотижня · boardgames | 2 936 | 2026-12-27 | A | [пост](https://www.instagram.com/p/DgGBRM0I-1g/) |
 | [@zhyttia.lviv](https://instagram.com/zhyttia.lviv) | Кав'ярня «життя» на площі Ринок 32, 3 поверх; безкоштовні кіновечори щосереди о 19:00, щоп'ятниці з 17:00 вечір при свічках, без запису | щотижня · screening, book_club | 1 968 | 2026-12-20 | A | [пост](https://www.instagram.com/p/DguwlLYjD31/) |
-| [@kvartyrnyk_lviv_](https://instagram.com/kvartyrnyk_lviv_) | Квартирник Бар, пл. Ангелів 1 (підвал); пізні концерти гуртів у пт і сб о 23:50, квитки в біо або на вході; тепер відкритий щодня | щотижня · music | 791 | 2026-11-25 | A | [пост](https://www.instagram.com/p/DgKzsdEiZVa/) |
+| [@kvartyrnyk_lviv_](https://instagram.com/kvartyrnyk_lviv_) | Квартирник Бар, пл. Ангелів 1 (підвал); пізні концерти гуртів у пт і сб о 23:50, квитки в біо або на вході; тепер відкритий щодня | щотижня · music | 791 | 2026-12-27 | A | [пост](https://www.instagram.com/p/DgKzsdEiZVa/) |
 | [@kilinski.restaurant](https://instagram.com/kilinski.restaurant) | Французький ресторан і бар Kilinski, Уласа Самчука 16; жива музика щоп'ятниці й щонеділі, кабаре-шоу щосуботи (зі слів закладу), бронь за телефоном | щотижня · music | 25 400 | 2026-12-22 | B | [пост](https://www.threads.com/@_kkssssss_/post/DfJ0TlHCjKw) |
 | [@badboyliquorstore](https://instagram.com/badboyliquorstore) | Мережа магазинів алкоголю Bad Boy (Київ, Львів — Стрийська 200А, Дніпро); дегустації й гастровечері за квитками, винні фестивалі | щомісяця · food_wine | 24 500 | 2026-12-17 | B | [пост](https://www.instagram.com/p/DgXA2l7siy9/) |
 | [@budzzini](https://instagram.com/budzzini) | Італійський ресторан Budzzini, Сихів (Червоної Калини 36) і Шевченка 73; кінопокази на Сихові щочетверга, у грудні поп-ап Gazda rest | щотижня · screening, food_wine | 16 300 | 2026-12-22 | B | [пост](https://www.instagram.com/p/DgaVi7-jCcE/) |
@@ -84,7 +91,7 @@
 | [@kabanos_lviv](https://instagram.com/kabanos_lviv) | Паб «Кабанос»; вечори відкритого мікрофона (пісні, вірші, інструменти) у четвер 19:00–22:00, приблизно раз на місяць | нерегулярно · music | 783 | 2026-12-17 | B | [пост](https://www.instagram.com/p/DgKqH4Btyuf/) |
 | [@senses.chef.table](https://instagram.com/senses.chef.table) | SENSES Chef Table у Львівській гастростудії, Галицька 15; тематичні вечері за спільним столом (італійська, тайська), 2750 грн, запис Direct | нерегулярно · food_wine | 530 | 2026-12-18 | B | [пост](https://www.instagram.com/p/DhFk6pQxcfu/) |
 | [@pizzeria_osteria_](https://instagram.com/pizzeria_osteria_) | Італійська остерія в с. Поршна, Озерна 2, за 10 км від Львова; винна дегустація 12–13.12, запис за телефоном _(сумнів: село за 10 км від Львова; чи беремо передмістя на мапу Львова)_ | разово · food_wine | 3 232 | 2026-12-23 | C | [пост](https://www.instagram.com/p/Dg0GJCDIYpj/) |
-| [@walnuthouse.lviv](https://instagram.com/walnuthouse.lviv) | Кафе-соцпідприємство «Горіховий дім», просп. Шевченка 9; щомісячні розмови «Точки опертя» з гостем (чт 17:00), тут і чужі книжкові клуби | щомісяця · talk_club, book_club | 3 122 | 2026-11-30 | C | [пост](https://www.instagram.com/p/DgNqoQMRp5O/) |
+| [@walnuthouse.lviv](https://instagram.com/walnuthouse.lviv) | Кафе-соцпідприємство «Горіховий дім», просп. Шевченка 9; щомісячні розмови «Точки опертя» з гостем (чт 17:00), тут і чужі книжкові клуби | щомісяця · talk_club, book_club | 3 122 | 2026-12-29 | C | [пост](https://www.instagram.com/p/DgNqoQMRp5O/) |
 
 ## Клуби
 
@@ -92,7 +99,7 @@
 |---|---|---|---|---|---|---|
 | [@mindgame_lviv](https://instagram.com/mindgame_lviv) | Квіз MindGame (мережа), ігри в «Старгороді», Римлянина 1; командні квізи 4–10 людей щотижня, 300 грн з учасника | щотижня · quiz | 7 847 | 2026-12-17 | A | [пост](https://www.instagram.com/p/DhDYmCbMmUs/) |
 | [@molbert_art.therapy](https://instagram.com/molbert_art.therapy) | Арт-майстерня Molbert (@yull.yus); групові арт-вечори й майстер-класи кілька разів на місяць у кав'ярнях, близько 1000 грн, бронь у Direct | щомісяця · workshop | 2 527 | 2026-11-25 | A | [пост](https://www.instagram.com/p/DgK7rKGMfOf/) |
-| [@lviv.mafia](https://instagram.com/lviv.mafia) | Клуб «Мафія Львів»; відкриті ігри ср, чт, сб і нд за записом у Direct чи в Telegram; також корпоративи й дні народження | щотижня · mafia | 2 137 | 2026-11-27 | A | [пост](https://www.instagram.com/p/Df4C50jI5QS/) |
+| [@lviv.mafia](https://instagram.com/lviv.mafia) | Клуб «Мафія Львів»; відкриті ігри ср, чт, сб і нд за записом у Direct чи в Telegram; також корпоративи й дні народження | щотижня · mafia | 2 137 | 2026-12-29 | A | [пост](https://www.instagram.com/p/Df4C50jI5QS/) |
 | [@gluzdogerts](https://instagram.com/gluzdogerts) | Квіз-ліга «ГлуздоГерць» у «Старгороді»; сезонні, музичні й кіноквізи щотижня, 300 грн з людини, реєстрація за посиланням у шапці | щотижня · quiz | 1 812 | 2026-12-19 | A | [пост](https://www.instagram.com/p/DgveECFNsFo/) |
 | [@wanna_more_bookclub](https://instagram.com/wanna_more_bookclub) | Книжковий клуб «Хочу ще!»; обговорення щотижня в Cofferino Cup (Виговського 29б) і Книгарні Є, 120 грн або вільно, запис у пп | щотижня · book_club | 1 233 | 2026-11-20 | A | [пост](https://www.instagram.com/p/Df9mavOkbk0/) |
 | [@midnght_bookclub_lviv](https://instagram.com/midnght_bookclub_lviv) | Книжковий «Клуб вечірніх історій» (@nata_bookslover_, @soul_ofbookss); обговорення з видавництвами кожні 1–2 тижні, 400 грн, запис у Direct | щотижня · book_club | 1 174 | 2026-11-17 | A | [пост](https://www.instagram.com/p/Df2AaJ2xVVW/) |
@@ -145,10 +152,10 @@
 | Акаунт | Що | Як часто | Підп. | Останній пост | | Доказ |
 |---|---|---|---|---|---|---|
 | [@nadia.maslova_ua](https://instagram.com/nadia.maslova_ua) | Коучка Надія Маслова, «Простір Жінки»; щотижневі жіночі арт-зустрічі «Кольорові зустрічі» в кав'ярні в центрі, донат 250 грн | щотижня · workshop, wellbeing | 13 300 | 2026-11-24 | A | [пост](https://www.instagram.com/p/DgIO5CYRjwW/) |
-| [@khorniakmary](https://instagram.com/khorniakmary) | Екскурсоводка Марія Хорняк; збірні екскурсії Львовом щотижня (вечірні, маловідомі місця), розклад у Telegram «Стежками світла» | щотижня · lecture | 553 | 2026-11-29 | A | [пост](https://www.instagram.com/p/DgGUP4chBCD/) |
+| [@khorniakmary](https://instagram.com/khorniakmary) | Екскурсоводка Марія Хорняк; збірні екскурсії Львовом щотижня (вечірні, маловідомі місця), розклад у Telegram «Стежками світла» | щотижня · lecture | 553 | 2026-12-28 | A | [пост](https://www.instagram.com/p/DgGUP4chBCD/) |
 | [@iryna_hubarenko](https://instagram.com/iryna_hubarenko) | Ірина Губаренко; ігри Cash Flow і мастермайнди нерегулярно, частина онлайн і в Ужгороді; львівських дат від 2.12 нема (29.11) | нерегулярно · networking, workshop | 662 | 2026-12-15 | B | [пост](https://www.instagram.com/p/DgUqJS2IRgn/) |
 | [@english.ruslana](https://instagram.com/english.ruslana) | Викладачка англійської Руслана; розмовні клуби щосуботи 13:00–14:30 у Львові й щочетверга онлайн, запис у Direct | щотижня · talk_club | 658 | 2026-11-06 | B | [пост](https://www.instagram.com/p/DfR4EACK3yf/) |
-| [@juliana_shomonka](https://instagram.com/juliana_shomonka) | Івент-менеджерка агенції DUDA; банні дні для знайомства у Львові (сауна, чан, перекуси), запис у Telegram | нерегулярно · wellbeing, networking | 10 100 | 2026-12-20 | C | [пост](https://www.instagram.com/p/Dgnqf0GMu-c/) |
+| [@juliana_shomonka](https://instagram.com/juliana_shomonka) | Івент-менеджерка агенції DUDA; банні дні для знайомства у Львові (сауна, чан, перекуси), запис у Telegram | нерегулярно · wellbeing, networking | 10 100 | 2026-12-26 | C | [пост](https://www.instagram.com/p/Dgnqf0GMu-c/) |
 | [@nelya_shpilevaya](https://instagram.com/nelya_shpilevaya) | Продюсерка подій (Одеса й Львів); гастровечері THE TABLE раз на кілька місяців, бізнес-бранчі, квитки через WayForPay _(сумнів: основні події в Одесі (бранчі в Spatium), у Львові гастровечеря раз на кілька місяців; бізнес-аудиторія, є й молитовна вечеря церков)_ | нерегулярно · food_wine, networking | 2 996 | 2026-12-20 | C | [пост](https://www.instagram.com/p/DfccfavoNNN/) |
 | [@gomazpan](https://instagram.com/gomazpan) | Музикант-хендпанер; вечори звукової медитації й чайні церемонії у Львові та виїзні (Рівне, Черкаси), вхід платний за записом | нерегулярно · wellbeing, music | 1 140 | 2026-12-20 | C | [пост](https://www.instagram.com/p/Dg9fdlNCCKo/) |
 
