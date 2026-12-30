@@ -466,8 +466,9 @@ R6–R7).
 - `20261222180000_digest_bells.sql` — «Дзвоник на тижні» (docs/digest-bell.md): `private.devices.days` → `bells`, `bell_from` / `bell_period`
   (дзеркало `DigestPeriod`), `digest_due(дзвоник, коли)`, крон `send-digests` о 10:14 і 18:14 за Києвом. Спершу функція `push`, потім
   міграція. На dev 2026-12-22: `tests/digest.sql`, `winback`, `artist_radar`, `my_places` — PASS; пуш на обраний дзвоник дійшов на Android.
-- `20261225150000_trip_digest.sql` — привід `trip` у «Підбірці» (docs/digest-angles.md, «Поїздка»): `private.devices.trips`,
+- `20261230120000_trip_digest.sql` (на dev у реєстрі як `20261225150000`) — привід `trip` у «Підбірці» (docs/digest-angles.md, «Поїздка»): `private.devices.trips`,
   `touch_device` з `p_trips`, `private.digest_sends.saturday`, `digest_due` кличе `private.trip_matches` раз на місто. Спершу функція
   `push` (деплой з `--no-verify-jwt`), потім міграція; повторний запуск безпечний. На dev 2026-12-27: `push` v40, `tests/digest.sql`, `trip_cities`, `trips`,
   `artist_radar` — PASS (того ж дня текст застосовано ще раз: «ніколи двічі» — за `private.title_key`); для пристроїв без `trips` вибір старої й нової `digest_due` однаковий на всіх 14 дзвониках;
-  пуш дійшов на Android.
+  пуш дійшов на Android. Тіла `digest_due` і `touch_device` повні й уже містять латки `20261228182000`, `20261228183000` і `20261228190000`,
+  тому номер пізніший за них: з номером від 25.12 на prod вона затерла б їх. На dev 2026-12-30: `digest_batches`, `winback`, `digest`, `trips` — PASS.

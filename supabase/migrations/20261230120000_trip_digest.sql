@@ -3,6 +3,9 @@
 -- відкрити поїздку з пуша не вміють. Повторний запуск безпечний.
 --
 -- РОЗГОРТАННЯ: спершу функція `push` (вона вчить `trip`; деплой з `--no-verify-jwt`), потім ця міграція.
+--
+-- Номер — після 20261228182000, 20261228183000 і 20261228190000: ті латають `digest_due` і `touch_device`, а тут їхні тіла
+-- повні, з тими самими латками. Нова латка цих функцій у `main` — перенести й сюди, інакше ця міграція її затре.
 
 alter table private.devices add column if not exists trips boolean not null default false; -- збірка вміє відкрити поїздку з пуша, і дім поїздок — це `city`
 alter table private.digest_sends add column if not exists saturday date; -- лише в `trip`: про які вихідні
@@ -14,7 +17,7 @@ drop function if exists public.touch_device(text,text,text,text[],text[],boolean
 drop function if exists private.touch_device(text,text,text,text[],text[],boolean,integer[]);
 drop function if exists private.digest_due(integer,timestamptz);
 
--- Тіло — з 20261222180000_digest_bells; додано `trips`.
+-- Тіло — з 20261222180000_digest_bells і 20261228183000_device_limits (межі гостьових пристроїв); додано `trips`.
 create or replace function private.touch_device(p_token text, p_platform text, p_city text, p_interests text[],
  p_slots text[] default null, p_quiet boolean default null, p_bells integer[] default null, p_trips boolean default false) returns boolean
 language plpgsql security definer set search_path='' as $$
@@ -46,13 +49,13 @@ begin
  if found then return true; end if;
  if v_ip is not null then
   delete from private.device_ips where ip = v_ip and at < now() - interval '1 hour';
-  if (select count(*) from private.device_ips where ip = v_ip) >= 60 then
+  if (select count(*) from private.device_ips where ip = v_ip) >= 300 then
    raise warning 'touch_device: too many new devices from one address, not stored';
    return false;
   end if;
   insert into private.device_ips(ip) values (v_ip);
  end if;
- if (select count(*) from private.devices) >= 100000 then
+ if private.rows_about('private.devices') >= private.device_ceiling() then
   raise warning 'touch_device: devices ceiling reached, new device not stored';
   return false;
  end if;
@@ -66,12 +69,14 @@ create or replace function public.touch_device(p_token text, p_platform text, p_
  p_slots text[] default null, p_quiet boolean default null, p_bells integer[] default null, p_trips boolean default false) returns boolean
 language sql security invoker set search_path='' as $$ select private.touch_device(p_token, p_platform, p_city, p_interests, p_slots, p_quiet, p_bells, p_trips); $$;
 
--- Тіло — з 20261222180000_digest_bells; додано `roads` і `ride`. Для пристроїв без `trips` вибір той самий.
+-- Тіло — з 20261222180000_digest_bells і 20261228182000_digest_batches (порція з `run_digests`); додано `roads` і `ride`.
+-- Для пристроїв без `trips` вибір той самий. `enable_nestloop = off` — з 20261228190000_digest_joins: без нього час росте з
+-- квадратом кількості пристроїв, і порція на 1000 не вкладається у 120 с (supabase/tests/digest_batches.sql).
 --   select * from private.digest_due(8, '2026-12-24 18:00+02');  -- перегляд наперед
 create function private.digest_due(p_bell integer, p_now timestamptz default now())
 returns table(token text, platform text, kind text, asleep boolean, holdout boolean, city text, angle text, genre text, total integer, lead uuid, event_ids uuid[],
  saturday date, out_departs timestamptz, back text)
-language sql stable security definer set search_path='' as $$
+language sql stable security definer set search_path='' set enable_nestloop = off as $$
  with week as (
   -- Вечір неділі каже вже про наступний тиждень. `today + 18`: УЗ продає на 20 днів наперед (як у `private.train_json`),
   -- і в продажу має бути вже й понеділок тих вихідних; звідти — назад до суботи.
@@ -105,6 +110,9 @@ language sql stable security definer set search_path='' as $$
   from private.devices d cross join week cross join lateral (select min(b) as bell from unnest(d.bells) b where b > p_bell) nxt
   where d.slots is not null and d.city is not null and d.last_seen > p_now - interval '84 days'
    and p_bell = any(d.bells)
+   -- Порція з `run_digests`; поза ним (перегляд, тести) межі порожні — рахуємо всіх.
+   and d.token > coalesce(current_setting('digest.after', true), '')
+   and (coalesce(current_setting('digest.upto', true), '') = '' or d.token <= current_setting('digest.upto', true))
    and not exists (select 1 from private.digest_sends s where s.token = d.token
     and s.sent_at > p_now - case when d.last_seen <= p_now - interval '28 days' then interval '13 days' else interval '6 hours' end)
  ), fit as materialized (
