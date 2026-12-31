@@ -155,7 +155,7 @@
     "ends_at": "2027-01-04T21:00",
     "price": "700 грн",
     "category": "sport",
-    "description": "Турнір з падлу у форматі Americano, реєстрація одиночна, рівень гравців 950–1600 за PADO. Проводить Weekend padel club, запис через PADO.",
+    "description": "Турнір у форматі Americano, реєстрація одиночна, рівень 950–1600 за PADO. Проводить Weekend padel club. Станом на 31 грудня всі 12 місць зайняті, є лист очікування.",
     "url": "https://pado.app/uk/ukraine/odesa/tournaments/americano-dc-13268",
     "proof": [
      {
@@ -177,6 +177,14 @@
      {
       "url": "https://pado.app/uk/ukraine/odesa/tournaments",
       "quote": "Dynamica Odesa Weekend padel club"
+     },
+     {
+      "url": "https://pado.app/uk/ukraine/odesa/tournaments/americano-dc-13268",
+      "quote": "Підтверджено (12/12)"
+     },
+     {
+      "url": "https://pado.app/uk/ukraine/odesa/tournaments/americano-dc-13268",
+      "quote": "Лист очікування (1)"
      }
     ],
     "image": "https://pado-app.s3.eu-central-1.amazonaws.com/images/tournaments/1798359903170-76302350-441d-4eab-94d7-625e7e71a9c6.webp"
@@ -912,8 +920,10 @@
   "todo": [
    "Ціни уроку ніде не написано.",
    "Які дні вихідні, не вказано.",
-   "Перелік послуг лише з довідника top20.ua."
-  ]
+   "Перелік послуг лише з довідника top20.ua.",
+   "Відкритих подій чи змагань на січень не знайдено (Instagram, сайт клубу, Google, 31.12.2026)."
+  ],
+  "searched_at": "2026-12-31"
  },
  {
   "id": "47b6566c-2d99-5c0e-a264-f00db513a38a",
@@ -1093,9 +1103,72 @@
   "address": "Люстдорфська дорога, 96",
   "latitude": 46.416912,
   "longitude": 30.722281,
-  "checked_at": "2026-12-28",
+  "checked_at": "2026-12-31",
   "until": null,
-  "events": [],
+  "events": [
+   {
+    "title": "Team Americano D+/C-: турнір з падлу",
+    "starts_at": "2027-01-03T10:00",
+    "ends_at": "2027-01-03T12:00",
+    "price": "2100 грн",
+    "category": "sport",
+    "description": "Парний турнір у форматі Americano для рівня D+/C-, призовий фонд 12 000 грн. Проводить Play Padel Club, запис через PADO.",
+    "url": "https://pado.app/uk/ukraine/odesa/tournaments/team-americano-dc-z-pryzovym-fondom-12000-hrn-13593",
+    "proof": [
+     {
+      "url": "https://pado.app/uk/ukraine/odesa/tournaments/team-americano-dc-z-pryzovym-fondom-12000-hrn-13593",
+      "quote": "3 січ. 2027, неділя 10:00 - 12:00"
+     },
+     {
+      "url": "https://pado.app/uk/ukraine/odesa/tournaments/team-americano-dc-z-pryzovym-fondom-12000-hrn-13593",
+      "quote": "2100 UAH"
+     },
+     {
+      "url": "https://pado.app/uk/ukraine/odesa/tournaments/team-americano-dc-z-pryzovym-fondom-12000-hrn-13593",
+      "quote": "з призовим фондом 12000 грн"
+     },
+     {
+      "url": "https://pado.app/uk/ukraine/odesa/tournaments/team-americano-dc-z-pryzovym-fondom-12000-hrn-13593",
+      "quote": "Парний"
+     },
+     {
+      "url": "https://pado.app/uk/ukraine/odesa/tournaments",
+      "quote": "Play Padel Club"
+     }
+    ]
+   },
+   {
+    "title": "Team Americano D unlim: турнір з падлу",
+    "starts_at": "2027-01-03T15:00",
+    "ends_at": "2027-01-03T17:00",
+    "price": "2100 грн",
+    "category": "sport",
+    "description": "Парний турнір у форматі Americano для рівня D, призовий фонд 12 000 грн. Проводить Play Padel Club, запис через PADO.",
+    "url": "https://pado.app/uk/ukraine/odesa/tournaments/team-americano-d-unlim-z-pryzovym-fondom-12000-hrn-13594",
+    "proof": [
+     {
+      "url": "https://pado.app/uk/ukraine/odesa/tournaments/team-americano-d-unlim-z-pryzovym-fondom-12000-hrn-13594",
+      "quote": "3 січ. 2027, неділя 15:00 - 17:00"
+     },
+     {
+      "url": "https://pado.app/uk/ukraine/odesa/tournaments/team-americano-d-unlim-z-pryzovym-fondom-12000-hrn-13594",
+      "quote": "2100 UAH"
+     },
+     {
+      "url": "https://pado.app/uk/ukraine/odesa/tournaments/team-americano-d-unlim-z-pryzovym-fondom-12000-hrn-13594",
+      "quote": "з призовим фондом 12000 грн"
+     },
+     {
+      "url": "https://pado.app/uk/ukraine/odesa/tournaments/team-americano-d-unlim-z-pryzovym-fondom-12000-hrn-13594",
+      "quote": "Парний"
+     },
+     {
+      "url": "https://pado.app/uk/ukraine/odesa/tournaments",
+      "quote": "Play Padel Club"
+     }
+    ]
+   }
+  ],
   "proof": {
    "address": {
     "url": "https://korty.com.ua/club/padel-point-odesa/"
@@ -1104,8 +1177,8 @@
     "url": "https://padeltime.info/odesa.html"
    },
    "checked_at": {
-    "url": "https://www.instagram.com/padelpoint.hub/",
-    "date": "2026-12-28"
+    "url": "https://www.instagram.com/p/DhnDTKLiKAg/",
+    "date": "2026-12-31"
    },
    "price": {
     "url": "https://padelpoint.com.ua",
@@ -1145,9 +1218,10 @@
    "Кількість кортів різна: сайт клубу каже 9, каталоги Padl.UA й Korty 8, PADO 4. Взято сайт клубу і його сторінку бронювання.",
    "Чи криті корти опалюють узимку, прямо не сказано: сайт пише лише про стабільну температуру.",
    "Роздягальні, душові, кафе й парковка відомі тільки з PADO.",
-   "Ціни занять із тренером для дорослих на сайті нема. Турнір «Team Americano для дівчат» 28 грудня зник з PADO (перевірено 28.12), подію прибрано."
+   "Ціни занять із тренером для дорослих на сайті нема. Турнір «Team Americano для дівчат» 28 грудня зник з PADO (перевірено 28.12), подію прибрано.",
+   "Турніри 3 січня є лише на PADO, в Instagram клубу їх не анонсовано. Чи 2100 грн це з пари, чи з гравця, не сказано (31.12.2026)."
   ],
-  "searched_at": "2026-12-28"
+  "searched_at": "2026-12-31"
  },
  {
   "id": "756faaac-c768-5ca6-90c9-d03727f7e4bb",
@@ -1543,9 +1617,10 @@
    "Ціна, кількість кортів, навіс, покриття й тренери відомі тільки з PADO, на сайті клубу їх нема.",
    "Корти під навісом, а чи закриті вони з боків і чи є обігрів, не сказано.",
    "Про роздягальні й душ сторінка клубу мовчить.",
-   "Сайт згадує турніри, але розкладу нема ні там, ні в PADO. Новини клуб обіцяє в Telegram-групі, без входу її не прочитати.",
-   "Коли саме клуб відкрився, не написано."
-  ]
+   "Коли саме клуб відкрився, не написано.",
+   "Сайт згадує турніри, але розкладу нема ні там, ні в PADO, ні в Instagram (31.12.2026). Новини клуб обіцяє в Telegram-групі, без входу її не прочитати."
+  ],
+  "searched_at": "2026-12-31"
  },
  {
   "id": "36bc552c-77d2-52de-b0b0-014fe8f82ab2",
@@ -1693,7 +1768,7 @@
   "address": "пляж Дельфін, 2",
   "latitude": 46.454096,
   "longitude": 30.766305,
-  "checked_at": "2026-12-10",
+  "checked_at": "2026-12-23",
   "until": null,
   "events": [],
   "proof": {
@@ -1704,8 +1779,8 @@
     "url": "https://www.instagram.com/under.air.padel.club/"
    },
    "checked_at": {
-    "url": "https://www.instagram.com/under.air.padel.club/",
-    "date": "2026-12-10"
+    "url": "https://www.instagram.com/p/DhTUYQFhZQc/",
+    "date": "2026-12-23"
    },
    "price": {
     "url": "https://underairpadel.com",
@@ -1736,9 +1811,10 @@
    "Що критий лише один корт, а також про тренерів, душові, кафе й парковку відомо тільки з PADO. Там же в описі 3 корти, а в списку 4, як і на сайті клубу.",
    "Чи відкриті всі корти взимку та чи опалюють критий, не сказано.",
    "Адреса на головній «Пляж Дельфин, 2», у договорі «Пляж Дельфин, 4».",
-   "Турнірів чи афіші на сайті нема, у PADO на січень теж нічого.",
-   "Ціни занять із тренером нема ніде."
-  ]
+   "Ціни занять із тренером нема ніде.",
+   "Турнірів чи афіші нема ні на сайті, ні в Instagram, ні в PADO на січень (31.12.2026)."
+  ],
+  "searched_at": "2026-12-31"
  },
  {
   "id": "587725ef-248c-5bf4-81ca-3e81f2e0b871",
@@ -2413,7 +2489,7 @@
   "address": "просп. Небесної Сотні, 2 (ТРЦ City Center, 2 поверх)",
   "latitude": 46.415733,
   "longitude": 30.712483,
-  "checked_at": "2026-12-19",
+  "checked_at": "2026-12-30",
   "until": null,
   "events": [],
   "proof": {
@@ -2424,8 +2500,8 @@
     "url": "https://igroland.com.ua/uk/odessa/"
    },
    "checked_at": {
-    "url": "https://igroland.com.ua/uk/odessa/",
-    "date": "2026-12-19"
+    "url": "https://www.instagram.com/p/Dhk4WjpDW-_/",
+    "date": "2026-12-30"
    },
    "price": {
     "url": "https://igroland.com.ua/uk/odessa/tseny",
@@ -2466,12 +2542,13 @@
    }
   },
   "todo": [
-   "Програми на Новий рік і січень 2027 в афіші ще нема, останній анонс від 19 грудня.",
    "Лабіринт в одному місці сторінки на 4 рівні, в іншому на 3 поверхи. Взято 4, так і на головній.",
    "Ціни Ніндзя Парку й боулінгу окремі: 200 грн у будні й 250 у вихідні та 110 грн. З пакетами Мега-плей (від 750 грн) усе дешевше.",
    "Чи працює центр під час тривоги або без світла, не сказано.",
-   "На натяжні батути самостійно пускають із 6 років, дітей від 3 до 6 тільки разом із дорослим."
-  ]
+   "На натяжні батути самостійно пускають із 6 років, дітей від 3 до 6 тільки разом із дорослим.",
+   "Програми на січень 2027 і годин роботи 1 січня не оголошено (афіша сайту, Instagram, Google, 31.12.2026)."
+  ],
+  "searched_at": "2026-12-31"
  },
  {
   "id": "9b818558-1247-588d-b5e5-0be1a33971cf",
@@ -2687,7 +2764,7 @@
   "address": "вул. Маразліївська, 1/20 (стадіон «Чорноморець», 2 поверх)",
   "latitude": 46.480373,
   "longitude": 30.753295,
-  "checked_at": "2026-12-26",
+  "checked_at": "2026-12-29",
   "until": null,
   "events": [
    {
@@ -2955,8 +3032,8 @@
     "url": "https://funtime.com.ua/art-and-culture/museum-tsikavoyi-nauky"
    },
    "checked_at": {
-    "url": "https://www.instagram.com/p/DhbSYIpvFq8/",
-    "date": "2026-12-26"
+    "url": "https://www.instagram.com/p/DhiUWIyortl/",
+    "date": "2026-12-29"
    },
    "price": {
     "url": "https://www.mn.od.ua/prices/",
@@ -3001,7 +3078,7 @@
    "Дві новорічні програми: щоденна о 15:00 за 500 грн до 10 січня (внесено) і програма для класів о 14:00 за 1000 грн з дитини, 24.12–04.01, за бронюванням (не внесено, бо вона для груп).",
    "Понеділок 4 січня не внесено: допис обіцяє програму щодня, але графік свят каже, що музей працює як завжди, а понеділок вихідний."
   ],
-  "searched_at": "2026-12-30"
+  "searched_at": "2026-12-31"
  },
  {
   "id": "7b11ddf0-42b3-54bc-930c-24d805f318f4",
@@ -3968,21 +4045,6 @@
     ]
    },
    {
-    "text": "28 і 29 грудня клуб зачинений, 30 грудня працює з 16:00 до 22:00.",
-    "until": "2026-12-30",
-    "proof": [
-     {
-      "url": "https://www.instagram.com/p/DhXsF6wg42z",
-      "quote": "28-29 грудня - вихідні"
-     },
-     {
-      "url": "https://www.instagram.com/p/DhXsF6wg42z",
-      "quote": "30 грудня - 16:00 - 22:00"
-     }
-    ],
-    "now": true
-   },
-   {
     "text": "31 грудня з 12:00 до 17:00 тут можна лише купити чи взяти напрокат гру, 1 січня вихідний.",
     "until": "2027-01-01",
     "proof": [
@@ -4228,39 +4290,7 @@
   "longitude": 30.743436,
   "checked_at": "2026-12-28",
   "until": null,
-  "events": [
-   {
-    "title": "Мафія: останній ігровий вечір року",
-    "starts_at": "2026-12-30T18:00",
-    "ends_at": "2026-12-30T23:00",
-    "price": "250 грн",
-    "category": "games",
-    "description": "Клуб кличе всіх охочих зіграти в мафію. Вечір веде пані Pokhilyanka, склад гравців у коментарях у Telegram.",
-    "url": "https://t.me/MafClubOdessa/5441",
-    "proof": [
-     {
-      "url": "https://t.me/s/mafclubodessa",
-      "quote": "🗓 30.12.2026 🕖 з 18:00 до 23:00"
-     },
-     {
-      "url": "https://t.me/s/mafclubodessa",
-      "quote": "Вартість вечора – 250 грн"
-     },
-     {
-      "url": "https://t.me/s/mafclubodessa",
-      "quote": "Чекаємо всіх охочих вже у середу"
-     },
-     {
-      "url": "https://t.me/s/mafclubodessa",
-      "quote": "Ведуча вечора – пані POKHILYANKA"
-     },
-     {
-      "url": "https://t.me/s/mafclubodessa",
-      "quote": "Склад гравців у коментарях"
-     }
-    ]
-   }
-  ],
+  "events": [],
   "proof": {
    "address": {
     "url": "https://t.me/s/mafclubodessa?before=5400"
@@ -4298,12 +4328,12 @@
    }
   },
   "todo": [
-   "Після вечора 30 грудня нових дат ще не анонсовано (Telegram, 30.12.2026).",
    "На сайті й у шапці каналу досі стара адреса Жуковського, 6 і старий розклад (пн, ср, чт, сб), свіжі анонси кажуть Ланжеронівська, 5",
    "Сторінки сайту без дати (© 2023): чи набирають зараз у школу мафії та скільки вона коштує, не сказано",
-   "Мінімальний вік, поверх і вхід на Ланжеронівській, укриття не вказані"
+   "Мінімальний вік, поверх і вхід на Ланжеронівській, укриття не вказані",
+   "Після вечора 30 грудня нових дат ще не анонсовано (Telegram, 31.12.2026)."
   ],
-  "searched_at": "2026-12-30"
+  "searched_at": "2026-12-31"
  },
  {
   "id": "dfff000c-3953-5009-bc99-5b096c6d589e",
@@ -4975,7 +5005,7 @@
   "address": "вул. Пастера, 52",
   "latitude": 46.486481,
   "longitude": 30.730965,
-  "checked_at": "2026-12-24",
+  "checked_at": "2026-12-29",
   "until": null,
   "events": [],
   "proof": {
@@ -4986,8 +5016,8 @@
     "url": "https://muzone.com.ua/ua/"
    },
    "checked_at": {
-    "url": "https://www.instagram.com/muzone_music_hub/",
-    "date": "2026-12-24"
+    "url": "https://www.instagram.com/p/DhiaZfCgfkq/",
+    "date": "2026-12-29"
    },
    "price": {
     "url": "https://muzone.com.ua/ua/pricing",
@@ -5023,12 +5053,13 @@
    }
   },
   "todo": [
-   "Дат найближчих концертів і квартирників на сайті нема, лише галерея минулих",
    "На якій із двох адрес є який інструмент, не сказано: bodo.ua продає урок барабанів на обох",
    "У профілі Telegram інші години (10:00–19:00) і знижка 60% на перший урок без дати; на сайті 10:00–19:00 це час обробки заявок",
    "Ціни на сайті без дати (© 2026), урок за 860 грн збігається з bodo.ua",
-   "У відгуку на bodo.ua за жовтень 2026 пишуть, що вхід через двір із кодом і знайти його важко, на сайті про вхід нічого нема"
-  ]
+   "У відгуку на bodo.ua за жовтень 2026 пишуть, що вхід через двір із кодом і знайти його важко, на сайті про вхід нічого нема",
+   "Дат найближчих концертів і квартирників нема (сайт, Instagram, Google, 31.12.2026), на сайті лише галерея минулих."
+  ],
+  "searched_at": "2026-12-31"
  },
  {
   "id": "1d03f3dc-0ca4-5f6f-97ad-e4f250bb24ee",
@@ -5122,7 +5153,7 @@
   "address": "вул. Грецька, 36",
   "latitude": 46.483029,
   "longitude": 30.737938,
-  "checked_at": "2026-12-20",
+  "checked_at": "2026-12-27",
   "until": null,
   "events": [],
   "proof": {
@@ -5130,8 +5161,8 @@
     "url": "https://www.bodo.ua/ua/odessa/go/zapys-synhlu-1-1-hod-21809/"
    },
    "checked_at": {
-    "url": "https://www.instagram.com/vocal_piano/",
-    "date": "2026-12-20"
+    "url": "https://www.instagram.com/p/Dhc4O-MKbAr/",
+    "date": "2026-12-27"
    },
    "price": {
     "url": "https://www.bodo.ua/ua/odessa/go/zapys-synhlu-1-1-hod-21809/",
@@ -5161,8 +5192,11 @@
   "todo": [
    "Ціну абонемента не називають, у коментарях про неї питають.",
    "Правила абонемента з допису 2024 року, він досі закріплений.",
-   "Запис пісні описано лише на bodo.ua."
-  ]
+   "Запис пісні описано лише на bodo.ua.",
+   "У профілі Instagram стоїть адреса Канатна, 77 і згадано другу студію, а на bodo.ua запис пісні на Грецькій, 36. Де проходять уроки, не сказано.",
+   "Відкритих концертів чи подій на січень не оголошено (Instagram, 31.12.2026)."
+  ],
+  "searched_at": "2026-12-31"
  },
  {
   "id": "ba93e83e-8782-5bba-a546-9c7c53c18b71",
@@ -5613,20 +5647,6 @@
     ]
    },
    {
-    "text": "У грудні розписували гіпсові ялинкові іграшки, по 3 на людину. Це коштувало 800 грн, удвох по 700 грн.",
-    "until": "2027-01-31",
-    "proof": [
-     {
-      "url": "https://www.instagram.com/p/DgSpMCLDeQF",
-      "quote": "На майстер-класі розписуємо 3 ялинкові іграшки з гіпсу"
-     },
-     {
-      "url": "https://t.me/s/lLexArt",
-      "quote": "Вартість — 800 грн, а з подружкою — 700 грн з людини"
-     }
-    ]
-   },
-   {
     "text": "Заняття розраховані на новачків, художники допомагають на кожному етапі.",
     "proof": [
      {
@@ -5673,16 +5693,47 @@
       "quote": "орендувати студію для власного заходу"
      }
     ]
+   },
+   {
+    "text": "У січні майстер-класи о 18:00 будуть 3, 8, 10, 15, 17, 22, 24, 29 і 31 числа. На вибір картини-афірмації, ялинкові іграшки, шкатулки-каруселі, бокали, свічки або «Місяць».",
+    "proof": [
+     {
+      "url": "https://www.instagram.com/p/DhnJx1ToMr0/",
+      "quote": "Розклад майстер-класів на січень"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhnJx1ToMr0/",
+      "quote": "3 січня 10 січня 17 січня 8 січня 15 січня"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhnJx1ToMr0/",
+      "quote": "22 січня 24 січня 29 січня 31 січня"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhnJx1ToMr0/",
+      "quote": "На майстер-класі розписуємо 3 ялинкові іграшки з гіпсу"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhnJx1ToMr0/",
+      "quote": "На майстер-класі розписуємо 2 винні бокали"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhnJx1ToMr0/",
+      "quote": "На майстер-класі надаємо 2 свічки для розпису"
+     }
+    ],
+    "until": "2027-01-31",
+    "now": true
    }
   ],
-  "price": null,
+  "price": "майстер-клас 500–1800 грн, удвох дешевше",
   "hours": "за розкладом в Instagram або за домовленістю",
   "link": "https://www.instagram.com/lexart.odesa/",
   "phone": null,
   "address": "вул. Академіка Сахарова, 3д",
   "latitude": 46.574588,
   "longitude": 30.807092,
-  "checked_at": "2026-12-30",
+  "checked_at": "2026-12-31",
   "until": null,
   "events": [
    {
@@ -5711,6 +5762,37 @@
       "quote": "пишіть у Direct"
      }
     ]
+   },
+   {
+    "title": "Творчий вечір у LexArt: розпис на вибір",
+    "starts_at": "2027-01-03T18:00",
+    "ends_at": "2027-01-03T20:30",
+    "price": "500–1800 грн",
+    "category": "art",
+    "description": "На вибір: картина-афірмація, ялинкові іграшки, шкатулка-карусель, бокали, свічки або «Місяць». Триває 2,5 години, записуються в Direct студії.",
+    "url": "https://www.instagram.com/p/DhnJx1ToMr0/",
+    "proof": [
+     {
+      "url": "https://www.instagram.com/p/DhnJx1ToMr0/",
+      "quote": "3 січня 18:00"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhnJx1ToMr0/",
+      "quote": "2.5 годин"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhnJx1ToMr0/",
+      "quote": "500 грн за набір з 3 іграшок"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhnJx1ToMr0/",
+      "quote": "1800 грн / 1500 грн для вас із подружкою"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhnJx1ToMr0/",
+      "quote": "Для запису пищить у дірект"
+     }
+    ]
    }
   ],
   "proof": {
@@ -5718,8 +5800,8 @@
     "url": "https://www.instagram.com/p/DgSpMCLDeQF/"
    },
    "checked_at": {
-    "url": "https://t.me/lLexArt/293",
-    "date": "2026-12-30"
+    "url": "https://www.instagram.com/p/DhnJx1ToMr0/",
+    "date": "2026-12-31"
    },
    "hours": {
     "url": "https://www.instagram.com/p/DgSpMCLDeQF",
@@ -5734,13 +5816,31 @@
       "quote": "будь-який інший зручний для вас час"
      }
     ]
+   },
+   "price": {
+    "url": "https://www.instagram.com/p/DhnJx1ToMr0/",
+    "date": "2026-12-31",
+    "quotes": [
+     {
+      "url": "https://www.instagram.com/p/DhnJx1ToMr0/",
+      "quote": "500 грн за набір з 3 іграшок"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhnJx1ToMr0/",
+      "quote": "800 грн / 700 грн для вас із подружкою"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhnJx1ToMr0/",
+      "quote": "1800 грн / 1500 грн для вас із подружкою"
+     }
+    ]
    }
   },
   "todo": [
-   "Повного розкладу на січень ще немає ні в Instagram, ні в Telegram: є лише 2 січня о 18:00. Ціни й тривалості цього заняття не названо (30.12.2026).",
-   "Новорічний розпис коштував 800 грн, удвох по 700 грн; ціни інших занять лише в історіях."
+   "Розклад січня стоїть на картинках у дописі від 31 грудня. У події внесено лише найближчі 7 днів, решта дат в описі.",
+   "Заняття 2 січня є в Telegram, але в розкладі січня його нема. Ціни й тривалості саме цього вечора не названо (31.12.2026)."
   ],
-  "searched_at": "2026-12-30"
+  "searched_at": "2026-12-31"
  },
  {
   "id": "446d48fb-eade-566d-89d3-79df1113df71",
@@ -6988,9 +7088,9 @@
    "На головній сторінці музей працює до 17:30, а в анонсах виставок до 17:00. Головна сторінка без дати.",
    "Про майстер-класи музей пише вже після них, дат наперед нема.",
    "Унизу головної сторінки згадано старі експозиції («Стара Одеса», Друга світова). У списку тих, що працюють, їх нема, тому в опис вони не потрапили.",
-   "Нових подій після 29 грудня не оголошено. Продовження «Воєнного альбому» після 31 грудня теж (сайт, Instagram historymuseum_odessa, Google, 30.12.2026)."
+   "Нових подій після 29 грудня не оголошено. Продовження «Воєнного альбому» після 31 грудня теж (сайт і Instagram historymuseum_odessa, 31.12.2026)."
   ],
-  "searched_at": "2026-12-30"
+  "searched_at": "2026-12-31"
  },
  {
   "id": "2b31f7b7-9aed-551b-b08e-50b4e0e1d12b",
@@ -7115,55 +7215,9 @@
   "address": "вул. Маразліївська, 1в (парк Шевченка)",
   "latitude": 46.477675,
   "longitude": 30.755521,
-  "checked_at": "2026-12-26",
+  "checked_at": "2026-12-31",
   "until": null,
   "events": [
-   {
-    "title": "Вечір у телескопа",
-    "starts_at": "2026-12-30T16:00",
-    "ends_at": "2026-12-30T17:30",
-    "price": "300 грн, діти 200 грн",
-    "category": "tours",
-    "description": "Зоряне небо й повнокупольний фільм у планетарії, екскурсія обсерваторією та до старовинного телескопа «Кук». За ясної погоди дивляться на Сатурн. Триває півтори години, потрібен запис.",
-    "url": "https://www.instagram.com/p/Dha9RB7K0Vg",
-    "proof": [
-     {
-      "url": "https://www.instagram.com/p/Dha9RB7K0Vg",
-      "quote": "30 грудня 16:00 та 19:00"
-     },
-     {
-      "url": "https://www.instagram.com/p/Dha9RB7K0Vg",
-      "quote": "300грн – дорослі"
-     },
-     {
-      "url": "https://www.instagram.com/p/Dha9RB7K0Vg",
-      "quote": "200 грн - діти"
-     }
-    ]
-   },
-   {
-    "title": "Вечір у телескопа",
-    "starts_at": "2026-12-30T19:00",
-    "ends_at": "2026-12-30T20:30",
-    "price": "300 грн, діти 200 грн",
-    "category": "tours",
-    "description": "Зоряне небо й повнокупольний фільм у планетарії, екскурсія обсерваторією та до старовинного телескопа «Кук». За ясної погоди дивляться на Сатурн. Триває півтори години, потрібен запис.",
-    "url": "https://www.instagram.com/p/Dha9RB7K0Vg",
-    "proof": [
-     {
-      "url": "https://www.instagram.com/p/Dha9RB7K0Vg",
-      "quote": "30 грудня 16:00 та 19:00"
-     },
-     {
-      "url": "https://www.instagram.com/p/Dha9RB7K0Vg",
-      "quote": "300грн – дорослі"
-     },
-     {
-      "url": "https://www.instagram.com/p/Dha9RB7K0Vg",
-      "quote": "200 грн - діти"
-     }
-    ]
-   },
    {
     "title": "Вечір у телескопа",
     "starts_at": "2026-12-31T16:40",
@@ -7186,6 +7240,45 @@
       "quote": "200 грн - діти"
      }
     ]
+   },
+   {
+    "title": "Що відбудеться у 2027 році: програма в планетарії",
+    "starts_at": "2027-01-02T17:00",
+    "ends_at": null,
+    "price": "300 грн, від 10 до 18 років 200 грн, діти 100 грн",
+    "category": "tours",
+    "description": "Розповідь про космічні й астрономічні події року, зоряне небо та фільм під куполом, екскурсія обсерваторією й до телескопа «Кук». Триває понад дві години, потрібен запис.",
+    "url": "https://www.instagram.com/p/DhnKoUwKkyt/",
+    "proof": [
+     {
+      "url": "https://www.instagram.com/p/DhnKoUwKkyt/",
+      "quote": "2 січня о 17:00 запрошуємо дітей та дорослих на щосуботню програму"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhnKoUwKkyt/",
+      "quote": "ЩО ВІДБУДЕТЬСЯ У 2027 РОКУ? ГОРИЗОНТИ КОСМІЧНИХ І АСТРОНОМІЧНИХ ПОДІЙ"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhnKoUwKkyt/",
+      "quote": "300 грн – дорослі"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhnKoUwKkyt/",
+      "quote": "200 грн - підлітки 10 -18 років"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhnKoUwKkyt/",
+      "quote": "100 грн - діти, оплата готівкою при вході"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhnKoUwKkyt/",
+      "quote": "Тривалість екскурсії більше двох годин"
+     },
+     {
+      "url": "https://www.instagram.com/p/DhnKoUwKkyt/",
+      "quote": "Для відвідування заходу потрібен попередній запис"
+     }
+    ]
    }
   ],
   "proof": {
@@ -7196,8 +7289,8 @@
     "url": "https://press.onu.edu.ua/catalog/download/1086/1836/11406?inline=1"
    },
    "checked_at": {
-    "url": "https://www.instagram.com/p/Dha9RB7K0Vg",
-    "date": "2026-12-26"
+    "url": "https://www.instagram.com/p/DhnKoUwKkyt/",
+    "date": "2026-12-31"
    },
    "price": {
     "url": "https://www.instagram.com/p/Dha9RB7K0Vg",
@@ -7225,9 +7318,9 @@
    }
   },
   "todo": [
-   "Програми після 31 грудня ще не оголошено (Instagram, 30.12.2026)."
+   "Програми після 2 січня ще не оголошено (Instagram, 31.12.2026)."
   ],
-  "searched_at": "2026-12-30"
+  "searched_at": "2026-12-31"
  },
  {
   "id": "3c7d6284-665f-57e7-a1cd-ac1ffb29ae1f",
@@ -9352,28 +9445,9 @@
   "address": "вул. Софіївська, 5а",
   "latitude": 46.49317,
   "longitude": 30.728469,
-  "checked_at": "2026-12-26",
+  "checked_at": "2026-12-30",
   "until": null,
   "events": [
-   {
-    "title": "Екскурсія гротом Художнього музею",
-    "starts_at": "2026-12-31T13:00",
-    "ends_at": null,
-    "price": "200 грн, пільговий 100 грн",
-    "category": "tours",
-    "description": "Збірна екскурсія підземним гротом палацу Наришкіних: історія будівлі та її власників. У групі до 15 людей.",
-    "url": "https://tickets.ofam.ua/",
-    "proof": [
-     {
-      "url": "https://tickets.ofam.ua/tickets",
-      "quote": "Збірна екскурсія гротом (будні)"
-     },
-     {
-      "url": "https://tickets.ofam.ua/tickets",
-      "quote": "2026-12-30T22:00:00.000Z"
-     }
-    ]
-   },
    {
     "title": "Виставка «Василь Стус. Поки ми тут, усе буде гаразд»",
     "starts_at": "2026-12-05T11:00",
@@ -9411,8 +9485,8 @@
     "url": "https://ofam.ua/visit"
    },
    "checked_at": {
-    "url": "https://www.instagram.com/p/Dhai7TNoyiR/",
-    "date": "2026-12-26"
+    "url": "https://www.instagram.com/onfam_ua/p/DhlGXudCK5T/",
+    "date": "2026-12-30"
    },
    "price": {
     "url": "https://tickets.ofam.ua/tickets",
@@ -9457,14 +9531,14 @@
   },
   "todo": [
    "Ціна збірної екскурсії розходиться: на сторінці «Візит» 150 грн, у касі на грудень 200 грн. Узято касу, вона свіжіша.",
-   "Дні екскурсій гротом розходяться: на сторінці «Грот» із середи по неділю, а в касі на грудень п'ятниць немає. Найближча дата в продажу 31 грудня о 13:00, січневих квитків ще немає (30.12.2026).",
-   "Екскурсії виставкою Стуса в касі є лише до 27 грудня, січневих дат ще немає. На сторінці подій сайту теж порожньо (29.12.2026).",
+   "Дні екскурсій гротом розходяться: на сторінці «Грот» із середи по неділю, а в касі на грудень п'ятниць немає. Збірні екскурсії в касі лише до 31 грудня, січневих квитків ще немає (31.12.2026).",
+   "Екскурсії виставкою Стуса в касі є лише до 27 грудня, січневих дат ще немає. На сторінці подій сайту теж порожньо (31.12.2026).",
    "У підвалі сайту стоять інші години (ср–чт до 18:00, пт–нд до 19:00). Узято блок «Візит», його підтверджує новина від 12.12.2026.",
    "«Поміж предметів» сайт досі показує серед поточних, але на її сторінці дата закриття 29.11.2026, тому в опис не взято.",
    "Не сказано, чи входить вхідний квиток у ціну екскурсії.",
    "З третіх сайтів: години й екскурсії виставкою Стуса (culturemeter.od.ua), перформанс 26 грудня (informer.od.ua, анонс)."
   ],
-  "searched_at": "2026-12-30"
+  "searched_at": "2026-12-31"
  },
  {
   "id": "8a026fa8-cc4c-4254-8a50-73bc07e4d234",
