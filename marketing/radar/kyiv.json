@@ -1,6 +1,6 @@
 {
  "city": "Київ",
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "threads_match": "київ|киев|kyiv|kiev",
  "media_query": "site:suspilne.media/kyiv куди піти",
  "demand": {
@@ -286,7 +286,7 @@
    "source": "google: \"Київ\" \"книжковий клуб\": Книжковий клуб у Києві",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-28",
+   "events_checked": "2026-12-31",
    "last_event_post": "DhLUc2FuyXk"
   },
   "delulu_community": {
@@ -306,7 +306,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DgsdRgwDbdN",
-   "events_checked": "2026-12-28"
+   "events_checked": "2026-12-31"
   },
   "onlybooksua": {
    "net": "ig",
@@ -326,7 +326,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "Dfpfw8oDh4f",
-   "events_checked": "2026-12-28"
+   "events_checked": "2026-12-31"
   },
   "kuldimibis": {
    "net": "ig",
@@ -383,7 +383,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DgF7kdaRXca",
-   "events_checked": "2026-12-28"
+   "events_checked": "2026-12-31"
   },
   "mafia_club_kyiv": {
    "net": "ig",
@@ -402,7 +402,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DhQLVc1gcKP",
-   "events_checked": "2026-12-28"
+   "events_checked": "2026-12-31"
   },
   "uareadersclub": {
    "net": "ig",
@@ -422,7 +422,7 @@
    "checked": "2026-12-21",
    "last_event_post": "Det80-IAXRm",
    "note": "сумнів: останній пост 20.10; якщо до 18.01 нічого нового — dead",
-   "events_checked": "2026-12-28"
+   "events_checked": "2026-12-31"
   },
   "knyzhkovyi.tsvit": {
    "net": "ig",
@@ -440,8 +440,8 @@
    "source": "google: \"Київ\" \"книжковий клуб\": Книжковий цвіт | book club | Київ",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-28",
-   "last_event_post": "DhdPO3lOMe4"
+   "events_checked": "2026-12-31",
+   "last_event_post": "DhlNp6ku0K4"
   },
   "32jazzclub": {
    "net": "ig",
@@ -459,8 +459,8 @@
    "source": "google: \"Київ\" джем OR \"жива музика\" бар: 32 Jazz Club / Old Fashioned Bar · Kyiv",
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
-   "last_event_post": "Dhf7_XoOur9",
-   "events_checked": "2026-12-29"
+   "last_event_post": "DhlJmbstaDF",
+   "events_checked": "2026-12-31"
   },
   "speed_dating_kiev_tetatet": {
    "net": "ig",
@@ -772,8 +772,8 @@
    "source": "google 24.12 (заклади): гастровечеря",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-28",
-   "last_event_post": "DhXXG18hWGI"
+   "events_checked": "2026-12-31",
+   "last_event_post": "Dhk3FN3ivPB"
   },
   "winbarkyiv": {
    "net": "ig",
@@ -791,8 +791,8 @@
    "source": "google 24.12 (заклади): \"винний вечір\"",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-28",
-   "last_event_post": "DhadNptzwR9"
+   "events_checked": "2026-12-31",
+   "last_event_post": "DhiYJRGhMEp"
   },
   "biarritz.kyiv": {
    "net": "ig",
@@ -811,8 +811,8 @@
    "source": "google 20.12 (ніша): гастровечеря 17.12 19:00",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-28",
-   "last_event_post": "DhN6Xj2oxvE"
+   "events_checked": "2026-12-31",
+   "last_event_post": "Dhf7antEfPk"
   },
   "mamagochi.kyiv": {
    "net": "ig",
@@ -830,8 +830,8 @@
    "source": "google 24.12 (заклади): \"винний вечір\"",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-28",
-   "last_event_post": "DhFzgn2tXQf"
+   "events_checked": "2026-12-31",
+   "last_event_post": "Dhkv_rSij4S"
   },
   "pesto.cafe": {
    "net": "ig",
@@ -850,8 +850,8 @@
    "source": "google 24.12 (заклади): \"гастрономічний вечір\"",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-28",
-   "last_event_post": "DhS_SL4P81W"
+   "events_checked": "2026-12-31",
+   "last_event_post": "DhmpZWDogWl"
   },
   "beerzha.kyiv": {
    "net": "ig",
@@ -909,8 +909,8 @@
    "source": "google 20.12 (ніша): гастровечеря «Україна на смак», Бессарабська пл. 5",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-28",
-   "last_event_post": "Dhdb4mngJc_"
+   "events_checked": "2026-12-31",
+   "last_event_post": "DhlMbEppY1o"
   },
   "staremistokyivua": {
    "net": "ig",
@@ -929,7 +929,7 @@
    "source": "google 24.12 (заклади): ресторан караоке",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-28",
+   "events_checked": "2026-12-31",
    "last_event_post": "DgIJqWvq9Y6"
   },
   "2085brewery": {
@@ -948,7 +948,7 @@
    "source": "google: \"Київ\" гастровечеря: пивоварня, Магнітогорська 1-А; гастровечеря 9.01 16:00 у пості @sozanovskiy reel/DhBACB1BkMW — чи пивоварня співорганізатор",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-28",
+   "events_checked": "2026-12-31",
    "last_event_post": "DhBACB1BkMW",
    "note": "сумнів: гастровечеря 9.01 — єдина подія, і місця бронює @sozanovskiy; кому писати, пивоварні чи йому?"
   }
@@ -2487,6 +2487,40 @@
    "contact_url": null,
    "on_prod": false,
    "extracted": "2026-12-29",
+   "review": null
+  },
+  "veranda.on.the.river/Dhf1Xp2q0rh": {
+   "account": "veranda.on.the.river",
+   "post": "https://www.instagram.com/p/Dhf1Xp2q0rh/",
+   "title": "Дитячий майстер-клас: розпис святкових пряників",
+   "day": "2027-01-03",
+   "starts_at": "2027-01-03T16:00",
+   "ends_at": null,
+   "place": "Veranda on the River, Набережне шосе, 11А",
+   "price": "безкоштовно",
+   "category": "kids",
+   "description": "Діти розмальовують пряники разом із шеф-кондитером Антоном Штипою, а батьки тим часом відпочивають у ресторані. Місце резервують за телефоном +38 068 400 98 98.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-31",
+   "review": null
+  },
+  "32jazzclub/DhiIf50o4fc": {
+   "account": "32jazzclub",
+   "post": "https://www.instagram.com/p/DhiIf50o4fc/",
+   "title": "Ілля Єресько та Гліб Акімченков: Tit for Tat",
+   "day": "2027-01-03",
+   "starts_at": null,
+   "ends_at": null,
+   "place": "32 Jazz Club, вул. Воздвиженська, 32",
+   "price": null,
+   "category": "music",
+   "description": "Музичний діалог фортепіано й саксофона: джазові стандарти, авторські композиції та імпровізація двох музикантів. Квитки продають за посиланням у профілі клубу.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2026-12-31",
    "review": null
   }
  }

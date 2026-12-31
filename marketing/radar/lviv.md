@@ -1,17 +1,13 @@
 # Радар організаторів: Львів
 
-Оновлено 2026-12-30. Живих акаунтів 89, кураторів 0, у черзі на перевірку 59, відкинуто 82. Файл генерує скіл organizer-radar з `lviv.json`, руками не правити.
+Оновлено 2026-12-31. Живих акаунтів 89, кураторів 0, у черзі на перевірку 59, відкинуто 82. Файл генерує скіл organizer-radar з `lviv.json`, руками не правити.
 
 ## Чернетки подій
 
-Усього 85, повних (назва, час, місце) 73, уже на prod 1, перевірено 7, з помилками 7. Позначайте в lviv.json поле review: «ok» або «помилка: …».
+Усього 88, повних (назва, час, місце) 75, уже на prod 1, перевірено 7, з помилками 7. Позначайте в lviv.json поле review: «ok» або «помилка: …».
 
 | Коли | Подія | Де | Ціна | Хто | Повна | На prod |
 |---|---|---|---|---|---|---|
-| 2026-12-30 15:00 | [Літературно-музична зустріч «Магія зимових свят»](https://www.instagram.com/p/DhffBU5s2je/) | Бібліотека-філія № 25, просп. Червоної Калини, 58 | — | @lviv.library | так | ні |
-| 2026-12-30 19:00 (23.12, 27.12 і 30.12) | [Майстер-клас «Новорічні віночки»](https://www.instagram.com/p/DhI_s0yIWKz/) | Keep Club, вул. Парфановичів, 4 (з біо) | 1700 грн | @keep.club.ua | так | ні |
-| 2026-12-30 19:00 (щосереди 19:00) | [Кіновечір у кав'ярні «життя»](https://www.instagram.com/p/DguwlLYjD31/) | Кав'ярня «життя», площа Ринок, 32 | вхід вільний | @zhyttia.lviv | так | ні |
-| 2026-12-30 20:00 | [Забіг «Ніч на Погулянці»: 3 км](https://www.instagram.com/p/DgiG3UUAFWp/) | Парк Погулянка (початок центральної алеї) | — | @club_ultra | так | ні |
 | 2026-12-31, час ? | [Новорічна ніч у «Гарних Людях»](https://www.instagram.com/p/DhSCe-QtQAU/) | Ресторан «Гарні Люди», вул. Янева, 10 | — | @garni.ludy.rest | ні | ні |
 | 2026-12-31 18:00 | [Новорічна вечірка в Kilinski з Ivan NAVI](https://www.instagram.com/p/DgYmoO1iJ4c/) | Kilinski, вул. Уласа Самчука, 16 | 8000 грн | @kilinski.restaurant | так | ні |
 | 2026-12-31 18:00 | [New Year Party у Rafinad People](https://www.instagram.com/p/DhS9nnyAhms/) | Rafinad People Tusa Bar, вул. Руданського, 1 | — | @rafinad_people_tusa_bar | так | ні |
@@ -35,11 +31,14 @@
 | 2027-01-03 17:00 | [Вечір alla Mafia в La Luce](https://www.instagram.com/p/Dha18nzoOZg/) | La Luce, вул. Академіка Підстригача, 1 | вхід вільний | @laluce.lviv | так | ні |
 | 2027-01-03 17:00 | [Вільний вертеп у Мистецькій бібліотеці](https://www.instagram.com/p/DhffBU5s2je/) | Мистецька бібліотека (філія № 5), вул. Шота Руставелі, 8 | — | @lviv.library | так | ні |
 | 2027-01-03 18:00 | [Січнева туса в Rafinad People: неділя](https://www.instagram.com/p/DhiHVRjgCzl/) | Rafinad People Tusa Bar, вул. Руданського, 1 | вхід вільний | @rafinad_people_tusa_bar | так | ні |
+| 2027-01-05, час ? | [Другий Святий вечір у Kilinski](https://www.instagram.com/p/DhfrKqagJCL/) | Kilinski, вул. Уласа Самчука, 16 | 2400 грн | @kilinski.restaurant | ні | ні |
 | 2027-01-06 19:00 (29.12, 6.01 і 9.01) | [Майстер-клас «Карта бажань»](https://www.instagram.com/p/DhI_s0yIWKz/) | Keep Club, вул. Парфановичів, 4 (з біо) | 1250 грн | @keep.club.ua | так | ні |
 | 2027-01-07 19:00 | [Дегустація «Новинки з полиці Шампані»](https://www.instagram.com/p/DhgG7kCjNWJ/?img_index=2) | Bad Boy Bar, вул. Стрийська, 200А | 3300 грн | @badboyliquorstore | так | ні |
 | 2027-01-09 16:00 (29.12, 6.01 і 9.01) | [Майстер-клас «Карта бажань»](https://www.instagram.com/p/DhI_s0yIWKz/) | Keep Club, вул. Парфановичів, 4 (з біо) | 1250 грн | @keep.club.ua | так | ні |
+| 2027-01-09 19:00 | [Вистава «Квадратне коло» Одноразового колективу](https://www.instagram.com/p/DhiIGylmuh8/) | Jam Factory Art Center, вул. Богдана Хмельницького, 124 | 350 грн | @jamfactory.artcenter | так | ні |
 | 2027-01-15 18:30 | [Книжковий клуб: «Загублена» Ґіліян Флінн](https://www.instagram.com/litclub.lviv/) | Бібліотека ім. Романа Іваничука, площа Ринок, 9 (з біо) | — | @litclub.lviv | так | ні |
 | 2027-01-23 16:00 (6.01, 9.01 і 23.01) | [Майстер-клас «Карта бажань»](https://www.instagram.com/p/DhaS8jJILaK/) | Keep Club, вул. Парфановичів, 4 | 1250 грн | @keep.club.ua | так | ні |
+| 2027-01-23 19:00 | [Перформанс Марії Бакало «Знову і знову та як це завершиться»](https://www.instagram.com/p/DhiIGylmuh8/) | Jam Factory Art Center, вул. Богдана Хмельницького, 124 | 350 грн | @jamfactory.artcenter | так | ні |
 
 ## Нове за тиждень
 

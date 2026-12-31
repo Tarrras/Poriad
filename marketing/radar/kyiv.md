@@ -1,15 +1,13 @@
 # Радар організаторів: Київ
 
-Оновлено 2026-12-30. Живих акаунтів 45, кураторів 0, у черзі на перевірку 84, відкинуто 28. Файл генерує скіл organizer-radar з `kyiv.json`, руками не правити.
+Оновлено 2026-12-31. Живих акаунтів 45, кураторів 0, у черзі на перевірку 84, відкинуто 28. Файл генерує скіл organizer-radar з `kyiv.json`, руками не правити.
 
 ## Чернетки подій
 
-Усього 82, повних (назва, час, місце) 65, уже на prod 1, перевірено 2, з помилками 2. Позначайте в kyiv.json поле review: «ok» або «помилка: …».
+Усього 84, повних (назва, час, місце) 66, уже на prod 1, перевірено 2, з помилками 2. Позначайте в kyiv.json поле review: «ok» або «помилка: …».
 
 | Коли | Подія | Де | Ціна | Хто | Повна | На prod |
 |---|---|---|---|---|---|---|
-| 2026-12-30, час ? | [Rats of Rhythm: Wonderful Christmas Time](https://www.instagram.com/p/DhP1w8aI0-X/) | 32 Jazz Club, вул. Воздвиженська, 32 | — | @32jazzclub | ні | ні |
-| 2026-12-30 12:00 | [Екскурсія «Андріївська гора та таємниці Андріївської церкви»](https://www.instagram.com/p/DhgDTB2s_m9/) | Андріївська церква, Андріївський узвіз, 23 | 250 грн, пільгові 150–200 грн | @kyivcode | так | ні |
 | 2026-12-31 19:30 | [Новорічний вечір у Veranda on the River](https://www.instagram.com/p/DhVaHYpN_GN/) | Veranda on the River, Набережне шосе, 11А | — | @veranda.on.the.river | так | ні |
 | 2026-12-31 22:00 | [Новорічна ейфорія 2027](https://www.instagram.com/p/DhNPQfsNH9W/) | Osocor Residence, вул. Виноградна, 2 | 2000 грн для дівчат, 4000 грн для чоловіків | @osocor.residence | так | ні |
 | 2027-01-01, час ? (1–3 січня) | [Похмільне караоке в Osocor Residence](https://www.instagram.com/p/DhVQgBftacN/) | Osocor Residence, вул. Виноградна, 2 | — | @osocor.residence | ні | ні |
@@ -17,7 +15,9 @@
 | 2027-01-02, час ? (1–3 січня) | [Похмільне караоке в Osocor Residence](https://www.instagram.com/p/DhVQgBftacN/) | Osocor Residence, вул. Виноградна, 2 | — | @osocor.residence | ні | ні |
 | 2027-01-02 18:00 | [Podil Jazz Weekend: новорічний джазовий вечір](https://www.instagram.com/p/DhITz6DB9Qq/) | КультМотив, вул. Спаська, 36/31 | — | @cult.motive | так | ні |
 | 2027-01-03, час ? (1–3 січня) | [Похмільне караоке в Osocor Residence](https://www.instagram.com/p/DhVQgBftacN/) | Osocor Residence, вул. Виноградна, 2 | — | @osocor.residence | ні | ні |
+| 2027-01-03, час ? | [Ілля Єресько та Гліб Акімченков: Tit for Tat](https://www.instagram.com/p/DhiIf50o4fc/) | 32 Jazz Club, вул. Воздвиженська, 32 | — | @32jazzclub | ні | ні |
 | 2027-01-03 15:00 | [Quiz Time: похмільний квіз](https://www.instagram.com/p/DhY01NnHANK/) | ШELTER Stand-Up Club, вул. Петра Сагайдачного, 41 | — | @quiztime.kyiv | так | ні |
+| 2027-01-03 16:00 | [Дитячий майстер-клас: розпис святкових пряників](https://www.instagram.com/p/Dhf1Xp2q0rh/) | Veranda on the River, Набережне шосе, 11А | безкоштовно | @veranda.on.the.river | так | ні |
 | 2027-01-03 18:00 | [Podil Jazz Weekend: новорічний джазовий вечір](https://www.instagram.com/p/DhITz6DB9Qq/) | КультМотив, вул. Спаська, 36/31 | — | @cult.motive | так | ні |
 | 2027-01-07 19:00 | [Винне казино: ігристі наосліп](https://www.instagram.com/p/DhgG7kCjNWJ/) | Bad Boy Bar, Дніпровська набережна, 14-К | 1399 грн | @badboyliquorstore | так | ні |
 | 2027-01-09 16:00 | [Перша гастровечеря 2027 року](https://www.instagram.com/p/DhBACB1BkMW/) | 2085 Brewery, вул. Магнітогорська, 1-А | — | @2085brewery | так | ні |
