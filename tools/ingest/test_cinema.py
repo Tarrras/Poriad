@@ -145,5 +145,41 @@ class BuildTests(unittest.TestCase):
         self.assertIsNone(item.latitude)
 
 
+class PlanetariumTests(unittest.TestCase):
+    """Karabas і Badseller дають програмам планетарію `ScreeningEvent` (розмітка 2027-01-01), а кіно вимкнене:
+    22 з 23 подій Київського планетарію ніхто не бачив."""
+
+    def category(self, title, venue="Київський планетарій", slug="badseller", **extra):
+        raw = {"@type": "ScreeningEvent", "name": title, "startDate": "2026-10-30T18:00:00+02:00",
+               "url": "https://example.com/e", "location": {"@type": "Place", "name": venue,
+               "address": {"addressLocality": "Київ"}}, **extra}
+        return pipeline._build(raw, by_slug(slug), "Київ", VenueIndex([], "Київ", {}), NOW).category
+
+    def test_programme_is_a_tour(self):
+        self.assertEqual(self.category("Інтерактивна Екскурсія Міфи зоряного неба + Астраліс (Київський планетарій)",
+                                       slug="karabas"), "tours")
+        # Без слова «екскурсія», зокрема «(класична програма)» — це не класична музика.
+        self.assertEqual(self.category("Таємниця темної матерії + Світло"), "tours")
+        self.assertEqual(self.category("Планета Земля: від народження до світанку людства + Подорож сузір'ями "
+                                       "(класична програма)"), "tours")
+        self.assertEqual(self.category("Зоряні звірі", venue="Planetarium Noosphere"), "tours")
+        # Каталог продавця сильніший за тип, але планетарій і для нього не кінотеатр.
+        self.assertEqual(self.category("Вояджер", slug="concert_ua", _poruch_category="cinema"), "tours")
+
+    def test_concert_under_the_dome_is_music(self):
+        for title in ("Орган під зорями «Interstellar»", "Італійська музика під зоряним небом",
+                      "Джаз під зірками «Джаз крізь час»", "Новорічна класика під зорями “Carnevale”",
+                      "Оркестр під зорями «STAR SOUNDS CINEMATIC SYMPHONY»", "Концерт класичної музики «Місячне сяйво»"):
+            self.assertEqual(self.category(title), "music", title)
+
+    def test_real_screening_stays_cinema(self):
+        self.assertEqual(self.category("Дюна: Частина третя", venue="KINOMAN", slug="ticketsbox"), "cinema")
+        self.assertEqual(self.category("Планетарій", venue="KINOMAN", slug="ticketsbox"), "cinema", "це назва фільму")
+        self.assertEqual(self.category("Кінопоказ «Інтерстеллар»"), "cinema")
+
+    def test_seller_genre_is_kept(self):
+        self.assertEqual(self.category("Зоряні звірі", slug="concert_ua", _poruch_category="kids"), "kids")
+
+
 if __name__ == "__main__":
     unittest.main()

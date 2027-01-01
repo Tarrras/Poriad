@@ -989,6 +989,9 @@ def _build(raw: dict, source: Source, city: str, index: VenueIndex,
     named = normalize.named_format(title)
     if named and category not in (named, "kids"):      # «Дитячий квіз» лишається дитячою програмою
         category, category_how = named, "title"
+    show = normalize.planetarium_show(title, venue_name) if category == "cinema" else None
+    if show:
+        category, category_how = show, "venue"
     end, end_declared = normalize.resolve_end(
         start, raw.get("endDate"), category, source.tz_policy, source.time_zone)
     if end <= now or (start <= now and not end_declared):

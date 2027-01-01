@@ -300,6 +300,15 @@ def named_format(title: str) -> str | None:
     return next((category for category, pattern in _NAMED_FORMAT if re.search(pattern, t)), None)
 
 
+def planetarium_show(title: str, venue: str) -> str | None:
+    """Жива категорія для «кіно» в планетарії або None. Karabas і Badseller дають його програмам `ScreeningEvent`,
+    а кіно вимкнене (docs/cinema-import.md). Лише за майданчиком: «Планетарій» буває й назвою фільму."""
+    t = title.lower()
+    if not re.search(r"планетар|planetar", venue.lower()) or re.search(dict(_LEXICON)["cinema"], t):
+        return None
+    return "music" if re.search(r"під зор|під зір|концерт|музик|джаз|оркестр", t) else "tours"
+
+
 def schema_type(event: dict) -> str:
     """Тип schema.org як рядок. Саме він, а не слова в заголовку, розрізняє РІД події."""
     t = event.get("@type")
