@@ -497,6 +497,7 @@ python3 tools/apply_sql.py run --env prod --apply
 в prod, але на Mac, а не на машинах GitHub: Concert.ua відповідає 403 на їхні адреси (2026-09-25),
 а обхід без нього публікує копії з Karabas як окремі події й губить ~29% подій Concert.ua, яких
 немає ніде більше (2026-10-04). Поки Mac спить чи вимкнений, запуск чекає в черзі до доби.
+Стартує він із верхівки гілки (`ref` у checkout), а не з коміту, на якому став у чергу: радар і псевдоніми свіжі.
 
 Runner живе в окремому користувачі macOS `poriad-runner` (аудит 2026-10-22, H1): репозиторій публічний, і job
 із PR форка, якщо його схвалити, не має бачити вашого дому. Ставить і переносить його `tools/ingest/runner_user.sh`
@@ -505,6 +506,10 @@ Runner живе в окремому користувачі macOS `poriad-runner`
 цього користувача в систему. PR від сторонніх однаково не схвалювати: секрети runner-а job бачить. Секрети
 `SUPABASE_DB_URL` (prod) і `SUPABASE_DB_URL_DEV` (dev) — у Settings → Secrets → Actions. Розклад пише лише в prod;
 dev — вручну, Run workflow → env: dev.
+
+Служба мусить мати `KeepAlive`. 30.12.2026 GitHub хибно відповів «registration has been deleted», runner вийшов назавжди,
+і два дні обходів пропали. `runner_user.sh` його ставить, а `svc.sh install` — ні: після нього додати вручну в
+`~/Library/LaunchAgents/actions.runner.*.plist` і перезапустити службу.
 
 Кеш (`tools/ingest/cache`) живе в теці runner-а (`~poriad-runner/actions-runner/_work/Poriad/Poriad/`) і між
 запусками не стирається (`checkout` з `clean: false`); скрипт переносить його разом із робочою текою.
