@@ -97,7 +97,8 @@ const ROUTES = [
 
 export default {
   async fetch(request, env, ctx) {
-    const { pathname } = new URL(request.url);
+    const { protocol, host, pathname } = new URL(request.url);
+    if (protocol === "http:" && host === "poriad.app") return Response.redirect(request.url.replace("http:", "https:"), 301);
     for (const [path, handler] of ROUTES) {
       const match = pathname.match(path);
       if (match) return handler(request, env, ctx, match);
@@ -217,8 +218,8 @@ async function homeParts(env, ctx, origin, now = new Date()) {
     itemListElement: shown.map((card, i) => ({ "@type": "ListItem", position: i + 1, item: eventLd(card) })) };
   const week = weekOf(folded, now), kyiv = cityOf("Київ");
   // Google знаходить святкові сторінки за посиланнями з головної; поза сезоном їх там нема.
-  const season = holidayEnd(now) ? Object.fromEntries(Object.keys(CITY_PAGES).map((s) => [`season-${s}`,
-    ["svyata", "novyi-rik", "novorichni-vystavy", "rizdviani-kontserty"].map((k) => `<li><a href="${here(s, k)}">${FACETS[k].chip}</a></li>`).join("")])) : {};
+  const season = Object.fromEntries(Object.keys(CITY_PAGES).map((s) => [`season-${s}`,
+    Object.keys(FACETS).filter((k) => (FACETS[k].season || FACETS[k].day) && offered(s, k, now)).map((k) => `<li><a href="${here(s, k)}">${FACETS[k].chip}</a></li>`).join("")]));
   return { ...season, count: week.length ? plural(week.length, EVENTS) : "", head: `${label} у Києві`, all: allText(page), program: programRows(events, known, now), genres: genreLinks(week, kyiv),
     ld: shown.length ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : "" };
 }
@@ -243,9 +244,9 @@ async function sitemapRoute(request, env, ctx) {
 }
 export function sitemap(events, now) {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Kyiv", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
-  const end = holidayEnd(now);
-  const daily = ["", "afisha.html", ...Object.keys(CITY_PAGES).flatMap((s) => Object.entries(FACETS).filter(([, f]) => offered(s, f, end)).map(([k]) => k)
-    .concat(nextMonths(now).flatMap((m) => [m, `kontserty/${m}`]), Object.keys(VENUES[s])).map((k) => here(s, k).slice(1)))];
+  const monthly = Object.keys(FACETS).filter((k) => FACETS[k].month);
+  const daily = ["", "afisha.html", ...Object.keys(CITY_PAGES).flatMap((s) => Object.keys(FACETS).filter((k) => offered(s, k, now))
+    .concat(nextMonths(now).flatMap((m) => monthly.map((base) => (base ? `${base}/${m}` : m))), Object.keys(VENUES[s])).map((k) => here(s, k).slice(1)))];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${daily.map((path) => `  <url><loc>https://poriad.app/${path}</loc><lastmod>${today}</lastmod></url>`).join("\n")}
@@ -712,9 +713,9 @@ const kyivMonth = (date) => { // [рік, місяць з нуля] за Киє�
   const [m, y] = new Intl.DateTimeFormat("en", { month: "numeric", year: "numeric", timeZone: "Europe/Kyiv" }).format(date).split("/").map(Number);
   return [y, m - 1];
 };
-/** Перше число місяця, 00:00 за Києвом. Годинники переводять наприкінці місяця, тож зсув беремо з самої дати. */
-const monthStart = (y, m) => {
-  const utc = new Date(Date.UTC(y, m, 1));
+/** День місяця, типово перший, 00:00 за Києвом. Годинники переводять наприкінці місяця, тож зсув беремо з самої дати. */
+const monthStart = (y, m, d = 1) => {
+  const utc = new Date(Date.UTC(y, m, d));
   return new Date(+utc - 36e5 * new Intl.DateTimeFormat("en", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Kyiv" }).format(utc));
 };
 /** Місяці для заголовка: «грудень 2026 – січень 2027», «лютий–березень 2027». Так шукають: «концерти львів січень 2027». */
@@ -728,7 +729,9 @@ const afterConsonant = (at) => at.replace(/^в (?=[^АЕЄИІЇОУЮЯ])/, "у
  * Розділ: чип, заголовок, що беремо й на скільки днів уперед. Категорії — ті, де в кожному місті є з чого вибрати.
  * Святкові (`season`) — до кінця сезону, за назвою (`match`) чи у своєму вікні (`from`/`to`); заголовки — як у підказках
  * Google: «новорічні вистави для дітей київ», «куди піти на новий рік у львові». Решта заголовків — під запити з Search
- Console 19.12: «афіша дніпро сьогодні», «театр дніпро афіша», «дніпро заходи».
+ Console 19.12: «афіша дніпро сьогодні», «театр дніпро афіша», «дніпро заходи». `day` — свято одного дня [місяць з нуля,
+ * число] і два дні перед ним. `base` — розділ, усередині якого цей (`teatr/sohodni`): крихти, місяці й чипи — його.
+ * `after` — куди веде святкова адреса після сезону, типово на афішу міста.
  */
 const OPERA = /(^|[^а-яіїєґ])опер(а|и|ета|ети)([^а-яіїєґ]|$)|балет|лускунчик|лебедин|жізель|травіат|кармен/i;
 const CLASSIC = /орган(н|і|$| )|симфон|філармон|вівальді|(^|[^а-яіїєґ])баха?([^а-яіїєґ]|$)|моцарт|шопен|бетховен|гайдн/i;
@@ -743,19 +746,29 @@ const FACETS = {
   "novyi-rik": { chip: "31 грудня", season: true, h1: (at) => `Куди піти на Новий рік ${at}`,
     title: (at, of, years) => `Новий рік ${years.slice(-4)} ${afterConsonant(at)}: куди піти 31 грудня й 1 січня`, lead: "31 грудня й 1 січня",
     from: (end) => new Date(`${end.getUTCFullYear() - 1}-12-31T00:00:00+02:00`), to: (end) => new Date(`${end.getUTCFullYear()}-01-02T00:00:00+02:00`) },
-  "novorichni-vystavy": { chip: "Новорічні вистави", season: true, match: HOLIDAY, category: "kids", h1: (at) => `Новорічні вистави для дітей ${at}`,
+  "novorichni-vystavy": { chip: "Новорічні вистави", season: true, after: "dityam", match: HOLIDAY, category: "kids", h1: (at) => `Новорічні вистави для дітей ${at}`,
     title: (at, of, years) => `Новорічні вистави для дітей ${at} ${years}`, lead: "на свята й зимові канікули" },
-  "rizdviani-kontserty": { chip: "Різдвяні концерти", season: true, match: HOLIDAY, category: "music", h1: (at) => `Різдвяні концерти ${at}`,
+  "rizdviani-kontserty": { chip: "Різдвяні концерти", season: true, after: "kontserty", match: HOLIDAY, category: "music", h1: (at) => `Різдвяні концерти ${at}`,
     title: (at, of, years) => `Різдвяні й новорічні концерти ${at} ${years}`, lead: "на новорічні й різдвяні свята" },
+  "den-zakokhanykh": { chip: "14 лютого", day: [1, 14], h1: (at) => `Куди піти на 14 лютого ${at}`,
+    title: (at, of, year) => `Куди піти на 14 лютого ${year} ${at}: День закоханих`, lead: "на День закоханих і два дні перед ним" },
+  "vosme-bereznia": { chip: "8 березня", day: [2, 8], cities: ["kyiv", "lviv", "dnipro"], h1: (at) => `Куди піти на 8 березня ${at}`,
+    title: (at, of, year) => `Куди піти на 8 березня ${year} ${at}: концерти й вистави`, lead: "на 8 березня і два дні перед ним" },
   sohodni: { chip: "Сьогодні", h1: (at) => `Куди піти ${at} сьогодні`, title: (at, of) => `Афіша ${of} на сьогодні: куди піти ${at}`, when: "today", days: 1, lead: "ще попереду сьогодні" },
   vykhidni: { chip: "Вихідні", h1: (at) => `Куди піти ${at} на вихідних`, title: (at) => `Куди піти ${at} на вихідних: афіша суботи й неділі`, when: "weekend", days: 8, lead: "на суботу й неділю" },
   zavtra: { chip: "Завтра", h1: (at) => `Куди піти ${at} завтра`, title: (at, of) => `Афіша ${of} на завтра: куди піти ${at}`, when: "tomorrow", days: 2, lead: "на завтра" },
   kontserty: { chip: "Концерти", month: { h1: (at, of, m) => `Концерти ${at} у ${IN_MONTH[m]}`, title: (at, of, m, y) => `Концерти ${at}, ${MONTHS[m]} ${y}: афіша й ціни` },
     h1: (at) => `Концерти ${at}`, title: (at, of, years, months) => `Концерти ${at}: афіша на ${months}`, category: "music", days: 31, lead: "на найближчий місяць" },
-  teatr: { chip: "Театр", h1: (at, of) => `Театри ${of}: афіша вистав`, places: true, category: "art",
+  "kontserty/sohodni": { chip: "Концерти сьогодні", base: "kontserty", cities: ["kyiv", "lviv", "kharkiv"], h1: (at) => `Концерти ${at} сьогодні`,
+    title: (at) => `Концерти ${at} сьогодні: афіша й ціни`, category: "music", days: 3, lead: "сьогодні й у найближчі дні" },
+  teatr: { chip: "Театр", month: { h1: (at, of, m) => `Театри ${of}: афіша вистав на ${MONTHS[m]}`, title: (at, of, m, y) => `Театри ${of}: афіша вистав на ${MONTHS[m]} ${y}` }, h1: (at, of) => `Театри ${of}: афіша вистав`, places: true, category: "art",
     title: (at, of, years, months) => `Театри ${of}: афіша вистав на ${months}`, days: 31, lead: "на найближчий місяць" },
+  "teatr/sohodni": { chip: "Вистави сьогодні", base: "teatr", h1: (at) => `Вистави ${at} сьогодні`, places: true, category: "art",
+    title: (at, of) => `Театри ${of} сьогодні: афіша вистав`, days: 3, lead: "сьогодні й у найближчі дні" },
   standup: { chip: "Стендап", h1: (at) => `Стендап ${afterConsonant(at)}`, title: (at, of, years, months) => `Стендап ${afterConsonant(at)}: афіша на ${months}`, category: "comedy", days: 31, lead: "на найближчий місяць" },
   dityam: { chip: "Дітям", h1: (at) => `Куди піти з дітьми ${at}`, title: (at, of, years, months) => `Куди піти з дітьми ${at}: афіша на ${months}`, category: "kids", days: 31, lead: "на найближчий місяць" },
+  "dityam/vykhidni": { chip: "Дітям на вихідних", base: "dityam", cities: ["kyiv", "odesa", "dnipro", "kharkiv"], h1: (at) => `Куди піти з дітьми ${at} на вихідних`,
+    title: (at) => `Куди піти з дітьми ${at} на вихідних: афіша`, category: "kids", when: "weekend", days: 8, lead: "на суботу й неділю" },
   "opera-balet": { chip: "Опера й балет", cities: ["kyiv", "odesa", "kharkiv", "dnipro"], cats: ["music", "art"], match: OPERA, h1: (at) => `Опера й балет ${afterConsonant(at)}`,
     title: (at, of, years, months) => `Опера й балет ${afterConsonant(at)}: афіша на ${months}`, days: 31, lead: "на найближчий місяць" },
   klasyka: { chip: "Орган і класика", cities: ["kyiv", "lviv"], cats: ["music"], match: CLASSIC, h1: (at) => `Органна й класична музика ${at}`,
@@ -768,7 +781,15 @@ const FACETS = {
     title: (at, of, years, months) => `Екскурсії ${at}: афіша на ${months}`, days: 31, lead: "на найближчий місяць" },
 };
 /** Чи вести на розділ у цьому місті зараз. */
-const offered = (slug, facet, end) => (!facet.season || !!end) && (!facet.cities || facet.cities.includes(slug));
+const offered = (slug, key, now) => movedTo(facetOf(key, now), now) === null && (FACETS[key]?.cities?.includes(slug) ?? true);
+const DAY_AHEAD_MS = 60 * 864e5; // свято одного дня показуємо за два місяці: Google знаходить нову сторінку днів за десять
+/** Розділ замість святкового, чиї дати минули чи ще далеко; null — сам розділ на місці. */
+function movedTo(facet, now) {
+  if (facet.day) return facet.window[0] - now > DAY_AHEAD_MS ? "" : null;
+  if (!facet.season) return null;
+  const end = holidayEnd(now);
+  return end ? (facet.to?.(end) <= now ? "svyata" : null) : facet.after ?? "";
+}
 /** Місяці, на які ведемо: цей і два наступні. Далі подій мало; сторінка дальшого місяця відповідає, але без посилань. */
 const nextMonths = (now) => [0, 1, 2].map((i) => MONTH_SLUGS[(kyivMonth(now)[1] + i) % 12]);
 /**
@@ -776,12 +797,17 @@ const nextMonths = (now) => [0, 1, 2].map((i) => MONTH_SLUGS[(kyivMonth(now)[1] 
  * без року: щороку та сама сторінка, найближчий такий місяць. Нема такого розділу — null.
  */
 function facetOf(key, now) {
-  if (Object.hasOwn(FACETS, key)) return FACETS[key];
+  if (Object.hasOwn(FACETS, key)) {
+    const f = FACETS[key];
+    if (!f.day) return f;
+    const [m, d] = f.day, [thisYear] = kyivMonth(now), year = monthStart(thisYear, m, d + 1) > now ? thisYear : thisYear + 1;
+    return { ...f, window: [monthStart(year, m, d - 2), monthStart(year, m, d + 1)], title: (at, of) => f.title(at, of, year) };
+  }
   const [, base = "", tail] = key.match(/^(?:([a-z-]+)\/)?([a-z]+)$/) ?? [];
   const m = MONTH_SLUGS.indexOf(tail), whole = Object.hasOwn(FACETS, base) ? FACETS[base] : null;
   if (m < 0 || !whole?.month) return null;
   const [year, current] = kyivMonth(now), y = m < current ? year + 1 : year;
-  return { chip: MONTHS[m][0].toUpperCase() + MONTHS[m].slice(1), category: whole.category, base, window: [monthStart(y, m), monthStart(y, m + 1)],
+  return { chip: MONTHS[m][0].toUpperCase() + MONTHS[m].slice(1), category: whole.category, places: whole.places, base, window: [monthStart(y, m), monthStart(y, m + 1)],
     h1: (at, of) => whole.month.h1(at, of, m), title: (at, of) => whole.month.title(at, of, m, y), lead: `на ${MONTHS[m]} ${y}` };
 }
 const MAX_ROWS = 100; // стеля event_cards_by_ids: сторінка — два запити в базу
@@ -819,7 +845,9 @@ export async function cityResponse(slug, key, env, now = new Date()) {
   const facet = facetOf(key, now);
   const db = { url: env.SUPABASE_URL, key: env.SUPABASE_KEY };
   const end = facet.season ? holidayEnd(now) : null;
-  if (facet.season && !end) return html(cityPage(slug, key, [], 0, now), 200, CSP.city());
+  // 302, а не 301: наступного сезону ця сама адреса знову показує афішу.
+  const moved = movedTo(facet, now);
+  if (moved !== null) return Response.redirect(`https://poriad.app${here(slug, moved)}`, 302);
   try {
     const from = Math.max(+now, +(facet.window?.[0] ?? facet.from?.(end) ?? 0));
     const to = (facet.window?.[1] ?? (end ? facet.to?.(end) ?? end : new Date(+now + facet.days * 864e5))).toISOString();
@@ -885,17 +913,18 @@ export function cityPage(slug, key, cards, total, now, spots = []) {
   // Закріплена — першою у своєму дні: дні лишаються за порядком, заголовок дня не бреше.
   const days = groupBy(cards, (c) => dayLabel(new Date(c.starts_at), c.time_zone || "Europe/Kyiv", now, true));
   const end = holidayEnd(now);
-  const chips = Object.entries(FACETS).filter(([k, f]) => k !== key && !(k === "" || f.when) && offered(slug, f, end)).map(([k, f]) =>
-    `<a class="chip${f.category ? ` cat-${f.category}` : ""}" href="${here(slug, k)}">${f.category ? '<span class="dot"></span>' : f.season ? '<span class="bulb-dot"></span>' : ""}${f.chip}</a>`).join("");
+  const root = facet.base ?? key;
+  const chips = Object.entries(FACETS).filter(([k, f]) => k !== key && k !== "" && (f.base ? !key || f.base === root : !f.when) && offered(slug, k, now)).map(([k, f]) =>
+    `<a class="chip${f.category ? ` cat-${f.category}` : ""}" href="${here(slug, k)}">${f.category ? '<span class="dot"></span>' : f.season || f.day ? '<span class="bulb-dot"></span>' : ""}${f.chip}</a>`).join("");
   // Концерти далі за місяць — на сторінках місяців: із «Концертів» ведемо на концерти січня, з решти — на афішу січня.
-  const base = facet.base ?? (facet.month ? key : "");
+  const base = FACETS[root]?.month ? root : "";
   const months = nextMonths(now).map((m) => (base ? `${base}/${m}` : m)).filter((k) => k !== key).map((k) => `<a class="chip month" href="${here(slug, k)}">${facetOf(k, now).chip}</a>`).join("");
-  const others = Object.entries(CITY_PAGES).filter(([s]) => s !== slug).map(([s, [n]]) => `<a href="${here(s, offered(s, facet, end) ? key : "")}">${n}</a>`).join(" · ");
+  const others = Object.entries(CITY_PAGES).filter(([s]) => s !== slug).map(([s, [n]]) => `<a href="${here(s, offered(s, key, now) ? key : "")}">${n}</a>`).join(" · ");
   const afishaHref = `/afisha.html${name === "Київ" ? "" : `?city=${encodeURIComponent(name)}`}`;
   const path = [[`Афіша ${city.of}`, ""], ...(facet.base ? [[FACETS[facet.base].chip, facet.base]] : []), ...(key ? [[facet.chip, key]] : [])];
 
   return layout({
-    title: (facet.season && !end ? null : facet.title?.(at, city.of, end && seasonYears(end), monthsOf(now, new Date(+now + (facet.days ?? 0) * 864e5)))) ?? h1,
+    title: facet.title(at, city.of, end && seasonYears(end), monthsOf(now, new Date(+now + (facet.days ?? 0) * 864e5))),
     description: cityDescription(facet, at, total, cards),
     image: og(slug),
     url,
@@ -1014,13 +1043,16 @@ function venueLine(card, now) {
   const tz = card.time_zone || "Europe/Kyiv", start = new Date(card.starts_at);
   const [big, small] = start < now ? stubParts(card, now, true).map((t) => t.toLowerCase())
     : [new Intl.DateTimeFormat("uk-UA", { timeZone: tz, day: "2-digit", month: "2-digit" }).format(start), `${new Intl.DateTimeFormat("uk-UA", { timeZone: tz, weekday: "short" }).format(start)}, ${timeOf(start, tz)}`];
-  return `<li><a class="g-${category}" href="/e/${card.id}"><span class="pg-t"><b>${esc(big)}</b><small>${esc(small)}</small></span>`
+  return `<li><a class="g-${category}" ${eventHref(card)}><span class="pg-t"><b>${esc(big)}</b><small>${esc(small)}</small></span>`
     + `<span class="pg-f"><b>${esc(titleHere(card))}</b><span>${esc(CATEGORIES[category])}</span><em>${esc(price(card) ?? "")}</em></span></a></li>`;
 }
 
+/** Афіша продавців у нас noindex: пошуковика на ці тисячі сторінок не кличемо, хай обходить міста й майданчики. */
+const eventHref = (card) => `href="/e/${card.id}"${card.origin === "import" ? ' rel="nofollow"' : ""}`;
+
 /** Прийменник не лишається в кінці рядка великого заголовка. */
 /** Виділене слово в заголовку сторінки афіші — те, заради чого її шукали: день, свято, жанр, місяць або місто. */
-const HIT = /сьогодні|завтра|вихідних|свята|Новий\sрік|дітьми|(?<=^Афіша .*)\S+$|(?<=: )афіша$|^(?!Куди |Афіша )[^\s,:]+(?!.*: афіша$)/;
+const HIT = /сьогодні|завтра|вихідних|свята|Новий\sрік|дітьми|14\sлютого|8\sберезня|(?<=^Афіша .*)\S+$|(?<=: )афіша$|^(?!Куди |Афіша )[^\s,:]+(?!.*: афіша$)/;
 export const hit = (h1) => esc(tie(h1)).replace(HIT, "<em>$&</em>");
 const tie = (text) => text.replace(/ (й|і|в|у|на|з) /g, " $1\u00a0");
 /** «п'ятниця, 1 січня 2027 р.» → «П'ятниця, 1 січня»: афіша на місяць, рік зрозумілий; «Сьогодні» → «Сьогодні, 23 грудня». */
@@ -1036,7 +1068,7 @@ function cityLine(card, now, holiday) {
   const category = CATEGORIES[card.category] ? card.category : "social";
   const [stubTime] = stubParts(card, now, true);
   const stamp = holiday && HOLIDAY.test(card.title ?? "");
-  return `<li><a class="g-${category}${stamp ? " xm" : ""}" href="/e/${card.id}"><span class="pg-t"><b>${esc(stubTime)}</b><small>${esc(CATEGORIES[category].toLowerCase())}</small></span>`
+  return `<li><a class="g-${category}${stamp ? " xm" : ""}" ${eventHref(card)}><span class="pg-t"><b>${esc(stubTime)}</b><small>${esc(CATEGORIES[category].toLowerCase())}</small></span>`
     + `<span class="pg-f"><b>${esc(displayTitle(card.title))}</b><span>${esc(placeName(card) || card.address || "")}</span><em>${esc(price(card) ?? "")}</em></span>${stamp ? '<svg class="pm" role="img" aria-label="Свята"><use href="#pm"/></svg>' : ""}</a></li>`;
 }
 

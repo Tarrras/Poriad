@@ -21,6 +21,10 @@ assert.equal((await go(`/e/${base.id}`, { method: "POST" })).status, 405);
 assert.equal((await go("/afisha/kyiv", { method: "POST" })).status, 405);
 assert.equal(passed.length, 0);
 
+// http індексувався поруч з https (Search Console, 01.01.2027): усе — на https тією самою адресою; localhost — ні.
+const plain = await worker.fetch(new Request("http://poriad.app/afisha/kyiv?from=x"), env, ctx);
+assert.deepEqual([plain.status, plain.headers.get("location"), passed.length], [301, "https://poriad.app/afisha/kyiv?from=x", 0]);
+
 // Решта — на Pages тим самим запитом: метод, шлях і заголовки не міняються, а запит у власну зону йде на origin.
 for (const path of ["/afisha.html", "/afisha", "/app?from=event", "/e/x/y", "/js/poriad.js?v=19", "/kabinet"]) {
   passed = [];

@@ -45,7 +45,8 @@ ownIds = [];
 assert.ok(withOwn.includes("Настолки від людей") && withOwn.includes(`href="/e/${cityIds[2]}"`), "подія з кабінету (indexed_event_ids) — поруч з афішею");
 assert.ok(!weekHtml.includes("Ранок, що вже почався"), "те, що почалось, — ні");
 assert.ok(weekHtml.includes("Стендап «Вечір»") && /<b>18:00<\/b><small>стендап<\/small>.*?<span>Палац<\/span><em>від 300 ₴<\/em>/.test(weekHtml), "назва й час — як у застосунку, у поясі події");
-assert.ok(weekHtml.includes(`href="/e/${cityIds[1]}"`), "рядок веде на сторінку події");
+assert.ok(weekHtml.includes(`href="/e/${cityIds[1]}" rel="nofollow"`), "рядок веде на сторінку події; афіша продавців у нас noindex, обхід на неї не тратимо");
+assert.ok(withOwn.includes(`href="/e/${cityIds[2]}"><`), "подія з кабінету — у пошуку, за нею йти можна");
 const ld = JSON.parse(weekHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 const [items, crumbs] = ld["@graph"];
 assert.equal(items.itemListElement.length, 3);
@@ -141,7 +142,7 @@ const inMap = [...sitemap([], new Date("2026-12-23")).matchAll(/<loc>([^<]+)/g)]
 assert.equal(new Set(inMap).size, inMap.length, "майданчик, розділ і місяць не ділять адресу");
 assert.ok(["/afisha/kyiv/teatr-franka", "/afisha/kyiv/liutyi", "/afisha/odesa/kontserty/sichen"].every((p) => inMap.includes(`https://poriad.app${p}`)) && !inMap.some((u) => u.endsWith("/berezen")));
 
-const [franka] = VENUES.kyiv["teatr-franka"].ids;
+const [franka, ...frankaToo] = VENUES.kyiv["teatr-franka"].ids;
 const show = (id, title, starts_at, over = {}) => ({ id, title, starts_at, category: "art", time_zone: "Europe/Kyiv", city: "Київ", place_id: franka, place_name: "Театр ім. Франка", address: "м. Київ", latitude: 50.44, longitude: 30.52, price_min: 200, canonical_url: "https://concert.ua/x", origin: "import", status: "published", ...over });
 let shows = [
   show(cityIds[1], "Вистава «Тигролови»", "2026-11-02T16:00:00Z", { price_min: 1200 }), show(cityIds[0], "ТИГРОЛОВИ", "2026-11-02T16:00:00Z"),
@@ -149,7 +150,9 @@ let shows = [
   show(cityIds[4], "Скасована", "2026-11-04T16:00:00Z", { status: "cancelled" })];
 globalThis.fetch = async (url, init) => {
   if (url.endsWith("/indexed_event_ids")) return new Response("[]", { status: 200 });
-  assert.equal(JSON.parse(init.body).p_place_id, franka);
+  const place = JSON.parse(init.body).p_place_id;
+  if (frankaToo.includes(place)) return new Response("[]", { status: 200 });
+  assert.equal(place, franka);
   return new Response(JSON.stringify(shows), { status: 200 });
 };
 const venue = await (await venueResponse("kyiv", "teatr-franka", env, cityNow)).text();
@@ -211,9 +214,34 @@ await cityResponse("kyiv", "novorichni-vystavy", env, xmasNow);
 assert.equal(discoverBody.p_category, "kids");
 const offSeason = new Date("2026-06-01T09:00:00Z");
 const calls = discoverBody;
-const summer = await (await cityResponse("kyiv", "svyata", env, offSeason)).text();
-assert.ok(discoverBody === calls && summer.includes("Тут поки тихо") && summer.includes('content="noindex, follow"') && summer.includes("<title>Куди піти на Різдво й Новий рік у Києві — Поряд</title>"), "поза сезоном — без бази, порожньо й noindex");
+// Адреса свята живе роками, а у видачі Google лишається тижнями після нього: звідти ведемо на живе, 302, без бази.
+const movesTo = async (key, now) => { const r = await cityResponse("kyiv", key, env, new Date(now)); return [r.status, r.headers.get("location")]; };
+for (const [key, now, to] of [["novyi-rik", "2027-01-01T22:00:00Z", "/svyata"], ["novyi-rik", "2027-01-08T22:00:00Z", ""], ["svyata", "2026-06-01T09:00:00Z", ""],
+  ["novorichni-vystavy", "2027-01-08T22:00:00Z", "/dityam"], ["rizdviani-kontserty", "2027-01-08T22:00:00Z", "/kontserty"],
+  ["den-zakokhanykh", "2027-02-14T22:00:00Z", ""], ["den-zakokhanykh", "2026-06-01T09:00:00Z", ""]]) {
+  assert.deepEqual(await movesTo(key, now), [302, `https://poriad.app/afisha/kyiv${to}`], `${key} ${now}`);
+}
+assert.equal(discoverBody, calls);
+assert.equal((await cityResponse("kyiv", "novyi-rik", env, new Date("2027-01-01T21:59:00Z"))).status, 200, "1 січня до півночі — ще афіша");
 assert.ok(!(await (await cityResponse("kyiv", "", env, offSeason)).text()).includes("/afisha/kyiv/svyata"), "поза сезоном святкових чипів нема");
+const second = new Date("2027-01-02T09:00:00Z");
+const afterNye = await (await cityResponse("kyiv", "", env, second)).text();
+assert.ok(!afterNye.includes("/afisha/kyiv/novyi-rik") && afterNye.includes("/afisha/kyiv/svyata") && !sitemap([], second).includes("/novyi-rik<"), "з 2 січня на «31 грудня» не ведемо");
+
+// Свята одного дня: 14 лютого й 8 березня з двома днями перед ними, рік — найближчий; показуємо за 60 днів.
+const valentine = await (await cityResponse("kyiv", "den-zakokhanykh", env, second)).text();
+assert.deepEqual([discoverBody.p_from, discoverBody.p_to], ["2027-02-11T22:00:00.000Z", "2027-02-14T22:00:00.000Z"]);
+assert.ok(valentine.includes("<title>Куди піти на 14 лютого 2027 в Києві: День закоханих — Поряд</title>") && valentine.includes("<em>14 лютого</em>"), valentine.match(/<title>.*|<h1>.*/g).join());
+assert.ok(afterNye.includes('href="/afisha/kyiv/den-zakokhanykh">') && sitemap([], second).includes("/afisha/lviv/den-zakokhanykh<") && !sitemap([], second).includes("/vosme-bereznia<"));
+
+// Розділ на день: «вистави київ сьогодні». Чип — на сторінці міста й свого розділу, не на чужих.
+const plays = await (await cityResponse("kyiv", "teatr/sohodni", env, second)).text();
+assert.deepEqual([discoverBody.p_category, discoverBody.p_to], ["art", "2027-01-05T09:00:00.000Z"]);
+assert.ok(plays.includes('<a href="/afisha/kyiv/teatr">Театр</a> › Вистави сьогодні') && plays.includes('href="/afisha/kyiv/teatr/liutyi"'));
+assert.ok(afterNye.includes('href="/afisha/kyiv/teatr/sohodni"') && !valentine.includes("/teatr/sohodni"));
+const family = await (await cityResponse("kyiv", "dityam/vykhidni", env, second)).text();
+assert.ok(family.includes("Куди піти з дітьми в Києві на вихідних") && family.includes('href="/afisha/kyiv/sichen"') && !family.includes("/dityam/sichen"), "у «Дітям» місяців нема");
+assert.ok((await (await cityResponse("lviv", "teatr/liutyi", env, second)).text()).includes("<title>Театри Львова: афіша вистав на лютий 2027 — Поряд</title>"));
 assert.equal((await worker.fetch(new Request("https://poriad.app/afisha/odesa/rizdviani-kontserty"), env, ctx)).status, 200, "розділ з дефісом");
 
 // Пін (docs/promo-pins-2026-11.md): база ставить закріплену першою в індексі з 15-ю позицією 1, а картки віддає за часом.
