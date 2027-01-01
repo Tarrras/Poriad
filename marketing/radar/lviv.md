@@ -1,10 +1,10 @@
 # Радар організаторів: Львів
 
-Оновлено 2027-01-01. Живих акаунтів 89, кураторів 0, у черзі на перевірку 59, відкинуто 82. Файл генерує скіл organizer-radar з `lviv.json`, руками не правити.
+Оновлено 2027-01-01. Живих акаунтів 90, кураторів 0, у черзі на перевірку 59, відкинуто 82. Файл генерує скіл organizer-radar з `lviv.json`, руками не правити.
 
 ## Чернетки подій
 
-Усього 93, повних (назва, час, місце) 79, уже на prod 1, перевірено 7, з помилками 7. Позначайте в lviv.json поле review: «ok» або «помилка: …».
+Усього 98, повних (назва, час, місце) 84, уже на prod 1, перевірено 7, з помилками 7. Позначайте в lviv.json поле review: «ok» або «помилка: …».
 
 | Коли | Подія | Де | Ціна | Хто | Повна | На prod |
 |---|---|---|---|---|---|---|
@@ -15,6 +15,7 @@
 | 2027-01-01 18:00 | [Перша туса року в Rafinad People](https://www.instagram.com/p/DhiHVRjgCzl/) | Rafinad People Tusa Bar, вул. Руданського, 1 | 300 грн для жінок, 400 грн для чоловіків | @rafinad_people_tusa_bar | так | ні |
 | 2027-01-01 19:00 | [Happy New Year: новорічна вечірка в G•Zone](https://www.instagram.com/p/DhV265_oj5y/) | G•Zone, просп. Свободи, 16-18 | 350 грн | @g.zone_project | так | ні |
 | 2027-01-02, час ? | [De Luxe Dinner Show](https://www.instagram.com/p/DhfvyB8Bgav/) | De Luxe, вул. Володимира Великого, 2 | — | @deluxe.lviv | ні | ні |
+| 2027-01-02 12:00 (щосуботи 12:00–14:30) | [Контактна імпровізація в Гомін Центрі](https://www.instagram.com/p/DhSdQIKiGlu/) | Гомін Центр, вул. Ярославенка, 30 | — | @homin.center | так | ні |
 | 2027-01-02 13:00 | [Гра «Секретний Гітлер» в Octopus](https://www.instagram.com/p/Dhh1tjey1cN/) | Octopus, вул. Листопадового Чину, 3 | — | @octopus.lviv | так | ні |
 | 2027-01-02 14:00 | [Зимові читання біля книжкової полиці](https://www.instagram.com/p/DhffBU5s2je/) | Бібліотека-філія № 22, вул. Симона Петлюри, 41 | — | @lviv.library | так | ні |
 | 2027-01-02 16:00 | [Мафія в MadMafia: перша гра 2027 року](https://www.instagram.com/p/DheCD3wK_aa/) | — | — | @madmafiia | ні | ні |
@@ -30,14 +31,24 @@
 | 2027-01-03 18:00 | [Січнева туса в Rafinad People: неділя](https://www.instagram.com/p/DhiHVRjgCzl/) | Rafinad People Tusa Bar, вул. Руданського, 1 | вхід вільний | @rafinad_people_tusa_bar | так | ні |
 | 2027-01-05, час ? | [Другий Святий вечір у Kilinski](https://www.instagram.com/p/DhfrKqagJCL/) | Kilinski, вул. Уласа Самчука, 16 | 2400 грн | @kilinski.restaurant | ні | ні |
 | 2027-01-06 19:00 (29.12, 6.01 і 9.01) | [Майстер-клас «Карта бажань»](https://www.instagram.com/p/DhI_s0yIWKz/) | Keep Club, вул. Парфановичів, 4 (з біо) | 1250 грн | @keep.club.ua | так | ні |
+| 2027-01-07 16:00 | [Відкриття виставки Андрія Петрука «Прояв»](https://www.instagram.com/p/DhSdQIKiGlu/) | Гомін Центр, вул. Ярославенка, 30 | — | @homin.center | так | ні |
 | 2027-01-07 19:00 | [Дегустація «Новинки з полиці Шампані»](https://www.instagram.com/p/DhgG7kCjNWJ/?img_index=2) | Bad Boy Bar, вул. Стрийська, 200А | 3300 грн | @badboyliquorstore | так | ні |
 | 2027-01-08 19:00 | [Квіз LIGA Family «Після свят»](https://www.instagram.com/p/DhnfO8ut1qQ/) | Броварня-ресторан «Старгород», вул. Римлянина, 1 | 300 грн | @liga_lviv | так | ні |
 | 2027-01-09 16:00 (29.12, 6.01 і 9.01) | [Майстер-клас «Карта бажань»](https://www.instagram.com/p/DhI_s0yIWKz/) | Keep Club, вул. Парфановичів, 4 (з біо) | 1250 грн | @keep.club.ua | так | ні |
 | 2027-01-09 19:00 | [Вистава «Квадратне коло» Одноразового колективу](https://www.instagram.com/p/DhiIGylmuh8/) | Jam Factory Art Center, вул. Богдана Хмельницького, 124 | 350 грн | @jamfactory.artcenter | так | ні |
 | 2027-01-15 18:30 | [Книжковий клуб: «Загублена» Ґіліян Флінн](https://www.instagram.com/litclub.lviv/) | Бібліотека ім. Романа Іваничука, площа Ринок, 9 (з біо) | — | @litclub.lviv | так | ні |
 | 2027-01-16, час ? | [28-й меморіал Олексія Дем’янюка з легкої атлетики](https://www.instagram.com/p/DhhooSBKbyN/) | Манеж ЛДУФК, вул. Черемшини, 17 | — | @probig.club | ні | ні |
+| 2027-01-22 18:00 | [Творча зустріч з Андрієм Петруком, автором виставки «Прояв»](https://www.instagram.com/p/DhSdQIKiGlu/) | Гомін Центр, вул. Ярославенка, 30 | — | @homin.center | так | ні |
+| 2027-01-22 19:00 | [Випускний курсу діджеїнгу Enter DJ](https://www.instagram.com/p/DhSdQIKiGlu/) | Гомін Центр, вул. Ярославенка, 30 | — | @homin.center | так | ні |
 | 2027-01-23 16:00 (6.01, 9.01 і 23.01) | [Майстер-клас «Карта бажань»](https://www.instagram.com/p/DhaS8jJILaK/) | Keep Club, вул. Парфановичів, 4 | 1250 грн | @keep.club.ua | так | ні |
 | 2027-01-23 19:00 | [Перформанс Марії Бакало «Знову і знову та як це завершиться»](https://www.instagram.com/p/DhiIGylmuh8/) | Jam Factory Art Center, вул. Богдана Хмельницького, 124 | 350 грн | @jamfactory.artcenter | так | ні |
+| 2027-01-27 19:00 | [Звукотерапевтична сесія з Мирославою Сутугіне](https://www.instagram.com/p/Dhdf4uLvDgG/) | Гомін Центр, вул. Ярославенка, 30 | — | @homin.center | так | ні |
+
+## Нове за тиждень
+
+| Акаунт | Що | Як часто | Підп. | Останній пост | | Доказ |
+|---|---|---|---|---|---|---|
+| [@homin.center](https://instagram.com/homin.center) | Простір Гомін Центр (Львівський органний зал), Ярославенка 30; концерти, лекції, виставки, книжковий клуб кілька разів на тиждень, квитки або вхід вільний | щотижня · music, lecture, book_club, workshop | 3 576 | 2026-12-30 | B | [пост](https://www.instagram.com/p/DhSdQIKiGlu/) |
 
 ## Заклади з вечорами
 
@@ -149,6 +160,7 @@
 | [@jamfactory.artcenter](https://instagram.com/jamfactory.artcenter) | Артцентр Jam Factory, Б. Хмельницького 124; кінопокази з обговоренням, концерти, виставки й вистави щотижня | щотижня · screening, music, lecture | 25 500 | 2026-12-22 | B | [пост](https://www.instagram.com/p/DgK1wQUiBIu/) |
 | [@lvivarnia](https://instagram.com/lvivarnia) | Музей пивоваріння «Львіварня», Клепарівська 18; кіновечори «Кіногостини», вертепи, вечорниці; вхід за квитком або донатом | нерегулярно · screening, music, food_wine | 5 759 | 2026-12-24 | B | [пост](https://www.instagram.com/p/DhF5BaLiLHj/) |
 | [@americahouse_lviv](https://instagram.com/americahouse_lviv) | Американський культурний центр, Гнатюка 2; розмовний клуб щочетверга, читацький клуб American Reading Club, кіновечори й МК, вхід за реєстрацією | щотижня · talk_club, book_club, screening, workshop | 4 563 | 2026-12-23 | B | [пост](https://www.instagram.com/p/DgewigXsrGD/) |
+| [@homin.center](https://instagram.com/homin.center) | Простір Гомін Центр (Львівський органний зал), Ярославенка 30; концерти, лекції, виставки, книжковий клуб кілька разів на тиждень, квитки або вхід вільний | щотижня · music, lecture, book_club, workshop | 3 576 | 2026-12-30 | B | [пост](https://www.instagram.com/p/DhSdQIKiGlu/) |
 | [@mediateka_lviv](https://instagram.com/mediateka_lviv) | Перша Львівська Медіатека, Мулярська 2А; презентації, лекції, воркшопи, Speaking Club і співочі вечорниці кілька разів на тиждень | щотижня · lecture, workshop, talk_club | 3 347 | 2026-12-23 | B | [пост](https://www.instagram.com/p/DgVmZm4IZrk/) |
 | [@lviv.library](https://instagram.com/lviv.library) | Львівська муніципальна бібліотека, 49 філій; читацькі клуби, квізи, настолки, розмовний клуб «Єдині», вхід вільний | щотижня · book_club, quiz, boardgames, talk_club | 3 247 | 2026-12-19 | B | [пост](https://www.instagram.com/p/Dg7SB-EB_Io/) |
 | [@dice.con](https://instagram.com/dice.con) | Дайс Кон — найбільший в Україні фестиваль настільних і рольових ігор, Львів; раз на рік (2–4.10.2026), збори на ЗСУ | нерегулярно · festival, boardgames | 6 014 | 2026-11-29 | C | [пост](https://www.instagram.com/p/DfK3lI1opS3/) |
