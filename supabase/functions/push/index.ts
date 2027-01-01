@@ -26,6 +26,8 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import * as jose from "npm:jose@5.10.0";
+import { p256 } from "npm:@noble/curves@1.9.7/nist";
+import { apnsToken, apnsWindow } from "./apns.ts";
 import { artistText, companionText, DIGEST_ANGLES, DIGEST_GENRES, DIGEST_PERIOD, digestText, organizerText, placeText, winbackText, zoneText, type ArtistLine, type DigestAngle, type EventLine, type PlaceLine } from "./follow_text.ts";
 import { mailText, nightDecisionMail, nightRequestMail, reportMail, route, serviceRequestMails, type MailKind, type NightMail, type Report, type TokenRow } from "./mail.ts";
 
@@ -585,23 +587,22 @@ async function sendFcm(token: string, push: Push): Promise<boolean | "stale"> {
 
 const APNS_TOKEN = /^[0-9a-f]{64,200}$/i;
 
-let apnsJwt: { value: string; issued: number } | null = null;
+let apnsJwt: { value: string; iat: number } | null = null;
 
 async function apnsAuth(): Promise<{ jwt: string; topic: string; host: string } | null> {
   const key = Deno.env.get("APNS_KEY"), keyId = Deno.env.get("APNS_KEY_ID"), teamId = Deno.env.get("APNS_TEAM_ID"), topic = Deno.env.get("APNS_BUNDLE_ID");
   if (!key || !keyId || !teamId || !topic) return null;
-  // Apple приймає токен до години; оновлюємо кожні 40 хвилин.
-  if (!apnsJwt || Date.now() - apnsJwt.issued > 40 * 60_000) {
-    const pk = await jose.importPKCS8(key.replace(/\\n/g, "\n"), "ES256");
-    const jwt = await new jose.SignJWT({}).setProtectedHeader({ alg: "ES256", kid: keyId }).setIssuer(teamId).setIssuedAt().sign(pk);
-    apnsJwt = { value: jwt, issued: Date.now() };
+  const iat = apnsWindow(Date.now());
+  if (apnsJwt?.iat !== iat) {
+    const value = await apnsToken(key, keyId, teamId, iat, (input, d) => p256.sign(input, d, { prehash: true }).toCompactRawBytes());
+    apnsJwt = { value, iat };
   }
   // Production за замовчуванням: забутий секрет на проді не має слати TestFlight/App Store-токени в sandbox.
   const sandbox = Deno.env.get("APNS_SANDBOX") === "true";
   return { jwt: apnsJwt.value, topic, host: sandbox ? "https://api.sandbox.push.apple.com" : "https://api.push.apple.com" };
 }
 
-async function sendApns(token: string, push: Push): Promise<boolean | "stale" | "forget"> {
+async function sendApns(token: string, push: Push, retried = false): Promise<boolean | "stale" | "forget"> {
   const auth = await apnsAuth();
   if (!auth) { console.warn("APNS_* are not set; skipping ios"); return false; }
   // Токен іде в шлях URL: лише hex, інакше це не токен APNs, а спроба підмінити запит.
@@ -626,6 +627,12 @@ async function sendApns(token: string, push: Push): Promise<boolean | "stale" | 
   });
   if (res.ok) return true;
   const text = await res.text();
+  // Відмова тимчасова, а база вже записала пуш як надісланий і не повторить.
+  if (res.status === 429 && !retried) {
+    console.warn("apns 429, retrying", text);
+    await new Promise((done) => setTimeout(done, 1000 + Math.random() * 1000));
+    return sendApns(token, push, true);
+  }
   // Лише 410 / Unregistered — токен мертвий. BadDeviceToken означає розбіжність середовищ
   // (sandbox ↔ production): стерти токен тут — втратити справний пристрій через конфіг.
   if (res.status === 410 || text.includes("Unregistered")) return "stale";
