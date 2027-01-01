@@ -347,6 +347,7 @@ class Agent:
                else "ціна" if re.search(r"₴|\bгрн", text)
                else "капс" if sum(c.isupper() for c in letters) > len(letters) / 3
                else "повтор назви" if " " in title and f" {title} " in " " + re.sub(r"\W+", " ", text.lower()) + " "
+               else "дві абетки" if _two_alphabets(text, item)
                else "формула" if _BLURB_FORMULAS.search(text) else None)
         if why:
             self.blurb_refused.append((item.title, text, why))
@@ -368,6 +369,7 @@ class Agent:
                else "ціна" if re.search(r"₴|\bгрн", text)
                else "капс" if sum(c.isupper() for c in letters) > len(letters) / 3
                else "повтор назви" if " " in title and f" {title} " in " " + re.sub(r"\W+", " ", text.lower()) + " "
+               else "дві абетки" if _two_alphabets(text, item)
                else "формула" if _BLURB_FORMULAS.search(text) or _PITCH_FORMULAS.search(text) else None)
         if why:
             self.pitch_refused.append((item.title, text, why))
@@ -537,6 +539,13 @@ def _blurb_source(it) -> tuple[str, str]:
     text = " ".join((getattr(it, "text", "") or it.description or "").split())[:BLURB_TEXT]
     cast = ", ".join(a.name for a in getattr(it, "artists", []) or [])
     return text, cast
+
+
+def _two_alphabets(sentence: str, it) -> bool:
+    """Чи є в реченні слово з кирилиці й латиниці («історіями» → «történями»), якого нема в картці («KoЯn»)."""
+    card = " ".join((it.title, *_blurb_source(it))).lower()
+    return any(re.search(r"[\u0400-\u04ff]", w) and re.search(r"[a-zß-ɏ]", w) and w not in card
+               for w in re.findall(r"\w+", sentence.lower()))
 
 
 def _blurb_key(it) -> str:

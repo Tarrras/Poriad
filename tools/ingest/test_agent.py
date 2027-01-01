@@ -206,6 +206,14 @@ class BlurbWriting(unittest.TestCase):
         item.blurb = None
         self.assertEqual(blurbs_sql([item]), "", "без агента базу не чіпаємо")
 
+    def test_word_of_two_alphabets_only_from_the_card(self):
+        item = self._E("Перший раз", 1, text="Біг-бенд грає KoЯn у театрі ARTИЛЕРІЯ.")
+        for ok in (Agent(api_key="test")._blurb_ok, Agent(api_key="test")._pitch_ok):
+            self.assertEqual(ok("Комікеси приходять зі történями про свята.", item), "")
+            for fine in ("Біг-бенд грає хіти KoЯn з мідними духовими.", "Комедія театру ARTИЛЕРІЯ про сусідів.",
+                         "DJ-сет і хіти AC/DC на 3000 м² льоду.", "Чорна комедія за п’єсою про сім’ю."):
+                self.assertEqual(ok(fine, item), fine)
+
 
 class PairJudging(unittest.TestCase):
     """Другий обовʼязок агента: пари, яких правило за словами не бере."""
