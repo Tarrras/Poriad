@@ -1,23 +1,25 @@
 # Радар організаторів: Київ
 
-Оновлено 2026-12-31. Живих акаунтів 45, кураторів 0, у черзі на перевірку 84, відкинуто 28. Файл генерує скіл organizer-radar з `kyiv.json`, руками не правити.
+Оновлено 2027-01-01. Живих акаунтів 45, кураторів 0, у черзі на перевірку 84, відкинуто 28. Файл генерує скіл organizer-radar з `kyiv.json`, руками не правити.
 
 ## Чернетки подій
 
-Усього 84, повних (назва, час, місце) 66, уже на prod 1, перевірено 2, з помилками 2. Позначайте в kyiv.json поле review: «ok» або «помилка: …».
+Усього 88, повних (назва, час, місце) 70, уже на prod 1, перевірено 2, з помилками 2. Позначайте в kyiv.json поле review: «ok» або «помилка: …».
 
 | Коли | Подія | Де | Ціна | Хто | Повна | На prod |
 |---|---|---|---|---|---|---|
-| 2026-12-31 19:30 | [Новорічний вечір у Veranda on the River](https://www.instagram.com/p/DhVaHYpN_GN/) | Veranda on the River, Набережне шосе, 11А | — | @veranda.on.the.river | так | ні |
-| 2026-12-31 22:00 | [Новорічна ейфорія 2027](https://www.instagram.com/p/DhNPQfsNH9W/) | Osocor Residence, вул. Виноградна, 2 | 2000 грн для дівчат, 4000 грн для чоловіків | @osocor.residence | так | ні |
 | 2027-01-01, час ? (1–3 січня) | [Похмільне караоке в Osocor Residence](https://www.instagram.com/p/DhVQgBftacN/) | Osocor Residence, вул. Виноградна, 2 | — | @osocor.residence | ні | ні |
 | 2027-01-01 16:00 | [Дегустація «Мескаль, текіла та сангріта»](https://www.instagram.com/p/DhgG7kCjNWJ/) | Bad Boy Bar, Дніпровська набережна, 14-К | 2027 грн | @badboyliquorstore | так | ні |
 | 2027-01-02, час ? (1–3 січня) | [Похмільне караоке в Osocor Residence](https://www.instagram.com/p/DhVQgBftacN/) | Osocor Residence, вул. Виноградна, 2 | — | @osocor.residence | ні | ні |
+| 2027-01-02 11:00 | [Екскурсія «Від Щекавиці до Хоревиці. Зимова казка»](https://www.instagram.com/p/DhkNQmSMBhD/) | Магазин «Відьмин Котел», вул. Нижній Вал, 13 | — | @kyivcode | так | ні |
+| 2027-01-02 16:00 | [Класична «нявчальна» мафія в «Кульгавій Лисиці»](https://www.instagram.com/p/DhiMBQfoBf1/) | Кульгава Лисиця, пров. Кріпосний, 2 | — | @lysytsia.bg | так | ні |
 | 2027-01-02 18:00 | [Podil Jazz Weekend: новорічний джазовий вечір](https://www.instagram.com/p/DhITz6DB9Qq/) | КультМотив, вул. Спаська, 36/31 | — | @cult.motive | так | ні |
 | 2027-01-03, час ? (1–3 січня) | [Похмільне караоке в Osocor Residence](https://www.instagram.com/p/DhVQgBftacN/) | Osocor Residence, вул. Виноградна, 2 | — | @osocor.residence | ні | ні |
 | 2027-01-03, час ? | [Ілля Єресько та Гліб Акімченков: Tit for Tat](https://www.instagram.com/p/DhiIf50o4fc/) | 32 Jazz Club, вул. Воздвиженська, 32 | — | @32jazzclub | ні | ні |
-| 2027-01-03 15:00 | [Quiz Time: похмільний квіз](https://www.instagram.com/p/DhY01NnHANK/) | ШELTER Stand-Up Club, вул. Петра Сагайдачного, 41 | — | @quiztime.kyiv | так | ні |
+| 2027-01-03 14:00 | [Quiz Time: похмільний квіз](https://www.instagram.com/p/Dhh6WN6qmj7/) | ШELTER Stand-Up Club, вул. Петра Сагайдачного, 41 | 300 грн | @quiztime.kyiv | так | ні |
+| 2027-01-03 14:00 | [Настільна «Гра престолів» у «Кульгавій Лисиці»](https://www.instagram.com/p/DhiMBQfoBf1/) | Кульгава Лисиця, пров. Кріпосний, 2 | — | @lysytsia.bg | так | ні |
 | 2027-01-03 16:00 | [Дитячий майстер-клас: розпис святкових пряників](https://www.instagram.com/p/Dhf1Xp2q0rh/) | Veranda on the River, Набережне шосе, 11А | безкоштовно | @veranda.on.the.river | так | ні |
+| 2027-01-03 16:00 | [Спортивний покер у «Кульгавій Лисиці»](https://www.instagram.com/p/DhiMBQfoBf1/) | Кульгава Лисиця, пров. Кріпосний, 2 | — | @lysytsia.bg | так | ні |
 | 2027-01-03 18:00 | [Podil Jazz Weekend: новорічний джазовий вечір](https://www.instagram.com/p/DhITz6DB9Qq/) | КультМотив, вул. Спаська, 36/31 | — | @cult.motive | так | ні |
 | 2027-01-07 19:00 | [Винне казино: ігристі наосліп](https://www.instagram.com/p/DhgG7kCjNWJ/) | Bad Boy Bar, Дніпровська набережна, 14-К | 1399 грн | @badboyliquorstore | так | ні |
 | 2027-01-09 16:00 | [Перша гастровечеря 2027 року](https://www.instagram.com/p/DhBACB1BkMW/) | 2085 Brewery, вул. Магнітогорська, 1-А | — | @2085brewery | так | ні |
@@ -30,24 +32,6 @@
 | 2027-01-20 19:00 | [Дегустація «Сир і пиво: смак без компромісів»](https://www.instagram.com/p/DhgG7kCjNWJ/) | Bad Boy Bar, Дніпровська набережна, 14-К | 1900 грн | @badboyliquorstore | так | ні |
 | 2027-01-23, час ? | [Книжковий клуб: «Любий друг» Гі де Мопассана](https://www.instagram.com/kyivbookclub/) | — | — | @kyivbookclub | ні | ні |
 | 2027-01-24 15:00 | [Quiz Time: гра про все потрошки](https://www.instagram.com/p/DhY01NnHANK/) | ШELTER Stand-Up Club, вул. Петра Сагайдачного, 41 | — | @quiztime.kyiv | так | ні |
-
-## Нове за тиждень
-
-| Акаунт | Що | Як часто | Підп. | Останній пост | | Доказ |
-|---|---|---|---|---|---|---|
-| [@osocor.residence](https://instagram.com/osocor.residence) | Ресторанний комплекс Osocor Residence, Виноградна 2; караоке з шоу й DJ з п'ятниці по неділю, концерти, вечірки; стіл за телефоном | щотижня · music, dj_party | 83 800 | 2026-12-29 | A | [пост](https://www.instagram.com/p/DhNOPcpObsk/) |
-| [@chefs.tbl](https://instagram.com/chefs.tbl) | CHEF's TABLE Володимира Ярославського, Мечникова 9; тематичні вечері за спільним столом (трюфельна, з The Macallan), 6250 грн, запис за телефоном | щомісяця · food_wine | 30 200 | 2026-12-10 | A | [пост](https://www.instagram.com/p/Dgwrb4zIYQc/) |
-| [@pub_154](https://instagram.com/pub_154) | Гастробар Pub 154 у ТЦ «Мармелад», Борщагівська 154; дискотеки 90–2000-х по п'ятницях о 18:00, квізи, концерти; стіл через Direct | щотижня · dj_party, quiz, music | 882 | 2026-12-22 | A | [пост](https://www.instagram.com/p/DhQZDFWIZq7/) |
-| [@veranda.on.the.river](https://instagram.com/veranda.on.the.river) | Ресторан Veranda on the River, Набережне шосе 11А; святкові шоу й гастровечері час від часу, фейсконтроль 23+, резерв за телефоном | нерегулярно · music, food_wine | 35 500 | 2026-12-22 | B | [пост](https://www.instagram.com/p/DhQZxLjOBsB/) |
-| [@pesto.cafe](https://instagram.com/pesto.cafe) | Мережа PESTO CAFE, 20 ресторанів; «звана вечеря» з 5 страв і 3 вин від шефа й сомельє, 1200 грн, запис у коментарях або Direct | нерегулярно · food_wine, workshop | 21 000 | 2026-12-24 | B | [пост](https://www.instagram.com/p/Dgo4BLCCMum/) |
-| [@winbarkyiv](https://instagram.com/winbarkyiv) | Винний бар WIN, Хорива 16/7; вечері з гостьовими шефами на п'ять подач із винами, дегустації; анонсів із датою в стрічці не видно | нерегулярно · food_wine | 15 100 | 2026-12-22 | B | [пост](https://www.instagram.com/p/DhP5DtelkYj/) |
-| [@biarritz.kyiv](https://instagram.com/biarritz.kyiv) | Ресторан Biarritz, бульв. Лесі Українки 24; гастровечері з вином, DJ-вечори, фейсконтроль; стіл через Direct | нерегулярно · food_wine, dj_party | 14 400 | 2026-12-21 | B | [пост](https://www.instagram.com/p/DfZkTAxRvcz/) |
-| [@beerzha.kyiv](https://instagram.com/beerzha.kyiv) | Пивний ресторан BeerЖа, Регенераторна 4а; танцювальні вечори 90-х, жива музика, стендап; щомісяця приймає квізи «Секрет» | нерегулярно · music, dj_party, standup | 9 295 | 2026-12-21 | B | [пост](https://www.instagram.com/p/DhN7H7NIN8r/) |
-| [@mamagochi.kyiv](https://instagram.com/mamagochi.kyiv) | Грузинське кафе «Мама Гочі», Городецького 6; винні вечори господаря з гостями, анонсу наперед у стрічці не було | нерегулярно · food_wine | 4 468 | 2026-12-23 | B | [пост](https://www.instagram.com/p/DhFzgn2tXQf/) |
-| [@nwwnotwildwest](https://instagram.com/nwwnotwildwest) | Американський ресторан Not Wild West на Печерську, Дорошенка 18; караоке з четверга по неділю о 19:00, дівчатам безкоштовно, хлопцям 500 грн | щотижня · music | 734 | 2026-12-28 | B | [пост](https://www.instagram.com/p/DhSJDBuBOFK/) |
-| [@galushka.kyiv](https://instagram.com/galushka.kyiv) | Ресторан «Галушка», Бессарабська пл. 5; один гастровечір з українськими винами Leleka (2500 грн), решта стрічки — меню | разово · food_wine | 38 000 | 2026-12-23 | C | [пост](https://www.instagram.com/p/Dgac8HlICJm/) |
-| [@2085brewery](https://instagram.com/2085brewery) | Крафтова пивоварня 2085, Магнітогорська 1-А; 9.01 приймає гастровечерю на вогні, у власній стрічці лише пиво й напої _(сумнів: гастровечеря 9.01 — єдина подія, і місця бронює @sozanovskiy; кому писати, пивоварні чи йому?)_ | разово · food_wine | 7 694 | 2026-12-18 | C | [пост](https://www.instagram.com/p/DhBACB1BkMW/) |
-| [@staremistokyivua](https://instagram.com/staremistokyivua) | Ресторан «Старе місто» на Троєщині, Закревського 6А; караоке з п'ятниці по неділю, вхід вільний, DJ по суботах | щотижня · music, dj_party | 4 207 | 2026-12-15 | C | [пост](https://www.instagram.com/p/DgIJqWvq9Y6/) |
 
 ## Заклади з вечорами
 

@@ -1,6 +1,6 @@
 {
  "city": "Львів",
- "updated": "2026-12-31",
+ "updated": "2027-01-01",
  "threads_match": "львів|львов|lviv",
  "media_query": "site:suspilne.media/lviv куди піти",
  "demand": {
@@ -248,8 +248,8 @@
    "source": "google: \"Львів\" квіз: Найатмосферніший квіз Львова",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-29",
-   "last_event_post": "DhBMdG_tvcQ"
+   "events_checked": "2027-01-01",
+   "last_event_post": "DhnfO8ut1qQ"
   },
   "playlist_lviv": {
    "net": "ig",
@@ -267,7 +267,7 @@
    "source": "google: \"Львів\" квіз: Квіз | Львів",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-29",
+   "events_checked": "2027-01-01",
    "last_event_post": "DgkffwWCLuw"
   },
   "smarttime_quiz": {
@@ -286,7 +286,7 @@
    "source": "google: \"Львів\" квіз: SmartTime (pub_quiz) Lviv",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-29",
+   "events_checked": "2027-01-01",
    "last_event_post": "DhPwcNVjZE8"
   },
   "svitovaseriia_lviv": {
@@ -305,7 +305,7 @@
    "source": "google: \"Львів\" квіз: Інтелектуальні ігри у Львові",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-28",
+   "events_checked": "2027-01-01",
    "last_event_post": "DhGZOTvDQu9"
   },
   "mafia_lviv": {
@@ -324,7 +324,7 @@
    "source": "google: \"Львів\" мафія: Мафія Львів | Пограти в Мафію",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-29",
+   "events_checked": "2027-01-01",
    "last_event_post": "DhTFR7mhlgp"
   },
   "blackberrymafia": {
@@ -343,8 +343,8 @@
    "source": "google: \"Львів\" мафія: BlackBerry Mafia Club",
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
-   "last_event_post": "Dg7IxiCCCND",
-   "events_checked": "2026-12-29"
+   "last_event_post": "DhnihSuIetK",
+   "events_checked": "2027-01-01"
   },
   "tysovka.lviv": {
    "net": "ig",
@@ -364,8 +364,8 @@
    "source": "threads: відповіді (anastasiia_yaneva 03.11, olena_makarenko78 11.11)",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-29",
-   "last_event_post": "DgK14zaNRTs"
+   "events_checked": "2027-01-01",
+   "last_event_post": "DhkVociBPvU"
   },
   "kabanos_lviv": {
    "net": "ig",
@@ -404,8 +404,8 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "note": "сумнів: пауза до лютого (біо «Повернемось у лютому»), останній пост 28.10 — після 26.01 стане dead, якщо не повернуться",
-   "last_event_post": "DhSWomBlbuu",
-   "events_checked": "2026-12-29"
+   "last_event_post": "Dhm5ghEFfAl",
+   "events_checked": "2027-01-01"
   },
   "probig.club": {
    "net": "ig",
@@ -423,8 +423,8 @@
    "source": "google: \"Львів\" \"біговий клуб\": probig.club",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-28",
-   "last_event_post": "DhUsacptM6X"
+   "events_checked": "2027-01-01",
+   "last_event_post": "DhlD38cqVhU"
   },
   "dobre_party_": {
    "net": "ig",
@@ -482,7 +482,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DhXbbChAHTH",
-   "events_checked": "2026-12-29"
+   "events_checked": "2027-01-01"
   },
   "stargorodlviv": {
    "kind": "venue",
@@ -501,8 +501,8 @@
    "source": "пости playlist_lviv, gluzdogerts, smarttime_quiz, liga_lviv: пивоварня «Старгород», Римлянина 1 — тут грають чотири квізи; на prod лише 2 концерти",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-28",
-   "last_event_post": "DhYQBbrKTQQ"
+   "events_checked": "2027-01-01",
+   "last_event_post": "Dhncmc9Kqal"
   },
   "knyharnia_ye.lviv": {
    "kind": "venue",
@@ -578,7 +578,7 @@
    "source": "google: \"Львів\" \"книжковий клуб\": Книжковий клуб «Нісенітниці»",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-29",
+   "events_checked": "2027-01-01",
    "last_event_post": "Df49EMeIqgC"
   },
   "iryna_hubarenko": {
@@ -753,10 +753,10 @@
    "signup": "walk-in",
    "evidence": "https://www.instagram.com/p/DgITOMxCF_1/ — 24.11 афіша тижня: пт 27.11 20:00 DJ JAN, нд 29.11 20:00 дует «Голосні» наживо; тут же «Кольорові зустрічі» @nadia.maslova_ua",
    "source": "пост @di.lviv 15.11: кав'ярня, де проходять «Кольорові зустрічі»",
-   "last_event_post": "DhYnE2_IWZ3",
+   "last_event_post": "DhnSCCMIfvq",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-28"
+   "events_checked": "2027-01-01"
   },
   "molbert_art.therapy": {
    "net": "ig",
@@ -772,10 +772,10 @@
    "signup": "direct",
    "evidence": "https://www.instagram.com/p/DgK7rKGMfOf/ — 29.11 16:00–18:00 МК «Карта бажань 2027» у @moment_upa (Антоновича 112а), 1000 грн, бронь у Direct",
    "source": "threads ay.lonaaa 23.09: арт-терапія, «запрошуємо приєднатися»",
-   "last_event_post": "DhShJ6ouI9A",
+   "last_event_post": "DhgRIuIubQJ",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-28"
+   "events_checked": "2027-01-01"
   },
   "mosaica_official": {
    "net": "ig",
@@ -792,10 +792,10 @@
    "signup": "walk-in",
    "evidence": "https://www.instagram.com/p/DgLnRQwR7PD/ — пт 27.11 18:00 «Бартирник» у пабі Bierlin Lemberg (Скорика 18), вхід вільний; DgNqoQMRp5O — сб 28.11 17:00 «Літературник» у Горіховому домі, донат від 100 грн",
    "source": "threads fullofenegry 22.01: «до нас на події або джеми»",
-   "last_event_post": "DhWDzlnRNHa",
+   "last_event_post": "DhlSLyskXna",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-28"
+   "events_checked": "2027-01-01"
   },
   "keep.club.ua": {
    "net": "ig",
@@ -852,8 +852,8 @@
    "source": "google: \"Львів\" мафія: Класична мафія Львів",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-28",
-   "last_event_post": "DhNb3jeIwOP"
+   "events_checked": "2027-01-01",
+   "last_event_post": "Dhfh45TIEPx"
   },
   "madmafiia": {
    "net": "ig",
@@ -871,7 +871,7 @@
    "source": "google: \"Львів\" мафія: MadMafia Lviv",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-29",
+   "events_checked": "2027-01-01",
    "last_event_post": "DheCD3wK_aa"
   },
   "miracline_bookclub": {
@@ -890,7 +890,7 @@
    "source": "google: \"Львів\" \"книжковий клуб\": «затишний книжковий клуб, Львів | Вінниця»",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-29",
+   "events_checked": "2027-01-01",
    "last_event_post": "Dgu-u1wRkce"
   },
   "mediateka_lviv": {
@@ -930,8 +930,8 @@
    "source": "google: \"Львів\" \"розмовний клуб\": Speaking Club з носієм англійської",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-28",
-   "last_event_post": "DgsPgafBEJ8"
+   "events_checked": "2027-01-01",
+   "last_event_post": "Dhh1tjey1cN"
   },
   "jamfactory.artcenter": {
    "net": "ig",
@@ -989,8 +989,8 @@
    "source": "threads: засновник @vlad__gal. 29.11: стендап-клуб Дніпро/Львів/Київ, 20.4K, квитки tickets.svitlo.info; у Львові постер 21.11 з @nat.coworking; на prod нема — чи є регулярні шоу у Львові?",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-28",
-   "last_event_post": "DhS-Vbdlm-d"
+   "events_checked": "2027-01-01",
+   "last_event_post": "DhfzHAnnuWy"
   },
   "mangaclub.ukraine": {
    "net": "ig",
@@ -1008,7 +1008,7 @@
    "source": "@knyharnia_ye.lviv 25.11: «Перший український манґа клуб», зустріч у книгарні «Є»",
    "first_seen": "2026-11-30",
    "checked": "2026-11-30",
-   "events_checked": "2026-12-29",
+   "events_checked": "2027-01-01",
    "last_event_post": "Dhf9m8WxtXY"
   },
   "english.ruslana": {
@@ -1339,8 +1339,8 @@
    "followers": 9431,
    "last_post": "2026-12-19",
    "priority": "A",
-   "last_event_post": "DhOVpx8DZKM",
-   "events_checked": "2026-12-28"
+   "last_event_post": "DhmfWoMhjBr",
+   "events_checked": "2027-01-01"
   },
   "budzzini": {
    "net": "ig",
@@ -1379,7 +1379,7 @@
    "last_post": "2026-12-15",
    "priority": "B",
    "last_event_post": "Dg-29peonJV",
-   "events_checked": "2026-12-29"
+   "events_checked": "2027-01-01"
   },
   "networking_lviv": {
    "net": "ig",
@@ -3491,6 +3491,91 @@
    "contact_url": null,
    "on_prod": false,
    "extracted": "2026-12-31",
+   "review": null
+  },
+  "liga_lviv/DhnfO8ut1qQ": {
+   "account": "liga_lviv",
+   "post": "https://www.instagram.com/p/DhnfO8ut1qQ/",
+   "title": "Квіз LIGA Family «Після свят»",
+   "day": "2027-01-08",
+   "starts_at": "2027-01-08T19:00",
+   "ends_at": null,
+   "place": "Броварня-ресторан «Старгород», вул. Римлянина, 1",
+   "price": "300 грн",
+   "category": "games",
+   "description": "Святкова гра поза рейтингом для команд, які хочуть розворушитися після свят. Збирайте друзів і реєструйтеся за посиланням у профілі квізу.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2027-01-01",
+   "review": null
+  },
+  "octopus.lviv/Dhh1tjey1cN": {
+   "account": "octopus.lviv",
+   "post": "https://www.instagram.com/p/Dhh1tjey1cN/",
+   "title": "Гра «Секретний Гітлер» в Octopus",
+   "day": "2027-01-02",
+   "starts_at": "2027-01-02T13:00",
+   "ends_at": null,
+   "place": "Octopus, вул. Листопадового Чину, 3",
+   "price": null,
+   "category": "games",
+   "description": "Настільна гра про приховані ролі, блеф і переговори в клубі настільних ігор. Можна прийти без компанії, реєстрація за посиланням у профілі клубу.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2027-01-01",
+   "review": null
+  },
+  "octopus.lviv/Dhh1tjey1cN#2": {
+   "account": "octopus.lviv",
+   "post": "https://www.instagram.com/p/Dhh1tjey1cN/",
+   "title": "Настільна гра «Коридорами Гоґвортсу» в Octopus",
+   "day": "2027-01-03",
+   "starts_at": "2027-01-03T14:00",
+   "ends_at": null,
+   "place": "Octopus, вул. Листопадового Чину, 3",
+   "price": null,
+   "category": "games",
+   "description": "Недільна зустріч за настільною грою зі світу Гаррі Поттера в клубі настільних ігор. Реєстрація за посиланням у профілі клубу.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2027-01-01",
+   "review": null
+  },
+  "tysovka.lviv/DhkVociBPvU": {
+   "account": "tysovka.lviv",
+   "post": "https://www.instagram.com/p/DhkVociBPvU/",
+   "title": "Сольфеджіо-клуб у Гомін Центрі",
+   "day": "2027-01-03",
+   "starts_at": "2027-01-03T14:00",
+   "ends_at": "2027-01-03T16:00",
+   "place": "Гомін Центр, вул. Ярославенка, 30",
+   "price": "вхід вільний",
+   "category": "music",
+   "description": "Вчаться читати ноти, відчувати ритм і впевненіше співати; веде музикантка Анастасія Мулька. Підходить початківцям, потрібен попередній запис у Direct.",
+   "recurring": "щонеділі 14:00",
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2027-01-01",
+   "review": null
+  },
+  "probig.club/DhhooSBKbyN": {
+   "account": "probig.club",
+   "post": "https://www.instagram.com/p/DhhooSBKbyN/",
+   "title": "28-й меморіал Олексія Дем’янюка з легкої атлетики",
+   "day": "2027-01-16",
+   "starts_at": null,
+   "ends_at": null,
+   "place": "Манеж ЛДУФК, вул. Черемшини, 17",
+   "price": null,
+   "category": "sport",
+   "description": "Благодійний турнір у манежі для всіх, хто любить легку атлетику; проводить біговий клуб PROBIG. Зібрані донати передають Збройним силам України.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2027-01-01",
    "review": null
   }
  }

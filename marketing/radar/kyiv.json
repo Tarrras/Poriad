@@ -1,6 +1,6 @@
 {
  "city": "Київ",
- "updated": "2026-12-31",
+ "updated": "2027-01-01",
  "threads_match": "київ|киев|kyiv|kiev",
  "media_query": "site:suspilne.media/kyiv куди піти",
  "demand": {
@@ -94,8 +94,8 @@
    "source": "google: \"Київ\" квіз: City Quiz Київ",
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
-   "last_event_post": "DhAVhO3oDC7",
-   "events_checked": "2026-12-29"
+   "last_event_post": "Dhn0kPbu1HO",
+   "events_checked": "2027-01-01"
   },
   "q4u_kyiv": {
    "net": "ig",
@@ -114,7 +114,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
    "last_event_post": "Dg7DCbKoTSq",
-   "events_checked": "2026-12-29"
+   "events_checked": "2027-01-01"
   },
   "quiztime.kyiv": {
    "net": "ig",
@@ -132,8 +132,8 @@
    "source": "google: \"Київ\" квіз: «Перший квіз 2026 року, КІНОКВІЗ»",
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
-   "last_event_post": "DhY01NnHANK",
-   "events_checked": "2026-12-29"
+   "last_event_post": "Dhh6WN6qmj7",
+   "events_checked": "2027-01-01"
   },
   "geekach_center": {
    "net": "ig",
@@ -151,8 +151,8 @@
    "source": "google: \"Київ\" \"настільні ігри\": Клуб настільних ігор Geekach",
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
-   "last_event_post": "DhVv8syiLIy",
-   "events_checked": "2026-12-29"
+   "last_event_post": "Dhns5Rxhr2o",
+   "events_checked": "2027-01-01"
   },
   "cbgames_kyiv": {
    "net": "ig",
@@ -171,8 +171,8 @@
    "source": "google: \"Київ\" \"настільні ігри\": CBGames Магазин & Клуб настільних ігор",
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
-   "last_event_post": "DgneOq7uLpY",
-   "events_checked": "2026-12-29"
+   "last_event_post": "DhlIsd8Gowe",
+   "events_checked": "2027-01-01"
   },
   "book_gossips": {
    "net": "ig",
@@ -190,8 +190,8 @@
    "source": "google: \"Київ\" \"книжковий клуб\": книжковий клуб «книжкові пліткарки»",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "last_event_post": "DhGS1WljYNp",
-   "events_checked": "2026-12-29"
+   "last_event_post": "DhnbFJQCgvy",
+   "events_checked": "2027-01-01"
   },
   "thekyivhills": {
    "net": "ig",
@@ -248,8 +248,8 @@
    "source": "google: \"Київ\" \"настільні ігри\": Кульгава Лисиця - клуб настільних ігор та мафії, кав'ярня",
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
-   "last_event_post": "DhaO_u3oAV6",
-   "events_checked": "2026-12-29"
+   "last_event_post": "DhntvXETTa2",
+   "events_checked": "2027-01-01"
   },
   "igromag_club": {
    "net": "ig",
@@ -500,7 +500,7 @@
    "first_seen": "2026-12-20",
    "checked": "2026-12-20",
    "last_event_post": "DhfBfBXjVbP",
-   "events_checked": "2026-12-29"
+   "events_checked": "2027-01-01"
   },
   "guanyin_cha": {
    "net": "ig",
@@ -537,8 +537,8 @@
    "source": "радар Львова 21.12 (google щоп'ятниці): вініл-бар UnderWu, Велика Васильківська 44а, 14.2K; пт–нд 13–22, квартирники («Блакитні Бегемотики» 20.11 джаз, 26.12 різдвяний благодійний, Dg7ull4SYXP)",
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
-   "last_event_post": "DhfR7Nus_zH",
-   "events_checked": "2026-12-29"
+   "last_event_post": "DhkcwG9svuN",
+   "events_checked": "2027-01-01"
   },
   "steppe.ukraine": {
    "net": "ig",
@@ -557,8 +557,8 @@
    "source": "google (Одеса бранч) 21.12: ресторан «Степ», Мазепи 6; концерти при свічках 18–19.12 19:00 (DhDVrgJI-5q), бранч вихідного, висвітлення «Події»",
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
-   "last_event_post": "DhV4k6Io2Z-",
-   "events_checked": "2026-12-29"
+   "last_event_post": "DhnQm1bK3r9",
+   "events_checked": "2027-01-01"
   },
   "fainowine.kyiv": {
    "net": "ig",
@@ -617,7 +617,7 @@
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
    "last_event_post": "DgmkFfbRlDk",
-   "events_checked": "2026-12-29"
+   "events_checked": "2027-01-01"
   },
   "kyivcode": {
    "net": "ig",
@@ -2166,23 +2166,6 @@
    "extracted": "2026-12-26",
    "review": "помилка: нема адреси"
   },
-  "quiztime.kyiv/DhY01NnHANK": {
-   "account": "quiztime.kyiv",
-   "post": "https://www.instagram.com/p/DhY01NnHANK/",
-   "title": "Quiz Time: похмільний квіз",
-   "day": "2027-01-03",
-   "starts_at": "2027-01-03T15:00",
-   "ends_at": null,
-   "place": "ШELTER Stand-Up Club, вул. Петра Сагайдачного, 41",
-   "price": null,
-   "category": "games",
-   "description": "Перша гра Quiz Time у новому році: легкий квіз після свят для компаній друзів у стендап-клубі на Подолі. Команду реєструють на сайті гри або в Direct.",
-   "recurring": null,
-   "contact_url": null,
-   "on_prod": false,
-   "extracted": "2026-12-27",
-   "review": null
-  },
   "quiztime.kyiv/DhY01NnHANK#2": {
    "account": "quiztime.kyiv",
    "post": "https://www.instagram.com/p/DhY01NnHANK/",
@@ -2521,6 +2504,91 @@
    "contact_url": null,
    "on_prod": false,
    "extracted": "2026-12-31",
+   "review": null
+  },
+  "quiztime.kyiv/Dhh6WN6qmj7": {
+   "account": "quiztime.kyiv",
+   "post": "https://www.instagram.com/p/Dhh6WN6qmj7/",
+   "title": "Quiz Time: похмільний квіз",
+   "day": "2027-01-03",
+   "starts_at": "2027-01-03T14:00",
+   "ends_at": null,
+   "place": "ШELTER Stand-Up Club, вул. Петра Сагайдачного, 41",
+   "price": "300 грн",
+   "category": "games",
+   "description": "Шість раундів у медіаформаті: багато інтерактивів і гумору, без складних питань. Грають командами, запис за посиланням у профілі, телефоном чи в Direct.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2027-01-01",
+   "review": null
+  },
+  "lysytsia.bg/DhiMBQfoBf1": {
+   "account": "lysytsia.bg",
+   "post": "https://www.instagram.com/p/DhiMBQfoBf1/",
+   "title": "Класична «нявчальна» мафія в «Кульгавій Лисиці»",
+   "day": "2027-01-02",
+   "starts_at": "2027-01-02T16:00",
+   "ends_at": null,
+   "place": "Кульгава Лисиця, пров. Кріпосний, 2",
+   "price": null,
+   "category": "games",
+   "description": "Класична мафія в клубі настільних ігор біля метро «Арсенальна»; того ж часу за сусіднім столом грають у Root. Запис за посиланням у профілі клубу або в Direct.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2027-01-01",
+   "review": null
+  },
+  "lysytsia.bg/DhiMBQfoBf1#3": {
+   "account": "lysytsia.bg",
+   "post": "https://www.instagram.com/p/DhiMBQfoBf1/",
+   "title": "Настільна «Гра престолів» у «Кульгавій Лисиці»",
+   "day": "2027-01-03",
+   "starts_at": "2027-01-03T14:00",
+   "ends_at": null,
+   "place": "Кульгава Лисиця, пров. Кріпосний, 2",
+   "price": null,
+   "category": "games",
+   "description": "Недільна партія в настільну «Гру престолів»: союзи, зради й боротьба за трон. Клуб біля метро «Арсенальна», запис у профілі або в Direct.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2027-01-01",
+   "review": null
+  },
+  "lysytsia.bg/DhiMBQfoBf1#4": {
+   "account": "lysytsia.bg",
+   "post": "https://www.instagram.com/p/DhiMBQfoBf1/",
+   "title": "Спортивний покер у «Кульгавій Лисиці»",
+   "day": "2027-01-03",
+   "starts_at": "2027-01-03T16:00",
+   "ends_at": null,
+   "place": "Кульгава Лисиця, пров. Кріпосний, 2",
+   "price": null,
+   "category": "games",
+   "description": "Недільна гра у спортивний покер у клубі настільних ігор біля метро «Арсенальна». Запис за посиланням у профілі клубу або в Direct.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2027-01-01",
+   "review": null
+  },
+  "kyivcode/DhkNQmSMBhD": {
+   "account": "kyivcode",
+   "post": "https://www.instagram.com/p/DhkNQmSMBhD/",
+   "title": "Екскурсія «Від Щекавиці до Хоревиці. Зимова казка»",
+   "day": "2027-01-02",
+   "starts_at": "2027-01-02T11:00",
+   "ends_at": null,
+   "place": "Магазин «Відьмин Котел», вул. Нижній Вал, 13",
+   "price": null,
+   "category": "tours",
+   "description": "Зимова прогулянка київськими пагорбами з гідом Вікторією Вороніною: панорами, старі вулички, дерев’яна церква й мечеть. Зустріч біля магазину, запис у Direct.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2027-01-01",
    "review": null
   }
  }
