@@ -85,12 +85,11 @@ fun DetailScreen(state: DetailState, onIntent: (DetailIntent) -> Unit, focusRequ
     val app = koinInject<PoruchApp>()
     val context = LocalContext.current
     val sessionId = state.screen.sessionId
-    var ticketSource by remember { mutableStateOf("bought") }
     val pickTicket = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri ?: return@rememberLauncherForActivityResult
-        WalletUi.intake(context, app) { TicketFiles.load(it, uri, app, ticketSource, sessionId) }
+        WalletUi.intake(context, app) { TicketFiles.load(it, uri, app, "detail", sessionId) }
     }
-    val addTicket = { source: String -> ticketSource = source; pickTicket.launch(arrayOf("application/pdf", "image/*")) }
+    val addTicket = { pickTicket.launch(arrayOf("application/pdf", "image/*")) }
     if (event == null) {
         Column(Modifier.fillMaxSize().background(colors.canvas).statusBarsPadding()) {
             PageHeader(stringResource(R.string.about_event), back = { onIntent(DetailIntent.Back) })
@@ -195,11 +194,11 @@ fun DetailScreen(state: DetailState, onIntent: (DetailIntent) -> Unit, focusRequ
             onIntent
         )
         AnimatedVisibility(
-            state.boughtPrompt, Modifier.align(Alignment.BottomCenter).padding(bottom = barHeight),
+            state.remindPrompt, Modifier.align(Alignment.BottomCenter).padding(bottom = barHeight),
             enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()
-        ) { BoughtCard(state.screen.saved, onIntent, onAddTicket = { addTicket("bought") }) }
+        ) { RemindCard(onIntent) }
         // Без відповіді за 10 с картка зникає сама.
-        if (state.boughtPrompt) LaunchedEffect(Unit) { delay(10_000); onIntent(DetailIntent.BoughtPromptAnswered(false)) }
+        if (state.remindPrompt) LaunchedEffect(Unit) { delay(10_000); onIntent(DetailIntent.RemindPromptAnswered(false)) }
         CoachMarks(
             listOf(CoachTip.COMPANION, CoachTip.INVITE),
             enabled = state.screen.canSeekCompany || (state.screen.canInvite && state.screen.signedIn)

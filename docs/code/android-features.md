@@ -259,8 +259,8 @@ district picked on FOLLOW (the first one if none was picked), or says «пору
     the date and weekday, its sessions are buttons.
   - The parts inside the sheets stay in `DetailTickets.kt`, `DetailCompany.kt`, `DetailVenue.kt`, `DetailSections.kt`.
     `DetailSimilar.kt` is the «Схоже цими днями» rail: fixed-height ticket faces so places and prices line up, previews
-    included. The sticky ticket's measured height pads the content. "Bought a ticket?" appears after returning from a
-    seller (auto-hides after 10 s). Source attribution is mandatory for listings; safety (shelters, curfew) is required
+    included. The sticky ticket's measured height pads the content. "Remind me the day before?" (`RemindCard`) appears after
+    returning from a seller (auto-hides after 10 s); "yes" saves the event and asks for notifications if they are off. Source attribution is mandatory for listings; safety (shelters, curfew) is required
     by Ministry of Culture rules, and shelter data needs CC BY attribution.
   - The roster is visible only to the organizer and participants (RLS and the privacy policy). Others see the taken seats
     in genre paint (`HallSeats`, shared with the organizer view) and «Імена бачать лише ті, хто йде».

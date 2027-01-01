@@ -22,8 +22,8 @@ import kotlinx.datetime.toLocalDateTime
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PoruchAppTest {
-    private fun app(events:Events,scope:CoroutineScope,auth:Auth=Auth(),cities:CityStore?=null,follows:Follows?=null,bought:SeenRequestStore?=null,guestSaves:GuestSavedStore?=null,goodDays:SeenRequestStore?=null,tickets:TicketStore?=null,guestArtists:GuestArtistStore?=null,zones:ZoneStore?=null)=
-        testApp(events,scope,auth,safety=safety,profiles=profiles,taste=taste,reminders=reminders,cities=cities,follows=follows,bought=bought,guestSaves=guestSaves,goodDays=goodDays,tickets=tickets,guestArtists=guestArtists,zones=zones)
+    private fun app(events:Events,scope:CoroutineScope,auth:Auth=Auth(),cities:CityStore?=null,follows:Follows?=null,remind:SeenRequestStore?=null,guestSaves:GuestSavedStore?=null,goodDays:SeenRequestStore?=null,tickets:TicketStore?=null,guestArtists:GuestArtistStore?=null,zones:ZoneStore?=null)=
+        testApp(events,scope,auth,safety=safety,profiles=profiles,taste=taste,reminders=reminders,cities=cities,follows=follows,remind=remind,guestSaves=guestSaves,goodDays=goodDays,tickets=tickets,guestArtists=guestArtists,zones=zones)
 
     private var profiles = Profiles()
     private var safety = Safety()
@@ -2741,20 +2741,21 @@ class PoruchAppTest {
         app.close()
     }
 
-    @Test fun listingStateAndTheBoughtPrompt()=runTest {
+    @Test fun listingStateAndTheRemindPrompt()=runTest {
+        reminders.on=true
         val tracked=mutableListOf<Pair<String,Map<String,String>>>()
         PoruchAnalytics.sink={ name,params -> tracked+=name to params }
         try {
             val events=Events()
-            val soon=(Clock.System.now()+30.hours).toString()
-            fun afisha(id:String,state:ListingState)=listed(id,soon).let {
+            val soon=(Clock.System.now()+72.hours).toString()
+            fun afisha(id:String,state:ListingState,startsAt:String=soon)=listed(id,startsAt).let {
                 it.copy(listing=it.listing!!.copy(canonicalUrl="https://concert.ua/$id",state=state,checkedAt=Clock.System.now().toString()))
             }
             val concert=afisha("c",ListingState.SCHEDULED); val gone=afisha("x",ListingState.CANCELLED)
-            val other=afisha("d",ListingState.SCHEDULED)
-            events.results=listOf(concert,gone,other); events.detailsById=mapOf("c" to concert,"x" to gone,"d" to other)
+            val other=afisha("d",ListingState.SCHEDULED); val tonight=afisha("n",ListingState.SCHEDULED,(Clock.System.now()+1.hours).toString())
+            events.results=listOf(concert,gone,other,tonight); events.detailsById=mapOf("c" to concert,"x" to gone,"d" to other,"n" to tonight)
             val asked=object:SeenRequestStore { val keys=mutableSetOf<String>(); override fun seen()=keys.toSet(); override fun markSeen(keys:Set<String>) { this.keys+=keys } }
-            val app=app(events,backgroundScope,bought=asked,tickets=Tickets()); runCurrent(); advanceTimeBy(101); runCurrent()
+            val app=app(events,backgroundScope,remind=asked,tickets=Tickets()); runCurrent(); advanceTimeBy(101); runCurrent()
 
             val live=DetailPresenter(app,"c",backgroundScope,StandardTestDispatcher(testScheduler))
             runCurrent(); advanceTimeBy(200); runCurrent()
@@ -2766,23 +2767,33 @@ class PoruchAppTest {
             assertEquals(DetailAction.NONE,cancelled.state.value.action,"no disabled «Скасовано»: sellers block leads to refunds")
             assertTrue(cancelled.state.value.cancelled)
 
-            assertFalse(app.takeBoughtPrompt("c"),"nothing opened yet")
+            fun back(id:String,from:String="bar"):Boolean { app.ticketOpened(id,"Karabas",from,"https://karabas.com"); return app.takeRemindPrompt(id) }
+            fun open(id:String) { app.openEvent(id); runCurrent(); advanceTimeBy(200); runCurrent() }
+            open("c")
+            assertFalse(app.takeRemindPrompt("c"),"nothing opened yet")
             assertEquals("https://karabas.com/c?utm_source=poriad",app.ticketOpened("c","Karabas","bar","https://karabas.com/c"))
-            assertTrue(app.takeBoughtPrompt("c"))
-            assertFalse(app.takeBoughtPrompt("c"),"taken")
-            app.ticketOpened("c","Karabas","sellers","https://karabas.com")
-            assertFalse(app.takeBoughtPrompt("c"),"once per event")
-            app.ticketOpened("x","Karabas","refund","https://karabas.com")
-            assertFalse(app.takeBoughtPrompt("x"),"a refund is not a purchase")
-            app.addTicket("t","t.pdf",TicketKind.PDF,"Концерт",null,kotlin.time.Instant.parse(later).toEpochMilliseconds(),1,emptyList(),"d","bought","full",null); runCurrent()
-            app.ticketOpened("d","Karabas","bar","https://karabas.com")
-            assertFalse(app.takeBoughtPrompt("d"),"the ticket is already on the phone")
-            app.ticketOpened("c","Karabas","bar","https://karabas.com")
-            assertFalse(app.takeBoughtPrompt("d"),"another event's return")
-            app.removeTicket("t"); app.toggleSaved("d"); advanceTimeBy(200); runCurrent()
-            app.ticketOpened("d","Karabas","bar","https://karabas.com")
-            assertTrue(app.takeBoughtPrompt("d"),"saved without a ticket: offer to add it")
-            assertEquals(listOf("bar","sellers","refund","bar","bar","bar"),tracked.filter { it.first=="ticket_open" }.map { it.second["from"] })
+            assertFalse(app.takeRemindPrompt("d"),"another event's return")
+            assertTrue(back("c"))
+            assertFalse(app.takeRemindPrompt("c"),"taken")
+            assertFalse(back("c","sellers"),"once per event")
+            app.remindPromptAnswered("c",true); advanceTimeBy(200); runCurrent()
+            assertTrue(app.state.value.isSaved("c"),"the reminder is the saved event's one")
+            open("x"); assertFalse(back("x","refund"),"a refund is not a purchase")
+            open("n"); assertFalse(back("n"),"the evening before is gone")
+            open("d")
+            app.addTicket("t","t.pdf",TicketKind.PDF,"Концерт",null,kotlin.time.Instant.parse(later).toEpochMilliseconds(),1,emptyList(),"d","detail","full",null); runCurrent(); advanceTimeBy(200); runCurrent()
+            assertFalse(back("d"),"the ticket reminds by itself")
+            app.removeTicket("t"); runCurrent()
+            assertTrue(app.state.value.isSaved("d"))
+            assertFalse(back("d"),"saved already reminds")
+            app.toggleSaved("d"); advanceTimeBy(200); runCurrent()
+            app.setRemindersEnabled(false); runCurrent()
+            assertFalse(back("d"),"reminders are off in the profile")
+            app.setRemindersEnabled(true); runCurrent()
+            assertTrue(back("d"))
+            app.remindPromptAnswered("d",false); runCurrent()
+            assertFalse(app.state.value.isSaved("d"))
+            assertEquals(listOf("true","false"),tracked.filter { it.first=="remind_prompt" }.map { it.second["yes"] })
             assertEquals("Karabas",tracked.first { it.first=="ticket_open" }.second["source"])
             app.close()
         } finally { PoruchAnalytics.sink=null }

@@ -49,7 +49,7 @@ data class TicketImport(
     val draft: TicketDraft,
     val count: Int,
     val preview: Bitmap?,
-    /** Аналітика: `share`, `picker` чи `bought`. */
+    /** Аналітика: `share`, `picker` чи `detail`. */
     val source: String,
     /** SHA-256 файлу: той самий квиток удруге не додається. */
     val fingerprint: String,

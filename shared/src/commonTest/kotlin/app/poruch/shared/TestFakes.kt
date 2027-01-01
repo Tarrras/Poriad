@@ -312,11 +312,11 @@ internal class Tickets(var stored:List<WalletTicket> = emptyList()): TicketStore
 internal fun testApp(
     events:Events, scope:CoroutineScope, auth:Auth=Auth(), creationIdentity:CreationIdentityStore?=null,
     safety:SafetyRepository?=Safety(), profiles:ProfileRepository?=Profiles(), taste:TasteStore?=Answers(), reminders:ReminderPreferenceStore?=Reminders(),
-    cities:CityStore?=null, follows:Follows?=null, bought:SeenRequestStore?=null, guestSaves:GuestSavedStore?=null, goodDays:SeenRequestStore?=null,
+    cities:CityStore?=null, follows:Follows?=null, remind:SeenRequestStore?=null, guestSaves:GuestSavedStore?=null, goodDays:SeenRequestStore?=null,
     tickets:TicketStore?=null, guestArtists:GuestArtistStore?=null, zones:ZoneStore?=null, push:PushTokens?=null, reminder:ReminderScheduler?=null, devices:DeviceTouchStore?=null, now:()->kotlin.time.Instant=kotlin.time.Clock.System::now
 )=PoruchApp(
     events=events, saved=events, authoring=events, participation=events, requests=events, chat=events,
-    auth=auth, cityStore=cities, follows=follows, boughtAsked=bought, guestSaves=guestSaves, goodDays=goodDays, tickets=tickets, guestArtists=guestArtists, zoneStore=zones, push=push, reminders=reminder, deviceTouch=devices,
+    auth=auth, cityStore=cities, follows=follows, remindAsked=remind, guestSaves=guestSaves, goodDays=goodDays, tickets=tickets, guestArtists=guestArtists, zoneStore=zones, push=push, reminders=reminder, deviceTouch=devices,
     geo=object:GeoSearchRepository { override suspend fun search(query:String)=emptyList<CityResult>() },
     eventActions=EventActions(events,events,auth), accountActions=AccountActions(auth),
     safety=safety, profiles=profiles, tasteStore=taste, reminderStore=reminders, creationIdentity=creationIdentity, scope=scope, now=now

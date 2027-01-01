@@ -60,7 +60,7 @@ enum class CardSheet { ABOUT, PLACE, PEOPLE, DATES, TICKETS }
 @Composable
 internal fun CardSheets(
     sheet: CardSheet, event: Event, state: DetailState, onIntent: (DetailIntent) -> Unit,
-    follow: (LineupFollow, String) -> Unit, addTicket: (String) -> Unit
+    follow: (LineupFollow, String) -> Unit, addTicket: () -> Unit
 ) = key(sheet) {
     val screen = state.screen
     val colors = Poruch.colors
@@ -90,7 +90,7 @@ internal fun CardSheets(
                         CardSheet.PLACE -> PlaceSheet(event, state, onIntent, go, act, scope)
                         CardSheet.PEOPLE -> screen.room?.let { People(state, it, act, go) } ?: CompanySection(state, onIntent, act, go)
                         CardSheet.DATES -> DatesSheet(event, state, go)
-                        CardSheet.TICKETS -> TicketsSheet(event, state, onIntent) { source -> scope.close { addTicket(source) } }
+                        CardSheet.TICKETS -> TicketsSheet(event, state, onIntent) { scope.close(addTicket) }
                     }
                 }
             }
@@ -209,12 +209,12 @@ private fun DatesSheet(event: Event, state: DetailState, go: (DetailIntent) -> U
 }
 
 @Composable
-private fun TicketsSheet(event: Event, state: DetailState, onIntent: (DetailIntent) -> Unit, addTicket: (String) -> Unit) {
+private fun TicketsSheet(event: Event, state: DetailState, onIntent: (DetailIntent) -> Unit, addTicket: () -> Unit) {
     val screen = state.screen
     if (screen.myTickets.isNotEmpty()) YourTickets(screen.myTickets)
     screen.listing?.let { Sellers(state, it, onIntent) }
     if (screen.canAddTicket) CardRows {
-        CardRow(PoruchIcons.ticket, stringResource(R.string.wallet_have), stringResource(R.string.wallet_have_hint), { addTicket("detail") })
+        CardRow(PoruchIcons.ticket, stringResource(R.string.wallet_have), stringResource(R.string.wallet_have_hint), addTicket)
     }
 }
 

@@ -71,9 +71,8 @@ struct EventDetailView: View, Equatable {
     @State var payInfoShown = false
     @State var sharing: ShareText?
     @State var inviting = false
-    @State var boughtPrompt = false
+    @State var remindPrompt = false
     @State var addingTicket = false
-    @State var ticketSource = "bought"
     @State var movingMeet: MeetTarget?
     @State var repeating: RepeatDraft?
     @Environment(\.scenePhase) var scenePhase
@@ -159,16 +158,19 @@ struct EventDetailView: View, Equatable {
             }
         }
         .onChange(of: scenePhase) { _, phase in
-            guard phase == .active, model.app.takeBoughtPrompt(eventId: screen.sessionID) else { return }
-            withAnimation(.snappy) { boughtPrompt = true }
+            guard phase == .active else { return }
+            Task {
+                // Сповіщення вимкнено в налаштуваннях: обіцяти нагадування нема чим.
+                guard await NotificationPermission.status() != .denied, model.app.takeRemindPrompt(eventId: screen.sessionID) else { return }
+                withAnimation(.snappy) { remindPrompt = true }
+            }
         }
-        .ticketPicker($addingTicket, source: ticketSource, event: screen.sessionID)
-        .task(id: boughtPrompt) {
-            guard boughtPrompt else { return }
+        .ticketPicker($addingTicket, source: "detail", event: screen.sessionID)
+        .task(id: remindPrompt) {
+            guard remindPrompt else { return }
             try? await Task.sleep(for: .seconds(10))
-            guard !Task.isCancelled, boughtPrompt else { return }
-            withAnimation(.snappy) { boughtPrompt = false }
-            model.app.boughtPromptAnswered(saved: false, ticket: false)
+            guard !Task.isCancelled, remindPrompt else { return }
+            answerRemind(false)
         }
     }
 
@@ -206,7 +208,7 @@ struct EventDetailView: View, Equatable {
                 }
                 VStack(spacing: Space.sm) {
                     if toastShown { followedToast }
-                    if boughtPrompt { boughtCard(event, view) }
+                    if remindPrompt { remindCard }
                     stickyBar(event, view)
                 }
                 // Корінець-панель виїжджає знизу пружиною ~700 мс.

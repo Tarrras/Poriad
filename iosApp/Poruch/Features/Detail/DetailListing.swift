@@ -38,43 +38,23 @@ extension EventDetailView {
         }
     }
 
-    func boughtCard(_ event: Event, _ view: DetailScreenState) -> some View {
+    /// Після повернення від продавця. Корисна й тому, хто ще не купив.
+    var remindCard: some View {
         VStack(alignment: .leading, spacing: Space.md) {
             HStack(alignment: .top, spacing: Space.sm) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(Copy.bought_prompt).font(PoruchFont.cardName).foregroundStyle(Palette.ink)
-                    Text(Copy.bought_prompt_hint).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
+                    Text(Copy.remind_prompt).font(PoruchFont.cardName).foregroundStyle(Palette.ink)
+                    Text(Copy.remind_prompt_hint).font(PoruchFont.caption).foregroundStyle(Palette.inkSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
-                Button { boughtPrompt = false; model.app.boughtPromptAnswered(saved: false, ticket: false) } label: {
+                Button { answerRemind(false) } label: {
                     PoruchIcon(glyph: PoruchIcons.close, size: 16).foregroundStyle(Palette.inkSecondary).frame(width: 40, height: 40)
                 }.accessibilityLabel(Copy.close)
             }
-            HStack(spacing: Space.sm) {
-                // Закладку ставить сам квиток: збереження тут покликало б системне питання про оцінку поверх вибору.
-                Button {
-                    boughtPrompt = false
-                    model.app.boughtPromptAnswered(saved: true, ticket: true)
-                    ticketSource = "bought"
-                    addingTicket = true
-                } label: {
-                    HStack(spacing: Space.xs) {
-                        PoruchIcon(glyph: PoruchIcons.ticket, size: 16)
-                        Text(Copy.wallet_add_title)
-                    }
-                    .font(PoruchFont.button).foregroundStyle(Palette.onBrand)
+            Button { answerRemind(true) } label: {
+                Text(Copy.deck_remind).font(PoruchFont.button).foregroundStyle(Palette.onBrand)
                     .padding(.horizontal, Space.lg).frame(minHeight: 40).background(Palette.ink, in: buttonShape)
-                }
-                if !view.saved {
-                    Button(Copy.bought_prompt_save) {
-                        boughtPrompt = false
-                        model.app.boughtPromptAnswered(saved: true, ticket: false)
-                        actions.toggleSaved(event)
-                    }
-                    .font(PoruchFont.button).foregroundStyle(Palette.ink)
-                    .padding(.horizontal, Space.lg).frame(minHeight: 40)
-                }
             }
         }
         .padding(.leading, Space.lg).padding(.trailing, Space.sm).padding(.vertical, Space.md)
@@ -82,6 +62,11 @@ extension EventDetailView {
         .lifted(Elevation.overlay)
         .padding(.horizontal, Space.md)
         .transition(.move(edge: .bottom).combined(with: .opacity))
+    }
+
+    func answerRemind(_ yes: Bool) {
+        withAnimation(.snappy) { remindPrompt = false }
+        model.app.remindPromptAnswered(eventId: screen.sessionID, yes: yes)
     }
 }
 

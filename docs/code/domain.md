@@ -188,7 +188,7 @@ with one `memcpy` (byte-by-byte bridging of an 8 MB video is millions of calls).
 ### Reminders, digest, deck
 
 - Own events and approved participation: one hour before. Saved events: the day before at 18:00 in the phone's zone;
-  if that moment has already passed, one hour before with the same "in an hour" text (`tomorrowAt` is null).
+  (`ReminderRules.eve`); if that moment has already passed, one hour before with the same "in an hour" text (`tomorrowAt` is null).
   One reminder per event, "going" wins over "saved". The plan is recomputed on every app open, so the evening reminders
   of the last plan are kept on the device (`ReminderPreferenceStore.eves`): those that have fired (`ReminderRules.told`)
   get no second one an hour before. Neither do saved events with a wallet ticket: the ticket reminds by itself. Guests get only saved reminders. At most 52 are scheduled

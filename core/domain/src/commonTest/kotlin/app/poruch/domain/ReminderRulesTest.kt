@@ -49,6 +49,13 @@ class ReminderRulesTest {
         assertEquals("19:00", reminder.tomorrowAt)
     }
 
+    @Test fun theEveIsSixInTheEveningTheDayBeforeUntilItPasses() {
+        val start = Instant.parse("2026-09-17T16:00:00Z")
+        val eve = Instant.parse("2026-09-16T15:00:00Z")
+        assertEquals(eve, ReminderRules.eve(start, now, kyiv))
+        assertNull(ReminderRules.eve(start, eve, kyiv))
+    }
+
     @Test fun savedForTodayGetsTheHourBefore() {
         // Сьогодні о 21:00: «напередодні о 18:00» вже вчора.
         val tonight = event("tonight", "2026-09-15T18:00:00Z", room = false)

@@ -757,10 +757,10 @@ struct EventMap: UIViewRepresentable {
     }
     var undecided: Bool { !skipped && manager.authorizationStatus == .notDetermined }
     var denied: Bool { [.denied, .restricted].contains(manager.authorizationStatus) }
-    /// Місто, відмова чи збій. Його чекають `RootView.openFirstDeck` і крок онбордингу «Де шукаємо?».
+    /// Місто, відмова чи збій. Його чекає крок онбордингу «Де шукаємо?».
     @Published private(set) var settled = false
     private var skipped = false
-    /// Місто обрали руками: системне питання ні до чого, а стос і підказки не чекають на відповідь.
+    /// Місто обрали руками: системне питання ні до чого, а підказки не чекають на відповідь.
     func skip() {
         skipped = true
         settled = true

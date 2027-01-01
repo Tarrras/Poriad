@@ -398,9 +398,9 @@ object ReminderRules {
                     userId != null && event.concerns(userId) -> hourBefore
                     event.id in saved -> {
                         val local = start.toLocalDateTime(zone)
-                        val fireAt = local.date.minus(1, DateTimeUnit.DAY).atTime(SAVED_HOUR, 0).toInstant(zone)
+                        val fireAt = eve(start, now, zone)
                         val at = "${local.hour.toString().padStart(2, '0')}:${local.minute.toString().padStart(2, '0')}"
-                        if (fireAt > now) hourBefore.copy(fireAtEpochMillis = fireAt.toEpochMilliseconds(), tomorrowAt = at)
+                        if (fireAt != null) hourBefore.copy(fireAtEpochMillis = fireAt.toEpochMilliseconds(), tomorrowAt = at)
                         else hourBefore.takeIf { event.id !in covered }
                     }
                     else -> null
@@ -411,6 +411,10 @@ object ReminderRules {
             .take(MAX_SCHEDULED)
             .toList()
     }
+
+    /** О [SAVED_HOUR] напередодні [start]; null — той вечір уже минув. */
+    fun eve(start: Instant, now: Instant, zone: TimeZone): Instant? =
+        start.toLocalDateTime(zone).date.minus(1, DateTimeUnit.DAY).atTime(SAVED_HOUR, 0).toInstant(zone).takeIf { it > now }
 
     /**
      * Нагадування «напередодні» минулого плану ([ReminderPreferenceStore.eves]), що вже спрацювали: план рахується знову на

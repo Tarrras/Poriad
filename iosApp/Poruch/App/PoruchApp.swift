@@ -138,8 +138,6 @@ struct RootView: View {
     @StateObject private var location = LocationFinder()
     @State private var digest: WeekendDigest?
     @State private var digestAsking = false
-    @AppStorage("poruch.deckDone") private var deckDone = false
-    @State private var deck: DeckCards?
     @State private var digestAnswered = false
     /// Лічильник збільшує `DigestPrompt` уже після цього читання, тож на першому запуску тут 0.
     @State private var newcomer = UserDefaults.standard.integer(forKey: "poruch.launches") < 2
@@ -154,18 +152,15 @@ struct RootView: View {
                 OnboardingView()
             } else {
                 app
-                    // Одразу після онбордингу: стос чекає на місто. Обране в онбордингу руками — без системного питання.
+                    // Обране в онбордингу руками — без системного питання.
                     .onAppear { if model.app.cityChosen() { location.skip() } else { location.request() } }
                     .task {
                         digest = await DigestPrompt.due(model.app)
-                        // Видачу могли чекати кілька секунд: поверх іншого екрана чи стосу не питаємо, спитає наступний запуск.
-                        digestAsking = digest != nil && tab == 0 && homePath.isEmpty && !creating && deck == nil && root.shownTicket == nil
+                        // Видачу могли чекати кілька секунд: поверх іншого екрана не питаємо, спитає наступний запуск.
+                        digestAsking = digest != nil && tab == 0 && homePath.isEmpty && !creating && root.shownTicket == nil
                     }
-                    .task { await openFirstDeck() }
-                    .fullScreenCover(item: $deck) { DeckView(cards: $0.events) { deck = nil } }
                     .onChange(of: root.followsMade) { _, made in if made > 0 { FollowPrompt.ask() } }
-                    // У стосі про сповіщення питає його кінець, а не перша закладка.
-                    .onChange(of: root.savesMade) { _, made in if made > 0 && deck == nil { ReminderPrompt.offer(model.app) } }
+                    .onChange(of: root.savesMade) { _, made in if made > 0 { ReminderPrompt.offer(model.app) } }
                     .onChange(of: root.reviewMoment) { _, moment in
                         guard moment else { return }
                         let due = ReviewPrompt.due()
@@ -196,31 +191,6 @@ struct RootView: View {
         } else {
             Palette.canvas.ignoresSafeArea()
         }
-    }
-
-    /// Відповідь на системне питання чекаємо скільки треба, а місто й видачу — до 5 с: пізніше стос вискочив би посеред
-    /// іншого екрана. Нове місто ставить `home.loading` одразу, тож стара видача за готову не зійде.
-    /// ponytail: опитування раз на 200 мс, а не підписка на стан — раз за життя застосунку.
-    private func openFirstDeck() async {
-        guard newcomer, !deckDone else { return }
-        while location.undecided {
-            guard (try? await Task.sleep(for: .milliseconds(200))) != nil else { return }
-        }
-        let deadline = ContinuousClock.now + .seconds(5)
-        var cards: [Event] = []
-        while ContinuousClock.now < deadline {
-            // Зі стору напряму: `model.state` оновлюється наступним проходом.
-            if location.settled, let home = (model.app.state.value as? AppState)?.home, home.loaded, !home.loading {
-                cards = model.app.deckCards()
-                break
-            }
-            guard (try? await Task.sleep(for: .milliseconds(200))) != nil else { return }
-        }
-        deckDone = true
-        // Людина вже пішла далі: стос поверх іншого екрана загубився б і вимкнув підказку «+».
-        guard cards.count >= Int(DeckRules.shared.MIN), tab == 0, homePath.isEmpty, !creating, root.shownTicket == nil else { return }
-        UserDefaults.standard.set(model.app.deckWeek(), forKey: "poruch.deckWeek")
-        deck = DeckCards(events: cards)
     }
 
     /// Стоси скидаємо самі: `dismiss()` разом зі зміною вкладки SwiftUI пропускав, і `hidesTabBar()` деталей ховав таббар.
@@ -257,7 +227,7 @@ struct RootView: View {
                         openCollection: { homePath.append(CollectionRoute(kind: $0.key, from: "home")) }
                     )
                     .equatable()
-                    .environment(\.homeCovered, deck != nil || (newcomer && !deckDone) || digestAsking || creating || choosingCreate
+                    .environment(\.homeCovered, digestAsking || creating || choosingCreate
                         || !homePath.isEmpty || tab != 0 || root.shownTicket != nil)
                     .safeAreaPadding(.bottom, 92)
                     .toolbar(.hidden, for: .tabBar)
@@ -322,8 +292,8 @@ struct RootView: View {
         .motion(value: tabBarHidden)
         .coachMarks(
             [.create],
-            enabled: newcomer && tab == 0 && homePath.isEmpty && !tabBarHidden && !digestAsking && deck == nil && !creating
-                && !location.undecided && deckDone
+            enabled: newcomer && tab == 0 && homePath.isEmpty && !tabBarHidden && !digestAsking && !creating
+                && !location.undecided
         )
         .onAppear {
             PushDelegate.openEvent = { id, chat, placeId, artistId, thread in
