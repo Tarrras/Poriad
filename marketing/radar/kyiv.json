@@ -1,6 +1,6 @@
 {
  "city": "Київ",
- "updated": "2027-01-01",
+ "updated": "2027-01-02",
  "threads_match": "київ|киев|kyiv|kiev",
  "media_query": "site:suspilne.media/kyiv куди піти",
  "demand": {
@@ -209,8 +209,8 @@
    "source": "google: \"Київ\" \"щочетверга\" OR \"щоп'ятниці\": «налаштували проєктор, щоп'ятниці о 19:00»",
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
-   "last_event_post": "DhiU6GaiGy3",
-   "events_checked": "2026-12-30"
+   "last_event_post": "DhnkItfI0Zo",
+   "events_checked": "2027-01-02"
   },
   "mafclub_kiev": {
    "net": "ig",
@@ -229,7 +229,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-21",
    "last_event_post": "DhAdW_og1Tf",
-   "events_checked": "2026-12-30"
+   "events_checked": "2027-01-02"
   },
   "lysytsia.bg": {
    "net": "ig",
@@ -268,7 +268,7 @@
    "first_seen": "2026-11-29",
    "checked": "2026-12-20",
    "last_event_post": "DhBCUlfoBie",
-   "events_checked": "2026-12-30"
+   "events_checked": "2027-01-02"
   },
   "kyivbookclub": {
    "net": "ig",
@@ -344,8 +344,8 @@
    "source": "google: \"Київ\" \"винна вечеря\" OR дегустація: «Дегустація вина в KULDIM! Ідеальний вечір п'ятниці»",
    "first_seen": "2026-11-29",
    "checked": "2026-11-29",
-   "events_checked": "2026-12-30",
-   "last_event_post": "Dhh-h6KJqmz"
+   "events_checked": "2027-01-02",
+   "last_event_post": "DhnUzx8hczH"
   },
   "wekyivcafe": {
    "net": "ig",
@@ -518,8 +518,8 @@
    "source": "google 20.12 (ніша, food): \"Одеса\" чайна церемонія — збіг з київським постом",
    "first_seen": "2026-12-20",
    "checked": "2026-12-21",
-   "last_event_post": "DhhhwWWMqrT",
-   "events_checked": "2026-12-29"
+   "last_event_post": "Dhk8ThEMk_W",
+   "events_checked": "2027-01-02"
   },
   "underwu.vinyl": {
    "net": "ig",
@@ -576,8 +576,8 @@
    "source": "google: \"Київ\" дегустація: Faino Wine, Гусовського 11/11, «місце винних подій», постер дегустації щонеділі",
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
-   "last_event_post": "DhQywVsAMNh",
-   "events_checked": "2026-12-29"
+   "last_event_post": "Dhn77K2Amb8",
+   "events_checked": "2027-01-02"
   },
   "fainoquiz": {
    "net": "ig",
@@ -596,7 +596,7 @@
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
    "last_event_post": "DhLKtEvIQ4V",
-   "events_checked": "2026-12-30"
+   "events_checked": "2027-01-02"
   },
   "gamenights.kyiv": {
    "net": "ig",
@@ -635,8 +635,8 @@
    "source": "google (gap tours: пішохідна екскурсія) 21.12: пішохідні екскурсії 2,5 год, 400–450 грн; 5 і 27.12 о 12:00",
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
-   "last_event_post": "DhgDTB2s_m9",
-   "events_checked": "2026-12-29"
+   "last_event_post": "Dhpy8f3sj6W",
+   "events_checked": "2027-01-02"
   },
   "sabotage.wine": {
    "net": "ig",
@@ -654,8 +654,8 @@
    "source": "сайт sabotage.wine/events 20.12 (ніша, food): дегустації натурального вина, 27.12 18:30 Jura, Межигірська 82, 2850 грн",
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
-   "events_checked": "2026-12-29",
-   "last_event_post": "DhdGltyIyCy"
+   "events_checked": "2027-01-02",
+   "last_event_post": "DhnC2m8Jiv2"
   },
   "reborn_kyiv": {
    "net": "ig",
@@ -674,7 +674,7 @@
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
    "last_event_post": "DgxlgutNjIm",
-   "events_checked": "2026-12-29"
+   "events_checked": "2027-01-02"
   },
   "badboyliquorstore": {
    "net": "ig",
@@ -692,8 +692,8 @@
    "source": "сайт badboy.ua/catalog/events 20.12 (ніша, food): дегустації в Bad Boy Bar, Дніпровська наб. 14К; 24.12 19:00 «Різдвяні коктейлі», 2000 грн",
    "first_seen": "2026-12-21",
    "checked": "2026-12-21",
-   "last_event_post": "DhSAtKasGtq",
-   "events_checked": "2026-12-29"
+   "last_event_post": "DhqFJ6kDHwM",
+   "events_checked": "2027-01-02"
   },
   "chefs.tbl": {
    "net": "ig",
@@ -711,8 +711,8 @@
    "source": "google 24.12 (заклади): \"chef's table\"",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-30",
-   "last_event_post": "Dgwrb4zIYQc"
+   "events_checked": "2027-01-02",
+   "last_event_post": "DhqAJcqoqSg"
   },
   "pub_154": {
    "net": "ig",
@@ -732,8 +732,8 @@
    "source": "google 24.12 (заклади): ресторан квіз",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-30",
-   "last_event_post": "DhQZDFWIZq7"
+   "events_checked": "2027-01-02",
+   "last_event_post": "DhnlRjGoAqj"
   },
   "osocor.residence": {
    "net": "ig",
@@ -752,7 +752,7 @@
    "source": "google (одеська черга): \"щочетверга\", караоке щоп'ятниці, концерти",
    "first_seen": "2026-12-24",
    "checked": "2026-12-24",
-   "events_checked": "2026-12-30",
+   "events_checked": "2027-01-02",
    "last_event_post": "Dhic5rYuAPT"
   },
   "veranda.on.the.river": {
@@ -2590,6 +2590,57 @@
    "on_prod": false,
    "extracted": "2027-01-01",
    "review": null
+  },
+  "kyivcode/Dhpy8f3sj6W": {
+   "account": "kyivcode",
+   "post": "https://www.instagram.com/p/Dhpy8f3sj6W/",
+   "title": "Екскурсія «Таємниці центральних кварталів»",
+   "day": "2027-01-02",
+   "starts_at": "2027-01-02T11:00",
+   "ends_at": null,
+   "place": "вул. Бориса Грінченка, 9 (місце зустрічі)",
+   "price": "350 грн",
+   "category": "tours",
+   "description": "Прогулянка вулицями Прорізною, Грінченка й Малопідвальною з маловідомими історіями та чаєм у мистецькому просторі. Запис у Direct або за +380 98 609 33 52.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2027-01-02",
+   "review": null
+  },
+  "kyivcode/Dhm06sZs2lx": {
+   "account": "kyivcode",
+   "post": "https://www.instagram.com/p/Dhm06sZs2lx/",
+   "title": "Екскурсія «Двориками навколо Майдану»",
+   "day": "2027-01-03",
+   "starts_at": "2027-01-03T13:30",
+   "ends_at": null,
+   "place": "Кав’ярня With Love, вул. Михайлівська, 21 (місце зустрічі)",
+   "price": "350 грн",
+   "category": "tours",
+   "description": "Приховані дворики в центрі: театр у старому флігелі, галерея, кав’ярня з балконом на четвертому поверсі й виставка вишиванок. Запис у Direct або за +380 98 609 33 52.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2027-01-02",
+   "review": null
+  },
+  "kyivcode/Dhksy1rsUaV": {
+   "account": "kyivcode",
+   "post": "https://www.instagram.com/p/Dhksy1rsUaV/",
+   "title": "Екскурсія «Байковий некрополь та Деміївка»",
+   "day": "2027-01-03",
+   "starts_at": "2027-01-03T11:00",
+   "ends_at": null,
+   "place": "Біля школи № 85, метро «Деміївська»",
+   "price": null,
+   "category": "tours",
+   "description": "Вікторія Вороніна розповідає про відомих киян, похованих на Байковому, і про стару Деміївку, де вінчалася Леся Українка. Запис у Direct або за +380 98 609 33 52.",
+   "recurring": null,
+   "contact_url": null,
+   "on_prod": false,
+   "extracted": "2027-01-02",
+   "review": "помилка: нема адреси"
   }
  }
 }
